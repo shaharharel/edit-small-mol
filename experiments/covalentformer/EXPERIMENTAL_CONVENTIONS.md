@@ -1,0 +1,183 @@
+# Experimental conventions — pocket-aware hit2lead
+
+**This file is the only place a dataset size, a context level or a run name is defined.** It exists
+because the same corpus has been called the 9k, 8,802 and 7,098 in three days, and because a change
+to the pocket representation was briefly tested as "v2 of a literature corpus", which confounded it
+with four unrelated filters. Nothing is quoted anywhere — report, paper, slide — unless it is here.
+
+Written 2026-11-16. Every number below was measured, and the command that measures it is given.
+
+---
+
+## 1. The base model is the same in every arm
+
+| | |
+|---|---|
+| base | **ChemDFM-v2.0-14B** (`OpenDFM/ChemDFM-v2.0-14B`), Qwen2 architecture, bf16 |
+| adapter | LoRA r=16, α=32, dropout 0.05 on `q,k,v,o,gate,up,down` — 68.8 M trainable parameters in **every** SFT run below, so "trainable rows" and "trainable parameters" are never the same number |
+| optimiser | lr 1e-4 cosine, per-device batch 1, grad-accum 8 (effective 8), gradient checkpointing |
+| loss | completion-only. The prompt — instruction, SMILES, pocket — is masked; an unmasked objective would spend ~90% of the gradient regenerating a table the model is given |
+| hardware | one A100-40GB, spot. Two machines, A (`ai-gpu-a100`, us-central1-a) and B (`ai-gpu-a100-b`, us-central1-b) |
+
+`ether0` and `smiley` runs in `sft_runs/` are a **different base model** and are not comparable to
+anything here. If an arm does not say ChemDFM-14B, it is not in this programme.
+
+---
+
+## 2. Pocket representation levels — P0 … P3
+
+The pocket representation is a property of the **prompt**, not of a dataset. It applies to every
+corpus at once, so it is numbered independently and an arm is named `<corpus>_<level>`.
+
+| level | what the prompt contains | residues the model can see | median prompt tokens (21k) |
+|---|---|---|---|
+| **P0** `blind` | no pocket at all. TARGET name + INPUT SMILES only | 0 | — |
+| **P1** `table` | **4 Å per-atom contact table**: one row per ligand heavy atom giving that atom's *single nearest* protein atom, plus a `NOTHING WITHIN 4.0 A` line so the table is provably complete | **11.5** of the 22.9 in range | 1,188 (p95 1,521 / max 2,410) |
+| **P2** `table+block5A` | P1 **plus** `POCKET RESIDUES WITHIN 5.0 A of any ligand atom, with closest approach` — one row per *residue* | **22.9** — all of them | **1,426** (p95 1,810 / max 2,760) |
+| **P3** `table+block5A+offsets` | P2, plus the per-target numbering offset applied to the **completion's** residue numbers so the paper's convention is translated into the structure's | same as P2 | ≈ P2 |
+
+**Why P2 is not "just widen the table to 5 Å".** The table has one row per *ligand atom* and names
+only that atom's nearest partner, so a residue that is never closest to any single atom cannot
+appear at **any** cutoff. Measured over 60 pockets: 4 Å table 11.5 residues, 5 Å table 12.1,
+P2 block 22.9, truth within 5 Å 22.9. Widening buys 0.6 residues; the second projection buys 11.4.
+
+**P3 is a correctness fix, not a representation.** It touches **154 of 7,098 trainable rows (2.2%)**
+in the 9k and 63 of 2,971 (2.1%) in the 5k — 16 targets. It cannot move a training curve and must
+never be tested as one; its payoff is in grounding, where it lifts supportable residue claims from
+28% to 66%. **It applies to the literature corpora only**: the 21k's reasons are written against
+our own structures, so there is no foreign convention to translate.
+
+Levels are *cumulative and additive*: P2 = P1 + one block, with the instruction, TARGET line, INPUT
+line and contact table byte-identical. That is what makes an A/B at this level interpretable.
+
+```bash
+# P1 -> P2 on any corpus, changing nothing else
+python experiments/covalentformer/add_residue_block_to_corpus.py \
+    --in sft_out_potency_21k/sft_pocket.jsonl --out sft_out_21k_P2/sft_pocket.jsonl --radius 5.0
+# the offsets P3 applies
+python experiments/covalentformer/build_residue_offsets.py
+```
+
+---
+
+## 3. Datasets
+
+Two label sources. Everything else is a filter on one of them.
+
+### 3a. PocketPair-21k — labeller-written reasons on ChEMBL matched pairs
+
+| | |
+|---|---|
+| id | `sft_out_potency_21k` (P1), `sft_out_21k_P2` (P2) |
+| rows | **21,279 train / 2,795 val**, identical in both levels, with identical completions (label tokens 3,421,522 / 429,677 in both) |
+| reason | written by a labeller *after* seeing the pair and its potency delta — a reconstruction |
+| direction | potency-ordered by construction: the analogue is the more potent compound |
+
+### 3b. PocketPair-literature — the authors' own reasons, from papers
+
+Built from `data/lit_triplets/lit_triplets_retargeted.jsonl` (**13,502 triplets**, 98+ papers).
+A triplet is (input molecule, analogue, the author's reason) + target + potency delta in that paper's
+own assay. 8,847 are `design_reason` (stated before the result was known), 4,655 `post_hoc`.
+
+**We train on the `reason` field — the normalised design intent, ~25 words.** Not
+`reason_verbatim` (the paper's raw sentence, ~37 words, line-broken) and not `evidence_quote`
+(the surrounding paragraph, ~58 words). `reason == reason_verbatim` in **0 of 13,502** rows, so
+this is checkable, not assumed. The completion is `reason + "\nSMILES: " + analogue`.
+
+| corpus | gate | triplets | trainable | the name it should have |
+|---|---|---|---|---|
+| **"the 9k"** | SINGLE PROTEIN + a cofold exists | 8,802 → | **7,098** | `lit7k` |
+| **"the 5k"** | the above + analogue is MORE potent | 3,662 → | **2,971** | `lit3k` |
+| **"the 4k v2"** | the 9k + 4 extra filters (below) | | **4,113** | `lit9k_v2` ← the name lies in both directions |
+
+The 9k/5k names come from the *pair* count before the cofold gate and should be retired.
+
+### 3c. Why the numbers shrink — one filter, charged once, in order
+
+`python experiments/covalentformer/lit_triplet_inventory.py` prints this and emits the gap queue.
+
+```
+SINGLE PROTEIN ("the 9k"): 8,802 triplets
+  trainable, v1 (the corpus in training; cofold gate only)    7,098   80.6%
+  lost: NO COFOLD of this molecule against this target        1,704   19.4%
+
+  and if the four v2 filters are also applied:
+  reason forbids what the analogue does  1,261 (14.3%)   counterion/solvate   350 (4.0%)
+  input too large for hit-to-lead          483 ( 5.5%)   no cofold          1,359
+  -> trainable 5,349
+```
+
+**What SINGLE PROTEIN means, and why it is not "one target".** It is ChEMBL's `target_type` on the
+*assay* each triplet was measured in — one value per pair, not per protein. `SINGLE PROTEIN` means
+that assay's target is **one defined protein**; there are **527 distinct proteins** behind the 8,802
+rows. The gate is not about having few targets, it is about being able to build a pocket at all:
+the prompt's contact table is per-ligand-atom against a specific chain, so a target that is an
+ORGANISM (1,564 rows), a CELL-LINE (1,175) or NON-MOLECULAR (273) has no sequence and therefore no
+pocket, at any effort.
+
+Of the 4,700 non-single-protein rows:
+
+| | rows | recoverable? |
+|---|---|---|
+| PROTEIN COMPLEX / COMPLEX GROUP / PPI / CHIMERIC | **704** | **yes, but by re-folding** — ChEMBL gives 2–16 definite chains and Boltz folds multi-chain receptors. 485 already have a pose keyed to the target, but **checked: those poses are single-chain** (chain A protein, chain B ligand), folded against one component only. They are usable only where the site lies entirely on the folded chain, which is exactly what a complex target makes doubtful. Treat them as needing a multi-chain re-fold, not as free rows |
+| PROTEIN FAMILY | 277 | only per-row, by going back to the paper. ChEMBL gives 2–11 sequences and nothing says which member was assayed; folding one is a guess dressed as data |
+| UNCHECKED | 689 | no — 0 sequences in ChEMBL for all 689 |
+| ORGANISM / CELL-LINE / NON-MOLECULAR / ADMET / TISSUE / NUCLEIC-ACID | 3,030 | no — phenotypic readouts, there is no protein |
+
+**The 9k is not direction-filtered** — 58.8% of its edits did *not* improve potency, which is the
+honest distribution and the part the 21k structurally cannot contain. The 5k is the direction-
+filtered subset, built so a head-to-head against the 21k measures the *label source* rather than
+the task.
+
+---
+
+## 4. Runs — what is trained on what
+
+| run | corpus | level | max_len | rows (train/val) | epochs | best val | note |
+|---|---|---|---|---|---|---|---|
+| `chemdfm_potency_21k_blind` | 21k | **P0** | 2560 | 21,279 / 2,795 | 4.00 | **0.9412** @ 2.00 | the no-pocket control |
+| `chemdfm_potency_21k` | 21k | **P1** | 2560 | 21,279 / 2,795 | 3 of 10 | **0.8685** @ 3.0 | **truncated, not converged** — best is the LAST checkpoint |
+| `chemdfm_21k_P2` | 21k | **P2** | 3072 | 21,279 / 2,795 | 3 (matched) | *running* | the controlled A/B |
+| `chemdfm_lit9k` | lit7k | P1 | 2560 | 6,442 / 424 | 2.24 | 1.2465 @ **0.25** | early-stopped, patience exhausted |
+| `chemdfm_lit5k` | lit3k | P1 | 2560 | 2,741 / 157 | 2.51 | 1.3243 @ **0.50** | early-stopped |
+| `chemdfm_lit4k_v2` | lit9k_v2 | P1+block | 3328 | 3,885 / 228 | 2.49 | 1.1428 @ **0.50** | the tangled run; cleaning did NOT move the peak |
+| `chemdfm_21k_R` / `_M` | 21k, split | P1 | 2560 | 21,279 / 2,795 | | | reason-only / molecule-only halves. **`_M` is NOT the 21k model** — its prompts contain `DESIGN REASON (given):` and its completions are bare SMILES. Using it as the 21k arm produced 62.9% input echo and 0 residue mentions |
+
+**The 21k arm is `chemdfm_potency_21k`.** Written here because it has been got wrong twice.
+
+**Pocket is worth ~0.07 nats at P1**: P0 0.9412 → P1 0.8685. Both on identical completions, so the
+difference is the prompt. P1 was still improving when it was cut off, so this is a floor.
+
+### Cross-corpus val loss is meaningless and is never reported
+66.9% of the 9k sits in a group sharing BOTH prompt and reason with a different answer (worst case
+44 answers to one question), which puts a **1.495-nat floor** under its loss that no model can
+cross. Every arm is therefore scored on **generated molecules over one common eval set**:
+`data/pocketpair_lit/lit_common_eval.jsonl` (202 prompts), plus
+`lit_common_eval_swap.jsonl` — the same 202 with another protein's residues substituted into the
+table, geometry and distances kept. The swap is the pocket's null.
+
+---
+
+## 5. Naming rules, going forward
+
+1. A corpus is named for its **trainable row count**, rounded down to the nearest thousand:
+   `lit7k`, `lit3k`, `pp21k`. Never for a count taken earlier in the funnel.
+2. A run is `<base>_<corpus>_<level>[_<seed>]` — `chemdfm_pp21k_P2_s0`. The level is always present.
+3. A **representation** change (P-level) is tested by changing the level and **nothing else**, on
+   the largest corpus, against the same level-minus-one run at a matched budget.
+4. A **data** change (a filter, a relabel, an offset) is tested on the corpus it belongs to, and is
+   never bundled with a representation change. `chemdfm_lit4k_v2` is the counter-example: four
+   filters and a pocket block moved together, and it answered neither question.
+5. An arm whose best checkpoint is the last one is **truncated, not converged**, and must say so
+   wherever it is quoted.
+
+---
+
+## 6. Open gaps as of 2026-11-16
+
+| | |
+|---|---|
+| cofold gap | **873 (molecule, target) jobs** missing, covering **1,923 triplets**. 536 jobs (1,112 triplets, 480 of them potency-gain) are under the 1,187-residue queue cap and are **running on B now** (`~/lit_gap_driver.sh`, 52 chunks, resumable). 337 jobs (811 triplets) are over the cap and need a raised cap |
+| multi-chain | 704 complex/PPI/chimeric triplets are foldable but need a multi-chain queue, which `w4_make_cofold_jobs.py` cannot emit (one protein entity per YAML). 485 have a single-chain pose already; whether that pose's site is complete has to be decided per target |
+| ceiling | if the queue runs dry: 9k arm 7,098 → **8,185**; 5k arm 2,971 → 3,451 |
+| P3 | measured and correct, not yet applied to a corpus |
