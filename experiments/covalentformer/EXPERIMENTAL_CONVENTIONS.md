@@ -200,8 +200,34 @@ table, geometry and distances kept. The swap is the pocket's null.
 | `pdfs_next2k` | 695 | 690 | 13,603 | 76 | **0** | 0 | — |
 | `pdfs_v4` | 690 | 684 | 12,625 | 82 | **0** | 0 | — |
 
-Ranking is `data/literature_intent_papers_ranked.csv` (41,622 papers, ordered by estimated SAR
-pairs). `pdfs_top1000` is its head; the other pools were filled by what was downloadable, which is
+### Which ranking, and the one that is dead
+
+| file | papers | metric | status |
+|---|---|---|---|
+| `data/literature_intent_papers_ranked.csv` | 41,622 | `est_sar_pairs`, i.e. compound count | **DEAD.** Spearman **+0.03, p=0.74** against measured extraction yield on the 98-paper run — its top N is a random N. Its own head is reviews: "Recent advances in… USP7 inhibitors", 8,700 est pairs, whose authors made nothing |
+| `data/literature_intent_papers_reranked_full.csv` | **41,622** | `intent_score`: title evidence of original med-chem synthesis, penalising review/in-silico framing | **current**, full depth |
+| `data/literature_intent_papers_reranked_top6000.csv` | 6,000 | same | the top-6,000 slice that was actually used (`--take 6000`); identical to the first 6,000 rows of the full file |
+
+**`intent_score` has a usable depth of about 8,800 papers, not 41,622.** It is a regex over the
+title, so it only sorts papers whose title carries evidence either way:
+
+```
+score >=16   1,765 papers      score 11   2,102 (cumulative 5,975)
+score >=13   3,727             score 10     646  <- the 6,000 cut falls INSIDE this tie
+score >= 8   8,777             score  0  12,728  <- title carries no evidence; unsortable by this method
+negative     1,486 (review / in-silico framing)   median over all 41,622: 4.0, range -36..32
+```
+
+Below score 8 the ordering stops being informative rather than becoming wrong: 12,728 papers score
+exactly 0 because the heuristic found nothing to score. Extending the file deeper gives an arbitrary
+order, not a worse one. Deciding those papers needs full text, not a title.
+
+The old ranking is kept, not deleted, because `rank_old` is carried in both rerank files so the two
+orderings can still be compared on yield after the fact — the validation the reranker asks for and
+that has not been run.
+
+Ranking (historical, for `pdfs_top1000`) is `data/literature_intent_papers_ranked.csv` (41,622
+papers, ordered by estimated SAR pairs). `pdfs_top1000` is its head; the other pools were filled by what was downloadable, which is
 why they spread to rank 41k. 31 papers that DID yield triplets have no PDF on disk under a matching
 DOI, and 598 papers in the two used pools yielded nothing — attempted and empty, or never reached;
 the v53 run left no per-paper log to tell them apart, and `data/source_papers/batches*` is an
