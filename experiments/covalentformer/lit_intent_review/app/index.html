@@ -386,6 +386,28 @@ const SHELL_R = 8;
 const AA3 = {ALA:1, ARG:1, ASN:1, ASP:1, CYS:1, GLN:1, GLU:1, GLY:1, HIS:1, ILE:1, LEU:1, LYS:1,
              MET:1, PHE:1, PRO:1, SER:1, THR:1, TRP:1, TYR:1, VAL:1};
 var _cited = {};             // "475" -> "GLU", as the reason wrote it
+// PER-TARGET NUMBERING OFFSET, calibrated in build_residue_offsets.py. Medicinal chemists do not
+// number by UniProt: factor X papers use chymotrypsin numbering (Ser195 is the catalytic serine;
+// in P00742 that residue is 419), neuraminidase papers use N2 numbering, AChE papers Torpedo.
+// Our cofolds are numbered along the canonical sequence, so one integer per target reconciles
+// them. Each offset was accepted only when it also put the shifted residues in the pocket.
+// 12 of the 46 residue-naming cards here are on a target that has one.
+var _offsets = {}, _shift = 0;
+fetch('residue_offsets.json').then(r => r.ok ? r.json() : null)
+  .then(j => { _offsets = (j && j.offsets) || {}; }).catch(() => {});
+
+// Does STRUCTURE residue `rn` (amino acid `resn`) satisfy a citation in the reason? Either
+// directly, or through this target's offset. Returns the citation AS THE PAPER WROTE IT, because
+// that is the string the reviewer is reading in the sentence above the picture.
+function citedFor(rn, resn) {
+  const direct = _cited[rn];
+  if (direct && (!resn || direct === resn)) { return {num: +rn, aa: direct, shifted: false}; }
+  if (_shift) {
+    const p = rn - _shift, viaShift = _cited[p];
+    if (viaShift && (!resn || viaShift === resn)) { return {num: p, aa: viaShift, shifted: true}; }
+  }
+  return null;
+}
 
 function citedResidues(text) {
   const out = {};
@@ -400,12 +422,13 @@ function openPose(x, side) {
   const path = side === 'a' ? st.pose_a : st.pose_b;
   if (!path) { return; }
   _cited = citedResidues(x.reason);
+  _shift = ((_offsets[st.target || x.target] || {}).offset) || 0;
   $('ptitle').textContent = (side === 'a' ? x.label_a : x.label_b) + ' · ' + (st.target || '');
   // a contact the reason names is the one the reviewer came here to check, so it is marked in the
   // list as well as in the view
   $('pres').innerHTML = (st.contacts || []).map(c => {
     const m = /^([A-Z]{3})(\d{1,4})/.exec(c[0] || '');
-    const hit = m && _cited[m[2]];
+    const hit = m && citedFor(+m[2], m[1]);
     return (hit ? '<b style="color:#f0b429">' : '<span>') + esc(c[0]) + '&nbsp;' +
            c[1].toFixed(2) + (hit ? '</b>' : '</span>');
   }).join('<br>');
@@ -442,7 +465,8 @@ function applyPoseStyles() {
   }
   // a residue the reason names is drawn thicker whether or not it reached the pocket radius --
   // if the paper's Phe902 is nowhere near this ligand, the reviewer needs to SEE that
-  const citedNums = Object.keys(_cited).map(Number);
+  const citedNums = Object.keys(_cited).map(Number).concat(
+      _shift ? Object.keys(_cited).map(k => +k + _shift) : []);
   if (citedNums.length) {
     _pv.addStyle({chain: 'A', resi: citedNums, byres: true},
                  {stick: {radius: 0.22, colorscheme: 'yellowCarbon'}});
@@ -466,7 +490,8 @@ function applyPoseStyles() {
          within: {distance: (shell ? SHELL_R : POCKET_R), sel: {chain: 'B'}}}) : [];
     // resi as NUMBERS: a string here silently selects nothing in 3Dmol, which would look exactly
     // like "the paper's residue is not in the structure"
-    const citeNums = Object.keys(_cited).map(Number);
+    const citeNums = Object.keys(_cited).map(Number).concat(
+        _shift ? Object.keys(_cited).map(k => +k + _shift) : []);
     const cite = (m && citeNums.length)
         ? m.selectedAtoms({chain: 'A', resi: citeNums, byres: true}) : [];
     const best = {};         // resi -> {atom, d} for the atom closest to any ligand atom
@@ -485,14 +510,23 @@ function applyPoseStyles() {
     // the one the reviewer came to read ends up underneath a neighbour.
     const cen = {x: 0, y: 0, z: 0};
     for (const l of lig) { cen.x += l.x / lig.length; cen.y += l.y / lig.length; cen.z += l.z / lig.length; }
-    const order = Object.keys(best).sort((p, q) => (_cited[p] ? 1 : 0) - (_cited[q] ? 1 : 0));
+    const order = Object.keys(best).sort(
+        (p, q) => (citedFor(+p, best[p].a.resn) ? 1 : 0) - (citedFor(+q, best[q].a.resn) ? 1 : 0));
     for (const k of order) {
-      const a = best[k].a, hit = _cited[k], far = best[k].d > POCKET_R;
+      const a = best[k].a, c = citedFor(+k, a.resn),
+            hit = !!c, far = best[k].d > POCKET_R;
+      // A cited residue 30 A away gets no label: the view is zoomed on the ligand, so the label
+      // would float off-screen and the only thing it could do is clutter. The grounding line
+      // says where it is instead -- "CYS129: 29.8 A, not this site".
+      if (best[k].d > SHELL_R) { continue; }
       let vx = a.x - cen.x, vy = a.y - cen.y, vz = a.z - cen.z;
       const n = Math.hypot(vx, vy, vz) || 1, s = 1.6 / n;
       // a cited residue always carries its distance, so "names it but it is 7 A away" reads as
       // the second-shell argument it usually is rather than as a silent miss
-      _pv.addLabel((a.resn || '?') + a.resi + (hit || far ? '  ' + best[k].d.toFixed(1) + 'Å' : ''),
+      // when a shift applies, the label carries the paper's own string so it matches the
+      // sentence, with the structure's number after it -- "SER195>419", not a silent rewrite
+      _pv.addLabel((c && c.shifted ? c.aa + c.num + '\u203a' + a.resi : (a.resn || '?') + a.resi)
+                   + (hit || far ? '  ' + best[k].d.toFixed(1) + 'Å' : ''),
                    {position: {x: a.x + vx * s, y: a.y + vy * s, z: a.z + vz * s},
                     fontSize: hit ? 13 : (far ? 10 : 11),
                     fontColor: hit ? '#1a1407' : (far ? '#8e9bab' : '#dfe6ef'),
@@ -508,18 +542,31 @@ function applyPoseStyles() {
     const notes = [];
     for (const k of Object.keys(_cited)) {
       const want = _cited[k];
-      const any = m ? m.selectedAtoms({chain: 'A', resi: [Number(k)]}) : [];
-      if (!any.length) { notes.push(want + k + ': not in this structure'); }
-      else if ((any[0].resn || '').toUpperCase() !== want) {
-        notes.push(want + k + ': structure has ' + (any[0].resn || '?') + k);
-      } else if (!best[k]) {
-        notes.push(want + k + ': present, beyond ' + (shell ? SHELL_R : POCKET_R) + ' Å');
-      } else if (best[k].d > SHELL_R) {
-        notes.push(want + k + ': ' + best[k].d.toFixed(1) + ' Å — not this site');
-      } else if (best[k].d > POCKET_R) {
+      // the paper's number first; if that is the wrong amino acid, this target's calibrated
+      // offset is tried, and a hit is REPORTED AS A RENUMBERING rather than passed off silently
+      let rn = Number(k), via = '';
+      const aaAt = (n) => {
+        const s = m ? m.selectedAtoms({chain: 'A', resi: [n]}) : [];
+        return s.length ? (s[0].resn || '').toUpperCase() : null;
+      };
+      if (aaAt(rn) !== want && _shift && aaAt(rn + _shift) === want) {
+        rn += _shift;
+        via = ' (= ' + want + rn + ' here; this target’s papers number differently)';
+      }
+      const got = aaAt(rn);
+      if (got === null) { notes.push(want + k + ': not in this structure'); }
+      else if (got !== want) { notes.push(want + k + ': structure has ' + got + k); }
+      else if (!best[rn]) {
+        notes.push(want + k + via + ': present, beyond ' + (shell ? SHELL_R : POCKET_R) + ' Å');
+      } else if (best[rn].d > SHELL_R) {
+        notes.push(want + k + via + ': ' + best[rn].d.toFixed(1) + ' Å — not this site');
+      } else if (best[rn].d > POCKET_R) {
         // 28.5% of correctly-named residues live here. It is the wall a group is grown towards,
         // not an error, and calling it one would train reviewers to reject good chemistry.
-        notes.push(want + k + ': ' + best[k].d.toFixed(1) + ' Å — second shell, not a contact');
+        notes.push(want + k + via + ': ' + best[rn].d.toFixed(1)
+                   + ' Å — second shell, not a contact');
+      } else if (via) {
+        notes.push(want + k + via + ': ' + best[rn].d.toFixed(1) + ' Å — contact');
       }
     }
     $('pground').textContent = notes.join(' · ');
