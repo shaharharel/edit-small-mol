@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pose</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#0e1116;color:#e6e6e6;
+    font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #bar{position:fixed;inset:0 0 auto 0;padding:10px 14px;background:rgba(14,17,22,.86);
+    backdrop-filter:blur(6px);border-bottom:1px solid #222a35;z-index:5;display:flex;gap:14px;
+    align-items:center}
+  #bar b{font-weight:600}
+  #bar span{opacity:.65;font-size:12.5px}
+  #v{position:absolute;inset:0}
+  #err{padding:64px 20px;max-width:60ch;margin:0 auto;opacity:.8}
+</style>
+<div id="bar"><b id="t">pose</b><span id="s">loading…</span></div>
+<div id="v"></div>
+<div id="err" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.4/3Dmol-min.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const cif = q.get('cif'), title = q.get('title') || 'pose';
+  document.getElementById('t').textContent = title;
+  // THE COFOLD IS A MODEL, NOT A CRYSTAL. The bar says so on every pose, because a 3D view is the
+  // most persuasive thing on the page and the least measured.
+  document.getElementById('s').textContent = 'co-folded model — not a crystal structure';
+  if (!cif) { document.getElementById('err').hidden = false;
+              document.getElementById('err').textContent = 'no cif given'; }
+  else fetch('cif/' + cif).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(txt => {
+      const v = $3Dmol.createViewer(document.getElementById('v'),
+                                    {backgroundColor: '#0e1116'});
+      v.addModel(txt, 'cif');
+      v.setStyle({}, {cartoon: {color: '#4a5768', opacity: 0.85}});
+      // the ligand is whatever is not a standard residue; show it as sticks and zoom to it
+      v.setStyle({hetflag: true}, {stick: {radius: 0.17, colorscheme: 'cyanCarbon'}});
+      v.addStyle({hetflag: true}, {sphere: {radius: 0.28, colorscheme: 'cyanCarbon'}});
+      // residues within 5 A of the ligand, so the pocket is visible rather than a grey tube
+      v.setStyle({within: {distance: 5, sel: {hetflag: true}}, hetflag: false},
+                 {stick: {radius: 0.1, colorscheme: 'default'},
+                  cartoon: {color: '#4a5768', opacity: 0.85}});
+      // name and number every pocket residue. The review card's viewer does this with the cited
+      // residues highlighted; this standalone page has no reason text to highlight against, so it
+      // labels all of them -- but an unlabelled pocket is not something either page should show.
+      v.addResLabels({within: {distance: 5, sel: {hetflag: true}}, hetflag: false, atom: 'CA'},
+                     {fontSize: 11, fontColor: '#dfe6ef', backgroundColor: '#1b2430',
+                      backgroundOpacity: 0.6, inFront: true});
+      v.zoomTo({hetflag: true});
+      v.zoom(0.75);
+      v.render();
+    })
+    .catch(e => { document.getElementById('err').hidden = false;
+                  document.getElementById('err').textContent =
+                    'could not load the pose (' + e.message + '). The cif is served from /cif/.'; });
+</script>

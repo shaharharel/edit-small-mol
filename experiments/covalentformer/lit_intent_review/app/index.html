@@ -37,8 +37,13 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
   font-weight:600;width:210px;background:var(--panel);color:var(--fg);box-shadow:var(--shadow)}
 #who::placeholder{font-weight:400;color:var(--mut)}
 #who:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
-#strip{display:flex;gap:2px;height:7px;width:100%;margin:0}
-#strip i{flex:1;background:var(--line);border-radius:1px;transition:background .18s;cursor:pointer}
+/* THE STRIP MUST NEVER SET THE PAGE WIDTH. `flex:1` with a 2px gap and no minimum works at 101
+   items and breaks at 1,000: the gaps alone are 2 kB of width, the header stops fitting and the
+   whole layout is pushed sideways until the "after" molecule leaves the screen. min-width:0 lets
+   each tick shrink below its content box, and the row is clipped rather than allowed to expand. */
+#strip{display:flex;gap:1px;height:7px;width:100%;margin:0;overflow:hidden;min-width:0}
+#strip i{flex:1 1 0;min-width:0;background:var(--line);border-radius:1px;
+  transition:background .18s;cursor:pointer}
 #strip i.ap{background:var(--ok)} #strip i.rj{background:var(--no)}
 #strip i.un{background:var(--uns)} #strip i.pd{background:var(--no);opacity:.45}
 #strip i.cur{outline:1.5px solid var(--fg);outline-offset:1px;border-radius:0}
@@ -50,6 +55,33 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
   text-align:center;letter-spacing:-.011em;font-weight:450;text-wrap:pretty}
 #claim.long #reason{font-size:clamp(16px,1.25vw,19px);line-height:1.5;max-width:78ch}
 #claimmeta{font-size:13px;color:var(--mut);text-align:center;margin-top:14px}
+/* A BADGE, NOT A BLOCK. The first version printed the whole contact list beside each molecule and
+   buried the card it was meant to support. All a reviewer needs on the page is: a structure exists
+   here, click it. Everything else belongs in the card. */
+.sbadge{display:none;margin-left:7px;padding:1px 6px;border-radius:999px;font-size:9.5px;
+  font-weight:600;letter-spacing:.06em;vertical-align:1px;border:1px solid var(--acc);
+  color:var(--acc);cursor:pointer}
+.sbadge:hover{background:var(--acc);color:#fff}
+.plate.clickable{cursor:zoom-in}
+#pmask{display:none;position:fixed;inset:0;background:rgba(8,10,14,.62);backdrop-filter:blur(3px);
+  z-index:50;align-items:center;justify-content:center}
+#pcard{width:min(1040px,94vw);height:min(660px,88vh);background:var(--bg,#fff);border-radius:14px;
+  border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.4)}
+#phead{display:flex;align-items:center;gap:12px;padding:11px 15px;border-bottom:1px solid var(--line)}
+#phead b{font-size:14px}
+#phead .sub{font-size:12px;opacity:.6}
+#pclose{margin-left:auto;cursor:pointer;border:0;background:transparent;font-size:20px;
+  line-height:1;opacity:.6;color:inherit}
+#pclose:hover{opacity:1}
+#pbody{flex:1;display:flex;min-height:0}
+#pview{flex:1;position:relative;min-width:0;background:#0e1116}
+#popts{width:188px;border-left:1px solid var(--line);padding:12px 13px;overflow:auto;font-size:12.5px}
+#popts h4{margin:0 0 7px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;opacity:.6}
+#popts label{display:flex;align-items:center;gap:7px;padding:3px 0;cursor:pointer}
+#popts .res{margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;opacity:.78;
+  line-height:1.6}
+#popts .note{margin-top:10px;font-size:11px;opacity:.6;line-height:1.5}
 #quote{display:none;max-width:78ch;margin:14px auto 0;padding:12px 16px;font-size:14px;border-left:3px solid var(--acc);
   background:#fffaf1;border-radius:0 6px 6px 0;font-size:12.5px;color:#4a4132;text-align:left}
 
@@ -61,6 +93,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .molcap b{color:var(--fg);letter-spacing:0;text-transform:none;font-size:15px;font-weight:700}
 /* the SVGs are fixed-size RDKit output WITH a viewBox and no background rect, so they scale
    cleanly on width/height alone; the white plate is unconditional because the bonds are black */
+.plate.clickable{cursor:pointer}
 .plate{flex:1;min-height:0;width:100%;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:4px}
 .plate svg{width:100%;height:100%;max-height:100%;display:block}
 #arrow{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut)}
@@ -165,11 +198,13 @@ kbd.legend{font:inherit;font-size:10.5px;border:1px solid var(--line);border-rad
   <section class="panel" id="mols">
     <div class="molbox">
       <table class="props side" id="pa"></table>
-      <div class="molwrap"><div class="molcap">before</div><div class="plate" id="plate_a"></div></div>
+      <div class="molwrap"><div class="molcap">before<span class="sbadge" id="sa"></span></div>
+        <div class="plate" id="plate_a"></div></div>
     </div>
     <div id="arrow"><div class="ar">&rarr;</div></div>
     <div class="molbox">
-      <div class="molwrap"><div class="molcap">after</div><div class="plate" id="plate_b"></div></div>
+      <div class="molwrap"><div class="molcap">after<span class="sbadge" id="sb"></span></div>
+        <div class="plate" id="plate_b"></div></div>
       <table class="props side" id="pb"></table>
     </div>
   </section>
@@ -290,6 +325,7 @@ function show(i) {
   $('plate_a').innerHTML = x.svg_a; $('plate_b').innerHTML = x.svg_b;
   renderProps('pa', x.props_a, null);
   renderProps('pb', x.props_b, x.props_a);
+  renderStruct(x);
 
   ['bapp','brej','buns'].forEach(b => $(b).setAttribute('aria-pressed', 'false'));
   const prior = mine[x.id];
@@ -304,6 +340,200 @@ function show(i) {
   $('next').disabled = cur >= items.length - 1;
   shownAt = performance.now();
   repaintStrip(); pace();
+}
+
+// THE STRUCTURE NOTE. Shown only when the stated reason makes a structural claim AND we hold a
+// cofolded complex for that molecule. A pocket note beside a solubility argument is decoration --
+// 74% of these reasons are not about the binding site at all -- so the absence of the note is
+// itself information, and the card says so rather than leaving a blank.
+function renderStruct(x) {
+  const st = x.structure;
+  const A = $('sa'), B = $('sb');
+  [A, B].forEach(e => { e.style.display = 'none'; e.innerHTML = ''; e.onclick = null; });
+  $('plate_a').classList.remove('clickable');
+  $('plate_b').classList.remove('clickable');
+  $('plate_a').onclick = null; $('plate_b').onclick = null;
+  if (!st) { return; }
+  A.textContent = '3D'; A.title = 'co-folded complex available — click the structure';
+  A.style.display = 'inline-block';
+  A.onclick = ev => { ev.stopPropagation(); openPose(x, 'a'); };
+  $('plate_a').classList.add('clickable');
+  $('plate_a').onclick = () => openPose(x, 'a');
+  if (st.both_poses) {
+    B.textContent = '3D'; B.title = 'co-folded complex available — click the structure';
+    B.style.display = 'inline-block';
+    B.onclick = ev => { ev.stopPropagation(); openPose(x, 'b'); };
+    $('plate_b').classList.add('clickable');
+    $('plate_b').onclick = () => openPose(x, 'b');
+  }
+}
+// Declared here, not inside a function: the splice that turned the structure block into a badge
+// cut the range these two lived in, so `_pv` became an implicit global and POCKET_R was simply
+// undefined -- the pose card failed with "POCKET_R is not defined" on every open.
+var _pv = null;
+const POCKET_R = 5;          // the radius, in angstrom, that counts as "pocket" around the ligand
+
+// RESIDUES THE STATED REASON NAMES. A reviewer's actual job on a pocket claim is to check whether
+// the residue the paper names is where the paper says it is, and until now the viewer gave them a
+// grey tube with no numbers on it -- so the claim could only be taken on trust. These are parsed
+// out of the reason text and the labels they match are drawn in amber, everything else in grey.
+const AA3 = {ALA:1, ARG:1, ASN:1, ASP:1, CYS:1, GLN:1, GLU:1, GLY:1, HIS:1, ILE:1, LEU:1, LYS:1,
+             MET:1, PHE:1, PRO:1, SER:1, THR:1, TRP:1, TYR:1, VAL:1};
+var _cited = {};             // "475" -> "GLU", as the reason wrote it
+
+function citedResidues(text) {
+  const out = {};
+  const re = /\b(ALA|ARG|ASN|ASP|CYS|GLN|GLU|GLY|HIS|ILE|LEU|LYS|MET|PHE|PRO|SER|THR|TRP|TYR|VAL)[\s\-]?(\d{1,4})\b/gi;
+  let m;
+  while ((m = re.exec(text || ''))) { out[m[2]] = m[1].toUpperCase(); }
+  return out;
+}
+
+function openPose(x, side) {
+  const st = x.structure || {};
+  const path = side === 'a' ? st.pose_a : st.pose_b;
+  if (!path) { return; }
+  _cited = citedResidues(x.reason);
+  $('ptitle').textContent = (side === 'a' ? x.label_a : x.label_b) + ' · ' + (st.target || '');
+  // a contact the reason names is the one the reviewer came here to check, so it is marked in the
+  // list as well as in the view
+  $('pres').innerHTML = (st.contacts || []).map(c => {
+    const m = /^([A-Z]{3})(\d{1,4})/.exec(c[0] || '');
+    const hit = m && _cited[m[2]];
+    return (hit ? '<b style="color:#f0b429">' : '<span>') + esc(c[0]) + '&nbsp;' +
+           c[1].toFixed(2) + (hit ? '</b>' : '</span>');
+  }).join('<br>');
+  $('pnote').textContent = st.both_poses || side === 'a' ? '' :
+      'no pose for this molecule';
+  $('pmask').style.display = 'flex';
+  fetch('cif/' + path).then(r => r.text()).then(txt => {
+    const el = $('pview'); el.innerHTML = '';
+    _pv = $3Dmol.createViewer(el, {backgroundColor: '#0e1116'});
+    _pv.addModel(txt, 'cif');
+    applyPoseStyles();
+    _pv.zoomTo({chain: 'B'});
+    _pv.zoom(0.7);
+    _pv.render();
+  }).catch(e => { $('pview').innerHTML =
+      '<div style="padding:40px;color:#bbb">could not load the pose: ' + esc(e.message) + '</div>'; });
+}
+
+function applyPoseStyles() {
+  if (!_pv) { return; }
+  const cart = $('pc-cartoon').checked, surf = $('pc-pocket').checked,
+        sticks = $('pc-sticks').checked, hb = $('pc-hbonds').checked, withH = $('pc-h').checked,
+        labels = $('pc-labels').checked;
+  _pv.setStyle({}, {});
+  if (cart) { _pv.setStyle({chain: 'A'}, {cartoon: {color: 'spectrum', opacity: 0.85}}); }
+  if (sticks) {
+    _pv.addStyle({chain: 'A', byres: true, within: {distance: POCKET_R, sel: {chain: 'B'}}},
+                 {stick: {radius: 0.12, colorscheme: 'whiteCarbon'}});
+  }
+  // a residue the reason names is drawn thicker whether or not it reached the pocket radius --
+  // if the paper's Phe902 is nowhere near this ligand, the reviewer needs to SEE that
+  const citedNums = Object.keys(_cited).map(Number);
+  if (citedNums.length) {
+    _pv.addStyle({chain: 'A', resi: citedNums, byres: true},
+                 {stick: {radius: 0.22, colorscheme: 'yellowCarbon'}});
+  }
+  _pv.setStyle({chain: 'B'}, {stick: {colorscheme: 'magentaCarbon', radius: 0.18}});
+  // a cofold carries no hydrogens; saying so beats a checkbox that silently does nothing
+  if (withH) {
+    const m = _pv.getModel();
+    const n = m ? m.selectedAtoms({elem: 'H'}).length : 0;
+    $('pnote').textContent = n ? '' : 'this pose has no hydrogens — they were not modelled';
+  }
+  // ONE LABEL PER RESIDUE, placed on its atom nearest the ligand. addResLabels() would put a
+  // label on every atom of every residue, which at 20-odd pocket residues is an unreadable wall
+  // of text, and it offers no way to colour the cited ones differently.
+  _pv.removeAllLabels();
+  if (labels) {
+    const m = _pv.getModel();
+    const lig = m ? m.selectedAtoms({chain: 'B'}) : [];
+    const near = m ? m.selectedAtoms(
+        {chain: 'A', byres: true, within: {distance: POCKET_R, sel: {chain: 'B'}}}) : [];
+    // resi as NUMBERS: a string here silently selects nothing in 3Dmol, which would look exactly
+    // like "the paper's residue is not in the structure"
+    const citeNums = Object.keys(_cited).map(Number);
+    const cite = (m && citeNums.length)
+        ? m.selectedAtoms({chain: 'A', resi: citeNums, byres: true}) : [];
+    const best = {};         // resi -> {atom, d} for the atom closest to any ligand atom
+    for (const a of near.concat(cite)) {
+      if (!AA3[(a.resn || '').toUpperCase()]) { continue; }   // skip waters, ions, cofactors
+      let d = 1e9;
+      for (const l of lig) {
+        const t = Math.hypot(a.x - l.x, a.y - l.y, a.z - l.z);
+        if (t < d) { d = t; }
+      }
+      const k = String(a.resi);
+      if (!(k in best) || d < best[k].d) { best[k] = {a: a, d: d}; }
+    }
+    // Labels are pushed ~1.6 A outward from the ligand centre and the cited ones are drawn LAST.
+    // 3Dmol does no label layout, so at 20-odd pocket residues they pile on top of each other and
+    // the one the reviewer came to read ends up underneath a neighbour.
+    const cen = {x: 0, y: 0, z: 0};
+    for (const l of lig) { cen.x += l.x / lig.length; cen.y += l.y / lig.length; cen.z += l.z / lig.length; }
+    const order = Object.keys(best).sort((p, q) => (_cited[p] ? 1 : 0) - (_cited[q] ? 1 : 0));
+    for (const k of order) {
+      const a = best[k].a, hit = _cited[k];
+      let vx = a.x - cen.x, vy = a.y - cen.y, vz = a.z - cen.z;
+      const n = Math.hypot(vx, vy, vz) || 1, s = 1.6 / n;
+      _pv.addLabel((a.resn || '?') + a.resi + (hit ? '  ' + best[k].d.toFixed(1) + 'Å' : ''),
+                   {position: {x: a.x + vx * s, y: a.y + vy * s, z: a.z + vz * s},
+                    fontSize: hit ? 13 : 11,
+                    fontColor: hit ? '#1a1407' : '#dfe6ef',
+                    backgroundColor: hit ? '#f0b429' : '#1b2430',
+                    backgroundOpacity: hit ? 0.95 : 0.6,
+                    borderThickness: hit ? 0.5 : 0, borderColor: '#f0b429',
+                    inFront: true, alignment: 'center'});
+    }
+    // THE GROUNDING LINE. Three different failures look identical in a 3D view -- the residue is
+    // there and touching the ligand, it is there but far away, or the number exists and carries a
+    // different amino acid (the numbering-offset case, 30.7% of cited residues in this corpus).
+    // Each one is named rather than left for the reviewer to infer from an absent label.
+    const notes = [];
+    for (const k of Object.keys(_cited)) {
+      const want = _cited[k];
+      const any = m ? m.selectedAtoms({chain: 'A', resi: [Number(k)]}) : [];
+      if (!any.length) { notes.push(want + k + ': not in this structure'); }
+      else if ((any[0].resn || '').toUpperCase() !== want) {
+        notes.push(want + k + ': structure has ' + (any[0].resn || '?') + k);
+      } else if (!best[k] || best[k].d > POCKET_R) {
+        notes.push(want + k + ': ' + (best[k] ? best[k].d.toFixed(1) + ' Å from the ligand'
+                                              : 'present, beyond ' + POCKET_R + ' Å'));
+      }
+    }
+    $('pground').textContent = notes.join(' · ');
+  } else {
+    $('pground').textContent = '';
+  }
+  _pv.removeAllSurfaces();
+  if (surf) {
+    _pv.addSurface($3Dmol.SurfaceType.SAS, {opacity: 0.42, color: '#9fb0c4'},
+                   {chain: 'A', byres: true, within: {distance: POCKET_R, sel: {chain: 'B'}}});
+  }
+  if (hb) {
+    const m = _pv.getModel();
+    const P = m.selectedAtoms({chain: 'A', elem: ['N', 'O']});
+    const L = m.selectedAtoms({chain: 'B', elem: ['N', 'O']});
+    for (const a of P) {
+      for (const b of L) {
+        const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+        if (d > 2.5 && d < 3.5) {
+          _pv.addCylinder({start: {x: a.x, y: a.y, z: a.z}, end: {x: b.x, y: b.y, z: b.z},
+                           radius: 0.04, dashed: true, fromCap: 1, toCap: 1, color: 'orange'});
+        }
+      }
+    }
+  }
+  _pv.render();
+}
+
+function closePose() {
+  $('pmask').style.display = 'none';
+  if (_pv) { _pv.spin(false); _pv = null; }
+  $('pview').innerHTML = '';
+  $('pground').textContent = ''; _cited = {};
 }
 
 function renderProps(id, p, ref) {
@@ -488,4 +718,46 @@ $('gbtn').onclick = signIn;
 try { const w = localStorage.getItem(LS + '_who'); if (w) $('gmail').value = w; } catch (e) {}
 $('gmail').focus();
 $('keys').onclick = e => { if (e.target.id === 'keys') $('keys').style.display = 'none'; };
+</script>
+
+<div id="pmask" role="dialog" aria-modal="true" aria-label="3D complex">
+  <div id="pcard">
+    <div id="phead"><b id="ptitle">complex</b>
+      <span class="sub">co-folded model &mdash; not a crystal structure</span>
+      <button id="pclose" aria-label="close">&times;</button></div>
+    <div id="pbody">
+      <div id="pview"></div>
+      <div id="popts">
+        <h4>show</h4>
+        <label><input type="checkbox" id="pc-cartoon"> cartoon</label>
+        <label><input type="checkbox" id="pc-pocket" checked> pocket surface</label>
+        <label><input type="checkbox" id="pc-sticks" checked> pocket sticks</label>
+        <label><input type="checkbox" id="pc-hbonds" checked> polar contacts</label>
+        <label><input type="checkbox" id="pc-labels" checked> residue labels</label>
+        <label><input type="checkbox" id="pc-h"> hydrogens</label>
+        <label><input type="checkbox" id="pc-spin"> spin</label>
+        <button id="pc-reset" type="button" style="margin-top:8px">reset view</button>
+        <h4 style="margin-top:12px">contacts</h4>
+        <div class="res" id="pres"></div>
+        <div class="note" id="pnote"></div>
+        <div class="note" id="pground" style="color:#f0b429"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://3Dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
+<script>
+document.addEventListener('change', e => {
+  if (e.target.matches && e.target.matches('#popts input[type=checkbox]')) {
+    if (e.target.id === 'pc-spin') { if (_pv) { _pv.spin(e.target.checked ? 'y' : false); } }
+    else { applyPoseStyles(); }
+  }
+});
+document.addEventListener('click', e => {
+  if (e.target.id === 'pclose' || e.target.id === 'pmask') { closePose(); }
+  if (e.target.id === 'pc-reset' && _pv) { _pv.zoomTo({chain: 'B'}); _pv.zoom(0.7); _pv.render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('pmask').style.display === 'flex') { closePose(); }
+});
 </script>
