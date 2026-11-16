@@ -189,3 +189,20 @@ table, geometry and distances kept. The swap is the pocket's null.
 | multi-chain | 704 complex/PPI/chimeric triplets are foldable but need a multi-chain queue, which `w4_make_cofold_jobs.py` cannot emit (one protein entity per YAML). 485 have a single-chain pose already; whether that pose's site is complete has to be decided per target |
 | ceiling | if the queue runs dry: 9k arm 7,098 → **8,185**; 5k arm 2,971 → 3,451 |
 | P3 | measured and correct, not yet applied to a corpus |
+| **unextracted papers** | the 16,791 triplets come from **1,330 papers: 537 from `paper_extract/pdfs_top1000` and 793 from `pdfs_next1k`**. `pdfs_next2k` (690 ChEMBL papers) and `pdfs_v4` (684) have produced **zero** triplets — they were downloaded and never fed in. They sit at the SAME median rank (13.6k / 12.6k vs next1k's 12.7k) and the same median `est_sar_pairs` (76 / 82 vs 82), so at next1k's observed yield (83% of papers, 10.6 triplets each) they are worth **≈12,000 more triplets ≈ 5,000 more trainable rows** — more than the cofold gap buys. Extraction is LLM work, not GPU work, so it does not compete with training |
+
+### Paper provenance, measured 2026-11-16
+
+| pool | PDFs | ChEMBL papers | median rank | median est_sar_pairs | papers that yielded | triplets | per paper |
+|---|---|---|---|---|---|---|---|
+| `pdfs_top1000` | 988 | 972 | 497 | 773 | 537 | 8,135 | 15.1 |
+| `pdfs_next1k` | 997 | 957 | 12,686 | 82 | 793 | 8,396 | 10.6 |
+| `pdfs_next2k` | 695 | 690 | 13,603 | 76 | **0** | 0 | — |
+| `pdfs_v4` | 690 | 684 | 12,625 | 82 | **0** | 0 | — |
+
+Ranking is `data/literature_intent_papers_ranked.csv` (41,622 papers, ordered by estimated SAR
+pairs). `pdfs_top1000` is its head; the other pools were filled by what was downloadable, which is
+why they spread to rank 41k. 31 papers that DID yield triplets have no PDF on disk under a matching
+DOI, and 598 papers in the two used pools yielded nothing — attempted and empty, or never reached;
+the v53 run left no per-paper log to tell them apart, and `data/source_papers/batches*` is an
+earlier covalent stream (134 ChEMBL papers, 4 of which produced triplets), not this provenance.
