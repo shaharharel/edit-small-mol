@@ -196,10 +196,25 @@ CFG = dict(
 )
 
 
-class AlpacaSFT(Dataset):
-    """Alpaca rows -> (input_ids, labels) with the prompt span masked to -100."""
+SMILES_MARK = '\nSMILES:'
 
-    def __init__(self, rows, tok, max_length):
+
+class AlpacaSFT(Dataset):
+    """Alpaca rows -> (input_ids, labels) with the prompt span masked to -100.
+
+    ALSO carries, per token, WHICH SEGMENT it belongs to (1 = the design rationale, 2 = the
+    molecule, 0 = masked prompt) and, per row, the number of training rows that share its
+    rationale. Both are inert unless a weighting flag is set, and neither changes the ids.
+
+    WHY THE SEGMENT HAS TO BE KNOWN AT ALL. The completion is two different kinds of target
+    welded together and they are learned at completely different rates -- one rationale in the
+    literature corpus is attached to a mean of 7.73 rows (the author's analogue series under one
+    stated reason), so by epoch 0.25 the model has seen each unique rationale 1.93 times while
+    having seen each molecule once. A single scalar loss cannot show that, and a single gradient
+    weight cannot fix it.
+    """
+
+    def __init__(self, rows, tok, max_length, multiplicity=None):
         self.ex = []
         self.n_label_tokens = 0
         for r in rows:
@@ -213,16 +228,26 @@ class AlpacaSFT(Dataset):
                     'pair %s is %d tokens, over max_length=%d. Raise max_length; do not truncate.'
                     % (r['pair'], len(ids), max_length))
             self.n_label_tokens += len(c_ids)
+            # The boundary is taken by tokenising the rationale PREFIX, not by searching the token
+            # stream for the marker: the marker's tokenisation depends on the character before it,
+            # so a token-level search lands a token or two out on some rows.
+            comp = r['completion']
+            cut = comp.find(SMILES_MARK)
+            n_reason = (len(tok(comp[:cut], add_special_tokens=False)['input_ids'])
+                        if cut >= 0 else len(c_ids))
+            seg = ([0] * len(p_ids) + [1] * n_reason + [2] * (len(c_ids) - n_reason))
+            k = (multiplicity or {}).get(r.get('sentence'), 1)
             self.ex.append({'input_ids': ids,
                             'labels': [-100] * len(p_ids) + c_ids,
-                            'pair': r['pair']})
+                            'seg': seg, 'k': k, 'pair': r['pair']})
 
     def __len__(self):
         return len(self.ex)
 
     def __getitem__(self, i):
         e = self.ex[i]
-        return {'input_ids': e['input_ids'], 'labels': e['labels']}
+        return {'input_ids': e['input_ids'], 'labels': e['labels'],
+                'seg': e['seg'], 'k': e['k']}
 
 
 def collate(batch, pad_id=None):
@@ -230,14 +255,17 @@ def collate(batch, pad_id=None):
     # set_special_ids() has had a chance to switch vocabularies.
     pad_id = PAD_ID if pad_id is None else pad_id
     n = max(len(b['input_ids']) for b in batch)
-    ids, lab, att = [], [], []
+    ids, lab, att, seg, kk = [], [], [], [], []
     for b in batch:
         k = n - len(b['input_ids'])
         ids.append(b['input_ids'] + [pad_id] * k)
         lab.append(b['labels'] + [-100] * k)
+        seg.append(b.get('seg', [0] * len(b['input_ids'])) + [0] * k)
+        kk.append(float(b.get('k', 1)))
         att.append([1] * len(b['input_ids']) + [0] * k)
     return {'input_ids': torch.tensor(ids), 'labels': torch.tensor(lab),
-            'attention_mask': torch.tensor(att)}
+            'attention_mask': torch.tensor(att), 'seg': torch.tensor(seg),
+            'k': torch.tensor(kk)}
 
 
 def build_tokenizer(model_path, model_name=None):
@@ -375,9 +403,100 @@ def main():
                          'epoch. Below 1.0 the trainer switches to step-based strategies, with '
                          'save_steps == eval_steps because load_best_model_at_end requires the '
                          'save points to be a superset of the eval points.')
+    # ---- the literature-corpus arms. Each one answers a measured defect; defaults are OFF so
+    # every earlier run reproduces from this same script.
+    ap.add_argument('--reason-weight', dest='reason_weight', choices=['none', 'inv_k'],
+                    default='none',
+                    help='inv_k scales a row\'s RATIONALE tokens by 1/k, k = how many training '
+                         'rows share that rationale. The literature corpus has k = 7.73 on average '
+                         '(6,674 rows, 2,391 distinct rationales, max 60) because one design '
+                         'episode is attached to every pair in the author\'s series, so by epoch '
+                         '0.25 the model has seen each unique rationale 1.93 times and each '
+                         'molecule once. This equalises the text gradient WITHOUT discarding the '
+                         'molecules, which is what dropping the duplicate rows does.')
+    ap.add_argument('--smiles-weight', dest='smiles_weight', type=float, default=1.0,
+                    help='scale the MOLECULE tokens. The normaliser is the weight sum, so this '
+                         'changes the gradient\'s balance and not the step size.')
+    ap.add_argument('--eval-every-steps', dest='eval_every_steps', type=int, default=0,
+                    help='evaluate every N OPTIMIZER steps, overriding --eval-every. The '
+                         'literature runs report their best checkpoint at the FIRST evaluation '
+                         '(step 201 of a 242-step warmup), so the minimum they name is censored: '
+                         'it is somewhere in (0, 201] and a 201-step grid cannot tell 60 from 200.')
+    ap.add_argument('--lr', type=float, default=None, help='override CFG lr (default 1e-4)')
+    ap.add_argument('--lora-r', dest='lora_r', type=int, default=None,
+                    help='override LoRA rank; lora_alpha follows at 2r so the alpha/r ratio, '
+                         'which is the effective scale, is held fixed')
+    ap.add_argument('--warmup-steps', dest='warmup_steps', type=int, default=0,
+                    help='absolute warmup, overriding warmup_ratio. The ratio is taken against the '
+                         'CONFIGURED schedule, so a run configured for 10 epochs and stopped at 2 '
+                         'spends its whole useful life inside warmup -- which is exactly what '
+                         'chemdfm_lit9k did.')
     a = ap.parse_args()
 
     from transformers import EarlyStoppingCallback, Trainer, TrainingArguments, set_seed
+
+    class SegmentTrainer(Trainer):
+        """Per-token segment weights, and an eval loss reported per segment.
+
+        THE WEIGHT. A row's rationale tokens are scaled by `reason_w` and its molecule tokens by
+        `smiles_w`. With `--reason-weight inv_k` the rationale scale is 1/k, k being the number of
+        training rows sharing that rationale: the SUMMED text gradient over a group of 7 rows then
+        equals one unique rationale, while all 7 molecules still contribute in full. That is the
+        difference from deleting the duplicate rows, which throws the molecules away with them.
+
+        THE NORMALISER IS THE WEIGHT SUM, not the token count, so changing a weight changes which
+        tokens the gradient listens to and NOT the size of the step. Dividing by the token count
+        instead would make `--smiles-weight 0.3` a stealth learning-rate cut and the arm would not
+        be interpretable.
+
+        THE EVAL SPLIT is reported as `eval_reason_loss` and `eval_smiles_loss`, unweighted, so the
+        two segments can be read against each other across checkpoints. The scalar `eval_loss` that
+        early stopping selects on is left exactly as it was.
+        """
+
+        seg_cfg = {'reason_w': 1.0, 'smiles_w': 1.0, 'inv_k': False}
+
+        def __init__(self, *args, **kw):
+            super().__init__(*args, **kw)
+            self._seg = [0.0, 0, 0.0, 0]   # reason nll, reason n, smiles nll, smiles n
+
+        def compute_loss(self, model, inputs, return_outputs=False, **kw):
+            seg = inputs.pop('seg')
+            kvec = inputs.pop('k')
+            labels = inputs.pop('labels')
+            out = model(**inputs)
+            logits = out.logits[:, :-1].float()
+            tgt, sg = labels[:, 1:], seg[:, 1:]
+            keep = tgt.ne(-100)
+            lp = torch.log_softmax(logits, dim=-1)
+            nll = -lp.gather(2, tgt.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+            c = self.seg_cfg
+            rw = (1.0 / kvec.clamp(min=1.0)) if c['inv_k'] else torch.ones_like(kvec)
+            rw = rw.to(nll.dtype) * c['reason_w']
+            w = torch.where(sg == 1, rw[:, None].expand_as(nll),
+                            torch.full_like(nll, float(c['smiles_w'])))
+            w = w * keep
+            loss = (nll * w).sum() / w.sum().clamp(min=1e-6)
+            if not model.training:
+                for i, which in ((1, 0), (2, 2)):
+                    m = keep & (sg == i)
+                    self._seg[which] += float((nll * m).sum())
+                    self._seg[which + 1] += int(m.sum())
+            return (loss, out) if return_outputs else loss
+
+        def evaluate(self, *args, **kw):
+            self._seg = [0.0, 0, 0.0, 0]
+            m = super().evaluate(*args, **kw)
+            r, rn, sm, sn = self._seg
+            pref = kw.get('metric_key_prefix', 'eval')
+            if rn:
+                m['%s_reason_loss' % pref] = r / rn
+            if sn:
+                m['%s_smiles_loss' % pref] = sm / sn
+            m['%s_reason_tokens' % pref], m['%s_smiles_tokens' % pref] = rn, sn
+            self.log({k: v for k, v in m.items() if 'reason' in k or 'smiles' in k})
+            return m
+
     from peft import LoraConfig, get_peft_model
 
     set_seed(a.seed)
@@ -392,7 +511,14 @@ def main():
     if max_len != CFG['max_length']:
         print('max_length overridden: %d (CFG default %d)' % (max_len, CFG['max_length']))
         CFG['max_length'] = max_len          # so the dumped CFG records what actually ran
-    train_ds = AlpacaSFT(tr_rows, tok, max_len)
+    # Multiplicity is counted on the TRAINING half only, and the same table is handed to the
+    # validation set so an eval row's weight cannot depend on the val split's own composition.
+    import collections as _c
+    mult = _c.Counter(r.get('sentence') for r in tr_rows)
+    _k = sorted(mult.values())
+    print('[%s] rationales: %d distinct over %d rows | multiplicity mean %.2f median %d max %d'
+          % (tag, len(mult), len(tr_rows), sum(_k) / max(1, len(_k)), _k[len(_k) // 2], _k[-1]))
+    train_ds = AlpacaSFT(tr_rows, tok, max_len, multiplicity=mult)
     if a.val_limit and len(va_rows) > a.val_limit:
         # deterministic stride, not the head: val is ordered by target, so the first N rows are
         # a handful of targets and the loss would track those rather than the split
@@ -400,7 +526,7 @@ def main():
         va_rows = [va_rows[int(i * step)] for i in range(a.val_limit)]
         # `tag` is built later in main(); printing it here crashed every launch
         print('val subsampled to %d rows for model selection' % len(va_rows))
-    val_ds = AlpacaSFT(va_rows, tok, max_len)
+    val_ds = AlpacaSFT(va_rows, tok, max_len, multiplicity=mult)
     tag = '%s/%s/s%d' % (a.model, a.arm, a.seed)
     print('[%s] train %d  val %d  label tokens train=%d val=%d  (0 truncated by construction)'
           % (tag, len(train_ds), len(val_ds), train_ds.n_label_tokens, val_ds.n_label_tokens))
@@ -409,6 +535,10 @@ def main():
     model.config.use_cache = False
     if CFG['gradient_checkpointing']:
         model.enable_input_require_grads()
+    if a.lr:
+        CFG['lr'] = a.lr
+    if a.lora_r:
+        CFG['lora_r'], CFG['lora_alpha'] = a.lora_r, 2 * a.lora_r
     model = get_peft_model(model, LoraConfig(
         r=CFG['lora_r'], lora_alpha=CFG['lora_alpha'], lora_dropout=CFG['lora_dropout'],
         bias='none', task_type='CAUSAL_LM', target_modules=CFG['target_modules']))
@@ -420,8 +550,9 @@ def main():
     # conversion goes through grad_accum. A quarter-epoch cadence on 9,453 rows at an effective
     # batch of 8 is every 295 optimizer steps.
     steps_per_epoch = max(1, len(train_ds) // (CFG['per_device_batch'] * CFG['grad_accum']))
-    stepwise = a.eval_every < 1.0
-    eval_steps = max(1, int(round(a.eval_every * steps_per_epoch))) if stepwise else None
+    stepwise = a.eval_every < 1.0 or a.eval_every_steps > 0
+    eval_steps = (a.eval_every_steps if a.eval_every_steps
+                  else (max(1, int(round(a.eval_every * steps_per_epoch))) if stepwise else None))
     patience = a.patience if a.patience is not None else CFG['early_stopping_patience']
     if stepwise:
         print('[%s] eval+save every %d optimizer steps (%.2f epoch, %d per epoch); patience %d '
@@ -437,7 +568,7 @@ def main():
         gradient_accumulation_steps=CFG['grad_accum'],
         learning_rate=CFG['lr'],
         lr_scheduler_type=CFG['lr_scheduler'],
-        warmup_ratio=CFG['warmup_ratio'],
+        warmup_ratio=CFG['warmup_ratio'] if not a.warmup_steps else 0.0,
         bf16=CFG['bf16'],
         logging_steps=20,
         save_strategy='steps' if stepwise else 'epoch',
@@ -457,6 +588,8 @@ def main():
         data_seed=a.seed,
         remove_unused_columns=False,
     )
+    if a.warmup_steps:
+        targs['warmup_steps'] = a.warmup_steps
     if stepwise:
         targs['save_steps'] = eval_steps
         targs['eval_steps'] = eval_steps
@@ -470,10 +603,16 @@ def main():
                      data_collator=collate)
     if a.select == 'val_loss':
         tr_kwargs['callbacks'] = [EarlyStoppingCallback(early_stopping_patience=patience)]
+    SegmentTrainer.seg_cfg = {'reason_w': 1.0, 'smiles_w': a.smiles_weight,
+                              'inv_k': a.reason_weight == 'inv_k'}
+    print('[%s] reason weight %s | smiles weight %.2f | eval every %s steps | warmup %s | lr %g '
+          '| lora r %d' % (tag, a.reason_weight, a.smiles_weight, eval_steps,
+                           a.warmup_steps or ('%.0f%%' % (100 * CFG['warmup_ratio'])),
+                           CFG['lr'], CFG['lora_r']))
     try:
-        trainer = Trainer(processing_class=tok, **tr_kwargs)
+        trainer = SegmentTrainer(processing_class=tok, **tr_kwargs)
     except TypeError:
-        trainer = Trainer(tokenizer=tok, **tr_kwargs)
+        trainer = SegmentTrainer(tokenizer=tok, **tr_kwargs)
 
     ckpts, bad_ckpts = usable_checkpoints(a.out)
     resume = bool(ckpts) and a.resume == 'auto'
