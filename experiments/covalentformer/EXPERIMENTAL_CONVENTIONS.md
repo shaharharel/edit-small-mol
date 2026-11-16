@@ -76,6 +76,14 @@ Two label sources. Everything else is a filter on one of them.
 ### 3b. PocketPair-literature — the authors' own reasons, from papers
 
 Built from `data/lit_triplets/lit_triplets_retargeted.jsonl` (**13,502 triplets**, 98+ papers).
+Upstream: `lit_triplets_v53.jsonl` holds **16,791**; the 3,289 lost at `withassay` are pairs for
+which no single ChEMBL assay carries a value for *both* compounds, so they have no potency delta.
+
+**There is exactly one triplet per (paper, pair)** — checked at both stages, 16,791 of 16,791 and
+13,502 of 13,502. A pair is therefore never represented twice under different targets, which means
+(a) the 4,700 non-single-protein rows are 4,700 pairs we lose outright, not alternate readings of
+pairs we already hold, and (b) if a paper measured one pair against several proteins, we currently
+keep one of them. That second one is an unexploited source of triplets and has not been sized.
 A triplet is (input molecule, analogue, the author's reason) + target + potency delta in that paper's
 own assay. 8,847 are `design_reason` (stated before the result was known), 4,655 `post_hoc`.
 
