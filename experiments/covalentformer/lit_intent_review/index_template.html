@@ -372,6 +372,12 @@ function renderStruct(x) {
 // undefined -- the pose card failed with "POCKET_R is not defined" on every open.
 var _pv = null;
 const POCKET_R = 5;          // the radius, in angstrom, that counts as "pocket" around the ligand
+// THE SECOND SHELL IS SHOWN EVEN THOUGH IT IS NOT IN THE PROMPT. 28.5% of the residues these
+// reasons correctly name sit 4-8 A from the ligand -- the wall a group is being grown towards,
+// not a contact it already makes ("the solvent-exposed shelf adjacent to Phe902"). Showing only
+// what is inside 5 A made those look like unsupported claims when they are ordinary medicinal
+// chemistry. They are drawn thinner and labelled dimmer so the distinction stays visible.
+const SHELL_R = 8;
 
 // RESIDUES THE STATED REASON NAMES. A reviewer's actual job on a pocket claim is to check whether
 // the residue the paper names is where the paper says it is, and until now the viewer gave them a
@@ -422,9 +428,14 @@ function applyPoseStyles() {
   if (!_pv) { return; }
   const cart = $('pc-cartoon').checked, surf = $('pc-pocket').checked,
         sticks = $('pc-sticks').checked, hb = $('pc-hbonds').checked, withH = $('pc-h').checked,
-        labels = $('pc-labels').checked;
+        labels = $('pc-labels').checked, shell = $('pc-shell').checked;
   _pv.setStyle({}, {});
   if (cart) { _pv.setStyle({chain: 'A'}, {cartoon: {color: 'spectrum', opacity: 0.85}}); }
+  if (shell) {
+    // drawn FIRST so the 5 A sticks overwrite it on the residues that are in both
+    _pv.addStyle({chain: 'A', byres: true, within: {distance: SHELL_R, sel: {chain: 'B'}}},
+                 {stick: {radius: 0.045, colorscheme: 'whiteCarbon', opacity: 0.55}});
+  }
   if (sticks) {
     _pv.addStyle({chain: 'A', byres: true, within: {distance: POCKET_R, sel: {chain: 'B'}}},
                  {stick: {radius: 0.12, colorscheme: 'whiteCarbon'}});
@@ -451,7 +462,8 @@ function applyPoseStyles() {
     const m = _pv.getModel();
     const lig = m ? m.selectedAtoms({chain: 'B'}) : [];
     const near = m ? m.selectedAtoms(
-        {chain: 'A', byres: true, within: {distance: POCKET_R, sel: {chain: 'B'}}}) : [];
+        {chain: 'A', byres: true,
+         within: {distance: (shell ? SHELL_R : POCKET_R), sel: {chain: 'B'}}}) : [];
     // resi as NUMBERS: a string here silently selects nothing in 3Dmol, which would look exactly
     // like "the paper's residue is not in the structure"
     const citeNums = Object.keys(_cited).map(Number);
@@ -475,15 +487,17 @@ function applyPoseStyles() {
     for (const l of lig) { cen.x += l.x / lig.length; cen.y += l.y / lig.length; cen.z += l.z / lig.length; }
     const order = Object.keys(best).sort((p, q) => (_cited[p] ? 1 : 0) - (_cited[q] ? 1 : 0));
     for (const k of order) {
-      const a = best[k].a, hit = _cited[k];
+      const a = best[k].a, hit = _cited[k], far = best[k].d > POCKET_R;
       let vx = a.x - cen.x, vy = a.y - cen.y, vz = a.z - cen.z;
       const n = Math.hypot(vx, vy, vz) || 1, s = 1.6 / n;
-      _pv.addLabel((a.resn || '?') + a.resi + (hit ? '  ' + best[k].d.toFixed(1) + 'Å' : ''),
+      // a cited residue always carries its distance, so "names it but it is 7 A away" reads as
+      // the second-shell argument it usually is rather than as a silent miss
+      _pv.addLabel((a.resn || '?') + a.resi + (hit || far ? '  ' + best[k].d.toFixed(1) + 'Å' : ''),
                    {position: {x: a.x + vx * s, y: a.y + vy * s, z: a.z + vz * s},
-                    fontSize: hit ? 13 : 11,
-                    fontColor: hit ? '#1a1407' : '#dfe6ef',
+                    fontSize: hit ? 13 : (far ? 10 : 11),
+                    fontColor: hit ? '#1a1407' : (far ? '#8e9bab' : '#dfe6ef'),
                     backgroundColor: hit ? '#f0b429' : '#1b2430',
-                    backgroundOpacity: hit ? 0.95 : 0.6,
+                    backgroundOpacity: hit ? 0.95 : (far ? 0.35 : 0.6),
                     borderThickness: hit ? 0.5 : 0, borderColor: '#f0b429',
                     inFront: true, alignment: 'center'});
     }
@@ -498,9 +512,14 @@ function applyPoseStyles() {
       if (!any.length) { notes.push(want + k + ': not in this structure'); }
       else if ((any[0].resn || '').toUpperCase() !== want) {
         notes.push(want + k + ': structure has ' + (any[0].resn || '?') + k);
-      } else if (!best[k] || best[k].d > POCKET_R) {
-        notes.push(want + k + ': ' + (best[k] ? best[k].d.toFixed(1) + ' Å from the ligand'
-                                              : 'present, beyond ' + POCKET_R + ' Å'));
+      } else if (!best[k]) {
+        notes.push(want + k + ': present, beyond ' + (shell ? SHELL_R : POCKET_R) + ' Å');
+      } else if (best[k].d > SHELL_R) {
+        notes.push(want + k + ': ' + best[k].d.toFixed(1) + ' Å — not this site');
+      } else if (best[k].d > POCKET_R) {
+        // 28.5% of correctly-named residues live here. It is the wall a group is grown towards,
+        // not an error, and calling it one would train reviewers to reject good chemistry.
+        notes.push(want + k + ': ' + best[k].d.toFixed(1) + ' Å — second shell, not a contact');
       }
     }
     $('pground').textContent = notes.join(' · ');
@@ -734,6 +753,7 @@ $('keys').onclick = e => { if (e.target.id === 'keys') $('keys').style.display =
         <label><input type="checkbox" id="pc-sticks" checked> pocket sticks</label>
         <label><input type="checkbox" id="pc-hbonds" checked> polar contacts</label>
         <label><input type="checkbox" id="pc-labels" checked> residue labels</label>
+        <label><input type="checkbox" id="pc-shell" checked> second shell (5&ndash;8&nbsp;&Aring;)</label>
         <label><input type="checkbox" id="pc-h"> hydrogens</label>
         <label><input type="checkbox" id="pc-spin"> spin</label>
         <button id="pc-reset" type="button" style="margin-top:8px">reset view</button>
