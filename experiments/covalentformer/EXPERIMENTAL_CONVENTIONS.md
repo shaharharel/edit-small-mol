@@ -156,10 +156,47 @@ the task.
 **Pocket is worth ~0.07 nats at P1**: P0 0.9412 → P1 0.8685. Both on identical completions, so the
 difference is the prompt. P1 was still improving when it was cut off, so this is a floor.
 
-### Cross-corpus val loss is meaningless and is never reported
-66.9% of the 9k sits in a group sharing BOTH prompt and reason with a different answer (worst case
-44 answers to one question), which puts a **1.495-nat floor** under its loss that no model can
-cross. Every arm is therefore scored on **generated molecules over one common eval set**:
+### Why the literature runs peak in their first half epoch — measured 2026-11-17
+
+Three causes, in the order the evidence supports them. Two earlier explanations of mine are
+**withdrawn** at the bottom; they were wrong in a way that pointed at the wrong fix.
+
+**1. REASON MULTIPLICITY k = 7.73.** One extracted design episode is attached to several pairs from
+the same paper, so the 9k's 6,674 training rows carry only **2,391 distinct rationales** (mean 7.7
+rows per rationale, median 4, max 60). The 21k's multiplicity is **1.00** by construction. So at its
+first evaluation — epoch 0.25 — the 9k model has already seen each unique rationale **1.93 times**,
+while the 21k has seen each 0.25 times. *The literature runs are not stopping early. They are on
+their second pass through the prose when the first measurement is taken.* The answers inside a
+degenerate group are near-duplicates (same input molecule, mean pairwise Tanimoto 0.749, only 0.6%
+of groups differ in scaffold) — an author's analogue series under one stated reason, not noise.
+
+**2. THE BEST CHECKPOINT FALLS INSIDE LR WARMUP.** `warmup_ratio` is 0.03 of the *configured*
+schedule, and these runs are configured for 10 epochs:
+
+| run | max_steps | warmup steps | best checkpoint | peak LR reached? |
+|---|---|---|---|---|
+| `chemdfm_lit9k` | 8,060 | **242** | **step 201** | **no — ~83% of peak** |
+| `chemdfm_potency_21k` | 26,600 | 798 | step 7,980 | yes |
+
+We have never observed the literature corpus trained at a settled learning rate. And because the
+eval grid is 0.25 epoch = 201 steps, the 9k's minimum is **censored**: it is somewhere in (0, 201],
+and the grid cannot tell 60 steps from 200.
+
+**3. THE TWO VAL SETS MEASURE DIFFERENT THINGS, and the 21k's is the flattering one.** 21k val is
+split by ROW: 48.3% of its input molecules and 31.7% of its analogues also appear in training. 9k
+val is split by PAPER: 0.7%, zero shared papers, zero shared reasons. A rise on held-out papers is
+real generalisation decay; the 21k's monotone curve partly measures fit to molecules it has seen.
+Absolute losses are not comparable either — the 21k's reasons come from one labeller and are
+stylised and lower-entropy than 664 papers' prose.
+
+**WITHDRAWN.** (i) *"A 1.1-nat degeneracy floor stops the loss improving."* The figure is per ROW;
+`eval_loss` is a per-TOKEN mean, so over ~50-70 SMILES tokens it is about **0.02 nats/token**
+against a val loss of 1.25 — and a constant floor cannot make a loss *rise*. (ii) *"Compare at
+label-token budget, not epochs."* With per-device batch 1 the loss is a mean over each row's own
+completion tokens, so every row contributes a similar gradient norm regardless of length; the
+budget that matters is **optimizer steps**. In those units the three literature peaks are 208, 176
+and 242 steps — **near-constant regardless of corpus size**, which is what a schedule or
+multiplicity explanation predicts and a token-budget one does not. Every arm is therefore scored on **generated molecules over one common eval set**:
 `data/pocketpair_lit/lit_common_eval.jsonl` (202 prompts), plus
 `lit_common_eval_swap.jsonl` — the same 202 with another protein's residues substituted into the
 table, geometry and distances kept. The swap is the pocket's null.
