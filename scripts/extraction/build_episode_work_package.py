@@ -171,6 +171,27 @@ def main():
         t = json.loads(open(task).read())
         body = norm((t.get('body_text') or '') + ' ' + (t.get('caption_text') or ''))
     probs = []
+    # pdb_ids is a v5.4 PAPER-LEVEL field and is checked as a WARNING, never a failure: an empty
+    # list is the right answer for most papers, and a submission written against v5.3 must still
+    # pass rather than bounce for a key that did not exist when it was written.
+    if 'pdb_ids' not in d:
+        print('NOTE: no "pdb_ids" key. v5.4 asks for every PDB accession the paper mentions, as '
+              'a list of 4-character codes; an empty list is correct when it mentions none.')
+    else:
+        ids = d.get('pdb_ids')
+        if not isinstance(ids, list):
+            probs.append('"pdb_ids" must be a list (use [] when the paper cites none)')
+        else:
+            bad = [x for x in ids
+                   if not (isinstance(x, str) and re.fullmatch(r'[1-9][A-Za-z0-9]{3}', x))]
+            if bad:
+                probs.append('"pdb_ids" entries must be 4-character PDB accessions like "1N1M"; '
+                             'these are not: %s' % ', '.join(map(str, bad[:5])))
+            if body:
+                missing = [x for x in ids if isinstance(x, str) and norm(x) not in body]
+                if missing:
+                    probs.append('"pdb_ids" lists codes that do not occur in this paper: %s'
+                                 % ', '.join(missing[:5]))
     if 'episodes' not in d:
         probs.append('no "episodes" key (an empty list is a valid answer, but the key '
                      'must be there)')

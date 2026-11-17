@@ -1,5 +1,18 @@
 #!/usr/bin/env python
-"""v5.3 extraction: design EPISODES from rationale-bearing sections, then linked to compounds.
+"""v5.4 extraction: design EPISODES from rationale-bearing sections, then linked to compounds.
+
+WHAT v5.4 ADDS, AND NOTHING ELSE. One paper-level field, `pdb_ids`. The episode instructions are
+byte-identical to v5.3, which was validated on 10 papers against a 3-reviewer panel carrying 30
+hidden controls; changing them would throw that validation away. The 1,384-paper round shipped
+under v5.3 and is unaffected -- its package is already out and is never rebuilt from this file.
+
+WHY. 31.9% of the residue mentions in the rationales we have collected name a position that
+exists in our folded structure but carries a DIFFERENT amino acid: the paper is counting from
+another origin. A per-target constant offset, pocket-validated, fixes 185 of them and is now
+exhausted -- recalibrating it against 519 new cofolds bought 24 more. Of what remains, 96% sits
+on targets where no constant offset survives the test. The missing information is which numbering
+the authors used, and measured over a 600-paper sample only 6.0% state it, while 33.7% cite a PDB
+entry that pins it exactly.
 
 WHAT v1 GOT WRONG, measured. v1 extracted SENTENCES THAT PAIR COMPOUNDS and asked for the
 purpose "in their words". Both halves were wrong, and the metrics say how wrong:
@@ -311,9 +324,29 @@ carried one. State the decision; the provenance already lives in `evidence_quote
   NOT THIS: pooling the compounds that SUPPORTED a trend with the ones that REFUTED it under a
             single rationale. Each analogue carries its own outcome_direction.
 
+ONE MORE THING, AT THE PAPER LEVEL -- `pdb_ids`
+
+Papers number residues their own way. A serine-protease paper writes Ser195 because every paper
+in that field has written Ser195 for thirty years; the same residue is 419 in the sequence we
+fold from. We cannot reconcile those without knowing which numbering the authors used, and
+measured over 600 papers only 6% ever say so outright -- but 34% cite a PDB entry, and a PDB
+entry carries the exact author numbering the paper's residue numbers follow.
+
+So: list EVERY PDB accession the paper mentions, as a flat list of 4-character codes
+("1N1M", "4OHM"). Take them wherever they appear -- the text, a figure caption, a methods
+section, a table of crystallographic statistics. Include structures the authors SOLVED and
+structures they merely USED or docked into; we can tell those apart later and would rather have
+both. Uppercase them. If the paper mentions none, return an empty list -- that is a normal
+answer for most papers and is not a failure.
+
+This is the whole of the new requirement. Do not go looking for structures the paper does not
+cite, do not infer a code from a protein name, and do not let this change anything about how you
+read the paper for episodes.
+
 Return ONE json object, no prose, no code fence:
 {"paper": "<doc id as given>",
  "n_rationale_passages_found": <int>,
+ "pdb_ids": ["1N1M", "4OHM"],
  "episodes": [
    {"reason_verbatim": "...", "design_rationale": "...", "evidence_quote": "...",
     "evidence_section": "...", "intent_class": "...", "endpoint": "...", "basis": "...",
