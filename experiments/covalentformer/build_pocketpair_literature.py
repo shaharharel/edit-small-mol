@@ -68,6 +68,15 @@ def main():
     # ---- v2 FLAGS. All default OFF, so the published v1 corpora stay reproducible from this
     # same script. Each one answers a defect the QA round measured, and each is listed with the
     # measurement that justifies it.
+    ap.add_argument('--table-radius', dest='table_radius', type=float, default=4.0,
+                    help='the per-atom contact table cutoff. 4.0 is what every published arm was '
+                         'built with; 5.0 is the measured improvement and should be the default '
+                         'for new builds. Of the residue mentions in literature rationales that '
+                         'are correct and within 5 A, 61.7%% are already in the 4 A table, 22.1%% '
+                         'sit in the 4-5 A band this cutoff decides, and 16.2%% are inside 4 A but '
+                         'invisible to a table that lists one partner per LIGAND atom. Counting '
+                         'residues, widening buys little (11.5 -> 12.1); counting what chemists '
+                         'actually cite, it buys more than the per-residue block does.')
     ap.add_argument('--residue-block-A', dest='residue_block_A', type=float, default=0.0,
                     help='append a line naming EVERY residue within this many angstroms of any '
                          'ligand atom. The per-atom table lists only the NEAREST protein atom '
@@ -191,7 +200,7 @@ def main():
                 lines, missing = [], []
                 for L in lig:
                     best, bd = w3.nearest(L, prot)
-                    if best is None or bd > 4.0:
+                    if best is None or bd > a.table_radius:
                         missing.append(L['name'])
                         continue
                     typ, ang = ev4.type_contact(L['el'], best, bd)
@@ -240,12 +249,12 @@ def main():
             'TARGET: %s\n'
             'INPUT SMILES: %s\n\n'
             'MEASURED POCKET CONTACTS of the input ligand, one row per heavy atom '
-            '(nearest protein atom within 4.0 A):\n'
+            '(nearest protein atom within %.1f A):\n'
             'atom  el faces           chain  dist   ang | interaction\n'
-            '%s\n' % (tname, r['input_smiles'], '\n'.join(lines)))
+            '%s\n' % (tname, r['input_smiles'], a.table_radius, '\n'.join(lines)))
         if missing:
-            prompt += ('NOTHING WITHIN 4.0 A (listed, so the table is complete): %s\n'
-                       % ', '.join(missing))
+            prompt += ('NOTHING WITHIN %.1f A (listed, so the table is complete): %s\n'
+                       % (a.table_radius, ', '.join(missing)))
         prompt += block
         prompt += '\n### Response:\n'
         reason = ' '.join((r['reason'] or '').split())
