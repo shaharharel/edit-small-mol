@@ -38,11 +38,16 @@ import os
 
 
 def curves(run):
+    # An arm that has been ruled out gets its checkpoints deleted to keep the disk under the
+    # floor, but its CURVE is the result and must survive that. The run-root copy is where the
+    # retired arms keep theirs; checkpoints are preferred when they are still present.
     cks = sorted(glob.glob(os.path.join(run, 'checkpoint-*')),
                  key=lambda p: int(p.rsplit('-', 1)[1]))
-    if not cks:
+    path = (os.path.join(cks[-1], 'trainer_state.json') if cks
+            else os.path.join(run, 'trainer_state.json'))
+    if not os.path.exists(path):
         return None
-    s = json.load(open(os.path.join(cks[-1], 'trainer_state.json')))
+    s = json.load(open(path))
     tot, seg = {}, {}
     for h in s['log_history']:
         if 'eval_loss' in h:
