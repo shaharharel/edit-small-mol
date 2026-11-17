@@ -1,0 +1,31 @@
+PAIR P002054   target O14744   tanimoto 0.571
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2cc[nH]c2cc1Br
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br GLU435.CG       A      3.24     - | hydrophobic contact
+C10   C  LEU437.O        A      3.43     - | polar/apolar packing
+C2    C  PHE327.CE2      A      3.50     - | hydrophobic contact
+C3    C  PHE327.CD1      A      3.31     - | hydrophobic contact
+C4    C  PHE327.CE1      A      3.29     - | hydrophobic contact
+C6    C  SER578.O        A      3.22     - | polar/apolar packing
+C7    C  TRP579.CD1      A      3.46     - | hydrophobic contact
+C8    C  GLU444.OE2      A      3.38     - | polar/apolar packing
+N11   N  GLU444.OE1      A      2.73   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+N5    N  SER578.O        A      2.74    98 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 29 deg off, X-D..A 98 deg)
+N9    N  GLU444.OE2      A      2.63     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU444, SER578, GLU435, LEU437, PHE327, LYS333, TRP579, LEU436, GLY438, PRO314
+    4.5 - 6.0 A                                          LEU312, SER439, TYR334, PHE580
+    6.0 - 8.0 A                                          LEU319, VAL503, VAL326, PHE577, THR323, ASN443, GLU328, TYR324, PRO311, TYR337, PRO370, GLY365, LEU371, PHE555, ASP330, GLN313, SER434, ALA441, PHE440, ILE567, SER310
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc2cc[nH]c2cc1C(F)(F)F
+EDIT: the analogue adds 3 heavy atoms to the input molecule (11 -> 14)
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C2     ATTACHMENT POINT (new group added here)

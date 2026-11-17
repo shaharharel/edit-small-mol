@@ -1,0 +1,33 @@
+PAIR P003002   target P06276   tanimoto 0.898
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#CCN1CCCC(CN(CCOC)C(=O)c2ccc3ccccc3c2)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAO   C  ASP70.N         A      3.81     - | polar/apolar packing
+CAP   C  THR120.CG2      A      3.25     - | hydrophobic contact
+CAQ   C  ASP70.CG        A      3.44     - | hydrophobic contact
+CAS   C  PRO285.O        A      3.99     - | polar/apolar packing
+CAT   C  PRO285.O        A      3.88     - | polar/apolar packing
+CAU   C  GLY117.N        A      3.83     - | polar/apolar packing
+CAV   C  GLY117.CA       A      3.65     - | hydrophobic contact
+CAW   C  GLY117.CA       A      3.65     - | hydrophobic contact
+CAY   C  TRP231.CD2      A      3.72     - | hydrophobic contact
+CAZ   C  SER198.OG       A      3.11     - | polar/apolar packing
+CBA   C  SER198.OG       A      3.30     - | polar/apolar packing
+NAM   N  ASP70.OD1       A      3.95     - | SALT BRIDGE to ASP70.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+OAA   O  THR120.OG1      A      3.48   128 | H-bond, good geometry (donor THR120.OG1, ROTATABLE-H, acceptor 18 deg off, X-D..A 128 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAB, CAD, CAE, CAG, CAH, CAI, CAJ, CAK, CAL, CAN, CAR, CAX, NAC, OAF
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER198, THR120, ASP70, ASN68, GLY117, ILE69, TRP231, GLY116, PRO285, PHE329, SER287, PHE398, HIS438, LEU286, TYR332, VAL288
+    4.5 - 6.0 A                                          ALA328, ALA199, SER72, GLN119, GLN71, ASN83, TRP82
+    6.0 - 8.0 A                                          GLN67, PHE118, GLY115, SER224, THR284, GLU197, TRP430, MET437, ASN397, GLY121, ALA232, VAL331, SER79, GLY78, PRO84, ALA229, TYR440, ASN289, GLY200, LEU330, GLY225, THR327, PHE73, GLU325, ALA277
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C#CCN1CCC(CN(CCOC)C(=O)c2ccc3ccccc3c2)C1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (27 -> 26)
+site_of_change -- which rows above the edit touches:
+   CAJ    CHANGED

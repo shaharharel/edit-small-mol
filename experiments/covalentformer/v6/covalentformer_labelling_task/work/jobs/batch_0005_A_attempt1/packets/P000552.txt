@@ -1,0 +1,65 @@
+PAIR P000552   target P04977   tanimoto 0.653
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-10-21, 7 days BEFORE the analogue (deposited 2021-10-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]2O[C@H](O)[C@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  TRP26.CZ2       A      3.79     - | hydrophobic contact
+C2    C  TRP26.CH2       A      3.62     - | hydrophobic contact
+C2'   C  ASP11.OD1       A      3.57     - | polar/apolar packing
+C3'   C  ASP11.OD1       A      3.78     - | polar/apolar packing
+C3D   C  SER52.OG        A      3.37     - | polar/apolar packing
+C4    C  TRP26.CZ2       A      3.19     - | hydrophobic contact
+C4'   C  GLN42.OE1       A      3.28     - | polar/apolar packing
+C4D   C  HIS35.O         A      3.79     - | polar/apolar packing
+C5    C  ARG13.NH1       A      3.38     - | polar/apolar packing
+C5'   C  GLN42.OE1       A      3.90     - | polar/apolar packing
+C5D   C  SER41.CB        A      3.94     - | hydrophobic contact
+C6    C  ARG13.NH1       A      3.31     - | polar/apolar packing
+C8    C  TRP26.NE1       A      3.56     - | polar/apolar packing
+N1    N  ARG13.NH1       A      3.45   122 | H-bond, good geometry (donor ARG13.NH1, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+N3    N  TRP26.CH2       A      3.34     - | polar/apolar packing
+         ARG13.NH1              3.73     - | polar partner: polar/apolar packing
+N6    N  THR24.O         A      2.84   142 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 22 deg off, X-D..A 142 deg)
+N7    N  ARG13.NH2       A      3.48    97 | H-bond, good geometry (donor ARG13.NH2, ROTATABLE-H, acceptor 23 deg off, X-D..A 97 deg)
+N9    N  TRP26.CZ2       A      3.27     - | polar/apolar packing
+         ARG13.NH2              3.84     - | polar partner: polar/apolar packing
+O1A   O  ARG9.NH2        A      3.08     - | SALT BRIDGE to ARG9.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1B   O  ARG9.NH1        A      2.73     - | SALT BRIDGE to ARG9.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1D   O  LEU36.O         A      3.33   174 | polar contact, geometry poor (donor the ligand atom, ROTATABLE-H, acceptor 65 deg off, X-D..A 174 deg)
+O2'   O  SER12.OG        A      2.72   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+O2A   O  TRP26.NE1       A      2.85   113 | H-bond, good geometry (donor TRP26.NE1, FIXED-H, acceptor 13 deg off, X-D..A 113 deg)
+O2B   O  TYR63.OH        A      2.49   117 | H-bond, good geometry (donor TYR63.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 117 deg)
+O2D   O  TYR59.OH        A      3.48   145 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 35 deg off, X-D..A 145 deg)
+O3'   O  SER12.N         A      3.33   114 | H-bond, good geometry (donor SER12.N, FIXED-H, acceptor 15 deg off, X-D..A 114 deg)
+O3A   O  SER41.CB        A      3.86     - | polar/apolar packing
+O3D   O  GLU129.OE2      A      2.70   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 108 deg)
+O4'   O  GLN42.OE1       A      3.26     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+O4D   O  GLY38.CA        A      3.60     - | polar/apolar packing
+O5'   O  ARG9.NH2        A      3.31   145 | H-bond, good geometry (donor ARG9.NH2, ROTATABLE-H, acceptor 25 deg off, X-D..A 145 deg)
+PA    P  ARG9.NH2        A      3.83     - | polar/apolar packing
+PB    P  TYR63.OH        A      3.88     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1D, C2D, O5D
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR63, GLU129, SER12, ARG9, THR24, TRP26, GLN42, ARG13, LEU36, SER52, SER41, TYR59, GLY38, ASP11, HIS35, THR37, ALA25
+    4.5 - 6.0 A                                          THR125, TYR10, PHE50, VAL51, LEU131, VAL43, SER40, ARG39
+    6.0 - 8.0 A                                          THR53, PHE23, LEU123, SER48, SER46, GLY27, GLU34, ASP17, TYR126, LEU119, ALA124, ALA100, ARG134, ILE118(B), VAL32, ALA122, GLY44, LEU33, ASN47, ARG67, TYR87, GLY22, TYR130
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 9 heavy atoms to the input molecule (36 -> 45)
+analogue SMILES: NC(=O)c1cccc(N[C@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)c1
+*** STEREO -- stereochemistry at C1D cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C1D    ATTACHMENT POINT (new group added here)
+   O1D    CHANGED

@@ -1,0 +1,48 @@
+PAIR P003532   target A5H660   tanimoto 0.820
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NO)c1ccc(Cn2c3c(c4cc(F)ccc42)SC(c2ccccc2)C3)s1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LYS20.NZ        A      3.26     - | polar/apolar packing
+C12   C  HIS292.NE2      A      3.91     - | polar/apolar packing
+C13   C  PRO291.O        A      3.69     - | polar/apolar packing
+C14   C  PRO291.CB       A      3.69     - | hydrophobic contact
+C19   C  TYR341.OH       A      3.24     - | polar/apolar packing
+C2    C  ASP100.O        A      3.45     - | polar/apolar packing
+C20   C  PHE216.CE1      A      3.58     - | hydrophobic contact
+C21   C  GLY150.CA       A      3.52     - | hydrophobic contact
+C22   C  ZN501.ZN        A      2.60     - | near ZN [CLOSE 2.60/3.7 uncertain]
+C3    C  ASP100.O        A      2.99     - | polar/apolar packing
+C4    C  ASP100.OD2      A      3.19     - | polar/apolar packing
+C5    C  LYS20.NZ        A      3.43     - | polar/apolar packing
+C6    C  LYS20.NZ        A      3.06     - | polar/apolar packing
+C7    C  LYS20.NZ        A      3.93     - | polar/apolar packing
+C8    C  LYS20.NZ        A      3.42     - | polar/apolar packing
+C9    C  HIS292.NE2      A      3.75     - | polar/apolar packing
+F1    F  ASP100.O        A      3.00     - | polar/apolar packing
+N1    N  LYS20.NZ        A      3.97     - | polar/apolar packing
+N2    N  ZN501.ZN        A      2.66     - | METAL COORDINATION to ZN
+         HIS142.NE2             2.86    97 | polar partner: H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 30 deg off, X-D..A 97 deg)
+O1    O  ZN501.ZN        A      2.11     - | METAL COORDINATION to ZN
+         TYR341.OH              2.47   117 | polar partner: H-bond, good geometry (donor TYR341.OH, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+O2    O  ZN501.ZN        A      2.11     - | METAL COORDINATION to ZN
+         ASP186.OD1             2.62   141 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 31 deg off, X-D..A 141 deg)
+S1    S  LYS20.CE        A      3.84     - | polar/apolar packing
+S2    S  TYR341.OH       A      2.90   104 | H-bond, good geometry (donor TYR341.OH, ROTATABLE-H, acceptor 5 deg off, X-D..A 104 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C15, C16, C17, C18
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN501*, TYR341, ASP186, HIS141, ASP285, HIS142, HIS188, ASP100, LYS20, GLY150, PHE216, PHE151, PRO291, HIS292, GLY339, PRO102
+    4.5 - 6.0 A                                          GLN281, CYS101, GLY340, TYR99, LEU187, GLY338, CYS152, ASP290, SER149, HIS189
+    6.0 - 8.0 A                                          PHE21, TYR153, GLY139, ARG293, ASP184, GLY283, TRP140, PRO217, K502*, GLY190, PRO19, ARG24, ALA284, PHE215, ASP191, GLY337, ASN98, PHE104, LEU185
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(NO)c1ccc(Cn2c3c(c4cc(Br)ccc42)SC(c2ccccc2)C3)s1
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F1     CHANGED

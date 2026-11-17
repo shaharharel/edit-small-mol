@@ -1,0 +1,39 @@
+PAIR P001471   target K5BDL0   tanimoto 0.647
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-07-19, 16 days BEFORE the analogue (deposited 2017-08-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)[C@@H](CO)O[C@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C09   C  TYR375.OH       A      3.82     - | polar/apolar packing
+C1    C  TYR375.OH       A      3.01     - | polar/apolar packing
+C10   C  TYR88.OH        A      3.54     - | polar/apolar packing
+C12   C  TYR375.OH       A      3.41     - | polar/apolar packing
+C2    C  TYR375.OH       A      3.46     - | polar/apolar packing
+C3    C  GLY180.O        A      3.57     - | polar/apolar packing
+C4    C  ASP43.OD1       A      3.50     - | polar/apolar packing
+C5    C  TRP40.CD1       A      3.55     - | hydrophobic contact
+C6    C  ASP43.OD2       A      3.27     - | polar/apolar packing
+O1    O  TYR375.OH       A      3.15   163 | H-bond, good geometry (donor TYR375.OH, ROTATABLE-H, acceptor 53 deg off, X-D..A 163 deg)
+O11   O  TRP40.NE1       A      2.89   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 119 deg)
+O13   O  TYR375.OH       A      2.41   135 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 135 deg)
+O14   O  TYR88.OH        A      2.62   113 | H-bond, good geometry (donor TYR88.OH, ROTATABLE-H, acceptor 4 deg off, X-D..A 113 deg)
+O2    O  TYR375.OH       A      2.82   108 | H-bond, good geometry (donor TYR375.OH, ROTATABLE-H, acceptor 2 deg off, X-D..A 108 deg)
+O3    O  GLY180.O        A      2.72   116 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 116 deg)
+O4    O  ASP43.OD1       A      2.66   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+O5    O  TYR36.CZ        A      3.16     - | polar/apolar packing
+         TYR36.OH               3.44    66 | polar partner: H-bond, good geometry (donor TYR36.OH, ROTATABLE-H, acceptor 43 deg off, X-D..A 66 deg)
+O6    O  ASP43.OD2       A      2.68   102 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 102 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR375, TYR88, ASP43, GLY180, TRP40, ARG216, TRP42, GLN115, TRP376, GLN434, TYR36, HIS78, TRP436, ALA31, TRP177, TYR222, TRP381, GLU419
+    4.5 - 6.0 A                                          ALA182, MET181, ILE79, PHE89, ASP206, PRO90, SER41, ALA32
+    6.0 - 8.0 A                                          PRO217, LEU35, ILE113, SER179, VAL383, ASN183, TYR225, GLU178, HIS38, PRO116, TRP95, MET39, SER435, TYR420, THR114, ALA44, THR30, GLY176, HIS175, SER431, SER111, PHE46, PRO37
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (18 -> 17)
+analogue SMILES: OCC(CO)O[C@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (6 -> 5).
+site_of_change -- which rows above the edit touches:
+   O14    CHANGED

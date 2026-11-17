@@ -1,0 +1,38 @@
+PAIR P000357   target O76290   tanimoto 0.254
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc2c(c1)N1C(=NC(N)=NC1(C)C)N2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  NDP301.C4N      A      3.63     - | contact with cofactor NDP
+CAD   C  NDP301.C4N      A      3.89     - | contact with cofactor NDP
+CAE   C  NDP301.C4N      A      3.43     - | contact with cofactor NDP
+CAG   C  PHE97.CD2       A      3.40     - | hydrophobic contact
+CAJ   C  NDP301.O2A      A      3.34     - | contact with cofactor NDP
+CAL   C  NDP301.O2A      A      3.96     - | contact with cofactor NDP
+CAM   C  PHE97.CD1       A      3.12     - | hydrophobic contact
+CAN   C  NDP301.O1N      A      3.22     - | contact with cofactor NDP
+CAP   C  MET213.CE       A      3.96     - | hydrophobic contact
+CAQ   C  NDP301.O7N      A      3.91     - | contact with cofactor NDP
+NAF   N  NDP301.C3N      A      3.86     - | contact with cofactor NDP
+NAH   N  TYR174.OH       A      2.85   112 | H-bond, good geometry (donor TYR174.OH, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+NAI   N  NDP301.O2D      A      2.78     - | contact with cofactor NDP
+NAK   N  SER95.OG        A      2.77   132 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 132 deg)
+NAR   N  NDP301.O2A      A      2.75     - | contact with cofactor NDP
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAB, CAC, OAO
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not NDP301*, SER95, TYR174, PHE97, ARG14, ASP161, LEU208, PRO210, MET213, LEU209, GLY205, TRP221, VAL206, ALA96
+    4.5 - 6.0 A                                          LYS178, CYS168, ASN127, ALA94, ASN93
+    6.0 - 8.0 A                                          SER207, MET163, CYS160, GLU217, PRO204, TYR98, VAL211, ILE15, PHE171, LEU263, THR126, ASN175, ALA162, LEU123, LYS220, LEU159
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1ccc2[nH]c(NC(=N)N)nc2c1
+EDIT: the analogue removes 3 heavy atoms from the input molecule (18 -> 15)
+site_of_change -- which rows above the edit touches:
+   CAL    CHANGED
+   CAM    CHANGED
+   CAN    CHANGED

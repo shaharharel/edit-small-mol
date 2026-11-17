@@ -1,0 +1,51 @@
+PAIR P002691   target G0SFD1   tanimoto 0.616
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-22, 11 days BEFORE the analogue (deposited 2022-09-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OC[C@@H]1[C@@H](O)[C@H](O)[C@@H](O)CN1CCCCCCNc1cc(-c2cccnn2)cc(C2CC2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY584.O        B      3.75     - | polar/apolar packing
+C10   C  PHE417.CE1      B      3.51     - | hydrophobic contact
+C18   C  THR795.CG2      B      3.91     - | hydrophobic contact
+C19   C  THR795.CG2      B      3.51     - | hydrophobic contact
+C2    C  ASP424.OD1      B      3.67     - | polar/apolar packing
+C20   C  THR795.CG2      B      3.69     - | hydrophobic contact
+C21   C  ARG794.C        B      3.67     - | hydrophobic contact
+C22   C  ARG794.O        B      3.54     - | polar/apolar packing
+C23   C  THR795.CG2      B      3.63     - | hydrophobic contact
+C24   C  TYR725.OH       B      3.01     - | polar/apolar packing
+C25   C  ASP586.OD1      B      3.78     - | polar/apolar packing
+C4    C  ASP424.OD2      B      3.35     - | polar/apolar packing
+C5    C  PHE417.CE2      B      3.50     - | hydrophobic contact
+C6    C  TYR725.OH       B      3.91     - | polar/apolar packing
+C7    C  PHE417.CE1      B      3.77     - | hydrophobic contact
+C8    C  PHE417.CE1      B      3.25     - | hydrophobic contact
+C9    C  PHE417.CE1      B      3.44     - | hydrophobic contact
+N1    N  TYR725.OH       B      3.75     - | polar/apolar packing
+N4    N  THR795.CG2      B      3.77     - | polar/apolar packing
+O1    O  GLY584.O        B      2.67   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 17 deg off, X-D..A 126 deg)
+O2    O  ASP424.OD1      B      2.98   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 107 deg)
+O3    O  ASP424.OD2      B      2.50   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+O4    O  ASP586.OD1      B      2.64   133 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 23 deg off, X-D..A 133 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C13, C14, C15, C16, C17, C3, N2, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP424, ASP586, GLY584, TYR725, TRP726, TRP423, PHE417, THR795, ARG794, PHE421, GLU783, PHE798, PRO412, PHE416, TRP801, GLN796, TRP731, ARG459
+    4.5 - 6.0 A                                          LEU585, ASN484, LEU581, TRP782, ARG419, GLN793, SER583
+    6.0 - 8.0 A                                          GLN94, LEU422, ASN733, GLU460, HIS428, ASP587, SER413, GLY800, PRO415, ILE411, PRO485, PHE475, THR582, GLY420, CYS580, LYS470, PRO472, GLN784, GLU425, GLU93, PHE427
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (33 -> 35)
+analogue SMILES: OC[C@@H]1[C@@H](O)[C@H](O)[C@@H](O)CN1CCc1ccc(CCNc2cc(Cl)cc(-c3cccnn3)c2)cc1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C15, C16 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   C14    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C15    ATTACHMENT POINT (new group added here)
+   C16    ATTACHMENT POINT (new group added here)
+   C7     CHANGED
+   C8     CHANGED
+   C9     ATTACHMENT POINT (new group added here)

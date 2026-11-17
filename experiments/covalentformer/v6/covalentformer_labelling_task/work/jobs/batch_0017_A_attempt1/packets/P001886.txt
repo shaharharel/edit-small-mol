@@ -1,0 +1,58 @@
+PAIR P001886   target G0SFD1   tanimoto 0.611
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-09-02, 19 days BEFORE the analogue (deposited 2022-09-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OC[C@@H]1[C@@H](O)[C@H](O)[C@@H](O)CN1CCc1ccc(CCNc2cc(Cl)cc(-c3cccnn3)c2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP586.OD1      A      3.75     - | polar/apolar packing
+C10   C  PHE417.CD1      A      3.98     - | hydrophobic contact
+C13   C  PHE416.CD1      A      3.78     - | hydrophobic contact
+C14   C  PHE416.CD1      A      3.65     - | hydrophobic contact
+C15   C  PHE416.CE1      A      3.51     - | hydrophobic contact
+C16   C  THR795.CG2      A      3.50     - | hydrophobic contact
+C17   C  PHE416.CZ       A      3.71     - | hydrophobic contact
+C18   C  GLN796.OE1      A      4.00     - | polar/apolar packing
+C19   C  ARG794.O        A      3.58     - | polar/apolar packing
+C2    C  ASP424.OD1      A      3.41     - | polar/apolar packing
+C20   C  PHE416.CE1      A      3.28     - | hydrophobic contact
+C21   C  PHE416.CD1      A      3.66     - | hydrophobic contact
+C22   C  PHE416.CD1      A      3.79     - | hydrophobic contact
+C23   C  PHE417.CE1      A      3.95     - | hydrophobic contact
+C24   C  TYR725.OH       A      3.49     - | polar/apolar packing
+C25   C  TYR725.OH       A      3.14     - | polar/apolar packing
+C26   C  ASP586.OD1      A      3.56     - | polar/apolar packing
+C3    C  ASP424.OD2      A      4.00     - | polar/apolar packing
+C4    C  ASP424.OD2      A      2.87     - | polar/apolar packing
+C5    C  PHE417.CE2      A      3.42     - | hydrophobic contact
+C7    C  PHE417.CE1      A      3.95     - | hydrophobic contact
+C8    C  PHE417.CD1      A      3.81     - | hydrophobic contact
+C9    C  PHE417.CD1      A      3.76     - | hydrophobic contact
+N1    N  TYR725.OH       A      3.96     - | polar/apolar packing
+N3    N  THR795.CG2      A      3.11     - | polar/apolar packing
+         THR795.N               3.97     - | polar partner: polar/apolar packing
+N4    N  THR795.CG2      A      3.04     - | polar/apolar packing
+O1    O  GLY584.O        A      2.62   136 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 27 deg off, X-D..A 136 deg)
+O2    O  ASP424.OD1      A      2.50   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+O3    O  ASP424.OD2      A      2.46    92 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 92 deg)
+O4    O  ASP586.OD1      A      2.30     - | short polar [SHORT 2.30 uncertain]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C6, CL1, N2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP586, ASP424, GLY584, THR795, TRP423, TYR725, PHE798, PHE416, PHE417, TRP726, ARG794, PRO412, PHE421, GLU783, GLN796, TRP801, ARG419
+    4.5 - 6.0 A                                          TRP731, LEU585, ASN484, ARG459, GLU460, LEU581, GLN94, SER583
+    6.0 - 8.0 A                                          TRP782, GLN793, LEU422, PRO415, HIS428, ASN733, LYS470, GLY800, ASP587, SER413, GLU93, PRO485, ILE411, PRO472, THR582, GLY420, GLU425, CYS580, VAL471, ASN95, PHE475, GLN784
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (35 -> 33)
+analogue SMILES: Cc1cc(NCc2ccc(CN3C[C@H](O)[C@@H](O)[C@H](O)[C@H]3CO)cc2)cc(-c2cccnn2)c1
+*** TWO TRANSFORMATIONS -- The edited atoms form 3 separate groups, and the nearest atoms of two of them are 11 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C11    CHANGED
+   C21    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     CHANGED
+   CL1    CHANGED

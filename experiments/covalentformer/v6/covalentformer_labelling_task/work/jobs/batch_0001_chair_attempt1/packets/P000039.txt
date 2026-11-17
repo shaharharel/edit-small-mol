@@ -1,0 +1,53 @@
+PAIR P000039   target P03372   tanimoto 0.515
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-26, 21 days BEFORE the analogue (deposited 2022-09-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)NCC1CCN(C(=O)C2(Oc3ccc(Cl)cc3)CCC(F)(F)CC2)CC1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASN42.OD1       A      3.73     - | polar/apolar packing [INDEP, CYS38 excl]
+C10   C  PRO167.O        A      3.40     - | polar/apolar packing
+C11   C  PRO167.O        A      3.37     - | polar/apolar packing
+C13   C  VAL595.OXT      B      3.91     - | polar/apolar packing
+C15   C  ASP215.OD1      A      3.74     - | polar/apolar packing
+C16   C  ILE219.CG1      A      3.79     - | hydrophobic contact
+C18   C  VAL595.CG1      B      3.88     - | hydrophobic contact
+C2    C  CYS38.SG        A      1.81     - | COVALENT BOND to CYS38.SG
+C21   C  ASN42.OD1       A      3.30     - | polar/apolar packing
+C3    C  ASN42.OD1       A      3.66     - | polar/apolar packing
+C5    C  PRO167.CB       A      3.70     - | hydrophobic contact
+CL2   Cl LYS122.CE       A      3.54     - | hydrophobic contact
+F1    F  LEU218.CB       A      3.50     - | hydrophobic contact
+F2    F  LEU218.CD1      A      3.73     - | hydrophobic contact
+N1    N  ASN42.OD1       A      2.84   113 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 113 deg) [INDEP, CYS38 excl]
+O1    O  ILE168.CD1      A      3.65     - | polar/apolar packing [INDEP, CYS38 excl]
+O3    O  ILE219.CD1      A      3.79     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C14, C17, C19, C20, C4, C6, C7, C8, C9, N2, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ASN42, PRO167, LEU218, LYS122, ILE168, ILE219, ASP215, ARG41, VAL595(B)~, PHE119, LEU222, GLY171
+    4.5 - 6.0 A                                          GLU39, LEU172, SER37, SER45, LYS214, GLU115, LEU170
+    6.0 - 8.0 A                                          ARG169, SER216, VAL46, ASP126, ASN166, MET220, THR217, ASN175, MET123, GLU40, LYS49, VAL118, LEU174, SER116, GLN221, TYR120, LEU36, LEU43
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (30): a substitution or a relocation, not a change in size
+analogue SMILES: C[C@@H]1CC(Nc2ccc(Cl)cc2)(C(=O)N2CCC(CNC(=O)CCl)CC2)C[C@H](C)O1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C11, C13, C16, C18, C21, C5 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (VAL595, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F1     CHANGED
+   F2     CHANGED
+   O3     CHANGED

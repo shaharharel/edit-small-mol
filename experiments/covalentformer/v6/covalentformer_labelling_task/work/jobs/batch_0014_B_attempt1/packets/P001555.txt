@@ -1,0 +1,51 @@
+PAIR P001555   target C6H0Y9   tanimoto 0.590
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-01-14, 8 days BEFORE the analogue (deposited 2020-01-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(CCNC(=O)c2nc(C(C)(C)NC(=O)OCc3ccccc3)[nH]c(=O)c2O)ccc1O
+SUSPECT RESIDUES: MN203 -- see brief
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): C41, C42, C43, C44, C45, C46, C47
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  TYR24.CE1       A      3.97     - | hydrophobic contact
+C05   C  TYR24.OH        A      3.88     - | polar/apolar packing
+C07   C  MN204.MN        A      3.25     - | near MN
+C08   C  MN204.MN        A      3.67     - | near MN
+C09   C  MN203.MN        A      2.93     - | near MN [CLOSE 2.93/3.8 uncertain]
+C10   C  MN203.MN        A      2.76     - | near MN [CLOSE 2.76/3.8 uncertain]
+C22   C  ALA37.O         A      3.97     - | polar/apolar packing
+C23   C  THR38.OG1       A      3.67     - | polar/apolar packing
+N02   N  HIS41.CD2       A      3.47     - | polar/apolar packing
+         HIS41.NE2              3.66     - | polar partner: polar/apolar packing
+O01   O  MN204.MN        A      2.35     - | METAL COORDINATION to MN
+         GLU80.OE1              3.59     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O02   O  MN203.MN        A      2.55     - | METAL COORDINATION to MN [SUSPECT MN203 x2]
+         GLU119.OE2             2.66   119 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 119 deg)
+O03   O  MN203.MN        A      2.14     - | METAL COORDINATION to MN [SUSPECT MN203 x2]
+         ILE120.O               2.56     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor] [CLOSE 2.56/3.0 uncertain]
+O04   O  TYR130.OH       A      3.47   136 | H-bond, good geometry (donor TYR130.OH, ROTATABLE-H, acceptor 27 deg off, X-D..A 136 deg)
+O06   O  GLU26.OE1       A      3.96     - | polar/apolar packing
+O07   O  GLU26.OE1       A      3.52   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C03, C06, C11, C12, C13, C21, C24, C25, N01, N03, N04, O05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN203*, MN204*, ILE120, GLU119, HIS41, LYS134, TYR130, GLU26, GLU80, THR38, ASP108, MET21, TYR24, GLY121, ALA37, LYS34, ALA20
+    4.5 - 6.0 A                                          LEU106, VAL122, ARG124
+    6.0 - 8.0 A                                          PRO107, CYS39, ALA17, CYS45, ILE147, LEU42, PHE35, THR40, LYS22, ALA36, HIS146, ARG84, PHE105, SER194, LYS137, GLY81, THR123, GLU31, LEU16, ASN33, ILE118, LYS19, GLU23, ARG82, PHE191, GLY25, ARG125
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (36 -> 32)
+analogue SMILES: COc1cc(CCNC(=O)c2nc(-c3ccccc3C(F)(F)F)[nH]c(=O)c2O)ccc1O
+site_of_change -- which rows above the edit touches:
+   C12    CHANGED
+   C13    CHANGED
+   C22    CHANGED
+   C23    CHANGED
+   N04    CHANGED
+   O04    CHANGED
+   O05    CHANGED

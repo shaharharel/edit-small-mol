@@ -1,0 +1,50 @@
+PAIR P001140   target A0A6L9JR93   tanimoto 0.811
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-10-28, 5 days BEFORE the analogue (deposited 2022-11-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 5 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(O)c2c(c1)C(=O)c1cccc(O)c1C2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  MET258.CE       A      3.39     - | hydrophobic contact
+C10   C  LEU142.CD1      A      3.80     - | hydrophobic contact
+C11   C  LEU142.CD1      A      3.52     - | hydrophobic contact
+C12   C  LEU271.CD2      A      3.79     - | hydrophobic contact
+C13   C  TYR97.OH        A      3.74     - | polar/apolar packing
+C17   C  GLU92.OE1       A      3.27     - | polar/apolar packing
+C2    C  MET258.CE       A      3.28     - | hydrophobic contact
+C20   C  LEU142.CD1      A      3.68     - | hydrophobic contact
+C3    C  PHE268.CE1      A      3.77     - | hydrophobic contact
+C4    C  LEU142.CD2      A      3.87     - | hydrophobic contact
+C6    C  TYR307.CE1      A      3.30     - | hydrophobic contact
+C7    C  PHE268.CE1      A      3.47     - | hydrophobic contact
+C9    C  PHE268.CE1      A      3.65     - | hydrophobic contact
+O17   O  MET258.CE       A      3.06     - | polar/apolar packing
+         HIS229.NE2             3.60     - | polar partner: polar/apolar packing
+O18   O  PHE139.CE1      A      3.50     - | polar/apolar packing
+O19   O  TYR97.CE1       A      3.02     - | polar/apolar packing
+         TYR97.OH               3.11    93 | polar partner: H-bond, good geometry (donor TYR97.OH, ROTATABLE-H, acceptor 16 deg off, X-D..A 93 deg)
+O31   O  MET88.CG        A      3.52     - | polar/apolar packing
+         MET88.SD               3.53     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O8    O  PHE268.CZ       A      3.41     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR97, MET258, GLU92, TYR307, PHE268, PHE139, MET88, LEU142, MET143, LEU91, HIS229, MET272, VAL146, LEU271, PHE84, LEU275, ASN226, TYR310, PHE276
+    4.5 - 6.0 A                                          ARG10(D), ASN230, PHE87, PHE125, ILE89
+    6.0 - 8.0 A                                          THR3(D), ILE93, SAH401*~, SER308, LYS90, ASN257, PHE126, ILE6(D), GLU85, ASN9(D), VAL227, CYS94, LYS225, SER147, ALA7(D), LEU149, GLN305, TRP101, ASN138, ARG145, LEU135
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (20 -> 21)
+analogue SMILES: COc1cc(O)c2c(c1)C(=O)c1cccc(OC)c1C2=O
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   O17    ATTACHMENT POINT (new group added here)

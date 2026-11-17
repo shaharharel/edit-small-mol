@@ -1,0 +1,36 @@
+PAIR P000969   target Q9UM73   tanimoto 0.658
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(-c2cc(C(F)(F)F)ccc2O[C@H]2C[C@@]2(CN)c2ccc(F)cc2F)n[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG1373.O       A      3.45     - | polar/apolar packing
+C10   C  ILE1378.CG2     A      3.66     - | hydrophobic contact
+C11   C  ILE1378.CG2     A      3.56     - | hydrophobic contact
+C12   C  ILE1378.CG2     A      3.57     - | hydrophobic contact
+C13   C  ILE1378.CG2     A      3.67     - | hydrophobic contact
+C2    C  ASP1372.O       A      3.47     - | polar/apolar packing
+C29   C  ARG1382.CB      A      3.71     - | hydrophobic contact
+C3    C  PRO1374.CB      A      3.92     - | hydrophobic contact
+C4    C  PRO1374.CB      A      3.59     - | hydrophobic contact
+C8    C  ILE1378.CG2     A      3.77     - | hydrophobic contact
+C9    C  PRO1374.CB      A      3.64     - | hydrophobic contact
+F30   F  ARG1382.CB      A      3.63     - | hydrophobic contact
+F31   F  ARG1382.CB      A      2.67     - | hydrophobic contact [CLOSE 2.67/3.2 uncertain]
+F32   F  GLN1364.CG      A      3.47     - | hydrophobic contact
+N5    N  GLN1364.OE1     A      3.03     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+N6    N  ASP1372.O       A      2.56   123 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 123 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C17, C18, C19, C21, C22, C23, C24, C26, C27, F25, F28, N20, O14
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP1372, ARG1382, GLN1364, PRO1374, ARG1373, ILE1378, GLU1371, ARG1360, ILE1361, ILE1379
+    4.5 - 6.0 A                                          GLN1367, LYS1309, ASN1375, ILE1383, CYS1365, PRO1357, MET1362
+    6.0 - 8.0 A                                          PRO1370, GLU1381, LEU1380, THR1363, CYS1386, VAL1358, TYR1359, TYR1385, GLN1369, THR1312, ALA1377, LEU1319, PHE1315, PHE1376
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(-c2cc(C(F)(F)F)ccc2O[C@H]2C[C@@]2(CNS(=O)(=O)c2ccc([N+](=O)[O-])cc2)c2ccc(F)cc2F)n[nH]1
+EDIT: the analogue adds 12 heavy atoms to the input molecule (30 -> 42)
+site_of_change -- which rows above the edit touches:
+   N20    ATTACHMENT POINT (new group added here)

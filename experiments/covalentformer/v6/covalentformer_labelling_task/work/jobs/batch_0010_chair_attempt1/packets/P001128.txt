@@ -1,0 +1,50 @@
+PAIR P001128   target P03372   tanimoto 0.588
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-11, 14 days BEFORE the analogue (deposited 2022-08-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@@H]1CC(Nc2ccc(Cl)cc2)(C(=O)NCC2CC3(CCN(C(=O)CCl)CC3)C2)C[C@H](C)O1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU222.CD1      A      3.63     - | hydrophobic contact
+C10   C  VAL595.CG2      B      3.89     - | hydrophobic contact
+C18   C  ILE168.CD1      A      4.08     - | no contact within 4.0 A (nearest protein atom is 4.08 A away) [INDEP, CYS38 excl]
+C19   C  CYS38.SG        A      1.78     - | COVALENT BOND to CYS38.SG
+C2    C  LEU218.CD2      A      3.56     - | hydrophobic contact
+C20   C  CYS38.SG        A      3.87     - | polar/apolar packing
+C21   C  ASN42.OD1       A      3.83     - | polar/apolar packing
+C22   C  ASN42.OD1       A      3.86     - | polar/apolar packing
+C3    C  VAL595.CG1      B      3.67     - | hydrophobic contact
+C5    C  VAL595.CB       B      3.86     - | hydrophobic contact
+C6    C  VAL595.OXT      B      3.36     - | polar/apolar packing
+C7    C  VAL595.OXT      B      3.79     - | polar/apolar packing
+C8    C  VAL595.CG2      B      3.95     - | hydrophobic contact
+C9    C  PRO167.O        A      3.74     - | polar/apolar packing
+CL1   Cl LYS122.CD       A      3.63     - | hydrophobic contact
+N3    N  ILE168.CG1      A      4.44     - | no contact within 4.0 A (nearest protein atom is 4.44 A away) [INDEP, CYS38 excl]
+O1    O  ILE219.CD1      A      3.92     - | polar/apolar packing
+O2    O  ILE168.CD1      A      2.97     - | polar/apolar packing [INDEP, CYS38 excl]
+O3    O  LEU218.CD2      A      3.81     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C13, C14, C15, C16, C17, C23, C24, C25, C4, N1, N2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ILE168, VAL595(B)~, LEU218, ARG41, LYS122, LEU222, PRO167, ASN42, ILE219, PHE119, GLY171
+    4.5 - 6.0 A                                          GLU39, GLU115, LEU172, ASP215, SER37, SER45, ARG169, SER116
+    6.0 - 8.0 A                                          LYS49, LEU170, ASN166, MET162, GLU40, VAL46, ASN175, LEU174, LEU43, ASP126, VAL118, MET220, SER216, LYS214, LEU36, THR217, MET123, ALA173, ALA114, GLN221, ALA593(B)
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (33 -> 31)
+analogue SMILES: O=C(CCl)NCC1CC2(CCN(C(=O)C3(Nc4ccc(Cl)cc4)CCOCC3)CC2)C1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 0).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (VAL595, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C18    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C25    CHANGED
+   N2     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N3     MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,66 @@
+PAIR P000798   target O14744   tanimoto 0.490
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1nccc1COc1ccc2c(c1)CCN(C[C@@H](O)CNC(=O)c1ccnc(NC3CCC3)c1)C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ALA366.O        A      3.42     - | polar/apolar packing
+C1    C  GLU328.OE1      A      3.24     - | polar/apolar packing
+C10   C  SER578.O        A      3.30     - | polar/apolar packing
+C11   C  GLU444.OE2      A      3.50     - | polar/apolar packing
+C12   C  SER439.OG       A      3.60     - | polar/apolar packing
+C13   C  VAL503.CG1      A      3.46     - | hydrophobic contact
+C14   C  PHE580.CD2      A      3.87     - | hydrophobic contact
+C15   C  GLN309.OE1      A      3.13     - | polar/apolar packing
+C16   C  GLN309.OE1      A      3.30     - | polar/apolar packing
+C17   C  PHE580.CE2      A      3.38     - | hydrophobic contact
+C18   C  PHE580.CZ       A      3.67     - | hydrophobic contact
+C19   C  PHE577.CD1      A      3.93     - | hydrophobic contact
+C2    C  TYR324.O        A      3.26     - | polar/apolar packing
+C20   C  PHE300.O        A      3.50     - | polar/apolar packing
+C21   C  PHE300.O        A      3.34     - | polar/apolar packing
+C22   C  SER578.O        A      3.41     - | polar/apolar packing
+C23   C  SER578.O        A      3.22     - | polar/apolar packing
+C24   C  LYS333.NZ       A      3.76     - | polar/apolar packing
+C25   C  PHE327.CG       A      3.83     - | hydrophobic contact
+C26   C  PHE327.CB       A      3.60     - | hydrophobic contact
+C3    C  TYR334.OH       A      3.38     - | polar/apolar packing
+C4    C  TYR334.OH       A      3.21     - | polar/apolar packing
+C5    C  PHE327.CB       A      3.56     - | hydrophobic contact
+C6    C  LEU319.CD1      A      3.78     - | hydrophobic contact
+C7    C  PHE327.CD2      A      3.62     - | hydrophobic contact
+C8    C  PHE327.CG       A      3.74     - | hydrophobic contact
+C9    C  PHE327.CZ       A      3.91     - | hydrophobic contact
+N     N  PRO370.CG       A      3.39     - | polar/apolar packing
+         TYR334.OH              3.93     - | polar partner: polar/apolar packing
+N1    N  PRO370.CD       A      3.16     - | polar/apolar packing
+         ARG368.N               3.17   111 | polar partner: H-bond, good geometry (donor ARG368.N, FIXED-H, acceptor 10 deg off, X-D..A 111 deg)
+N2    N  SER578.O        A      3.82     - | polar/apolar packing
+N3    N  VAL503.CG1      A      3.77     - | polar/apolar packing
+N4    N  PHE580.CE2      A      3.58     - | polar/apolar packing
+N5    N  PHE577.O        A      3.26   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 4 deg off, X-D..A 114 deg)
+O     O  TYR324.CD1      A      3.61     - | polar/apolar packing
+O1    O  GLU444.OE2      A      2.43   128 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 128 deg)
+O2    O  PHE580.N        A      2.72   118 | H-bond, good geometry (donor PHE580.N, FIXED-H, acceptor 2 deg off, X-D..A 118 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU444, PHE580, GLN309, PRO370, ARG368, TYR334, SER578, GLU328, TYR324, PHE577, PHE300, VAL503, ALA366, TRP579, GLU435, PHE327, GLY367, GLY438, SER439, TYR304, LYS333, LEU319, THR323, GLY369, VAL326, LEU437
+    4.5 - 6.0 A                                          ALA301, GLY365, GLU325, PRO581, ASN443, GLU392, LEU371
+    6.0 - 8.0 A                                          LYS329, VAL504, LYS302, TYR297, LEU312, PHE440, LEU299, ILE567, GLU320, ALA397, LEU436, PHE555, ASP330, SER321, ILE582, VAL363, LEU401, TYR307, ARG505, MET576, ALA441, GLN322, SER310, VAL372, THR400, PRO314, ALA296, TYR502
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cn1nccc1Cc1ccc2c(c1)CCN([C@H]1CCN(C(=O)c3ccnc(NC4CCC4)c3)C[C@@H]1O)C2
+EDIT: the analogue adds 1 heavy atoms to the input molecule (36 -> 37)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    CHANGED
+   C12    CHANGED
+   C13    ATTACHMENT POINT (new group added here)
+   N2     ATTACHMENT POINT (new group added here)
+   N3     CHANGED
+   O      CHANGED
+   O1     ATTACHMENT POINT (new group added here)

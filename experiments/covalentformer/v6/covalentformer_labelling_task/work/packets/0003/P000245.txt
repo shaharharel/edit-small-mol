@@ -1,0 +1,41 @@
+PAIR P000245   target P29475   tanimoto 0.844
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(N)nc2cc(-c3ccc(CN)cc3O)c(F)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLU597.OE1      B      3.42     - | polar/apolar packing
+C03   C  HEM802.NB       B      3.34     - | contact with cofactor HEM
+C04   C  HEM802.NB       B      3.68     - | contact with cofactor HEM
+C05   C  HEM802.ND       B      3.86     - | contact with cofactor HEM
+C06   C  VAL572.CG2      B      3.45     - | hydrophobic contact
+C07   C  VAL572.CG2      B      3.22     - | hydrophobic contact
+C08   C  HEM802.CHA      B      3.85     - | contact with cofactor HEM
+C09   C  HEM802.CBA      B      3.42     - | contact with cofactor HEM
+C10   C  GLU597.OE1      B      3.43     - | polar/apolar packing
+C11   C  HEM802.NC       B      3.10     - | contact with cofactor HEM
+C21   C  HEM802.CBA      B      3.86     - | contact with cofactor HEM
+C22   C  VAL572.CG2      B      3.87     - | hydrophobic contact
+C25   C  HEM802.O2D      B      3.07     - | contact with cofactor HEM
+C26   C  HEM802.O2D      B      3.39     - | contact with cofactor HEM
+F07   F  VAL572.CG2      B      3.25     - | hydrophobic contact
+N01   N  GLU597.OE1      B      2.56     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor] [CLOSE 2.56/3.1 uncertain]
+N02   N  TRP592.O        B      2.65   134 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 134 deg)
+O26   O  HEM802.CHA      B      3.04     - | contact with cofactor HEM
+         HEM802.O2D             3.24     - | polar partner: contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C23, C24, C27, N28
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU597, TRP592, HEM802*, VAL572, TRP683, TYR593, PRO570, PHE589, MET594, MET575, GLY591, SER590
+    4.5 - 6.0 A                                          TYR711, GLN483, ARG419, MET341, ALA571
+    6.0 - 8.0 A                                          CYS420, TRP414, ASN574, ARG601, ARG486, ARG608, SER482, SER573, VAL654, ALA463, PHE709, HIS342, LEU569, SER462, GLY422, VAL421, GLY595, GLY568, TRP311(A), ALA417, PRO588, ASP602
+    (X) = on chain X, not the ligand's own chain B   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(N)nc2cc(-c3ccc(CCN)cc3O)c(F)cc12
+EDIT: the analogue adds 1 heavy atoms to the input molecule (22 -> 23)
+site_of_change -- which rows above the edit touches:
+   C24    ATTACHMENT POINT (new group added here)
+   C27    ATTACHMENT POINT (new group added here)

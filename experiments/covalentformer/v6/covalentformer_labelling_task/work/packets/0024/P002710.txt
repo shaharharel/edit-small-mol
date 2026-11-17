@@ -1,0 +1,37 @@
+PAIR P002710   target A0A8V0Z8P0   tanimoto 0.628
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)Nc1ccc(-c2csc(N)n2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY100.O        B      3.50     - | polar/apolar packing
+C1    C  GLY100.O        B      3.25     - | polar/apolar packing
+C10   C  GLN133.OE1      C      3.61     - | polar/apolar packing
+C2    C  THR257.OG1      C      3.30     - | polar/apolar packing
+C3    C  LYS105.NZ       B      3.82     - | polar/apolar packing
+C4    C  LYS105.NZ       B      3.76     - | polar/apolar packing
+C5    C  THR253.CB       C      3.81     - | hydrophobic contact
+C6    C  THR253.O        C      3.53     - | polar/apolar packing
+C7    C  THR257.OG1      C      3.23     - | polar/apolar packing
+C8    C  THR253.CG2      C      3.65     - | hydrophobic contact
+C9    C  GLN256.OE1      C      3.21     - | polar/apolar packing
+N     N  THR257.OG1      C      2.66   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 16 deg off, X-D..A 103 deg)
+N1    N  GLN133.O        C      2.85   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 119 deg)
+O     O  ASN102.ND2      B      2.75   117 | H-bond, good geometry (donor ASN102.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+S     S  SER165.OG       C      2.96   104 | H-bond, good geometry (donor SER165.OG, ROTATABLE-H, acceptor 5 deg off, X-D..A 104 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): N2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR257, ASN102(B), GLN133, SER165, GLN256, GLY100(B), THR253, TRP407(B), LYS105(B), ASN101(B), VAL182(B)
+    4.5 - 6.0 A                                          ALA99(B), GLY134, TYR408(B), LEU167, LEU132, GLU254, GLU411(B), LEU252, LYS164
+    6.0 - 8.0 A                                          PHE404(B), TRP103(B), ASN186(B), ARG2, THR180(B), LYS166, PHE255, ASN258, ASP251, ASP199, LYS163, HIS406(B), PHE135, GLY131, SER97(B), CYS4, GLU3, LEU242, VAL260, ALA104(B), GLY98(B), LEU136, TYR185(B), CYS200
+    (X) = on chain X, not the ligand's own chain C
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(=O)Nc1ccc(-c2csc(Nc3ccccc3)n2)cc1
+EDIT: the analogue adds 6 heavy atoms to the input molecule (16 -> 22)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   N1     ATTACHMENT POINT (new group added here)

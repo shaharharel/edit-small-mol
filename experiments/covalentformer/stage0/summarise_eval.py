@@ -52,7 +52,13 @@ def main():
         # verdict uses the PRODUCT claim, not the easier UP_vs_DOWN
         un, dn = cons.get('UP_vs_none'), cons.get('DOWN_vs_none')
         if un and dn:
-            moved = ((un.get('ks_p') or 1) < 0.01) and ((dn.get('ks_p') or 1) < 0.01)
+            # `x or 1` IS WRONG HERE: a KS p of exactly 0.0 is FALSY, so the strongest
+            # possible result was being replaced by 1 and read as "no shift". That is how
+            # linker_atom_count -- mean +0.96, p=0 -- printed as "no cohort shift".
+            def _p(c):
+                v = c.get('ks_p')
+                return 1.0 if v is None else float(v)
+            moved = (_p(un) < 0.01) and (_p(dn) < 0.01)
             brack = (un.get('mean_shift', 0) > 0) and (dn.get('mean_shift', 0) < 0)
             verdicts.append((p, 'STEERS COHORT (brackets baseline)' if (moved and brack)
                              else ('shifts one way only' if moved else 'no cohort shift'),

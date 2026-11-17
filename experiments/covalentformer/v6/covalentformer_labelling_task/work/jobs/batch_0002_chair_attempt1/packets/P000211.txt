@@ -1,0 +1,39 @@
+PAIR P000211   target Q94BU8   tanimoto 0.596
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-10-27, 36 days BEFORE the analogue (deposited 2020-12-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  PHE139.CD1      A      3.79     - | hydrophobic contact
+C2    C  PHE53.CD1       A      3.35     - | hydrophobic contact
+C3'   C  ASP140.O        A      3.52     - | polar/apolar packing
+C4    C  PHE53.CZ        A      3.46     - | hydrophobic contact
+C4'   C  PHE139.CB       A      3.74     - | hydrophobic contact
+C5    C  PHE53.CD2       A      3.25     - | hydrophobic contact
+C5'   C  ALA134.CB       A      3.53     - | hydrophobic contact
+C6    C  PHE53.CG        A      3.17     - | hydrophobic contact
+C8    C  PHE53.CE2       A      3.50     - | hydrophobic contact
+N1    N  GLU82.OE2       A      2.91     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N3    N  PHE53.CE1       A      3.42     - | polar/apolar packing
+N6    N  ALA81.N         A      2.82     - | polar contact [INCOMPAT: ligand both vs ALA donor]
+N7    N  TYR185.OH       A      2.95   108 | H-bond, good geometry (donor TYR185.OH, ROTATABLE-H, acceptor 1 deg off, X-D..A 108 deg)
+N9    N  PHE53.CZ        A      3.49     - | polar/apolar packing
+O2'   O  HIS80.CE1       A      3.48     - | polar/apolar packing
+O3'   O  ASP140.O        A      2.62   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+O4'   O  PHE53.CZ        A      3.38     - | polar/apolar packing
+O5'   O  GLU108.O        A      3.66     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP140, ALA81, GLU82, TYR185~, ASN69, PHE53, HIS80, ALA134, PHE142, GLU108, LEU119(D), PHE139, CYS107, ALA131, ZN201*, CYS110
+    4.5 - 6.0 A                                          ASP141, ALA79, ILE135, CYS113, PRO109, HIS68, VAL71, GLY54, GLY51, MET70, PHE175
+    6.0 - 8.0 A                                          GLU132, SER106, PRO52, ILE143, LYS130, PRO111, HIS118(D), ALA133, PRO77, VAL83, ALA105, ARG121(D), GLY138, ALA129, THR84, MET112, GLY50, LEU184, THR78, ALA55, ALA144, ILE137, GLY115(D), PHE182, ALA136, ARG148, CYS67
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (19 -> 20)
+analogue SMILES: Nc1[nH]c(=O)nc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)

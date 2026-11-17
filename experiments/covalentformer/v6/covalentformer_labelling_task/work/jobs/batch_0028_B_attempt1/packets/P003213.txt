@@ -1,0 +1,40 @@
+PAIR P003213   target P50120   tanimoto 0.361
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCCCCCCCCCCCC(=O)OC(CO)CO
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  VAL62.CG1       A      3.38     - | hydrophobic contact
+C02   C  LYS40.NZ        A      3.38     - | polar/apolar packing
+C03   C  GLN108.OE1      A      3.17     - | polar/apolar packing
+C09   C  GLN38.OE1       A      3.85     - | polar/apolar packing
+C10   C  THR53.CG2       A      3.53     - | hydrophobic contact
+C11   C  THR53.CG2       A      3.78     - | hydrophobic contact
+C12   C  SER55.OG        A      3.63     - | polar/apolar packing
+C13   C  ARG58.O         A      3.90     - | polar/apolar packing
+C14   C  LEU36.CD1       A      3.67     - | hydrophobic contact
+C15   C  ALA33.CB        A      3.57     - | hydrophobic contact
+C16   C  ALA33.CB        A      3.67     - | hydrophobic contact
+C17   C  THR29.CG2       A      3.69     - | hydrophobic contact
+C18   C  ILE25.CD1       A      3.62     - | hydrophobic contact
+C19   C  MET20.CG        A      3.37     - | hydrophobic contact
+O01   O  TRP106.NE1      A      3.91     - | polar/apolar packing
+O02   O  THR51.OG1       A      3.35   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+O03   O  GLN108.OE1      A      2.76    93 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 17 deg off, X-D..A 93 deg)
+O04   O  TYR60.CE2       A      3.73     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C05, C06, C07, C08
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN108, LYS40, THR51, MET20, VAL62, THR53, ALA33, ILE25, SER55, LEU36, THR29, PHE16, TYR60, LEU117, PHE57, ARG58, GLN38, TRP106, LEU77, LEU119, SER76, PHE64, THR54
+    4.5 - 6.0 A                                          TYR19, GLU72, ASN59, GLN97, ASP78, ILE42, LEU23, GLN128, ARG30
+    6.0 - 8.0 A                                          THR39, LEU115, LYS52, GLN4, ILE32, THR74, ASP61, LEU93, THR37, VAL34, THR56, LYS107, ASP63, ARG104, VAL41, PHE49, ASP26, CYS95, PHE130, LYS50, GLY105, VAL86, GLU118, TYR116, LYS75, LYS21, MET10, ASN13, ASN79, ASP24, PHE70, CYS126
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCCCCCCCCCCCCCCOCC(O)CO
+EDIT: the analogue removes 1 heavy atoms from the input molecule (23 -> 22)
+site_of_change -- which rows above the edit touches:
+   C04    MOVED (this atom is kept but its attachment point differs in the analogue)
+   O01    MOVED (this atom is kept but its attachment point differs in the analogue)
+   O04    CHANGED

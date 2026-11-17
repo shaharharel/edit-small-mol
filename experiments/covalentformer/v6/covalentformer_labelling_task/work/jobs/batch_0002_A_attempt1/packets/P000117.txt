@@ -1,0 +1,40 @@
+PAIR P000117   target Q1R0W5   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-03-08, 1 day BEFORE the analogue (deposited 2021-03-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)/C=C/c1ccc(O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR74.OH        AAA    3.50     - | polar/apolar packing
+C2    C  VAL170.CG1      AAA    3.47     - | hydrophobic contact
+C2'   C  MET218.CE       AAA    3.61     - | hydrophobic contact
+C3    C  HIS124.CD2      AAA    3.82     - | hydrophobic contact
+C3'   C  PHE13.CE2       AAA    3.45     - | hydrophobic contact
+C4'   C  GLU190.OE2      AAA    3.30     - | polar/apolar packing
+C5'   C  GLU190.OE2      AAA    3.23     - | polar/apolar packing
+C6'   C  PRO188.CG       AAA    3.67     - | hydrophobic contact
+O1    O  ARG148.NH1      AAA    2.79     - | SALT BRIDGE to ARG148.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  TYR74.OH        AAA    2.64   110 | H-bond, good geometry (donor TYR74.OH, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+O4'   O  GLU190.OE2      AAA    2.59   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU190, TYR74, ARG148, VAL170, PHE13, PRO150, TRP69, MET218, MET254, PRO188, HIS124, ALA191, PHE12, VAL71, ILE187, VAL19, PRO169
+    4.5 - 6.0 A                                          VAL186, MET168, GLY149, THR216, TYR214, ALA171, ALA194, SER125
+    6.0 - 8.0 A                                          ALA17, THR185, SER151, PRO18, HIS122, ILE250, ILE192, THR123, THR70, PHE189, ASP258, VAL154, HIS20, THR215, PRO53, ALA173, GLN172, MET195, GLY73, ILE253
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (12 -> 14)
+analogue SMILES: COc1cc(/C=C/C(=O)O)ccc1O
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C5' is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C5'    ATTACHMENT POINT (new group added here)

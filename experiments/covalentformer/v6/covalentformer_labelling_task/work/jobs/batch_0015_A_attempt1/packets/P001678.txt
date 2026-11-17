@@ -1,0 +1,39 @@
+PAIR P001678   target Q9F663   tanimoto 0.750
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(C)c2c(CP(=O)(O)O)cc(=O)oc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  TRP105.CE3      A      3.54     - | hydrophobic contact
+C03   C  TRP105.CB       A      3.39     - | hydrophobic contact
+C04   C  TRP105.CD2      A      3.31     - | hydrophobic contact
+C05   C  TRP105.CG       A      3.46     - | hydrophobic contact
+C06   C  TRP105.CE3      A      3.48     - | hydrophobic contact
+C07   C  TRP105.CH2      A      3.71     - | hydrophobic contact
+C08   C  TRP105.CZ2      A      3.80     - | hydrophobic contact
+C13   C  THR237.OG1      A      3.53     - | polar/apolar packing
+C14   C  THR237.CB       A      3.78     - | hydrophobic contact
+C17   C  TRP105.CZ3      A      3.43     - | hydrophobic contact
+C18   C  TRP105.CE3      A      3.50     - | hydrophobic contact
+O10   O  SER130.OG       A      2.73   104 | H-bond, good geometry (donor SER130.OG, ROTATABLE-H, acceptor 5 deg off, X-D..A 104 deg)
+O11   O  SER70.OG        A      2.53   105 | H-bond, good geometry (donor SER70.OG, ROTATABLE-H, acceptor 5 deg off, X-D..A 105 deg)
+O12   O  THR237.OG1      A      2.51   114 | H-bond, good geometry (donor THR237.OG1, ROTATABLE-H, acceptor 5 deg off, X-D..A 114 deg)
+O15   O  THR237.CG2      A      3.71     - | polar/apolar packing
+         THR237.OG1             3.91     - | polar partner: polar/apolar packing
+O16   O  TRP105.CZ3      A      3.68     - | polar/apolar packing
+P09   P  THR235.OG1      A      3.54     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR237, SER70, SER130, THR235, TRP105, GLY236, LYS234, ARG220, ASN132, LYS73, LEU167, THR216, HIS274
+    4.5 - 6.0 A                                          PRO104, CYS69, TYR129, ASN245, CYS238, ASN170, SER71, ASP131, GLU166
+    6.0 - 8.0 A                                          GLU276, ALA244, GLY239, ALA126, ASN214, LEU68, VAL127, SER106, PRO107, GLY217, VAL103, ASP246, THR243, ASP233, ILE279, GLN128
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(F)c2c(CP(=O)(O)O)cc(=O)oc2c1
+EDIT: same heavy-atom count as the input molecule (18): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C04    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C05    CHANGED

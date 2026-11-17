@@ -1,0 +1,34 @@
+PAIR P002495   target P18124   tanimoto 0.581
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2026-03-15, 1 day BEFORE the analogue (deposited 2026-03-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CO[C@@H]1[C@H](O)[C@@H](COP(=O)(O)O)O[C@H]1n1ccc(N)nc1=O
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CM2   C  TRP108.NE1      BB     3.56     - | polar/apolar packing
+O3'   O  ARG109.CG       BB     3.62     - | polar/apolar packing
+OP1   O  ARG6.NH1        AU     2.84     - | SALT BRIDGE to ARG6.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OP2   O  ARG6.NH1        AU     2.80     - | SALT BRIDGE to ARG6.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P     P  ARG6.NH1        AU     3.38     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C2', C3', C4, C4', C5, C5', C6, N1, N3, N4, O2, O2', O4', O5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG6(AU), TRP108(BB), ARG109(BB), LYS106(BB), K5146*, ARG110(BB)
+    4.5 - 6.0 A                                          SER3(AU)
+    6.0 - 8.0 A                                          ALA103(BB), PRO104(BB), PRO2(AU), THR105(BB), GLN19(AF), TRP18(AF), ARG204(AH), THR107(BB), PHE102(BB), LEU200(AH), TRP111(BB), ARG113(BB), ARG4(AU), THR8(AU)
+    (X) = on chain X, not the ligand's own chain DA   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (22 -> 24)
+analogue SMILES: CC(=O)Nc1ccn([C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)n1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CM2    CHANGED
+   N4     ATTACHMENT POINT (new group added here)

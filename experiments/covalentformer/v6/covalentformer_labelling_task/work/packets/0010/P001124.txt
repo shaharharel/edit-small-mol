@@ -1,0 +1,49 @@
+PAIR P001124   target P9WFK7   tanimoto 0.516
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-05-28, 1 day BEFORE the analogue (deposited 2020-05-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCCN1CC=C(n2c(=O)[nH]c3ccccc32)CC1)c1ccc(F)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ARG37.N         AAA    3.81     - | polar/apolar packing
+C03   C  TRP36.CB        AAA    3.72     - | hydrophobic contact
+C04   C  TRP36.CB        AAA    3.73     - | hydrophobic contact
+C05   C  PHE84.CD1       AAA    3.63     - | hydrophobic contact
+C06   C  PHE84.CD1       AAA    3.82     - | hydrophobic contact
+C07   C  SER83.OG        AAA    3.34     - | polar/apolar packing
+C08   C  TRP36.CE2       AAA    3.94     - | hydrophobic contact
+C09   C  PHE402.O        AAA    3.58     - | polar/apolar packing
+C11   C  TRP36.CZ2       AAA    3.78     - | hydrophobic contact
+C12   C  ILE28.CG2       AAA    3.90     - | hydrophobic contact
+C15   C  GLU203.OE2      AAA    3.86     - | polar/apolar packing
+C16   C  ASP26.O         AAA    3.68     - | polar/apolar packing
+C17   C  ASP26.O         AAA    3.52     - | polar/apolar packing
+C24   C  GLU401.CG       AAA    3.84     - | hydrophobic contact
+C25   C  GLU401.OE2      AAA    3.88     - | polar/apolar packing
+C27   C  PHE84.CD1       AAA    3.41     - | hydrophobic contact
+C28   C  ALA33.O         AAA    3.29     - | polar/apolar packing
+F01   F  ARG37.CA        AAA    3.28     - | hydrophobic contact
+O26   O  ILE28.CD1       AAA    3.57     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C18, C19, C20, C22, N10, N14, N21, O23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG37, ALA33, SER83, VAL40, PHE84, PHE402~, ASP26, ILE28, LEU63, TRP36, GLU203, GLU401, MET65, TRP13
+    4.5 - 6.0 A                                          PHE27, THR34, PHE17, ASP211, SER32, THR38, PHE24
+    6.0 - 8.0 A                                          LEU39, ALA35, PHE400, ARG230, GLY29, THR25, TYR64, HIS119, ALA20, MET16, GLY81, LEU196, ALA45, PRO30, LEU82, GLU199, ARG227, SER239, MET61, VAL85
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (28 -> 25)
+analogue SMILES: O=C(CCCN1CC=C(c2ccc(Cl)cc2)CC1)c1ccc(F)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C03, C04, C27, C28 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C22    CHANGED
+   N14    CHANGED
+   N21    CHANGED
+   O23    CHANGED

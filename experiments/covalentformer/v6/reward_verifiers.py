@@ -100,6 +100,16 @@ BLOCKING_GATES = ('parses', 'has_sentence', 'not_echo')
 GRADED_GATES = {'single_step': 0.40, 'within_word_budget': 0.70}
 SINGLE_STEP_MAX = 6 if PROFILE == 'v1' else 10
 
+# The rationale word budget, 70, is defined with its evidence in sentence_budget.py and shared with
+# the three label-time consumers of the same rule. It was 35, which every corpus after g3g4 ignores
+# in 87-92% of its gold rows; enforcing it zeroed 74 of the +external arm's 235 mol1 candidates for
+# length alone. Set REWARD_WORD_BUDGET=35 to reproduce anything published before 2026-10-29.
+# This module is loaded by file path (importlib.spec_from_file_location) from train_grpo.py,
+# funnel_mol1.py and others, which does NOT put its directory on sys.path -- so a plain import of a
+# sibling resolves only when the cwd happens to be this one. Hence the explicit insert.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sentence_budget import WORD_BUDGET_MAX  # noqa: E402
+
 if PROFILE == 'v2':
     MIN_CLAIMS = 1
 
@@ -517,7 +527,7 @@ def score(model_input, sent, gen_smi, inp_smi, ligand_code=None):
         'not_echo': (gen is not None and inp is not None
                      and Chem.MolToSmiles(gen) != Chem.MolToSmiles(inp)),
         'has_sentence': bool((sent or '').strip()),
-        'within_word_budget': len((sent or '').split()) <= 35,
+        'within_word_budget': len((sent or '').split()) <= WORD_BUDGET_MAX,
         'single_step': (gen is not None and inp is not None
                         and abs(gen.GetNumHeavyAtoms() - inp.GetNumHeavyAtoms())
                         <= SINGLE_STEP_MAX),
@@ -651,8 +661,34 @@ def score(model_input, sent, gen_smi, inp_smi, ligand_code=None):
         if p is not None and gen.HasSubstructMatch(p) and not (
                 inp is not None and inp.HasSubstructMatch(p)):
             liab.append(name)                      # only NEW liabilities count against the edit
-    warhead_lost = (inp is not None and inp.HasSubstructMatch(ACRYLAMIDE)
-                    and not gen.HasSubstructMatch(ACRYLAMIDE))
+    # Warhead loss across ALL electrophile classes, not acrylamide alone.
+    #
+    # The acrylamide-only test misses every other warhead the corpus and the W3 programmes
+    # contain -- a JAK3 alpha-cyanoamide, a boronic acid, a sulfonyl fluoride, a peptidic
+    # aldehyde -- so a generation that destroys one of those scored as chemically clean. It also
+    # missed the proposals that keep surfacing at the top of the W3 cherry lists, where an
+    # acrylamide becomes a methanesulfonamide or an acetamide: those DO match the acrylamide test,
+    # but only because the input still has the acrylamide, and the generic version states the rule
+    # the way it was always meant: if the input carried an electrophile and the generation carries
+    # none, the edit left the covalent programme.
+    #
+    # `find_warhead` is the shared 18-class vocabulary in src/data/utils/warheads.py, the same one
+    # the Boltz constraint builder and the W3 screens use, so one definition governs everywhere.
+    # If it cannot be imported the check falls back to the old acrylamide test rather than silently
+    # passing everything, because a guard that fails open is worse than a narrow guard.
+    try:
+        from src.data.utils.warheads import find_warhead
+        _in_wh = find_warhead(inp) if inp is not None else None
+        _gen_wh = find_warhead(gen)
+        warhead_lost = bool(_in_wh and not _gen_wh)
+        c['warhead_class_in'] = _in_wh[0] if _in_wh else None
+        c['warhead_class_gen'] = _gen_wh[0] if _gen_wh else None
+        # A change of CLASS is not loss, but it is a different covalent mechanism with a different
+        # ideal geometry, so it is recorded for the screens rather than folded into cleanliness.
+        c['warhead_class_changed'] = bool(_in_wh and _gen_wh and _in_wh[0] != _gen_wh[0])
+    except Exception:
+        warhead_lost = (inp is not None and inp.HasSubstructMatch(ACRYLAMIDE)
+                        and not gen.HasSubstructMatch(ACRYLAMIDE))
     warhead_deactivated = gen.HasSubstructMatch(METHACRYLAMIDE) and not (
         inp is not None and inp.HasSubstructMatch(METHACRYLAMIDE))
     mw = Descriptors.MolWt(gen)

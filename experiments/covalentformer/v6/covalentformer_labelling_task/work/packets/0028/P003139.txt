@@ -1,0 +1,79 @@
+PAIR P003139   target O35904   tanimoto 0.540
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-05-11, 1 day BEFORE the analogue (deposited 2021-05-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNS(=O)(=O)c1cc(-c2sc(Nc3cccc(C(=O)NCCCN(C)C)n3)nc2C)cc2c1C(=O)N([C@@H](C)C1CC1)C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ILE910.O        AAA    3.88     - | polar/apolar packing
+C10   C  ILE910.O        AAA    3.39     - | polar/apolar packing
+C11   C  ILE910.O        AAA    3.28     - | polar/apolar packing
+C13   C  ILE910.O        AAA    3.89     - | polar/apolar packing
+C15   C  ILE910.O        AAA    3.38     - | polar/apolar packing
+C16   C  CYS815.SG       AAA    3.68     - | polar/apolar packing
+C17   C  CYS815.SG       AAA    3.42     - | polar/apolar packing
+C18   C  ASP787.CB       AAA    3.42     - | hydrophobic contact
+C19   C  ILE910.O        AAA    3.17     - | polar/apolar packing
+C21   C  ILE910.O        AAA    3.30     - | polar/apolar packing
+C22   C  ILE910.CG2      AAA    3.56     - | hydrophobic contact
+C24   C  VAL828.O        AAA    3.65     - | polar/apolar packing
+C26   C  SER831.OG       AAA    3.37     - | polar/apolar packing
+C27   C  SER831.OG       AAA    2.92     - | polar/apolar packing
+C28   C  SER831.O        AAA    3.30     - | polar/apolar packing
+C29   C  MET900.CE       AAA    3.92     - | hydrophobic contact
+C30   C  MET900.CE       AAA    3.72     - | hydrophobic contact
+C35   C  MET752.SD       AAA    3.85     - | polar/apolar packing
+C36   C  ILE910.CD1      AAA    3.68     - | hydrophobic contact
+C40   C  ASP897.O        AAA    3.58     - | polar/apolar packing
+C42   C  VAL828.N        AAA    3.98     - | polar/apolar packing
+C43   C  GLU826.O        AAA    3.23     - | polar/apolar packing
+C7    C  ILE777.CD1      AAA    3.54     - | hydrophobic contact
+C8    C  ILE910.CG2      AAA    3.54     - | hydrophobic contact
+C9    C  ILE910.CG2      AAA    3.55     - | hydrophobic contact
+N12   N  ILE910.O        AAA    3.21     - | polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+N2    N  LYS779.NZ       AAA    3.77     - | polar/apolar packing
+N25   N  VAL828.O        AAA    2.64   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 8 deg off, X-D..A 110 deg)
+N31   N  MET900.SD       AAA    3.52     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+N34   N  MET900.SD       AAA    3.97     - | polar/apolar packing
+N38   N  ASP897.O        AAA    3.98     - | polar/apolar packing
+N41   N  VAL828.N        AAA    3.13   110 | H-bond, good geometry (donor VAL828.N, FIXED-H, acceptor 9 deg off, X-D..A 110 deg)
+O20   O  LYS779.NZ       AAA    2.70    88 | H-bond, good geometry (donor LYS779.NZ, ROTATABLE-H, acceptor 22 deg off, X-D..A 88 deg)
+O4    O  LYS779.CD       AAA    3.42     - | polar/apolar packing
+         LYS779.NZ              3.51    78 | polar partner: H-bond, good geometry (donor LYS779.NZ, ROTATABLE-H, acceptor 31 deg off, X-D..A 78 deg)
+O5    O  MET752.SD       AAA    3.61     - | polar/apolar packing
+S23   S  MET900.SD       AAA    3.94     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C32, C37, C39, C6, O33, S3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL828, LYS779, SER831, ILE910, GLU826, TYR813, ASP787, CYS815, MET900, ILE777, ILE825, ASP897, MET752, TRP760, PRO758, THR833, PHE908, LEU791, VAL827, MET788, LEU784, PHE912, ASP911
+    4.5 - 6.0 A                                          NA1102*, LEU829, ASP832, SER754, HIS830, HIS909, LEU824, ASN898, ALA835, GLY814, ASN836
+    6.0 - 8.0 A                                          SER896, ARG785, ASP783, THR811, PHE778, ASP753, GLN786, GLY823, LEU816, ASP782, LEU759, ILE899, ILE901, LEU789, LYS757, THR790, ILE834, GLY913, HIS895, PRO817, GLY775, PRO812, ARG902, THR750, MET756, PHE751, THR822
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (42 -> 39)
+analogue SMILES: CC(=O)Nc1nc(C)c(-c2cc3c(c(S(=O)(=O)Nc4cccc(S(C)(=O)=O)c4)c2)C(=O)N([C@@H](C)C2CC2)C3)s1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 11 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C26    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C30    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C32    CHANGED
+   C35    CHANGED
+   C36    CHANGED
+   C37    CHANGED
+   C39    CHANGED
+   C40    CHANGED
+   N25    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N31    CHANGED
+   N34    CHANGED
+   N38    CHANGED
+   O33    CHANGED

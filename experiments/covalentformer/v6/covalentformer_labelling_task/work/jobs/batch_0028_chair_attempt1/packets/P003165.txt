@@ -1,0 +1,50 @@
+PAIR P003165   target O08760   tanimoto 0.746
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-02, 23 days BEFORE the analogue (deposited 2022-03-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(C)n(-c2cc(F)c(CC(=O)Nc3noc4c3CCCC4)c(F)c2)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  SER118.CB       CCC    3.40     - | hydrophobic contact
+C02   C  ASN150.O        AAA    3.80     - | polar/apolar packing
+C03   C  ASN151.CB       AAA    3.86     - | hydrophobic contact
+C04   C  ASN151.CB       AAA    3.81     - | hydrophobic contact
+C05   C  ILE152.N        AAA    3.77     - | polar/apolar packing
+C08   C  ASN150.O        AAA    3.95     - | polar/apolar packing
+C09   C  ILE152.CG1      AAA    3.66     - | hydrophobic contact
+C10   C  ILE152.CG1      AAA    3.56     - | hydrophobic contact
+C13   C  GLY42.O         AAA    3.67     - | polar/apolar packing
+C14   C  GLY42.O         AAA    3.69     - | polar/apolar packing
+C17   C  PHE319.CZ       AAA    3.66     - | hydrophobic contact
+C20   C  MET257.CE       AAA    3.89     - | hydrophobic contact
+C21   C  GLN315.OE1      AAA    3.83     - | polar/apolar packing
+C22   C  LEU256.CD2      AAA    3.71     - | hydrophobic contact
+C23   C  GLN43.CG        AAA    3.80     - | hydrophobic contact
+C24   C  GLY42.O         AAA    3.56     - | polar/apolar packing
+C25   C  MET257.CE       AAA    3.71     - | hydrophobic contact
+C26   C  ILE155.CD1      AAA    3.91     - | hydrophobic contact
+C28   C  ASN150.O        AAA    3.33     - | polar/apolar packing
+F11   F  PHE319.CE1      AAA    3.14     - | hydrophobic contact
+F27   F  SER147.O        AAA    3.21     - | polar/apolar packing
+N06   N  ASN150.O        AAA    3.68     - | polar/apolar packing
+N07   N  ASN150.O        AAA    3.26     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+N16   N  GLY42.O         AAA    2.92   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 31 deg off, X-D..A 118 deg)
+N18   N  LYS249.NZ       AAA    3.28   122 | H-bond, good geometry (donor LYS249.NZ, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+O15   O  LYS249.NZ       AAA    2.95   109 | H-bond, good geometry (donor LYS249.NZ, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+O19   O  PRO266.CB       AAA    3.54     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY42, LYS249, PHE319, SER147, ASN150, ILE152, SER118(CCC), PRO266, ILE155, LEU256, MET257, GLN43, ASN151, GLN315, ALA316, PHE144, CYS253, HIS270, PHE45, LEU132, SER41, LEU323, GLY312
+    4.5 - 6.0 A                                          ASP268, SER148, GLN121(CCC), VAL271, ALA114(CCC), ALA153, ASP117(CCC)
+    6.0 - 8.0 A                                          SER320, ASN149, VAL267, VAL317, ALA40, ALA264, VAL265, TRP313, HIS119(CCC), CYS146, SER115(CCC), ARG131, VAL130, ASP252, SER44, SER143, VAL116(CCC), ALA314, ALA311, VAL38, GLN135, LEU133, LEU318, ARG122(CCC), ARG154, VAL250, VAL269, LEU37
+    (X) = on chain X, not the ligand's own chain AAA
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (28 -> 26)
+analogue SMILES: Cc1cc(C)n(-c2ccc(CC(=O)Nc3noc4c3CCCC4)cc2)n1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   F11    CHANGED
+   F27    CHANGED

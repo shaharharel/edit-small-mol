@@ -1,0 +1,53 @@
+PAIR P000795   target P04049   tanimoto 0.655
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-02-21, 42 days BEFORE the analogue (deposited 2024-04-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)N1CC2(C1)CN(S(=O)(=O)c1ccc(C(F)(F)F)c(F)c1)CCO2
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG41.NH2       B      3.60     - | polar/apolar packing [INDEP, CYS38 excl]
+C10   C  VAL263.CG2      P      3.56     - | hydrophobic contact
+C11   C  VAL263.CG2      P      3.88     - | hydrophobic contact
+C12   C  ILE219.CD1      B      3.50     - | hydrophobic contact
+C13   C  PRO167.CB       B      4.00     - | hydrophobic contact
+C14   C  SER45.OG        B      3.99     - | polar/apolar packing
+C15   C  ASN42.OD1       B      3.33     - | polar/apolar packing
+C2    C  CYS38.SG        B      1.77     - | COVALENT BOND to CYS38.SG
+C3    C  PHE119.CD1      B      3.66     - | hydrophobic contact
+C5    C  CYS38.SG        B      3.44     - | polar/apolar packing
+C7    C  THR260.CG2      P      3.87     - | hydrophobic contact
+C8    C  THR260.CG2      P      3.22     - | hydrophobic contact
+C9    C  PRO261.O        P      3.17     - | polar/apolar packing
+F1    F  ILE219.CD1      B      3.33     - | hydrophobic contact
+F2    F  VAL263.CG2      P      3.48     - | hydrophobic contact
+F3    F  LEU218.CD2      B      3.78     - | hydrophobic contact
+F4    F  PRO167.CB       B      3.21     - | hydrophobic contact
+N1    N  ILE168.CD1      B      4.16     - | no contact within 4.0 A (nearest protein atom is 4.16 A away) [INDEP, CYS38 excl]
+N2    N  PHE119.CE1      B      3.99     - | polar/apolar packing
+O1    O  ARG41.NH2       B      2.76    96 | H-bond, good geometry (donor ARG41.NH2, ROTATABLE-H, acceptor 24 deg off, X-D..A 96 deg) [INDEP, CYS38 excl]
+O2    O  LYS122.NZ       B      3.66     - | polar/apolar packing
+O3    O  ILE168.CA       B      3.40     - | polar/apolar packing
+         PRO167.O               3.79     - | polar partner: polar/apolar packing
+O4    O  ASN42.OD1       B      3.04     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C6, S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ARG41, ASN42, PRO261(P), PRO167, THR260(P), ILE219, ILE168, VAL263(P)~, LEU218, PHE119, LYS122, SER45, GLU115, ASP215
+    4.5 - 6.0 A                                          ASN262(P), GLY171, GLU39, SER116, SER37, ARG169, VAL46, LEU172, SER216, LEU43, LYS214
+    6.0 - 8.0 A                                          LEU222, ASN175, ASP126, ASN166, LEU170, THR217, LEU44, GLU40, LEU36, MET220, LYS49, MET162, TYR120, THR165, ALA114, ARG117, SER212, VAL118, MET123, LEU174
+    (X) = on chain X, not the ligand's own chain B   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (27 -> 23)
+analogue SMILES: O=C(CCl)N1CC2(C1)CN(S(=O)(=O)c1ccc(Br)cc1)CCO2
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C3, C5, O2, O3 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C11    CHANGED
+   F1     CHANGED
+   F2     CHANGED
+   F3     CHANGED
+   F4     CHANGED

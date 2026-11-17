@@ -1,0 +1,57 @@
+PAIR P002309   target A5K1A2   tanimoto 0.630
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cccc(Cc2nnc(-c3sc4ccccc4c3OC3CCNCC3)o2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  SER319.OG       A      3.34     - | polar/apolar packing
+C1    C  PHE105.CE1      A      3.61     - | hydrophobic contact
+C10   C  LEU410.OXT      A      3.57     - | polar/apolar packing
+C11   C  TYR107.OH       A      3.43     - | polar/apolar packing
+C12   C  LEU410.O        A      3.25     - | polar/apolar packing
+C13   C  LEU409.O        A      3.22     - | polar/apolar packing
+C14   C  TYR334.CD2      A      3.54     - | hydrophobic contact
+C15   C  TYR315.OH       A      3.51     - | polar/apolar packing
+C16   C  SER335.O        A      3.69     - | polar/apolar packing
+C17   C  ASN365.O        A      3.65     - | polar/apolar packing
+C18   C  TYR334.CD2      A      3.44     - | hydrophobic contact
+C19   C  TYR334.CD2      A      3.33     - | hydrophobic contact
+C2    C  PHE105.CE1      A      3.94     - | hydrophobic contact
+C20   C  PHE105.CZ       A      3.54     - | hydrophobic contact
+C21   C  ASP98.N         A      3.34     - | polar/apolar packing
+C22   C  PHE105.CE1      A      3.51     - | hydrophobic contact
+C3    C  PHE105.CZ       A      3.69     - | hydrophobic contact
+C4    C  TYR211.OH       A      3.46     - | polar/apolar packing
+C5    C  TYR211.CZ       A      3.58     - | hydrophobic contact
+C6    C  TYR211.CD2      A      3.73     - | hydrophobic contact
+C7    C  TYR334.CE2      A      3.88     - | hydrophobic contact
+C8    C  TYR334.CE2      A      3.96     - | hydrophobic contact
+C9    C  TYR315.OH       A      3.28     - | polar/apolar packing
+N     N  PHE105.CZ       A      3.77     - | polar/apolar packing
+N1    N  LEU388.CD1      A      3.85     - | polar/apolar packing
+N2    N  LEU410.O        A      2.87   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 60 deg off, X-D..A 122 deg)
+O     O  SER319.OG       A      2.78   119 | H-bond, good geometry (donor SER319.OG, ROTATABLE-H, acceptor 10 deg off, X-D..A 119 deg)
+O1    O  TYR211.CE2      A      3.62     - | polar/apolar packing
+O2    O  LEU388.CD2      A      3.59     - | polar/apolar packing
+S     S  TYR211.CB       A      3.40     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER319, LEU410~, LEU409, TYR315, PHE103, TYR334, ASP98, TYR211, TYR107, GLU97, VAL96, PHE105, THR197, LEU367, LEU388, ASN365, SER335, LEU317, VAL408, ALA366, LEU330, PHE226, ARG104
+    4.5 - 6.0 A                                          ASN161, HIS213, TYR212, TYR95, ASP99, GLY199, SER387, PHE336
+    6.0 - 8.0 A                                          GLN320, ALA333, ALA198, TYR390, PRO318, ALA332, ASP385, ARG210, ILE102, ASN372, PHE364, GLY386, ASN106, VAL363, PHE162, ALA209, VAL369, GLU368, PHE111, LYS389, TYR196, VAL160, ILE407, ILE224, ILE321
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1nn(C)c(C)c1Cc1nnc(-c2sc3ccccc3c2OC2CCNCC2)o1
+EDIT: same heavy-atom count as the input molecule (30): a substitution or a relocation, not a change in size
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (LEU410, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   C1     CHANGED
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C21    CHANGED
+   C22    CHANGED
+   O      CHANGED

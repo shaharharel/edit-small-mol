@@ -36,7 +36,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from generate_and_score import sample, param_value                      # noqa: E402
+from generate_and_score import sample, param_value, precompute, param_value_cached
+
+# Params whose value is a CLASS LABEL, not a number. These use CHANGED/SAME, and their
+# cohort statistic is the rate at which the class differs from the anchor's own class.
+CATEGORICAL = {'acyl_N_motif'}                      # noqa: E402
 from rdkit import Chem, RDLogger                                        # noqa: E402
 RDLogger.DisableLog('rdApp.*')
 import torch                                                            # noqa: E402
@@ -135,6 +139,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--device', default='auto')
     ap.add_argument('--seed', type=int, default=20260916)
+    ap.add_argument('--dump', default='', help='dir to persist cohort SMILES as CSV')
     a = ap.parse_args()
     dev = (('cuda' if torch.cuda.is_available() else
             ('mps' if torch.backends.mps.is_available() else 'cpu'))
@@ -161,6 +166,17 @@ def main():
         for i, r in enumerate(labels):
             cohorts['role_%s' % r] = sample(mi, vocab, tok, anchors, i, dev, seed=a.seed)
             print('  %s done' % r); sys.stdout.flush()
+    elif a.param in CATEGORICAL:
+        # CATEGORICAL PARAMS HAVE NO UP/DOWN. acyl_N_motif is a 9-class label and its data is
+        # 87,161 CHANGED / 92,839 SAME -- there is no UP token in its vocabulary at all.
+        # Sampling UP/DOWN here fed the model a token it had never seen for this param, which
+        # is what produced 4,171 invalid SMILES in the "UP" arm and made that look like a
+        # model result. The outcome is also not a mean: it is "did the motif class change",
+        # scored 1/0 against the ANCHOR's own class, so the cohort mean is a CHANGE RATE.
+        cohorts['instr_CHANGED'] = sample(mi, vocab, tok, anchors, I2N['CHANGED'], dev, seed=a.seed)
+        print('  instr CHANGED done'); sys.stdout.flush()
+        cohorts['instr_SAME'] = sample(mi, vocab, tok, anchors, I2N['SAME'], dev, seed=a.seed)
+        print('  instr SAME done'); sys.stdout.flush()
     else:
         cohorts['instr_UP'] = sample(mi, vocab, tok, anchors, I2N['UP'], dev, seed=a.seed)
         print('  instr UP done'); sys.stdout.flush()
@@ -173,6 +189,31 @@ def main():
         # The cond id is ignored when mode='none'; passed only to keep one call signature.
         cohorts[tag] = sample(m2, v2, t2, anchors, 0, dev, seed=a.seed)
         print('  %s done' % tag); sys.stdout.flush()
+
+    # PRIME THE CACHE ONCE, ACROSS ALL ARMS, IN PARALLEL. warhead_planarity costs 2.709 s per
+    # real molecule (ETKDG); 20,000 of them is 15 HOURS serial and ~2 h across 7 workers. The
+    # arms also share molecules, so one pooled pass is cheaper than four per-arm passes.
+    if a.param != 'role':
+        _all = [x for c in cohorts.values() for x in (c or []) if x]
+        if a.param in CATEGORICAL:
+            _all += [x for x in anchors if x]   # anchors are scored too, as the reference
+        print('  precomputing %s for %d generations across 7 workers...' % (a.param, len(_all)))
+        sys.stdout.flush()
+        precompute(_all, a.param, procs=7)
+        print('  precompute done'); sys.stdout.flush()
+
+    # PERSIST THE COHORTS. Every metric added later otherwise costs a full regeneration --
+    # that is why no cohort on disk has covalent params scored: the SMILES were generated,
+    # scored in memory, and thrown away. One CSV per arm makes the cohort x metric matrix a
+    # scoring job instead of a generation job.
+    if a.dump:
+        os.makedirs(a.dump, exist_ok=True)
+        for _tag, _smis in cohorts.items():
+            with open(os.path.join(a.dump, '%s__%s.csv' % (a.param, _tag)), 'w', newline='') as _fo:
+                _w = csv.writer(_fo); _w.writerow(['idx', 'anchor', 'generated'])
+                for _i, _s in enumerate(_smis or []):
+                    _w.writerow([_i, anchors[_i] if _i < len(anchors) else '', _s or ''])
+        print('  dumped %d cohorts to %s' % (len(cohorts), a.dump)); sys.stdout.flush()
 
     vals, excl = {}, {}
     for tag, smis in cohorts.items():
@@ -191,9 +232,15 @@ def main():
                     bad['anchor_unparseable'] += 1; continue
                 vv.append(abs(m.GetNumHeavyAtoms() - am.GetNumHeavyAtoms()))
                 continue
-            p = param_value(s, a.param)
+            p = param_value_cached(s, a.param)
             if p is None:
                 bad['param_not_computable'] += 1; continue
+            if a.param in CATEGORICAL:
+                av = param_value_cached(anchors[idx], a.param) if idx < len(anchors) else None
+                if av is None:
+                    bad['anchor_param_not_computable'] += 1; continue
+                vv.append(1.0 if p != av else 0.0)   # CHANGE RATE, null is the SAME arm
+                continue
             vv.append(p)
         vals[tag] = vv; excl[tag] = dict(bad)
 
@@ -234,6 +281,15 @@ def main():
         return
 
     # THE INSTRUCTION's own effect: UP vs DOWN from identical anchors and seed.
+    if a.param in CATEGORICAL:
+        # The product claim for a categorical param is the CHANGE RATE against the unsteered
+        # model: does asking for a different motif class actually produce one more often than
+        # a model that was never asked. SAME_vs_none is the other half -- a model told to hold
+        # the class should change it LESS than baseline, so a NEGATIVE shift is obedience.
+        out['contrasts']['CHANGED_vs_SAME'] = contrast('instr_CHANGED', 'instr_SAME')
+        out['contrasts']['CHANGED_vs_none'] = contrast('instr_CHANGED', 'none')
+        out['contrasts']['SAME_vs_none'] = contrast('instr_SAME', 'none')
+        out['contrasts']['none_vs_prior'] = contrast('none', 'prior')
     out['contrasts']['UP_vs_DOWN'] = contrast('instr_UP', 'instr_DOWN')
     # Is the steered cohort different from a model with NO instruction but the SAME training?
     out['contrasts']['UP_vs_none'] = contrast('instr_UP', 'none')

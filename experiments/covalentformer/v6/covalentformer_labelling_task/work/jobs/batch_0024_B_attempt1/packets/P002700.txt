@@ -1,0 +1,46 @@
+PAIR P002700   target G0SFD1   tanimoto 0.690
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-09-21, 15 days BEFORE the analogue (deposited 2022-10-06).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(NCc2ccc(CN3C[C@H](O)[C@@H](O)[C@H](O)[C@H]3CO)cc2)cc(-c2cccnn2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP424.OD1      A      3.40     - | polar/apolar packing
+C13   C  PHE475.CD2      A      3.83     - | hydrophobic contact
+C14   C  PHE475.CD2      A      3.92     - | hydrophobic contact
+C16   C  PRO472.CD       A      3.74     - | hydrophobic contact
+C2    C  GLY584.O        A      3.66     - | polar/apolar packing
+C24   C  PHE417.CE1      A      3.55     - | hydrophobic contact
+C25   C  PHE417.CE1      A      3.38     - | hydrophobic contact
+C3    C  ASP586.OD1      A      3.78     - | polar/apolar packing
+C4    C  TYR725.OH       A      3.18     - | polar/apolar packing
+C6    C  ASP424.OD2      A      3.24     - | polar/apolar packing
+C7    C  TYR725.OH       A      3.54     - | polar/apolar packing
+C8    C  PHE417.CZ       A      3.62     - | hydrophobic contact
+C9    C  TYR725.OH       A      3.55     - | polar/apolar packing
+N1    N  TYR725.OH       A      3.77     - | polar/apolar packing
+N2    N  PHE475.CD2      A      3.80     - | polar/apolar packing
+O1    O  ASP424.OD1      A      2.46   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 120 deg)
+O2    O  GLY584.O        A      2.67   121 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 121 deg)
+O3    O  ASP586.OD1      A      2.76   124 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 124 deg)
+O4    O  ASP424.OD2      A      2.48   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C12, C15, C17, C18, C19, C20, C21, C22, C23, C5, N3, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP424, GLY584, ASP586, TRP423, TRP726, TYR725, PHE417, PHE798, PHE421, PRO412, TRP801, GLU783, PRO472, PHE475, LYS470, TRP731, ARG419
+    4.5 - 6.0 A                                          GLU460, LEU585, ARG459, VAL471, ASN484, GLU723, THR795, LEU581, ARG794, ASN733, PHE416
+    6.0 - 8.0 A                                          SER583, HIS428, LEU422, SER413, ASP587, GLY800, ILE411, PRO485, GLU425, THR582, GLY420, CYS580, GLN784, ILE462, PHE427, GLN476
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (33 -> 36)
+analogue SMILES: CS(=O)(=O)c1cc(NCc2cccc(CN3C[C@H](O)[C@@H](O)[C@H](O)[C@H]3CO)c2)cc(-c2cccnn2)c1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C15    ATTACHMENT POINT (new group added here)
+   C16    CHANGED
+   C7     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C8     MOVED (this atom is kept but its attachment point differs in the analogue)

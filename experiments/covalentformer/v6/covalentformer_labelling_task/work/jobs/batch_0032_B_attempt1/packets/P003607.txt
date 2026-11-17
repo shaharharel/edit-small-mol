@@ -1,0 +1,57 @@
+PAIR P003607   target A0PQG8   tanimoto 0.582
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-11-21, about 7 months BEFORE the analogue (deposited 2023-06-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc(N)c(OCCCOc2ccccc2CCC(=O)O)c(-c2ccccc2C(F)(F)F)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP29.OD2       A      3.55     - | polar/apolar packing
+C10   C  PRO53.CG        A      3.59     - | hydrophobic contact
+C11   C  LEU30.CD1       A      3.72     - | hydrophobic contact
+C13   C  LEU59.CD2       A      3.46     - | hydrophobic contact
+C14   C  HIS56.ND1       A      3.30     - | polar/apolar packing
+C15   C  HIS56.ND1       A      3.42     - | polar/apolar packing
+C16   C  ASP29.OD2       A      3.56     - | polar/apolar packing
+C17   C  ASP29.OD2       A      3.50     - | polar/apolar packing
+C18   C  ASP29.OD2       A      3.70     - | polar/apolar packing
+C19   C  NAP201.N7N      A      3.62     - | contact with cofactor NAP
+C2    C  NAP201.O7N      A      3.51     - | contact with cofactor NAP
+C22   C  LEU30.CB        A      3.66     - | hydrophobic contact
+C3    C  NAP201.O7N      A      3.77     - | contact with cofactor NAP
+C4    C  PHE33.CZ        A      3.48     - | hydrophobic contact
+C5    C  LEU52.CD2       A      3.92     - | hydrophobic contact
+C6    C  LEU52.CD2       A      3.65     - | hydrophobic contact
+C8    C  PRO53.CD        A      3.91     - | hydrophobic contact
+C9    C  PRO53.CD        A      3.56     - | hydrophobic contact
+F1    F  ILE22.CG2       A      3.10     - | hydrophobic contact
+F2    F  NAP201.C7N      A      2.96     - | contact with cofactor NAP
+F3    F  ALA9.CB         A      3.18     - | hydrophobic contact
+N1    N  ASP29.OD1       A      2.84   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 119 deg)
+N2    N  TRP8.CA         A      3.33     - | polar/apolar packing
+         ILE7.O                 3.46     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+N3    N  ILE7.O          A      2.85   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+N4    N  ASP29.OD2       A      2.70     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1    O  NAP201.C4N      A      3.55     - | contact with cofactor NAP
+O2    O  LEU52.CD2       A      3.55     - | polar/apolar packing
+O3    O  ARG62.NH1       A      2.75     - | SALT BRIDGE to ARG62.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  HIS56.ND1       A      2.70     - | SALT BRIDGE to HIS56.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C20, C21, C23, C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP29, HIS56, ARG62, ILE7, NAP201*, ILE100, ILE22, ALA9, PHE33, TRP8, TYR106, LEU59, LEU52, PRO53, LEU30, TRP24, LYS34, THR119, PRO60, HIS32, THR48
+    4.5 - 6.0 A                                          GLY101, ILE16, THR37, GLU117, SER51, VAL99, ALA55, LEU26, GLN10, VAL118
+    6.0 - 8.0 A                                          MET38, ALA31, PRO58, PRO23, MET44, ARG35, MET159, LEU6, GLY21, VAL121, ARG25, ARG57, PRO27, LEU36, GLY17, TRP49, GLU28, GLY102, VAL43, VAL42, VAL15, TRP98, ALA54, GLU120, GLY61
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (34 -> 30)
+analogue SMILES: Nc1nc(N)c(OCCCOc2ccccc2CCC(=O)O)c(C2CCCCC2)n1
+site_of_change -- which rows above the edit touches:
+   C19    CHANGED
+   F1     CHANGED
+   F2     CHANGED
+   F3     CHANGED

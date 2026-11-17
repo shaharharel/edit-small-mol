@@ -1,0 +1,30 @@
+PAIR P000489   target Q6P988   tanimoto 0.472
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N1CCc2ccccc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  TRP128.CD2      A      3.40     - | hydrophobic contact
+C02   C  PHE268.CZ       A      3.78     - | hydrophobic contact
+C05   C  PHE268.CZ       A      3.75     - | hydrophobic contact
+C06   C  PRO287.CG       A      3.86     - | hydrophobic contact
+C07   C  PHE268.CD2      A      3.43     - | hydrophobic contact
+C08   C  ILE291.CD1      A      3.56     - | hydrophobic contact
+C09   C  ILE291.CD1      A      3.40     - | hydrophobic contact
+C10   C  THR236.OG1      A      3.68     - | polar/apolar packing
+C11   C  PHE268.CE2      A      3.54     - | hydrophobic contact
+C12   C  PHE268.CE2      A      3.35     - | hydrophobic contact
+N04   N  PHE268.CE2      A      3.53     - | polar/apolar packing
+O03   O  ALA233.CB       A      3.62     - | polar/apolar packing
+         ALA233.N               3.62     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE268, TRP128, ILE291, ALA233, THR236, ALA342, SER232, TYR129, PRO287, PHE319, VAL187, VAL346, PHE320
+    4.5 - 6.0 A                                          HIS389, GLY127, GLN343, GLY266
+    6.0 - 8.0 A                                          SER265, GLY234, ASP340, THR288, TYR182, LEU269, GLY126, SER231, GLY237, LEU240, TRP316, GLY321, TRP267, ALA286, GLU341, THR345, TRP298, ASP270, GLY235, CYS318, ASP186, LEU344, GLU390, ALA290, ASP347
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (12 -> 13)
+analogue SMILES: CC(=O)N1C(=O)Cc2ccccc21
+site_of_change -- which rows above the edit touches:
+   C05    ATTACHMENT POINT (new group added here)

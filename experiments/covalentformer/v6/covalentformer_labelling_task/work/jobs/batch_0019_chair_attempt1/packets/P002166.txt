@@ -1,0 +1,52 @@
+PAIR P002166   target Q13191   tanimoto 0.734
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1cnnc1[C@]1(c2cccc(-c3cc(C(F)(F)F)c[nH]c3=O)c2)C[C@H](C)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  THR219.O        A      3.54     - | polar/apolar packing
+C1    C  LEU222.CD2      A      3.91     - | hydrophobic contact
+C10   C  MET366.CB       A      3.85     - | hydrophobic contact
+C11   C  MET366.SD       A      3.51     - | polar/apolar packing
+C12   C  MET366.O        A      3.58     - | polar/apolar packing
+C13   C  MET366.SD       A      3.93     - | polar/apolar packing
+C14   C  MET366.SD       A      3.85     - | polar/apolar packing
+C15   C  MET366.SD       A      3.43     - | polar/apolar packing
+C16   C  THR144.CG2      A      3.93     - | hydrophobic contact
+C17   C  TYR260.OH       A      3.65     - | polar/apolar packing
+C18   C  TYR363.O        A      3.08     - | polar/apolar packing
+C19   C  TYR363.O        A      3.33     - | polar/apolar packing
+C2    C  SER218.O        A      3.33     - | polar/apolar packing
+C4    C  TYR260.OH       A      3.28     - | polar/apolar packing
+C6    C  SER218.O        A      3.73     - | polar/apolar packing
+C7    C  MET366.O        A      3.59     - | polar/apolar packing
+C8    C  MET366.O        A      3.16     - | polar/apolar packing
+C9    C  MET366.CB       A      3.68     - | hydrophobic contact
+F     F  LYS145.CG       A      3.20     - | hydrophobic contact
+F1    F  ARG141.CZ       A      3.27     - | hydrophobic contact
+F2    F  ARG141.NH1      A      3.31     - | polar/apolar packing
+N     N  MET366.SD       A      3.60    90 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor the ligand atom, FIXED-H, acceptor 109 deg off, X-D..A 90 deg)
+N1    N  TYR260.OH       A      2.74   117 | H-bond, good geometry (donor TYR260.OH, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+N2    N  TYR363.CE1      A      3.31     - | polar/apolar packing
+         TYR260.OH              3.65     - | polar partner: polar/apolar packing
+N3    N  TYR363.O        A      3.58     - | polar contact [INCOMPAT: ligand acceptor vs TYR acceptor]
+O     O  PHE263.N        A      2.97   106 | H-bond, good geometry (donor PHE263.N, FIXED-H, acceptor 16 deg off, X-D..A 106 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR260, PHE263, TYR363, MET366, LYS145, ARG141, THR144, SER218, ALA262, LEU148, THR219, GLY367, LEU222, LEU287
+    4.5 - 6.0 A                                          GLU365, CYS364, MET261, LEU239, ASN142, ALA254, SER368, ILE220, ALA215, LEU264, CYS224, PHE240, LEU362, ARG140, LEU143
+    6.0 - 8.0 A                                          LEU146, HIS152, GLN138, PHE236, ASP221, TRP250, ILE149, ILE235, LYS217, LEU216, VAL255, MET214, TRP295, GLU268, SER147, THR369, TYR360, PRO72, LEU292
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1c[nH]c(=O)c(-c2cccc([C@]3(c4nncn4C)C[C@@H](C)C3)c2)c1
+EDIT: the analogue removes 2 heavy atoms from the input molecule (28 -> 26)
+*** STEREO -- A STEREOCENTRE IS INVERTED: C3 s->s, C1 s->s
+site_of_change -- which rows above the edit touches:
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C16    CHANGED
+   F      CHANGED
+   F1     CHANGED
+   F2     CHANGED

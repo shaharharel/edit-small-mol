@@ -1,0 +1,54 @@
+PAIR P000069   target Q06187   tanimoto 0.951
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-12-21, 1 day BEFORE the analogue (deposited 2022-12-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(c1ncnc2[nH]ccc12)[C@@H]1CCCCN(C(=O)CNc2cc(Cl)cc(Cl)c2)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  VAL416.CG2      A      3.67     - | hydrophobic contact
+C14   C  LYS430.NZ       A      3.80     - | polar/apolar packing
+C15   C  ASP539.OD2      A      3.69     - | polar/apolar packing
+C16   C  LYS430.CE       A      3.38     - | hydrophobic contact
+C17   C  LYS430.CE       A      3.74     - | hydrophobic contact
+C18   C  PHE413.CB       A      3.74     - | hydrophobic contact
+C19   C  PHE413.O        A      3.69     - | polar/apolar packing
+C2    C  LEU528.CD1      A      3.67     - | hydrophobic contact
+C20   C  LYS430.CE       A      3.63     - | hydrophobic contact
+C21   C  LYS430.CE       A      3.33     - | hydrophobic contact
+C3    C  ALA428.CB       A      3.69     - | hydrophobic contact
+C4    C  MET477.O        A      3.04     - | polar/apolar packing
+C5    C  LEU528.CD1      A      3.42     - | hydrophobic contact
+C6    C  THR474.OG1      A      3.43     - | polar/apolar packing
+C7    C  LEU408.O        A      3.80     - | polar/apolar packing
+C8    C  LEU528.CD2      A      3.91     - | hydrophobic contact
+C9    C  LEU528.CD2      A      3.74     - | hydrophobic contact
+CL1   Cl GLY414.C        A      3.28     - | hydrophobic contact
+CL2   Cl ILE472.CD1      A      3.11     - | hydrophobic contact
+N1    N  MET477.N        A      2.85   111 | H-bond, good geometry (donor MET477.N, FIXED-H, acceptor 12 deg off, X-D..A 111 deg)
+N2    N  MET477.O        A      3.76     - | polar/apolar packing
+N3    N  GLU475.O        A      2.91   125 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 125 deg)
+N5    N  VAL416.CG2      A      3.96     - | polar/apolar packing
+N6    N  ASP539.OD2      A      2.87   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 7 deg off, X-D..A 114 deg)
+O1    O  LYS430.NZ       A      2.74   102 | H-bond, good geometry (donor LYS430.NZ, ROTATABLE-H, acceptor 7 deg off, X-D..A 102 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C10, C11, C12, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS430, MET477, ASP539, GLU475, ILE472, ALA428, GLY414, VAL415, LEU528, THR474, TYR476, PHE413, VAL416, MET431, LEU542, LEU408, MET437, ILE432, CYS481, GLY480, PHE442
+    4.5 - 6.0 A                                          ARG525, ALA478, VAL458, SER538, LYS433, GLY409, ILE429, CYS527, ASN479
+    6.0 - 8.0 A                                          ASN526, GLY411, VAL529, VAL427, THR410, GLN412, TYR418, SER436, LYS417, ASN484, LEU482, ILE470, VAL546, GLN459, ALA524, GLU407, ILE473, PHE471, ASN530, TYR545
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (30 -> 29)
+analogue SMILES: CN(c1ncnc2[nH]ccc12)[C@@H]1CCCN(C(=O)CNc2cc(Cl)cc(Cl)c2)C1
+*** STEREO -- stereochemistry at C8 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18, C20, CL1, CL2 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C9     CHANGED

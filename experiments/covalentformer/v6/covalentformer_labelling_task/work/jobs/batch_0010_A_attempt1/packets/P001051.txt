@@ -1,0 +1,48 @@
+PAIR P001051   target P53779   tanimoto 0.696
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-09-26, 6 days BEFORE the analogue (deposited 2017-10-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 6 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CSc1nc(C)c(-c2ccnc(Nc3ccc(N4CCOCC4)cc3)c2)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LEU206.CD2      A      3.55     - | hydrophobic contact
+C02   C  GLU147.O        A      3.40     - | polar/apolar packing
+C04   C  MET149.N        A      3.78     - | polar/apolar packing
+C05   C  ILE70.CD1       A      3.74     - | hydrophobic contact
+C07   C  LEU206.CD1      A      3.72     - | hydrophobic contact
+C09   C  LEU206.CD1      A      3.60     - | hydrophobic contact
+C11   C  VAL78.CG2       A      3.61     - | hydrophobic contact
+C12   C  MET146.SD       A      3.68     - | polar/apolar packing
+C14   C  SER72.O         A      3.53     - | polar/apolar packing
+C16   C  MET149.O        A      3.47     - | polar/apolar packing
+C17   C  ALA151.C        A      3.82     - | hydrophobic contact
+C18   C  ASN152.N        A      3.60     - | polar/apolar packing
+C19   C  ILE70.O         A      3.80     - | polar/apolar packing
+C20   C  ASP150.O        A      3.82     - | polar/apolar packing
+C21   C  MET149.O        A      3.42     - | polar/apolar packing
+C26   C  GLN155.OE1      A      3.76     - | polar/apolar packing
+C27   C  GLN155.OE1      A      3.34     - | polar/apolar packing
+N03   N  MET149.N        A      3.08   113 | H-bond, good geometry (donor MET149.N, FIXED-H, acceptor 6 deg off, X-D..A 113 deg)
+N08   N  LEU206.CD1      A      3.60     - | polar/apolar packing
+N10   N  VAL78.CG2       A      3.26     - | polar/apolar packing
+N15   N  MET149.O        A      2.96    98 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 21 deg off, X-D..A 98 deg)
+N22   N  GLN155.OE1      A      3.48     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+S13   S  SER72.O         A      3.86     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C06, C23, C24, O25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET149, VAL78, GLN155, GLU147, SER72, LEU206, ASN152, GLY73, LEU148, MET146, ALA91, ALA151, ILE70, ASP150, VAL196, ILE124, SER193, GLY71, LYS93
+    4.5 - 6.0 A                                          GLY76, ASN194, ALA74, ALA80
+    6.0 - 8.0 A                                          ILE92, VAL197, PRO69, GLU111, ILE77, VAL90, ASP207, ILE195, LEU144, LEU153, CYS79, GLN75, MET115, LYS204, SER125, LYS94, LYS198, PRO192, CYS154, LYS68, VAL145, ILE205
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (27 -> 25)
+analogue SMILES: Cc1nc[nH]c1-c1ccnc(Nc2ccc(N3CCOCC3)cc2)c1
+site_of_change -- which rows above the edit touches:
+   C14    CHANGED
+   S13    CHANGED

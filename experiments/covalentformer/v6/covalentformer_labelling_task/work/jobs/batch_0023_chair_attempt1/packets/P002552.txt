@@ -1,0 +1,32 @@
+PAIR P002552   target P01112   tanimoto 0.704
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCC(=O)NC1CCN(Cc2c[nH]c3ccccc23)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAB   C  GLU902.OE1      S      3.99     - | polar/apolar packing
+CAC   C  ASN879.ND2      S      3.78     - | polar/apolar packing
+CAD   C  MET878.CB       S      3.50     - | hydrophobic contact
+CAE   C  MET878.O        S      3.84     - | polar/apolar packing
+CAI   C  PHE890.CE2      S      3.54     - | hydrophobic contact
+CAM   C  ASP887.OD1      S      3.96     - | polar/apolar packing
+CAO   C  TYR884.OH       S      3.80     - | polar/apolar packing
+CAP   C  TYR884.CE1      S      3.67     - | hydrophobic contact
+NAG   N  MET878.O        S      3.15   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 17 deg off, X-D..A 110 deg)
+O     O  ASP887.OD1      S      3.39     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, CA, CAA, CAF, CAH, CAJ, CAL, CAN, N, NAK, NAQ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET878, ASP887, PHE890, TYR884, ASN879, GLU902, HIS905, LEU901
+    4.5 - 6.0 A                                          VAL875, VAL883
+    6.0 - 8.0 A                                          GLU891, ARG885, LEU886, LYS898, ALA877, SER880, VAL874, ARG73(R), ALA904, GLU906, SER876, GLU903, HIS888, THR889, GLN70(R), GLU909, VAL852, SER908, ILE856
+    (X) = on chain X, not the ligand's own chain S
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N[C@@H](Cc1c[nH]c2ccccc12)C(=O)NC1CCN(Cc2c[nH]c3ccccc23)CC1
+EDIT: the analogue adds 10 heavy atoms to the input molecule (21 -> 31)
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   CA     ATTACHMENT POINT (new group added here)

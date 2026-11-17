@@ -1,0 +1,55 @@
+PAIR P000950   target Q5SHR6   tanimoto 0.803
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-06-11, 1 day BEFORE the analogue (deposited 2024-06-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c(ncn2[C@@H]2O[C@H](CO[P@@](=O)(O)O[P@@](=O)(O)O[P@](=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C42   C  MG2003.MG       D      3.61     - | near MG
+C43   C  MG2003.MG       D      3.21     - | near MG
+C44   C  ASP743.OD1      D      3.46     - | polar/apolar packing
+C45   C  ASP741.O        D      3.85     - | polar/apolar packing
+N32   N  ALA705.O        D      3.32   129 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 129 deg)
+O1A   O  MG1201.MG       C      2.64     - | METAL COORDINATION to MG
+         LYS846.NZ              3.83     - | polar partner: SALT BRIDGE to LYS846.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1G   O  MG1201.MG       C      2.19     - | METAL COORDINATION to MG
+         GLU445.OE2             3.95     - | polar partner: polar/apolar packing
+O2A   O  LYS838.NZ       C      2.68     - | SALT BRIDGE to LYS838.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2B   O  HIS999.CE1      C      3.27     - | polar/apolar packing
+         GLN567.NE2             3.60   116 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 116 deg)
+O2G   O  GLN567.NE2      C      3.31   127 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 127 deg)
+O3B   O  HIS999.NE2      C      2.90     - | SALT BRIDGE to HIS999.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O42   O  ARG704.NH2      D      2.86   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 125 deg)
+O43   O  MG2003.MG       D      2.14     - | METAL COORDINATION to MG
+         ASP741.OD1             3.34   130 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 20 deg off, X-D..A 130 deg)
+PA    P  MG1201.MG       C      3.51     - | near MG
+PB    P  HIS999.NE2      C      3.79     - | polar/apolar packing
+PG    P  MG1201.MG       C      3.51     - | near MG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C14, C15, C16, C18, C21, C22, C23, C24, C25, C32, C34, C35, C36, C38, C41, N11, N13, N16, N17, N19, N31, N33, N37, N39, O1, O22, O23, O24, O25, O36, O3A, O44, O45
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG2003(D)*, MG1201(C)*, LYS838(C), ARG704(D), HIS999(C), ASP743(D), GLN567(C), ALA705(D), ASP741(D), LYS846(C), PRO706(D), GLU445(C), ASP739(D), GLY742(D), ASN563(C)
+    4.5 - 6.0 A                                          GLY446(C), PRO444(C), MET564(C), ASN737(D), ASN448(C), GLN744(D), LEU997(C)
+    6.0 - 8.0 A                                          MET560(C), LYS1004(C), GLU324(F), ALA447(C), ARG405(C), ALA738(D), ARG628(D), LEU559(C), ARG409(C), MG2004(D)*, THR443(C), PHE740(D), ILE452(C), THR707(D), ASP686(C), ILE631(D), THR1088(D), PHE736(D), ARG557(C), MET1238(D), SER562(C)
+    (X) = on chain X, not the ligand's own chain G   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (50 -> 53)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO[P@](=O)(O)O[P@](=O)(O)O[P@@](=O)(O)O[P@@](=O)(O)OC[C@H]2O[C@@H](n3cnc4c(N)ncnc43)[C@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 9 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (11 -> 12).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O1A, O2B are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C36    ATTACHMENT POINT (new group added here)
+   N32    CHANGED
+   O1     MOVED (this atom is kept but its attachment point differs in the analogue)
+   O1A    ATTACHMENT POINT (new group added here)
+   O2B    ATTACHMENT POINT (new group added here)
+   O36    CHANGED
+   PA     ATTACHMENT POINT (new group added here)

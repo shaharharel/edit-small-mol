@@ -1,0 +1,42 @@
+PAIR P001960   target P11362   tanimoto 0.593
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: scheme_order
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Oc1ccc(-c2ccc3c(-c4ccc(N5CCNCC5)cc4)n[nH]c3c2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU630.CD1      AAA    3.65     - | hydrophobic contact
+C10   C  ALA564.O        AAA    2.35     - | polar/apolar packing [CLOSE 2.35/3.2 uncertain]
+C11   C  ALA564.O        AAA    3.32     - | polar/apolar packing
+C16   C  SER565.O        AAA    2.95     - | polar/apolar packing
+C17   C  SER565.O        AAA    3.90     - | polar/apolar packing
+C18   C  ASP641.OD1      AAA    3.15     - | polar/apolar packing
+C19   C  ASP641.OD1      AAA    3.01     - | polar/apolar packing
+C2    C  LEU630.CD1      AAA    3.89     - | hydrophobic contact
+C20   C  ASP641.OD1      AAA    3.72     - | polar/apolar packing
+C22   C  VAL561.CG2      AAA    3.72     - | hydrophobic contact
+C23   C  GLU531.OE2      AAA    3.66     - | polar/apolar packing
+C3    C  LEU630.CD1      AAA    3.94     - | hydrophobic contact
+C4    C  LEU630.CD1      AAA    3.78     - | hydrophobic contact
+C5    C  ALA564.O        AAA    3.77     - | polar/apolar packing
+C6    C  LEU630.CD1      AAA    3.54     - | hydrophobic contact
+C7    C  LEU630.CD1      AAA    3.45     - | hydrophobic contact
+C8    C  GLY567.CA       AAA    3.84     - | hydrophobic contact
+C9    C  ALA564.O        AAA    2.78     - | polar/apolar packing
+N1    N  ALA564.N        AAA    2.73   117 | H-bond, good geometry (donor ALA564.N, FIXED-H, acceptor 4 deg off, X-D..A 117 deg)
+N2    N  GLU562.O        AAA    3.02   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 9 deg off, X-D..A 116 deg)
+N4    N  GLU571.OE1      AAA    3.86     - | SALT BRIDGE to GLU571.OE1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O1    O  GLU531.OE2      AAA    2.42   131 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 131 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13, C14, C15, C21, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA564, GLU531, LYS514, SER565, ASP641, GLU562, TYR563, LEU630, ALA512, GLY567, VAL561, GLU571, VAL492, LEU644, LYS566, LEU484, ILE545
+    4.5 - 6.0 A                                          ALA640, ASN568, MET535, VAL631, LYS482
+    6.0 - 8.0 A                                          VAL511, LEU528, VAL513, PHE642, PRO483, LEU494, VAL559, GLY643, TYR572, GLN491, ASN628, VAL493, THR632, ASN546, LYS638, ILE560, MET532, ILE639, ARG627, LYS510
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C1OCCN1CCN1CCN(c2ccc(-c3n[nH]c4cc(-c5ccc(O)cc5)ccc34)cc2)CC1
+EDIT: the analogue adds 8 heavy atoms to the input molecule (28 -> 36)
+site_of_change -- which rows above the edit touches:
+   N4     ATTACHMENT POINT (new group added here)

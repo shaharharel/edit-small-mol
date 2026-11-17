@@ -1,0 +1,49 @@
+PAIR P001628   target P31947   tanimoto 0.721
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-04-08, 1 day BEFORE the analogue (deposited 2021-04-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(CNC(=O)c2ccc(C=O)cc2)cc1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C03   C  LEU218.CD2      A      3.32     - | hydrophobic contact
+C04   C  LEU218.CD2      A      3.36     - | hydrophobic contact
+C05   C  LEU218.CD2      A      3.67     - | hydrophobic contact
+C06   C  LEU218.CD2      A      3.94     - | hydrophobic contact
+C07   C  ARG49.C         P      3.41     - | hydrophobic contact
+C08   C  LEU218.CD2      A      3.61     - | hydrophobic contact
+C09   C  ARG49.C         P      3.71     - | hydrophobic contact
+C12   C  ILE46.CG1       P      3.75     - | hydrophobic contact
+C13   C  PRO167.O        A      3.38     - | polar/apolar packing
+C14   C  PRO167.O        A      3.29     - | polar/apolar packing [INDEP, LYS122 excl]
+C15   C  ILE46.CG1       P      4.10     - | no contact within 4.0 A (nearest protein atom is 4.10 A away) [INDEP, LYS122 excl]
+C16   C  ILE46.CG1       P      3.95     - | hydrophobic contact [INDEP, LYS122 excl]
+C17   C  PRO47.O         P      3.48     - | polar/apolar packing
+C18   C  LYS122.NZ       A      1.43     - | COVALENT BOND to LYS122.NZ
+N10   N  PRO47.O         P      3.12   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 7 deg off, X-D..A 115 deg)
+O02   O  LEU222.CD1      A      3.56     - | polar/apolar packing
+O19   O  ILE219.CD1      A      3.79     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C11
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS122, PRO47(P), PRO167, LEU218, ARG49(P), LEU222, ILE219, ILE46(P), GLY48(P), ILE168, GLY171, PHE119
+    4.5 - 6.0 A                                          LEU172, ASP215, ASN42, SER45, LEU170, ASN175, ARG169
+    6.0 - 8.0 A                                          ASP126, GLN221, ASN166, MET220, MET123, VAL118, LEU174, THR217, ASP225, VAL46, LYS214, SER216, ALA173, TYR120
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+analogue SMILES: COc1cccc(CNC(=O)c2ccc(C=O)cc2)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13, C14, C16, C17 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C06    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C09    MOVED (this atom is kept but its attachment point differs in the analogue)

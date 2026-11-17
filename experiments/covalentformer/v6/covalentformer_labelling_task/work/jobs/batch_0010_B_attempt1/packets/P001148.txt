@@ -1,0 +1,44 @@
+PAIR P001148   target P21675   tanimoto 0.608
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-07-25, 21 days BEFORE the analogue (deposited 2020-08-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@@H]1COCCN1c1cc(C2(S(C)(=O)=O)CC2)nc(-c2cccc3[nH]ccc23)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PRO1527.O       A      3.44     - | polar/apolar packing
+C09   C  ASN1583.OD1     A      3.27     - | polar/apolar packing
+C11   C  PHE1528.CE1     A      3.80     - | hydrophobic contact
+C12   C  PRO1527.O       A      3.41     - | polar/apolar packing
+C13   C  TYR1582.CE2     A      3.85     - | hydrophobic contact
+C14   C  VAL1537.CG2     A      3.93     - | hydrophobic contact
+C15   C  PHE1536.CB      A      3.66     - | hydrophobic contact
+C16   C  PHE1536.CB      A      3.58     - | hydrophobic contact
+C20   C  TYR1589.OH      A      3.55     - | polar/apolar packing
+C21   C  TYR1589.OH      A      3.80     - | polar/apolar packing
+C25   C  PHE1536.CD2     A      3.83     - | hydrophobic contact
+C28   C  HIS1530.O       A      3.12     - | polar/apolar packing
+C29   C  TRP1526.O       A      3.45     - | polar/apolar packing
+O10   O  ASN1583.ND2     A      2.88   112 | H-bond, good geometry (donor ASN1583.ND2, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+O26   O  ASN1533.N       A      2.86   114 | H-bond, good geometry (donor ASN1533.N, FIXED-H, acceptor 5 deg off, X-D..A 114 deg)
+O27   O  PRO1531.O       A      3.28     - | polar contact [INCOMPAT: ligand acceptor vs PRO acceptor]
+S24   S  ASN1533.N       A      4.00     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C04, C06, C08, C17, C18, C19, C23, N03, N05, N07, N22
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN1533, ASN1583, HIS1530, PRO1531, PRO1527, TRP1526, TYR1589, PHE1536, VAL1532, PHE1528, VAL1537, TYR1582, TYR1540
+    4.5 - 6.0 A                                          HIS1529, SER1579, LYS1534
+    6.0 - 8.0 A                                          ASN1578, ASP1549, SER1587, SER1525, LYS1535, ASP1539, ILE1575, THR1590, TYR1541, GLU1551, ILE1544, PRO1538, ALA1593, VAL1580, MET1548
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+analogue SMILES: C[C@@H]1COCCN1c1cc(C2([S@](C)(N)O)CC2)nc(-c2ccnc3[nH]ccc23)n1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 9 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+site_of_change -- which rows above the edit touches:
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O26    CHANGED
+   O27    CHANGED
+   S24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,66 @@
+PAIR P001544   target Q8NBP7   tanimoto 0.797
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-08-20, 2 days BEFORE the analogue (deposited 2019-08-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc2c(cc1Oc1ccc(C(=O)O)cc1)[C@@](C)(CC(=O)Nc1nccs1)NCC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG357.NH1      B      3.58     - | polar/apolar packing
+C1    C  ARG357.NH1      B      3.50     - | polar/apolar packing
+C10   C  PRO331.O        B      3.31     - | polar/apolar packing
+C11   C  PRO331.O        B      3.52     - | polar/apolar packing
+C14   C  PRO331.O        B      3.52     - | polar/apolar packing
+C15   C  ARG476.O        B      3.06     - | polar/apolar packing
+C16   C  ALA478.CA       B      3.58     - | hydrophobic contact
+C18   C  SER329.O        B      3.37     - | polar/apolar packing
+C2    C  ARG357.O        B      3.99     - | polar/apolar packing
+C20   C  ARG357.NH1      B      3.43     - | polar/apolar packing
+C21   C  PRO331.CB       B      3.99     - | hydrophobic contact
+C25   C  ARG357.NH1      B      3.49     - | polar/apolar packing
+C26   C  ARG476.NE       B      3.59     - | polar/apolar packing
+C3    C  CYS358.O        B      3.99     - | polar/apolar packing
+C4    C  PRO331.CA       B      3.79     - | hydrophobic contact
+C5    C  SER329.O        B      3.31     - | polar/apolar packing
+C6    C  CYS358.O        B      3.72     - | polar/apolar packing
+C7    C  ALA330.O        B      3.24     - | polar/apolar packing
+C8    C  ALA330.O        B      3.21     - | polar/apolar packing
+C9    C  ASP360.OD2      B      3.56     - | polar/apolar packing
+N     N  ASP360.OD1      B      2.78     - | SALT BRIDGE to ASP360.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N12   N  PRO331.O        B      2.68   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 117 deg)
+N17   N  PRO331.O        B      3.54     - | polar contact [INCOMPAT: ligand acceptor vs PRO acceptor]
+O     O  ARG458.NH1      B      2.77   109 | H-bond, good geometry (donor ARG458.NH1, ROTATABLE-H, acceptor 11 deg off, X-D..A 109 deg)
+O13   O  ARG357.NH1      B      2.98   104 | H-bond, good geometry (donor ARG357.NH1, ROTATABLE-H, acceptor 16 deg off, X-D..A 104 deg)
+O19   O  ARG357.NH1      B      2.84   159 | H-bond, good geometry (donor ARG357.NH1, ROTATABLE-H, acceptor 39 deg off, X-D..A 159 deg)
+O27   O  ARG476.NE       B      3.04     - | SALT BRIDGE to ARG476.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O28   O  ARG476.NH2      B      3.12     - | SALT BRIDGE to ARG476.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S     S  VAL460.CG1      B      3.75     - | polar/apolar packing
+         ARG476.O               3.78     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C22, C23, C24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PRO331, ARG458, ASP360, ARG357, CYS358, ARG476, ALA330, VAL333, SER329, ALA478, ALA328, CYS477, THR335, TRP461, VAL460, ARG412, ILE474, ALA475, VAL359, SER462
+    4.5 - 6.0 A                                          GLU332, ILE334, CYS323, PRO479, ALA463, GLU481, PRO327, CYS526, THR459
+    6.0 - 8.0 A                                          ASN298, THR313, TYR293, GLY356, LEU361, ILE416, VAL508, PRO438, ALA522, ALA322, CYS509, VAL336, LEU311, ALA524, TYR325, LEU408, ALA473, LEU436, GLN302
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 8 heavy atoms from the input molecule (32 -> 24)
+analogue SMILES: COc1cc2c(cc1OC)[C@@](C)(CC(=O)Nc1nccs1)NCC2
+site_of_change -- which rows above the edit touches:
+   C20    CHANGED
+   C21    CHANGED
+   C22    CHANGED
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C26    CHANGED
+   O19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O27    CHANGED
+   O28    CHANGED

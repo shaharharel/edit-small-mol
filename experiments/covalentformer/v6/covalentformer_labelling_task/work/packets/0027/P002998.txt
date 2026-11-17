@@ -1,0 +1,55 @@
+PAIR P002998   target Q00987   tanimoto 0.548
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-01-14, 6 days BEFORE the analogue (deposited 2021-01-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 6 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(O)c1cc(F)c2c(c1)C(=O)N(Cc1ccc(Cl)cn1)[C@@]2(OCC1(CO)CC1)c1ccc(Cl)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE55.O         A      3.73     - | polar/apolar packing
+C10   C  VAL93.O         A      3.98     - | polar/apolar packing
+C11   C  HIS96.CD2       A      3.63     - | hydrophobic contact
+C12   C  LEU54.CD1       A      3.83     - | hydrophobic contact
+C14   C  LEU54.CD1       A      3.53     - | hydrophobic contact
+C19   C  VAL93.CG1       A      3.71     - | hydrophobic contact
+C20   C  VAL93.CG1       A      3.94     - | hydrophobic contact
+C21   C  MET62.SD        A      3.81     - | polar/apolar packing
+C25   C  GLN72.O         A      3.40     - | polar/apolar packing
+C26   C  GLN72.O         A      3.61     - | polar/apolar packing
+C27   C  GLN72.O         A      3.54     - | polar/apolar packing
+C29   C  GLY58.CA        A      3.90     - | hydrophobic contact
+C3    C  GLY58.CA        A      3.96     - | hydrophobic contact
+C30   C  VAL93.CG1       A      3.83     - | hydrophobic contact
+C31   C  ILE61.CD1       A      3.58     - | hydrophobic contact
+C32   C  ILE61.CD1       A      3.70     - | hydrophobic contact
+C34   C  LEU54.O         A      3.23     - | polar/apolar packing
+C35   C  LEU54.O         A      3.24     - | polar/apolar packing
+C36   C  GLN59.OE1       A      3.91     - | polar/apolar packing
+C37   C  GLY58.C         A      3.39     - | hydrophobic contact
+CL1   Cl HIS96.CG        A      3.57     - | hydrophobic contact
+CL2   Cl ILE99.CG2       A      3.76     - | hydrophobic contact
+F23   F  ILE61.CG2       A      3.32     - | hydrophobic contact
+O28   O  GLN72.O         A      2.58   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+O5    O  GLY58.CA        A      3.31     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16, C18, C22, C24, C4, C6, C8, C9, N15, N7, O17, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN72, LEU54, GLY58, ILE61, HIS96, GLN59, VAL93, ILE74, PHE55, ILE99, TYR100, MET62, HIS73, LEU57, PHE86, PHE91, TYR67, VAL75
+    4.5 - 6.0 A                                          ILE103, LEU66, ILE19, GLU95, VAL53, GLN71, TYR56, LEU82, ARG97, LYS94, ASP68
+    6.0 - 8.0 A                                          TYR60, SER92, GLN24, TYR76, LYS51, GLN18, MET102, LYS98, MET50, THR63, GLU52, ALA69
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (37): a substitution or a relocation, not a change in size
+analogue SMILES: C#Cc1ccc(CN2C(=O)c3cc(C(C)(C)O)ccc3[C@]2(OCC2(CO)CC2)c2ccc(Cl)cc2)cc1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C14    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL1    CHANGED
+   F23    CHANGED
+   N15    CHANGED

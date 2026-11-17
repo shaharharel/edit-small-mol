@@ -1,0 +1,31 @@
+PAIR P000706   target Q30W70   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-12-19, about 4 months BEFORE the analogue (deposited 2025-04-24).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#C[C@@]1(O)CN2CCC1CC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  GLU491.OE2      A      3.50     - | polar/apolar packing
+C11   C  LEU698.CD1      A      2.97     - | hydrophobic contact
+C2    C  GLU491.OE2      A      3.24     - | polar/apolar packing
+C3    C  GLU491.OE2      A      3.27     - | polar/apolar packing
+C5    C  TYR208.OH       A      3.21     - | polar/apolar packing
+C6    C  ILE700.CD1      A      3.73     - | hydrophobic contact
+C7    C  PHE395.CD2      A      3.73     - | hydrophobic contact
+C8    C  PHE395.CD2      A      3.49     - | hydrophobic contact
+C9    C  ASP216.OD1      A      2.88     - | polar/apolar packing
+N4    N  ASP216.OD1      A      2.67     - | SALT BRIDGE to ASP216.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O1    O  GLU491.OE2      A      2.51   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 107 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU491, ASP216, LEU698, CYS489, ILE700, TYR208, TYR506, THR502, PHE395, GLY488, GLY335, THR334, MET487, PHE389
+    4.5 - 6.0 A                                          VAL608, VAL490, TRP379, PRO394, GLY215, SER503, SER699, MET336
+    6.0 - 8.0 A                                          SER217, GLY214, ALA820, HIS209, GLN393, TRP501, VAL396, THR697, SER337, PHE388, GLY821, ILE755, TYR822, GLN333, ASN702, GLN500, ASN212, GLN493, VAL758, ASN397, SER701, LEU486, GLY213
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (11 -> 12)
+analogue SMILES: O[C@]1(C#CCl)CN2CCC1CC2
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C11    ATTACHMENT POINT (new group added here)

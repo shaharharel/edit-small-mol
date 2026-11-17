@@ -1,0 +1,50 @@
+PAIR P000998   target A6V1E4   tanimoto 0.831
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#Cc1ccc(CN(Cc2nnc(N)o2)C(=O)CSc2ccccc2Cl)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ILE148.CG2      A      4.00     - | hydrophobic contact
+C11   C  ILE130.CD1      A      3.85     - | hydrophobic contact
+C13   C  ASP70.OD1       B      3.77     - | polar/apolar packing
+C14   C  VAL132.CG2      A      3.54     - | hydrophobic contact
+C15   C  ASP70.OD1       B      3.73     - | polar/apolar packing
+C17   C  SER150.OG       A      3.84     - | polar/apolar packing
+C2    C  GLN157.CD       B      3.36     - | hydrophobic contact
+C21   C  ALA138.CB       B      3.64     - | hydrophobic contact
+C22   C  VAL132.CG1      A      3.48     - | hydrophobic contact
+C23   C  VAL132.CG1      A      3.53     - | hydrophobic contact
+C24   C  ASN133.OD1      A      3.28     - | polar/apolar packing
+C25   C  ASN133.CB       A      3.77     - | hydrophobic contact
+C26   C  GLY151.CA       A      3.93     - | hydrophobic contact
+C5    C  GLN157.NE2      B      3.74     - | polar/apolar packing
+C8    C  SER150.OG       A      3.71     - | polar/apolar packing
+C9    C  VAL132.CG2      A      3.74     - | hydrophobic contact
+CL1   Cl GLY151.CA       A      3.65     - | hydrophobic contact
+N1    N  ASP70.OD2       B      2.91   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+N16   N  ASP70.CA        B      3.36     - | polar/apolar packing
+         ASP70.OD1              3.72     - | polar partner: polar/apolar packing
+N3    N  GLN157.NE2      B      3.38    90 | H-bond, good geometry (donor GLN157.NE2, ROTATABLE-H, acceptor 30 deg off, X-D..A 90 deg)
+N4    N  GLN157.NE2      B      3.52   107 | H-bond, good geometry (donor GLN157.NE2, ROTATABLE-H, acceptor 14 deg off, X-D..A 107 deg)
+O18   O  GLY151.N        A      3.04   109 | H-bond, good geometry (donor GLY151.N, FIXED-H, acceptor 13 deg off, X-D..A 109 deg)
+O28   O  GLN157.CG       B      3.71     - | polar/apolar packing
+         GLN157.NE2             3.82     - | polar partner: polar/apolar packing
+S20   S  MET169.CB       A      3.76     - | polar/apolar packing
+         GLY151.N               3.81     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C19, C6, N7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP70(B), GLY151, ALA138(B), ASN133, SER150, VAL132, GLN157(B), LEU112, HIS118(B), ALA136(B), MET169, ILE130, TYR152, ILE148, MET114, HIS121(B), LEU154(B), PRO69(B)
+    4.5 - 6.0 A                                          PHE166, GLY139(B), LEU137(B), LEU149, VAL155(B), HIS156(B)
+    6.0 - 8.0 A                                          SER167, THR68(B), GLY120(B), HIS140(B), GLY168, GLY170, THR153(B), ASN134, THR135(B), THR153, ASN134(B), THR135, LEU131, ALA115, ILE119(B), TYR158(B), THR93(B), HIS95(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N#Cc1ccc(CN(Cc2nnc(CN)o2)C(=O)CSc2ccccc2Cl)cc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (28 -> 29)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)
+   N1     CHANGED

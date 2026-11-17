@@ -1,0 +1,48 @@
+PAIR P000081   target P48775   tanimoto 0.574
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-01-26, 47 days BEFORE the analogue (deposited 2024-03-13).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1ccc2c(-c3ccc4nnn(CC5CCNCC5)c4c3)c[nH]c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR45.CD2       B      3.67     - | hydrophobic contact
+C10   C  SER148.CA       A      3.66     - | hydrophobic contact
+C11   C  ALA150.O        A      3.99     - | polar/apolar packing
+C12   C  PRO149.CA       A      3.39     - | hydrophobic contact
+C13   C  PRO149.O        A      3.41     - | polar/apolar packing
+C14   C  HEM401.O1A      A      3.24     - | contact with cofactor HEM
+C15   C  HEM401.O1A      A      3.64     - | contact with cofactor HEM
+C17   C  ALA150.O        A      3.45     - | polar/apolar packing
+C18   C  HEM401.NB       A      3.35     - | contact with cofactor HEM
+C19   C  PHE72.CZ        A      3.49     - | hydrophobic contact
+C2    C  ALA150.CB       A      3.54     - | hydrophobic contact
+C20   C  TYR42.CD1       B      3.46     - | hydrophobic contact
+C3    C  ALA150.O        A      3.57     - | polar/apolar packing
+C4    C  PHE72.CZ        A      3.44     - | hydrophobic contact
+C5    C  PHE72.CZ        A      3.60     - | hydrophobic contact
+C7    C  HEM401.CMB      A      3.45     - | contact with cofactor HEM
+C8    C  PHE140.CZ       A      3.34     - | hydrophobic contact
+C9    C  ARG144.NE       A      3.95     - | polar/apolar packing
+N1    N  ARG144.NE       A      2.83   112 | H-bond, good geometry (donor ARG144.NE, FIXED-H, acceptor 24 deg off, X-D..A 112 deg)
+N2    N  ARG144.NE       A      3.44   117 | H-bond, good geometry (donor ARG144.NE, FIXED-H, acceptor 3 deg off, X-D..A 117 deg)
+N5    N  HIS76.NE2       A      3.08   100 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 41 deg off, X-D..A 100 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16, C6, N3, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG144, HIS76, HEM401*, PHE140, PRO149, PHE72, ALA150, TYR42(B), SER148, TYR45(B), GLY152, LEU147, LEU336, SER151
+    4.5 - 6.0 A                                          LEU46(B), GLN154, TYR175, HIS328
+    6.0 - 8.0 A                                          LEU40(B), GLU145, ILE41(B), PHE153, MET335, GLY43(B), VAL332, TYR146, ILE73, PHE143, LEU132, MET331, GLU69, SER345, ASN176, GLU80, GLY347, SER155, ASN183
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (25 -> 26)
+analogue SMILES: c1ccc2c(-c3ccc4c(c3)nnn4CCN3CCNCC3)c[nH]c2c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C15 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    CHANGED
+   C12    ATTACHMENT POINT (new group added here)
+   C15    ATTACHMENT POINT (new group added here)
+   N1     ATTACHMENT POINT (new group added here)

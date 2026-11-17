@@ -1,0 +1,47 @@
+PAIR P001946   target P00533   tanimoto 0.738
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC1CCN(c2nccc(Nc3cc4[nH]c(-c5cn[nH]c5)nc4cn3)n2)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER720.O        A      3.43     - | polar/apolar packing
+C11   C  LEU718.CD2      A      3.73     - | hydrophobic contact
+C12   C  MET793.O        A      3.05     - | polar/apolar packing
+C13   C  MET793.O        A      3.44     - | polar/apolar packing
+C16   C  ALA743.CB       A      3.80     - | hydrophobic contact
+C17   C  LEU844.CD1      A      3.86     - | hydrophobic contact
+C18   C  LEU844.CD1      A      3.49     - | hydrophobic contact
+C19   C  LEU844.CD1      A      3.32     - | hydrophobic contact
+C20   C  GLN791.O        A      3.08     - | polar/apolar packing
+C23   C  MET790.SD       A      3.95     - | polar/apolar packing
+C26   C  THR854.OG1      A      3.94     - | polar/apolar packing
+C27   C  THR854.OG1      A      3.27     - | polar/apolar packing
+C3    C  GLY719.CA       A      3.78     - | hydrophobic contact
+C5    C  VAL726.CG1      A      3.92     - | hydrophobic contact
+C7    C  LEU718.O        A      3.52     - | polar/apolar packing
+C8    C  LEU718.O        A      3.84     - | polar/apolar packing
+C9    C  LEU718.CB       A      3.97     - | hydrophobic contact
+N10   N  LEU718.CD2      A      3.96     - | polar/apolar packing
+N14   N  LEU718.CD1      A      3.83     - | polar/apolar packing
+N15   N  MET793.O        A      3.22   125 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 54 deg off, X-D..A 125 deg)
+N21   N  GLN791.O        A      3.20     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+N22   N  MET790.SD       A      3.51     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+N24   N  LEU844.CD1      A      3.97     - | polar/apolar packing
+N28   N  GLU762.OE2      A      2.82     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N30   N  LYS745.NZ       A      3.30     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C31, C4, N6, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU762, MET793, GLN791, THR854, LYS745, LEU844, ASP855, ALA743, SER720, MET790, LEU718, GLY719, GLY796, VAL726, LEU792, PRO794, PHE723, MET766
+    4.5 - 6.0 A                                          PHE856, PHE795, GLY721, CYS775, CYS797, ASP800, LEU788
+    6.0 - 8.0 A                                          VAL742, TYR727, ASN842, VAL845, LYS728, ILE744, VAL717, THR725, GLY724, GLY857, ARG841, ALA722, ILE853, ARG776, ILE789, PRO741, LYS716
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COC1CCN(c2nccc(Nc3cc4[nH]c(-c5cn[nH]c5)cc4cn3)n2)CC1
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N22    CHANGED

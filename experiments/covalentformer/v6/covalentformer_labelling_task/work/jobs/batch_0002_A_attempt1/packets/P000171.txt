@@ -1,0 +1,54 @@
+PAIR P000171   target Q8WSF8   tanimoto 0.732
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-01-29, 20 days BEFORE the analogue (deposited 2019-02-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)c1ccc(-c2cc([C@H]3C[C@@H]4CC[C@H]3N4)cnc2F)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR205.CD2      A      3.66     - | hydrophobic contact
+C1    C  TRP164.CH2      A      3.80     - | hydrophobic contact
+C10   C  TRP164.O        A      3.33     - | polar/apolar packing
+C11   C  VAL125.CG2      B      3.93     - | hydrophobic contact
+C12   C  TYR212.OH       A      3.33     - | polar/apolar packing
+C13   C  ARG96.NH2       B      3.68     - | polar/apolar packing
+C14   C  VAL125.CG1      B      3.77     - | hydrophobic contact
+C15   C  VAL125.CB       B      3.66     - | hydrophobic contact
+C16   C  MET133.CG       B      3.81     - | hydrophobic contact
+C17   C  VAL125.CG1      B      3.79     - | hydrophobic contact
+C2    C  TRP164.O        A      3.55     - | polar/apolar packing
+C3    C  TRP164.O        A      3.70     - | polar/apolar packing
+C4    C  TYR212.CZ       A      3.62     - | hydrophobic contact
+C5    C  TYR110.OH       A      3.31     - | polar/apolar packing
+C6    C  TRP164.O        A      3.39     - | polar/apolar packing
+C7    C  ILE135.CD1      B      3.72     - | hydrophobic contact
+C8    C  ILE135.CD1      B      3.76     - | hydrophobic contact
+C9    C  ILE135.CD1      B      3.80     - | hydrophobic contact
+F     F  VAL125.CG2      B      3.59     - | hydrophobic contact
+N     N  TRP164.O        A      2.74   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 52 deg off, X-D..A 117 deg)
+N1    N  ILE135.CB       B      3.58     - | polar/apolar packing
+         TRP164.NE1             3.90     - | polar partner: polar/apolar packing
+N2    N  ASP94.OD2       B      3.40    99 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 21 deg off, X-D..A 99 deg)
+O     O  VAL125.CG1      B      3.62     - | polar/apolar packing
+         THR127.OG1             3.72     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP164, TYR110, TYR212, ASP94(B), ILE135(B), VAL125(B), TYR205, ARG96(B), THR127(B), CYS207, MET133(B), TYR72(B), CYS208, VAL165, ILE123(B), GLU210
+    4.5 - 6.0 A                                          SER163, ALA124(B), PHE134(B)
+    6.0 - 8.0 A                                          PRO136(B), VAL126(B), TYR166, SER167, LYS42, SER131(B), PRO209, GLN74(B), VAL132(B), PRO121(B), GLU170, SER120(B), SER184(B), SER206, THR93(B), PHE95(B), GLY162, THR53(B), HIS204, GLN75(B), ASP106, GLN55(B), THR108, ALA137(B), GLU73(B), THR97(B), GLN203
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (23): a substitution or a relocation, not a change in size
+analogue SMILES: NC(=O)c1ccnc(-c2cc([C@H]3C[C@@H]4CC[C@H]3N4)cnc2F)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C12    CHANGED
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C14    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C17    MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,25 @@
+PAIR P002217   target P61964   tanimoto 0.209
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ncc(CO)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  SER49.O         A      3.30     - | polar/apolar packing
+CAB   C  PHE133.CZ       A      3.46     - | hydrophobic contact
+CAD   C  PHE263.CZ       A      3.37     - | hydrophobic contact
+CAE   C  PHE263.CZ       A      3.40     - | hydrophobic contact
+CAG   C  SER175.O        A      3.22     - | polar/apolar packing
+NAC   N  CYS261.O        A      2.76   124 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 124 deg)
+NAF   N  SER91.O         A      2.77     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+OAH   O  SER175.O        A      2.66   100 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 100 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER175, CYS261, SER91, SER49, PHE263, ALA176, PHE133, PHE219, ILE305, ASP92, CYS134, SER218
+    4.5 - 6.0 A                                          ILE262, VAL177, SER50, VAL220
+    6.0 - 8.0 A                                          CYS135, VAL48, SER189, SER306, TYR260, VAL174, LYS52, VAL93, ILE90, LEU321, SER63, ASN136, ALA264, ALA105, VAL132, HIS178, LYS221, GLY147
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (8 -> 16)
+analogue SMILES: OCc1c[nH]c(CCCc2ccccc2)n1
+site_of_change -- which rows above the edit touches:
+   CAA    ATTACHMENT POINT (new group added here)

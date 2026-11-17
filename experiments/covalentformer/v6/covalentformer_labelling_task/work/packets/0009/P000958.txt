@@ -1,0 +1,40 @@
+PAIR P000958   target P10253   tanimoto 0.561
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-09-17, 1 day BEFORE the analogue (deposited 2024-09-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCC[C@]1(CO)NC[C@H](O)[C@@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP518.OD2      A      3.19     - | polar/apolar packing
+C12   C  PHE649.CZ       A      3.56     - | hydrophobic contact
+C13   C  TRP376.CZ3      A      3.74     - | hydrophobic contact
+C2    C  ASP518.OD2      A      3.26     - | polar/apolar packing
+C3    C  ASP616.OD1      A      3.38     - | polar/apolar packing
+C4    C  ASP404.OD2      A      3.41     - | polar/apolar packing
+C5    C  ASP518.OD2      A      3.98     - | polar/apolar packing
+C6    C  ASP404.OD1      A      3.40     - | polar/apolar packing
+N5    N  ASP518.OD2      A      2.95     - | SALT BRIDGE to ASP518.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O2    O  ASP616.OD1      A      2.66   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+O3    O  HIS674.NE2      A      3.03   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+O4    O  ASP404.OD2      A      2.60   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+O6    O  ASP404.OD1      A      2.75   104 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 104 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C15, C16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP404, ASP616, ASP518, HIS674, ARG600, PHE649, ILE441, TRP613, TRP516, TRP376, TRP481, LEU405, ARG672
+    4.5 - 6.0 A                                          MET519, ASP645, GLY615, ASN675, LEU650, ASP443, TYR292, SER676, PHE525, ASP282
+    6.0 - 8.0 A                                          ARG375, LEU677, CYS374, THR614, GLU521, VAL617, ASP406, ASN403, VAL442, LEU678, SER523, TRP402, GLY377, ILE517, MET408
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (16 -> 23)
+analogue SMILES: OC[C@@]1(CCC23CC4CC(CC(C4)C2)C3)NC[C@H](O)[C@@H](O)[C@@H]1O
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   C14    CHANGED
+   C15    CHANGED
+   C16    CHANGED

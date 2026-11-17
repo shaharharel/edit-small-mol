@@ -1,0 +1,63 @@
+PAIR P002629   target C3PTT2   tanimoto 0.654
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-09-11, 1 day BEFORE the analogue (deposited 2024-09-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC[C@@H]1C[C@@H]2C[C@H]3/C=C\C=C\C(=O)NCCC[C@@H]4NC(=O)/C(=C(O)/C=C/C=C/[C@H](O)[C@H]3[C@@H]2[C@H]1C)C4=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE90.N         A      3.40     - | polar/apolar packing
+C10   C  TYR50.CD1       A      3.45     - | hydrophobic contact
+C11   C  MET113.SD       A      3.71     - | polar/apolar packing
+C12   C  ILE54.CD1       A      3.91     - | hydrophobic contact
+C16   C  GLN265.OE1      A      3.30     - | polar/apolar packing
+C17   C  GLN265.OE1      A      3.96     - | polar/apolar packing
+C18   C  TRP260.NE1      A      3.21     - | polar/apolar packing
+C19   C  TRP260.NE1      A      3.93     - | polar/apolar packing
+C2    C  GLN88.NE2       A      3.56     - | polar/apolar packing
+C20   C  MET280.CE       B      3.69     - | hydrophobic contact
+C23   C  NAP402.C7N      A      3.56     - | contact with cofactor NAP
+C24   C  NAP402.C3N      A      3.52     - | contact with cofactor NAP
+C25   C  NAP402.C4N      A      3.12     - | contact with cofactor NAP
+C26   C  NAP402.C4N      A      3.59     - | contact with cofactor NAP
+C27   C  PHE115.CE1      A      3.88     - | hydrophobic contact
+C28   C  PHE90.CE1       A      3.50     - | hydrophobic contact
+C29   C  PHE90.CD1       A      3.46     - | hydrophobic contact
+C3    C  PHE90.CD1       A      3.81     - | hydrophobic contact
+C5    C  ASP67.OD2       A      3.42     - | polar/apolar packing
+C6    C  TYR50.OH        A      3.74     - | polar/apolar packing
+C9    C  TYR50.CD1       A      3.48     - | hydrophobic contact
+N2    N  MET280.CE       B      3.82     - | polar/apolar packing
+O1    O  MET280.CB       B      3.53     - | polar/apolar packing
+         PHE281.N               3.85     - | polar partner: polar/apolar packing
+O2    O  NAP402.N7N      A      3.61     - | contact with cofactor NAP
+O3    O  NAP402.C4N      A      3.13     - | contact with cofactor NAP
+         SER291.OG              3.89     - | polar partner: polar/apolar packing
+O4    O  TRP260.NE1      A      2.63   121 | H-bond, good geometry (donor TRP260.NE1, FIXED-H, acceptor 7 deg off, X-D..A 121 deg)
+O5    O  PHE290.CE1      A      3.24     - | polar/apolar packing
+         MET113.SD              3.52     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C14, C15, C21, C22, C4, C7, C8, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP260, NAP402*, PHE290, GLN265, PHE90, ASP67, TYR50, GLN88, MET113, MET280(B), ILE54, PRO116, GLY89, PHE295, PHE281(B), PHE115, GLY141, SER291, LEU292, PHE111, ILE289, THR110
+    4.5 - 6.0 A                                          PRO277(B), CYS259, THR145, GLY53, PRO142, ASP57, GLY140
+    6.0 - 8.0 A                                          LEU51, ALA66, PRO282(B), SER68, GLY91, ILE279(B), TRP106, ALA117, TYR118, TYR278(B), VAL114, ILE171, GLN261, PRO49, GLY109, ASP48, VAL258, TRP300, GLN52, LEU136, LEU276(B), SER46, ALA135, ARG119, MET144, MET70, GLY288, PRO112, TRP262, CYS55, GLY65, ARG283(B)
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (36): a substitution or a relocation, not a change in size
+analogue SMILES: CC[C@@H]1C[C@@H]2C[C@@H]3[C@H]4C/C=C\C(=O)NCCC[C@@H]5NC(=O)/C(=C(O)/C=C/[C@@H]4C[C@H](O)[C@H]3[C@@H]2[C@H]1C)C5=O
+*** STEREO -- A STEREOCENTRE IS INVERTED: C8 S->R
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C10    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C24    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C25    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C9     MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,50 @@
+PAIR P000643   target A5K1A2   tanimoto 0.735
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1n[nH]c(C)c1Cc1nnc(-c2sc3ccccc3c2OC2CCNCC2)o1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE105.CE1      A      3.54     - | hydrophobic contact
+C1    C  PHE105.CE1      A      3.26     - | hydrophobic contact
+C10   C  TYR107.OH       A      3.52     - | polar/apolar packing
+C11   C  LEU410.O        A      3.25     - | polar/apolar packing
+C12   C  LEU409.O        A      3.21     - | polar/apolar packing
+C13   C  TYR334.CD2      A      3.30     - | hydrophobic contact
+C14   C  TYR315.OH       A      3.44     - | polar/apolar packing
+C15   C  SER335.O        A      3.51     - | polar/apolar packing
+C16   C  ASN365.O        A      3.60     - | polar/apolar packing
+C17   C  TYR334.CD2      A      3.48     - | hydrophobic contact
+C18   C  TYR334.CD2      A      3.31     - | hydrophobic contact
+C19   C  TYR334.OH       A      3.82     - | polar/apolar packing
+C2    C  PHE105.CE1      A      3.70     - | hydrophobic contact
+C20   C  HIS213.CE1      A      3.46     - | hydrophobic contact
+C3    C  TYR211.OH       A      3.75     - | polar/apolar packing
+C4    C  PHE105.CZ       A      3.54     - | hydrophobic contact
+C5    C  TYR211.CD2      A      3.69     - | hydrophobic contact
+C6    C  TYR334.CE2      A      3.77     - | hydrophobic contact
+C7    C  TYR334.CE2      A      3.75     - | hydrophobic contact
+C8    C  TYR315.OH       A      3.30     - | polar/apolar packing
+C9    C  LEU410.OXT      A      3.60     - | polar/apolar packing
+N     N  PHE105.CZ       A      3.49     - | polar/apolar packing
+N1    N  PHE105.CZ       A      3.77     - | polar/apolar packing
+N2    N  LEU410.O        A      2.89   119 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 60 deg off, X-D..A 119 deg)
+N3    N  SER319.OG       A      3.60   131 | H-bond, good geometry (donor SER319.OG, ROTATABLE-H, acceptor 21 deg off, X-D..A 131 deg)
+N4    N  SER319.OG       A      2.97   133 | H-bond, good geometry (donor SER319.OG, ROTATABLE-H, acceptor 23 deg off, X-D..A 133 deg)
+O     O  TYR211.CE2      A      3.76     - | polar/apolar packing
+O1    O  LEU388.CD2      A      3.69     - | polar/apolar packing
+S     S  TYR211.CB       A      3.50     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU410~, SER319, LEU409, PHE105, TYR315, TYR334, THR197, HIS213, TYR211, SER335, TYR107, LEU367, ASN365, ALA366, ASP98, VAL408, LEU388, LEU317, GLU97, VAL96, PHE103
+    4.5 - 6.0 A                                          ASN161, ARG104, PHE226, LEU330, TYR212, TYR95, PHE336, GLY199, SER387
+    6.0 - 8.0 A                                          ALA333, ALA198, TYR390, ALA332, PRO318, ASP99, ASN372, ARG210, PHE364, VAL369, ASP385, GLN320, ALA209, GLU368, GLY386, GLY384, PHE162, VAL363, ASN106, ILE102, PHE111, LYS389, TYR196, ILE407, VAL160, PHE376, PHE314
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1nn(C)c(C)c1Cc1nnc(-c2sc3ccccc3c2OC2CCNCC2)o1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (LEU410, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   N3     ATTACHMENT POINT (new group added here)

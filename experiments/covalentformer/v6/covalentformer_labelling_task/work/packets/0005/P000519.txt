@@ -1,0 +1,42 @@
+PAIR P000519   target P0DPA9   tanimoto 0.717
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-06-08, about 5 months BEFORE the analogue (deposited 2023-10-24).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNCCc1c[nH]c2cccc(OP(=O)(O)O)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  ALA199.CB       A      3.43     - | hydrophobic contact
+C3    C  PHE202.CD2      A      3.52     - | hydrophobic contact
+C4    C  PHE202.CB       A      3.97     - | hydrophobic contact
+C5    C  GLY203.N        A      3.40     - | polar/apolar packing
+C6    C  GLY203.N        A      3.74     - | polar/apolar packing
+C7    C  HIS210.CD2      A      3.53     - | hydrophobic contact
+C8    C  MET217.CE       A      3.56     - | hydrophobic contact
+C9    C  MET217.CE       A      3.59     - | hydrophobic contact
+CA    C  PRO184.O        A      3.80     - | polar/apolar packing
+CB    C  PHE186.CB       A      3.75     - | hydrophobic contact
+CM    C  PRO184.O        A      2.89     - | polar/apolar packing
+N     N  PRO184.O        A      2.81   122 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 74 deg off, X-D..A 122 deg)
+N1    N  ALA199.CB       A      3.02     - | polar/apolar packing
+         TYR187.OH              3.27   102 | polar partner: H-bond, good geometry (donor TYR187.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 102 deg)
+O1    O  ASN183.ND2      A      2.84   124 | H-bond, good geometry (donor ASN183.ND2, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+O2    O  ARG75.NH2       A      2.72     - | SALT BRIDGE to ARG75.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3    O  ARG281.NH1      A      2.67     - | SALT BRIDGE to ARG281.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  ARG281.NH2      A      3.91     - | polar/apolar packing
+P     P  ARG75.NH2       A      3.64     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG281, ARG75, GLY203, PRO184, ASN183, ALA199, SAH401*~, TYR187, PHE202, HIS210, MET217, PHE186, PRO185, LEU68, THR71
+    4.5 - 6.0 A                                          GLU216, CYS69, PRO70, ASN74, PHE204, ASN247, TYR114, ALA208, PRO209, GLU223
+    6.0 - 8.0 A                                          GLY201, GLY249, LYS200, ALA198, SER211, GLY107, GLY205, SER218, CYS182, GLY212, GLN276, MET193, GLN45, THR279, LEU248, VAL72, SER196, ILE106, LYS250
+    * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+analogue SMILES: CN(C)CCc1c[nH]c2cccc(OP(=O)(O)O)c12
+site_of_change -- which rows above the edit touches:
+   N      ATTACHMENT POINT (new group added here)

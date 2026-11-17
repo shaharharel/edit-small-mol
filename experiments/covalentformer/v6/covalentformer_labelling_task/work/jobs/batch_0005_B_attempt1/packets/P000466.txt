@@ -1,0 +1,35 @@
+PAIR P000466   target P29475   tanimoto 0.595
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-01-31, about 3 months BEFORE the analogue (deposited 2022-04-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNCCCc1cc(C)cc(N)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  HEM801.C1B      A      3.54     - | contact with cofactor HEM
+C03   C  HEM801.NB       A      3.34     - | contact with cofactor HEM
+C04   C  HEM801.NB       A      3.85     - | contact with cofactor HEM
+C05   C  VAL572.CG2      A      3.59     - | hydrophobic contact
+C06   C  GLU597.OE1      A      3.53     - | polar/apolar packing
+C07   C  HEM801.C1C      A      3.45     - | contact with cofactor HEM
+C08   C  GLU597.OE1      A      3.48     - | polar/apolar packing
+C09   C  VAL572.CG2      A      3.69     - | hydrophobic contact
+C10   C  HEM801.O2A      A      3.47     - | contact with cofactor HEM
+C12   C  HEM801.O2D      A      3.15     - | contact with cofactor HEM
+N01   N  GLU597.OE1      A      2.71     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N02   N  GLU597.OE2      A      2.74   116 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 116 deg)
+N11   N  HEM801.O2A      A      2.98     - | contact with cofactor HEM
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU597, TRP592, HEM801*, GLY591, VAL572, TYR593, PHE589, GLN483, SER590, PRO570, MET594
+    4.5 - 6.0 A                                          TRP683, ALA571
+    6.0 - 8.0 A                                          TYR711, ASN574, CYS420, ARG486, MET575, ALA463, TRP414, SER482, VAL654, MET341, SER462, VAL421, ASP602, LEU569, TYR567, GLY422, GLY595, PRO588, GLY568, SER573, ARG608, ARG419, LEU429
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (13 -> 15)
+analogue SMILES: Cc1cc(N)nc(CCCCN(C)C)c1
+site_of_change -- which rows above the edit touches:
+   C09    ATTACHMENT POINT (new group added here)
+   C10    ATTACHMENT POINT (new group added here)
+   N11    ATTACHMENT POINT (new group added here)

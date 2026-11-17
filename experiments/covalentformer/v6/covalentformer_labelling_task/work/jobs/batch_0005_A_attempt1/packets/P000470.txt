@@ -1,0 +1,33 @@
+PAIR P000470   target not resolved   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1nc(=O)[nH]c2ccccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR114.CD2      A      3.68     - | hydrophobic contact
+C2    C  SER110.N        A      3.74     - | polar/apolar packing
+C3    C  SER110.N        A      3.49     - | polar/apolar packing
+C4    C  TYR114.CE2      A      3.48     - | hydrophobic contact
+C5    C  TYR114.CG       A      3.74     - | hydrophobic contact
+C6    C  VAL113.CG2      A      3.47     - | hydrophobic contact
+C7    C  VAL113.CG2      A      3.33     - | hydrophobic contact
+C8    C  TYR114.CE1      A      3.70     - | hydrophobic contact
+C9    C  ALA23.O         A      3.38     - | polar/apolar packing
+N1    N  SER110.N        A      3.01   105 | H-bond, good geometry (donor SER110.N, FIXED-H, acceptor 14 deg off, X-D..A 105 deg)
+N2    N  ALA23.O         A      3.01   107 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 107 deg)
+O1    O  GLY70.N         A      2.80    93 | H-bond, good geometry (donor GLY70.N, FIXED-H, acceptor 29 deg off, X-D..A 93 deg)
+O2    O  GLY112.N        A      2.80    95 | H-bond, good geometry (donor GLY112.N, FIXED-H, acceptor 25 deg off, X-D..A 95 deg)
+O3    O  GLY112.N        A      3.40   122 | H-bond, good geometry (donor GLY112.N, FIXED-H, acceptor 30 deg off, X-D..A 122 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY70, GLY112, ALA23, SER110, TYR114, VAL113, THR111, ALA22, LEU109, LEU108, ALA68, VAL69, ASN24, SER115, ASP31
+    4.5 - 6.0 A                                          PRO71, CYS34, ASN21, GLY30
+    6.0 - 8.0 A                                          PRO107, LEU85, VAL33, PRO25, GLY32, ALA88, ASN72, GLY116, PRO29, LEU28, SER124, TYR89, PHE73, VAL20, THR54, VAL52, GLY53, HIS67, TRP148, LYS35
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COC(=O)c1nc(=O)[nH]c2ccccc12
+EDIT: the analogue adds 1 heavy atoms to the input molecule (14 -> 15)
+site_of_change -- which rows above the edit touches:
+   O3     ATTACHMENT POINT (new group added here)

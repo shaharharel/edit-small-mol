@@ -45,6 +45,7 @@ Fixed in v4, each from a measurement recorded in README.md:
 """
 import gzip, json, math, os, re, collections
 import numpy as np
+import os
 from rdkit import Chem, RDLogger
 from rdkit.Chem import rdFMCS
 try:
@@ -52,7 +53,12 @@ try:
 except ImportError:
     _RASCAL = None
 RDLogger.DisableLog('rdApp.*')
-D='/Users/shaharharel/Documents/github/edit-small-mol/data/pdb_mirror'
+# The CCD cache directory. This was an absolute path to one laptop, so importing this module
+# anywhere else died at import time on `ccd_atoms.json` -- which is how the W3 prompt builder
+# failed on the GPU box where the cofolds actually live. PDB_MIRROR overrides it; the default
+# is unchanged, so nothing that worked before behaves differently.
+D=os.environ.get('PDB_MIRROR',
+                 '/Users/shaharharel/Documents/github/edit-small-mol/data/pdb_mirror')
 STD=set('ALA ARG ASN ASP CYS GLN GLU GLY HIS ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL'.split())
 CCD=json.load(open(D+'/ccd_atoms.json'))
 BO={'SING':Chem.BondType.SINGLE,'DOUB':Chem.BondType.DOUBLE,'TRIP':Chem.BondType.TRIPLE,'AROM':Chem.BondType.AROMATIC}
@@ -108,12 +114,56 @@ PROT_ACCEPTOR={('ASP','OD1'),('ASP','OD2'),('GLU','OE1'),('GLU','OE2'),('ASN','O
 def prot_hb_role(res, name):
     """'donor' / 'acceptor' / 'both' / None for a protein atom's hydrogen-bonding capability."""
     if name == 'N':
-        return 'donor'                       # backbone amide N-H
+        # PROLINE's ring nitrogen is a TERTIARY amide: CA, CD and the preceding carbonyl C fill all
+        # three valences, so it carries no hydrogen and cannot donate. `name == 'N' -> donor` gave
+        # it one, and once the geometry is measured AT the donor that error stops being cosmetic --
+        # the H direction would be computed for a hydrogen that does not exist.
+        return None if res == 'PRO' else 'donor'          # backbone amide N-H
     if name in ('O', 'OXT'):
         return 'acceptor'                    # backbone carbonyl / terminal carboxylate
     d = (res, name) in PROT_DONOR
     a = (res, name) in PROT_ACCEPTOR
     return 'both' if d and a else 'donor' if d else 'acceptor' if a else None
+
+
+# Heavy neighbours of every protein donor/acceptor atom, in standard PDB atom naming. Needed
+# because a hydrogen bond's geometry lives AT THE DONOR: to measure it when the PROTEIN donates we
+# must know which way the donor's remaining valences point, and the mmCIF carries no hydrogens.
+# Backbone entries are generated for every standard residue; side-chain entries are the COMPLETE
+# heavy-neighbour set, not one arbitrary member, because with two neighbours the hydrogen direction
+# is fully determined and with one it is only a cone (see `_h_cone_deg`).
+PROT_HEAVY_NB = {}
+for _r in sorted(STD):
+    PROT_HEAVY_NB[(_r, 'N')] = ('CA',)      # + the PRECEDING residue's C, added by prot_heavy_nb
+    PROT_HEAVY_NB[(_r, 'O')] = ('C',)
+    PROT_HEAVY_NB[(_r, 'OXT')] = ('C',)
+PROT_HEAVY_NB[('PRO', 'N')] = ('CA', 'CD')
+PROT_HEAVY_NB.update({
+    ('SER', 'OG'): ('CB',),
+    ('THR', 'OG1'): ('CB',),
+    ('TYR', 'OH'): ('CZ',),
+    ('CYS', 'SG'): ('CB',),
+    ('MET', 'SD'): ('CG', 'CE'),
+    ('LYS', 'NZ'): ('CE',),
+    ('ARG', 'NE'): ('CD', 'CZ'),
+    ('ARG', 'NH1'): ('CZ',),
+    ('ARG', 'NH2'): ('CZ',),
+    ('HIS', 'ND1'): ('CG', 'CE1'),          # ring: CG-ND1-CE1-NE2-CD2-CG
+    ('HIS', 'NE2'): ('CE1', 'CD2'),
+    ('ASN', 'OD1'): ('CG',),
+    ('ASN', 'ND2'): ('CG',),
+    ('GLN', 'OE1'): ('CD',),
+    ('GLN', 'NE2'): ('CD',),
+    ('ASP', 'OD1'): ('CG',),
+    ('ASP', 'OD2'): ('CG',),
+    ('GLU', 'OE1'): ('CD',),
+    ('GLU', 'OE2'): ('CD',),
+    ('TRP', 'NE1'): ('CD1', 'CE2'),         # ring: CG-CD1-NE1-CE2-CD2-CG
+})
+# Protein donors whose donating atom is sp3, so its hydrogen sits 109.5 deg off the heavy bond
+# rather than 120 deg. Only matters for the single-neighbour donors: everything with two known
+# neighbours has its hydrogen direction fixed by them.
+PROT_SP3_DONOR = {('SER', 'OG'), ('THR', 'OG1'), ('TYR', 'OH'), ('CYS', 'SG'), ('LYS', 'NZ')}
 # Salt bridges, on the medicinal-chemistry convention: CHARGE IDENTITY + DISTANCE, no angle test.
 # Unlike a hydrogen bond, where geometry decides, a chemist calls a carboxylate against an
 # arginine within ~4 A a salt bridge. Our heavy-atom angle is computed without placed hydrogens
@@ -438,13 +488,191 @@ def vector_space(p, Px, Lx):
         except Exception:
             shape=None
     return float(depths[best]), PROBE[best] if depths[best]>0 else None, escape, shape
-def hbond_angle(don, acc, don_nb):
-    """Heavy-atom approximation: angle at the donor between its neighbour and the acceptor.
-    Near 180 deg = well-oriented; below ~90 deg the contact cannot be a hydrogen bond."""
-    if don_nb is None: return None
-    v1=don_nb-don; v2=acc-don
-    c=v1.dot(v2)/(np.linalg.norm(v1)*np.linalg.norm(v2)+1e-9)
-    return round(float(np.degrees(np.arccos(np.clip(c,-1,1)))),0)
+# ---------------------------------------------------------------------------------------------
+# HYDROGEN-BOND GEOMETRY.  Three defects of the previous `hbond_angle(don, acc, don_nb)`, all
+# measured on the shipped corpus:
+#
+#  1. WRONG ATOM.  Both call sites passed the LIGAND atom as `don`, unconditionally, so for every
+#     protein-donated bond (backbone N-H and the Arg/Lys/Ser/Thr/Tyr/His/Asn/Gln/Trp/Cys side
+#     chains) the angle was measured at the ACCEPTOR, where it says nothing about whether a
+#     hydrogen can reach. `prot_hb_role` was computed two lines later and never consulted.
+#  2. ORDER DEPENDENCE.  `nb0 = nb[0]` is whichever neighbour RDKit happened to list first. For any
+#     donor with 2-3 heavy neighbours (amide N, sulfonamide N, N-substituted ring N, ether O) the
+#     reported angle therefore depends on SMILES atom ordering -- which differs between the two
+#     depositions of one pair, so the A and B sides of a pair could be typed differently for no
+#     physical reason, manufacturing `typing_changed` events.
+#  3. INVERTED CRITERION.  The docstring claimed "near 180 deg = well-oriented" and the cut was
+#     `>= 100`. For an X-D...A angle that is backwards: the hydrogen sits ~109 deg (sp3) or ~120 deg
+#     (sp2) off the X-D bond, so a well-oriented bond gives X-D...A of roughly 110-125 deg, and
+#     180 deg is precisely the direction in which there is NO hydrogen. The old cut admitted the
+#     whole geometrically impossible tail and called it the best geometry there is.
+#
+# What replaces it measures at the donor, uses ALL of the donor's heavy neighbours, and bands on
+# the deviation from where the hydrogen actually points.
+def _as_xyz_list(nb):
+    """One coordinate, a list of them, or None -> a list. Accepts both shapes because the callers
+    used to pass a single neighbour and `type_contact` is called from outside this module."""
+    if nb is None:
+        return []
+    arr = np.asarray(nb, dtype=float)
+    if arr.ndim == 1:
+        return [arr] if arr.shape == (3,) else []
+    return [np.asarray(x, dtype=float) for x in arr]
+
+
+def _h_cone_deg(n_nb, sp3):
+    """Half-angle of the cone the donor's hydrogen can occupy, about the anti-neighbour-sum axis.
+
+    With TWO OR MORE heavy neighbours and one hydrogen (backbone N-H, His/Trp ring N-H, a secondary
+    amide or ring N-H in a ligand) the three directions must sum to zero, so the hydrogen direction
+    is fully determined and the cone collapses to a point.
+
+    With a SINGLE heavy neighbour the hydrogen rotates freely about that bond and sweeps a cone of
+    half-angle 180 - (ideal X-D-H angle) about the axis opposite the neighbour: 70.5 deg for an sp3
+    hydroxyl/thiol/ammonium, 60 deg for an sp2 amide or aromatic NH2. Reporting the raw deviation
+    from the axis for these would call an ideally placed acceptor 60-70 deg off -- which is why the
+    deviation that gets banded is measured from the nearest point of this cone, not from the axis.
+    """
+    if n_nb >= 2:
+        return 0.0
+    return 70.5 if sp3 else 60.0
+
+
+def hbond_geometry(don, acc, don_nb, sp3=True):
+    """H-bond geometry AT THE DONOR, independent of the order its neighbours arrive in.
+
+    `h_dev_deg`  angle between the approximate hydrogen direction -- the negative normalised sum of
+                 the unit vectors from the donor to each heavy neighbour -- and the direction of the
+                 acceptor. 0 deg means the acceptor lies exactly where the hydrogen points.
+    `h_cone_deg` half-angle of the hydrogen's rotational freedom (see `_h_cone_deg`); 0 when the
+                 hydrogen direction is determined.
+    `h_off_deg`  |h_dev - h_cone|: how far the acceptor is from the NEAREST position the hydrogen
+                 can actually take. This is the quantity the typing bands on.
+    `x_d_a_deg`  the classic X-D...A angle. With several neighbours the one closest to the ideal
+                 115 deg is reported -- a choice of VALUE, so it cannot depend on neighbour order.
+
+    None when there is no usable hydrogen direction: no neighbour coordinates at all, or neighbours
+    whose unit vectors cancel (a donor sandwiched between two collinear substituents has no free
+    valence pointing anywhere in particular). A caller must then say the geometry is unknown rather
+    than print a number that does not mean what the field claims.
+    """
+    if don is None or acc is None:
+        return None
+    nbs = _as_xyz_list(don_nb)
+    if not nbs:
+        return None
+    don = np.asarray(don, dtype=float)
+    acc = np.asarray(acc, dtype=float)
+    va = acc - don
+    nva = float(np.linalg.norm(va))
+    if nva < 1e-6:
+        return None
+    va = va / nva
+    us = []
+    for x in nbs:
+        v = x - don
+        n = float(np.linalg.norm(v))
+        if n < 1e-6:
+            continue
+        us.append(v / n)
+    if not us:
+        return None
+    s = np.sum(us, axis=0)
+    ns = float(np.linalg.norm(s))
+    if ns < 1e-6:
+        return None
+    h = -s / ns
+    h_dev = math.degrees(math.acos(float(np.clip(float(h.dot(va)), -1.0, 1.0))))
+    cone = _h_cone_deg(len(us), sp3)
+    # the X-D...A angle per neighbour, then the one nearest the ideal. Sorting first and breaking
+    # ties on the value makes the pick a function of the SET of neighbours, never of their order.
+    angs = sorted(math.degrees(math.acos(float(np.clip(float(u.dot(va)), -1.0, 1.0)))) for u in us)
+    x_d_a = min(angs, key=lambda a: (abs(a - 115.0), a))
+    # `x_d_a_deg` is rounded to WHOLE degrees because it is the value stored in `angle_deg`, and
+    # every renderer prints that field with '%.0f'. Carrying a decimal here would store 117.5 and
+    # print 118 -- the same "round first, then branch/print, so the stored value and the shown one
+    # cannot disagree" rule that the distance fields already follow, and downstream gates check a
+    # labeller's page against the stored table decimal for decimal. The old field was whole degrees
+    # too, so this also keeps the emitted precision unchanged.
+    return {'h_dev_deg': round(h_dev, 1), 'h_cone_deg': round(cone, 1),
+            'h_off_deg': round(abs(h_dev - cone), 1), 'x_d_a_deg': round(x_d_a),
+            'n_heavy_nb': len(us)}
+
+
+def hbond_pair_geometry(lig_xyz, lig_nb, lig_donor, lig_sp3,
+                        prot_xyz, prot_nb, prot_donor, prot_sp3):
+    """Measure at whichever atom DONATES, and when both can, keep the more favourable.
+
+    This is the whole of defect 1: the geometry of a hydrogen bond is a property of the donor's
+    hydrogen, so measuring at the ligand when the protein is the donor answers a different question.
+    Returns None when no donor has a usable hydrogen direction.
+    """
+    cands = []
+    if lig_donor:
+        g = hbond_geometry(lig_xyz, prot_xyz, lig_nb, lig_sp3)
+        if g:
+            g = dict(g, measured_at='ligand')
+            cands.append(g)
+    if prot_donor:
+        g = hbond_geometry(prot_xyz, lig_xyz, prot_nb, prot_sp3)
+        if g:
+            g = dict(g, measured_at='protein')
+            cands.append(g)
+    if not cands:
+        return None
+    return min(cands, key=lambda g: (g['h_off_deg'], g['measured_at']))
+
+
+def prot_heavy_nb(pa, pidx):
+    """Coordinates of a protein atom's heavy neighbours, via PROT_HEAVY_NB and a (ch, rn, name) index.
+
+    Every lookup is distance-checked at 0.9-2.2 A. Standard naming is not a guarantee in a real
+    mmCIF -- alternate conformers, insertion codes, chain breaks and non-consecutive auth numbering
+    all exist -- and a neighbour that is not bonded would silently rotate the computed hydrogen
+    direction. A failed check drops that neighbour rather than poisoning the geometry.
+    """
+    names = PROT_HEAVY_NB.get((pa.get('res'), pa.get('name')))
+    if not names:
+        return None
+    d0 = np.asarray(pa['xyz'], dtype=float)
+    out = []
+    for nm in names:
+        x = pidx.get((pa.get('ch'), pa.get('rn'), nm))
+        if x is None:
+            continue
+        v = np.asarray(x, dtype=float)
+        if 0.9 <= float(np.linalg.norm(v - d0)) <= 2.2:
+            out.append(v)
+    if pa.get('name') == 'N':
+        # the backbone amide N also bonds the PRECEDING residue's carbonyl C. With both neighbours
+        # the amide hydrogen's direction is fixed; with CA alone it is only a 60 deg cone, so this
+        # lookup is what makes the commonest protein donor in the corpus a determined one.
+        try:
+            prev = str(int(pa['rn']) - 1)
+        except (ValueError, TypeError, KeyError):
+            prev = None
+        if prev is not None:
+            x = pidx.get((pa.get('ch'), prev, 'C'))
+            if x is not None:
+                v = np.asarray(x, dtype=float)
+                if 0.9 <= float(np.linalg.norm(v - d0)) <= 2.2:
+                    out.append(v)
+    return out or None
+
+
+def prot_index(P):
+    """(chain, resnum, atom name) -> xyz, first occurrence only.
+
+    `read_cx` dedupes alternate conformers on the LIGAND but not on the protein, so a residue
+    refined in two conformations contributes its atom names twice. Keeping the first matches the
+    ligand-side convention.
+    """
+    idx = {}
+    for pa in P:
+        k = (pa.get('ch'), pa.get('rn'), pa.get('name'))
+        if k not in idx:
+            idx[k] = pa['xyz']
+    return idx
 
 def parity_inverted(A, B, i, j, amap):
     """Is centre i of A physically inverted relative to centre j of B? -> True / False / None.
@@ -562,12 +790,20 @@ def ligand_charges(M):
     return out
 
 
-def type_contact(el, pa, dist, p=None, nb_xyz=None, lig_q=0, lig_h=None, lig_hb_ok=True):
+def type_contact(el, pa, dist, p=None, nb_xyz=None, lig_q=0, lig_h=None, lig_hb_ok=True,
+                 prot_nb_xyz=None, lig_sp3=None):
     """The typed interaction for ONE ligand atom against ONE protein atom.
 
     Factored out because v3 typed the hit side and left the lead side as bare distances, so the
     labeller was asked to compare a typed before-picture with an untyped after-picture. Both sides
     now call this.
+
+    `nb_xyz` is the ligand atom's heavy-neighbour coordinates -- ALL of them, as a list. It used to
+    be one arbitrary neighbour; see the hydrogen-bond geometry block above for why that was wrong.
+    `prot_nb_xyz` is the same for the protein atom (from `prot_heavy_nb`), needed whenever the
+    PROTEIN is the donor. `lig_sp3` says whether the ligand atom is sp3. All three default to
+    None/absent so an outside caller with only (el, pa, dist) still works -- it gets an explicit
+    "geometry unknown" typing rather than a fabricated angle.
     """
     pel = pa['el']
     ang = None
@@ -617,7 +853,6 @@ def type_contact(el, pa, dist, p=None, nb_xyz=None, lig_q=0, lig_h=None, lig_hb_
             typ = ('unusually short polar contact (%.2f A) -- treat the crystal model as uncertain'
                    % dist)
         else:
-            ang = hbond_angle(p, np.array(pa['xyz']), nb_xyz)
             # donor/acceptor compatibility, not just distance and angle
             prole = prot_hb_role(pa['res'], pa['name'])
             lrole = None if lig_h is None else ('both' if lig_h else 'acceptor')
@@ -625,12 +860,50 @@ def type_contact(el, pa, dist, p=None, nb_xyz=None, lig_q=0, lig_h=None, lig_hb_
                             ((prole == 'acceptor' and lrole == 'acceptor') or
                              (prole == 'donor' and lrole == 'both' and el == 'N' and lig_h)))
             if incompatible:
+                # no geometry is reported here on purpose: there is no donor, so there is no
+                # hydrogen whose direction could be measured. The old code computed the angle
+                # BEFORE this test and left the number on the row, where it read as corroboration.
                 typ = ('polar contact, donor/acceptor INCOMPATIBLE (%s vs %s): not a hydrogen bond'
                        % (('ligand ' + lrole), (pa['res'] + ' ' + prole)))
             else:
-                typ = ('H-bond, good geometry' if ang and ang >= 100 else
-                       'polar contact, geometry poor' if ang else
-                       'polar contact, geometry unknown')
+                geo = hbond_pair_geometry(
+                    p, nb_xyz, bool(lig_h), bool(lig_sp3),
+                    np.asarray(pa['xyz'], dtype=float), prot_nb_xyz,
+                    prole in ('donor', 'both'),
+                    (pa['res'], pa['name']) in PROT_SP3_DONOR)
+                if geo is None:
+                    # `geometry unknown` is kept verbatim: downstream QA and the mol1 funnel both
+                    # match that phrase to refuse an H-bond claim on a row that cannot support one.
+                    typ = ('polar contact, geometry unknown (no hydrogen direction available for '
+                           'either atom, so this cannot be called a hydrogen bond)')
+                else:
+                    ang = geo['x_d_a_deg']
+                    off = geo['h_off_deg']
+                    where = ('%s%s.%s' % (pa['res'], pa['rn'], pa['name'])
+                             if geo['measured_at'] == 'protein' else 'the ligand atom')
+                    # the numbers go in the string so a reader can audit the call rather than
+                    # take the label on trust -- INCLUDING whether the donor's hydrogen was
+                    # placed or merely bounded. A hydroxyl/ammonium hydrogen rotates freely, so
+                    # for those this test can only fail a contact, never confirm one, and a
+                    # reader who is not told that will over-read `good geometry`.
+                    if geo['h_cone_deg'] <= 0.0:
+                        detail = ('donor %s, its hydrogen direction fixed by its heavy neighbours; '
+                                  'the acceptor lies %.0f deg off it (X-D...A %.0f deg)'
+                                  % (where, off, ang))
+                    else:
+                        detail = ('donor %s, whose hydrogen rotates on a %.0f deg cone -- '
+                                  'heavy-atom geometry can only bound it, not place it; the '
+                                  'acceptor lies %.0f deg off the nearest position the hydrogen '
+                                  'can take (X-D...A %.0f deg)'
+                                  % (where, geo['h_cone_deg'], off, ang))
+                    if off <= 60.0:
+                        typ = 'H-bond, good geometry (%s)' % detail
+                    elif off <= 90.0:
+                        typ = 'polar contact, geometry poor (%s)' % detail
+                    else:
+                        typ = ('polar contact, geometry poor -- NOT a hydrogen bond: the acceptor '
+                               'sits behind the donor substituents, where no hydrogen points (%s)'
+                               % detail)
     else:
         typ = ('hydrophobic contact' if el not in POLAR and pel not in POLAR
                else 'polar/apolar packing')
@@ -763,6 +1036,11 @@ def build(r, with_label_side=True):
     LIGQ = ligand_charges(A)
     LIGH = {i: A.GetAtomWithIdx(i).GetTotalNumHs() for i in range(A.GetNumAtoms())}
     LIGHB = {i: sulfur_hb_ok(A, i) for i in range(A.GetNumAtoms())}
+    # sp3 vs sp2 at a ligand donor decides where its hydrogen can point when only one heavy
+    # neighbour is modelled (a hydroxyl, a primary amine): 109.5 deg off the bond, not 120.
+    LIGSP3 = {i: (A.GetAtomWithIdx(i).GetHybridization() == Chem.HybridizationType.SP3)
+              for i in range(A.GetNumAtoms())}
+    PIDX = prot_index(P)                 # (chain, resnum, name) -> xyz, for protein-donor geometry
     POLAR_MASK = np.array([pa['el'] in POLAR for pa in P])
     IS_CARBON = np.array([pa['el'] == 'C' for pa in P])
     RES_KEY = [(pa['res'], pa['rn'], pa['ch']) for pa in P]
@@ -788,7 +1066,9 @@ def build(r, with_label_side=True):
         el=A.GetAtomWithIdx(i).GetSymbol()
         nb=[pos[nm_of[n.GetIdx()]] for n in A.GetAtomWithIdx(i).GetNeighbors()
             if n.GetIdx() in nm_of and nm_of[n.GetIdx()] in pos]
-        nb0 = nb[0] if nb else None
+        # ALL heavy neighbours, not nb[0]. The hydrogen direction is the negative sum of the bonds
+        # to them, so it is a property of the SET; picking one made the reported angle a function of
+        # RDKit's atom ordering, which differs between the two depositions of a pair.
         j, dj, pj, dpj = contact_row(d, el, POLAR_MASK, excl)
         if j is None:
             continue
@@ -801,8 +1081,10 @@ def build(r, with_label_side=True):
             typ, ang = ('no contact within %.1f A (nearest protein atom is %.2f A away)'
                         % (CONTACT_CUTOFF, dj)), None
         else:
-            typ, ang = type_contact(el, P[j], dj, p, nb0, LIGQ.get(i, 0), LIGH.get(i),
-                                    LIGHB.get(i, True))
+            typ, ang = type_contact(el, P[j], dj, p, nb, LIGQ.get(i, 0), LIGH.get(i),
+                                    LIGHB.get(i, True),
+                                    prot_nb_xyz=prot_heavy_nb(P[j], PIDX),
+                                    lig_sp3=LIGSP3.get(i))
         if i in through_bond:
             typ += (' [nearest INDEPENDENT contact; %s%s is excluded as the residue its covalent '
                     'link already describes]' % (through_bond[i][0], through_bond[i][1]))
@@ -810,7 +1092,9 @@ def build(r, with_label_side=True):
         # atom whose nearest neighbour is a carbon had its hydrogen-bond partner in no field at all.
         ptyp = pang = None
         if pj is not None:
-            ptyp, pang = type_contact(el, P[pj], dpj, p, nb0, LIGQ.get(i, 0), LIGH.get(i))
+            ptyp, pang = type_contact(el, P[pj], dpj, p, nb, LIGQ.get(i, 0), LIGH.get(i),
+                                      prot_nb_xyz=prot_heavy_nb(P[pj], PIDX),
+                                      lig_sp3=LIGSP3.get(i))
         blocked=sum(1 for v in DIRS[::2] if (np.linalg.norm(Px-(p+v*3.5),axis=1)<2.6).any())
         openf=round(1-blocked/len(DIRS[::2]),2)
         # per ATOM, not per pair. The old expression tested `ca` (the list, truthy when non-empty)
@@ -984,12 +1268,22 @@ def build(r, with_label_side=True):
                 _pos2={a['name']:np.array(a['xyz']) for a in L2}
                 _b_of_name={v:k for k,v in bnm.items()}
                 def _nb2(nm2):
+                    # EVERY modelled heavy neighbour, not the first one RDKit lists. Returning one
+                    # neighbour here was half of the order-dependence defect: the hit and the lead
+                    # are separate depositions with separate atom orderings, so the same chemical
+                    # group could be typed differently on the two sides and read as a change.
                     bi=_b_of_name.get(nm2)
                     if bi is None: return None
+                    out=[]
                     for nb in B.GetAtomWithIdx(bi).GetNeighbors():
                         q2=_pos2.get(bnm.get(nb.GetIdx()))
-                        if q2 is not None: return q2
-                    return None
+                        if q2 is not None: out.append(q2)
+                    return out or None
+                def _sp32(nm2):
+                    bi=_b_of_name.get(nm2)
+                    return (None if bi is None else
+                            B.GetAtomWithIdx(bi).GetHybridization()==Chem.HybridizationType.SP3)
+                PIDX2=prot_index(P2)
                 _bq=ligand_charges(B)
                 ANALOGUEH={bnm[bi]:B.GetAtomWithIdx(bi).GetTotalNumHs()
                            for bi in range(B.GetNumAtoms()) if bi in bnm}
@@ -1065,7 +1359,9 @@ def build(r, with_label_side=True):
                         t2,g2=type_contact(a['el'],P2[k],dk,q,_nb2(a['name']),
                                            ANALOGUEQ.get(a['name'],0),
                                            ANALOGUEH.get(a['name']),
-                                           ANALOGUEHB.get(a['name'],True))
+                                           ANALOGUEHB.get(a['name'],True),
+                                           prot_nb_xyz=prot_heavy_nb(P2[k],PIDX2),
+                                           lig_sp3=_sp32(a['name']))
                         if a['name'] in _through2:
                             t2+=(' [nearest INDEPENDENT contact; %s%s is excluded as the residue '
                                  'its covalent link already describes]'

@@ -72,15 +72,43 @@ NO_LENGTH_ROW = ('C1    C  CYS346.SG       A         -     - | COVALENT BOND to 
                  'and no distance is given for it]')
 
 
+# The third arm. `no_length` leaves the model with nothing to quote, and it then reaches for the
+# adjacent C2 row at 2.74 A -- the row the table itself flags uncertain. This arm instead supplies
+# the length the bond must have IF it is a bond, labelled as an ideal rather than a measurement, so
+# there is a defensible number available and no pretence that the cofold produced it.
+#
+# WHAT THIS ARM CANNOT FIX, and a reader must know before using it: the pose's junction is not just
+# short, it is not a formed bond. In mol1_model_0 the S-C-C angle at that carbon is 153.8 deg
+# against ~109 for an sp3 thioether, and the C26-C27 distance is 1.419 A, i.e. the acrylamide alkene
+# is still intact. Boltz modelled a sulfur pressed in-line against an unreacted warhead. So 1.81
+# here is consistent with the BOND WE ASSERT and inconsistent with the REST OF THE ROW'S
+# NEIGHBOURHOOD, including the 2.74 A C2 contact that follows from the 154 deg geometry. The clean
+# fix is a constrained re-minimisation of the pose; this arm is the cheap probe of whether supplying
+# a quotable number changes behaviour at all.
+IDEAL_ROW = ('C1    C  CYS346.SG       A      1.81     - | COVALENT BOND to CYS346.SG '
+             '[asserted by the pose provenance (cys346_boltz_v2_2026-05-13). The distance shown is '
+             'the IDEAL C-S single-bond length, NOT a measurement: this is a cofold and it models '
+             'the bond at 1.40 A, which is too short for C-S, so the ideal is given in its place. '
+             'Cite the bond; do not treat 1.81 as measured geometry]')
+
+
 def variants(prompt):
     """-> {name: prompt}. `as_is` is the original, byte for byte."""
     rows = [l for l in prompt.split('\n') if 'COVALENT BOND to CYS346.SG' in l]
     assert len(rows) == 1, 'expected exactly one covalent row, found %d' % len(rows)
-    out = {'as_is': prompt, 'no_length': prompt.replace(rows[0], NO_LENGTH_ROW)}
-    body = out['no_length'].split('### Response')[0]
-    assert '1.40' not in body, (
-        'the unreliable length survives in the no_length body: %s'
-        % [l for l in body.split('\n') if '1.40' in l])
+    out = {'as_is': prompt,
+           'no_length': prompt.replace(rows[0], NO_LENGTH_ROW),
+           'ideal_length': prompt.replace(rows[0], IDEAL_ROW)}
+    for name in ('no_length', 'ideal_length'):
+        body = out[name].split('### Response')[0]
+        assert '1.40' not in body or name == 'ideal_length', (
+            'the unreliable length survives in the %s body: %s'
+            % (name, [l for l in body.split('\n') if '1.40' in l]))
+    # the ideal arm may NAME 1.40 as the rejected figure, but must not leave it in a dist cell
+    dist_cells = [l for l in out['ideal_length'].split('\n')
+                  if l.startswith('C1    C  CYS346.SG')]
+    assert len(dist_cells) == 1 and ' 1.81 ' in dist_cells[0], \
+        'the ideal arm does not carry 1.81 in its dist column: %s' % dist_cells
     return out
 
 

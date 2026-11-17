@@ -1,0 +1,54 @@
+benchmark guard: 73 targets, 202 entries, 203 input SMILES from experiments/covalentformer/v6/sft_out_g2/sft_pocket.jsonl
+16,244 rows -> 2243 selected (both SMILES, an A accession, not a surrogate pocket, direction_basis in explicit/scheme_order/potency)
+   reason_type: {'post_hoc_explanation': 205, 'observation_only': 452, 'explicit_design_intent': 1586}
+   B has a deposited structure: 554 of 2243
+   CENSUS: resolving all 2243, building none
+targets: 2854 from the PDB sweep, 107569 more from v2_entry_meta
+A-side accessions: 620 distinct, 1 not in the mirror
+  downloaded 0/1
+reading 620 mmCIFs on 16 workers ...
+CCD cache +405 from 1 given extension file(s)
+candidate het components: 746 distinct, 4 with no definition in the CCD cache
+  parsing components.cif.gz for them ...
+  extracted 0/4 definitions -> /private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-mol-experiments-covalentformer-v6/e7d0227f-d8cc-4a6f-9427-248ac8e8a8d7/scratchpad/cg2/ccd_atoms_ext_intent.json
+  CCD cache 8759 -> 8759 (+0)
+cross-check source: 2243 rows from /private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-mol/a64ce54a-c2cc-42bc-bc54-bfe1ad41d081/scratchpad/ligmap_full.json
+
+ligand resolution (this script, build_sarlita_arm routes): {'cif_skeleton': 347, 'sweep_exact': 310, 'cif_exact': 750, 'cif_graph_iso': 5}
+cross-check against resolve_ligand_for_literature_pairs.py: {'AGREE': 1411, 'only there': 537, 'only here': 1, 'dropped before resolution': 1, 'neither resolved': 20}
+
+CENSUS of all 2243 selected pairs
+  would reach evidence_v4.build(): 1394
+  would not, by reason:
+    A's chemical component not identifiable                            516
+    shares a UniProt target with the frozen val benchmark              241
+    A's component not identifiable (no candidate is in the local CCD)  40
+    shares a PDB entry with the frozen val benchmark                   32
+    shares an input SMILES with the frozen val benchmark               5
+    A's atoms cannot be named: compound A is not a substructure of LKH 4
+    the edit is isotopic labelling only (invisible in a crystal)       3
+    A's atoms cannot be named: compound A is not a substructure of TN8 2
+    A and B are the same molecule                                      2
+    no mmCIF for A on disk                                             1
+    A's atoms cannot be named: compound A is not a substructure of A1H 1
+    A's atoms cannot be named: compound A is not a substructure of 7XB 1
+    no candidate het component in A's mmCIF                            1
+
+  WHY NO COMPONENT RESOLVED, for the pairs above. Every candidate in the
+  entry was already tried by exact SMILES, by skeleton and by graph
+  isomorphism, so this is what the entry actually holds instead:
+    no component in A's entry is structurally related to A   543
+        5ZHN 15->21 [31442049]  1 candidate(s): 9D0
+        5ZHN 15->22 [31442049]  1 candidate(s): 9D0
+    A is a FRAGMENT of a deposited component                 11
+        6XOI 2->3 [33631934]  VBA has 34 heavy atoms, A has 33
+        6XOI 2->4 [33631934]  VBA has 34 heavy atoms, A has 33
+    the deposition models a TRUNCATION of A                  2
+        8E65 11d->12d [37080108]  WF5 has 38 heavy atoms, A has 39
+        8E61 7d->13d [37080108]  VLU has 38 heavy atoms, A has 39
+    no het component in A's entry                            1
+        4GO5 16->18 [24472025]  
+
+(build() can still drop a pair on the geometry: no protein within 15 A of the ligand,
+ pervasive clashes, or an edited atom the crystal does not model. The number above is the ceiling.)
+

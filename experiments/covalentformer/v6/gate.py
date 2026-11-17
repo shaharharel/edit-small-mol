@@ -14,7 +14,10 @@ made the whole run look like a labelling failure.
 Usage:  gate.py <evidence.jsonl> <sentences.json>
         sentences.json maps a pair id ("8ARY NQU->NG9") to the one-sentence label.
 """
-import json, re, sys
+import json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sentence_budget import WORD_BUDGET_MAX
 
 AA = ('ALA|ARG|ASN|ASP|CYS|GLN|GLU|GLY|HIS|ILE|LEU|LYS|MET|PHE|PRO|SER|THR|TRP|TYR|VAL')
 RES = re.compile(r'\b(%s)\s*[- ]?(\d{1,5})\b' % AA, re.I)
@@ -247,9 +250,10 @@ def check(sent, e):
     if BETTER.search(sent):
         bad.append('claims an improvement; the evidence carries no affinity direction')
 
-    # Rule 6
-    if len(sent.split()) > 35:
-        bad.append('over 35 words (%d)' % len(sent.split()))
+    # Rule 6. The cap lives in sentence_budget.py with the measurement behind it; it was 35, which
+    # 87-92%% of the gold rows in every corpus after g3g4 break.
+    if len(sent.split()) > WORD_BUDGET_MAX:
+        bad.append('over %d words (%d)' % (WORD_BUDGET_MAX, len(sent.split())))
 
     # Rule 7 -- if the room probe contradicts the edit for this pair, a "no room" claim is wrong.
     if lo.get('room_contradicts_edit') and re.search(r'\bno room|cannot grow|too tight|no space\b',

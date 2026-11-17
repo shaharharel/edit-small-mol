@@ -1,0 +1,31 @@
+PAIR P002050   target O75394   tanimoto 0.562
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-12, about 2 months BEFORE the analogue (deposited 2025-07-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1ccn([C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)n1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+OP1   O  MG1733.MG       AA     3.98     - | near MG
+OP2   O  MG1733.MG       AA     2.50     - | METAL COORDINATION to MG
+P     P  MG1733.MG       AA     3.66     - | near MG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C2', C3', C4, C4', C41, C5, C5', C6, N1, N3, N4, O2, O2', O3', O4', O5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG1733*, MG101(Az)*
+    (X) = on chain X, not the ligand's own chain AA   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (22 -> 25)
+analogue SMILES: CNc1nc2c(ncn2[C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C2     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C4     ATTACHMENT POINT (new group added here)
+   C5     ATTACHMENT POINT (new group added here)
+   C6     ATTACHMENT POINT (new group added here)
+   N1     ATTACHMENT POINT (new group added here)

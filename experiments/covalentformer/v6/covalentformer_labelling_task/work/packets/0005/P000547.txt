@@ -1,0 +1,45 @@
+PAIR P000547   target P50613   tanimoto 0.542
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-05-30, 28 days BEFORE the analogue (deposited 2023-06-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)c1cnn2c(NCc3ccccc3)cc(NC[C@@]3(O)CCNC[C@@H]3O)nc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE91.CD1       J      3.44     - | hydrophobic contact
+C03   C  PHE91.CG        J      3.56     - | hydrophobic contact
+C04   C  LEU144.CD1      J      3.71     - | hydrophobic contact
+C05   C  ASP92.O         J      3.61     - | polar/apolar packing
+C08   C  MET94.O         J      3.89     - | polar/apolar packing
+C10   C  MET94.O         J      3.30     - | polar/apolar packing
+C11   C  GLU95.O         J      3.52     - | polar/apolar packing
+C12   C  GLU95.O         J      3.28     - | polar/apolar packing
+C13   C  GLU95.O         J      3.53     - | polar/apolar packing
+C14   C  THR96.CA        J      3.56     - | hydrophobic contact
+C15   C  THR96.CA        J      3.63     - | hydrophobic contact
+C16   C  MET94.O         J      3.78     - | polar/apolar packing
+C20   C  VAL26.CG2       J      3.80     - | hydrophobic contact
+C26   C  ASN142.OD1      J      3.28     - | polar/apolar packing
+C30   C  LEU144.CD1      J      3.87     - | hydrophobic contact
+N06   N  MET94.CB        J      3.24     - | polar/apolar packing
+         MET94.N                3.26    99 | polar partner: H-bond, good geometry (donor MET94.N, FIXED-H, acceptor 28 deg off, X-D..A 99 deg)
+N09   N  MET94.O         J      2.80   129 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 39 deg off, X-D..A 129 deg)
+N25   N  ASN142.OD1      J      3.30    77 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 53 deg off, X-D..A 77 deg)
+N29   N  VAL26.CG1       J      3.99     - | polar/apolar packing
+O22   O  ASP155.OD2      J      3.82     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C17, C18, C21, C23, C24, C27, N07, N19, O28
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET94, GLU95, ASN142, ASN141, PHE91, THR96, PHE93, ASP92, LYS41, ILE75, ASP97, LEU144, ALA39, VAL26, ASP155, LEU18, VAL100, ALA154
+    4.5 - 6.0 A                                          GLY19, LYS139, ILE40, GLU62
+    6.0 - 8.0 A                                          GLU20, LEU89, GLY76, LEU143, GLY21, LEU145, LEU66, VAL38, VAL90, LEU153, ALA24, LYS28, TYR27, PRO310, THR25, LEU98, PHE17, ASP137, PHE156, PRO140, GLU99, LYS42, LYS152, LEU77, ILE101, GLN22, PHE23
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (30 -> 31)
+analogue SMILES: COc1ccccc1CNc1cc(NC[C@H]2CCNC[C@@H]2O)nc2c(C(C)C)cnn12
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- stereochemistry at C21 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   O22    CHANGED

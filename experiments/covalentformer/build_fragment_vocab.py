@@ -88,8 +88,27 @@ def cuts(mol, mode):
             frag, keep = pieces[ei], pieces[1 - ei]
         else:                              # warhead_retained: generate the NON-reactive half
             frag, keep = pieces[1 - ei], pieces[ei]
-        nf = frag.GetNumHeavyAtoms() - 1
-        nk = keep.GetNumHeavyAtoms() - 1
+        # NO `- 1`. The subtraction was there to discount the `*` attachment point that
+        # FragmentOnBonds(addDummies=True) adds -- but RDKit's GetNumHeavyAtoms() ALREADY excludes
+        # it: a dummy has atomic number 0 and the method counts only Z > 1. Measured:
+        #   '[4*]C(=O)C=C'  NumAtoms 5  NumHeavyAtoms 4  dummies 1
+        # so every fragment and every retained half was charged one atom it does not have, and the
+        # window ACTUALLY applied was fragment 5-27 / keep >= 9 against a declared 4-26 / >= 8.
+        # The bias is not symmetric: the low side drops the SMALLEST warheads -- the bare acrylamide
+        # [4*]C(=O)C=C scores 3 and is rejected against MIN_FRAG_HEAVY=4 -- while the high side
+        # leaks 27-heavy-atom fragments past MAX_FRAG_HEAVY=26. An auditor re-ran cuts() both ways
+        # over 1500 CovInDB molecules: 382 distinct fragments as shipped vs 393 with the -1 removed,
+        # 25 gained / 14 lost. NET IS +11 = +2.9%, NOT the "~6% net" I first wrote: 25/382 = 6.5% is
+        # the GAINED fraction with the 14 losses never subtracted. I stated both halves of the churn
+        # and then summarised only one of them, overstating the corpus change 2.3x. Churn (gains +
+        # losses) is 10.2%; the net is +2.9%. Quote the net, or quote both, but not the gains alone.
+        # CORPUS BOUNDARY, NOT SILENTLY CROSSED: every fragments_*.smi / retained_*.smi on disk was
+        # built under the SHIFTED window. This fix changes which fragments qualify, so a rebuild is
+        # a new corpus version and must be labelled as one (the #142 lesson). Do not mix outputs
+        # from before and after this line, and do not compare a post-fix count to the pre-fix
+        # "tierA_v3 had 3,477" without saying which window each was built under.
+        nf = frag.GetNumHeavyAtoms()
+        nk = keep.GetNumHeavyAtoms()
         if not (MIN_FRAG_HEAVY <= nf <= MAX_FRAG_HEAVY) or nk < MIN_KEEP_HEAVY:
             continue
         try:
@@ -151,7 +170,19 @@ def main():
                   flush=True)
 
     print('\nmode=%s' % a.mode)
-    print('  distinct FRAGMENTS : %d   (tierA_v3 had 3,477)' % len(frags))
+    # THE CROSS-WINDOW COMPARISON IS NOW LABELLED IN THE OUTPUT, NOT ONLY IN A COMMENT.
+    # The block above says in as many words "do not compare a post-fix count to the pre-fix
+    # 'tierA_v3 had 3,477' without saying which window each was built under" -- and this line then
+    # did exactly that, unconditionally, on every run and in both modes. The rule lived in a comment
+    # no reader of the output could see: a guard that cannot fire, sitting on top of a number from a
+    # different population. tierA_v3's 3,477 was built by a DIFFERENT PIPELINE under the OLD shifted
+    # window (frag 5-27 / keep >= 9); this count uses the corrected 4-26 / >= 8. They are not
+    # comparable and the output now says so instead of implying the opposite.
+    print('  distinct FRAGMENTS : %d   [window frag %d-%d, keep >=%d, dummy-corrected]'
+          % (len(frags), MIN_FRAG_HEAVY, MAX_FRAG_HEAVY, MIN_KEEP_HEAVY))
+    print('    NOT COMPARABLE to "tierA_v3 had 3,477": different pipeline AND the pre-fix window '
+          '(frag %d-%d, keep >=%d). Name the window before comparing any two counts.'
+          % (MIN_FRAG_HEAVY + 1, MAX_FRAG_HEAVY + 1, MIN_KEEP_HEAVY + 1))
     print('  distinct RETAINED  : %d' % len(keeps))
     print('  %s' % dict(stats))
     os.makedirs(a.out, exist_ok=True)

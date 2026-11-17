@@ -1,0 +1,61 @@
+PAIR P001564   target P27338   tanimoto 0.657
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#CCN(C)Cc1ccc(Cn2nnc3c(Sc4nc5ccccc5o4)ncnc32)cc1
+SUSPECT RESIDUES: PHE103, TRP119 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TRP119.CZ2      BBB    2.72     - | hydrophobic contact [CLOSE 2.72/3.4 uncertain]
+C10   C  PHE103.CD1      BBB    2.44     - | hydrophobic contact [CLOSE 2.44/3.4 uncertain]
+C11   C  PHE103.CD1      BBB    2.77     - | hydrophobic contact [CLOSE 2.77/3.4 uncertain]
+C12   C  TRP119.CD1      BBB    3.07     - | hydrophobic contact [SUSPECT TRP119 x3]
+C13   C  TRP119.NE1      BBB    3.02     - | polar/apolar packing [SUSPECT TRP119 x3]
+C2    C  PRO102.O        BBB    3.20     - | polar/apolar packing
+C4    C  ILE199.CB       BBB    3.65     - | hydrophobic contact
+C5    C  ILE199.CG2      BBB    3.93     - | hydrophobic contact
+C7    C  TRP119.NE1      BBB    2.91     - | polar/apolar packing [SUSPECT TRP119 x3]
+C8    C  TRP119.CE2      BBB    2.68     - | hydrophobic contact [CLOSE 2.68/3.4 uncertain]
+CAT   C  ILE199.O        BBB    3.33     - | polar/apolar packing
+CAU   C  LEU171.CD2      BBB    3.44     - | hydrophobic contact
+CAV   C  ILE198.O        BBB    3.75     - | polar/apolar packing
+CAW   C  CYS172.SG       BBB    3.81     - | polar/apolar packing
+CAX   C  LEU171.CG       BBB    3.83     - | hydrophobic contact
+CAY   C  LEU171.CG       BBB    3.67     - | hydrophobic contact
+CAZ   C  TYR326.CE2      BBB    3.40     - | hydrophobic contact
+CBA   C  LEU171.O        BBB    3.38     - | polar/apolar packing
+CBC   C  TYR398.CZ       BBB    3.51     - | hydrophobic contact [INDEP, FAD601 excl]
+CBD   C  TYR398.CZ       BBB    4.24     - | no contact within 4.0 A (nearest protein atom is 4.24 A away) [INDEP, FAD601 excl]
+CBE   C  FAD601.N5       BBB    1.53     - | COVALENT BOND to FAD601.N5
+CBF   C  GLN206.OE1      BBB    3.10     - | polar/apolar packing
+N1    N  PRO104.CD       BBB    3.47     - | polar/apolar packing
+         PRO102.O               3.92     - | polar partner: polar/apolar packing
+N2    N  LEU164.CD2      BBB    3.12     - | polar/apolar packing
+         TRP119.NE1             3.57   133 | polar partner: polar contact, geometry poor (donor TRP119.NE1, FIXED-H, acceptor 70 deg off, X-D..A 133 deg)
+N3    N  ILE199.O        BBB    3.69     - | polar/apolar packing
+NAQ   N  PHE168.CD1      BBB    3.39     - | polar/apolar packing
+NAR   N  LEU171.CD2      BBB    3.40     - | polar/apolar packing
+NAS   N  LEU171.CD2      BBB    3.64     - | polar/apolar packing
+NBB   N  GLN206.OE1      BBB    3.95     - | polar/apolar packing
+O1    O  TRP119.CZ2      BBB    2.61     - | polar/apolar packing [CLOSE 2.61/3.2 uncertain]
+         TRP119.NE1             3.13     - | polar partner: polar contact, geometry unknown (no hydrogen direction available for either atom, so this cannot be called a hydrogen bond)
+SAJ   S  TRP119.CZ2      BBB    3.47     - | polar/apolar packing [SUSPECT TRP119 x3]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not FAD601*, PHE103, TRP119, GLN206, LEU164, PRO102, TYR435, ILE199, LEU171, PHE168, ILE316, TYR326, PRO104, TYR398, ILE198, CYS172, PHE343
+    4.5 - 6.0 A                                          LEU167, TYR60, HIS115, GLY58, SER200, THR195, PHE99, ASN116, SER59, GLY57, LEU328, LEU88, ALA165, GLY205, VAL173, VAL106
+    6.0 - 8.0 A                                          LYS296, VAL169, TRP432, THR196, THR314, ARG120, PHE118, THR201, PRO105, TYR188, GLY434, GLY101, THR174, HIS90, GLU483, MET341, TYR112, ASN170, GLN65, LEU345, CYS397, THR327, VAL294, ARG197, ASN117, CYS192, GLN163, THR166, ASP123, GLU84, ALA161, MET315, ASP318, MET436, ARG42, ILE89, ASP114, THR399, ALA325, VAL61
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: c1ccc2oc(Sc3ncnc4c3nnn4Cc3ccc(CN4CCCCC4)cc3)nc2c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (32 -> 33)
+site_of_change -- which rows above the edit touches:
+   CBA    ATTACHMENT POINT (new group added here)
+   CBC    CHANGED
+   CBD    CHANGED
+   CBE    CHANGED
+   CBF    CHANGED
+   NBB    CHANGED

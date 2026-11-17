@@ -1,0 +1,50 @@
+PAIR P002189   target Q15562   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-05-15, 51 days BEFORE the analogue (deposited 2023-07-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(Nc2cccc(OCc3ccccc3)c2)c(C(=O)O)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  VAL355.CG1      A      3.18     - | hydrophobic contact
+C02   C  VAL347.CG2      A      3.42     - | hydrophobic contact
+C03   C  SER345.CB       A      3.14     - | hydrophobic contact
+C04   C  SER345.CB       A      3.64     - | hydrophobic contact
+C05   C  LEU383.CD1      A      3.71     - | hydrophobic contact
+C06   C  LEU383.CD1      A      3.71     - | hydrophobic contact
+C07   C  LYS357.CE       A      3.40     - | hydrophobic contact
+C08   C  LYS357.NZ       A      3.40     - | polar/apolar packing
+C12   C  VAL329.CG2      A      3.90     - | hydrophobic contact
+C13   C  PHE233.CZ       A      3.65     - | hydrophobic contact
+C14   C  PHE233.CZ       A      3.16     - | hydrophobic contact
+C15   C  PHE233.CZ       A      3.43     - | hydrophobic contact
+C16   C  ILE408.CD1      A      3.84     - | hydrophobic contact
+C17   C  ILE408.CD1      A      3.90     - | hydrophobic contact
+C21   C  PHE406.CE1      A      3.84     - | hydrophobic contact
+C22   C  PHE406.CE1      A      3.85     - | hydrophobic contact
+C23   C  LEU387.CD2      A      3.78     - | hydrophobic contact
+C24   C  ALA304.CB       A      3.52     - | hydrophobic contact
+C25   C  PHE251.CB       A      3.84     - | hydrophobic contact
+N11   N  VAL329.CG2      A      3.60     - | polar/apolar packing
+O09   O  LYS357.NZ       A      2.34     - | SALT BRIDGE to LYS357.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O10   O  VAL329.CG2      A      3.20     - | polar/apolar packing
+         CYS380.N               4.00     - | polar partner: polar/apolar packing
+O18   O  ALA235.CB       A      3.73     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C19, C20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS357, CYS380, SER345, PHE233, VAL355, VAL329, VAL347, ALA304, MET379, LEU383, ALA235, ILE408, LEU387, PHE251, PHE406, GLU356, PRO378, PHE428, LEU306, GLN410, LYS346, VAL252, LEU403
+    4.5 - 6.0 A                                          LEU390, TYR426, PHE386, PHE302, SER377, LEU409, GLY328, GLU429
+    6.0 - 8.0 A                                          ASP305, GLU381, VAL358(B), GLU356(B), VAL430, SER234, VAL358, SER344, VAL354, PHE236, TRP303, TYR327, GLU359, THR407, CYS348, VAL384, TYR382, LEU250, GLN353, SER330, LYS357(B), TRP308, VAL427, THR424, HIS253
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (25): a substitution or a relocation, not a change in size
+analogue SMILES: O=C(O)c1ccc(F)cc1Nc1cccc(OCc2ccccc2)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C21, C25 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C03    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

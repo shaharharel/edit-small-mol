@@ -1,0 +1,42 @@
+PAIR P002194   target Q9F663   tanimoto 0.816
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-09, 53 days BEFORE the analogue (deposited 2024-10-01).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1c(=O)cc(CP(=O)(O)O)c2cc(F)c(N3CCOCC3)cc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C03   C  TRP105.CZ2      A      3.66     - | hydrophobic contact
+C04   C  TRP105.CZ2      A      3.59     - | hydrophobic contact
+C05   C  TRP105.CE3      A      3.78     - | hydrophobic contact
+C06   C  TRP105.CD2      A      3.85     - | hydrophobic contact
+C07   C  THR237.O        A      3.89     - | polar/apolar packing
+C09   C  THR237.O        A      3.84     - | polar/apolar packing
+C14   C  ASN170.ND2      A      3.51     - | polar/apolar packing
+C15   C  CYS238.O        A      3.60     - | polar/apolar packing
+C16   C  THR237.O        A      4.00     - | polar/apolar packing
+C17   C  TRP105.CE3      A      3.86     - | hydrophobic contact
+C19   C  THR237.CG2      A      3.91     - | hydrophobic contact
+C20   C  TRP105.CH2      A      3.55     - | hydrophobic contact
+C21   C  TRP105.CH2      A      3.84     - | hydrophobic contact
+F08   F  ASN132.ND2      A      3.14     - | polar/apolar packing
+N18   N  THR237.CG2      A      3.67     - | polar/apolar packing
+O01   O  SER70.OG        A      2.54   101 | H-bond, good geometry (donor SER70.OG, ROTATABLE-H, acceptor 9 deg off, X-D..A 101 deg)
+O23   O  THR237.OG1      A      2.57   115 | H-bond, good geometry (donor THR237.OG1, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+O24   O  THR235.OG1      A      2.59   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+P02   P  THR235.OG1      A      3.51     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, N10, O13, O22
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER70, THR237, THR235, SER130, ASN132, LYS234, ASN170, GLY236, TRP105, CYS238, ARG220, LEU167, THR216
+    4.5 - 6.0 A                                          LYS73, GLU166, HIS274, GLY239, PRO104, TYR129, CYS69, ASN245, SER71, GLU276
+    6.0 - 8.0 A                                          ALA244, ALA126, ASN214, VAL127, GLU168, VAL240, LEU68, ASP131, SER171, GLY217, LEU169, SER106, ASP246, GLN128, THR243, ASP233, VAL103
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (24 -> 23)
+analogue SMILES: Cn1c(=O)cc(CP(=O)(O)O)c2cc(F)c(N3CCCC3)cc21
+site_of_change -- which rows above the edit touches:
+   O13    CHANGED

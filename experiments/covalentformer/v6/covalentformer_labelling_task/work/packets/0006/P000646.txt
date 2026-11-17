@@ -1,0 +1,45 @@
+PAIR P000646   target P04062   tanimoto 0.688
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-05-10, 1 day BEFORE the analogue (deposited 2024-05-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C[C@@H](N)c1ccccc1)S(=O)(=O)c1cc(F)cc(F)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ASP482.O        A      3.37     - | polar/apolar packing
+C11   C  ASP484.OD1      A      3.34     - | polar/apolar packing
+C15   C  LEU411.CD1      A      3.40     - | hydrophobic contact
+C16   C  LEU411.CD1      A      3.29     - | hydrophobic contact
+C17   C  LEU411.CD1      A      3.60     - | hydrophobic contact
+C19   C  THR408.OG1      A      3.52     - | polar/apolar packing
+C20   C  ASP484.OD1      A      3.72     - | polar/apolar packing
+C22   C  ASP484.OD1      A      3.21     - | polar/apolar packing
+C3    C  LEU483.O        A      3.37     - | polar/apolar packing
+C4    C  LEU483.O        A      3.44     - | polar/apolar packing
+C6    C  ASN481.O        A      3.46     - | polar/apolar packing
+C7    C  ASN481.O        A      3.59     - | polar/apolar packing
+C9    C  ARG502.NH2      A      3.86     - | polar/apolar packing
+F18   F  TYR412.CE2      A      3.58     - | hydrophobic contact
+F21   F  HIS404.NE2      A      3.02     - | polar/apolar packing
+N2    N  LEU483.O        A      4.00     - | polar/apolar packing
+N5    N  LEU483.O        A      2.75   104 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 104 deg)
+O13   O  ALA485.N        A      3.12   106 | H-bond, good geometry (donor ALA485.N, FIXED-H, acceptor 20 deg off, X-D..A 106 deg)
+O14   O  LEU411.CD1      A      3.82     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C8, S12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU483, ASN481, HIS404, ALA485, ASP484, LEU411, THR408, ASP482, ARG502, TYR412, ILE407
+    4.5 - 6.0 A                                          LYS480, VAL486, LEU475
+    6.0 - 8.0 A                                          SER405, SER403, ALA477, LEU500, ALA359, GLN479, ASN409, ILE406, SER503, VAL498, LEU104, LEU106, LYS360, ASN501, ARG472, LEU410, VAL476
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (22 -> 25)
+analogue SMILES: C=C(C)c1cccc([C@@H](N)CN(C)S(=O)(=O)c2cc(F)cc(F)c2)c1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C4 S->R
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C16, C22, C8, F18, F21 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C8     ATTACHMENT POINT (new group added here)

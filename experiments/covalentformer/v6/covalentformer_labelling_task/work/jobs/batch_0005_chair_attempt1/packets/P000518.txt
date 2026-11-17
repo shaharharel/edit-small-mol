@@ -1,0 +1,40 @@
+PAIR P000518   target Q12306   tanimoto 0.762
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc2cc(C(=O)CCC(=O)O)sc2cc1OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  SER162.OG       A      3.60     - | polar/apolar packing
+C1    C  SER162.O        A      3.59     - | polar/apolar packing
+C11   C  THR263.CG2      A      3.66     - | hydrophobic contact
+C12   C  SER162.OG       A      3.00     - | polar/apolar packing
+C13   C  SER162.OG       A      3.45     - | polar/apolar packing
+C2    C  TYR163.CA       A      3.94     - | hydrophobic contact
+C3    C  TYR167.CB       A      3.94     - | hydrophobic contact
+C4    C  GLY166.O        A      3.89     - | polar/apolar packing
+C5    C  GLY166.O        A      3.77     - | polar/apolar packing
+C6    C  TYR167.CD1      A      3.68     - | hydrophobic contact
+C7    C  TYR167.CB       A      3.85     - | hydrophobic contact
+C8    C  TYR167.CD1      A      3.40     - | hydrophobic contact
+C9    C  TYR167.CE1      A      3.75     - | hydrophobic contact
+O     O  ARG238.NH2      A      2.98   125 | H-bond, good geometry (donor ARG238.NH2, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+O1    O  THR263.OG1      A      2.71    99 | H-bond, good geometry (donor THR263.OG1, ROTATABLE-H, acceptor 11 deg off, X-D..A 99 deg)
+O3    O  SER162.OG       A      2.87    88 | H-bond, good geometry (donor SER162.OG, ROTATABLE-H, acceptor 21 deg off, X-D..A 88 deg)
+O4    O  SER162.OG       A      2.65   138 | H-bond, good geometry (donor SER162.OG, ROTATABLE-H, acceptor 28 deg off, X-D..A 138 deg)
+S     S  ARG238.NH2      A      3.35   169 | H-bond, good geometry (donor ARG238.NH2, ROTATABLE-H, acceptor 49 deg off, X-D..A 169 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER162, THR263, ARG238, TYR167, TYR163, PRO264, LEU159, GLY166
+    4.5 - 6.0 A                                          GLU260, ARG232, TYR240, GLY158, ALA160, TYR261
+    6.0 - 8.0 A                                          ILE165, PHE291, TRP161, TYR164, VAL239, THR267, ALA262, SER241, LEU168, ILE171, LEU170, ASN242, LEU265, GLN266, VAL155
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1cc2sc(C(=O)CCC(=O)O)cc2cc1CCCc1cc2cc(C(=O)CCC(=O)O)sc2cc1OC
+EDIT: the analogue adds 19 heavy atoms to the input molecule (20 -> 39)
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)
+   C12    ATTACHMENT POINT (new group added here)
+   O3     MOVED (this atom is kept but its attachment point differs in the analogue)

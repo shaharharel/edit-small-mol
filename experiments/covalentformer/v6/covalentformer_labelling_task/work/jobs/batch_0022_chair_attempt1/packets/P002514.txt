@@ -1,0 +1,44 @@
+PAIR P002514   target Q06187   tanimoto 0.509
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-24, about 7 months BEFORE the analogue (deposited 2025-10-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1coc2c1CC[C@@H](c1sccc1Br)C2
+SUSPECT RESIDUES: LYS12 -- see brief
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): C6 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are LYS12 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming LYS12 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br ARG13.O         A      3.60     - | polar/apolar packing
+C1    C  LYS12.NZ        A      3.14     - | polar/apolar packing [SUSPECT LYS12 x2]
+C11   C  PRO110.O        A      4.00     - | polar/apolar packing
+C12   C  TYR106.OH       A      2.85     - | polar/apolar packing
+C13   C  GLN15.OE1       A      3.64     - | polar/apolar packing
+C2    C  LYS12.NZ        A      2.98     - | polar/apolar packing [SUSPECT LYS12 x2]
+C3    C  LYS53.O         A      3.68     - | polar/apolar packing
+C4    C  LYS12.NZ        A      3.47     - | polar/apolar packing [SUSPECT LYS12 x2]
+C5    C  LYS12.NZ        A      2.32     - | probable covalent bond to LYS12.NZ [2.32 vs 1.47 ideal, NOT citable]
+C7    C  LYS12.NZ        A      2.61     - | polar/apolar packing [CLOSE 2.61/3.2 uncertain]
+C8    C  GLN15.N         A      3.56     - | polar/apolar packing
+O1    O  ARG28.NH2       A      3.54     - | SALT BRIDGE to ARG28.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  GLN15.OE1       A      3.56     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+O3    O  LYS12.NZ        A      2.64     - | SALT BRIDGE to LYS12.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies) [SUSPECT LYS12 x2]
+S1    S  TYR106.OH       A      3.21   154 | H-bond, good geometry (donor TYR106.OH, ROTATABLE-H, acceptor 44 deg off, X-D..A 154 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS12, TYR106, ARG13, ARG28, TYR39, GLN15, SER14, LYS53, GLU108, PRO110, LEU111, GLN16
+    4.5 - 6.0 A                                          GLY109, LYS160, LYS26, ILE56, GLY54
+    6.0 - 8.0 A                                          TYR112, SER55, VAL104, ASN24, TYR40, LYS27, GLU41, LYS17, LYS52, PHE30, SER51, LEU23, PHE25, ASP107
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (18 -> 20)
+analogue SMILES: O=C(O)c1coc2c1CC[C@@H](c1c(F)cccc1Cl)C2
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C10    ATTACHMENT POINT (new group added here)
+   C12    ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)
+   S1     CHANGED

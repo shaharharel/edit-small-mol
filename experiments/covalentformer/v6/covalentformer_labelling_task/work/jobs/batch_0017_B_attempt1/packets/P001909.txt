@@ -1,0 +1,57 @@
+PAIR P001909   target Q8TF42   tanimoto 0.774
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-09-12, 3 days BEFORE the analogue (deposited 2023-09-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(N[C@@H](Cc1cc(=O)[nH]c2ccccc12)C(=O)O)c1ccc(Cl)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C08   C  TRP494.CE3      A      3.40     - | hydrophobic contact
+C10   C  TRP494.CD2      A      3.34     - | hydrophobic contact
+C11   C  TRP494.CE2      A      3.43     - | hydrophobic contact
+C12   C  TRP494.NE1      A      3.42     - | polar/apolar packing
+C13   C  TRP494.CG       A      3.34     - | hydrophobic contact
+C14   C  TRP494.CZ2      A      3.50     - | hydrophobic contact
+C15   C  TRP494.CG       A      3.34     - | hydrophobic contact
+C16   C  ARG379.NH2      A      3.46     - | polar/apolar packing
+C17   C  TRP494.NE1      A      3.76     - | polar/apolar packing
+C18   C  ARG383.NH1      A      3.62     - | polar/apolar packing
+C19   C  ARG592.CG       A      3.28     - | hydrophobic contact
+C20   C  VAL588.CG1      A      3.43     - | hydrophobic contact
+C21   C  ARG383.NH1      A      3.44     - | polar/apolar packing
+C22   C  VAL386.CG2      A      3.36     - | hydrophobic contact
+C23   C  ARG383.NH1      A      3.58     - | polar/apolar packing
+C24   C  VAL386.CG2      A      3.62     - | hydrophobic contact
+C25   C  ARG383.NH2      A      3.39     - | polar/apolar packing
+C26   C  ARG383.NH2      A      3.51     - | polar/apolar packing
+CL01  Cl ASP385.OD2      A      3.50     - | polar/apolar packing
+N06   N  ARG383.NH1      A      3.39     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+N07   N  TRP494.CD1      A      3.34     - | polar/apolar packing
+         TRP494.NE1             3.41     - | polar partner: polar contact [INCOMPAT: ligand both vs TRP donor]
+O02   O  ALA566.CB       A      3.54     - | polar/apolar packing
+         ARG379.NH2             3.58     - | polar partner: SALT BRIDGE to ARG379.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O03   O  TRP494.CD1      A      3.63     - | polar/apolar packing
+         TRP494.O               3.86     - | polar partner: polar/apolar packing
+O04   O  ARG379.NH2      A      3.13     - | SALT BRIDGE to ARG379.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09, O05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG379, ARG383, ARG592, TRP494, VAL386, VAL588, ASP385, ALA566, GLU490, HIS380, SER580(C), VAL591
+    4.5 - 6.0 A                                          LYS390, HIS565, ARG462, SER567, GLY389, GLU425, LYS493, TYR596, VAL495
+    6.0 - 8.0 A                                          TRP392, GLN589, ILE594, TRP491, TYR391, ALA428, PHE587, VAL387, ALA496, MET384, GLY381, LYS426, ALA564, SER568, LEU579(C), LYS593, GLY578(C), PRO581(C), MET590, TYR424, GLN575(C)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (26 -> 27)
+analogue SMILES: CCc1ccc(C(=O)N[C@@H](Cc2cc(=O)[nH]c3ccccc23)C(=O)O)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C22, C23 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C26    ATTACHMENT POINT (new group added here)
+   CL01   CHANGED

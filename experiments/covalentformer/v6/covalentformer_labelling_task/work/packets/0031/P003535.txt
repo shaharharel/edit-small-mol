@@ -1,0 +1,54 @@
+PAIR P003535   target P00533   tanimoto 0.607
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-06-28, about 2 months BEFORE the analogue (deposited 2020-08-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASP855.OD1      A      3.62     - | polar/apolar packing
+C03   C  VAL726.CG2      A      3.53     - | hydrophobic contact
+C04   C  VAL726.CG1      A      3.57     - | hydrophobic contact
+C05   C  LEU718.CB       A      3.71     - | hydrophobic contact
+C06   C  LEU718.O        A      3.58     - | polar/apolar packing
+C08   C  VAL726.CG2      A      3.80     - | hydrophobic contact
+C10   C  VAL726.CG1      A      3.74     - | hydrophobic contact
+C13   C  MET793.N        A      3.75     - | polar/apolar packing
+C15   C  MET793.O        A      3.30     - | polar/apolar packing
+C16   C  MET793.O        A      3.58     - | polar/apolar packing
+C18   C  PRO794.O        A      3.68     - | polar/apolar packing
+C19   C  LEU718.CD2      A      3.77     - | hydrophobic contact
+C22   C  LEU718.O        A      3.35     - | polar/apolar packing
+C26   C  GLU804.OE2      A      3.07     - | polar/apolar packing
+C27   C  GLU804.OE2      A      3.25     - | polar/apolar packing
+C28   C  GLY796.CA       A      3.73     - | hydrophobic contact
+C30   C  ASP800.OD2      A      3.74     - | polar/apolar packing [INDEP, CYS797 excl]
+C31   C  ASP800.OD2      A      3.23     - | polar/apolar packing [INDEP, CYS797 excl]
+C32   C  CYS797.SG       A      1.77     - | COVALENT BOND to CYS797.SG
+C34   C  GLY796.CA       A      3.34     - | hydrophobic contact
+C36   C  GLN791.O        A      3.14     - | polar/apolar packing
+C37   C  MET790.SD       A      3.49     - | polar/apolar packing
+N02   N  VAL726.CG2      A      3.60     - | polar/apolar packing
+N14   N  MET793.O        A      2.63   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 21 deg off, X-D..A 103 deg)
+N25   N  GLU804.OE2      A      3.14     - | SALT BRIDGE to GLU804.OE2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N29   N  ASP800.OD2      A      3.44   134 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 40 deg off, X-D..A 134 deg)
+N35   N  MET793.N        A      2.89   116 | H-bond, good geometry (donor MET793.N, FIXED-H, acceptor 12 deg off, X-D..A 116 deg)
+O17   O  MET793.O        A      3.28     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O33   O  CYS797.CB       A      3.23     - | polar/apolar packing
+         CYS797.SG              3.51    66 | polar partner: H-bond, good geometry (donor CYS797.SG, ROTATABLE-H, acceptor 43 deg off, X-D..A 66 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07, C09, C11, C20, C23, C24, N12, N21
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS797, MET793, GLU804, GLN791, ASP800, GLY796, LEU718, ALA743, MET790, VAL726, LEU792, LEU844, ASP855, ARG841, PRO794, PHE723, GLY719
+    4.5 - 6.0 A                                          LEU799, PHE795, LYS745, ASN842, SER720, LYS728, THR854, ALA840, LEU798, TYR801
+    6.0 - 8.0 A                                          VAL843, VAL717, LEU858, CYS775, ILE744, VAL742, THR725, VAL738(C), TYR727, VAL845, GLY724, GLY721, LYS737(C), ARG803, ILE789, LYS716, ALA839
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (37 -> 36)
+analogue SMILES: C=CC(=O)Nc1cc(Nc2nccc(-c3c[nH]c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 14 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C31    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C32    CHANGED

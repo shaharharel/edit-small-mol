@@ -1,0 +1,50 @@
+PAIR P000834   target P01116   tanimoto 0.726
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: scheme_order
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H]1CNCCN1c1nccc(-c2noc([C@@]3(C)CCCc4sc(N)c(C#N)c43)n2)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLU62.CG        A      3.33     - | hydrophobic contact
+C10   C  GLY60.O         A      3.62     - | polar/apolar packing
+C12   C  VAL9.CG1        A      3.92     - | hydrophobic contact
+C13   C  ILE100.CG1      A      3.73     - | hydrophobic contact
+C14   C  ILE100.CG1      A      3.94     - | hydrophobic contact
+C15   C  MET72.CG        A      3.70     - | hydrophobic contact
+C2    C  TYR96.CD1       A      3.92     - | hydrophobic contact
+C20   C  ASP69.OD1       A      3.53     - | polar/apolar packing
+C22   C  GLU63.O         A      3.51     - | polar/apolar packing
+C23   C  MET72.SD        A      3.94     - | polar/apolar packing
+C26   C  HIS95.CD2       A      3.57     - | hydrophobic contact
+C27   C  GLU62.OE2       A      3.48     - | polar/apolar packing
+C29   C  GLU62.OE1       A      3.48     - | polar/apolar packing
+C30   C  GLU62.OE1       A      3.88     - | polar/apolar packing
+C31   C  HIS95.CD2       A      3.64     - | hydrophobic contact
+C5    C  TYR96.CE1       A      3.33     - | hydrophobic contact
+C8    C  GLU62.CG        A      3.60     - | hydrophobic contact
+C9    C  GLU62.CG        A      3.23     - | hydrophobic contact
+N11   N  GLU62.CG        A      3.52     - | polar/apolar packing
+         TYR96.OH               3.69     - | polar partner: polar/apolar packing
+N21   N  ASP69.OD1       A      2.77   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+N24   N  GLU63.N         A      3.06   116 | H-bond, good geometry (donor GLU63.N, FIXED-H, acceptor 3 deg off, X-D..A 116 deg)
+N25   N  GLU62.CD        A      3.56     - | polar/apolar packing
+         GLU62.OE1              3.64     - | polar partner: polar/apolar packing
+N4    N  HIS95.NE2       A      3.14    80 | H-bond, good geometry (donor HIS95.NE2, FIXED-H, acceptor 48 deg off, X-D..A 80 deg)
+N6    N  TYR96.CE1       A      3.49     - | polar/apolar packing
+N7    N  GLU62.CG        A      3.17     - | polar/apolar packing
+         TYR96.OH               3.50    92 | polar partner: H-bond, good geometry (donor TYR96.OH, ROTATABLE-H, acceptor 18 deg off, X-D..A 92 deg)
+O3    O  GLN99.CG        A      3.64     - | polar/apolar packing
+S18   S  ASP69.OD1       A      3.50     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16, C17, C19, N28
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP69, GLU63, HIS95, GLU62, TYR96, ARG68, TYR64, GLY60, GLN99, MET72, ASP92, ILE100, ARG102, VAL9, GLN61, VAL103, PHE78
+    4.5 - 6.0 A                                          THR58, SER65, VAL7, LYS88, GLY10
+    6.0 - 8.0 A                                          ALA11, GLU37, GLY12, ARG73, ALA59, ILE93, LYS101, ARG97, VAL8, GLN70, GLU91, MET67, GLU98, ALA66, LYS104, TYR71, HIS94, CYS80, LEU56, SER89, LYS16, LEU79
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H]1CN(CC(F)(F)F)CCN1c1nccc(-c2noc([C@@]3(C)CCCc4sc(N)c(C#N)c43)n2)n1
+EDIT: the analogue adds 5 heavy atoms to the input molecule (31 -> 36)
+site_of_change -- which rows above the edit touches:
+   N28    ATTACHMENT POINT (new group added here)

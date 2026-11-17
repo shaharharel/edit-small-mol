@@ -1,0 +1,54 @@
+PAIR P002237   target C3W5S0   tanimoto 0.605
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-06-03, 11 days BEFORE the analogue (deposited 2021-06-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(CCNC(=O)c2nc(-c3ccccc3C)[nH]c(=O)c2O)ccn1
+SUSPECT RESIDUES: MN201, MN202 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C03   C  TYR24.CG        A      3.87     - | hydrophobic contact
+C04   C  TYR24.CZ        A      3.39     - | hydrophobic contact
+C05   C  TYR24.CE1       A      3.63     - | hydrophobic contact
+C06   C  TYR24.OH        A      3.19     - | polar/apolar packing
+C07   C  MN202.MN        A      3.93     - | near MN [SUSPECT MN202 x2]
+C09   C  MN202.MN        A      2.69     - | near MN [CLOSE 2.69/3.8 uncertain]
+C11   C  MN202.MN        A      3.47     - | near MN [SUSPECT MN202 x2]
+C12   C  MN201.MN        A      2.67     - | near MN [CLOSE 2.67/3.8 uncertain]
+C14   C  MN201.MN        A      2.87     - | near MN [CLOSE 2.87/3.8 uncertain]
+C21   C  LYS34.CG        A      3.80     - | hydrophobic contact
+C22   C  LYS34.CE        A      3.94     - | hydrophobic contact
+C26   C  ALA20.CB        A      3.98     - | hydrophobic contact
+C27   C  ILE38.CD1       A      3.38     - | hydrophobic contact
+N08   N  MN202.MN        A      3.69     - | near MN [SUSPECT MN202 x2]
+N16   N  TYR130.OH       A      3.55   129 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 45 deg off, X-D..A 129 deg)
+N18   N  MN202.MN        A      4.85     - | no contact within 4.0 A (nearest protein atom is 4.85 A away) [SUSPECT MN202 x2]
+N28   N  ILE38.CD1       A      3.41     - | polar/apolar packing
+O02   O  TYR24.CD2       A      3.58     - | polar/apolar packing
+O10   O  MN202.MN        A      1.78     - | METAL COORDINATION to MN [SHORT 1.78/2.05 uncertain]
+         GLU80.OE1              3.25     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O13   O  MN201.MN        A      1.81     - | METAL COORDINATION to MN [SHORT 1.81/2.05 uncertain]
+         GLU119.OE2             2.75   117 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+O15   O  MN201.MN        A      2.35     - | METAL COORDINATION to MN [SUSPECT MN201 x3]
+         ILE120.O               2.86     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C17, C19, C20, C23, C24, C25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN202*, MN201*, GLU119, ILE120, ASP108, HIS41, TYR24, GLU80, ILE38, TYR130, LYS34, ALA20, LEU106, GLY121
+    4.5 - 6.0 A                                          VAL122, ALA37, MET21, PRO107, GLU26, CYS45
+    6.0 - 8.0 A                                          ALA17, GLU23, ARG124, ARG82, ARG84, PHE105, ILE118, ASN33, LYS19, LEU16, GLY81, PHE35, ILE147, GLU195, LYS22, GLY25, HIS146, SER194, LEU42, ASP83, LYS134, THR123, ALA87, ILE79, LEU109, CYS39
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (28 -> 35)
+analogue SMILES: COc1cc(CCNC(=O)c2nc(C(C)(C)NC(=O)OCc3ccccc3)[nH]c(=O)c2O)ccn1
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C19    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C25    ATTACHMENT POINT (new group added here)
+*** RESIDUE IDENTITY UNVERIFIED -- ILE38. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

@@ -1,0 +1,46 @@
+PAIR P001341   target C7C422   tanimoto 0.509
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-22, 7 days BEFORE the analogue (deposited 2024-08-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1c(=O)cc(CP(=O)(O)O)c2cc(F)c(N3CCCC3)cc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  ASP124.CG       A      3.69     - | hydrophobic contact
+C06   C  TRP93.CH2       A      3.99     - | hydrophobic contact
+C08   C  HIS250.CE1      A      3.70     - | hydrophobic contact
+C09   C  VAL73.CG1       A      3.42     - | hydrophobic contact
+C11   C  VAL73.CG1       A      3.66     - | hydrophobic contact
+C13   C  PHE70.CD1       A      3.21     - | hydrophobic contact
+C14   C  PHE70.CD1       A      3.29     - | hydrophobic contact
+C20   C  MET67.SD        A      3.79     - | polar/apolar packing
+C22   C  MET67.SD        A      3.69     - | polar/apolar packing
+F10   F  HIS250.CG       A      3.04     - | hydrophobic contact
+N12   N  VAL73.CG1       A      3.81     - | polar/apolar packing
+N19   N  MET67.SD        A      3.55     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O01   O  ASN220.ND2      A      2.82   115 | H-bond, good geometry (donor ASN220.ND2, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+O03   O  ZN306.ZN        A      2.02     - | METAL COORDINATION to ZN
+         HIS250.NE2             3.25     - | polar partner: SALT BRIDGE to HIS250.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O04   O  ZN305.ZN        A      1.89     - | METAL COORDINATION to ZN
+         ASP124.OD1             2.96   124 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 124 deg)
+O23   O  MET67.SD        A      3.97     - | polar/apolar packing
+P02   P  ZN305.ZN        A      3.06     - | near ZN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07, C15, C16, C17, C18, C21
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN305*, ZN306*, ASN220, ASP124, HIS250, HIS122, PHE70, HIS189, HIS120, VAL73, MET67, CYS208, TRP93
+    4.5 - 6.0 A                                          ALA74, PRO68, LYS125, GLN123, SER249
+    6.0 - 8.0 A                                          LYS211, GLY219, THR190, ALA72, SER75, GLY69, GLY71, ALA121, LEU221, ASP223, LEU65, SER251, ASP66, GLY222, LEU218, SER217, GLY207, LEU209
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (23 -> 20)
+analogue SMILES: Cn1c(=O)cc(CP(=O)(O)O)c2ccc(C3CC3)cc21
+site_of_change -- which rows above the edit touches:
+   C13    CHANGED
+   F10    CHANGED
+   N12    CHANGED

@@ -1,0 +1,54 @@
+PAIR P001485   target A0A346FJK3   tanimoto 0.656
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COCCN(CCOC)c1nc(C)nc2c(-c3c(OC)cc(Br)cc3OC)c(C)nn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR    Br ILE290.CD1      A      3.94     - | hydrophobic contact
+C     C  GLY324.CA       A      4.00     - | hydrophobic contact
+C1    C  LEU323.CB       A      3.44     - | hydrophobic contact
+C10   C  LEU320.CD1      A      3.58     - | hydrophobic contact
+C11   C  LEU320.CD1      A      3.62     - | hydrophobic contact
+C12   C  ASN283.ND2      A      3.42     - | polar/apolar packing
+C13   C  ASN283.ND2      A      3.42     - | polar/apolar packing
+C14   C  MET206.SD       A      3.61     - | polar/apolar packing
+C15   C  ASN283.ND2      A      3.53     - | polar/apolar packing
+C16   C  ASN283.ND2      A      3.64     - | polar/apolar packing
+C17   C  ASN283.O        A      3.51     - | polar/apolar packing
+C18   C  ASN283.ND2      A      3.54     - | polar/apolar packing
+C19   C  PHE284.CD2      A      3.61     - | hydrophobic contact
+C2    C  LEU323.CD1      A      3.60     - | hydrophobic contact
+C20   C  PHE203.O        A      3.46     - | polar/apolar packing
+C3    C  PHE203.CE1      A      3.41     - | hydrophobic contact
+C4    C  PHE203.CE2      A      3.61     - | hydrophobic contact
+C5    C  PHE162.CZ       A      3.49     - | hydrophobic contact
+C6    C  MET206.CB       A      3.96     - | hydrophobic contact
+C7    C  LEU280.CD1      A      3.59     - | hydrophobic contact
+C8    C  ASN283.ND2      A      3.81     - | polar/apolar packing
+N1    N  MET206.CB       A      3.78     - | polar/apolar packing
+N2    N  ASN283.ND2      A      2.93   133 | H-bond, good geometry (donor ASN283.ND2, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+N3    N  LEU320.CD1      A      3.88     - | polar/apolar packing
+O1    O  PHE162.CZ       A      3.93     - | polar/apolar packing
+O2    O  MET206.SD       A      3.43     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O3    O  LEU320.CD1      A      3.57     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C9, N, N4, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN283, PHE203, MET206, LEU323, PHE162, LEU320, LEU280, PHE284, GLN355, THR316, ILE290, VAL279, PHE207, PHE362, GLY324, LEU319, TYR327, LEU287, ASN202, GLU209, GLY210
+    4.5 - 6.0 A                                          PHE286, ARG165, MET276, VAL359, LEU213, PHE204, HIS199
+    6.0 - 8.0 A                                          LEU317, ALA315, VAL313, LEU281, ILE285, ILE282, ILE325, PRO321, CYS211, TRP205, GLY208, PHE288, LEU322, HIS214, LEU366, VAL318, LEU158, THR326, LEU278, ALA277, ALA312, VAL200, PRO275, THR201, GLY356, MET328, ASN289, VAL291
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCCN(CC1CC1)c1nc(C)nc2c(-c3c(OC)cc(Br)cc3OC)c(C)nn12
+EDIT: same heavy-atom count as the input molecule (31): a substitution or a relocation, not a change in size
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   C1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C4     CHANGED
+   C5     CHANGED
+   O      CHANGED
+   O1     CHANGED

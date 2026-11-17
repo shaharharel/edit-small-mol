@@ -1,0 +1,38 @@
+PAIR P002638   target P25321   tanimoto 0.520
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-08-30, 3 days BEFORE the analogue (deposited 2019-09-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)c1ccc(C(=O)O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ALA70.CB        A      3.28     - | hydrophobic contact
+C1    C  LEU173.CD1      A      3.45     - | hydrophobic contact
+C2    C  PHE327.CE1      A      3.76     - | hydrophobic contact
+C3    C  PHE327.CE1      A      3.63     - | hydrophobic contact
+C4    C  VAL57.CG1       A      3.73     - | hydrophobic contact
+C5    C  VAL57.CG2       A      3.78     - | hydrophobic contact
+C6    C  VAL57.CG1       A      3.85     - | hydrophobic contact
+C7    C  THR183.OG1      A      3.55     - | polar/apolar packing
+N     N  GLU121.O        A      2.73   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+O     O  VAL123.N        A      2.87   114 | H-bond, good geometry (donor VAL123.N, FIXED-H, acceptor 7 deg off, X-D..A 114 deg)
+O1    O  LEU49.O         A      3.48     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+O2    O  VAL57.CG2       A      3.45     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU121, VAL123, ALA70, TYR122, LEU173, VAL57, LEU49, THR183, PHE327, GLY50, VAL104, MET120
+    4.5 - 6.0 A                                          GLU127, PRO124, THR51
+    6.0 - 8.0 A                                          ASP184, ASN171, TYR330, TYR69, ARG56, GLU170, LYS72, LYS105, MET71, MET58, GLN181, LEU59, THR48, GLY126, GLY125, VAL182, VAL119, ASP328, MET118, ILE174, GLY52
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (12 -> 13)
+analogue SMILES: NC(=O)c1ccc(C(F)(F)F)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C2, C3, C6, C7 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C5     ATTACHMENT POINT (new group added here)
+   O1     CHANGED
+   O2     CHANGED

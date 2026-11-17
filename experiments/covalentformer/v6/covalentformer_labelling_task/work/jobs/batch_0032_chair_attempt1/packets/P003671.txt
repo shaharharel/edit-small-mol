@@ -1,0 +1,36 @@
+PAIR P003671   target P00918   tanimoto 0.577
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-04-27, 15 days BEFORE the analogue (deposited 2019-05-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1cccc(F)c1F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  HIS94.CE1       A      3.80     - | hydrophobic contact
+C1    C  THR200.OG1      A      3.16     - | polar/apolar packing
+C2    C  THR200.OG1      A      3.43     - | polar/apolar packing
+C3    C  GLN92.NE2       A      3.90     - | polar/apolar packing
+C4    C  LEU198.CD2      A      3.51     - | hydrophobic contact
+C5    C  LEU198.CD2      A      3.36     - | hydrophobic contact
+F     F  PHE131.CZ       A      3.41     - | hydrophobic contact
+F1    F  LEU198.CD2      A      3.20     - | hydrophobic contact
+N     N  ZN301.ZN        A      1.97     - | METAL COORDINATION to ZN
+         THR199.OG1             2.84   121 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 121 deg)
+O     O  THR199.N        A      3.01   107 | H-bond, good geometry (donor THR199.N, FIXED-H, acceptor 14 deg off, X-D..A 107 deg)
+O1    O  ZN301.ZN        A      3.04     - | near ZN
+         HIS119.ND1             3.35   126 | polar partner: H-bond, good geometry (donor HIS119.ND1, FIXED-H, acceptor 58 deg off, X-D..A 126 deg)
+S     S  ZN301.ZN        A      3.05     - | near ZN
+         HIS94.NE2              3.90     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN301*, THR199, THR200, LEU198, HIS94, HIS119, HIS96, PHE131, VAL121, VAL143, TRP209, LEU141, GLN92, SER197, GLU106
+    4.5 - 6.0 A                                          VAL207, VAL135
+    6.0 - 8.0 A                                          ILE91, LEU120, PRO201, ASN67, SER29, HIS122, ALA142, TYR7, ASN62, PRO202, LEU118, LEU144, LEU204, TRP5, PHE95, HIS107, GLU117, LEU203, PRO30, ASN244, CYS206, PHE93, TRP123, GLY145, GLY196
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (12): a substitution or a relocation, not a change in size
+analogue SMILES: NS(=O)(=O)c1c(F)cccc1F
+site_of_change -- which rows above the edit touches:
+   C1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F      CHANGED

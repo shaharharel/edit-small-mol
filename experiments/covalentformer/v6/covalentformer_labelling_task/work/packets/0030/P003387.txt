@@ -1,0 +1,52 @@
+PAIR P003387   target P01116   tanimoto 0.797
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H]1CNCCN1c1nccc(-c2noc3c2CCC[C@@]32CCCc3sc(N)c(C#N)c32)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  GLU62.CG        A      3.35     - | hydrophobic contact
+C13   C  GLU62.CG        A      3.65     - | hydrophobic contact
+C14   C  GLY60.O         A      3.37     - | polar/apolar packing
+C16   C  TYR96.CE1       A      3.42     - | hydrophobic contact
+C17   C  TYR96.CE1       A      3.63     - | hydrophobic contact
+C19   C  THR58.OG1       A      3.79     - | polar/apolar packing
+C2    C  ASP69.OD1       A      3.54     - | polar/apolar packing
+C20   C  MET72.CE        A      3.87     - | hydrophobic contact
+C23   C  MET72.CG        A      3.75     - | hydrophobic contact
+C25   C  ILE100.CG1      A      3.79     - | hydrophobic contact
+C28   C  HIS95.CD2       A      3.48     - | hydrophobic contact
+C29   C  GLU62.OE2       A      3.52     - | polar/apolar packing
+C31   C  GLU62.OE1       A      3.50     - | polar/apolar packing
+C32   C  GLU62.OE1       A      3.91     - | polar/apolar packing
+C33   C  HIS95.CD2       A      3.46     - | hydrophobic contact
+C4    C  GLU63.O         A      3.42     - | polar/apolar packing
+C9    C  GLU62.CG        A      3.36     - | hydrophobic contact
+N10   N  GLU62.CD        A      3.65     - | polar/apolar packing
+         GLU62.OE1              3.65     - | polar partner: polar/apolar packing
+N12   N  GLU62.CG        A      3.22     - | polar/apolar packing
+         TYR96.OH               3.48    93 | polar partner: H-bond, good geometry (donor TYR96.OH, ROTATABLE-H, acceptor 16 deg off, X-D..A 93 deg)
+N15   N  GLU62.CG        A      3.70     - | polar/apolar packing
+         TYR96.OH               3.86     - | polar partner: polar/apolar packing
+N5    N  GLU63.N         A      3.08   118 | H-bond, good geometry (donor GLU63.N, FIXED-H, acceptor 10 deg off, X-D..A 118 deg)
+N6    N  ASP69.OD1       A      2.80   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+N7    N  HIS95.NE2       A      2.82    99 | H-bond, good geometry (donor HIS95.NE2, FIXED-H, acceptor 28 deg off, X-D..A 99 deg)
+O8    O  HIS95.NE2       A      3.65     - | polar/apolar packing
+S3    S  ASP69.OD1       A      3.50     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C18, C21, C22, C24, C26, C27, N30
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP69, HIS95, GLU63, GLU62, ARG68, GLY60, TYR64, TYR96, GLN99, ARG102, MET72, ASP92, THR58, ILE100, GLN61, VAL9, VAL103, PHE78
+    4.5 - 6.0 A                                          SER65, ALA59, VAL7, GLU37, GLY10, VAL8
+    6.0 - 8.0 A                                          ALA11, GLY12, ARG73, ILE93, GLN70, LYS88, MET67, LYS101, ARG97, GLU91, ALA66, GLU98, LYS16, LYS104, TYR71, LEU56, HIS94, CYS80, SER89, ASP57
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H]1CNCCN1c1nccc(-c2onc3c2CCC[C@@]32CCCc3sc(N)c(C#N)c32)n1
+EDIT: same heavy-atom count as the input molecule (33): a substitution or a relocation, not a change in size
+*** STEREO -- stereochemistry at C27 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C16    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C21    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C27    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C9     MOVED (this atom is kept but its attachment point differs in the analogue)

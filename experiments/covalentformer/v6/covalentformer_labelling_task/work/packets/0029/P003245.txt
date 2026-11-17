@@ -1,0 +1,40 @@
+PAIR P003245   target P11309   tanimoto 0.560
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-11-18, about 4 months BEFORE the analogue (deposited 2022-03-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN1C(=O)/C(=C/c2ccc(C(=O)O)cc2)c2ccc(N)cc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU44.CD2       A      3.98     - | hydrophobic contact
+C1    C  VAL126.CG2      A      3.61     - | hydrophobic contact
+C12   C  LEU120.CD1      A      3.64     - | hydrophobic contact
+C13   C  LEU120.CD1      A      3.85     - | hydrophobic contact
+C14   C  ASP186.N        A      3.33     - | polar/apolar packing
+C15   C  ILE185.CD1      A      3.88     - | hydrophobic contact
+C16   C  VAL52.CG1       A      3.78     - | hydrophobic contact
+C2    C  LEU174.CD1      A      3.81     - | hydrophobic contact
+C3    C  LEU174.CD2      A      3.71     - | hydrophobic contact
+C4    C  LEU174.CD2      A      3.96     - | hydrophobic contact
+C6    C  ASP128.OD2      A      3.68     - | polar/apolar packing
+C8    C  LEU174.CD2      A      3.76     - | hydrophobic contact
+C9    C  LEU174.CD1      A      3.82     - | hydrophobic contact
+N     N  VAL126.CG2      A      3.83     - | polar/apolar packing
+N1    N  ASP128.OD2      A      2.69   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+O     O  ARG122.CD       A      3.18     - | polar/apolar packing
+O1    O  ASP186.N        A      2.82    96 | H-bond, good geometry (donor ASP186.N, FIXED-H, acceptor 21 deg off, X-D..A 96 deg)
+O2    O  LYS67.NZ        A      2.75     - | SALT BRIDGE to LYS67.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C5, C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP128, LYS67, ASP186, ARG122, VAL126, LEU120, LEU174, ILE185, VAL52, LEU44, GLY45, ILE104, ALA65, ARG6(D), ASP131, PRO123, SER46
+    4.5 - 6.0 A                                          PHE187, GLU89, GLU171, LEU93, GLN127, GLU121
+    6.0 - 8.0 A                                          LEU184, SER54, GLY188, GLU124, ASN172, VAL64, LEU118, ILE173, PRO125, LEU129, LYS183, TYR53, ILE66, PHE130, GLY47, ARG105, HIS165, LEU43, SER51, ASP170, VAL69, PRO63, GLY55, ILE175
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (22 -> 21)
+analogue SMILES: Nc1ccc2c(c1)NC(=O)/C2=C/c1ccc(C(=O)O)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C15 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED

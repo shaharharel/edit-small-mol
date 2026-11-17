@@ -1,0 +1,42 @@
+PAIR P000759   target P00519   tanimoto 0.448
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#CCC(=O)Nc1nc(-c2ccc(Cl)c(Cl)c2)cs1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ALA356.CB       A      3.38     - | hydrophobic contact
+C12   C  ALA452.O        A      3.62     - | polar/apolar packing
+C14   C  GLU481.O        A      3.21     - | polar/apolar packing
+C16   C  GLU481.O        A      3.17     - | polar/apolar packing
+C17   C  TYR454.CE2      A      3.61     - | hydrophobic contact
+C2    C  VAL487.CG2      A      3.87     - | hydrophobic contact
+C3    C  LEU360.N        A      3.72     - | polar/apolar packing
+C4    C  PRO484.CD       A      3.64     - | hydrophobic contact
+C5    C  PRO484.CD       A      3.69     - | hydrophobic contact
+C6    C  ALA452.CB       A      3.75     - | hydrophobic contact
+C7    C  VAL487.CG1      A      3.93     - | hydrophobic contact
+C9    C  LEU359.CD1      A      3.50     - | hydrophobic contact
+CL1   Cl ALA363.CB       A      3.56     - | hydrophobic contact
+CL8   Cl LEU448.O        A      3.26     - | polar/apolar packing
+N13   N  ALA452.O        A      2.88   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 31 deg off, X-D..A 116 deg)
+N18   N  ARG351.NH1      A      3.32   134 | H-bond, good geometry (donor ARG351.NH1, ROTATABLE-H, acceptor 14 deg off, X-D..A 134 deg)
+N19   N  ALA452.O        A      3.55     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+O15   O  GLU481.O        A      3.90     - | polar/apolar packing
+S11   S  GLY482.O        A      3.27     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA452, GLU481, LEU448, GLY482, ARG351, ALA356, LEU359, ALA363, PHE512, ILE451, TYR454, PRO484, LEU360, VAL487, CYS483
+    4.5 - 6.0 A                                          MET491, THR453, TRP449, PRO480, ASN355, VAL357, LEU447, THR364
+    6.0 - 8.0 A                                          TYR361, MET515, GLU450, MET362, VAL358, LEU490, PHE444, TYR488, VAL354, GLY445, GLN352, LYS486, ARG479, VAL446
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N#CCC(=O)NC1=NN(c2ccc(Cl)c(Cl)c2)CC1
+EDIT: same heavy-atom count as the input molecule (19): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C9     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   S11    CHANGED

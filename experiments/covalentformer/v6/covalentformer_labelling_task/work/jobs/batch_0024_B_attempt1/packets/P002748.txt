@@ -1,0 +1,49 @@
+PAIR P002748   target Q14145   tanimoto 0.789
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N1CCC[C@H]1C(=O)N[C@@H]1COC(=O)c2ccccc2CSC[C@H](C(=O)N(C)C)NC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG415.CG       A      3.42     - | hydrophobic contact
+C10   C  TYR572.CE2      A      3.61     - | hydrophobic contact
+C12   C  ARG415.CZ       A      3.50     - | hydrophobic contact
+C14   C  ASN382.OD1      A      3.57     - | polar/apolar packing
+C16   C  TYR334.CB       A      3.63     - | hydrophobic contact
+C17   C  TYR572.CD2      A      3.73     - | hydrophobic contact
+C18   C  TYR334.CG       A      3.68     - | hydrophobic contact
+C2    C  ARG415.CG       A      3.58     - | hydrophobic contact
+C20   C  TYR572.CD2      A      3.61     - | hydrophobic contact
+C21   C  ARG415.NH1      A      3.69     - | polar/apolar packing
+C22   C  TYR572.CE1      A      3.59     - | hydrophobic contact
+C23   C  TYR572.OH       A      3.39     - | polar/apolar packing
+C3    C  ARG415.CG       A      3.60     - | hydrophobic contact
+C4    C  ARG415.NE       A      3.66     - | polar/apolar packing
+C5    C  ALA556.CB       A      3.50     - | hydrophobic contact
+C6    C  ALA556.CB       A      3.60     - | hydrophobic contact
+C7    C  GLY603.CA       A      3.90     - | hydrophobic contact
+C8    C  SER602.OG       A      3.73     - | polar/apolar packing
+N27   N  TYR572.CZ       A      3.46     - | polar/apolar packing
+         TYR572.OH              3.52    76 | polar partner: H-bond, good geometry (donor TYR572.OH, ROTATABLE-H, acceptor 33 deg off, X-D..A 76 deg)
+O28   O  GLY364.N        A      3.14   108 | polar contact, geometry poor (donor GLY364.N, FIXED-H, acceptor 72 deg off, X-D..A 108 deg)
+O29   O  SER602.OG       A      2.69   128 | H-bond, good geometry (donor SER602.OG, ROTATABLE-H, acceptor 18 deg off, X-D..A 128 deg)
+O30   O  TYR334.CZ       A      3.54     - | polar/apolar packing
+         TYR334.OH              3.64     - | polar partner: polar/apolar packing
+O31   O  TYR572.CE2      A      3.98     - | polar/apolar packing
+O33   O  SER602.OG       A      3.77     - | polar/apolar packing
+S34   S  ALA556.CB       A      3.64     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C15, C19, C9, N24, N25, N26, O32
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER602, GLY364, PHE577, TYR572, ARG415, ALA556, TYR334, ASN382, SER363, GLY603, GLY386(B), GLY509, PRO384(B), SER555, GLY462, ASN387(B), ASP385(B)
+    4.5 - 6.0 A                                          ASN382(B), SER383(B), ASN414, ARG380, ASN387, SER508, LEU365, GLN530, VAL604, ILE416
+    6.0 - 8.0 A                                          GLY333, ILE461, ALA510, VAL463, LEU557, GLY571, ARG380(B), SER338, GLY574, ARG601, ARG362, PHE335, TYR525, HIS575, ARG336, THR576, GLY379, GLN337, ARG483, ASP573, SER383, ASN381, THR388(B), ARG554
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (34): a substitution or a relocation, not a change in size
+analogue SMILES: CC(=O)N1CCC[C@H]1C(=O)N[C@@H]1COC(=O)c2ccccc2CCC[C@H](C(=O)N(C)C)NC1=O
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   S34    CHANGED

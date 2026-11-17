@@ -1,0 +1,50 @@
+PAIR P001188   target P48147   tanimoto 0.549
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-08-21, 1 day BEFORE the analogue (deposited 2025-08-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nn(C)c2ncc(C(=O)NCCC(=O)N3CCCC3)c(Cl)c12
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY254.O        B      3.27     - | polar/apolar packing
+C10   C  TRP595.NE1      B      3.87     - | polar/apolar packing
+C11   C  PHE476.CE2      B      3.38     - | hydrophobic contact
+C12   C  TYR599.OH       B      3.39     - | polar/apolar packing
+C13   C  TRP595.CE2      B      3.51     - | hydrophobic contact
+C14   C  SER554.OG       B      3.35     - | polar/apolar packing
+C15   C  CYS255.SG       B      1.95     - | COVALENT BOND to CYS255.SG
+C16   C  ARG252.NH2      B      3.95     - | polar/apolar packing [INDEP, CYS255 excl]
+C2    C  ARG252.NH1      B      3.99     - | polar/apolar packing [INDEP, CYS255 excl]
+C3    C  ARG252.NH2      B      3.68     - | polar/apolar packing
+C4    C  ARG252.NH2      B      3.36     - | polar/apolar packing [INDEP, CYS255 excl]
+C5    C  ARG252.NH2      B      4.24     - | no contact within 4.0 A (nearest protein atom is 4.24 A away) [INDEP, CYS255 excl]
+C6    C  ARG252.NH2      B      4.73     - | no contact within 4.0 A (nearest protein atom is 4.73 A away) [INDEP, CYS255 excl]
+C7    C  PHE476.CD1      B      4.68     - | no contact within 4.0 A (nearest protein atom is 4.68 A away) [INDEP, CYS255 excl]
+N1    N  ARG252.CZ       B      3.90     - | polar/apolar packing
+N2    N  ARG252.NH2      B      3.39    94 | H-bond, good geometry (donor ARG252.NH2, ROTATABLE-H, acceptor 26 deg off, X-D..A 94 deg)
+N3    N  ARG252.NH2      B      3.54   124 | H-bond, good geometry (donor ARG252.NH2, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+N5    N  TRP595.NE1      B      3.73     - | polar/apolar packing
+O1    O  CYS255.SG       B      3.12    73 | H-bond, good geometry (donor CYS255.SG, ROTATABLE-H, acceptor 36 deg off, X-D..A 73 deg)
+O2    O  ARG643.NH1      B      2.87   134 | H-bond, good geometry (donor ARG643.NH1, ROTATABLE-H, acceptor 14 deg off, X-D..A 134 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8, C9, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS255, ARG643, GLY254, SER554, ARG252, PHE476, TYR599, TRP595, VAL580, TYR473, VAL644, ASN555, MET235, ALA594, ILE478, HIS680
+    4.5 - 6.0 A                                          GLU253, PHE173, ASP256
+    6.0 - 8.0 A                                          VAL578, LYS233, ILE591, GLY556, ASN477, ASP598, HIS593, GLY553, THR597, GLY475, GLY579, LEU558, ASP149, GLY592, SER174, PHE586, GLN208, SER250, ILE251, GLY237, TRP234, ASP641, PRO257, VAL258, HIS515, CYS175, GLY236, MET583, TYR190, GLY557
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (24 -> 30)
+analogue SMILES: Cc1nn(CCc2cccnc2)c2ncc(C(=O)NCC(=O)N3CCCC3)c(Cl)c12
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)
+   C8     CHANGED

@@ -1,0 +1,34 @@
+PAIR P001723   target P31153   tanimoto 0.778
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)c1nc(=O)n(-c2ccccc2)c2cc(Cl)ccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG313.NH2      A      3.39     - | polar/apolar packing
+C1    C  PHE18.CE1       A      3.68     - | hydrophobic contact
+C10   C  PHE20.CE2       A      3.99     - | hydrophobic contact
+C11   C  PHE20.CE2       A      3.69     - | hydrophobic contact
+C12   C  PHE20.CE2       A      3.99     - | hydrophobic contact
+C14   C  PHE18.CD2       A      3.67     - | hydrophobic contact
+C2    C  PHE18.CE2       A      3.97     - | hydrophobic contact
+C3    C  ARG313.NH1      A      3.63     - | polar/apolar packing
+C5    C  PHE20.CE2       A      3.86     - | hydrophobic contact
+C6    C  GLY273.O        A      3.41     - | polar/apolar packing
+C7    C  GLY275.O        A      3.49     - | polar/apolar packing
+N     N  PHE18.CZ        A      3.53     - | polar/apolar packing
+N1    N  ARG313.NH2      A      3.14   114 | H-bond, good geometry (donor ARG313.NH2, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+O     O  ARG313.NH1      A      2.81   112 | H-bond, good geometry (donor ARG313.NH1, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C15, C4, C8, C9, CL, N2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG313, GLY273, GLY275, TYR335, PHE18, TRP274, VAL195, PHE20, GLN190
+    4.5 - 6.0 A                                          LEU19, GLY193, TYR141, ALA194, ALA276
+    6.0 - 8.0 A                                          GLY16, MET189, PHE333, LEU315, TYR188, THR17, ASP191, LEU196, ARG192, GLY272, HIS277, TYR271, THR21
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCN(C)c1nc(=O)n(-c2ccccc2)c2cc(Cl)ccc12
+EDIT: the analogue adds 1 heavy atoms to the input molecule (21 -> 22)
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)

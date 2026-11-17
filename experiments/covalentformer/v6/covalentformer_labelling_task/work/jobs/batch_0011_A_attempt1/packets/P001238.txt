@@ -1,0 +1,74 @@
+PAIR P001238   target P12497   tanimoto 0.756
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-08-14, 5 days BEFORE the analogue (deposited 2025-08-19).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 5 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(CC)CN(C[C@@H](O)[C@H](Cc1cc(F)cc(F)c1)NC(=O)O[C@H]1CO[C@H]2OCC[C@H]21)S(=O)(=O)c1ccc2c(c1)CC[C@@H]2O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASP25.OD2       B      2.95     - | polar/apolar packing
+C02   C  ASP25.OD2       B      3.80     - | polar/apolar packing
+C03   C  ILE50.CD1       B      3.73     - | hydrophobic contact
+C04   C  GLY48.O         A      3.18     - | polar/apolar packing
+C05   C  ASP29.N         A      3.91     - | polar/apolar packing
+C06   C  GLY27.O         A      3.68     - | polar/apolar packing
+C07   C  ASP25.OD2       B      3.25     - | polar/apolar packing
+C08   C  GLY27.O         A      3.54     - | polar/apolar packing
+C09   C  ASP30.O         B      3.39     - | polar/apolar packing
+C10   C  ALA28.CB        B      3.38     - | hydrophobic contact
+C12   C  GLY48.O         B      3.21     - | polar/apolar packing
+C13   C  GLY27.O         B      3.52     - | polar/apolar packing
+C14   C  ASP25.OD2       A      3.16     - | polar/apolar packing
+C15   C  ILE50.CD1       B      3.63     - | hydrophobic contact
+C16   C  ILE50.CD1       B      3.82     - | hydrophobic contact
+C17   C  GLY48.O         A      3.34     - | polar/apolar packing
+C20   C  PRO81.CG        B      3.81     - | hydrophobic contact
+C21   C  PRO81.CD        B      3.75     - | hydrophobic contact
+C24   C  GLY27.O         B      3.73     - | polar/apolar packing
+C25   C  ILE50.CG1       B      3.99     - | hydrophobic contact
+C26   C  PRO81.CG        A      3.52     - | hydrophobic contact
+C27   C  ILE47.CB        B      3.67     - | hydrophobic contact
+C28   C  GLY48.O         B      3.82     - | polar/apolar packing
+C29   C  GLY48.O         B      3.85     - | polar/apolar packing
+C31   C  ASP30.OD2       B      3.38     - | polar/apolar packing
+C32   C  ARG8.NH1        A      3.70     - | polar/apolar packing
+F01   F  VAL82.CG2       B      3.29     - | hydrophobic contact
+F02   F  ILE50.N         A      2.79     - | polar/apolar packing
+N02   N  GLY27.O         A      3.75     - | polar/apolar packing
+O01   O  ILE50.CD1       A      3.45     - | polar/apolar packing
+O02   O  GLY49.CA        B      3.20     - | polar/apolar packing
+         GLY48.O                3.58     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+O03   O  ASP25.OD2       B      2.55   102 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 102 deg)
+O04   O  ILE50.CD1       B      3.14     - | polar/apolar packing
+O05   O  ALA28.CB        A      3.89     - | polar/apolar packing
+O06   O  ASP30.N         A      3.57   107 | H-bond, good geometry (donor ASP30.N, FIXED-H, acceptor 16 deg off, X-D..A 107 deg)
+O07   O  ASP29.N         A      3.14   116 | H-bond, good geometry (donor ASP29.N, FIXED-H, acceptor 6 deg off, X-D..A 116 deg)
+O08   O  ASP30.OD2       B      2.86    99 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 99 deg)
+S01   S  ILE50.CD1       A      3.99     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C18, C19, C22, C23, C30, N01
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP25, ASP25(A), ILE50(A), ASP30, PRO81, GLY49(A), ILE50, ASP29(A), GLY48(A), GLY49, GLY48, VAL82, ASP29, ALA28, GLY27, PRO81(A), ILE84, GLY27(A), ASP30(A), ILE47, ARG8(A), VAL32, ALA28(A), ILE84(A), VAL32(A), VAL82(A), LEU23, THR80(A), LEU76, LEU23(A)
+    4.5 - 6.0 A                                          THR80, ILE47(A), THR31, THR26(A), GLY51(A), THR31(A), THR26, LYS45, GLY86
+    6.0 - 8.0 A                                          MET46, LEU76(A), ARG8, GLY52, GLY52(A), PRO79, GLY86(A), ASN83, GLY51, ASN83(A), ARG87, ASN88, ARG87(A), LEU24, VAL56, ILE85, ASN88(A), LEU24(A), ILE54, ILE54(A), PRO79(A), LEU10, ILE85(A)
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (45 -> 41)
+analogue SMILES: CC(C)CN(C[C@@H](O)[C@H](Cc1ccccc1)NC(=O)O[C@H]1CO[C@H]2OCC[C@H]21)S(=O)(=O)c1ccc2c(c1)CC[C@H]2O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 12 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- A STEREOCENTRE IS INVERTED: C31 S->R
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C19, C21 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C26    CHANGED
+   C32    CHANGED
+   F01    CHANGED
+   F02    CHANGED

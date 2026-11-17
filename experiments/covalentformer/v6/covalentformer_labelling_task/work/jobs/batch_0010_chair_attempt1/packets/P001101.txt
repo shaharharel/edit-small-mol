@@ -1,0 +1,36 @@
+PAIR P001101   target P61769   tanimoto 0.711
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CCNC(=O)c1cc(=O)[nH]c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR152.OH       A      3.33     - | polar/apolar packing
+C1    C  TYR95.OH        G      3.03     - | polar/apolar packing
+C2    C  TRP156.CZ2      A      3.27     - | hydrophobic contact
+C3    C  TRP69.CZ3       A      3.66     - | hydrophobic contact
+C4    C  TRP69.CZ3       A      3.56     - | hydrophobic contact
+C5    C  TYR7.CD1        A      3.52     - | hydrophobic contact
+C6    C  TYR7.CD1        A      3.32     - | hydrophobic contact
+C7    C  TYR7.CB         A      3.34     - | hydrophobic contact
+N     N  ARG9.NH2        A      3.93     - | polar/apolar packing
+N1    N  SER24.OG        A      2.80   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 108 deg)
+N2    N  ARG9.NH2        A      3.17     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+O     O  ARG94.NH1       A      2.92     - | SALT BRIDGE to ARG94.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1    O  TYR152.OH       A      2.52   117 | H-bond, good geometry (donor TYR152.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 117 deg)
+O2    O  TYR62.CE2       A      3.57     - | polar/apolar packing
+O3    O  LYS43.NZ        A      2.88   111 | H-bond, good geometry (donor LYS43.NZ, ROTATABLE-H, acceptor 1 deg off, X-D..A 111 deg)
+O4    O  ARG9.NE         A      2.56   114 | H-bond, good geometry (donor ARG9.NE, FIXED-H, acceptor 14 deg off, X-D..A 114 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR152, ARG9, SER24, LYS43, ARG94, TYR95(G), TRP156, TYR7, TRP69, TYR62, ILE96, LEU66, THR34, PHE8
+    4.5 - 6.0 A                                          GLY26, GLN153, VAL25, GLU149, TYR36, TRP164, GLY98(H), PHE22
+    6.0 - 8.0 A                                          LEU110, LEU65, THR35, GLY100(H), ASN30(G), SER93(G), ILE23, MET95, ARG6, TYR112, CYS161, GLU99(H), GLU160, LEU10, LEU157, PHE73, ILE33, GLY97, TRP59, LEU5, GLU44, THR63, TYR27
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (16 -> 17)
+analogue SMILES: COC(=O)CCNC(=O)c1cc(=O)[nH]c(=O)[nH]1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   O      ATTACHMENT POINT (new group added here)

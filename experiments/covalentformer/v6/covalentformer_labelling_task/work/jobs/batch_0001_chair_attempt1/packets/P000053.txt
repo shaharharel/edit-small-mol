@@ -1,0 +1,39 @@
+PAIR P000053   target O00560   tanimoto 0.800
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)[C@@H](C(=O)N[C@@H](C)C(=O)O)N1Cc2ccccc2C1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  HIS208.CD2      A      3.94     - | hydrophobic contact
+C10   C  ALA255.CB       A      3.63     - | hydrophobic contact
+C11   C  ASP251.CB       A      3.58     - | hydrophobic contact
+C12   C  ASP251.CB       A      3.51     - | hydrophobic contact
+C13   C  PHE213.O        A      3.38     - | polar/apolar packing
+C14   C  PHE213.CZ       A      3.64     - | hydrophobic contact
+C15   C  PHE213.CE1      A      3.41     - | hydrophobic contact
+C3    C  PHE211.O        A      3.95     - | polar/apolar packing
+C5    C  PHE211.O        A      3.84     - | polar/apolar packing
+C6    C  PHE211.O        A      3.33     - | polar/apolar packing
+C7    C  VAL209.N        A      3.64     - | polar/apolar packing
+C8    C  PHE213.CE1      A      3.71     - | hydrophobic contact
+C9    C  PHE213.CZ       A      3.56     - | hydrophobic contact
+N     N  PHE211.O        A      3.23   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 39 deg off, X-D..A 121 deg)
+N1    N  PHE213.CE1      A      3.46     - | polar/apolar packing
+O1    O  VAL209.N        A      2.99   119 | H-bond, good geometry (donor VAL209.N, FIXED-H, acceptor 30 deg off, X-D..A 119 deg)
+O2    O  VAL209.N        A      3.62     - | polar/apolar packing
+O3    O  PHE213.N        A      3.31   108 | H-bond, good geometry (donor PHE213.N, FIXED-H, acceptor 12 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C2, C4, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL209, GLY210, PHE211, PHE213, HIS208, ASP251, ILE212, ALA255, LEU258, GLY207, SER252
+    4.5 - 6.0 A                                          LYS203, LYS214, SER259
+    6.0 - 8.0 A                                          THR219, VAL222, ILE254, VAL265, GLN253, LYS250, ASN215, ASP256, MET201, ASP204, THR206, ALA227, SER225, LEU232, SER220, ILE267, LYS217, ILE218, GLY216, ILE241, ILE238, HIS202, SER261
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(C)[C@H](NC(=O)[C@H](C(C)C)N1Cc2ccccc2C1=O)C(=O)O
+EDIT: the analogue adds 2 heavy atoms to the input molecule (22 -> 24)
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)

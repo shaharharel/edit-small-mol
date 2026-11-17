@@ -1,0 +1,38 @@
+PAIR P000808   target Q16878   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-11-26, about 2 months BEFORE the analogue (deposited 2018-02-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N[C@@H](Cc1cc(F)c(O)c(F)c1)C(=O)O
+SUSPECT RESIDUES: SER158 -- see brief
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): C, N -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are LEU156, SER158 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming LEU156, SER158 with caution.
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OXT
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CA    C  SER158.N        A      2.42     - | polar/apolar packing [CLOSE 2.42/3.2 uncertain]
+CB    C  SER158.N        A      3.23     - | polar/apolar packing [SUSPECT SER158 x2]
+CD1   C  LEU156.O        A      3.21     - | polar/apolar packing
+CD2   C  PHE161.CE2      A      3.49     - | hydrophobic contact
+CE1   C  CYS93.SG        A      3.18     - | polar/apolar packing
+CE2   C  MET73.CE        A      3.67     - | hydrophobic contact
+CG    C  PHE161.CE2      A      3.52     - | hydrophobic contact
+CZ    C  CYS302.O        A      3.71     - | polar/apolar packing
+F1    F  CYS93.SG        A      2.20     - | polar/apolar packing [CLOSE 2.20/3.3 uncertain]
+F2    F  ARG60.NH1       A      2.41     - | polar/apolar packing [CLOSE 2.41/3.0 uncertain]
+O     O  SER158.N        A      2.31     - | short polar [SHORT 2.31 uncertain]
+OH    O  CYS302.O        A      2.79   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU156, SER158, CYS93, ARG60, CYS302~, ASN71, PHE70, HIS155, HIS92, MET73, PHE161, PRO159, MET179, PHE94, PRO160, LYS69
+    4.5 - 6.0 A                                          SER91, HIS88, LEU75, LEU95, LEU72, ILE133
+    6.0 - 8.0 A                                          PHE23, PHE181, HIS86, HIS140, LEU154, ASP162, GLY68, TYR58, MET37, ALA131, ASP64, TRP77, ASP87, GLN65, CYS164, GLY66, LYS96, SER153, THR163, TYR132, THR180
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (15 -> 14)
+analogue SMILES: N[C@@H](Cc1ccc(O)c(Cl)c1)C(=O)O
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CE2 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CE2    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F1     CHANGED
+   F2     CHANGED

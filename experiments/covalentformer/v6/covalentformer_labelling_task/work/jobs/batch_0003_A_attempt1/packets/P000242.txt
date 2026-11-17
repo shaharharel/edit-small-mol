@@ -1,0 +1,59 @@
+PAIR P000242   target F2Z7K9   tanimoto 0.620
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=C1CS[C@H]([C@@H](C=O)NC(=O)[C@H](NC(=O)N2CCN(CC)C(=O)C2=O)c2ccc(O)cc2)N[C@H]1C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  SER362.OG       A      3.81     - | polar/apolar packing [INDEP, SER310 excl]
+C02   C  THR500.O        A      3.90     - | polar/apolar packing [INDEP, SER310 excl]
+C03   C  SER310.OG       A      1.35     - | COVALENT BOND to SER310.OG
+C05   C  THR347.OG1      A      3.79     - | polar/apolar packing
+C06   C  TYR422.OH       A      3.36     - | polar/apolar packing
+C08   C  SER483.CB       A      3.60     - | hydrophobic contact
+C09   C  THR500.OG1      A      3.31     - | polar/apolar packing
+C10   C  THR500.O        A      3.58     - | polar/apolar packing
+C11   C  TYR422.OH       A      3.21     - | polar/apolar packing
+C12   C  TYR509.CD1      A      3.65     - | hydrophobic contact
+C13   C  TYR509.CE2      A      3.47     - | hydrophobic contact
+C14   C  THR500.O        A      3.17     - | polar/apolar packing
+C15   C  THR347.CG2      A      3.47     - | hydrophobic contact
+C16   C  TYR422.CE2      A      3.62     - | hydrophobic contact
+C19   C  TYR509.CE2      A      3.95     - | hydrophobic contact
+C20   C  HIS514.NE2      A      3.79     - | polar/apolar packing
+C21   C  THR347.CG2      A      3.22     - | hydrophobic contact
+C22   C  ARG502.NH2      A      3.52     - | polar/apolar packing
+C23   C  TYR422.CB       A      3.68     - | hydrophobic contact
+CA    C  THR500.O        A      3.15     - | polar/apolar packing
+N01   N  SER310.OG       A      3.37   111 | H-bond, good geometry (donor SER310.OG, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+N02   N  THR500.O        A      2.75   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 16 deg off, X-D..A 108 deg) [INDEP, SER310 excl]
+N03   N  TYR422.OH       A      3.20   105 | H-bond, good geometry (donor TYR422.OH, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+N04   N  TYR422.CZ       A      3.65     - | polar/apolar packing
+         TYR422.OH              3.90     - | polar partner: polar/apolar packing
+O     O  TYR543.OH       A      2.88   134 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 134 deg)
+O01   O  THR500.N        A      3.01   123 | H-bond, good geometry (donor THR500.N, FIXED-H, acceptor 34 deg off, X-D..A 123 deg) [INDEP, SER310 excl]
+O02   O  ASN364.ND2      A      2.94   118 | H-bond, good geometry (donor ASN364.ND2, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+O03   O  THR498.OG1      A      2.76    92 | H-bond, good geometry (donor THR498.OG1, ROTATABLE-H, acceptor 17 deg off, X-D..A 92 deg)
+O04   O  THR500.OG1      A      2.27     - | short polar [SHORT 2.27 uncertain]
+O05   O  ARG502.N        A      2.84   111 | H-bond, good geometry (donor ARG502.N, FIXED-H, acceptor 11 deg off, X-D..A 111 deg)
+O06   O  ASN364.ND2      A      3.52   143 | H-bond, good geometry (donor ASN364.ND2, ROTATABLE-H, acceptor 22 deg off, X-D..A 143 deg)
+O07   O  PHE420.CE1      A      3.67     - | polar/apolar packing
+S01   S  THR347.CG2      A      3.97     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C07, C17, N05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER310, THR500, THR498, ARG502, TYR543, ASN364, TYR422, THR347, GLY499, TYR509, SER483, TYR544, PHE420, THR417, LYS361, ALA501, HIS514, SER362, SER545, GLY309, LYS313
+    4.5 - 6.0 A                                          THR343, VAL311, GLY546, GLN345, LYS497, PRO308, HIS348, GLU307, LYS503, GLY423, VAL344, GLN360
+    6.0 - 8.0 A                                          ASP346, THR517, ASP511, SER363, VAL510, ILE413, GLY484, VAL515, LEU504, GLY482, MET418, GLY421, LYS513, ALA516, MET312, ALA342, VAL547, PHE518, MET359, VAL477, ALA416, ARG508, THR549, GLU414
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCN1CCN(C(=O)N[C@@H](C(=O)N[C@H](C=O)[C@@H]2N[C@@H](C(=O)O)C(C)(C)S2)c2ccccc2)C(=O)C1=O
+EDIT: the analogue removes 1 heavy atoms from the input molecule (37 -> 36)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+*** STEREO -- stereochemistry at C07 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C04    CHANGED
+   C05    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C08    CHANGED
+   O      CHANGED

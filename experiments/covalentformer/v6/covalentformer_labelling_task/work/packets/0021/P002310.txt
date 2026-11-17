@@ -1,0 +1,38 @@
+PAIR P002310   target P15090   tanimoto 0.652
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccccc1Nc1cccc(Cl)c1-c1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  TYR128.OH       A      3.22     - | polar/apolar packing
+C05   C  VAL115.CG1      A      3.84     - | hydrophobic contact
+C06   C  ARG106.NH1      A      3.22     - | polar/apolar packing
+C07   C  ARG106.NH1      A      3.66     - | polar/apolar packing
+C11   C  PHE16.CZ        A      3.58     - | hydrophobic contact
+C12   C  PHE16.CZ        A      4.00     - | hydrophobic contact
+C13   C  ARG78.NH2       A      3.84     - | polar/apolar packing
+C14   C  ASP76.OD1       A      3.52     - | polar/apolar packing
+C17   C  PHE16.CZ        A      3.67     - | hydrophobic contact
+C19   C  PHE16.CZ        A      3.60     - | hydrophobic contact
+C20   C  ALA33.O         A      3.37     - | polar/apolar packing
+C21   C  PRO38.CG        A      3.77     - | hydrophobic contact
+C23   C  ALA75.CB        A      3.46     - | hydrophobic contact
+CL1   Cl PHE57.CE2       A      3.62     - | hydrophobic contact
+N10   N  PHE16.CZ        A      3.86     - | polar/apolar packing
+O01   O  ARG126.NH2      A      2.82     - | SALT BRIDGE to ARG126.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O03   O  TYR128.OH       A      2.58   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 109 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C08, C09, C15, C18, C22
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR128, ARG126, ARG106, ALA33, ALA75, ASP76, PHE16, PHE57, PRO38, ARG78, VAL115, ILE104, SER55, ALA36, MET20, TYR19, SER53, MET40
+    4.5 - 6.0 A                                          LEU10, CYS117, THR29, VAL25, LYS58, GLY34, THR74, VAL23, HIS93, THR60, VAL32
+    6.0 - 8.0 A                                          GLN95, LYS37, GLU72, MET35, ARG30, ASP77, VAL127, GLU54, ILE51, LYS105, SER13, THR56, ASN59, THR125, SER12, GLU116, SER124, THR102, LEU113, ILE62, ASN39
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)c1ccccc1Nc1cccc(Cl)c1-c1ccc2nonc2c1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (23 -> 26)
+site_of_change -- which rows above the edit touches:
+   C20    ATTACHMENT POINT (new group added here)
+   C21    ATTACHMENT POINT (new group added here)

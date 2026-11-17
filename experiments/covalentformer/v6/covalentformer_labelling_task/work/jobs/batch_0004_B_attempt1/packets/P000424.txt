@@ -1,0 +1,33 @@
+PAIR P000424   target P61964   tanimoto 0.533
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCc1c[nH]c(CCCc2ccccc2)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  SER175.O        A      3.06     - | polar/apolar packing
+C03   C  PHE263.CZ       A      3.45     - | hydrophobic contact
+C04   C  PHE133.O        A      3.41     - | polar/apolar packing
+C06   C  CYS261.O        A      3.55     - | polar/apolar packing
+C07   C  SER49.O         A      3.25     - | polar/apolar packing
+C08   C  PHE133.CZ       A      3.38     - | hydrophobic contact
+C09   C  ILE305.CG1      A      3.77     - | hydrophobic contact
+C10   C  SER49.CB        A      3.80     - | hydrophobic contact
+C11   C  SER91.OG        A      3.44     - | polar/apolar packing
+C12   C  SER91.OG        A      3.36     - | polar/apolar packing
+C13   C  SER49.CB        A      3.73     - | hydrophobic contact
+C14   C  SER49.CB        A      3.53     - | hydrophobic contact
+C15   C  SER49.CB        A      3.58     - | hydrophobic contact
+N05   N  SER91.O         A      2.75   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 19 deg off, X-D..A 118 deg)
+N16   N  CYS261.O        A      2.68     - | polar contact [INCOMPAT: ligand acceptor vs CYS acceptor]
+O01   O  SER175.O        A      2.75    89 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 21 deg off, X-D..A 89 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS261, SER91, SER175, SER49, PHE133, PHE263, ALA176, PHE219, ILE305, ALA65, ILE90, CYS134, VAL48, ALA47, LEU321, ASP92, SER218
+    4.5 - 6.0 A                                          SER64, ILE262, TYR260, VAL177, SER50, ASP107, GLY89
+    6.0 - 8.0 A                                          VAL220, CYS135, SER63, SER306, SER189, ASP66, GLU322, VAL174, LYS46, VAL93, LYS52, ASN136, ALA320, ALA105, ALA264, VAL132, TYR191, PHE149, LYS67, HIS178, GLY147
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (16 -> 18)
+analogue SMILES: COC(CCc1nc(CO)c[nH]1)c1ccccc1
+site_of_change -- which rows above the edit touches:
+   C09    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,62 @@
+PAIR P000620   target Q9HUF6   tanimoto 0.779
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-09-24, 1 day BEFORE the analogue (deposited 2022-09-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1ccn([C@@H]2O[C@H](CO[P@](=O)(O)O[P@](=O)(O)O[C@H]3O[C@H](CO)[C@@H](O)[C@H](O)[C@H]3O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  GLU281.OE1      B      3.13     - | polar/apolar packing
+C1C   C  ARG18.CD        B      3.84     - | hydrophobic contact
+C2    C  ILE264.CG1      B      3.50     - | hydrophobic contact
+C2'   C  GLU281.OE1      B      3.22     - | polar/apolar packing
+C2C   C  GLU289.OE1      B      3.28     - | polar/apolar packing
+C3'   C  THR283.OG1      B      3.41     - | polar/apolar packing
+C3C   C  GLU289.OE1      B      3.41     - | polar/apolar packing
+C4    C  ARG261.O        B      3.56     - | polar/apolar packing
+C4'   C  ALA99.O         B      2.76     - | polar/apolar packing [CLOSE 2.76/3.2 uncertain]
+C4C   C  GLY15.N         B      3.65     - | polar/apolar packing
+C5'   C  ALA99.O         B      3.83     - | polar/apolar packing
+C5C   C  GLY15.N         B      3.64     - | polar/apolar packing
+C6    C  PHE13.O         B      3.82     - | polar/apolar packing
+C6'   C  ASP100.OD1      B      3.59     - | polar/apolar packing
+N3    N  ARG261.O        B      2.85   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 110 deg)
+O1A   O  VAL286.N        B      3.11   117 | H-bond, good geometry (donor VAL286.N, FIXED-H, acceptor 15 deg off, X-D..A 117 deg)
+O1B   O  LYS209.NZ       B      2.89     - | SALT BRIDGE to LYS209.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ARG173.NH2      B      3.24   165 | H-bond, good geometry (donor ARG173.NH2, ROTATABLE-H, acceptor 45 deg off, X-D..A 165 deg)
+O2'   O  GLU281.OE1      B      2.53   105 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O2A   O  THR285.N        B      2.85   102 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 102 deg)
+O2B   O  GLY15.N         B      2.90    98 | H-bond, good geometry (donor GLY15.N, FIXED-H, acceptor 21 deg off, X-D..A 98 deg)
+O2C   O  GLU289.OE1      B      2.56   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 108 deg)
+O3'   O  THR283.OG1      B      2.67   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 109 deg)
+O3A   O  LYS209.NZ       B      3.29   122 | H-bond, good geometry (donor LYS209.NZ, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+O3B   O  GLU281.OE1      B      3.62     - | polar/apolar packing
+O3C   O  GLU289.OE2      B      2.70   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+O4    O  ARG261.N        B      2.87   105 | H-bond, good geometry (donor ARG261.N, FIXED-H, acceptor 15 deg off, X-D..A 105 deg)
+O4'   O  ALA99.O         B      2.69    77 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 32 deg off, X-D..A 77 deg)
+O4C   O  GLY14.C         B      3.74     - | polar/apolar packing
+         GLY14.N                3.76     - | polar partner: polar/apolar packing
+O5C   O  GLY15.CA        B      3.53     - | polar/apolar packing
+         GLY15.N                3.71     - | polar partner: polar/apolar packing
+O6'   O  LEU16.CB        B      3.95     - | polar/apolar packing
+         ASP100.OD1             3.99     - | polar partner: polar/apolar packing
+PA    P  THR285.N        B      3.49     - | polar/apolar packing
+PB    P  LYS209.NZ       B      3.72     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5, N1, O5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU281, GLU289, THR283, ALA99, ARG261, THR285, LYS209, GLY15, ARG18, ARG173, GLY260, VAL286, GLY284, ASN282, ILE264, ILE234, PHE13, ASP100, ILE143, GLY14, LEU16, ILE202, PRO12, SER204, GLY203
+    4.5 - 6.0 A                                          LYS259, GLY235, SER262, ALA98, ASP19, HIS276, LEU287, TYR97, GLN17
+    6.0 - 8.0 A                                          GLN236, ASP263, LEU268, ALA101, TYR305, SER144, SER170, LEU258, ILE169, PRO265, GLY205, ASN280, GLY304, ASN88, PHE87, PHE11, GLY168, LEU288, CYS303, GLN201, THR208, ALA233, ARG22, ASP172, TYR96, PHE267, PHE206
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (36 -> 39)
+analogue SMILES: CC(=O)N[C@H]1[C@@H](O[P@@](=O)(O)O[P@@](=O)(O)OC[C@H]2O[C@@H](n3ccc(=O)[nH]c3=O)[C@H](O)[C@@H]2O)O[C@H](CO)[C@H](O)[C@@H]1O
+*** STEREO -- A STEREOCENTRE IS INVERTED: C4' S->R
+site_of_change -- which rows above the edit touches:
+   C2'    ATTACHMENT POINT (new group added here)
+   O2'    CHANGED

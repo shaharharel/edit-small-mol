@@ -1,0 +1,40 @@
+PAIR P000510   target Q9Y253   tanimoto 0.508
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-07-03, 1 day BEFORE the analogue (deposited 2024-07-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1nc(=O)n([C@@H]2OC[C@H](OP(=O)(O)O)[C@H]2O)cc1C
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2'   C  SER322.O        A      3.98     - | polar/apolar packing
+C3'   C  SER322.O        A      3.67     - | polar/apolar packing
+C4'   C  GLN38.OE1       A      3.69     - | polar/apolar packing
+O2'   O  LYS86.NZ        A      3.88     - | polar/apolar packing
+O3'   O  SER322.O        A      3.15     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+O4'   O  GLN38.NE2       A      3.66     - | polar/apolar packing
+OP1   O  TYR39.OH        A      2.27     - | short polar [SHORT 2.27 uncertain]
+OP2   O  ASN324.N        A      2.77   110 | H-bond, good geometry (donor ASN324.N, FIXED-H, acceptor 20 deg off, X-D..A 110 deg)
+P     P  TYR39.OH        A      3.66     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C1', C2, C3, C4, C5, C6, N1, N3, O2, O4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR39(A), ASN324(A), SER322(A), LYS323(A), GLN38(A), ALA87(A), LYS86(A), LEU89(A)
+    4.5 - 6.0 A                                          ARG93(A), MET421(A), LEU378(A), ASN88(A), GLY320(A), GLY85(A), CYS321(A), PHE325(A)
+    6.0 - 8.0 A                                          GLU347(A), ILE48(A), VAL80(A), PHE18(A), ARG351(A), LEU422(A), PRO326(A), PHE423(A), THR420(A), LEU344(A), ARG371(A), GLU82(A), TRP340(A), ARG81(A)
+    (X) = on chain X, not the ligand's own chain T
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (21 -> 28)
+analogue SMILES: Cc1cn([C@@H]2OC[C@H](OP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@H]2O)c(=O)[nH]c1=O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 9 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: OP2 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C4     ATTACHMENT POINT (new group added here)
+   O4     CHANGED
+   OP2    ATTACHMENT POINT (new group added here)

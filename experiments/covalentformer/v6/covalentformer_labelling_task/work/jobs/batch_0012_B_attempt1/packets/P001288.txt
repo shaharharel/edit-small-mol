@@ -1,0 +1,50 @@
+PAIR P001288   target A0A045KE74   tanimoto 0.519
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-10-02, 1 day BEFORE the analogue (deposited 2021-10-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(N[C@@H](Cc1c[nH]cn1)C(=O)O)C1CC=CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  THR163.OG1      A      3.58     - | polar/apolar packing
+C04   C  TYR56.OH        A      3.36     - | polar/apolar packing
+C05   C  TYR56.OH        A      3.16     - | polar/apolar packing
+C08   C  PHE47.CE1       A      3.85     - | hydrophobic contact
+C09   C  TYR56.OH        A      3.62     - | polar/apolar packing
+C10   C  TYR56.OH        A      2.85     - | polar/apolar packing
+C12   C  TYR206.CE1      A      3.33     - | hydrophobic contact
+C14   C  THR163.CG2      A      2.70     - | hydrophobic contact [CLOSE 2.70/3.4 uncertain]
+C15   C  ASN166.OD1      A      2.33     - | probable covalent bond to ASN166.OD1 [2.33 vs 1.43 ideal, NOT citable]
+C16   C  THR163.CG2      A      3.36     - | hydrophobic contact
+C17   C  THR163.CG2      A      3.61     - | hydrophobic contact
+C18   C  THR163.OG1      A      2.96     - | polar/apolar packing
+N03   N  ASN166.OD1      A      3.76     - | polar/apolar packing
+N11   N  TYR56.CE1       A      3.01     - | polar/apolar packing
+         TYR56.OH               3.84     - | polar partner: polar/apolar packing
+N13   N  GLU282.OE2      A      3.38     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O01   O  TYR39.OH        A      3.60   127 | H-bond, good geometry (donor TYR39.OH, ROTATABLE-H, acceptor 18 deg off, X-D..A 127 deg)
+O06   O  SER284.OG       A      2.91   107 | H-bond, good geometry (donor SER284.OG, ROTATABLE-H, acceptor 3 deg off, X-D..A 107 deg)
+O07   O  TYR56.OH        A      2.26     - | short polar [SHORT 2.26 uncertain]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR56, ASN166, TYR206, THR163, SER284, GLU282, ILE50, TYR39, PHE47, THR213, GLY161, SER162, PHE216
+    4.5 - 6.0 A                                          LYS286, MET252, ALA205, PRO58, VAL283, ASP194, PRO35, ILE164, LYS36, LEU160
+    6.0 - 8.0 A                                          GLY165, PHE159, CYS285, PHE38, THR51, THR59, PHE314, ILE250, ASP207, ASP113, HIS239, LEU85, LEU167, LEU53, TYR57, ASP208, LEU46, GLY86, PHE142, ASN217, TRP37
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (18 -> 21)
+analogue SMILES: O=C(O)[C@H](Cc1c[nH]cn1)NC(=S)NCc1ccccc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C16, C17 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C02    ATTACHMENT POINT (new group added here)
+   C14    ATTACHMENT POINT (new group added here)
+   C16    ATTACHMENT POINT (new group added here)
+   C17    ATTACHMENT POINT (new group added here)
+   O01    CHANGED

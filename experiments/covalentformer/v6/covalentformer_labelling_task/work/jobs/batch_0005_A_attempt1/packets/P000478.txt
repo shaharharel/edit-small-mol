@@ -1,0 +1,44 @@
+PAIR P000478   target O60760   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-07-17, 25 days BEFORE the analogue (deposited 2020-08-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(=O)N1CCc2c(cnn2-c2cccc(F)c2)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  MET11.SD        A      3.93     - | polar/apolar packing
+C10   C  MET11.SD        A      3.73     - | polar/apolar packing
+C11   C  GLY13.CA        A      3.48     - | hydrophobic contact
+C14   C  ARG14.CG        A      3.87     - | hydrophobic contact
+C15   C  GLY13.O         A      3.72     - | polar/apolar packing
+C16   C  TYR152.OH       A      3.21     - | polar/apolar packing
+C17   C  ASP96.OD1       A      3.19     - | polar/apolar packing
+C18   C  MET99.CB        A      3.34     - | hydrophobic contact
+C2    C  TRP104.CB       A      3.66     - | hydrophobic contact
+C20   C  TRP104.NE1      A      3.54     - | polar/apolar packing
+C3    C  TRP104.CE3      A      3.87     - | hydrophobic contact
+C6    C  TYR8.OH         A      3.89     - | polar/apolar packing
+C7    C  TRP104.CD2      A      3.66     - | hydrophobic contact
+C8    C  GLY13.CA        A      3.82     - | hydrophobic contact
+C9    C  GLY13.CA        A      3.67     - | hydrophobic contact
+F19   F  ARG14.NH2       A      2.92     - | polar/apolar packing
+N12   N  GLY13.CA        A      3.56     - | polar/apolar packing
+         THR159.OG1             3.84     - | polar partner: polar/apolar packing
+N13   N  GLY13.CA        A      3.74     - | polar/apolar packing
+N5    N  TRP104.CE3      A      3.69     - | polar/apolar packing
+         MET11.SD               3.71     - | polar partner: polar/apolar packing
+O4    O  LEU199.CD1      A      3.79     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG14, SER100, ASP96, MET99, TYR152, GLY13, TRP104, LEU199~, MET11, THR159, TYR8, PHE9
+    4.5 - 6.0 A                                          CYS156, ALA105, ARG12, LYS112, CYS101, LEU95, ILE155, PHE98, SER64
+    6.0 - 8.0 A                                          ALA15, ASP97, PHE102, PHE163, GLN36, LEU65, PHE116, LYS198, PRO103, GLU16, ILE17, LEU160, GLU106, ASP97(B), VAL92, ILE51, THR158
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 9 heavy atoms to the input molecule (20 -> 29)
+analogue SMILES: CC(C)(O)C1CCC(NC(=O)N2CCc3c(cnn3-c3cccc(F)c3)C2)CC1
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     CHANGED
+   C3     ATTACHMENT POINT (new group added here)

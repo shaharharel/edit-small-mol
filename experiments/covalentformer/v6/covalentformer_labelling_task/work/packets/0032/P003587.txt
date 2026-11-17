@@ -1,0 +1,39 @@
+PAIR P003587   target Q96MU7   tanimoto 0.512
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-06, 7 days BEFORE the analogue (deposited 2020-04-13).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1(C)CO[C@H](c2cccc(F)c2)CN1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  TRP428.CG       B      3.47     - | hydrophobic contact
+CAB   C  TRP377.CH2      B      3.63     - | hydrophobic contact
+CAD   C  MET434.CB       B      3.45     - | hydrophobic contact
+CAE   C  MET434.CB       B      3.34     - | hydrophobic contact
+CAF   C  LEU439.CD2      B      3.48     - | hydrophobic contact
+CAG   C  PRO431.CG       B      3.59     - | hydrophobic contact
+CAI   C  ASN367.ND2      B      3.50     - | polar/apolar packing
+CAL   C  LEU380.CD2      B      3.81     - | hydrophobic contact
+CAM   C  PRO431.CD       B      3.56     - | hydrophobic contact
+CAN   C  PRO431.CD       B      3.64     - | hydrophobic contact
+CAO   C  SER378.O        B      3.82     - | polar/apolar packing
+FAC   F  LEU380.CD2      B      3.54     - | hydrophobic contact
+NAJ   N  SER378.O        B      3.29   113 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 58 deg off, X-D..A 113 deg)
+OAK   O  PRO431.CD       B      3.41     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAH
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER378, MET434, PRO431, TRP428, LEU439, ASN367, LEU380, TRP377, LEU430, VAL429, SER435
+    4.5 - 6.0 A                                          THR379, MET438, GLY440, SER362
+    6.0 - 8.0 A                                          ALA436, VAL368, ALA432, GLY433, ASN364, PRO381, ASP476, ALA371, ILE426, LYS361, GLY441, LYS437, VAL376, ASN363, ILE360, LEU370, GLU366, PHE401, HIS427, VAL442
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (15): a substitution or a relocation, not a change in size
+analogue SMILES: CC1(C)CO[C@H](c2ccccc2Cl)CN1
+site_of_change -- which rows above the edit touches:
+   CAG    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   FAC    CHANGED

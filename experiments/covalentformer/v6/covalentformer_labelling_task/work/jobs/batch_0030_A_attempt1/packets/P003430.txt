@@ -1,0 +1,46 @@
+PAIR P003430   target P22102   tanimoto 0.771
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2ccn(CCCc3ccc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)cc3)c2c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  MET896.O        A      3.92     - | polar/apolar packing
+C14   C  SER925.N        A      3.86     - | polar/apolar packing
+C16   C  GLY924.C        A      3.76     - | hydrophobic contact
+C17   C  MET896.O        A      3.98     - | polar/apolar packing
+C2    C  LEU899.N        A      3.97     - | polar/apolar packing
+C20   C  MET896.O        A      3.50     - | polar/apolar packing
+C21   C  MET896.O        A      3.51     - | polar/apolar packing
+C22   C  MET896.O        A      3.21     - | polar/apolar packing
+C26   C  MET896.O        A      3.60     - | polar/apolar packing
+C29   C  ASN913.ND2      A      3.47     - | polar/apolar packing
+C31   C  HIS915.CD2      A      3.76     - | hydrophobic contact
+C4    C  VAL946.CG1      A      3.57     - | hydrophobic contact
+C5    C  ARG897.O        A      3.20     - | polar/apolar packing
+C6    C  LEU892.CD1      A      3.98     - | hydrophobic contact
+C8    C  VAL946.CG1      A      3.94     - | hydrophobic contact
+C9    C  ILE898.CD1      A      3.92     - | hydrophobic contact
+N1    N  LEU899.N        A      3.27   115 | H-bond, good geometry (donor LEU899.N, FIXED-H, acceptor 23 deg off, X-D..A 115 deg)
+N11   N  LEU899.O        A      3.14   136 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 136 deg)
+N19   N  MET896.O        A      3.04   120 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 54 deg off, X-D..A 120 deg)
+N3    N  ALA947.O        A      3.39   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 32 deg off, X-D..A 109 deg)
+O10   O  VAL950.CA       A      3.54     - | polar/apolar packing
+         ALA947.O               3.86     - | polar partner: polar/apolar packing
+O18   O  SER925.CB       A      3.70     - | polar/apolar packing
+         SER925.OG              3.83     - | polar partner: polar/apolar packing
+O27   O  ILE898.N        A      2.67   109 | H-bond, good geometry (donor ILE898.N, FIXED-H, acceptor 23 deg off, X-D..A 109 deg)
+O28   O  ARG897.NH2      A      3.61     - | SALT BRIDGE to ARG897.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C15, C23, C30, C32, N7, O24, O25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE898, MET896, LEU899, ARG897, ALA947, ARG871, ASN913, GLU948, VAL950, VAL904, VAL946, SER925, HIS915, GLY924, LEU892, HIS944, PHE895
+    4.5 - 6.0 A                                          ASP949, SER900, HIS865, LYS923, ASP951, PHE945
+    6.0 - 8.0 A                                          ILE914, GLY901, GLY953, ASN926, LEU919, MET911, PRO916, ALA952, ASN843, LEU912, PHE903, ASP875, GLY894, PHE922, GLN905, PHE874
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc2ccn(CCCc3ccc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c(F)c3)c2c(=O)[nH]1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (32 -> 33)
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)

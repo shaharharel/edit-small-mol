@@ -1,0 +1,46 @@
+PAIR P000938   target P17707   tanimoto 0.717
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(CCON)C[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  CYS226.O        A      3.14     - | polar/apolar packing
+C2    C  GLU67.N         B      3.53     - | polar/apolar packing
+C2'   C  PHE7.CD2        B      3.82     - | hydrophobic contact
+C3'   C  THR245.OG1      A      3.38     - | polar/apolar packing
+C4    C  PHE223.CD2      A      3.73     - | hydrophobic contact
+C4'   C  ILE244.O        A      3.45     - | polar/apolar packing
+C5    C  PHE223.CD2      A      3.61     - | hydrophobic contact
+C5'   C  PHE7.CE2        B      3.53     - | hydrophobic contact
+C6    C  GLU67.N         B      3.63     - | polar/apolar packing
+C8    C  CYS226.O        A      3.66     - | polar/apolar packing
+CB    C  SER229.OG       A      3.20     - | polar/apolar packing
+CE    C  TYR228.O        A      3.10     - | polar/apolar packing
+CG    C  SER229.OG       A      3.45     - | polar/apolar packing
+N     N  HIS243.ND1      A      3.48    81 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 28 deg off, X-D..A 81 deg)
+N1    N  GLU67.N         B      2.71   101 | H-bond, good geometry (donor GLU67.N, FIXED-H, acceptor 18 deg off, X-D..A 101 deg)
+N6    N  SER66.OG        B      3.15   104 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 104 deg)
+N7    N  ASN224.O        A      3.93     - | polar/apolar packing
+N9    N  CYS226.O        A      3.67     - | polar/apolar packing
+ND    N  SER229.OG       A      3.67     - | polar/apolar packing
+O2'   O  GLU247.OE2      A      2.95   140 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 30 deg off, X-D..A 140 deg)
+O3'   O  GLU247.OE1      A      2.96   141 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 31 deg off, X-D..A 141 deg)
+O4'   O  GLY227.CA       A      3.40     - | polar/apolar packing
+         CYS226.O               3.65     - | polar partner: polar/apolar packing
+OA    O  SER229.OG       A      3.10   127 | H-bond, good geometry (donor SER229.OG, ROTATABLE-H, acceptor 18 deg off, X-D..A 127 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU67(B)~, GLU247, TYR228, SER229, CYS226, SER66(B), LEU65(B), THR245, ILE244, GLY227, HIS243, PRO246, PHE7(B), PHE223, SER69, CYS82, ASN224
+    4.5 - 6.0 A                                          LYS80, HIS5(B), VAL64(B), PRO225, THR81, PHE250, GLY9(B), GLU11(B), ILE242
+    6.0 - 8.0 A                                          THR221, GLU8(B), ILE52(B), PHE6(B), MET230, TYR252, PHE192, THR241, GLY83, TYR63(B), MET222, MET70, CYS49(B), TYR193, ASN231, SER50(B), SER254, SER251, THR85, THR10(B)
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1nc2c(N)ncnc2n1[C@@H]1O[C@H](CN(C)CCON)[C@@H](O)[C@H]1O
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C8     ATTACHMENT POINT (new group added here)

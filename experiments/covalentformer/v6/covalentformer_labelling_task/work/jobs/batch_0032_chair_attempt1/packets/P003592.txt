@@ -1,0 +1,61 @@
+PAIR P003592   target O60568   tanimoto 0.766
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-11-11, about 41 months BEFORE the analogue (deposited 2023-04-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1ccn([C@@H]2O[C@H](CO[P@@](=O)(O)O[P@@](=O)(O)O[C@H]3OC[C@@H](O)[C@H](O)[C@H]3O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  VAL80.O         A      3.55     - | polar/apolar packing
+C1D   C  VAL44.O         A      3.79     - | polar/apolar packing
+C2    C  TYR114.OH       A      3.37     - | polar/apolar packing
+C2'   C  VAL80.O         A      3.54     - | polar/apolar packing
+C2D   C  VAL44.O         A      3.40     - | polar/apolar packing
+C3'   C  THR83.O         A      3.65     - | polar/apolar packing
+C3D   C  TYR114.CG       A      3.94     - | hydrophobic contact
+C4    C  TRP75.CG        A      3.53     - | hydrophobic contact
+C4'   C  VAL80.O         A      3.46     - | polar/apolar packing
+C4D   C  ASP112.OD1      A      3.67     - | polar/apolar packing
+C5    C  TYR114.CE2      A      3.71     - | hydrophobic contact
+C5'   C  VAL80.CG1       A      3.82     - | hydrophobic contact
+C5D   C  ASP112.OD2      A      3.66     - | polar/apolar packing
+C6    C  TYR114.CE2      A      3.81     - | hydrophobic contact
+N1    N  TRP75.CZ3       A      3.71     - | polar/apolar packing
+N3    N  THR46.OG1       A      2.65   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 3 deg off, X-D..A 117 deg)
+O1A   O  MN805.MN        A      2.54     - | METAL COORDINATION to MN
+         ASP115.OD1             2.85     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1B   O  MN805.MN        A      1.92     - | METAL COORDINATION to MN [SHORT 1.92/2.05 uncertain]
+         ASP115.OD2             2.91     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O2    O  THR46.N         A      2.83   105 | H-bond, good geometry (donor THR46.N, FIXED-H, acceptor 26 deg off, X-D..A 105 deg)
+O2'   O  TRP145.CZ3      A      3.42     - | polar/apolar packing
+O2A   O  VAL80.CG2       A      3.65     - | polar/apolar packing
+O2B   O  LYS259.NZ       A      2.58     - | SALT BRIDGE to LYS259.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2D   O  VAL44.O         A      2.44   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 126 deg)
+O3'   O  THR83.O         A      2.37     - | short polar [SHORT 2.37 uncertain]
+O3A   O  MN805.MN        A      3.81     - | near MN
+O3D   O  TYR114.N        A      3.09   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+O4    O  TRP75.CB        A      3.49     - | polar/apolar packing
+         THR46.OG1              3.68     - | polar partner: polar/apolar packing
+O4'   O  GLY85.C         A      2.90     - | polar/apolar packing
+         GLY85.O                2.93   128 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 128 deg)
+O4D   O  TRP75.CH2       A      3.53     - | polar/apolar packing
+O5D   O  VAL80.CG2       A      3.94     - | polar/apolar packing
+PA    P  MN805.MN        A      3.69     - | near MN
+PB    P  MN805.MN        A      3.30     - | near MN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): O3B, O5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN805*, THR83, VAL44, LYS259, THR46, ASP115, GLY256, GLY85, SER113, TRP145, TYR114, ASP112, VAL84, HIS253, ALA45, GLY86, VAL80, TRP75, LYS89, ASN255, ASP190, GLY254
+    4.5 - 6.0 A                                          THR43, GLY77, ASP79, ASP191, ALA47, ALA81, TRP92, VAL111, PRO257, GLN192, LEU69, GLY78, GLY87, VAL116
+    6.0 - 8.0 A                                          GLY70, ASP189, GLY167, ARG82, ASN165, THR49, ASP188, TYR52, GLU73, THR258, PHE110, GLU74, GLU141, GLN88, ARG76, PRO146, LEU71, ASN221, ASP187, SER166, THR68, GLY51, ASN223, PHE55, GLU48
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (34 -> 36)
+analogue SMILES: O=c1ccn([C@@H]2O[C@H](CO[P@](=O)(O)O[P@](=O)(O)O[C@H]3O[C@H](CO)[C@@H](O)[C@H](O)[C@H]3O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+*** STEREO -- the edit changes the NUMBER of stereocentres (10 -> 11).
+site_of_change -- which rows above the edit touches:
+   C5'    ATTACHMENT POINT (new group added here)

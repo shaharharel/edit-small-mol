@@ -1,0 +1,38 @@
+PAIR P000502   target O60885   tanimoto 0.593
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN1Cc2cc(S(=O)(=O)Nc3ccccc3)ccc2NC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE83.CE1       A      3.65     - | hydrophobic contact
+C1    C  ASN140.ND2      A      3.60     - | polar/apolar packing
+C10   C  TRP81.CZ2       A      3.65     - | hydrophobic contact
+C11   C  TRP81.CH2       A      3.75     - | hydrophobic contact
+C12   C  LEU92.CD1       A      3.72     - | hydrophobic contact
+C2    C  LEU94.CD1       A      3.91     - | hydrophobic contact
+C3    C  LEU94.CD1       A      3.84     - | hydrophobic contact
+C8    C  ASP145.CB       A      3.76     - | hydrophobic contact
+C9    C  MET149.SD       A      3.61     - | polar/apolar packing
+N     N  ILE146.CG1      A      3.86     - | polar/apolar packing
+N1    N  ASN140.OD1      A      3.52   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 115 deg)
+O     O  LEU92.CD2       A      3.82     - | polar/apolar packing
+O1    O  LEU92.CD2       A      3.71     - | polar/apolar packing
+O2    O  ASN140.ND2      A      2.85   127 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C14, C4, C5, C6, C7, N2, S
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, MET149, TRP81, PHE83, LEU92, VAL87, ASP145, LEU94, ILE146, PRO82, CYS136, TYR97
+    4.5 - 6.0 A                                          TYR139, ASN135
+    6.0 - 8.0 A                                          MET132, TYR137, ASP144, GLN85, MET105, ASP88, ASN93, VAL147, LYS91, PRO86, ALA150, ILE101, PHE79, ASP106, PHE133, GLN84, ILE138
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1ccccc1S(=O)(=O)Nc1ccc2c(c1)CN(C)C(=O)N2
+EDIT: the analogue adds 2 heavy atoms to the input molecule (22 -> 24)
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   C13    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C14    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C2     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N1     MOVED (this atom is kept but its attachment point differs in the analogue)

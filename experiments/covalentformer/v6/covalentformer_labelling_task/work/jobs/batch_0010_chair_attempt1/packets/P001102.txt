@@ -1,0 +1,39 @@
+PAIR P001102   target P47811   tanimoto 0.731
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-10-05, about 5 months BEFORE the analogue (deposited 2022-03-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=S(=O)(Nc1ccc2[nH]c(C3CCC3)nc2c1)c1ccccc1F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C06   C  THR106.CG2      B      3.90     - | hydrophobic contact
+C07   C  ALA51.CB        B      3.83     - | hydrophobic contact
+C11   C  MET109.O        B      3.78     - | polar/apolar packing
+C12   C  MET109.O        B      3.55     - | polar/apolar packing
+C14   C  VAL30.CG2       B      3.63     - | hydrophobic contact
+C17   C  SER32.OG        B      3.69     - | polar/apolar packing
+C18   C  LYS53.NZ        B      3.64     - | polar/apolar packing
+C19   C  THR106.CG2      B      3.86     - | hydrophobic contact
+C20   C  ALA51.O         B      3.36     - | polar/apolar packing
+C21   C  LEU104.O        B      3.31     - | polar/apolar packing
+C22   C  THR106.CG2      B      3.78     - | hydrophobic contact
+C23   C  LYS53.CE        B      3.78     - | hydrophobic contact
+F24   F  LEU75.CD1       B      3.71     - | hydrophobic contact
+N04   N  SER32.OG        B      3.86     - | polar/apolar packing
+N09   N  MET109.N        B      3.46     - | polar contact [INCOMPAT: ligand both vs MET donor]
+O01   O  LEU167.CB       B      3.78     - | polar/apolar packing
+         ASP168.N               3.94     - | polar partner: polar/apolar packing
+O03   O  ASP168.OD1      B      2.54     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor] [CLOSE 2.54/3.0 uncertain]
+S02   S  LYS53.NZ        B      3.53     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C08, C10, C13, C16, N15
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP168, LYS53, LEU104, ALA51, MET109, THR106, VAL30, SER32, LEU75, LEU167, HIS107, ILE84, VAL105, LEU108, ALA111, GLY110, VAL38, VAL52, ASP112
+    4.5 - 6.0 A                                          GLU71, ALA157, LEU86, ASN115, ALA34, ILE166
+    6.0 - 8.0 A                                          GLY85, VAL158, SER154, CYS39, LEU171, ASP88, TYR35, PHE169, LYS54, TYR103, GLY31, ALA40, VAL50, SER37, GLY36, ASN155, LEU156, LEU87, LEU55, LYS165, LEU113, GLY33, VAL83, TRP18
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (24 -> 23)
+analogue SMILES: O=S(=O)(Nc1ccc2[nH]c(C3CCC3)nc2c1)c1ccccc1
+site_of_change -- which rows above the edit touches:
+   F24    CHANGED

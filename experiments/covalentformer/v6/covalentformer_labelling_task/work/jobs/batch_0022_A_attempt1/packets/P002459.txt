@@ -1,0 +1,39 @@
+PAIR P002459   target Q1R0W5   tanimoto 0.607
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-03-04, 4 days BEFORE the analogue (deposited 2021-03-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)/C=C/c1ccc(O)c(O)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR74.OH        AAA    3.50     - | polar/apolar packing
+C2    C  TYR74.OH        AAA    3.60     - | polar/apolar packing
+C2'   C  HIS124.CD2      AAA    3.65     - | hydrophobic contact
+C3    C  HIS124.CD2      AAA    3.81     - | hydrophobic contact
+C3'   C  GLU190.OE1      AAA    3.02     - | polar/apolar packing
+C4'   C  GLU190.OE1      AAA    3.11     - | polar/apolar packing
+C5'   C  PHE13.CE2       AAA    3.27     - | hydrophobic contact
+C6'   C  PHE12.CZ        AAA    3.77     - | hydrophobic contact
+O1    O  TYR74.OH        AAA    2.61   111 | H-bond, good geometry (donor TYR74.OH, ROTATABLE-H, acceptor 1 deg off, X-D..A 111 deg)
+O2    O  ARG148.NH1      AAA    2.82     - | SALT BRIDGE to ARG148.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3'   O  GLU190.OE1      AAA    2.20     - | short polar [SHORT 2.20 uncertain]
+O4'   O  GLU190.OE1      AAA    2.41   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU190, TYR74, ARG148, PRO188, PRO150, PHE13, TRP69, HIS124, VAL170, PHE12, ILE187, VAL71, ALA191, VAL19, VAL186
+    4.5 - 6.0 A                                          PRO169, SER125, GLY149, THR216, TYR214, ALA194, ALA17, ALA171
+    6.0 - 8.0 A                                          THR185, ASP258, SER151, HIS122, PRO18, THR123, PHE189, ILE250, ILE192, THR70, HIS20, THR215, VAL154, PRO126, ASP255, ALA173, PRO53, GLY73, HIS11, PRO14
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (13 -> 12)
+analogue SMILES: O=C(O)/C=C/c1ccc(O)cc1
+site_of_change -- which rows above the edit touches:
+   O3'    CHANGED

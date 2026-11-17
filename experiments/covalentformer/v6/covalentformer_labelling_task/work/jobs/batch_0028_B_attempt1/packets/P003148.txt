@@ -1,0 +1,50 @@
+PAIR P003148   target Q15596   tanimoto 0.586
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-10-01, 1 day BEFORE the analogue (deposited 2024-10-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=C1/C(=C\C=C2/CCC[C@]3(C)[C@@H]([C@H](C)CCC[Si](C)(C)C)CC[C@@H]23)C[C@@H](O)C[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  SER303.CB       A      3.49     - | hydrophobic contact
+C11   C  SER303.CB       A      3.69     - | hydrophobic contact
+C12   C  SER303.CB       A      3.83     - | hydrophobic contact
+C13   C  CYS316.SG       A      3.44     - | polar/apolar packing
+C14   C  TYR179.CE1      A      3.47     - | hydrophobic contact
+C15   C  TYR175.CE2      A      3.78     - | hydrophobic contact
+C16   C  ARG302.CG       A      3.68     - | hydrophobic contact
+C17   C  SER265.OG       A      3.73     - | polar/apolar packing
+C18   C  SER265.OG       A      3.10     - | polar/apolar packing
+C2    C  TRP314.CD2      A      3.42     - | hydrophobic contact
+C22   C  VAL328.CG1      A      3.92     - | hydrophobic contact
+C23   C  HIS333.CD2      A      3.55     - | hydrophobic contact
+C25   C  HIS333.NE2      A      3.41     - | polar/apolar packing
+C26   C  VAL262.CG2      A      3.63     - | hydrophobic contact
+C28   C  VAL444.CG1      A      3.72     - | hydrophobic contact
+C29   C  ALA259.N        A      3.64     - | polar/apolar packing
+C3    C  TRP314.CE2      A      3.92     - | hydrophobic contact
+C30   C  HIS333.NE2      A      3.59     - | polar/apolar packing
+C6    C  VAL328.CG2      A      3.49     - | hydrophobic contact
+O19   O  SER265.OG       A      2.71   110 | H-bond, good geometry (donor SER265.OG, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+O20   O  TYR175.OH       A      2.89   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 106 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C21, C24, C4, C5, C7, C8, C9, SI27
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER265, ARG302, TYR175, SER306, SER303, HIS333, TRP314, CYS316, TYR179, ILE299, VAL328, VAL262, ALA259, VAL444, LEU258, HIS423, PHE448, LEU261, LEU337, LEU341, LEU255, TYR427, TYR323, LEU430, MET300, PHE182, ILE296, LEU440, LEU338
+    4.5 - 6.0 A                                          ALA331, GLN305, ASN304, PHE307, GLN345
+    6.0 - 8.0 A                                          MET254, ASP260, TYR264, CYS324, ILE298, VAL269, GLY332, LYS268, ASP176, ILE266, GLN426, HIS257, SER263, ASP327, LEU301, PHE321, THR174, PRO256, SER315, THR441, SER313, LEU445, GLN439, SER431, LYS322, PHE185, ILE325, THR329, THR334, GLU297, LEU419, ARG428, LEU252, ASP177
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (30 -> 29)
+analogue SMILES: C=C1/C(=C\C=C2/CCC[C@]3(C)[C@@H](C#CC#C[Si](C)(C)C)CC[C@@H]23)C[C@@H](O)C[C@@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (6 -> 5).
+site_of_change -- which rows above the edit touches:
+   C22    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C23    CHANGED
+   C24    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C25    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C26    MOVED (this atom is kept but its attachment point differs in the analogue)

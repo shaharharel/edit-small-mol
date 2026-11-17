@@ -1,0 +1,69 @@
+PAIR P002678   target Q86U44   tanimoto 0.636
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-05-03, 31 days BEFORE the analogue (deposited 2021-06-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NC[C@]1(O)CCCN(c2cc(NCc3ccccc3)ncn2)C1)c1ccc(CN2CC3(CCC3)[C@@H]2C2CC2)cc1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASN549.OD1      A      3.60     - | polar/apolar packing
+C03   C  ARG536.CG       A      3.44     - | hydrophobic contact
+C05   C  ARG536.NE       A      3.80     - | polar/apolar packing
+C07   C  ARG536.NH2      A      3.64     - | polar/apolar packing
+C08   C  SER511.O        A      3.84     - | polar/apolar packing
+C09   C  ASP395.OD2      A      3.70     - | polar/apolar packing
+C10   C  ASP395.OD1      A      3.58     - | polar/apolar packing
+C12   C  ASP395.OD1      A      3.61     - | polar/apolar packing
+C13   C  ASP395.OD1      A      3.37     - | polar/apolar packing
+C14   C  VAL432.O        A      3.39     - | polar/apolar packing
+C15   C  THR433.CG2      A      3.56     - | hydrophobic contact
+C16   C  ASP395.OD2      A      3.82     - | polar/apolar packing
+C17   C  ASP395.OD2      A      3.59     - | polar/apolar packing
+C18   C  TRP457.CZ3      A      3.68     - | hydrophobic contact
+C19   C  GLU481.CD       A      3.83     - | hydrophobic contact
+C20   C  ASP395.OD2      A      3.05     - | polar/apolar packing
+C21   C  ASP395.OD1      A      3.31     - | polar/apolar packing
+C22   C  ASP395.O        A      3.28     - | polar/apolar packing
+C25   C  GLN550.NE2      A      3.85     - | polar/apolar packing
+C26   C  ASN549.OD1      A      3.59     - | polar/apolar packing
+C27   C  GLY407.CA       A      3.58     - | hydrophobic contact
+C28   C  ASN549.OD1      A      3.91     - | polar/apolar packing
+C30   C  ASN549.OD1      A      3.47     - | polar/apolar packing
+C32   C  CYS376.O        A      3.26     - | polar/apolar packing
+C34   C  ASP377.OD1      A      3.80     - | polar/apolar packing
+C36   C  LEU409.CD1      A      3.42     - | hydrophobic contact
+C37   C  ARG379.NH2      A      3.61     - | polar/apolar packing
+C38   C  ARG379.NH2      A      3.59     - | polar/apolar packing
+C39   C  GLY407.N        A      3.75     - | polar/apolar packing
+C41   C  ASN549.ND2      A      3.59     - | polar/apolar packing
+C42   C  ASP377.OD2      A      3.44     - | polar/apolar packing
+C43   C  GLY407.O        A      3.60     - | polar/apolar packing
+N04   N  PHE534.O        A      3.21   130 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 37 deg off, X-D..A 130 deg)
+N11   N  ASP395.OD1      A      2.76     - | SALT BRIDGE to ASP395.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N29   N  ASN549.OD1      A      3.49     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+N31   N  ASN549.N        A      3.18   111 | H-bond, good geometry (donor ASN549.N, FIXED-H, acceptor 27 deg off, X-D..A 111 deg)
+N33   N  ILE378.N        A      2.89   117 | H-bond, good geometry (donor ILE378.N, FIXED-H, acceptor 3 deg off, X-D..A 117 deg)
+N35   N  ASP377.OD1      A      2.81   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 24 deg off, X-D..A 121 deg)
+O01   O  ASN549.OD1      A      2.61   124 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 124 deg)
+O23   O  ASP395.O        A      2.50   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+O24   O  ARG536.NE       A      3.29    89 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor ARG536.NE, FIXED-H, acceptor 100 deg off, X-D..A 89 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C06, C40
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP395, ASN549, ASP377, ILE378, PHE534, CYS376, GLN550, SER511, ARG536, VAL432, GLU481, LEU409, ARG379, GLY407, THR433, THR408, GLY548, TRP457, LYS513, TRP431, GLY535, PRO396, PRO397, HIS512, TYR406, HIS482
+    4.5 - 6.0 A                                          PRO514, TRP398, LEU547, GLU413, LEU533, LEU551
+    6.0 - 8.0 A                                          PRO405, ILE400, LYS459, ASN539, TYR380, GLY434, CYS483, ALA436, HIS538, ALA394, LYS480, THR510, PRO537, CYS375, ILE374, LEU430, LEU417, THR410, LEU404, GLU532, MET437, SER509, LEU381
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (43 -> 46)
+analogue SMILES: CC(C)[C@@H]1N(Cc2ccc(C(=O)NC[C@]3(O)CCCN(c4cc(NCc5cccc6sccc56)ncn4)C3)c(O)c2)CC12CCC2
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 19 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- stereochemistry at C12 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C17, C19, C38, C39 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   C13    CHANGED
+   C14    CHANGED
+   C15    CHANGED
+   C38    ATTACHMENT POINT (new group added here)
+   C39    ATTACHMENT POINT (new group added here)

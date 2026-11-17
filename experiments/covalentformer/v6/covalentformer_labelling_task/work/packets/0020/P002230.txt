@@ -1,0 +1,43 @@
+PAIR P002230   target P28482   tanimoto 0.544
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-04-10, 1 day BEFORE the analogue (deposited 2018-04-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C1NCc2ccc(-c3nc(NC4CCOCC4)ncc3Cl)cc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  ASP111.OD2      A      3.45     - | polar/apolar packing
+C12   C  THR110.C        A      3.84     - | hydrophobic contact
+C14   C  LEU156.CD1      A      3.98     - | hydrophobic contact
+C16   C  VAL39.CG1       A      3.95     - | hydrophobic contact
+C17   C  VAL39.CG2       A      3.95     - | hydrophobic contact
+C18   C  VAL39.CG2       A      3.95     - | hydrophobic contact
+C2    C  LEU156.CD1      A      3.65     - | hydrophobic contact
+C21   C  LYS54.NZ        A      3.95     - | polar/apolar packing
+C3    C  ASP106.O        A      3.16     - | polar/apolar packing
+C5    C  MET108.O        A      3.90     - | polar/apolar packing
+C7    C  MET108.O        A      3.69     - | polar/apolar packing
+C8    C  MET108.O        A      3.44     - | polar/apolar packing
+C9    C  LYS114.NZ       A      3.35     - | polar/apolar packing
+CL1   Cl GLN105.OE1      A      2.95     - | polar/apolar packing
+N20   N  ASP167.OD2      A      3.72     - | polar/apolar packing
+N4    N  MET108.N        A      3.02   114 | H-bond, good geometry (donor MET108.N, FIXED-H, acceptor 8 deg off, X-D..A 114 deg)
+N6    N  MET108.O        A      2.97   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 11 deg off, X-D..A 109 deg)
+O10   O  LYS114.NZ       A      2.81    86 | H-bond, good geometry (donor LYS114.NZ, ROTATABLE-H, acceptor 24 deg off, X-D..A 86 deg)
+O22   O  LYS54.NZ        A      3.23    95 | H-bond, good geometry (donor LYS54.NZ, ROTATABLE-H, acceptor 15 deg off, X-D..A 95 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C19, C23, C24, N13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS114, GLN105, MET108, ASP106, LYS54, ALA52, ASP111, GLU109, THR110, LEU156, ASP167, LEU107, VAL39, CYS166, ILE31, ILE84
+    4.5 - 6.0 A                                          ASN154, GLU71, GLY34, PHE168, GLY32
+    6.0 - 8.0 A                                          SER153, GLU33, ILE53, VAL51, LEU157, GLY85, ILE103, GLY37, VAL104, GLY169, LEU155, CYS40, SER41, LEU75, LEU112, TYR30, MET38, ILE165, ALA35, ILE56, LYS164, TYR113
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 13 heavy atoms to the input molecule (24 -> 37)
+analogue SMILES: CC(C)(NC(=O)CN1Cc2ccc(-c3nc(NC4CCOCC4)ncc3Cl)cc2C1=O)c1ccccc1
+site_of_change -- which rows above the edit touches:
+   N20    ATTACHMENT POINT (new group added here)

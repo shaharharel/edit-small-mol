@@ -1,0 +1,40 @@
+PAIR P001635   target Q13627   tanimoto 0.736
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1nc2ccc(I)cc2c2[nH]c3c(Br)cccc3c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BRA   Br LEU241.O        A      3.37     - | polar/apolar packing
+CAE   C  PHE238.CB       A      3.56     - | hydrophobic contact
+CAF   C  GLU239.O        A      3.45     - | polar/apolar packing
+CAG   C  LYS167.O        A      3.53     - | polar/apolar packing
+CAH   C  PHE238.CD2      A      3.75     - | hydrophobic contact
+CAI   C  PHE170.CE2      A      3.45     - | hydrophobic contact
+CAM   C  LYS188.NZ       A      3.25     - | polar/apolar packing
+CAN   C  LYS167.O        A      3.99     - | polar/apolar packing
+CAO   C  LEU294.CD1      A      3.87     - | hydrophobic contact
+CAP   C  VAL306.CG2      A      3.98     - | hydrophobic contact
+CAQ   C  PHE170.CE2      A      3.72     - | hydrophobic contact
+CAR   C  VAL173.CG2      A      3.99     - | hydrophobic contact
+CAS   C  LEU294.CD1      A      3.99     - | hydrophobic contact
+CAT   C  LEU294.CD1      A      3.53     - | hydrophobic contact
+CAU   C  VAL173.CG2      A      3.86     - | hydrophobic contact
+I     I  GLY166.CA       A      3.60     - | hydrophobic contact
+NAK   N  PHE170.CE2      A      3.64     - | polar/apolar packing
+NAL   N  LEU294.CD1      A      3.56     - | polar/apolar packing
+OAA   O  LYS188.NZ       A      2.83     - | SALT BRIDGE to LYS188.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAB   O  LYS188.NZ       A      3.34     - | SALT BRIDGE to LYS188.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAJ, CAV
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS188, LEU241, ASP307, PHE170, GLU239, LYS167, LEU294, PHE238, GLY166, ALA186, VAL306, VAL173, VAL222, ILE165, SER242, GLU203
+    4.5 - 6.0 A                                          MET240, GLY168, ASN292, GLU291, ASN244, PHE308
+    6.0 - 8.0 A                                          ASP247, TYR243, HIS223, LEU236, ILE187, SER169, GLY309, LEU295, VAL174, VAL185, VAL237, LEU207, GLN172, ILE305, GLY171, LYS304, ILE190, LYS175, LEU224, HIS285, CYS296
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCOC(=O)c1nc2ccc(I)cc2c2[nH]c3c(Br)cccc3c12
+EDIT: the analogue adds 2 heavy atoms to the input molecule (22 -> 24)
+site_of_change -- which rows above the edit touches:
+   OAB    ATTACHMENT POINT (new group added here)

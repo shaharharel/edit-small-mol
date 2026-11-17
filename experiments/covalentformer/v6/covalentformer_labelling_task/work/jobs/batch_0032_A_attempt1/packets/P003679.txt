@@ -1,0 +1,47 @@
+PAIR P003679   target P41182   tanimoto 0.727
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-03-01, 9 days BEFORE the analogue (deposited 2021-03-10).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1cnc2c(ccn2CC(=O)Nc2ccncc2Cl)c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  MET51.O         A      3.49     - | polar/apolar packing
+C1    C  GLU115.CD       A      3.34     - | hydrophobic contact
+CA    C  MET51.O         A      3.06     - | polar/apolar packing
+CAD   C  TYR58.CE1       A      3.92     - | hydrophobic contact
+CAE   C  TYR58.CE1       A      3.77     - | hydrophobic contact
+CAF   C  CYS53.O         A      3.70     - | polar/apolar packing
+CAG   C  CYS53.C         A      3.41     - | hydrophobic contact
+CAH   C  GLY55.CA        A      3.38     - | hydrophobic contact
+CAI   C  TYR58.CE1       A      3.71     - | hydrophobic contact
+CAP   C  TYR58.CD1       A      3.55     - | hydrophobic contact
+CAQ   C  TYR58.CD1       A      3.46     - | hydrophobic contact
+CAR   C  GLN113.O        A      3.13     - | polar/apolar packing
+CAS   C  GLN113.O        A      3.66     - | polar/apolar packing
+CAT   C  GLY55.N         A      3.58     - | polar/apolar packing
+CLAC  Cl MET51.O         A      3.24     - | polar/apolar packing
+N     N  SER54.N         A      3.71     - | polar/apolar packing
+NAK   N  TYR58.CE1       A      3.91     - | polar/apolar packing
+NAL   N  GLY55.CA        A      3.23     - | polar/apolar packing
+         GLY55.N                3.31   107 | polar partner: polar contact, geometry poor (donor GLY55.N, FIXED-H, acceptor 89 deg off, X-D..A 107 deg)
+NAM   N  MET51.O         A      2.92   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 103 deg)
+NAN   N  GLN113.O        A      3.12     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+OAB   O  GLU115.N        A      2.89   114 | H-bond, good geometry (donor GLU115.N, FIXED-H, acceptor 10 deg off, X-D..A 114 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU115, MET51, GLN113, GLY55, CYS53, TYR58, ALA52, SER54, MET114, HIS116
+    4.5 - 6.0 A                                          THR48, LEU50, LEU56
+    6.0 - 8.0 A                                          LEU112, THR62, VAL117, VAL49, LYS47, PHE57, SER59, ALA109, VAL118, MET110, PHE89
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+analogue SMILES: Cn1ccc2c(ccn2CC(=O)Nc2ccncc2Cl)c1=O
+site_of_change -- which rows above the edit touches:
+   CAH    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CAT    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   NAL    CHANGED

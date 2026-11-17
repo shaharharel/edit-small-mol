@@ -1,0 +1,51 @@
+PAIR P003553   target P01116   tanimoto 0.765
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN1CCC[C@H]1COc1nccc(-c2noc([C@@]3(C)CCCc4sc(N)c(C#N)c43)n2)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ILE100.CG1      A      3.77     - | hydrophobic contact
+C11   C  VAL9.CG1        A      3.96     - | hydrophobic contact
+C13   C  MET72.CG        A      3.74     - | hydrophobic contact
+C14   C  MET72.CG        A      4.00     - | hydrophobic contact
+C16   C  ASP69.OD1       A      3.58     - | polar/apolar packing
+C18   C  MET72.SD        A      3.93     - | polar/apolar packing
+C19   C  TYR96.CD1       A      3.89     - | hydrophobic contact
+C2    C  GLU62.OE2       A      3.69     - | polar/apolar packing
+C22   C  TYR96.CE1       A      3.25     - | hydrophobic contact
+C25   C  TYR96.CE1       A      3.49     - | hydrophobic contact
+C27   C  TYR96.OH        A      3.54     - | polar/apolar packing
+C29   C  TYR96.OH        A      3.58     - | polar/apolar packing
+C30   C  GLU62.CB        A      3.55     - | hydrophobic contact
+C31   C  GLU63.O         A      3.41     - | polar/apolar packing
+C5    C  HIS95.CG        A      3.71     - | hydrophobic contact
+C6    C  HIS95.CB        A      3.78     - | hydrophobic contact
+C7    C  ASP92.OD1       A      3.35     - | polar/apolar packing
+C9    C  ILE100.CG1      A      3.94     - | hydrophobic contact
+N21   N  HIS95.CD2       A      3.17     - | polar/apolar packing
+         HIS95.NE2              3.22    76 | polar partner: H-bond, good geometry (donor HIS95.NE2, FIXED-H, acceptor 55 deg off, X-D..A 76 deg)
+N23   N  TYR96.CE1       A      3.48     - | polar/apolar packing
+N24   N  ASP69.OD1       A      2.83   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+N26   N  HIS95.CD2       A      3.41     - | polar/apolar packing
+         HIS95.NE2              3.52   151 | polar partner: H-bond, good geometry (donor HIS95.NE2, FIXED-H, acceptor 60 deg off, X-D..A 151 deg)
+N28   N  GLU62.OE2       A      3.57     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N32   N  GLU63.N         A      3.09   111 | H-bond, good geometry (donor GLU63.N, FIXED-H, acceptor 9 deg off, X-D..A 111 deg)
+O1    O  GLU62.OE2       A      3.58     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O20   O  GLN99.CB        A      3.64     - | polar/apolar packing
+S17   S  VAL103.CG1      A      3.50     - | polar/apolar packing
+         ASP69.OD1              3.54     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C15, C3, C8, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP69, GLU63, HIS95, ARG68, TYR96, ASP92, TYR64, GLU62, VAL103, GLN99, MET72, ILE100, ARG102, VAL9, LYS88, PHE78, GLN61, GLY60
+    4.5 - 6.0 A                                          THR58, SER65, VAL7, HIS94, GLU91, GLY10
+    6.0 - 8.0 A                                          GLU37, ALA11, ARG73, GLY12, GLN70, LYS101, VAL8, ARG97, ILE93, MET67, ALA59, GLU98, ALA66, TYR71, LYS104, CYS80, LEU56, SER89, LEU79, LYS16
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H](Oc1nccc(-c2noc([C@@]3(C)CCCc4sc(N)c(C#N)c43)n2)n1)[C@@H]1CCCN1C
+EDIT: the analogue adds 1 heavy atoms to the input molecule (32 -> 33)
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 3).
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)

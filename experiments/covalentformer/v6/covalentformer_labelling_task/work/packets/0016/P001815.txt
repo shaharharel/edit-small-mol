@@ -1,0 +1,32 @@
+PAIR P001815   target P18124   tanimoto 0.724
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2026-03-15, 1 day BEFORE the analogue (deposited 2026-03-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C4'   C  ASN6.ND2        AV     3.95     - | polar/apolar packing
+C5'   C  ASN6.ND2        AV     3.71     - | polar/apolar packing
+O4'   O  ASN6.ND2        AV     3.96     - | polar/apolar packing
+OP1   O  THR2.OG1        AN     3.67     - | polar/apolar packing
+OP2   O  THR2.N          AN     2.73   120 | H-bond, good geometry (donor THR2.N, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C2', C3', C4, C5, C6, C8, C9, N1, N3, N6, N7, N9, O2', O3', O5', P
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR2(AN), ASN6(AV)
+    4.5 - 6.0 A                                          LYS3(AV), ASN3(AN)
+    6.0 - 8.0 A                                          MG5223*, GLY117(AD), MET115(AD), HIS7(AV), SER4(AV), LYS5(AV), ARG116(AD), ALA118(AD)
+    (X) = on chain X, not the ligand's own chain DA   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+analogue SMILES: CN(C)c1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   N6     ATTACHMENT POINT (new group added here)

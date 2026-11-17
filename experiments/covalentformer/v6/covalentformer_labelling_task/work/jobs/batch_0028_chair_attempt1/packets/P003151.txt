@@ -1,0 +1,61 @@
+PAIR P003151   target Q9I5Q5   tanimoto 0.527
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-12-19, about 2 months BEFORE the analogue (deposited 2023-03-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N[C@@H]1[C@@H](O[C@H](C)C(=O)O)[C@H](O)[C@@H](COP(=O)(O)O)O[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASN168.OD1      B      3.59     - | polar/apolar packing
+C03   C  ARG129.NH1      B      3.98     - | polar/apolar packing
+C05   C  GLU326.OE2      B      3.16     - | polar/apolar packing
+C06   C  GLU326.OE2      B      3.04     - | polar/apolar packing
+C07   C  ARG129.NH2      B      3.90     - | polar/apolar packing
+C12   C  ARG129.NH1      B      3.60     - | polar/apolar packing
+C13   C  HIS100.ND1      B      3.32     - | polar/apolar packing
+C15   C  THR11.CG2       B      3.97     - | hydrophobic contact
+C18   C  PHE166.CB       B      3.53     - | hydrophobic contact
+C19   C  PHE166.O        B      2.86     - | polar/apolar packing
+N11   N  ARG129.NH1      B      3.45     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+O01   O  ASP182.OD1      B      2.74   145 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 36 deg off, X-D..A 145 deg)
+O02   O  ASP182.OD2      B      3.52   150 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 40 deg off, X-D..A 150 deg)
+O04   O  GLU326.OE2      B      3.83     - | polar/apolar packing
+O08   O  PRO141.CB       B      3.30     - | polar/apolar packing
+         LEU142.N               3.42   103 | polar partner: H-bond, good geometry (donor LEU142.N, FIXED-H, acceptor 17 deg off, X-D..A 103 deg)
+O09   O  ARG129.NH2      B      2.75     - | SALT BRIDGE to ARG129.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O14   O  THR97.OG1       B      2.73   101 | H-bond, good geometry (donor THR97.OG1, ROTATABLE-H, acceptor 8 deg off, X-D..A 101 deg)
+O17   O  PHE166.CB       B      3.72     - | polar/apolar packing
+         THR11.OG1              3.79     - | polar partner: polar/apolar packing
+O20   O  ASN162.ND2      B      2.73   158 | H-bond, good geometry (donor ASN162.ND2, ROTATABLE-H, acceptor 38 deg off, X-D..A 158 deg)
+O22   O  ADP401.O3B      B      2.88     - | contact with cofactor ADP
+O23   O  ADP401.O1B      B      2.82     - | contact with cofactor ADP
+O24   O  ADP401.O3B      B      2.75     - | contact with cofactor ADP
+P21   P  ADP401.O3B      B      3.15     - | contact with cofactor ADP
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR97, ASN162, ASP182, ARG129, ADP401*, PHE166, ASN168, GLU326, GLY164, GLY165, THR11, PRO141, HIS100, LEU142, THR236, MET8, GLY10, VAL143, PHE330, ALA140, THR107, GLN109, HIS94, SER167
+    4.5 - 6.0 A                                          ILE163, SER12, GLY139, GLY237, PRO144, SER235, GLY291, ARG99
+    6.0 - 8.0 A                                          SER9, GLN138, GLY292, PHE181, GLY184, GLN96, LYS234, ILE98, CYS290, VAL108, GLU101, ARG238, HIS147, PRO102, GLU239, ASN187, ALA329, CYS183, GLY186, GLY327, SER170, VAL188, ASP17, GLY95, VAL169, GLY293, LEU333, LEU13, PHE106, ASP14, VAL348, MET325, VAL133
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (24 -> 19)
+analogue SMILES: CC(=O)N[C@H]1[C@@H]2OC[C@@H](O2)[C@@H](O)[C@@H]1O[C@H](C)C(=O)O
+*** STEREO -- stereochemistry at C18, C15 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C15    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C19    CHANGED
+   O02    CHANGED
+   O20    CHANGED
+   O22    CHANGED
+   O23    CHANGED
+   O24    CHANGED
+   P21    CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- ADP401. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

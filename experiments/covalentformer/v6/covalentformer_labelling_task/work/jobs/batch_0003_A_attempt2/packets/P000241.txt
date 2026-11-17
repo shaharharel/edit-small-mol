@@ -1,0 +1,34 @@
+PAIR P000241   target O60885   tanimoto 0.571
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-31, 1 day BEFORE the analogue (deposited 2022-04-01).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(Br)ccc1CO
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR    Br TRP81.CZ3       A      3.75     - | hydrophobic contact
+C     C  LEU92.CD1       A      3.91     - | hydrophobic contact
+C1    C  ILE146.CD1      A      3.68     - | hydrophobic contact
+C2    C  ILE146.CG1      A      3.98     - | hydrophobic contact
+C3    C  PRO82.O         A      3.41     - | polar/apolar packing
+C5    C  TYR97.CE1       A      3.65     - | hydrophobic contact
+C6    C  LEU94.CD1       A      3.76     - | hydrophobic contact
+O     O  VAL87.CG2       A      3.30     - | polar/apolar packing
+O1    O  ASN140.ND2      A      2.73   129 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 9 deg off, X-D..A 129 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, VAL87, PRO82, TYR97, ILE146, TRP81, PHE83, LEU94, LEU92, TYR139, CYS136
+    4.5 - 6.0 A                                          ASN135, GLN85
+    6.0 - 8.0 A                                          MET132, TYR137, MET105, PRO86, MET149, ILE101, ASP106, ASP88, VAL147, GLN84, ALA150, ILE138, ALA80, PHE133, ASP144, TYR98, ALA89
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (11): a substitution or a relocation, not a change in size
+analogue SMILES: COc1ccc(Br)cc1OC
+site_of_change -- which rows above the edit touches:
+   C4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue)

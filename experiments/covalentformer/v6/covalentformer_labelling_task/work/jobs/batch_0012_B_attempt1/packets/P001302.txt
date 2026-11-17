@@ -1,0 +1,54 @@
+PAIR P001302   target A6V1E4   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-05-14, 3 days BEFORE the analogue (deposited 2021-05-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNC(=O)CN(Cc1ccc(-n2cncn2)cc1)C(=O)CSc1ccccc1Cl
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLN157.OE1      B      3.37     - | polar/apolar packing
+C10   C  ILE130.CD1      A      3.99     - | hydrophobic contact
+C13   C  VAL132.CG2      A      3.56     - | hydrophobic contact
+C15   C  LEU112.CD2      A      3.92     - | hydrophobic contact
+C17   C  LEU112.CD2      A      3.63     - | hydrophobic contact
+C19   C  SER150.CB       A      3.79     - | hydrophobic contact
+C21   C  ALA138.CB       B      3.99     - | hydrophobic contact
+C23   C  ALA138.CB       B      3.65     - | hydrophobic contact
+C24   C  VAL132.CG1      A      3.50     - | hydrophobic contact
+C25   C  VAL132.CG1      A      3.53     - | hydrophobic contact
+C26   C  ASN133.OD1      A      3.35     - | polar/apolar packing
+C27   C  ASN133.CB       A      3.90     - | hydrophobic contact
+C3    C  GLN157.OE1      B      3.80     - | polar/apolar packing
+C7    C  SER150.OG       A      3.85     - | polar/apolar packing
+C8    C  VAL132.CG2      A      3.73     - | hydrophobic contact
+CL    Cl GLY151.CA       A      3.81     - | hydrophobic contact
+N16   N  LEU112.CD2      A      3.51     - | polar/apolar packing
+N18   N  ILE130.CD1      A      3.83     - | polar/apolar packing
+N2    N  GLN157.OE1      B      3.47    93 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor the ligand atom, FIXED-H, acceptor 103 deg off, X-D..A 93 deg)
+O20   O  SER150.CB       A      2.96     - | polar/apolar packing
+         GLY151.N               2.97   106 | polar partner: H-bond, good geometry (donor GLY151.N, FIXED-H, acceptor 16 deg off, X-D..A 106 deg)
+O4    O  GLN157.CD       B      3.86     - | polar/apolar packing
+S22   S  MET169.CB       A      3.85     - | polar/apolar packing
+         MET169.SD              3.90     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C28, C5, C9, N14, N6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER150, GLY151, ASN133, GLN157(B), VAL132, LEU112, ALA138(B), HIS118(B), ILE130, MET169, PRO69(B), MET114, ALA136(B), TYR152, ILE148, LEU154(B)
+    4.5 - 6.0 A                                          PHE166, LEU137(B), LEU149, HIS121(B), VAL155(B), HIS156(B), GLY139(B), SER167, ASP70(B)
+    6.0 - 8.0 A                                          GLY168, GLY170, GLY120(B), THR153(B), ASN134, THR153, HIS140(B), THR135(B), LEU131, THR135, ASN134(B), ALA115, TYR158(B), THR68(B), ILE119(B), THR93(B), HIS95(B), ARG89
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+analogue SMILES: CCc1ccccc1OCC(=O)N(CC(=O)NC)Cc1ccc(-n2cncn2)cc1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C21    ATTACHMENT POINT (new group added here)
+   C23    ATTACHMENT POINT (new group added here)
+   C28    ATTACHMENT POINT (new group added here)
+   CL     CHANGED
+   S22    CHANGED

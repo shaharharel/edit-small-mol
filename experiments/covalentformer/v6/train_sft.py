@@ -426,6 +426,15 @@ def main():
     ap.add_argument('--lora-r', dest='lora_r', type=int, default=None,
                     help='override LoRA rank; lora_alpha follows at 2r so the alpha/r ratio, '
                          'which is the effective scale, is held fixed')
+    ap.add_argument('--save-total-limit', dest='save_total_limit', type=int, default=0,
+                    help='keep at most N checkpoints, and save the MODEL ONLY -- no optimizer '
+                         'state. A sub-epoch eval grid makes this mandatory rather than thrifty: '
+                         'at 25-step evals a LoRA checkpoint with its Adam state is 800 MB, so one '
+                         '805-step arm writes 25 GB and six arms write 150 GB. Model-only is '
+                         '~140 MB. The cost is that --resume auto restarts an interrupted arm from '
+                         'scratch instead of mid-epoch, which for an 805-step arm is cheaper than '
+                         'the disk. The eval CURVE is unaffected: log_history accumulates in '
+                         'whichever checkpoint survives.')
     ap.add_argument('--warmup-steps', dest='warmup_steps', type=int, default=0,
                     help='absolute warmup, overriding warmup_ratio. The ratio is taken against the '
                          'CONFIGURED schedule, so a run configured for 10 epochs and stopped at 2 '
@@ -516,8 +525,10 @@ def main():
     import collections as _c
     mult = _c.Counter(r.get('sentence') for r in tr_rows)
     _k = sorted(mult.values())
-    print('[%s] rationales: %d distinct over %d rows | multiplicity mean %.2f median %d max %d'
-          % (tag, len(mult), len(tr_rows), sum(_k) / max(1, len(_k)), _k[len(_k) // 2], _k[-1]))
+    # `tag` is not built until after the model is loaded, which is below this point: naming it
+    # here killed six queued arms in ninety seconds with UnboundLocalError.
+    print('rationales: %d distinct over %d rows | multiplicity mean %.2f median %d max %d'
+          % (len(mult), len(tr_rows), sum(_k) / max(1, len(_k)), _k[len(_k) // 2], _k[-1]))
     train_ds = AlpacaSFT(tr_rows, tok, max_len, multiplicity=mult)
     if a.val_limit and len(va_rows) > a.val_limit:
         # deterministic stride, not the head: val is ordered by target, so the first N rows are
@@ -578,7 +589,8 @@ def main():
         # against 77% for a checkpoint with a worse loss. Four readings an epoch make that trap
         # finer-grained, not rarer, so the checkpoints have to survive long enough to be scored by
         # generation rather than by loss. The supervisor strips optimizer state after scoring.
-        save_total_limit=None if (stepwise or a.select != 'val_loss') else 2,
+        save_total_limit=(a.save_total_limit if a.save_total_limit
+                          else (None if (stepwise or a.select != 'val_loss') else 2)),
         load_best_model_at_end=a.select == 'val_loss',
         metric_for_best_model='eval_loss',
         greater_is_better=False,
@@ -590,6 +602,10 @@ def main():
     )
     if a.warmup_steps:
         targs['warmup_steps'] = a.warmup_steps
+    if a.save_total_limit:
+        # load_best_model_at_end would reload a checkpoint this policy may already have deleted
+        targs['save_only_model'] = True
+        targs['load_best_model_at_end'] = False
     if stepwise:
         targs['save_steps'] = eval_steps
         targs['eval_steps'] = eval_steps

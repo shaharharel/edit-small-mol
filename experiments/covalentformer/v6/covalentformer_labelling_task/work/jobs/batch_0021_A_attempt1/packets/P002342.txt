@@ -1,0 +1,37 @@
+PAIR P002342   target Q9NUW8   tanimoto 0.771
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=P(O)(O)c1ccc(Nc2c(-c3ccccc3)nc3ccccn23)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  LYS175.NZ       A      3.49     - | polar/apolar packing
+C06   C  LYS175.CD       A      3.53     - | hydrophobic contact
+C07   C  LYS175.CD       A      3.89     - | hydrophobic contact
+C08   C  LYS175.CE       A      3.98     - | hydrophobic contact
+C12   C  LYS175.CG       A      3.72     - | hydrophobic contact
+C13   C  LYS175.CG       A      3.68     - | hydrophobic contact
+C14   C  LYS175.CE       A      3.67     - | hydrophobic contact
+C15   C  LYS175.CG       A      3.80     - | hydrophobic contact
+C16   C  GLY173.O        A      3.10     - | polar/apolar packing
+C17   C  GLY173.O        A      3.76     - | polar/apolar packing
+C19   C  PRO176.CD       A      3.73     - | hydrophobic contact
+C20   C  PRO176.CG       A      3.68     - | hydrophobic contact
+C25   C  LYS175.CE       A      3.86     - | hydrophobic contact
+C26   C  LYS175.NZ       A      3.53     - | polar/apolar packing
+N18   N  PRO176.CD       A      3.59     - | polar/apolar packing
+O01   O  LYS177.NZ       A      3.62     - | SALT BRIDGE to LYS177.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O04   O  LYS175.NZ       A      2.68     - | SALT BRIDGE to LYS175.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P02   P  LYS175.NZ       A      3.70     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C21, C22, C23, N09, N24, O03
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS175, LYS177, GLY173, PRO176, VAL174
+    6.0 - 8.0 A                                          TYR178, SER172
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=P(O)(O)c1ccc(Nc2c(-c3ccccc3)nc3cc(-c4ccccc4)ccn23)cc1
+EDIT: the analogue adds 6 heavy atoms to the input molecule (26 -> 32)
+site_of_change -- which rows above the edit touches:
+   C21    ATTACHMENT POINT (new group added here)

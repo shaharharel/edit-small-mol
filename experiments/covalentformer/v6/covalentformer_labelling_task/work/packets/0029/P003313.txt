@@ -1,0 +1,39 @@
+PAIR P003313   target Q9H999   tanimoto 0.562
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-22, about 32 months BEFORE the analogue (deposited 2024-11-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(c1ccc(CC(=O)N2CCN(c3ccc(Cl)nn3)CC2)cc1)S(C)(=O)=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C07   C  GLY210.O        A      3.75     - | polar/apolar packing
+C10   C  GLY210.C        A      3.74     - | hydrophobic contact
+C11   C  SER212.OG       A      3.84     - | polar/apolar packing
+C12   C  ARG207.NH2      A      3.55     - | polar/apolar packing
+C13   C  ARG207.NH2      A      3.73     - | polar/apolar packing
+C14   C  ARG207.NH2      A      3.79     - | polar/apolar packing
+C15   C  ARG207.NH2      A      3.65     - | polar/apolar packing
+C17   C  ANP403.O1G      A      3.65     - | contact with cofactor ANP
+C20   C  GLU138.OE1      A      3.20     - | polar/apolar packing
+C22   C  ARG207.NH2      A      3.47     - | polar/apolar packing
+C23   C  VAL194.O        A      3.36     - | polar/apolar packing
+O19   O  SER195.OG       A      2.49   149 | H-bond, good geometry (donor SER195.OG, ROTATABLE-H, acceptor 40 deg off, X-D..A 149 deg)
+O21   O  SER195.OG       A      2.78   136 | H-bond, good geometry (donor SER195.OG, ROTATABLE-H, acceptor 27 deg off, X-D..A 136 deg)
+O24   O  ARG207.NH2      A      2.81   104 | H-bond, good geometry (donor ARG207.NH2, ROTATABLE-H, acceptor 16 deg off, X-D..A 104 deg)
+S18   S  SER195.OG       A      3.21     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C03, C04, C05, C08, C25, C26, CL01, N06, N09, N16, N27, N28
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER195, ARG207, GLU138, GLY210, VAL194, THR211, ANP403*, SER212, THR209, GLY193
+    4.5 - 6.0 A                                          ASN189, MG404*, GLY116, SER192
+    6.0 - 8.0 A                                          ILE196, LEU213, GLY115, GLY20, LEU197, GLY191, VAL208, LEU142, GLY19, GLY214, LEU139, ASP137
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (28): a substitution or a relocation, not a change in size
+analogue SMILES: CCS(=O)(=O)Nc1cccc(CC(=O)N2CCN(c3ccc(Cl)nn3)CC2)c1
+site_of_change -- which rows above the edit touches:
+   C15    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C17    CHANGED
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N16    MOVED (this atom is kept but its attachment point differs in the analogue)

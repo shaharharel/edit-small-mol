@@ -1,0 +1,56 @@
+PAIR P000858   target P30613   tanimoto 0.609
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)c1ccc(S(=O)(=O)N2CCN(S(=O)(=O)c3ccc(O)c(O)c3)CC2)c2nonc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE38.CD2       A      3.53     - | hydrophobic contact
+C1    C  PHE38.CE2       A      3.59     - | hydrophobic contact
+C10   C  PHE38.CD2       C      3.62     - | hydrophobic contact
+C11   C  PHE38.CD2       C      3.57     - | hydrophobic contact
+C12   C  LEU406.CD1      A      3.73     - | hydrophobic contact
+C13   C  LEU406.CD1      A      3.36     - | hydrophobic contact
+C14   C  GLU409.OE1      A      3.07     - | polar/apolar packing
+C15   C  GLU409.OE1      A      3.71     - | polar/apolar packing
+C16   C  GLN405.OE1      A      3.19     - | polar/apolar packing
+C17   C  GLN405.OE1      C      3.05     - | polar/apolar packing
+C2    C  LEU365.O        C      3.43     - | polar/apolar packing
+C3    C  LEU406.CD1      C      3.99     - | hydrophobic contact
+C4    C  ASN330.OD1      C      3.40     - | polar/apolar packing
+C5    C  ASP366.O        C      3.16     - | polar/apolar packing
+C6    C  LEU406.CD1      C      3.57     - | hydrophobic contact
+C7    C  PHE38.CD2       A      3.41     - | hydrophobic contact
+C8    C  PHE38.CZ        C      3.38     - | hydrophobic contact
+C9    C  PHE38.CZ        A      3.43     - | hydrophobic contact
+N     N  ASP366.O        C      3.27     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N1    N  LEU406.CD1      C      3.39     - | polar/apolar packing
+         GLU409.OE1             3.46     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N2    N  GLU409.OE1      C      3.01     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N3    N  PHE38.CD2       A      3.62     - | polar/apolar packing
+N4    N  PHE38.CD2       C      3.60     - | polar/apolar packing
+O     O  PHE38.CE1       C      2.95     - | polar/apolar packing
+O1    O  GLU409.OE1      C      2.43     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor] [CLOSE 2.43/3.0 uncertain]
+O2    O  ASP366.O        A      3.58   163 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 43 deg off, X-D..A 163 deg)
+O3    O  LEU39.CD1       C      3.27     - | polar/apolar packing
+O4    O  GLN405.CB       A      3.59     - | polar/apolar packing
+         GLN405.OE1             3.79     - | polar partner: polar/apolar packing
+O5    O  PHE38.CE1       A      3.76     - | polar/apolar packing
+O6    O  GLN405.CD       C      2.98     - | polar/apolar packing
+         GLN405.OE1             2.99     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+S     S  PHE38.CD1       C      3.91     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU409, PHE38, GLN405, GLU409(A), ASP366, GLN405(A), LEU39, ASN330, LEU406(A), LEU406, PHE38(A), LEU365, LEU39(A), ASP366(A), GLY367, TYR402(A), LEU42, LEU42(A), TYR402, LEU365(A)
+    4.5 - 6.0 A                                          ASN330(A), GLY327, LEU410(A), GLY367(A), HIS41, ILE326, VAL364, LEU410, ARG457, VAL401(A), VAL401
+    6.0 - 8.0 A                                          HIS403(A), ALA368, GLY327(A), HIS41(A), GLU40, PHE407, ARG479, PHE407(A), ILE326(A), THR37(A), ALA400, ARG404(A), ALA400(A), GLU40(A), ARG404, LEU331, HIS403, LYS323, THR37, ARG328, GLU408, VAL364(A), CYS43(A), ALA363, GLU408(A), LYS323(A), LEU331(A), CYS43, ALA368(A), ASN362, ARG457(A), CYS329, ALA413(A), ARG479(A)
+    (X) = on chain X, not the ligand's own chain C
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN(C)c1ccc(S(=O)(=O)N2CCN(S(=O)(=O)c3cc(O)c(O)cc3Nc3cccnc3)CC2)c2nonc12
+EDIT: the analogue adds 7 heavy atoms to the input molecule (32 -> 39)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C15    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,44 @@
+PAIR P000168   target P41148   tanimoto 0.918
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-07-31, about 3 months BEFORE the analogue (deposited 2017-10-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)c1c(O)cc(O)c(Cl)c1CCc1nccn1Cc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAF   C  ASN162.CB       A      3.85     - | hydrophobic contact
+CAG   C  ASN162.CA       A      3.59     - | hydrophobic contact
+CAI   C  PHE195.CE2      A      3.53     - | hydrophobic contact
+CAJ   C  MET154.SD       A      3.53     - | polar/apolar packing
+CAL   C  PHE195.CE2      A      3.35     - | hydrophobic contact
+CAM   C  ASP149.OD2      A      3.63     - | polar/apolar packing
+CAN   C  PHE195.CE1      A      3.55     - | hydrophobic contact
+CAO   C  MET154.CE       A      3.59     - | hydrophobic contact
+CAP   C  PHE195.CG       A      3.46     - | hydrophobic contact
+CAU   C  ASP149.OD2      A      3.58     - | polar/apolar packing
+CAV   C  ASN107.CB       A      3.58     - | hydrophobic contact
+CAX   C  PHE195.CZ       A      3.46     - | hydrophobic contact
+CAZ   C  ILE247.CD1      A      3.94     - | hydrophobic contact
+CL    Cl THR245.OG1      A      3.68     - | polar/apolar packing
+NAQ   N  PHE195.CZ       A      3.42     - | polar/apolar packing
+         MET154.SD              3.75     - | polar partner: polar/apolar packing
+NBA   N  PHE195.CD2      A      3.50     - | polar/apolar packing
+OAB   O  ASN107.ND2      A      3.83     - | polar/apolar packing
+OAC   O  ASP149.OD2      A      2.75   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+OAD   O  ASN107.CB       A      3.45     - | polar/apolar packing
+         ASN107.ND2             3.97     - | polar partner: polar/apolar packing
+OAR   O  ILE247.CD1      A      3.48     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAA, CAH, CAK, CAS, CAT, CAW, CAY
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP149, ALA111, PHE195, ASN107, ILE247, MET154, THR245, ASN162, GLU158, ALA108, TRP223, LEU159, LEU104, LEU163, VAL211, PHE199, GLY198
+    4.5 - 6.0 A                                          GLY153, LEU191, GLU103, VAL152, SER213, VAL209, GLY151, GLY244, LYS161, LEU112, PHE274(B)
+    6.0 - 8.0 A                                          VAL147, THR246, ILE105, SER109, VAL160, GLN273(B), ASP110, ALA202, ILE166, SER106, TYR200, THR150, GLN194, GLY196, LEU249, THR148, VAL197, THR155, SER225, PHE100, THR212, ILE210, SER201, GLU224, GLU157, GLY164, THR248, VAL134
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (27 -> 30)
+analogue SMILES: COC(=O)c1c(O)cc(O)c(C(=O)OC)c1CCc1nccn1Cc1ccccc1
+site_of_change -- which rows above the edit touches:
+   CAW    ATTACHMENT POINT (new group added here)
+   CL     CHANGED

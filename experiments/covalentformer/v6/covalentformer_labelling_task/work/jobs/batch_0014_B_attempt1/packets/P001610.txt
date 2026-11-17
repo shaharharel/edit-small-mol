@@ -1,0 +1,49 @@
+PAIR P001610   target Q16539   tanimoto 0.770
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(OC)c(CCC(=O)Nc2cc(-c3nc(SC)[nH]c3-c3ccc(F)cc3)ccn2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  GLY110.C        A      3.96     - | hydrophobic contact
+CAE   C  LYS53.CB        A      3.72     - | hydrophobic contact
+CAF   C  ALA51.O         A      3.42     - | polar/apolar packing
+CAG   C  THR106.CG2      A      3.50     - | hydrophobic contact
+CAH   C  LYS53.CE        A      3.91     - | hydrophobic contact
+CAI   C  PHE169.CE1      A      3.49     - | hydrophobic contact
+CAK   C  GLY110.O        A      3.90     - | polar/apolar packing
+CAL   C  GLY110.O        A      3.38     - | polar/apolar packing
+CAM   C  GLY110.O        A      3.80     - | polar/apolar packing
+CAR   C  VAL30.CG2       A      3.92     - | hydrophobic contact
+CAS   C  MET109.O        A      3.25     - | polar/apolar packing
+CAT   C  MET109.O        A      3.52     - | polar/apolar packing
+CAU   C  LYS53.NZ        A      3.73     - | polar/apolar packing
+CAW   C  LYS53.CE        A      3.81     - | hydrophobic contact
+CAX   C  PHE169.CZ       A      3.56     - | hydrophobic contact
+CAZ   C  PHE169.CD2      A      3.50     - | hydrophobic contact
+CBB   C  PHE169.CE2      A      3.35     - | hydrophobic contact
+CBD   C  ALA51.CB        A      3.51     - | hydrophobic contact
+CBE   C  PHE169.CE2      A      3.64     - | hydrophobic contact
+CBG   C  MET109.O        A      3.69     - | polar/apolar packing
+CBI   C  ALA51.CB        A      3.31     - | hydrophobic contact
+FAD   F  VAL105.N        A      3.14     - | polar/apolar packing
+NAY   N  LYS53.NZ        A      3.40     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+NBA   N  PHE169.CE2      A      3.33     - | polar/apolar packing
+NBC   N  MET109.O        A      2.87   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 31 deg off, X-D..A 117 deg)
+NBH   N  MET109.N        A      3.01   112 | H-bond, good geometry (donor MET109.N, FIXED-H, acceptor 10 deg off, X-D..A 112 deg)
+OAP   O  VAL30.CG1       A      3.82     - | polar/apolar packing
+SAV   S  TYR35.CZ        A      3.81     - | polar/apolar packing
+         TYR35.OH               3.89     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAB, CAN, CAO, CAQ, CBF, OAC, OAJ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET109, VAL105, LEU104, ALA51, PHE169, GLY110, LYS53, HIS107, THR106, VAL30, TYR35, VAL38, LEU108, LEU86, ALA111, GLY170, LEU75, ASN115
+    4.5 - 6.0 A                                          VAL52, GLU71, ASP112, ASP88, GLY85, ILE84, GLY31, ALA40, ASP168, LEU87
+    6.0 - 8.0 A                                          VAL50, TYR103, SER32, LEU167, SER37, CYS39, GLY36, LYS54, ARG49, LEU55, ALA157, VAL89, PRO29, SER28, SER154, LEU72
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1ccc(OC)c(CCC(=O)Nc2cc(-c3nc(S(C)=O)[nH]c3-c3ccc(F)cc3)ccn2)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (35 -> 36)
+site_of_change -- which rows above the edit touches:
+   SAV    ATTACHMENT POINT (new group added here)

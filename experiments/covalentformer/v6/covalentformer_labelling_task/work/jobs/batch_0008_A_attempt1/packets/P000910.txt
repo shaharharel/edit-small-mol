@@ -1,0 +1,53 @@
+PAIR P000910   target P50053   tanimoto 0.625
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H]1[C@H](O)CN1c1nc(N2C[C@@H]3[C@@H](CC(=O)O)[C@@H]3C2)cc(C(F)(F)F)c1C#N
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE260.CB       A      3.47     - | hydrophobic contact
+C10   C  THR253.CG2      A      3.93     - | hydrophobic contact
+C11   C  THR253.CB       A      3.91     - | hydrophobic contact
+C13   C  ALA226.CB       A      3.93     - | hydrophobic contact
+C14   C  THR253.O        A      3.45     - | polar/apolar packing
+C15   C  THR253.O        A      3.25     - | polar/apolar packing
+C16   C  THR253.O        A      3.16     - | polar/apolar packing
+C17   C  CYS289.SG       A      3.89     - | polar/apolar packing
+C18   C  ALA244.CB       A      3.67     - | hydrophobic contact
+C2    C  ALA226.O        A      3.61     - | polar/apolar packing
+C3    C  ALA226.O        A      3.48     - | polar/apolar packing
+C4    C  ALA226.O        A      3.28     - | polar/apolar packing
+C5    C  ALA226.O        A      3.61     - | polar/apolar packing
+C6    C  ALA226.O        A      3.98     - | polar/apolar packing
+C7    C  CYS289.SG       A      3.75     - | polar/apolar packing
+C8    C  CYS289.SG       A      3.82     - | polar/apolar packing
+C9    C  ALA226.CA       A      3.78     - | hydrophobic contact
+F1    F  PRO246.CA       A      3.38     - | hydrophobic contact
+F2    F  CYS289.SG       A      3.64     - | polar/apolar packing
+F3    F  GLU227.CB       A      3.29     - | hydrophobic contact
+N1    N  ALA226.O        A      3.55     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+N2    N  ALA226.CA       A      3.53     - | polar/apolar packing
+         ALA226.O               3.94     - | polar partner: polar/apolar packing
+N3    N  ALA226.CB       A      3.75     - | polar/apolar packing
+N4    N  PHE245.N        A      3.02   115 | H-bond, good geometry (donor PHE245.N, FIXED-H, acceptor 29 deg off, X-D..A 115 deg)
+O1    O  GLY257.N        A      3.09   109 | H-bond, good geometry (donor GLY257.N, FIXED-H, acceptor 11 deg off, X-D..A 109 deg)
+O2    O  ARG108.NE       A      2.84     - | SALT BRIDGE to ARG108.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3    O  ALA226.O        A      2.77   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA226, ARG108, GLY255, PHE245, GLY257, THR253, GLY229, GLU227, ALA244, PRO246, GLY286, PRO247, CYS282, PHE260, ALA256, LEU254, ALA224, TRP225, CYS289, ALA230, ALA285, VAL250
+    4.5 - 6.0 A                                          ASP27(B), ASP258, GLU228, ILE110, GLY281, GLN283, LYS287, SER242, ASP243, CYS223
+    6.0 - 8.0 A                                          GLY290, ASN261, ASN105, THR259, ASP231, ASN45, ASN107, GLU173, VAL284, GLY106, LEU278, LYS288, ASP252, ASN42, LYS193, GLU29(B), VAL251, HIS241, ARG249, THR109, ARG279, PRO248, PHE294, ALA204
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H]1[C@H](O)CN1c1nc(N2C[C@@H]3[C@@H](CC(=O)O)[C@@H]3C2)cc(C(F)(F)F)n1
+EDIT: the analogue removes 2 heavy atoms from the input molecule (28 -> 26)
+site_of_change -- which rows above the edit touches:
+   C18    CHANGED
+   C5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     CHANGED
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N4     CHANGED

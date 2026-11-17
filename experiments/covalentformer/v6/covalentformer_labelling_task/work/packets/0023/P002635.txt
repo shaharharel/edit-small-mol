@@ -1,0 +1,44 @@
+PAIR P002635   target B7LXC3   tanimoto 0.907
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-08-27, 1 day BEFORE the analogue (deposited 2023-08-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc(=O)[nH]cc1C#CCNS(=O)(=O)C1CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  TYR25.CD2       A      3.77     - | hydrophobic contact
+C04   C  TYR25.CD2       A      3.53     - | hydrophobic contact
+C07   C  PHE185.CE2      A      3.56     - | hydrophobic contact
+C08   C  PHE185.CZ       A      3.94     - | hydrophobic contact
+C09   C  ALA140.CB       A      3.82     - | hydrophobic contact
+C10   C  VAL156.O        A      3.34     - | polar/apolar packing
+C11   C  VAL156.O        A      3.18     - | polar/apolar packing
+C17   C  PHE185.CE2      A      3.85     - | hydrophobic contact
+C18   C  GLY239.CA       A      3.64     - | hydrophobic contact
+N01   N  HIS26.O         A      2.70   129 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 129 deg)
+N03   N  HIS26.N         A      3.01   117 | H-bond, good geometry (donor HIS26.N, FIXED-H, acceptor 12 deg off, X-D..A 117 deg)
+N06   N  PHE185.CD2      A      3.58     - | polar/apolar packing
+N12   N  ASP141.OD2      A      2.55   104 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 26 deg off, X-D..A 104 deg)
+O05   O  HIS26.ND1       A      3.23   114 | H-bond, good geometry (donor HIS26.ND1, FIXED-H, acceptor 12 deg off, X-D..A 114 deg)
+O14   O  LYS10.NZ        A      2.89   115 | H-bond, good geometry (donor LYS10.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+O15   O  ASN12.ND2       A      2.95   128 | H-bond, good geometry (donor ASN12.ND2, ROTATABLE-H, acceptor 8 deg off, X-D..A 128 deg)
+S13   S  ASN12.ND2       A      3.83     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP141, HIS26, LYS10, ASN12, VAL156, PHE32, ALA140, TYR25, PHE185, GLY239, LEU28, GLY24, THR240, THR30, LEU15, GLY157
+    4.5 - 6.0 A                                          THR181, THR27, GLY155, GLY103, CYS211, GLN20
+    6.0 - 8.0 A                                          LYS186, THR238, GLU158, ILE17, GLY139, PHE14, ALA153, VAL142, ASN209, GLY241, LEU31, PRO182, VAL144, ADP301*, LEU11, GLY19, GLY105, ASP23, SER108, GLN29, ARG21, PRO143, LEU104, GLU154, LEU136, LEU190, PHE145, ILE184, TYR16
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (18 -> 20)
+analogue SMILES: Nc1nc(=O)[nH]cc1C#CCNS(=O)(=O)C1CCCC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C17 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)
+   C17    ATTACHMENT POINT (new group added here)

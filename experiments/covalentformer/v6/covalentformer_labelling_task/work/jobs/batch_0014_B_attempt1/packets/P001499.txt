@@ -1,0 +1,44 @@
+PAIR P001499   target P09874   tanimoto 0.914
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)c1cccc2c1O/C(=C\c1ccc(OCCN3CCOCC3)cc1)C2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY863.O        C      3.04     - | polar/apolar packing
+C1    C  TYR907.CE2      C      3.64     - | hydrophobic contact
+C10   C  ASP766.CG       C      3.53     - | hydrophobic contact
+C12   C  ARG878.NH2      C      3.27     - | polar/apolar packing
+C15   C  TYR889.CE2      C      3.26     - | hydrophobic contact
+C16   C  TYR889.CE2      C      3.30     - | hydrophobic contact
+C17   C  TYR907.OH       C      3.01     - | polar/apolar packing
+C18   C  TYR907.OH       C      3.38     - | polar/apolar packing
+C19   C  TYR907.CE2      C      3.89     - | hydrophobic contact
+C2    C  TYR907.CE2      C      3.46     - | hydrophobic contact
+C20   C  ALA898.CB       C      3.52     - | hydrophobic contact
+C21   C  SER904.OG       C      3.28     - | polar/apolar packing
+C3    C  TYR907.OH       C      3.30     - | polar/apolar packing
+C4    C  TYR907.CE1      C      3.72     - | hydrophobic contact
+C5    C  TYR907.CE1      C      4.00     - | hydrophobic contact
+C6    C  TYR907.CE1      C      3.71     - | hydrophobic contact
+C9    C  TYR889.OH       C      3.24     - | polar/apolar packing
+N     N  GLY863.O        C      2.50   101 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 101 deg)
+O     O  HIS862.ND1      C      2.48   107 | polar contact, geometry poor (donor HIS862.ND1, FIXED-H, acceptor 65 deg off, X-D..A 107 deg)
+O1    O  TYR907.CE1      C      3.44     - | polar/apolar packing
+         TYR907.OH              3.80     - | polar partner: polar/apolar packing
+O3    O  ARG878.NH2      C      2.78   111 | H-bond, good geometry (donor ARG878.NH2, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+O4    O  GLU988.OE2      C      3.04     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C14, C7, C8, N1, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS862, GLY863, ARG878, TYR907, GLU988, TYR889, SER904, ALA898, ASP766, TYR896, LYS903, ASP770, PHE897, ASN868
+    4.5 - 6.0 A                                          TRP861, ILE872, SER864, ILE879, ALA880, LEU877, GLY888, ASN987, MET890, GLY876, GLY894, PRO881
+    6.0 - 8.0 A                                          ALA905, MET900, ILE919, TYR710, ILE895, ASN767, TYR989, GLY871, CYS908, VAL762, ASP899, GLU763, GLN759, THR887, LEU920, ASN906, ARG865, LEU984, GLY892, ILE990, PHE891, SER902, VAL901, LEU765, PHE869, LYS893, LEU769, TYR986, LEU860, ALA884, GLN875
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: NC(=O)c1cccc2c1O/C(=C\c1ccc(OCCCN3CCOCC3)cc1)C2=O
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+site_of_change -- which rows above the edit touches:
+   C10    ATTACHMENT POINT (new group added here)
+   N1     ATTACHMENT POINT (new group added here)

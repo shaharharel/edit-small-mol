@@ -1,0 +1,54 @@
+PAIR P000772   target Q15596   tanimoto 0.859
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-10-01, 1 day BEFORE the analogue (deposited 2024-10-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=C1/C(=C\C=C2/CCC[C@]3(C)[C@@H]([C@H](C)CC#C[Si](C)(C)C(C)(C)C)CC[C@@H]23)C[C@@H](O)C[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU261.CD2      A      3.96     - | hydrophobic contact
+C10   C  SER303.CB       A      3.26     - | hydrophobic contact
+C11   C  SER303.CB       A      3.45     - | hydrophobic contact
+C12   C  SER303.CB       A      3.62     - | hydrophobic contact
+C13   C  CYS316.SG       A      3.56     - | polar/apolar packing
+C14   C  TYR175.OH       A      3.56     - | polar/apolar packing
+C15   C  TYR175.CE2      A      3.81     - | hydrophobic contact
+C16   C  SER265.OG       A      3.70     - | polar/apolar packing
+C17   C  SER303.CB       A      3.82     - | hydrophobic contact
+C18   C  SER265.OG       A      3.26     - | polar/apolar packing
+C2    C  TRP314.CD2      A      3.48     - | hydrophobic contact
+C21   C  VAL262.CG2      A      3.70     - | hydrophobic contact
+C23   C  HIS333.CD2      A      3.30     - | hydrophobic contact
+C25   C  HIS423.NE2      A      3.38     - | polar/apolar packing
+C26   C  HIS423.NE2      A      3.00     - | polar/apolar packing
+C29   C  HIS333.NE2      A      3.11     - | polar/apolar packing
+C3    C  TRP314.CE2      A      3.71     - | hydrophobic contact
+C30   C  HIS423.NE2      A      2.98     - | polar/apolar packing
+C31   C  LEU440.CD2      A      3.55     - | hydrophobic contact
+C32   C  VAL262.CG2      A      3.69     - | hydrophobic contact
+C33   C  LEU255.CD1      A      3.83     - | hydrophobic contact
+C4    C  TRP314.CZ2      A      3.96     - | hydrophobic contact
+C6    C  VAL328.CG2      A      3.73     - | hydrophobic contact
+C8    C  LEU341.CD2      A      3.74     - | hydrophobic contact
+C9    C  LEU341.CD2      A      3.83     - | hydrophobic contact
+O19   O  SER265.OG       A      2.78   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 119 deg)
+O20   O  TYR175.OH       A      2.94   115 | H-bond, good geometry (donor TYR175.OH, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+SI27  Si HIS423.NE2      A      3.47     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C22, C24, C28, C5, C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER265, ARG302, TYR175, SER306, HIS423, HIS333, SER303, TYR427, TRP314, LEU440, CYS316, PHE448, ILE299, LEU337, VAL262, LEU430, VAL328, LEU261, LEU341, LEU255, LEU258, ILE296, TYR179, TYR323, MET300, ALA331, PHE182, ALA259
+    4.5 - 6.0 A                                          GLN426, VAL444, LEU338, GLN305, ASN304, GLN345, PHE307
+    6.0 - 8.0 A                                          ILE298, TYR264, VAL269, GLY332, ILE266, LYS268, SER263, CYS324, ARG428, ASP260, SER424, SER315, LEU301, MET254, ASP327, ASP176, PHE321, SER313, HIS436, THR174, LYS425, GLU422, SER431, THR441, HIS257, GLN439, LEU252, LYS322, PHE185, SER429, PRO256, LEU419, SER437, ILE325, THR329, LEU445, GLU297, ALA295, LYS330
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (33 -> 30)
+analogue SMILES: C=C1/C(=C\C=C2/CCC[C@]3(C)[C@@H]([C@H](C)CC#C[Si](C)(C)C)CC[C@@H]23)C[C@@H](O)C[C@@H]1O
+site_of_change -- which rows above the edit touches:
+   C31    CHANGED
+   C32    CHANGED
+   C33    CHANGED

@@ -1,0 +1,40 @@
+PAIR P002125   target Q08210   tanimoto 0.797
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cn(C2CC2)c(=O)c2nn(C)c(Cc3ccc(C(F)(F)F)nc3)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS175.CB       A      3.56     - | hydrophobic contact
+C03   C  VAL532.O        A      3.57     - | polar/apolar packing
+C04   C  VAL532.O        A      3.82     - | polar/apolar packing
+C06   C  CYS184.O        A      3.87     - | polar/apolar packing
+C08   C  CYS175.SG       A      3.97     - | polar/apolar packing
+C15   C  VAL532.CG1      A      3.97     - | hydrophobic contact
+C16   C  ARG265.NE       A      3.55     - | polar/apolar packing
+C17   C  GLY181.O        A      3.30     - | polar/apolar packing
+C19   C  HIS185.CB       A      3.56     - | hydrophobic contact
+C20   C  TYR528.OH       A      3.70     - | polar/apolar packing
+C21   C  ILE263.CG2      A      3.75     - | hydrophobic contact
+C22   C  HIS185.CB       A      3.65     - | hydrophobic contact
+C24   C  PHE227.CZ       A      3.32     - | hydrophobic contact
+F10   F  PHE171.CB       A      3.20     - | hydrophobic contact
+F11   F  LEU191.CD1      A      3.78     - | hydrophobic contact
+F12   F  CYS175.SG       A      3.25     - | polar/apolar packing
+N02   N  VAL532.O        A      3.49     - | polar contact [INCOMPAT: ligand acceptor vs VAL acceptor]
+N18   N  GLY181.O        A      3.61     - | polar/apolar packing
+N26   N  ARG265.NE       A      3.10   108 | H-bond, good geometry (donor ARG265.NE, FIXED-H, acceptor 57 deg off, X-D..A 108 deg)
+O25   O  ARG265.NE       A      2.66   100 | H-bond, good geometry (donor ARG265.NE, FIXED-H, acceptor 18 deg off, X-D..A 100 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C07, C09, C14, C23, N13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG265, GLY181, PHE171, CYS175, PHE227, LEU187, PHE188, VAL532, HIS185, CYS184, TYR528, TYR168, ILE263, LEU191, LEU176, LEU172, LEU531, FMN1002*, GLU182
+    4.5 - 6.0 A                                          ILE272, MET536, GLY535, ASP180, PHE533, LEU167, GLY226, LYS173, ASP169
+    6.0 - 8.0 A                                          LEU197, ASP186, ILE179, ILE170, ILE183, CYS276, ASN274, ASN534, PHE174, PHE264, LEU189, LYS177, ILE273, SER529, CYS530, ILE196, VAL267, SER477, ARG262
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (26 -> 28)
+analogue SMILES: Cn1nc2c(=O)n(C3CC3)cc(C3CC3)c2c1Cc1ccc(C(F)(F)F)nc1
+site_of_change -- which rows above the edit touches:
+   C23    ATTACHMENT POINT (new group added here)
+   C24    CHANGED

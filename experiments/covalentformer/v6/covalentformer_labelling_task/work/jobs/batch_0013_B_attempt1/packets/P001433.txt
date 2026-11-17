@@ -1,0 +1,50 @@
+PAIR P001433   target G7CNL4   tanimoto 0.617
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(Oc1ccc(-c2cn(C)cn2)cc1)C(=O)Nc1nc(-c2ccc(Br)cc2)c[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br ASN149.ND2      A      3.20     - | polar/apolar packing
+C01   C  MET290.SD       A      3.55     - | polar/apolar packing
+C04   C  GLY285.CA       A      3.58     - | hydrophobic contact
+C05   C  GLU318.OE1      A      3.99     - | polar/apolar packing
+C06   C  ALA145.CB       A      3.56     - | hydrophobic contact
+C07   C  ALA145.CB       A      3.92     - | hydrophobic contact
+C09   C  GLY285.CA       A      3.49     - | hydrophobic contact
+C10   C  ALA145.N        A      3.90     - | polar/apolar packing
+C11   C  ALA145.CA       A      3.92     - | hydrophobic contact
+C13   C  ASN173.CG       A      3.28     - | hydrophobic contact
+C14   C  ASP143.OD2      A      3.37     - | polar/apolar packing
+C16   C  GLU318.OE2      A      3.17     - | polar/apolar packing
+C19   C  GLU318.OE2      A      3.51     - | polar/apolar packing
+C22   C  GLU318.OE2      A      3.64     - | polar/apolar packing
+C29   C  HIS146.CD2      A      3.60     - | hydrophobic contact
+C30   C  HIS146.CB       A      3.89     - | hydrophobic contact
+N12   N  THR144.O        A      3.70     - | polar/apolar packing
+N15   N  ALA145.N        A      3.93     - | polar/apolar packing
+N18   N  GLU318.OE2      A      3.74     - | polar/apolar packing
+N20   N  ALA145.CB       A      3.76     - | polar/apolar packing
+N23   N  GLU318.OE2      A      2.61   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 121 deg)
+O03   O  GLY285.CA       A      3.22     - | polar/apolar packing
+         GLU318.N               3.98     - | polar partner: polar/apolar packing
+O17   O  GLU318.OE2      A      2.24     - | short polar [SHORT 2.24 uncertain]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C08, C21, C24, C25, C26, C27
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU318, ASN149, GLY285, ASN173, ASP143, MET290, ALA145, HIS146, THR144, VAL316, LYS192, ASP234, MET284
+    4.5 - 6.0 A                                          THR203, GLY194, PRO317, GLY319, GLY172, ARG93, SER286, HIS148
+    6.0 - 8.0 A                                          GLY283, VAL206, CYS201, ALA207, ALA69, MET255, ARG150, ALA147, VAL174, VAL195, VAL142, VAL152, THR202, VAL193, MET70, LYS151, GLY196, ALA118, VAL141, ALA289, VAL121, VAL119, VAL209, LEU315, LEU287, ILE200
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(Oc1ccc(-c2cn(C)cn2)cc1)C(=O)Nc1ccccc1
+EDIT: the analogue removes 6 heavy atoms from the input molecule (30 -> 24)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C19    CHANGED
+   C21    CHANGED
+   C22    CHANGED
+   N20    CHANGED
+   N23    CHANGED

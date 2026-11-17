@@ -1,0 +1,41 @@
+PAIR P000597   target Q96MU7   tanimoto 0.537
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-06, 7 days BEFORE the analogue (deposited 2020-04-13).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H]1CO[C@H](c2ccccc2Cl)CN1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  SER378.O        A      3.43     - | polar/apolar packing
+C02   C  SER378.O        A      3.37     - | polar/apolar packing
+C04   C  LEU439.CD2      A      3.88     - | hydrophobic contact
+C05   C  LEU439.CD2      A      4.00     - | hydrophobic contact
+C06   C  PRO431.CD       A      3.93     - | hydrophobic contact
+C07   C  LEU439.CD2      A      3.46     - | hydrophobic contact
+C08   C  SER435.O        A      3.59     - | polar/apolar packing
+C09   C  MET434.CB       A      3.28     - | hydrophobic contact
+C10   C  MET434.CG       A      3.70     - | hydrophobic contact
+C11   C  PRO431.CD       A      3.64     - | hydrophobic contact
+C14   C  TRP428.CB       A      3.71     - | hydrophobic contact
+CL1   Cl PRO431.CG       A      3.69     - | hydrophobic contact
+N03   N  SER378.O        A      3.71     - | polar/apolar packing
+O13   O  LEU439.CD2      A      3.54     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET434, SER378, LEU439, SER435, TRP428, PRO431, ASN363, TRP377, MET438, LEU380, ASN367, VAL429
+    4.5 - 6.0 A                                          LEU430, THR379, ALA436
+    6.0 - 8.0 A                                          SER362, ASP476, LYS361, LYS437, GLY433, ARG404, VAL368, ASN364, ILE426, VAL376, ALA371, ILE360, GLY440, LEU370, HIS427, PHE401, PRO381, ALA432
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (14 -> 15)
+analogue SMILES: CC1(C)CO[C@H](c2ccccc2Cl)CN1
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 1).
+site_of_change -- which rows above the edit touches:
+   C02    ATTACHMENT POINT (new group added here)

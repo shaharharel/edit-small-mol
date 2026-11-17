@@ -1,0 +1,42 @@
+PAIR P003181   target P54274   tanimoto 0.676
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-11-11, 4 days BEFORE the analogue (deposited 2024-11-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOc1ccc(S(=O)(=O)O)c2ccccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ILE109.CG2      A      3.47     - | hydrophobic contact
+C1    C  HIS110.CE1      A      3.61     - | hydrophobic contact
+C10   C  ILE109.CD1      A      3.76     - | hydrophobic contact
+C11   C  GLN127.CG       A      3.86     - | hydrophobic contact
+C2    C  GLN127.NE2      A      3.66     - | polar/apolar packing
+C3    C  GLN127.NE2      A      3.57     - | polar/apolar packing
+C4    C  GLN127.NE2      A      3.80     - | polar/apolar packing
+C5    C  ARG102.NH1      A      3.41     - | polar/apolar packing
+C6    C  ARG102.NH1      A      3.38     - | polar/apolar packing
+C7    C  THR130.OG1      A      3.35     - | polar/apolar packing
+C8    C  THR130.OG1      A      3.33     - | polar/apolar packing
+C9    C  CYS126.CB       A      3.54     - | hydrophobic contact
+O     O  GLU106.CG       A      3.76     - | polar/apolar packing
+O1    O  ARG131.NH1      A      2.88     - | SALT BRIDGE to ARG131.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ARG102.NH1      A      2.92     - | SALT BRIDGE to ARG102.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3    O  PHE142.CD1      A      3.35     - | polar/apolar packing
+         ARG131.NH1             3.35     - | polar partner: SALT BRIDGE to ARG131.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S     S  ARG131.NH1      A      3.56     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG131, ARG102, THR130, PHE142, ILE109, CYS126, GLN127, HIS110, GLU106, ALA105
+    4.5 - 6.0 A                                          LEU86, ILE123, PHE128
+    6.0 - 8.0 A                                          ALA107, ILE157, GLN141, PHE98, THR101, ILE125, ASN103, THR122, LEU79, LEU129, SER153, TYR124, ILE108, SER104, GLU143, ALA134, ILE132, CYS83, GLY111
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (17 -> 22)
+analogue SMILES: O=S(=O)(O)c1ccc(OCc2ccccc2)c2ccccc12
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   C1     ATTACHMENT POINT (new group added here)

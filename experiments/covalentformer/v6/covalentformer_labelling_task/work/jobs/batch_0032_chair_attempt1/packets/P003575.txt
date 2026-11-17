@@ -1,0 +1,50 @@
+PAIR P003575   target Q9H999   tanimoto 0.514
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-09, about 3 months BEFORE the analogue (deposited 2024-11-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)OCC(=O)Nc1ccc(CC(=O)N2CCN(c3ccc(Cl)nn3)CC2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C07   C  SER212.OG       A      3.99     - | polar/apolar packing
+C08   C  SER212.OG       A      3.93     - | polar/apolar packing
+C10   C  ARG207.NH2      A      3.78     - | polar/apolar packing
+C12   C  ARG207.NH2      A      3.53     - | polar/apolar packing
+C13   C  VAL194.O        A      3.25     - | polar/apolar packing
+C14   C  SER195.OG       A      3.19     - | polar/apolar packing
+C15   C  SER195.OG       A      3.42     - | polar/apolar packing
+C17   C  SER195.OG       A      2.72     - | polar/apolar packing [CLOSE 2.72/3.2 uncertain]
+C18   C  GLU138.OE1      A      3.22     - | polar/apolar packing
+C20   C  SER195.OG       A      3.58     - | polar/apolar packing
+C21   C  LEU197.CD2      A      3.74     - | hydrophobic contact
+C24   C  ARG207.NH2      A      3.56     - | polar/apolar packing
+C25   C  ARG207.NH2      A      3.55     - | polar/apolar packing
+C27   C  GLY210.O        A      3.94     - | polar/apolar packing
+C28   C  GLY210.O        A      3.53     - | polar/apolar packing
+N09   N  GLY210.O        A      3.89     - | polar/apolar packing
+N16   N  SER195.OG       A      3.10   167 | H-bond, good geometry (donor SER195.OG, ROTATABLE-H, acceptor 57 deg off, X-D..A 167 deg)
+O19   O  GLU138.OE1      A      3.07     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O22   O  SER195.OG       A      2.79   111 | H-bond, good geometry (donor SER195.OG, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+O23   O  SER195.OG       A      2.65   133 | H-bond, good geometry (donor SER195.OG, ROTATABLE-H, acceptor 23 deg off, X-D..A 133 deg)
+O26   O  ARG207.NH2      A      2.74   113 | H-bond, good geometry (donor ARG207.NH2, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C03, C04, C05, C11, CL01, N06, N29, N30
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER195, ARG207, GLU138, VAL194, GLY210, THR211, ASN189, LEU197, SER212, THR209, LEU139
+    4.5 - 6.0 A                                          GLY193, MG403*, LEU142
+    6.0 - 8.0 A                                          ILE196, GLY116, SER192, ASP137, ASP140, GLY115, LEU213, LYS206, ADP405*, VAL208, GLY191, VAL187, VAL320, ILE190, THR114, ASP17, VAL143, VAL188
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (30 -> 29)
+analogue SMILES: CCS(=O)(=O)Nc1ccc(CC(=O)N2CCN(c3ccc(Cl)nn3)CC2)cc1F
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C14 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C14    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C20    CHANGED
+   C21    CHANGED
+   N16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O19    CHANGED
+   O22    CHANGED
+   O23    CHANGED

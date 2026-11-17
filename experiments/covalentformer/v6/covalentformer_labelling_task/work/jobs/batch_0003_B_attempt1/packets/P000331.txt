@@ -1,0 +1,52 @@
+PAIR P000331   target A3FQ16   tanimoto 0.743
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-18, 1 day BEFORE the analogue (deposited 2025-03-19).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(-c2cc3cnc(Nc4cccc(S(=O)(=O)N(C)C)c4)nc3n(C)c2=O)c(Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  VAL90.CG1       A      3.81     - | hydrophobic contact
+C10   C  GLU159.OE2      A      3.67     - | polar/apolar packing
+C11   C  GLU159.OE2      A      3.85     - | polar/apolar packing
+C12   C  LEU82.CD1       A      3.99     - | hydrophobic contact
+C13   C  GLU153.O        A      3.14     - | polar/apolar packing
+C14   C  ALA103.CB       A      3.61     - | hydrophobic contact
+C15   C  ALA103.CB       A      3.97     - | hydrophobic contact
+C19   C  LEU138.CD2      A      3.51     - | hydrophobic contact
+C2    C  VAL90.CG2       A      3.89     - | hydrophobic contact
+C20   C  LEU138.CD2      A      3.80     - | hydrophobic contact
+C21   C  ILE150.CD1      A      3.78     - | hydrophobic contact
+C22   C  LYS105.CE       A      3.51     - | hydrophobic contact
+C23   C  MET136.SD       A      3.63     - | polar/apolar packing
+C4    C  LEU205.CD1      A      3.43     - | hydrophobic contact
+C5    C  TYR155.O        A      3.43     - | polar/apolar packing
+C6    C  TYR155.O        A      3.09     - | polar/apolar packing
+CL1   Cl ALA103.O        A      3.35     - | polar/apolar packing
+N1    N  VAL90.CG1       A      3.78     - | polar/apolar packing
+N2    N  LEU205.CD1      A      3.58     - | polar/apolar packing
+N3    N  TYR155.O        A      2.84   127 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 127 deg)
+N5    N  TYR155.N        A      3.11   117 | H-bond, good geometry (donor TYR155.N, FIXED-H, acceptor 6 deg off, X-D..A 117 deg)
+O1    O  VAL90.CG2       A      3.30     - | polar/apolar packing
+O2    O  LEU82.O         A      3.00     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+O3    O  GLY83.N         A      3.78     - | polar/apolar packing
+O4    O  ILE150.CG2      A      3.35     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16, C17, C18, C3, C7, C8, C9, N4, S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR155, LEU82, GLU153, VAL90, ALA103, ILE150, LEU205, LYS105, LEU138, MET136, GLU159, GLY83, LEU154, LEU222, ILE218, GLY152, VAL104, ASP219
+    4.5 - 6.0 A                                          PHE220, LEU127, THR156, VAL151, LYS84, GLU202, GLY221, GLY85, GLY158, GLY157
+    6.0 - 8.0 A                                          LYS137, SER86, VAL124, LEU91, MET81, PHE87, TYR102, GLY88, LEU206, ASP162, ILE107, GLU89, PHE226, VAL106, GLU140, ASN203, TYR149, ILE141, LYS216, ILE217, GLU207, PHE139, LYS92, ILE204
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (34 -> 37)
+analogue SMILES: COc1ccc(-c2cc3cnc(Nc4cccc(S(=O)(=O)N5CCNCC5)c4)nc3n(C)c2=O)c(Cl)c1
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    CHANGED
+   N4     CHANGED
+   S1     ATTACHMENT POINT (new group added here)

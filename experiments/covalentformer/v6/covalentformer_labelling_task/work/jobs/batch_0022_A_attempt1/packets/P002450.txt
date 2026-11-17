@@ -1,0 +1,50 @@
+PAIR P002450   target P29476   tanimoto 0.727
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Fc1cccc(CCCNCCc2ccnc(-n3ccnc3)n2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  HEM750.FE       A      3.12     - | near FE
+C04   C  PRO565.O        A      3.59     - | polar/apolar packing
+C05   C  HEM750.FE       A      3.10     - | near FE
+C12   C  VAL567.CG2      A      3.17     - | hydrophobic contact
+C14   C  VAL567.CG2      A      3.53     - | hydrophobic contact
+C15   C  GLN478.CD       A      3.31     - | hydrophobic contact
+C16   C  GLN478.OE1      A      3.38     - | polar/apolar packing
+C17   C  HEM750.O2A      A      3.18     - | contact with cofactor HEM
+C18   C  HEM750.O1D      A      3.34     - | contact with cofactor HEM
+C2'   C  TYR706.OH       A      3.82     - | polar/apolar packing
+C20   C  HEM750.O2A      A      3.46     - | contact with cofactor HEM
+C21   C  HEM750.O1D      A      3.80     - | contact with cofactor HEM
+C22   C  HEM750.O1D      A      3.52     - | contact with cofactor HEM
+C3'   C  MET336.CE       A      3.76     - | hydrophobic contact
+C4'   C  TRP306.CH2      B      3.62     - | hydrophobic contact
+C5'   C  TRP306.CZ3      B      3.59     - | hydrophobic contact
+F7'   F  LEU337.CD2      A      3.14     - | hydrophobic contact
+N01   N  HEM750.FE       A      2.10     - | METAL COORDINATION to FE in HEM750
+         HEM750.ND              2.85     - | polar partner: contact with cofactor HEM
+N03   N  VAL567.CG2      A      3.67     - | polar/apolar packing
+N11   N  PRO565.CB       A      3.36     - | polar/apolar packing
+         ALA566.N               3.70     - | polar partner: polar/apolar packing
+N13   N  VAL567.CG2      A      3.18     - | polar/apolar packing
+         GLU592.OE1             3.83     - | polar partner: polar/apolar packing
+N19   N  HEM750.O1D      A      2.55     - | contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C6'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HEM750*, LEU337, VAL567, GLN478, MET336, PRO565, TRP306(B), ALA566, TYR706, GLU592, ARG414, TRP678, GLY586, PHE584, CYS415
+    4.5 - 6.0 A                                          TYR588, SER585, TRP587, TYR562, LEU564, ASN569
+    6.0 - 8.0 A                                          TRP409, ILE335, MET570, SER477, ARG481, ILE480, GLY417, GLU694(B), VAL416, ASP597, PRO338, SER568, ARG596, LEU479, TRP561, SER457, LYS304(B), ARG603, MET589, ALA412, ALA458
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: c1cncc(CCCNCCc2ccnc(-n3ccnc3)n2)c1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (24 -> 23)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C4'    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5'    CHANGED
+   C6'    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F7'    CHANGED

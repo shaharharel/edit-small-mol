@@ -1,0 +1,51 @@
+PAIR P002058   target P22102   tanimoto 0.714
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc(=O)c2cc(CCCc3csc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c3)sc2[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ALA947.O        A      3.27     - | polar/apolar packing
+C04   C  VAL946.CG1      A      3.51     - | hydrophobic contact
+C05   C  ASN913.ND2      A      3.84     - | polar/apolar packing
+C06   C  LEU892.CD1      A      3.68     - | hydrophobic contact
+C08   C  VAL946.CG1      A      3.90     - | hydrophobic contact
+C09   C  LEU899.N        A      3.74     - | polar/apolar packing
+C12   C  MET896.CE       A      3.71     - | hydrophobic contact
+C14   C  MET896.O        A      3.40     - | polar/apolar packing
+C15   C  VAL950.CG1      A      3.75     - | hydrophobic contact
+C17   C  MET896.O        A      3.67     - | polar/apolar packing
+C20   C  MET896.O        A      3.46     - | polar/apolar packing
+C21   C  MET896.O        A      3.28     - | polar/apolar packing
+C22   C  MET896.O        A      3.86     - | polar/apolar packing
+C23   C  MET896.CB       A      3.70     - | hydrophobic contact
+C26   C  ARG871.NH2      A      3.81     - | polar/apolar packing
+C29   C  PHE895.O        A      3.23     - | polar/apolar packing
+C30   C  PHE895.O        A      3.00     - | polar/apolar packing
+C32   C  MET896.CE       A      3.88     - | hydrophobic contact
+N01   N  LEU899.N        A      3.01     - | polar contact [INCOMPAT: ligand both vs LEU donor]
+N03   N  ALA947.O        A      2.55     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor] [CLOSE 2.55/3.1 uncertain]
+N11   N  GLU948.O        A      2.70   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 13 deg off, X-D..A 107 deg)
+N19   N  MET896.O        A      2.68   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 27 deg off, X-D..A 110 deg)
+O10   O  ASP951.N        A      2.90   112 | H-bond, good geometry (donor ASP951.N, FIXED-H, acceptor 13 deg off, X-D..A 112 deg)
+O18   O  SER925.CB       A      3.98     - | polar/apolar packing
+O24   O  MET896.CB       A      3.61     - | polar/apolar packing
+O25   O  MET896.CB       A      3.68     - | polar/apolar packing
+         LYS844.NZ              3.82     - | polar partner: SALT BRIDGE to LYS844.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O27   O  ARG871.NH2      A      3.16     - | SALT BRIDGE to ARG871.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O28   O  ILE898.N        A      2.93   116 | H-bond, good geometry (donor ILE898.N, FIXED-H, acceptor 8 deg off, X-D..A 116 deg)
+S07   S  ARG897.O        A      3.19     - | polar contact [INCOMPAT: ligand acceptor vs ARG acceptor]
+S13   S  SER925.N        A      3.57    91 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor SER925.N, FIXED-H, acceptor 95 deg off, X-D..A 91 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C31
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA947, MET896, GLU948, ASP951, ILE898, PHE895, LEU899, ARG871, ARG897, ASN913, VAL950, VAL904, VAL946, SER925, LEU892, GLY924, HIS944, LYS844, ASP949
+    4.5 - 6.0 A                                          ALA952, SER900, GLY953, HIS915, PHE945, GLY901, ASN843, HIS865, LYS923, ILE914, SER815
+    6.0 - 8.0 A                                          MET911, ASN926, GLY894, ALA893, LEU912, LEU919, ASP875, PHE903, GLN905, PRO916, LEU813, PHE922, PHE874, PRO902, GLN930
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc(=O)c2cc(CCCc3csc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c3F)sc2[nH]1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (31 -> 32)
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)

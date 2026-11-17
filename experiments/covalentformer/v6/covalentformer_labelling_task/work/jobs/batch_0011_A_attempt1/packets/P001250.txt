@@ -1,0 +1,52 @@
+PAIR P001250   target P03372   tanimoto 0.591
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-09, 6 days BEFORE the analogue (deposited 2022-08-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 6 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)NCCCC1CCN(C(=O)C2(Nc3ccc(Cl)cc3)CCOCC2)CC1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS38.SG        A      1.88     - | COVALENT BOND to CYS38.SG
+C02   C  ARG41.NE        A      3.80     - | polar/apolar packing [INDEP, CYS38 excl]
+C04   C  CYS38.O         A      3.61     - | polar/apolar packing
+C05   C  PHE119.CE1      A      3.73     - | hydrophobic contact
+C06   C  ILE168.CG1      A      3.90     - | hydrophobic contact
+C08   C  PRO167.CB       A      3.98     - | hydrophobic contact
+C14   C  VAL595.CB       B      3.96     - | hydrophobic contact
+C15   C  VAL595.OXT      B      3.46     - | polar/apolar packing
+C16   C  VAL595.OXT      B      3.79     - | polar/apolar packing
+C17   C  VAL595.CG2      B      3.89     - | hydrophobic contact
+C18   C  PRO167.O        A      3.42     - | polar/apolar packing
+C19   C  VAL595.CG2      B      3.89     - | hydrophobic contact
+C22   C  VAL595.CG1      B      3.70     - | hydrophobic contact
+C27   C  ASN42.OD1       A      3.86     - | polar/apolar packing
+C28   C  ASN42.OD1       A      3.72     - | polar/apolar packing
+CL20  Cl LYS122.CD       A      3.34     - | hydrophobic contact
+N03   N  ILE168.CD1      A      3.91     - | polar/apolar packing [INDEP, CYS38 excl]
+O26   O  ILE219.CD1      A      3.58     - | polar/apolar packing
+O29   O  ARG41.NE        A      2.77   106 | H-bond, good geometry (donor ARG41.NE, FIXED-H, acceptor 13 deg off, X-D..A 106 deg) [INDEP, CYS38 excl]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07, C09, C11, C12, C21, C24, C25, N10, N13, O23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ARG41, LYS122, PRO167, VAL595(B)~, GLU115, ILE219, ILE168, ASN42, PHE119, LEU218, GLY171, LEU172
+    4.5 - 6.0 A                                          SER116, ASP215, LEU222, GLU39, SER45, SER37, ARG169, LEU170
+    6.0 - 8.0 A                                          VAL118, LYS49, SER216, ASN175, VAL46, LEU36, LEU43, GLU40, ASP126, ASN166, ARG117, TYR120, ALA114, LEU174, ALA173, MET123, LYS214, ASP113
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (30 -> 32)
+analogue SMILES: CC1(C)CC(Nc2ccc(Cl)cc2)(C(=O)N2CCC(CNC(=O)CCl)CC2)CC(C)(C)O1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C08, C22, C24, C28 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (VAL595, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C05    CHANGED
+   C06    CHANGED
+   C22    ATTACHMENT POINT (new group added here)
+   C24    ATTACHMENT POINT (new group added here)

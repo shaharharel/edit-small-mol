@@ -1,0 +1,37 @@
+PAIR P001513   target P06746   tanimoto 0.552
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-10-25, about 5 months BEFORE the analogue (deposited 2018-03-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@H]1CC[C@@H](COP(=O)(O)O)O1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  TYR271.OH       A      3.45     - | polar/apolar packing
+C2    C  TYR271.OH       A      3.65     - | polar/apolar packing
+C2'   C  TYR271.OH       A      3.54     - | polar/apolar packing
+C3'   C  ASP256.OD2      A      3.69     - | polar/apolar packing
+C4    C  TYR271.OH       A      3.69     - | polar/apolar packing
+C4'   C  ASP256.OD2      A      3.47     - | polar/apolar packing
+C5'   C  ASP256.OD2      A      3.27     - | polar/apolar packing
+N3    N  TYR271.OH       A      2.83   120 | H-bond, good geometry (donor TYR271.OH, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+N9    N  TYR271.OH       A      3.97     - | polar/apolar packing
+OP1   O  ARG254.NH2      A      2.95     - | SALT BRIDGE to ARG254.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P     P  ARG254.NH2      A      3.93     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5, C6, C8, N1, N6, N7, O4', O5', OP2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR271(A), ARG254(A), ASP256(A), NA401(A)*, MET236(A), PHE272(A)
+    4.5 - 6.0 A                                          ASP190(A), ASP192(A), LYS234(A), SER104(A), ARG283(A)
+    6.0 - 8.0 A                                          ARG258(A), GLU295(A), MG402(A)*, LYS280(A), PHE235(A), ASP276(A), LEU228(A), ILE255(A), HIS135(A), ASN279(A), LYS27(A), ILE257(A), ILE33(A), ARG40(A), MET191(A), GLY237(A), ASN37(A), SER229(A)
+    (X) = on chain X, not the ligand's own chain P   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 9 heavy atoms to the input molecule (21 -> 30)
+analogue SMILES: Nc1ncnc2c1ncn2[C@H]1C[C@H](O)[C@@H](COP(=O)(O)OP(=O)(O)CP(=O)(O)O)O1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 3).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: OP2 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C3'    ATTACHMENT POINT (new group added here)
+   OP2    ATTACHMENT POINT (new group added here)

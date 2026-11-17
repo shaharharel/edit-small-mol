@@ -1,0 +1,56 @@
+PAIR P000314   target A0A222AI25   tanimoto 0.755
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-06-22, 1 day BEFORE the analogue (deposited 2022-06-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1=C(C#C/C(C)=C/C=C/C(C)=C/C=C/C=C(C)/C=C/C=C(C)/C=C/C2=C(C)CCCC2(C)C)C(C)(C)C[C@H](O)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C06   C  CLA601.CMD      1      3.81     - | contact with cofactor CLA
+C07   C  CLA601.CBC      1      3.84     - | contact with cofactor CLA
+C08   C  CLA606.CMA      1      3.82     - | contact with cofactor CLA
+C09   C  CLA602.CBC      1      3.58     - | contact with cofactor CLA
+C11   C  THR127.CG2      1      3.51     - | hydrophobic contact
+C12   C  HIS130.ND1      1      3.47     - | polar/apolar packing
+C15   C  THR127.CG2      1      3.53     - | hydrophobic contact
+C16   C  THR127.CG2      1      3.53     - | hydrophobic contact
+C17   C  CLA612.CMD      1      3.43     - | contact with cofactor CLA
+C19   C  PHE74.CE2       1      3.78     - | hydrophobic contact
+C20   C  THR127.CG2      1      3.57     - | hydrophobic contact
+C21   C  CLA606.CMB      1      3.41     - | contact with cofactor CLA
+C23   C  CLA602.C14      1      3.69     - | contact with cofactor CLA
+C24   C  CLA606.CMB      1      3.56     - | contact with cofactor CLA
+C25   C  CLA602.C14      1      3.45     - | contact with cofactor CLA
+C26   C  ILE207.CG2      1      3.62     - | hydrophobic contact
+C28   C  CLA606.CBB      1      3.51     - | contact with cofactor CLA
+C29   C  CLA612.CAC      1      3.51     - | contact with cofactor CLA
+C33   C  CLA611.CMC      1      3.86     - | contact with cofactor CLA
+C34   C  CLA612.C2C      1      3.78     - | contact with cofactor CLA
+C35   C  GLY204.CA       1      3.42     - | hydrophobic contact
+C36   C  CLA612.CMB      1      3.20     - | contact with cofactor CLA
+C37   C  CLA611.CMC      1      3.83     - | contact with cofactor CLA
+C38   C  GLY204.CA       1      3.42     - | hydrophobic contact
+C39   C  GLY204.CA       1      3.33     - | hydrophobic contact
+C41   C  GLY204.CA       1      3.31     - | hydrophobic contact
+O01   O  CLA606.CMA      1      3.14     - | contact with cofactor CLA
+         ASP131.OD1             3.51   102 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 102 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C03, C04, C05, C10, C13, C14, C18, C22, C27, C30, C31, C32, C40
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CLA606*, CLA612*, GLY204, CLA602*, HIS130, THR127, ASP131, ILE207, CLA611*, HIS208, LEU211, PHE74, CLA601*, ILE203, CLA603*, MET200, ILE201
+    4.5 - 6.0 A                                          GLY205
+    6.0 - 8.0 A                                          ALA128, MET126, TYR210, ALA99, ALA199, ALA202, ALA102, MET139, MET206, PRO76, VAL134, LEU129, ILE53, ALA52, CLA604*
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (41 -> 42)
+analogue SMILES: CC1=C(C#C/C(C)=C/C=C/C(C)=C/C=C/C=C(C)/C=C/C=C(\C)C#CC2=C(C)C[C@@H](O)CC2(C)C)C(C)(C)C[C@H](O)C1
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+site_of_change -- which rows above the edit touches:
+   C06    ATTACHMENT POINT (new group added here)
+   C18    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C22    MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,52 @@
+PAIR P000360   target A0A9X4B319   tanimoto 0.341
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]c(NCc2ccc(Cl)c(Cl)c2)nc2ncn(CCN3CCOCC3)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  TYR1274.CZ      A      3.62     - | hydrophobic contact
+C07   C  PHE1276.CZ      A      3.65     - | hydrophobic contact
+C10   C  PHE1276.CE2     A      3.82     - | hydrophobic contact
+C12   C  PHE1276.CE2     A      3.82     - | hydrophobic contact
+C13   C  PHE1276.CZ      A      3.64     - | hydrophobic contact
+C14   C  PHE1276.CZ      A      3.82     - | hydrophobic contact
+C21   C  HIS1280.NE2     A      3.70     - | polar/apolar packing
+C22   C  HIS1280.CE1     A      3.59     - | hydrophobic contact
+C23   C  HIS1185.ND1     A      3.49     - | polar/apolar packing
+C24   C  HIS1185.ND1     A      3.34     - | polar/apolar packing
+C25   C  HIS1185.CE1     A      3.52     - | hydrophobic contact
+C26   C  GLU1156.OE1     A      3.67     - | polar/apolar packing
+CL27  Cl ALA1281.CA      A      3.32     - | hydrophobic contact
+CL28  Cl PHE1276.CB      A      3.47     - | hydrophobic contact
+N09   N  PHE1276.CE2     A      3.71     - | polar/apolar packing
+N11   N  PHE1276.CE2     A      3.88     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C05, C08, C17, C20, N06, N16, N18, N19, O03, O15
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA1281(A), HIS1185(A), SER1181(A), PHE1276(A), HIS1280(A), TYR1274(A), TYR1284(A), GLU1156(A)
+    4.5 - 6.0 A                                          PRO1277(A), GLY1182(A), ARG892(A), GLY1186(A), ALA1282(A), LEU1178(A), VAL1285(A), CYS1211(A)
+    6.0 - 8.0 A                                          SER1184(A), MET1275(A), ARG1237(A), ASP974(A), GLY893(A), LEU1177(A), LYS1278(A), LEU1183(A), ILE1180(A), HIS1101(A), PHE1157(A), GLY1210(A), ALA1283(A), THR1187(A), ALA1279(A), ARG1212(A), LYS1273(A), ASN976(A), PRO1155(A), SER891(A), LYS1238(A), GLN1179(A)
+    (X) = on chain X, not the ligand's own chain T
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=c1[nH]c(NCc2ccc3c(c2)OC(F)(F)O3)nc2c(F)nn(CCO)c12
+EDIT: the analogue removes 1 heavy atoms from the input molecule (28 -> 27)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    CHANGED
+   C04    CHANGED
+   C05    CHANGED
+   C07    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C10    CHANGED
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL27   CHANGED
+   CL28   CHANGED
+   N06    CHANGED
+   N09    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N11    CHANGED
+   O03    CHANGED

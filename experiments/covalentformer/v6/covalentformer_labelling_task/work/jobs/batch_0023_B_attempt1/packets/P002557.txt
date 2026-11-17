@@ -1,0 +1,46 @@
+PAIR P002557   target P9WPP1   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-12-21, about 5 months BEFORE the analogue (deposited 2022-05-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOC(=O)c1cc2cc(-c3ccncc3)ccc2n1CC1CCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER217.OG       A      3.64     - | polar/apolar packing
+C10   C  TRP414.CH2      A      3.41     - | hydrophobic contact
+C11   C  TRP414.CH2      A      3.51     - | hydrophobic contact
+C12   C  LEU117.CD2      A      3.47     - | hydrophobic contact
+C13   C  LEU117.CD2      A      3.65     - | hydrophobic contact
+C14   C  VAL267.CG1      A      3.67     - | hydrophobic contact
+C2    C  VAL111.O        A      3.69     - | polar/apolar packing
+C21   C  ASP108.O        A      3.41     - | polar/apolar packing
+C22   C  ASP108.O        A      3.57     - | polar/apolar packing
+C5    C  VAL263.CG1      A      3.84     - | hydrophobic contact
+C8    C  VAL267.CG1      A      3.60     - | hydrophobic contact
+C9    C  VAL267.CG1      A      3.42     - | hydrophobic contact
+N1    N  ALA268.CA       A      3.88     - | polar/apolar packing
+O1    O  VAL263.CG1      A      3.86     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C16, C17, C18, C19, C20, C3, C4, C6, C7, N2, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP108, TRP414, VAL267, LEU117, ALA268, SER217, VAL111, ILE221, ILE97, VAL263, PHE316, PHE260, GLN112, VAL115, PRO213, THR201, MET200, MET264, ILE104, PHE100
+    4.5 - 6.0 A                                          PHE114, LYS214, ASN203, ILE109, ASN118, VAL313, THR272, HEM501*, ALA218
+    6.0 - 8.0 A                                          GLY269, VAL96, LEU415, ARG113, LEU265, GLU107, GLU110, GLY259, ALA266, ALA105, GLU199, ALA215, ASP212, SER216, ALA315, GLY202, LEU220, GLU271, ASN270, LYS101
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (26 -> 28)
+analogue SMILES: CCCC(=O)c1cc2cc(-c3ccncc3)ccc2n1CCC1CCNCC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C20, C21 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C17    ATTACHMENT POINT (new group added here)
+   C18    ATTACHMENT POINT (new group added here)
+   C2     CHANGED
+   C20    ATTACHMENT POINT (new group added here)
+   C21    ATTACHMENT POINT (new group added here)
+   C3     ATTACHMENT POINT (new group added here)
+   O1     CHANGED

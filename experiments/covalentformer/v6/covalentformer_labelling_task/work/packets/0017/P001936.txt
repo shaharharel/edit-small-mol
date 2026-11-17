@@ -1,0 +1,41 @@
+PAIR P001936   target C7C422   tanimoto 0.517
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-21, 7 days BEFORE the analogue (deposited 2024-08-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1c(=O)cc(CP(=O)(O)O)c2ccc(N3CCCC3)cc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLY219.CA       A      3.80     - | hydrophobic contact
+C03   C  GLY219.CA       A      3.66     - | hydrophobic contact
+C04   C  GLY219.CA       A      3.68     - | hydrophobic contact
+C05   C  ZN305.ZN        A      3.45     - | near ZN
+C10   C  ASN220.N        A      3.70     - | polar/apolar packing
+C11   C  ASN220.CB       A      3.55     - | hydrophobic contact
+C12   C  ASN220.CB       A      3.41     - | hydrophobic contact
+C20   C  GLY219.CA       A      3.92     - | hydrophobic contact
+C22   C  PHE70.CZ        A      3.73     - | hydrophobic contact
+N21   N  GLY219.CA       A      3.89     - | polar/apolar packing
+O07   O  ZN305.ZN        A      1.99     - | METAL COORDINATION to ZN
+         HIS250.NE2             3.13     - | polar partner: SALT BRIDGE to HIS250.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O08   O  LYS211.NZ       A      2.70     - | SALT BRIDGE to LYS211.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O09   O  ASN220.N        A      2.70   113 | H-bond, good geometry (donor ASN220.N, FIXED-H, acceptor 6 deg off, X-D..A 113 deg)
+P06   P  ZN305.ZN        A      3.14     - | near ZN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C15, C16, C17, C18, C19, N14, O01
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN305*, LYS211, ASN220, HIS250, HIS189, CYS208, GLY219, LEU218, PHE70, SER217
+    4.5 - 6.0 A                                          SER249, ZN304*, ASP124, LEU221, ILE210, LEU209, TYR229
+    6.0 - 8.0 A                                          GLY207, VAL73, HIS120, LYS216, HIS122, MET67, PRO68, GLY222, ALA215, LYS125, ASP212, TRP93, ALA74, GLY69, ALA224
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (22 -> 28)
+analogue SMILES: Cc1c(CP(=O)(O)O)c2ccc(N3CCCC3)cc2n(CC2CCCC2)c1=O
+site_of_change -- which rows above the edit touches:
+   C03    ATTACHMENT POINT (new group added here)
+   C22    ATTACHMENT POINT (new group added here)

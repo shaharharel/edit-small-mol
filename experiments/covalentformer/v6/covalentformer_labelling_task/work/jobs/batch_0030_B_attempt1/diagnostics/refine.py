@@ -1,0 +1,65 @@
+import json,re
+from pathlib import Path
+p=Path('diagnostics/draft.json'); x=json.loads(p.read_text())
+def note(k,s):x[k]['notes']+=' '+s
+def edit(k,**kw):x[k].update(kw)
+note('P003338','Contract read before evidence: REVIEWER v10, body sha256 ef1dc3588630. This is role B independent labeling; all 115 packets were read sequentially. The pyridyl replacement is larger than the mapper implies: it is benzamidomethyl, not simple ring nitrogen substitution.')
+note('P003351','For MOVED atoms throughout this file I consistently use at_edit_site: the atom remains but its original geometry is not asserted to survive. Macrocycle linkage changes from the guanosine-side 2-prime/3-prime connectivity; MCS complete-ring restrictions give a very small partial match and are not a chemical rejection.')
+note('P003350','The acid is translated by methylene insertion although the mapper lists neighboring phenyl atoms only. Its original O22–ARG136.NH2 3.47 Å salt bridge is not safely retained; the structured citation uses a legal neighboring ring anchor rather than mislabeling the displaced acid.')
+note('P003353','Two actual sites differ although the rendered change map omits the unmodelled ester atoms and no two-transformations flag is printed.')
+note('P003360','REJECT recommendation: a nucleotide phosphoroselenoate probe, with no coherent medicinal objective established. The edited O1A–MN202 row is uncertain and cannot anchor the label; the nucleotide sugar contact is the honest retained alternative. The cofactor-centered chemistry cannot be adequately captured by the permitted intent target vocabulary.')
+note('P003363','REJECT recommendation: coupled base, bridging-halogen and sugar changes resemble a nucleotide reaction/substrate probe; no templating environment or medicinal rationale is provided. No intent is invented. Chlorofluoromethylene stereochemistry is newly specified in B.')
+note('P003364','The azaspiro[3.3]heptane unit loses its isopropyl and becomes azaspiro[3.4]octane; atom-count subtraction alone would conceal ring expansion.')
+edit('P003361',intent_target='GLU26, TYR24')
+note('P003361','Phenoxyethyl becomes dimethoxyindan-2-yl; the latter central carbon is symmetry-equivalent around the indane ring and is not an omitted stereocentre. Metal-centered head contacts are not used as the changed-arm anchor.')
+note('P003366','The actual molecules change three chemical features despite the two-group mapper flag: fused-ring nitrogen pattern, ester deletion, nitrile reduction/replacement.')
+note('P003369','Pyrazole N-substitution changes and a carbon methyl is added; the unchanged methylpyrrolidine stereocentre is not inverted by SMILES traversal order.')
+note('P003377','The azide replaces the sugar hydroxyl and the sulfamide linkage changes NH to O; priority-label changes at the sugar do not independently prove an inversion.')
+note('P003378','Actual SMILES show alkyl relocation plus both cyclopropyl inversions, beyond the listed methyl map. MOVED atoms are cited at_edit_site consistently.')
+note('P003387','The two SMILES exchange isoxazole N/O ordering. The map lists framework carbons as MOVED rather than the heteroatoms; the structured neighboring anchor does not certify a retained heteroatom contact.')
+x['P003387']['reasoning']=x['P003387']['reasoning'].replace('affected ring carbon','affected scaffold carbon')
+note('P003388','Three structural features change even though the map clusters them into two regions: two separate methyl-to-methoxy swaps and aryl–sulfur methylene insertion.')
+note('P003390','Central stereoinversion is included in addition to the two connectivity-edit regions. The changed thiazole hydroxymethyl position is not growth.')
+note('P003395','The original alcohol oxygen is kept but sits at a chemically altered carbon omitted from site_of_change. To avoid treating its geometry as undisturbed, the structured retained citation instead uses a remote unchanged carbamate NH.')
+edit('P003395',contacts_cited=[dict(ligand_atom='N20',partner='GLY27.O',distance_A=3.12,fate='retained')],reasoning="Extending benzyl alcohol to a stereodefined aryl ethanediol plausibly increases hydration and aqueous solubility while adding a donor–acceptor group. A's original hydroxyl has a 3.17 Å polar contact with chain-B ASP30 that may be perturbed; the remote carbamate NH's 3.12 Å GLY27 hydrogen bond should remain a preservation requirement.")
+note('P003398','O-methylation removes donor ability but the cited original contact is packing, so at_edit_site records a kept oxygen without falsely claiming a measured donor contact was spent.')
+note('P003401','REJECT recommendation: B appears structurally generated rather than a made analogue. RDKit shows rings 6/5/6 -> 9/5/6/10/4 and loss of aromatic scaffold continuity with ring N=N; parsing succeeds but does not rescue the chemistry. No aim inferred, and the surviving indazole must not be confused with the extensively rebuilt benzamide region.')
+edit('P003410',changed_group='N-methyl azaspiro ether to stereodefined methyl aminopiperidine')
+note('P003410','B is an amino- and methyl-substituted piperidine, not an aminomethyl substituent; two stereocentres are defined. The original salt-bridge nitrogen is deleted, so spent is appropriate even if a new amine may restore charge recognition.')
+edit('P003414',intent_source='none',intent_kind='',intent_target='',reasoning="Extending piperidine N-methyl into a propyl-linked acylhydrazide bearing an unsaturated methyl ester introduces several polar groups, but the specific design objective is not inferable. A's attachment carbon packs against ASP164, so the extension changes that local substituent geometry without evidence that its carbonyls provide compensating pocket contacts.")
+note('P003414','The long hydrazide–fumarate ester arm could serve several purposes; none is uniquely supported by this packet, so intent is withheld rather than calling it a solubility or conjugation design by assumption.')
+note('P003416','The change is linker relocation from aryl O to the benzylic carbon plus O deletion, not simple ether reduction. The removed oxygen is uncontacted; a retained amide NH is the defensible measured anchor.')
+note('P003417','Debromination and stereoinversion are both read directly from the molecules; the map lists only bromine. Suspect LYS12 and stretched-adduct rows are excluded.')
+note('P003421','The input encodes Z alkene geometry; B specifies no alkene stereochemistry. This is not evidence for E isomer formation.')
+note('P003423','The methylcarboxamide is replaced by a diaminoacid chain rather than merely grown unchanged. N15 remains in the map but loses amide context; its original contact is geometrically excluded, so cited at_edit_site without claiming a retained NH hydrogen bond.')
+note('P003424','Both central inversion and bromothienyl-to-pyridyl replacement matter; sulfur contact is treated conservatively as polar because the donor hydrogen is rotatable.')
+note('P003425','The deletion contracts the 24-membered macrocycle to 23 members. The removed carbon has no row, making a retained peptide NH an honest alternative anchor.')
+note('P003426','The central aryl methyl addition is real even though only its boundary is mapped and no two-transformations flag appears.')
+note('P003428','B has a new unspecified stereocentre at the phenyl branch, not an established enantiomeric design.')
+note('P003434','Sulfoxide introduces unspecified sulfur stereochemistry. The primary sulfonamide head has an uncertain nitrogen row and the metal is only in a remote envelope band; it cannot support a metal-directed aim.')
+note('P003438','Carbon replaces sulfur and the new linker is E-configured. A change in a neighboring CIP label after sulfur removal does not independently prove geometrical inversion.')
+note('P003439','Both edited atoms are explicitly uncontacted. Zinc coordination is present on the retained head, but the allowed intent-target field bars cofactor targets; the LYS206 polar contact is used without inventing a halogen pocket consequence.')
+note('P003440','Enone hydrogenation, not atom relocation, is the actual chemical edit despite MOVED labels. The new ring junction is stereodefined; priority changes at an existing centre after saturation are not automatically inversion. Heme binding is real but is not the edit target.')
+note('P003441','The added phenyl creates an unspecified stereocentre, absent from the packet flags. Local attachment has no measured row, so the ASN140 polar contact is a retained-core requirement.')
+note('P003443','The tetrafluorinated acyl group is wholly replaced by cyclopropylacetyl. Valid zinc coordination at the unchanged hydroxamate is not evidence for the new arm or a permitted intent target.')
+note('P003444','The actual sugar becomes a six-membered amino ether ring, loses both hydroxyls, and the sulfonyl linkage changes NH to O. The small net heavy-atom delta hides these changes.')
+note('P003445','Metal coordination of the unchanged sulfonamide head is present, but the growth-site carbon is uncontacted and cofactor targets are barred; THR199 is an unchanged polar-anchor requirement.')
+note('P003446','The oxygen is kept but O-methylation removes its donating hydrogen, hence spent despite its ATTACHMENT POINT role. The modelled ASN257 contact does not determine hydrogen position. The enzyme/cofactor context could also represent a biosynthetic methylation probe; this ambiguity remains for chair review.')
+note('P003447','A has a C15–CYS255 covalent row despite no obvious electrophile in the supplied pyrrolidine SMILES. Both SMILES lack a corresponding unreacted electrophile, so an adduct-versus-warhead direction reversal is not established; the chemical/geometry mismatch is disclosed rather than rationalized.')
+note('P003448','Both aryl chlorines and the phenol are replaced, not just a para acid addition. Multichain contacts are disclosed without assuming a biological interface.')
+note('P003449','The triazole-like N-methyl ring in B is pyrazole by its adjacent two nitrogens; the original thiophene sulfur has poor fixed-donor geometry and is not called hydrogen bonded.')
+note('P003450','Three-site edit: distal piperidine N-to-O, aryl chlorination, and cyclobutane-spiro linker construction. Chain-terminal VAL595 contacts are excluded from design claims.')
+note('P003451','Three-site edit: distal cyclobutane-to-piperidine expansion, aryl chlorination, and linker homologation. This is not a matched-pair substitution.')
+# Secondary objectives only where both are concrete.
+for k,v in {'P003340':'pocket','P003434':'metabolism','P003435':'synthesis','P003438':'metabolism','P003443':'synthesis','P003449':'metabolism'}.items():x[k]['intent_kind_secondary']=v
+# Atom-level audit metadata belongs in notes, never the training prose.
+for k,r in x.items():
+ if '*** ROOM PROBE' in Path('packets/'+k+'.txt').read_text():note(k,'Room-probe contradiction is respected; no available-space conclusion is drawn.')
+ if r['intent_source']=='none':r['intent_kind']='';r['intent_target']=''
+ # Labeller recommendation, not a chair verdict.
+ if k in ('P003360','P003363','P003401'):
+  r['label_recommendation']='REJECT';r['why']='See notes: evidence does not support a coherent medicinal-design training example; a nonempty A-side reasoning is supplied.'
+ if re.search(r'(?<=[.!?])\s+',r['reasoning']) and len(re.split(r'(?<=[.!?])\s+',r['reasoning']))>2:print('SENTENCES',k)
+ assert 0<len(r['reasoning'].split())<=70
+p.write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n')
+print('refined',len(x))

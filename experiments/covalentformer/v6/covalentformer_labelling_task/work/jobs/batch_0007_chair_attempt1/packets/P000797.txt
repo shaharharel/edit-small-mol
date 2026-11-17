@@ -1,0 +1,50 @@
+PAIR P000797   target A0A3I4HTM2   tanimoto 0.559
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-03-07, 1 day BEFORE the analogue (deposited 2023-03-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N[C@H]1[C@H](OC[C@@H]2COCCO2)O[C@H](CO)[C@@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLN408.OE1      A      3.79     - | polar/apolar packing
+C10   C  GLN389.O        A      3.91     - | polar/apolar packing
+C11   C  GLN389.O        A      3.36     - | polar/apolar packing
+C12   C  ARG392.CG       A      3.47     - | hydrophobic contact
+C2    C  GLN408.OE1      A      3.56     - | polar/apolar packing
+C3    C  GLU390.O        A      3.41     - | polar/apolar packing
+C4    C  GLU390.OE1      A      3.06     - | polar/apolar packing
+C5    C  GLU390.OE1      A      3.23     - | polar/apolar packing
+C6    C  GLU390.OE1      A      3.70     - | polar/apolar packing
+C7    C  TYR502.CD2      A      3.68     - | hydrophobic contact
+C8    C  GLU390.O        A      3.52     - | polar/apolar packing
+C9    C  GLN389.O        A      3.66     - | polar/apolar packing
+N1    N  GLU390.O        A      2.78   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 103 deg)
+O1    O  SER399.CA       A      3.47     - | polar/apolar packing
+O2    O  GLN408.OE1      A      2.69   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 13 deg off, X-D..A 122 deg)
+O3    O  GLU390.OE1      A      2.60   103 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg)
+O4    O  GLN389.NE2      A      2.82   140 | H-bond, good geometry (donor GLN389.NE2, ROTATABLE-H, acceptor 20 deg off, X-D..A 140 deg)
+O7    O  ARG392.CG       A      3.21     - | polar/apolar packing
+O8    O  GLU390.O        A      3.78     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, O5, O6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU390, GLN408, GLN389, ARG392, TYR502, SER399, ASN464, GLU498, SER391, ILE398, ALA397, TYR351, ALA403
+    4.5 - 6.0 A                                          ARG388, VAL400, SER401, ILE501, ARG326, ILE394
+    6.0 - 8.0 A                                          LEU32, LYS505, MET410, GLY405, TRP318, GLU354, PHE393, LEU404, ASN322, TYR463, ALA387, SER499, MET407, VAL506, PHE409, GLY503, THR396, GLN319, TYR402, ILE386, MET406, GLN497, GLY465, PHE359
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+analogue SMILES: CC(=O)N[C@H]1[C@H](OC[C@H]2CCC(=O)N2)O[C@H](CO)[C@@H](O)[C@@H]1O
+*** STEREO -- stereochemistry at C10 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O7     CHANGED
+   O8     CHANGED

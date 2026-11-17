@@ -1,0 +1,52 @@
+PAIR P001301   target A0PQG8   tanimoto 0.817
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-11-21, about 7 months BEFORE the analogue (deposited 2023-06-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(-c2nc(N)nc(N)c2OCCCOc2ccccc2CCC(=O)O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP29.OD2       A      3.52     - | polar/apolar packing
+C10   C  PRO53.CD        A      3.66     - | hydrophobic contact
+C11   C  HIS56.CG        A      3.64     - | hydrophobic contact
+C13   C  LEU59.CD2       A      3.48     - | hydrophobic contact
+C14   C  LEU59.CD2       A      3.36     - | hydrophobic contact
+C15   C  LEU59.CD2       A      3.35     - | hydrophobic contact
+C16   C  ASP29.OD2       A      3.62     - | polar/apolar packing
+C17   C  ASP29.OD2       A      3.60     - | polar/apolar packing
+C18   C  ILE22.CD1       A      3.23     - | hydrophobic contact
+C19   C  ILE22.CD1       A      3.30     - | hydrophobic contact
+C2    C  NAP201.O7N      A      3.38     - | contact with cofactor NAP
+C22   C  LEU30.CD1       A      3.84     - | hydrophobic contact
+C23   C  ASP29.OD2       A      3.28     - | polar/apolar packing
+C3    C  NAP201.O7N      A      3.49     - | contact with cofactor NAP
+C4    C  PHE33.CZ        A      3.47     - | hydrophobic contact
+C6    C  LEU52.CD2       A      3.69     - | hydrophobic contact
+C7    C  LEU52.CD2       A      3.67     - | hydrophobic contact
+C8    C  LEU52.CD2       A      3.76     - | hydrophobic contact
+C9    C  PRO53.CD        A      3.48     - | hydrophobic contact
+N1    N  ASP29.OD1       A      2.85   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+N2    N  TRP8.CA         A      3.35     - | polar/apolar packing
+         TRP8.N                 3.54    82 | polar partner: polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor TRP8.N, FIXED-H, acceptor 119 deg off, X-D..A 82 deg)
+N3    N  ILE7.O          A      2.84   116 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 116 deg)
+N4    N  ASP29.OD2       A      2.70     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1    O  NAP201.C4N      A      3.41     - | contact with cofactor NAP
+         NAP201.O7N             3.89     - | polar partner: contact with cofactor NAP
+O2    O  LEU52.CD2       A      3.63     - | polar/apolar packing
+O3    O  ARG62.NH1       A      2.81     - | SALT BRIDGE to ARG62.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  ARG62.NH2       A      2.83     - | SALT BRIDGE to ARG62.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C20, C21, C5, O5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP29, ARG62, ILE7, ILE100, PHE33, ILE22, TRP8, LEU59, NAP201*, LYS34, TYR106, PRO53, HIS56, LEU30, LEU52, ALA9, THR119, PRO60, THR48
+    4.5 - 6.0 A                                          HIS32, GLY101, ARG25, SER51, THR37, VAL99, GLU117, LEU26, MET38, VAL118, TRP24
+    6.0 - 8.0 A                                          MET44, PRO27, ALA31, PRO58, ALA55, LEU6, GLN10, MET159, LEU36, ARG57, ILE16, ARG35, TRP49, GLY21, GLU28, GLY102, GLY61, VAL42, VAL43, GLU120, TRP98, ALA54, VAL121
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (32): a substitution or a relocation, not a change in size
+analogue SMILES: COc1cccc(-c2nc(N)nc(N)c2OCCCOc2ccccc2CCC(=O)O)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C19, C22 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C20    MOVED (this atom is kept but its attachment point differs in the analogue)
+   O5     MOVED (this atom is kept but its attachment point differs in the analogue)

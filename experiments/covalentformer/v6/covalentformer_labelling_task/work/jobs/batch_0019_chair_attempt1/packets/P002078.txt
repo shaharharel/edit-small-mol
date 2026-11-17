@@ -1,0 +1,44 @@
+PAIR P002078   target Q07889   tanimoto 0.712
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1c(C#N)cccc1[C@@H](C)Nc1nnc(C)c2cnc(N3CCOCC3)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE890.CD1      A      3.81     - | hydrophobic contact
+C1    C  LEU901.CD2      A      3.71     - | hydrophobic contact
+C12   C  LEU901.CD2      A      3.49     - | hydrophobic contact
+C13   C  GLU902.OE2      A      3.39     - | polar/apolar packing
+C14   C  LEU901.CD2      A      3.65     - | hydrophobic contact
+C15   C  ASN879.OD1      A      3.55     - | polar/apolar packing
+C16   C  HIS905.CG       A      3.38     - | hydrophobic contact
+C17   C  HIS905.CD2      A      3.68     - | hydrophobic contact
+C19   C  HIS905.NE2      A      3.41     - | polar/apolar packing
+C1A   C  HIS905.NE2      A      3.26     - | polar/apolar packing
+C1B   C  ASN879.OD1      A      3.28     - | polar/apolar packing
+C1C   C  TYR884.OH       A      3.57     - | polar/apolar packing
+C1D   C  ASN879.OD1      A      3.60     - | polar/apolar packing
+C1E   C  ASN879.O        A      3.35     - | polar/apolar packing
+C1H   C  HIS905.NE2      A      3.72     - | polar/apolar packing
+C1I   C  ASN879.OD1      A      3.24     - | polar/apolar packing
+C1K   C  TYR884.CD1      A      3.59     - | hydrophobic contact
+C1L   C  ASN879.OD1      A      3.63     - | polar/apolar packing
+C1M   C  PHE890.CE1      A      3.46     - | hydrophobic contact
+N     N  PHE890.CD1      A      3.91     - | polar/apolar packing
+N1    N  ASN879.OD1      A      2.82   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 108 deg)
+N12   N  GLU902.OE2      A      3.48     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N13   N  GLU902.OE1      A      2.91     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N15   N  TYR884.OH       A      3.69     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C18, C1F, C1G, N14, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN879, GLU902, HIS905, PHE890, TYR884, LEU901, MET878, LYS898
+    4.5 - 6.0 A                                          VAL875, GLU906, GLU909, VAL883, SER880, VAL874, ALA904, ILE893
+    6.0 - 8.0 A                                          GLN897, LYS899, SER876, ILE900, SER881, GLU891, GLU903, LEU886, ILE856, ARG885, SER908, LEU859, VAL852, ALA877, PRO894, THR889, ASP887, VAL871, SER895
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1nnc(N[C@H](C)c2cccc(C#N)c2)c2cc(N3CCOCC3)ncc12
+EDIT: the analogue removes 1 heavy atoms from the input molecule (29 -> 28)
+site_of_change -- which rows above the edit touches:
+   C13    CHANGED

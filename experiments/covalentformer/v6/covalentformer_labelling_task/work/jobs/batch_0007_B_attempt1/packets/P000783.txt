@@ -1,0 +1,52 @@
+PAIR P000783   target P08581   tanimoto 0.527
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-04-24, 3 days BEFORE the analogue (deposited 2023-04-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@@H](c1ccccc1)n1cc(-c2cccc3cn[nH]c23)c(=O)[nH]c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU1140.O       A      3.26     - | polar/apolar packing
+C1    C  LEU1140.O       A      3.68     - | polar/apolar packing
+C10   C  ASP1222.O       A      3.69     - | polar/apolar packing
+C11   C  ASP1222.O       A      3.47     - | polar/apolar packing
+C12   C  MET1131.CE      A      3.47     - | hydrophobic contact
+C13   C  MET1131.CE      A      3.64     - | hydrophobic contact
+C14   C  LEU1142.CD2     A      3.69     - | hydrophobic contact
+C15   C  PHE1124.CE1     A      3.55     - | hydrophobic contact
+C16   C  MET1131.CE      A      3.62     - | hydrophobic contact
+C17   C  MET1131.CE      A      3.43     - | hydrophobic contact
+C18   C  ARG1227.N       A      3.72     - | polar/apolar packing
+C3    C  VAL1220.O       A      3.39     - | polar/apolar packing
+C4    C  VAL1220.O       A      3.31     - | polar/apolar packing
+C5    C  PHE1200.CE1     A      3.86     - | hydrophobic contact
+C6    C  PHE1200.CZ      A      3.88     - | hydrophobic contact
+C7    C  MET1131.SD      A      3.60     - | polar/apolar packing
+C8    C  MET1131.SD      A      3.56     - | polar/apolar packing
+C9    C  VAL1155.CG1     A      3.69     - | hydrophobic contact
+N     N  LEU1157.CD2     A      3.79     - | polar/apolar packing
+N1    N  ASP1222.O       A      2.82   119 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 30 deg off, X-D..A 119 deg)
+N2    N  ARG1227.N       A      3.85     - | polar/apolar packing
+N3    N  ARG1227.N       A      2.88   118 | H-bond, good geometry (donor ARG1227.N, FIXED-H, acceptor 5 deg off, X-D..A 118 deg)
+O     O  LYS1110.NZ      A      2.81   105 | H-bond, good geometry (donor LYS1110.NZ, ROTATABLE-H, acceptor 5 deg off, X-D..A 105 deg)
+O1    O  ASP1222.N       A      2.90   113 | H-bond, good geometry (donor ASP1222.N, FIXED-H, acceptor 24 deg off, X-D..A 113 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS1110, ASP1222, ARG1227, LEU1140, VAL1220, MET1131, ALA1221, PHE1124, ALA1226, VAL1155, LEU1142, LEU1157, GLY1128, ILE1145, PHE1200, PHE1134, VAL1139, LEU1112, HIS1202, SER1141, LEU1195, GLU1127, PHE1223
+    4.5 - 6.0 A                                          LEU1225, ILE1115, GLY1224, VAL1228, GLN1123
+    6.0 - 8.0 A                                          LEU1125, GLY1144, VAL1069, ASN1209, ILE1129, LYS1132, LEU1154, VAL1156, LEU1143, LYS1219, MET1211, THR1126, ASN1138, MET1192, PRO1158, PHE1089, GLY1191, GLU1120, VAL1201, ILE1130, SER1111, LEU1205, PRO1153, TYR1194, CYS1146
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (25 -> 24)
+analogue SMILES: C[C@@H](c1ccccc1)n1cc(-c2cc(F)cc(F)c2)c(=O)[nH]c1=O
+site_of_change -- which rows above the edit touches:
+   C14    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C18    CHANGED
+   N2     CHANGED
+   N3     CHANGED

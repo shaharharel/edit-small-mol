@@ -986,6 +986,80 @@ scratch.</p></div>""")
         A('<div class="tw"><table class="lbl-t"><thead><tr>%s</tr></thead><tbody>%s</tbody>'
           '</table></div>' % (_h, _b))
 
+    # ---------------- literature-extracted dataset sample ----------------
+    # A SECOND TABLE, NOT MORE ROWS IN THE FIRST. The rows above were labelled by three
+    # medicinal chemists and a chair. These were labelled by nobody: the molecules are ChEMBL's
+    # own curation of the compound labels the paper uses, and the rationale is quoted from the
+    # paper's own text. Same columns would imply the same provenance.
+    _lits = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lit_samples.json')
+    if os.path.exists(_lits):
+        _L = json.load(open(_lits))
+        A('<h3>Literature-extracted &mdash; 10 examples from the 869-paper return</h3>')
+        A('<p class="lede">No reviewer wrote any of these. The <b>molecules</b> are whatever '
+          'ChEMBL\'s curators recorded under the paper\'s own compound labels, retrieved by '
+          'label rather than by substructure search; the <b>reason</b> is quoted from the '
+          'paper\'s text by a single extractor under the v4 brief. The potency &Delta; is '
+          'computed only between two molecules measured in the <b>same assay</b> of that paper. '
+          'Selection is stated rather than editorial: of the 13,900 triplets carrying a '
+          'same-assay &Delta;, three from |&Delta;|&gt;2 log, four from 0.3&ndash;2 and three '
+          'from &lt;0.3, one per paper, higher-Tanimoto pair preferred inside each stratum. '
+          '<b>Every row carries its own QA, including the checks it fails</b> &mdash; a '
+          'hand-picked table with no QA column is how an earlier generation sample came to '
+          'illustrate an arm on a row where it was quietly wrong. Orange marks the atoms '
+          'outside the pair\'s maximum common substructure.</p>')
+        _rows = []
+        for _x in _L:
+            _q = _x['qa']
+            def _v(ok, txt):
+                return ('<span style="color:#1a7f37">&#10003; %s</span>' if ok
+                        else '<span style="color:#b42318">&#10007; %s</span>') % txt
+            _res = ('%d/%d named residues found in the paper'
+                    % (len(_q['residues_found_in_paper']), len(_q['residues_named']))
+                    if _q['residues_named'] else 'no residue named')
+            _qa = ('<div class="lbl-meta">'
+                   + ' &middot; '.join([
+                       _v(_q['tanimoto'] >= 0.4, 'Tc %.2f' % _q['tanimoto']),
+                       _v(_q['quote_in_paper'], 'quote found in the paper text'),
+                       _v((_q['rationale_grounded_in_quote'] or 0) >= 0.5,
+                          'grounded %.2f' % (_q['rationale_grounded_in_quote'] or 0)),
+                       _v(_q['reads_as_instruction'], 'reads as an instruction'),
+                       _v(not _q['residues_named']
+                          or len(_q['residues_found_in_paper']) == len(_q['residues_named']),
+                          _res),
+                       'heavy atoms %+d' % _q['heavy_atom_delta'],
+                   ]) + '</div>')
+            _pot = ('<div class="lbl-meta">%s &nbsp;%s &rarr; %s &nbsp; '
+                    '<b>&Delta;log = %+.2f</b> (%s) &middot; assay %s</div>'
+                    % (esc(_x['std_type']), esc(str(_x['value_a'])), esc(str(_x['value_b'])),
+                       _q['delta_log'],
+                       'after is MORE potent' if _q['after_is_more_potent']
+                       else 'after is LESS potent', esc(str(_x['assay_id']))))
+            _paper = ('<div class="lbl-hd">%s</div><div class="lbl-meta">%s %s &middot; '
+                      'doc %s &middot; <code>%s</code><br>target <code>%s</code><br>'
+                      'labels <code>%s</code> &rarr; <code>%s</code><br>'
+                      '<code>%s</code> &rarr; <code>%s</code></div>'
+                      % (esc((_x['title'] or '')[:150]), esc(_x['journal'] or ''),
+                         esc(str(_x['year'] or '')), esc(_x['doc_id']), esc(_x['doi'] or ''),
+                         esc(_x['target_chembl_id'] or ''), esc(_x['label_a']),
+                         esc(_x['label_b']), esc(_x['mol_a_id']), esc(_x['mol_b_id'])))
+            _reason = ('<div class="lbl-rsn">%s</div>'
+                       '<div class="lbl-meta" style="margin-top:6px">'
+                       '<b>quoted from the paper:</b> &ldquo;%s&rdquo;'
+                       '<br>section <code>%s</code> &middot; class <code>%s</code> '
+                       '&middot; basis <code>%s</code></div>%s%s'
+                       % (esc(_x['design_rationale']),
+                          esc((_x['evidence_quote'] or '')[:400]),
+                          esc(str(_x['evidence_section'])), esc(str(_x['intent_class'])),
+                          esc(str(_x['basis'])), _pot, _qa))
+            _rows.append([_x['hit_svg'], _x['ana_svg'], _reason, _paper])
+        _h2 = ''.join('<th>%s</th>' % x for x in
+                      ('input (before)', 'output (after)',
+                       'the paper&rsquo;s own reason, potency and QA', 'paper'))
+        _b2 = ''.join('<tr><td class="mol">%s</td><td class="mol">%s</td><td>%s</td>'
+                      '<td>%s</td></tr>' % (r[0], r[1], r[2], r[3]) for r in _rows)
+        A('<div class="tw"><table class="lbl-t"><thead><tr>%s</tr></thead><tbody>%s</tbody>'
+          '</table></div>' % (_h2, _b2))
+
     # ================= 9. ZAP70 / mol1 GENERATIONS =================
     A(sn('Generation sample &mdash; ZAP70, mol1'))
     _M = None
@@ -1055,6 +1129,22 @@ POST_BUILD_MARKERS = {
     'id="walkthrough-labelling"': 'add_walkthrough_sections.py (section 5, labeller walkthrough)',
     'id="walkthrough-encoding"': 'add_walkthrough_sections.py (section 6, pocket encoding)',
     'id="gen-sample-chemdfm"': 'add_report_sections.py (generated-sample blocks)',
+    # Added 2026-11-05. The guard is only worth having if its list keeps up with what has been
+    # applied; these three were applied after the list was last touched, so a rebuild would have
+    # passed the guard and amputated them silently -- which is the exact failure the guard exists
+    # to prevent. Markers are chosen to be ids/strings the generator itself never emits.
+    'What the pocket does, and what the rationale does':
+        'section 8, pocket vs rationale (pocket ablation, intent null, forced rationale)',
+    'id="s7modal"':
+        'add_sec7_viewer_and_ic50.py (97 clickable 3Dmol cofold viewers in section 7)',
+    # Matched on the rendered column header, not on a data field name: `max_tc_to_train` is
+    # carried in the row data and never reaches the HTML, so a marker on it silently never fires.
+    'M1 fp-multikernel':
+        'add_sec7_viewer_and_ic50.py (the two predicted pIC50 columns, M1 and M2)',
+    'id="sec9-usecases"':
+        'add_sec9_usecases.py (section 9, the W3 retrospective use cases)',
+    'id="sec7-scrollbox"':
+        'add_sec9_usecases.py --only sec7 (section 7 ranked by pIC50, ten rows on a scroll)',
 }
 
 

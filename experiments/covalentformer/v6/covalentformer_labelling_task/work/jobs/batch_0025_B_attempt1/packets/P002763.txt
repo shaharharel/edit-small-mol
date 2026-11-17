@@ -1,0 +1,40 @@
+PAIR P002763   target Q9H2K2   tanimoto 0.765
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-08, 3 days BEFORE the analogue (deposited 2022-02-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc2c(c1)sc1nncn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR1060.CD2     A      3.63     - | hydrophobic contact
+C2    C  TYR1071.OH      A      3.47     - | polar/apolar packing
+C3    C  TYR1071.CE1     A      3.33     - | hydrophobic contact
+C4    C  TYR1071.CE1     A      3.36     - | hydrophobic contact
+C5    C  TYR1060.CB      A      3.43     - | hydrophobic contact
+C6    C  TYR1060.CB      A      3.41     - | hydrophobic contact
+C7    C  GLU1138.OE1     B      3.33     - | polar/apolar packing
+C8    C  TYR1060.O       A      3.96     - | polar/apolar packing
+C9    C  GLY1032.O       A      3.31     - | polar/apolar packing
+N1    N  SER1068.OG      A      2.85   103 | H-bond, good geometry (donor SER1068.OG, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg)
+N2    N  GLY1032.N       A      2.84   115 | H-bond, good geometry (donor GLY1032.N, FIXED-H, acceptor 12 deg off, X-D..A 115 deg)
+N3    N  TYR1071.CD2     A      3.60     - | polar/apolar packing
+         TYR1060.O              3.86     - | polar partner: polar/apolar packing
+S1    S  GLU1138.OE1     B      3.72     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY1032, SER1068, TYR1071, GLU1138(B), TYR1060, TYR1050, HIS1031, PHE1030, PHE1061, ALA1062, LYS1067, GLY1053
+    4.5 - 6.0 A                                          MET1054, ILE1075, SER1033, ASN1069, TYR1139(B), LEU1096
+    6.0 - 8.0 A                                          GLY1052, ASN1064, PHE1055, VAL1072, ILE1059, SER1065, GLN1070, VAL1140(B), LYS996(C), GLU1063, GLY1058, ALA1137(B), ASP957(C), LEU1097, GLY1056, HIS1048, LEU1029, ALA1049, GLY1074, GLY1076, SER1066, ILE1051, LEU995(C)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (13): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1ccc2sc3nncn3c2c1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

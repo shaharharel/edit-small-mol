@@ -1,0 +1,44 @@
+PAIR P003111   target Q16539   tanimoto 0.565
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccc2c(NCc3cccs3)nc(-c3ccccc3)nc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  TRP197.CG       A      3.78     - | hydrophobic contact
+C6    C  TRP197.CZ3      A      3.76     - | hydrophobic contact
+CAA   C  ASP292.OD1      A      3.41     - | polar/apolar packing
+CAB   C  TRP197.CH2      A      3.60     - | hydrophobic contact
+CAC   C  TRP197.CH2      A      3.30     - | hydrophobic contact
+CAF   C  LEU246.CD1      A      3.42     - | hydrophobic contact
+CAK   C  TRP197.CG       A      3.61     - | hydrophobic contact
+CAM   C  LEU195.CD1      A      3.77     - | hydrophobic contact
+CAN   C  LEU195.O        A      3.84     - | polar/apolar packing
+CAO   C  SER252.CB       A      3.46     - | hydrophobic contact
+CAP   C  TRP197.CD1      A      3.51     - | hydrophobic contact
+CAQ   C  TRP197.CD1      A      3.15     - | hydrophobic contact
+CAS   C  LEU195.CD1      A      3.99     - | hydrophobic contact
+CAT   C  LEU195.CD1      A      3.89     - | hydrophobic contact
+CAU   C  LEU246.CD2      A      3.62     - | hydrophobic contact
+CAV   C  PRO242.CG       A      3.50     - | hydrophobic contact
+CAW   C  ILE259.CD1      A      3.38     - | hydrophobic contact
+N1    N  TRP197.CD2      A      3.46     - | polar/apolar packing
+         TRP197.NE1             3.90     - | polar partner: polar/apolar packing
+NAL   N  ASP294.OD2      A      2.96   145 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 25 deg off, X-D..A 145 deg)
+SAX   S  LEU195.CD1      A      3.63     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C5, N3, NAR
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP294, TRP197, ILE259, ASP292, LEU246, SER252, PRO242, LEU195, SER251, SER293, ILE250, LEU291, LYS249, ALA255, GLU192, PRO191
+    4.5 - 6.0 A                                          LEU232, LEU236, ASN196, MET198
+    6.0 - 8.0 A                                          LEU247, ARG296, THR241, GLY240, ILE193, ARG256, HIS199, GLU253, ILE235, LYS295, ALA190, SER254, LEU262, GLU245, GLY243, MET194, VAL290, ASN201, VAL239, TYR200, LYS248, TYR258, GLN260
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1ccc2c(NCc3cc(CC4CC4)co3)nc(-c3ccccc3)nc2c1
+EDIT: the analogue adds 4 heavy atoms to the input molecule (24 -> 28)
+site_of_change -- which rows above the edit touches:
+   CAT    ATTACHMENT POINT (new group added here)
+   CAV    ATTACHMENT POINT (new group added here)
+   CAW    ATTACHMENT POINT (new group added here)
+   SAX    CHANGED

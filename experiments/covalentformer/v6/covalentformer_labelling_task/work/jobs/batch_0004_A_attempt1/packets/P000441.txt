@@ -1,0 +1,60 @@
+PAIR P000441   target A0A6N3LUE9   tanimoto 0.615
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-11-14, 8 days BEFORE the analogue (deposited 2022-11-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO[P@](=O)(O)O[P@@](=O)(O)OP(=O)(O)O)C[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASN759.OD1      B      3.28     - | polar/apolar packing
+C2    C  MET726.N        B      3.82     - | polar/apolar packing
+C2'   C  LEU530.CD1      B      3.76     - | hydrophobic contact
+C3'   C  LEU530.CD1      B      3.70     - | hydrophobic contact
+C4    C  ASN759.OD1      B      3.63     - | polar/apolar packing
+C5    C  ASN759.CB       B      3.80     - | hydrophobic contact
+C5'   C  ASP667.OD1      B      3.57     - | polar/apolar packing
+C6    C  MET726.N        B      3.81     - | polar/apolar packing
+C8    C  HIS753.CE1      B      3.51     - | hydrophobic contact
+N1    N  MET726.N        B      3.03   114 | H-bond, good geometry (donor MET726.N, FIXED-H, acceptor 4 deg off, X-D..A 114 deg)
+N3    N  ASN759.OD1      B      3.87     - | polar/apolar packing
+N6    N  MET726.O        B      2.84   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 130 deg)
+N7    N  HIS753.ND1      B      3.39    95 | H-bond, good geometry (donor HIS753.ND1, FIXED-H, acceptor 36 deg off, X-D..A 95 deg)
+N9    N  ASN759.OD1      B      3.40     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+O1A   O  MN1102.MN       B      2.37     - | METAL COORDINATION to MN
+         ASP665.OD1             3.03     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1B   O  ARG510.NH2      B      3.08     - | SALT BRIDGE to ARG510.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1G   O  SER536.OG       B      2.77   129 | H-bond, good geometry (donor SER536.OG, ROTATABLE-H, acceptor 20 deg off, X-D..A 129 deg)
+O2'   O  LYS533.CE       B      3.74     - | polar/apolar packing
+O2A   O  LYS528.NZ       B      3.13     - | SALT BRIDGE to LYS528.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2B   O  MN1104.MN       B      2.17     - | METAL COORDINATION to MN
+         ASP667.OD2             2.78   157 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 47 deg off, X-D..A 157 deg)
+O2G   O  MN1104.MN       B      2.15     - | METAL COORDINATION to MN
+         ASP665.OD1             3.19   164 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 55 deg off, X-D..A 164 deg)
+O3A   O  LYS535.NZ       B      3.21   105 | H-bond, good geometry (donor LYS535.NZ, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O3B   O  LYS554.NZ       B      2.51   129 | H-bond, good geometry (donor LYS554.NZ, ROTATABLE-H, acceptor 20 deg off, X-D..A 129 deg)
+O3G   O  LYS528.NZ       B      2.70     - | SALT BRIDGE to LYS528.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4'   O  ASN759.ND2      B      3.22    99 | H-bond, good geometry (donor ASN759.ND2, ROTATABLE-H, acceptor 21 deg off, X-D..A 99 deg)
+O5'   O  ARG510.NH1      B      3.74     - | polar/apolar packing
+PA    P  MN1102.MN       B      3.51     - | near MN
+PB    P  MN1104.MN       B      3.24     - | near MN
+PG    P  LYS554.NZ       B      3.23     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN1104*, MG1105*, MN1102*, MG1103*, LYS554, LYS528, SER536, ASP667, MET726, ASP665, ARG510, ALA755, LYS535, ASN759, ALA664, HIS753, GLY754, ALA758, LEU530, LYS533, GLY725, PRO760, VAL532, ALA534, TYR761, ASP756, LEU724
+    4.5 - 6.0 A                                          VAL727, ASP766, SER556, GLY529, ILE546, PRO511, LEU668, SER537, THR663
+    6.0 - 8.0 A                                          ASP757, ALA762, VAL512, ASP513, TYR567, VAL684, TYR666, SER516, PHE545, ALA722, PRO687, LEU731, PHE564, PHE531, GLY544, GLN550, HIS752, ASN767, LYS685, ALA553, VAL763, SER728, SER527, SER723, ASP538, ALA557, LEU669, ASN828, MET750, PRO547
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (30 -> 28)
+analogue SMILES: Nc1ccn([C@@H]2O[C@H](CO[P@](=O)(O)O[P@](=O)(O)OP(=O)(O)O)C[C@H]2O)c(=O)n1
+*** STEREO -- stereochemistry at C1' cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     CHANGED
+   N7     CHANGED
+   N9     CHANGED

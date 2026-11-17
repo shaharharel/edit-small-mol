@@ -1,0 +1,38 @@
+PAIR P003413   target Q460N3   tanimoto 0.871
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-10-06, 1 day BEFORE the analogue (deposited 2021-10-07).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)c1ccc(OCC2CCC2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY560.N        A      3.63     - | polar/apolar packing
+C10   C  TYR598.OH       A      3.21     - | polar/apolar packing
+C11   C  TYR604.CZ       A      3.52     - | hydrophobic contact
+C12   C  TYR604.CE1      A      3.42     - | hydrophobic contact
+C3    C  ALA593.CB       A      3.92     - | hydrophobic contact
+C4    C  TYR598.CE1      A      3.74     - | hydrophobic contact
+C5    C  TYR598.CE1      A      3.66     - | hydrophobic contact
+C6    C  TYR591.CD1      A      3.55     - | hydrophobic contact
+C7    C  LEU659.CD2      A      3.62     - | hydrophobic contact
+C8    C  SER585.OG       A      3.43     - | polar/apolar packing
+C9    C  TYR598.OH       A      3.73     - | polar/apolar packing
+N1    N  GLY560.O        A      3.03   124 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+O1    O  GLY560.N        A      2.83   115 | H-bond, good geometry (donor GLY560.N, FIXED-H, acceptor 9 deg off, X-D..A 115 deg)
+O2    O  TYR591.CD1      A      3.45     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY560, SER599, TYR598, TYR604, HIS559, SER585, LEU659, TYR591, ALA593, PHE558, PHE592, TYR586
+    4.5 - 6.0 A                                          THR561, VAL584, LYS658, ALA600
+    6.0 - 8.0 A                                          SER605, PHE660, ASN652, MET615, VAL661, VAL594, THR603, ASP595, THR590, ALA596, TYR616, LYS601, HIS614, PHE574, GLY587, ASP562, LEU557
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (15 -> 14)
+analogue SMILES: NC(=O)c1ccc(OCC2CC2)cc1
+site_of_change -- which rows above the edit touches:
+   C8     CHANGED

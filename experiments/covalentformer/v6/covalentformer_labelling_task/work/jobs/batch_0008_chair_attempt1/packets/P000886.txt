@@ -1,0 +1,58 @@
+PAIR P000886   target Q58F21   tanimoto 0.759
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-12-25, 20 days BEFORE the analogue (deposited 2021-01-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOc1cc(C(=O)N2CCC(N3CCN(C)CC3)CC2)ccc1Nc1ncc2c(n1)N(C1CCCC1)c1ccccc1C(=O)N2C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  LYS60.CE        A      3.79     - | hydrophobic contact
+C05   C  TRP50.CZ3       A      3.62     - | hydrophobic contact
+C06   C  TRP50.CZ3       A      3.45     - | hydrophobic contact
+C07   C  TRP50.CH2       A      3.45     - | hydrophobic contact
+C08   C  TRP50.CZ3       A      3.70     - | hydrophobic contact
+C15   C  TRP50.NE1       A      3.65     - | polar/apolar packing
+C16   C  TRP50.NE1       A      3.25     - | polar/apolar packing
+C21   C  TRP50.CZ3       A      3.51     - | hydrophobic contact
+C22   C  TRP50.CZ3       A      3.58     - | hydrophobic contact
+C24   C  LYS60.CE        A      3.61     - | hydrophobic contact
+C26   C  LEU61.CD1       A      3.50     - | hydrophobic contact
+C28   C  PRO51.O         A      3.07     - | polar/apolar packing
+C29   C  LEU61.CD1       A      3.90     - | hydrophobic contact
+C31   C  ILE115.CG1      A      3.73     - | hydrophobic contact
+C35   C  LEU61.CD1       A      3.70     - | hydrophobic contact
+C38   C  ILE115.CB       A      3.81     - | hydrophobic contact
+C39   C  ASP114.CB       A      3.97     - | hydrophobic contact
+C40   C  TRP50.CH2       A      3.69     - | hydrophobic contact
+C41   C  TRP50.CH2       A      3.70     - | hydrophobic contact
+C42   C  LEU61.CD2       A      4.00     - | hydrophobic contact
+C44   C  ASN109.OD1      A      3.36     - | polar/apolar packing
+C45   C  ASN109.OD1      A      3.24     - | polar/apolar packing
+C47   C  PRO51.O         A      3.81     - | polar/apolar packing
+N25   N  LEU61.CD2       A      3.95     - | polar/apolar packing
+N27   N  PRO51.O         A      3.32     - | polar contact [INCOMPAT: ligand acceptor vs PRO acceptor]
+N30   N  ILE115.CG1      A      3.84     - | polar/apolar packing
+N36   N  LEU61.CD1       A      3.49     - | polar/apolar packing
+O46   O  ASN109.ND2      A      3.14   127 | H-bond, good geometry (donor ASN109.ND2, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C09, C11, C12, C13, C18, C19, C20, C32, C33, C37, C43, N10, N14, N17, N34, O03, O23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PRO51, ASN109, TRP50, LEU61, LEU63, LYS60, ILE115, PHE52, VAL56, ASP114, MET118, TYR108, CYS105
+    4.5 - 6.0 A                                          TYR66, ASP57, SER47, ARG54, PRO55
+    6.0 - 8.0 A                                          ASN104, ASP113, VAL116, GLN53, MET101, MET74, TYR106, GLN62, PHE48, SER49, ALA119, ASP75, ALA58, ILE70
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (47 -> 42)
+analogue SMILES: COc1cc(C(=O)N2CCC(N3CCN(C)CC3)CC2)ccc1Nc1ncc2c(n1)N(C)c1ccccc1C(=O)N2C
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C37    CHANGED
+   C38    CHANGED
+   C39    CHANGED
+   C40    CHANGED
+   C41    CHANGED
+   N34    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

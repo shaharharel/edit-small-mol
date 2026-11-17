@@ -1,0 +1,59 @@
+PAIR P001199   target Q13451   tanimoto 0.747
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-11-09, 36 days BEFORE the analogue (deposited 2020-12-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(CC[C@H]2OC(=O)[C@@H]3CCCCN3C(=O)[C@@H](C3CCCCC3)c3cc(OC)c(c(OC)c3)OCCOc3cccc2c3)cc1OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR113.OH       A      3.35     - | polar/apolar packing
+CA    C  TYR113.OH       A      3.74     - | polar/apolar packing
+CAA   C  TYR113.OH       A      3.42     - | polar/apolar packing
+CAD   C  PHE130.CZ       A      3.58     - | hydrophobic contact
+CAE   C  GLY59.C         A      3.59     - | hydrophobic contact
+CAF   C  ASP68.CB        A      3.64     - | hydrophobic contact
+CAI   C  LEU61.CD2       A      3.86     - | hydrophobic contact
+CAJ   C  SER118.OG       A      3.11     - | polar/apolar packing
+CAL   C  ARG73.NH2       A      3.89     - | polar/apolar packing
+CAQ   C  TYR113.OH       A      3.63     - | polar/apolar packing
+CAS   C  TYR113.CE1      A      3.77     - | hydrophobic contact
+CAU   C  TYR113.CE1      A      3.79     - | hydrophobic contact
+CAW   C  ILE87.CG2       A      3.91     - | hydrophobic contact
+CAY   C  GLN85.O         A      3.51     - | polar/apolar packing
+CB    C  TRP90.CE2       A      3.37     - | hydrophobic contact
+CBA   C  ILE87.N         A      3.79     - | polar/apolar packing
+CBF   C  TYR57.OH        A      3.56     - | polar/apolar packing
+CBH   C  TYR113.OH       A      3.53     - | polar/apolar packing
+CBK   C  TYR113.OH       A      3.98     - | polar/apolar packing
+CBM   C  PHE77.CE2       A      3.41     - | hydrophobic contact
+CBO   C  ASP68.OD2       A      3.67     - | polar/apolar packing
+CBR   C  TYR57.OH        A      3.46     - | polar/apolar packing
+CBU   C  TYR113.OH       A      3.41     - | polar/apolar packing
+CBW   C  ASP68.OD2       A      3.48     - | polar/apolar packing
+N     N  TYR113.OH       A      3.87     - | polar/apolar packing
+O     O  ILE87.N         A      3.21   114 | H-bond, good geometry (donor ILE87.N, FIXED-H, acceptor 6 deg off, X-D..A 114 deg)
+OAB   O  TYR113.OH       A      2.71   125 | H-bond, good geometry (donor TYR113.OH, ROTATABLE-H, acceptor 15 deg off, X-D..A 125 deg)
+OAK   O  TYR113.CD1      A      4.00     - | polar/apolar packing
+OBL   O  TYR113.OH       A      3.24   155 | H-bond, good geometry (donor TYR113.OH, ROTATABLE-H, acceptor 46 deg off, X-D..A 155 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAH, CAM, CAP, CAT, CAV, CAZ, CBB, CBC, CBD, CBE, CBG, CBI, CBN, CBT, CBV, CBX, CBY, OAN, OAO, OAR, OAX, OBP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR113, SER118, ILE87, TRP90, PHE77, TYR57, ASP68, GLN85, PHE130, GLY59, VAL86, ILE122, LYS60, LEU61, ARG73, LEU128, ALA112, LYS66
+    4.5 - 6.0 A                                          LYS121, GLY84, PHE67, GLY117, PHE129, LYS88
+    6.0 - 8.0 A                                          LYS58, PHE79, VAL78, GLY114, PRO120, SER69, VAL55, ILE132, LEU119, PRO123, TYR111, SER70, ALA89, THR127, SER62, ALA116, LYS65, ASP91, ALA126, ILE107, PRO109, GLU110
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (51 -> 55)
+analogue SMILES: COc1ccc(CC[C@H]2OC(=O)[C@@H]3CCCCN3C(=O)[C@@H](C3CCCCC3)c3cc(OC)c(OC)c(c3)OC[C@@H](O)[C@H](O)COc3cccc2c3)cc1OC
+*** STEREO -- the edit changes the NUMBER of stereocentres (3 -> 5).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAD, CAF, CBU, CBV, CBW are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CAQ    CHANGED
+   CAV    ATTACHMENT POINT (new group added here)
+   CBV    ATTACHMENT POINT (new group added here)
+   CBY    ATTACHMENT POINT (new group added here)
+   OAX    CHANGED
+   OBP    CHANGED

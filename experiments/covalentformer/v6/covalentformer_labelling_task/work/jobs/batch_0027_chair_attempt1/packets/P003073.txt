@@ -1,0 +1,72 @@
+PAIR P003073   target P06746   tanimoto 0.513
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-03-16, 7 days BEFORE the analogue (deposited 2018-03-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@H]1C[C@H](O)[C@@H](COP(=O)(O)OP(=O)(O)C(Br)(Br)P(=O)(O)O)O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br ARG183.NH2      A      3.39     - | polar/apolar packing
+C1'   C  TYR271.O        A      3.46     - | polar/apolar packing
+C2    C  ASN279.CB       A      3.88     - | hydrophobic contact
+C2'   C  ASN279.ND2      A      3.35     - | polar/apolar packing
+C3B   C  MG402.MG        A      3.84     - | near MG
+C4    C  ASP276.CB       A      3.74     - | hydrophobic contact
+C4'   C  PHE272.O        A      3.45     - | polar/apolar packing
+C5    C  ASP276.CB       A      3.45     - | hydrophobic contact
+C5'   C  ASP192.OD2      A      3.49     - | polar/apolar packing
+C6    C  ASP276.CB       A      3.86     - | hydrophobic contact
+C8    C  ASP276.CB       A      3.86     - | hydrophobic contact
+N3    N  ASN279.ND2      A      3.14   120 | H-bond, good geometry (donor ASN279.ND2, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+N7    N  ASP276.CB       A      3.56     - | polar/apolar packing
+N9    N  ASP276.CB       A      3.98     - | polar/apolar packing
+O1A   O  MG402.MG        A      2.00     - | METAL COORDINATION to MG
+         ASP192.OD2             2.84   128 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 128 deg)
+O1B   O  MG402.MG        A      2.08     - | METAL COORDINATION to MG
+         ASP192.OD2             2.92   143 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 34 deg off, X-D..A 143 deg)
+O1G   O  MG402.MG        A      2.20     - | METAL COORDINATION to MG
+         ASP190.OD1             2.85   139 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 30 deg off, X-D..A 139 deg)
+O2A   O  NA405.NA        A      3.84     - | near NA
+O2B   O  ARG183.NH1      A      2.79     - | SALT BRIDGE to ARG183.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2G   O  GLY189.N        A      3.06    91 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 91 deg)
+O3'   O  GLY274.CA       A      3.35     - | polar/apolar packing
+         THR273.O               3.54   146 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 36 deg off, X-D..A 146 deg)
+O3A   O  MG402.MG        A      3.55     - | near MG
+O3G   O  SER180.OG       A      2.58   111 | H-bond, good geometry (donor SER180.OG, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+O4'   O  PHE272.CD1      A      3.59     - | polar/apolar packing
+         TYR271.OH              3.98     - | polar partner: polar/apolar packing
+O5'   O  NA405.NA        A      3.81     - | near NA
+PA    P  MG402.MG        A      3.22     - | near MG
+PB    P  MG402.MG        A      3.18     - | near MG
+PG    P  MG402.MG        A      3.24     - | near MG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): BR2, C3', N1, N6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG402*, NA405*, SER180, ARG183, ASP192, ASP190, GLY189, ASN279, GLY179, GLY274, TYR271, PHE272, ASP276, THR273, SER188, SER275, ARG283, ARG149
+    4.5 - 6.0 A                                          ASP256, SER187, LYS280, CYS178, PHE181, MET191, ARG40
+    6.0 - 8.0 A                                          LEU270, ILE277, ALA185, MET155, SER334, ARG254, ASN37, TYR36, PHE278, GLU335~, ILE150, ARG333, ARG182, ARG258, GLU295, GLY268, VAL193, VAL269, ASN281
+    * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (32 -> 30)
+analogue SMILES: Nc1ccn([C@H]2C[C@H](O)[C@H](COP(=O)(O)OP(=O)(O)C(Cl)(Cl)P(=O)(O)O)O2)c(=O)n1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- A STEREOCENTRE IS INVERTED: C4' R->S
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   BR2    CHANGED
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C3B    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     CHANGED
+   N7     CHANGED
+   N9     CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- MG402. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

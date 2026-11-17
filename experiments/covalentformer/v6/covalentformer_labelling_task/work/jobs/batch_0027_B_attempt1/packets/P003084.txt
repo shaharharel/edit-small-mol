@@ -1,0 +1,51 @@
+PAIR P003084   target P68400   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-08-22, 17 days BEFORE the analogue (deposited 2017-09-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1ccccc1-c1ccc(CNCCc2nc3cc(Cl)c(Cl)cc3[nH]2)cc1Cl
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR136.CD2      A      3.74     - | hydrophobic contact
+C1    C  ILE164.CD1      A      3.93     - | hydrophobic contact
+C12   C  VAL162.O        A      3.62     - | polar/apolar packing
+C13   C  VAL162.O        A      3.22     - | polar/apolar packing
+C14   C  PRO159.O        A      3.34     - | polar/apolar packing
+C15   C  HIS160.O        A      3.60     - | polar/apolar packing
+C16   C  HIS160.O        A      3.91     - | polar/apolar packing
+C2    C  MET225.CG       A      3.72     - | hydrophobic contact
+C20   C  ASN118.OD1      A      3.05     - | polar/apolar packing
+C21   C  ASN118.OD1      A      3.85     - | polar/apolar packing
+C22   C  VAL162.O        A      3.51     - | polar/apolar packing
+C23   C  ILE164.CD1      A      3.85     - | hydrophobic contact
+C3    C  MET225.CG       A      3.63     - | hydrophobic contact
+C4    C  MET225.CG       A      3.40     - | hydrophobic contact
+C5    C  MET225.CG       A      3.21     - | hydrophobic contact
+C6    C  MET225.CG       A      3.27     - | hydrophobic contact
+C7    C  MET225.CG       A      3.56     - | hydrophobic contact
+C9    C  MET225.SD       A      3.95     - | polar/apolar packing
+CL    Cl LEU45.CB        A      3.83     - | hydrophobic contact
+CL1   Cl LEU45.CB        A      3.52     - | hydrophobic contact
+CL2   Cl VAL162.CG1      A      3.04     - | hydrophobic contact
+N     N  VAL162.O        A      2.80   112 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 68 deg off, X-D..A 112 deg)
+N1    N  HIS160.O        A      2.79   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 116 deg)
+N2    N  ASN118.OD1      A      3.98     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C17, C18, C19, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS160, VAL162, PRO159, ASN118, MET225, MET221, LEU45, ILE140, MET137, TYR136, ILE164, LEU128, VAL53, PHE121, ILE133, ASP132, MET163, LEU222, ILE174, LEU171, GLY46
+    4.5 - 6.0 A                                          ASN161, SER224, THR119, LEU218, VAL66, VAL116
+    6.0 - 8.0 A                                          ARG43, LYS158, LEU124, TYR125, ARG47, THR129, ARG134, ALA223, ILE226, PHE54, ASP120, CYS220, TYR323, PHE135, LYS44, GLU230, HIS115, HIS166, LYS122, ARG172, TYR131, ASN117, GLU55, ASP130, GLU52, GLY219, SER217, TYR138, VAL157, PHE197, GLY48, ARG169, VAL67
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (30 -> 28)
+analogue SMILES: CCc1ccccc1-c1ccc(CNCCc2nc3ccccc3[nH]2)cc1C
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 13 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL     CHANGED
+   CL1    CHANGED
+   CL2    CHANGED

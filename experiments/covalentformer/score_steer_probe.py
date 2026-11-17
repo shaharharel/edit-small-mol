@@ -103,7 +103,14 @@ def main():
         if len(diffs) < 8:
             print('%-14s too few paired inputs (%d)' % (axis, len(diffs)))
             continue
-        agree = sum(1 for x in diffs if x > 0) / len(diffs)
+        # AGREEMENT IS COMPUTED OVER NON-TIED PAIRS, and the tie rate is reported beside it.
+        # HBD, ring count and rotatable bonds are integers, so the "more" and "less" arms often
+        # land on the same value and the difference is exactly zero. Wilcoxon drops those pairs;
+        # counting them as disagreements made hbd read 28% agreement next to p=0.017, which looks
+        # like a contradiction and is really two different denominators.
+        nz = [x for x in diffs if x != 0]
+        agree = (sum(1 for x in nz if x > 0) / len(nz)) if nz else float('nan')
+        tied = 1 - len(nz) / len(diffs)
         pv = float('nan')
         if wilcoxon is not None and any(x != 0 for x in diffs):
             try:
@@ -111,15 +118,15 @@ def main():
             except Exception:
                 pv = float('nan')
         rows.append((axis, prop, len(diffs), st.mean(d_more), st.mean(d_less),
-                     st.mean(diffs), st.mean(neu) if neu else float('nan'), agree, pv))
+                     st.mean(diffs), st.mean(neu) if neu else float('nan'), agree, pv, tied))
         if pv == pv:
             pvals.append((axis, pv))
 
-    print('%-14s %-10s %5s %9s %9s %11s %9s %7s %10s' %
-          ('axis', 'prop', 'n', 'more', 'less', 'more-less', 'neutral', 'agree', 'p'))
-    for axis, prop, n, dm, dl, dd, nu, ag, pv in rows:
-        print('%-14s %-10s %5d %+9.2f %+9.2f %+11.2f %+9.2f %6.0f%% %10.3g'
-              % (axis, prop, n, dm, dl, dd, nu, 100 * ag, pv))
+    print('%-14s %-10s %5s %9s %9s %11s %9s %7s %6s %10s' %
+          ('axis', 'prop', 'n', 'more', 'less', 'more-less', 'neutral', 'agree', 'tied', 'p'))
+    for axis, prop, n, dm, dl, dd, nu, ag, pv, ti in rows:
+        print('%-14s %-10s %5d %+9.2f %+9.2f %+11.2f %+9.2f %6.0f%% %5.0f%% %10.3g'
+              % (axis, prop, n, dm, dl, dd, nu, 100 * ag, 100 * ti, pv))
 
     if pvals:
         pvals.sort(key=lambda x: x[1])
@@ -133,8 +140,8 @@ def main():
     if a.report:
         with open(a.report, 'w') as fh:
             json.dump([{'axis': r[0], 'prop': r[1], 'n': r[2], 'more': r[3], 'less': r[4],
-                        'more_minus_less': r[5], 'neutral': r[6], 'agree': r[7], 'p': r[8]}
-                       for r in rows], fh, indent=1)
+                        'more_minus_less': r[5], 'neutral': r[6], 'agree_nontied': r[7],
+                        'p': r[8], 'tied_fraction': r[9]} for r in rows], fh, indent=1)
         print('written to %s' % a.report)
     return 0
 

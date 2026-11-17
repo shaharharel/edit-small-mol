@@ -1,0 +1,48 @@
+PAIR P002729   target P9WPP1   tanimoto 0.641
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-03, about 2 months BEFORE the analogue (deposited 2022-04-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOC(=O)c1cc2cc(-c3ccncc3)ccc2n1CCC1CCNCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  LEU117.CD2      A      3.40     - | hydrophobic contact
+C11   C  ALA268.CB       A      3.30     - | hydrophobic contact
+C12   C  ALA268.CA       A      3.68     - | hydrophobic contact
+C13   C  ALA268.CA       A      3.86     - | hydrophobic contact
+C14   C  VAL267.CG1      A      3.43     - | hydrophobic contact
+C15   C  ILE97.CD1       A      3.27     - | hydrophobic contact
+C16   C  VAL267.CG1      A      3.99     - | hydrophobic contact
+C17   C  GLN112.OE1      A      3.28     - | polar/apolar packing
+C2    C  VAL263.CG1      A      3.46     - | hydrophobic contact
+C20   C  MET200.O        A      2.99     - | polar/apolar packing
+C21   C  ASN203.OD1      A      3.76     - | polar/apolar packing
+C22   C  PHE100.CD2      A      3.49     - | hydrophobic contact
+C23   C  ILE97.CD1       A      3.52     - | hydrophobic contact
+C3    C  GLN112.CG       A      3.97     - | hydrophobic contact
+C6    C  VAL267.CB       A      3.91     - | hydrophobic contact
+C7    C  VAL267.CB       A      3.69     - | hydrophobic contact
+C8    C  VAL267.CG1      A      3.42     - | hydrophobic contact
+C9    C  LEU117.CD2      A      3.65     - | hydrophobic contact
+N1    N  HEM501.NA       A      3.53     - | contact with cofactor HEM
+N2    N  GLN112.OE1      A      4.00     - | polar/apolar packing
+N3    N  ASN203.OD1      A      3.94     - | polar/apolar packing
+O1    O  VAL263.CG1      A      3.31     - | polar/apolar packing
+O2    O  MET200.CE       A      3.79     - | polar/apolar packing
+         SER217.OG              3.88     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C18, C19, C4, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET200, ILE97, GLN112, ALA268, VAL263, LEU117, VAL267, PHE100, HEM501*, SER217, VAL115, TRP414, ASN203, PHE316, MET264, VAL111, THR272, PRO213, PHE260
+    4.5 - 6.0 A                                          ARG99, VAL313, THR201, GLU204, GLY202, ILE221, GLY269, ASN118, PHE114
+    6.0 - 8.0 A                                          LEU415, LEU265, ASP108, CYS377, ARG113, VAL96, LYS101, ILE104, GLU199, SER412, ALA266, LYS214, ILE211, ALA218, GLY259, ILE109, GLU110, HIS375, ASN270, VAL262, MET116, PHE261, ILE378, PRO98, SER216, ASP212, LEU220, GLU271, PHE369
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (28): a substitution or a relocation, not a change in size
+analogue SMILES: CCOC(=O)c1cc2cc(-c3ccncc3)ccc2n1CCN1CCOCC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C20, C23 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C19    CHANGED
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

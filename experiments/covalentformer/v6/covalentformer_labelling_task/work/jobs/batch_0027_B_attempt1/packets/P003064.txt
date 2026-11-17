@@ -1,0 +1,62 @@
+PAIR P003064   target Q13451   tanimoto 0.959
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-08-27, about 2 months BEFORE the analogue (deposited 2020-11-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(CC[C@H]2OC(=O)[C@@H]3CCCCN3C(=O)[C@@H](C3CCCCC3)c3cc(OC)c(c(OC)c3)OCCCOc3cccc2c3)cc1OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR113.OH       AAA    3.59     - | polar/apolar packing
+CA    C  TYR113.OH       AAA    3.84     - | polar/apolar packing
+CAE   C  GLN85.O         AAA    3.72     - | polar/apolar packing
+CAF   C  GLN85.O         AAA    3.24     - | polar/apolar packing
+CAK   C  TYR113.OH       AAA    3.97     - | polar/apolar packing
+CAL   C  TYR113.OH       AAA    3.39     - | polar/apolar packing
+CAO   C  TYR113.CE1      AAA    3.88     - | hydrophobic contact
+CAP   C  GLN85.O         AAA    3.53     - | polar/apolar packing
+CAQ   C  VAL86.C         AAA    3.37     - | hydrophobic contact
+CAR   C  VAL86.O         AAA    3.83     - | polar/apolar packing
+CAT   C  VAL86.O         AAA    3.33     - | polar/apolar packing
+CAU   C  ILE87.CG2       AAA    3.74     - | hydrophobic contact
+CAW   C  ALA112.O        AAA    3.46     - | polar/apolar packing
+CB    C  TRP90.CE2       AAA    3.40     - | hydrophobic contact
+CBC   C  TRP90.CZ2       AAA    3.66     - | hydrophobic contact
+CBD   C  TYR57.CZ        AAA    3.57     - | hydrophobic contact
+CBE   C  TYR57.OH        AAA    3.91     - | polar/apolar packing
+CBG   C  TYR113.OH       AAA    3.38     - | polar/apolar packing
+CBI   C  ASP68.OD2       AAA    3.78     - | polar/apolar packing
+CBK   C  ASP68.CB        AAA    3.89     - | hydrophobic contact
+CBL   C  ILE122.CD1      AAA    3.82     - | hydrophobic contact
+CBM   C  LYS66.O         AAA    3.83     - | polar/apolar packing
+CBN   C  LYS60.N         AAA    3.79     - | polar/apolar packing
+CBO   C  PHE130.CZ       AAA    3.68     - | hydrophobic contact
+CBQ   C  ASP68.OD2       AAA    3.31     - | polar/apolar packing
+CBR   C  TYR113.OH       AAA    3.50     - | polar/apolar packing
+CBS   C  LYS121.CD       AAA    3.79     - | hydrophobic contact
+CBU   C  TYR113.OH       AAA    3.54     - | polar/apolar packing
+CBV   C  LYS121.CE       AAA    3.68     - | hydrophobic contact
+CBW   C  LYS121.NZ       AAA    3.97     - | polar/apolar packing
+CCA   C  ASP68.OD1       AAA    3.45     - | polar/apolar packing
+N     N  TYR113.OH       AAA    3.94     - | polar/apolar packing
+O     O  ILE87.N         AAA    2.95   112 | H-bond, good geometry (donor ILE87.N, FIXED-H, acceptor 12 deg off, X-D..A 112 deg)
+OAS   O  VAL86.O         AAA    3.68     - | polar/apolar packing
+OAV   O  ALA112.O        AAA    3.75     - | polar/apolar packing
+OAX   O  TYR113.OH       AAA    3.33   155 | H-bond, good geometry (donor TYR113.OH, ROTATABLE-H, acceptor 45 deg off, X-D..A 155 deg)
+OBH   O  TYR113.OH       AAA    2.61   124 | H-bond, good geometry (donor TYR113.OH, ROTATABLE-H, acceptor 15 deg off, X-D..A 124 deg)
+OBT   O  LYS121.CD       AAA    3.99     - | polar/apolar packing
+OBW   O  LYS121.NZ       AAA    3.06    91 | H-bond, good geometry (donor LYS121.NZ, ROTATABLE-H, acceptor 18 deg off, X-D..A 91 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, C33, CAG, CAH, CAI, CAJ, CAM, CAN, CBJ, CBP, CBY, OAH, OBZ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR113, ILE87, LYS121, GLN85, ASP68, VAL86, TRP90, GLY84, ALA112, TYR57, PHE130, LYS60, PHE77, ILE122, LYS66, GLY59, ARG73, SER118, PHE67, LEU128, LEU61, LYS88
+    4.5 - 6.0 A                                          PHE129, GLY114, ASP91
+    6.0 - 8.0 A                                          GLY117, LYS58, LYS83, SER69, TYR111, PHE79, ILE132, VAL55, VAL78, LYS65, ASP72, PRO109, ALA89, LEU119, SER70, GLU110, SER62, ILE107, ALA116, THR127, PRO120, PRO123
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (52 -> 51)
+analogue SMILES: COc1ccc(CC[C@H]2OC(=O)[C@@H]3CCCCN3C(=O)[C@@H](C3CCCCC3)c3cc(OC)c(c(OC)c3)OCCOc3cccc2c3)cc1OC
+site_of_change -- which rows above the edit touches:
+   CBW    CHANGED

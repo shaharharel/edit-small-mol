@@ -1,0 +1,31 @@
+PAIR P000645   target Q9UM73   tanimoto 0.625
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(-c2cccnc2)n[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU1196.CD1     A      3.69     - | hydrophobic contact
+C10   C  GLY1202.CA      A      3.82     - | hydrophobic contact
+C11   C  GLY1202.CA      A      3.58     - | hydrophobic contact
+C13   C  MET1199.O       A      2.88     - | polar/apolar packing
+C2    C  ALA1148.CB      A      3.65     - | hydrophobic contact
+C3    C  LEU1256.CD1     A      3.95     - | hydrophobic contact
+C8    C  MET1199.O       A      3.67     - | polar/apolar packing
+N12   N  MET1199.O       A      3.27     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+N5    N  MET1199.N       A      2.99   104 | H-bond, good geometry (donor MET1199.N, FIXED-H, acceptor 23 deg off, X-D..A 104 deg)
+N7    N  GLU1197.O       A      2.84   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 122 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU1197, MET1199, ALA1148, GLY1202, LEU1196, LEU1256, LEU1122, LEU1198, VAL1130, ASP1203
+    4.5 - 6.0 A                                          ALA1200, GLY1269, VAL1180, GLY1201
+    6.0 - 8.0 A                                          GLY1123, LEU1257, VAL1147, VAL1149, LYS1150, ARG1181, TYR1131, ASP1270, LEU1195, GLU1132, ILE1171, GLY1121, ILE1194, CYS1255, ARG1120, THR1258, ILE1268, SER1206, LEU1204
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(-c2ccncc2)n[nH]1
+EDIT: same heavy-atom count as the input molecule (12): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C8     MOVED (this atom is kept but its attachment point differs in the analogue)

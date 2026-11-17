@@ -1,0 +1,55 @@
+PAIR P002853   target Q9C0B1   tanimoto 0.417
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CNC(=O)c1nc(-c2cccc3ccccc23)ccc1O
+SUSPECT RESIDUES: ZN601 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG322.NH2      A      3.41     - | polar/apolar packing
+C1    C  ARG96.NE        A      3.40     - | polar/apolar packing
+C10   C  HIS231.CD2      A      3.58     - | hydrophobic contact
+C11   C  GLU234.OE1      A      3.35     - | polar/apolar packing
+C12   C  GLU234.N        A      3.36     - | polar/apolar packing
+C13   C  ASP233.OD1      A      3.20     - | polar/apolar packing
+C14   C  ZN601.ZN        A      2.93     - | near ZN [CLOSE 2.93/3.7 uncertain]
+C15   C  ZN601.ZN        A      2.78     - | near ZN [CLOSE 2.78/3.7 uncertain]
+C16   C  TYR295.OH       A      3.13     - | polar/apolar packing
+C17   C  TYR295.OH       A      3.27     - | polar/apolar packing
+C2    C  LEU203.CD2      A      3.65     - | hydrophobic contact
+C3    C  ZN601.ZN        A      3.41     - | near ZN [SUSPECT ZN601 x2]
+C4    C  ASP233.OD1      A      3.24     - | polar/apolar packing
+C5    C  HIS231.CD2      A      3.30     - | hydrophobic contact
+C6    C  HIS231.NE2      A      3.29     - | polar/apolar packing
+C7    C  HIS231.CG       A      3.46     - | hydrophobic contact
+C8    C  HIS231.CG       A      3.57     - | hydrophobic contact
+C9    C  LEU109.CD2      A      3.59     - | hydrophobic contact
+N     N  ZN601.ZN        A      2.32     - | METAL COORDINATION to ZN [SUSPECT ZN601 x2]
+         HIS231.NE2             3.13   113 | polar partner: H-bond, good geometry (donor HIS231.NE2, FIXED-H, acceptor 36 deg off, X-D..A 113 deg)
+N1    N  THR320.CG2      A      3.74     - | polar/apolar packing
+O     O  ASN205.OD1      A      2.82   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+O1    O  ARG316.NH1      A      3.01     - | SALT BRIDGE to ARG316.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  TYR295.OH       A      2.63   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+O3    O  ZN601.ZN        A      2.04     - | METAL COORDINATION to ZN [SUSPECT ZN601 x2]
+         HIS307.NE2             3.02    84 | polar partner: H-bond, good geometry (donor HIS307.NE2, FIXED-H, acceptor 42 deg off, X-D..A 84 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN601*, TYR295, ASN205, ARG316, HIS307, SER318, HIS231, ASP233, GLU234, ARG322, ARG96, TYR106, VAL309, LEU203, VAL244, TYR108, LEU109, VAL228, THR320, HIS232
+    4.5 - 6.0 A                                          LEU289, VAL272, SER229, MET297, SER246, CYS308, LYS107, TRP230, ILE85, LEU204, VAL94
+    6.0 - 8.0 A                                          HIS271, ASN235, SER319, PHE317, TYR245, TRP270, LEU236, VAL242, THR92, LEU113, ASN302, ASP81, ALA227, LEU310, PHE206, GLY273, SER95, VAL83, PHE274, ALA243, ASN110, HIS321
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)CNC(=O)c1nc(Nc2ccc([N+](=O)[O-])cn2)ccc1O
+EDIT: same heavy-atom count as the input molecule (24): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     CHANGED
+   C6     CHANGED
+   C7     CHANGED
+   C8     CHANGED
+   C9     CHANGED

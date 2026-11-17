@@ -1,0 +1,52 @@
+PAIR P002213   target P48775   tanimoto 0.786
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-02-20, 6 days BEFORE the analogue (deposited 2024-02-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 6 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Fc1ccc2c(-c3ccc4nnn(CCN5CCNCC5)c4c3)c[nH]c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR42.CD1       B      3.80     - | hydrophobic contact
+C10   C  SER148.CA       A      3.39     - | hydrophobic contact
+C11   C  SER148.CB       A      3.66     - | hydrophobic contact
+C12   C  PRO149.O        A      3.28     - | polar/apolar packing
+C13   C  HEM401.O1A      A      3.31     - | contact with cofactor HEM
+C14   C  HEM401.O1A      A      3.34     - | contact with cofactor HEM
+C17   C  ALA150.O        A      3.40     - | polar/apolar packing
+C18   C  HEM401.NB       A      3.19     - | contact with cofactor HEM
+C19   C  PHE72.CZ        A      3.60     - | hydrophobic contact
+C2    C  PHE72.CE2       A      3.84     - | hydrophobic contact
+C20   C  HIS76.NE2       A      3.44     - | polar/apolar packing
+C3    C  ALA150.O        A      3.50     - | polar/apolar packing
+C4    C  PHE72.CZ        A      3.57     - | hydrophobic contact
+C5    C  PHE72.CZ        A      3.94     - | hydrophobic contact
+C7    C  HEM401.CMB      A      3.40     - | contact with cofactor HEM
+C8    C  LEU336.CD1      A      3.55     - | hydrophobic contact
+F1    F  TYR45.CD2       B      3.00     - | hydrophobic contact
+N1    N  ARG144.NE       A      2.93   113 | H-bond, good geometry (donor ARG144.NE, FIXED-H, acceptor 27 deg off, X-D..A 113 deg)
+N2    N  ARG144.NE       A      3.32   117 | H-bond, good geometry (donor ARG144.NE, FIXED-H, acceptor 4 deg off, X-D..A 117 deg)
+N4    N  ALA150.O        A      3.95     - | polar/apolar packing
+N5    N  HEM401.O2A      A      3.12     - | contact with cofactor HEM
+N6    N  HIS76.NE2       A      3.33   107 | H-bond, good geometry (donor HIS76.NE2, FIXED-H, acceptor 42 deg off, X-D..A 107 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C16, C6, C9, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG144, TYR45(B), HEM401*, PRO149, HIS76, SER148, ALA150, TYR42(B), LEU336, PHE72, GLY152, LEU46(B), PHE140, SER151, LEU147
+    4.5 - 6.0 A                                          TYR175, HIS328
+    6.0 - 8.0 A                                          ILE41(B), GLY43(B), GLU145, PHE153, VAL332, ILE73, MET335, LEU40(B), GLN154, TYR146, SER346, GLY347, ASN176, ASN44(B), PHE143, LEU132, GLU69, GLN77, HIS47(B), LEU48(B), GLU80
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (27 -> 26)
+analogue SMILES: c1ccc2c(-c3ccc4nnn(CCN5CCNCC5)c4c3)c[nH]c2c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C15 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   F1     CHANGED

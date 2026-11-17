@@ -1,0 +1,38 @@
+PAIR P003415   target P9WQD9   tanimoto 0.925
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCS(=O)(=O)Nc1ccc2cnn(C)c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE239.CD1      A      3.73     - | hydrophobic contact
+C1    C  GLY200.O        A      3.46     - | polar/apolar packing
+C10   C  PRO201.CD       A      3.74     - | hydrophobic contact
+C11   C  PRO201.O        A      3.57     - | polar/apolar packing
+C2    C  GLY200.O        A      3.47     - | polar/apolar packing
+C3    C  PRO201.O        A      3.40     - | polar/apolar packing
+C4    C  GLU199.OE2      A      3.33     - | polar/apolar packing
+C5    C  GLU199.OE2      A      3.13     - | polar/apolar packing
+C6    C  GLY117.O        A      3.55     - | polar/apolar packing
+C8    C  GLU120.OE2      A      3.27     - | polar/apolar packing
+C9    C  PRO201.O        A      3.41     - | polar/apolar packing
+N     N  GLU199.OE2      A      2.68   104 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 104 deg)
+N1    N  GLU120.CB       A      3.90     - | polar/apolar packing
+N2    N  PRO201.CD       A      3.68     - | polar/apolar packing
+O     O  ILE347.CG1      A      3.67     - | polar/apolar packing
+         GLU199.OE2             3.95     - | polar partner: polar/apolar packing
+O1    O  PRO206.CB       A      3.29     - | polar/apolar packing
+S     S  GLU199.OE2      A      3.99     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU199, GLU120, PRO206, PRO201, GLY200, GLU203, GLY117, ILE347, PHE239, ILE202, HIS345, GLU241, LEU116, SER346, GLY240, PHE210
+    4.5 - 6.0 A                                          VAL83, ALA119, TYR82, ALA242, GLY118, THR114
+    6.0 - 8.0 A                                          GLY62, LEU205, GLY348, GLY115, ILE207, ARG121, ALA204, VAL238, ALA209, VAL198, SER81, GLY344, PHE237, LEU343, HIS63, ALA349, MET216, ARG85, PHE50
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCCCS(=O)(=O)Nc1ccc2cnn(C)c2c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)

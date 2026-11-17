@@ -1,0 +1,43 @@
+PAIR P003657   target P11172   tanimoto 0.731
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-30, about 3 months BEFORE the analogue (deposited 2020-07-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1cc(O)n([C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASP312.OD2      A      3.56     - | polar/apolar packing
+C2    C  PRO417.CB       A      3.61     - | hydrophobic contact
+C2'   C  HIS283.NE2      A      4.00     - | polar/apolar packing
+C3'   C  ASP259.OD2      A      3.38     - | polar/apolar packing
+C4    C  PRO417.CG       A      3.25     - | hydrophobic contact
+C4'   C  SER257.OG       A      3.48     - | polar/apolar packing
+C5    C  PRO417.CG       A      3.54     - | hydrophobic contact
+C5'   C  GLN430.NE2      A      3.60     - | polar/apolar packing
+C6    C  ASP312.OD2      A      3.73     - | polar/apolar packing
+N1    N  PRO417.CB       A      3.84     - | polar/apolar packing
+N3    N  SER372.OG       A      2.79   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 8 deg off, X-D..A 117 deg)
+O1    O  ASP312.OD2      A      2.57   150 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 30 deg off, X-D..A 150 deg)
+O2    O  GLN430.NE2      A      2.95   126 | H-bond, good geometry (donor GLN430.NE2, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+O2'   O  HIS283.NE2      A      2.95   128 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 128 deg)
+O3'   O  ASP259.OD2      A      2.69   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+O4    O  SER372.N        A      2.94   108 | H-bond, good geometry (donor SER372.N, FIXED-H, acceptor 22 deg off, X-D..A 108 deg)
+O4'   O  LYS281.CE       A      3.61     - | polar/apolar packing
+         LYS281.NZ              3.73     - | polar partner: polar/apolar packing
+O5'   O  ASP259.OD2      A      3.84     - | polar/apolar packing
+OP1   O  GLY450.N        A      2.91    98 | H-bond, good geometry (donor GLY450.N, FIXED-H, acceptor 21 deg off, X-D..A 98 deg)
+OP2   O  ARG451.N        A      2.73   116 | H-bond, good geometry (donor ARG451.N, FIXED-H, acceptor 5 deg off, X-D..A 116 deg)
+OP3   O  TYR432.OH       A      2.66   112 | H-bond, good geometry (donor TYR432.OH, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+P     P  TYR432.OH       A      3.59     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP312, TYR432, ASP259, ARG451, SER372, LYS281, GLY450, GLN430, HIS283, SER257, MET371, PRO417, ILE401, VAL449, ILE448, GLU370, GLY418, VAL419
+    4.5 - 6.0 A                                          ASN341, GLY452, SER373, GLN420, ILE368, ASP426, ILE454, PHE310
+    6.0 - 8.0 A                                          ALA258, SER402, THR282, ILE453, GLN431, ILE286, SER455, THR416, HIS343, GLY403, SER376, LEU415, ARG313, GLY425, LEU256, TYR466, CYS255, ALA369, PRO503
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (22 -> 24)
+analogue SMILES: NC(=O)c1cc(=O)[nH]c(=O)n1[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)
+   O1     CHANGED

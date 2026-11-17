@@ -1,0 +1,45 @@
+PAIR P002452   target A0A045IZS3   tanimoto 0.784
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-04-19, 31 days BEFORE the analogue (deposited 2021-05-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNC1=NC(=O)[C@H]([C@H](C)c2c[nH]c3cccc(C)c23)O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLN15.CG        A      3.68     - | hydrophobic contact
+C1    C  GLN156.OE1      A      3.94     - | polar/apolar packing
+C10   C  GLY13.N         A      3.72     - | polar/apolar packing
+C11   C  GLY13.N         A      3.63     - | polar/apolar packing
+C12   C  GLN138.NE2      A      3.25     - | polar/apolar packing
+C13   C  GLN156.CD       A      3.61     - | hydrophobic contact
+C14   C  GLN138.NE2      A      3.25     - | polar/apolar packing
+C2    C  GLN138.OE1      A      3.46     - | polar/apolar packing
+C3    C  TYR134.CE1      A      3.38     - | hydrophobic contact
+C4    C  GLN15.OE1       A      3.25     - | polar/apolar packing
+C5    C  GLN156.NE2      A      3.55     - | polar/apolar packing
+C6    C  GLN138.NE2      A      3.57     - | polar/apolar packing
+C7    C  HIS50.NE2       A      3.27     - | polar/apolar packing
+C8    C  GLN138.CG       A      3.64     - | hydrophobic contact
+C9    C  PHE11.CE1       A      3.49     - | hydrophobic contact
+N     N  HIS50.ND1       A      2.88   102 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 19 deg off, X-D..A 102 deg)
+N1    N  TYR134.CE1      A      3.41     - | polar/apolar packing
+         GLN15.NE2              3.77     - | polar partner: polar/apolar packing
+N2    N  ASP141.OD2      A      2.92   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 8 deg off, X-D..A 121 deg)
+O     O  HIS50.ND1       A      3.10   103 | polar contact, geometry poor (donor HIS50.ND1, FIXED-H, acceptor 74 deg off, X-D..A 103 deg)
+O1    O  GLN156.NE2      A      2.53   112 | H-bond, good geometry (donor GLN156.NE2, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN156, HIS50, ASP141, GLN15, TYR134, GLN138, MG402*, PHE11, HIS159, GLY13, ATP401*, SER12, VAL142, VAL152, VAL47, THR53, VAL150
+    4.5 - 6.0 A                                          VAL14, GLN114, ASP155, LEU160, GLN87, LEU137, PRO151, ALA51, LEU131
+    6.0 - 8.0 A                                          ALA139, PRO135, CYS45, GLY130, GLY153, TRP33, LEU49, ILE54, THR17, HIS93, ALA29, ALA140, ILE52, PHE43, PRO16, VAL46, LEU143, THR147, ARG157, THR133, LYS201, ASN25, ASP48
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+analogue SMILES: CNC1=NC(=O)[C@H]([C@H](C)c2c[nH]c3cccc(F)c23)O1
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    CHANGED

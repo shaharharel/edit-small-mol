@@ -1,0 +1,40 @@
+PAIR P002077   target P00918   tanimoto 0.565
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-04-30, 17 days BEFORE the analogue (deposited 2019-05-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1ccc(F)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LEU198.CD2      A      3.76     - | hydrophobic contact
+C02   C  LEU198.CD2      A      3.81     - | hydrophobic contact
+C03   C  VAL121.CG2      A      3.69     - | hydrophobic contact
+C04   C  LEU198.CD2      A      3.84     - | hydrophobic contact
+C05   C  THR200.OG1      A      3.15     - | polar/apolar packing
+C06   C  THR200.OG1      A      3.32     - | polar/apolar packing
+F11   F  PHE131.CZ       A      3.83     - | hydrophobic contact
+NP0   N  ZN301.ZN        A      1.96     - | METAL COORDINATION to ZN
+         THR199.OG1             2.88   117 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+O08   O  THR199.N        A      2.97   109 | H-bond, good geometry (donor THR199.N, FIXED-H, acceptor 18 deg off, X-D..A 109 deg)
+O09   O  ZN301.ZN        A      3.01     - | near ZN
+         HIS119.ND1             3.35   127 | polar partner: H-bond, good geometry (donor HIS119.ND1, FIXED-H, acceptor 56 deg off, X-D..A 127 deg)
+S07   S  ZN301.ZN        A      3.04     - | near ZN [CLOSE 3.04/3.8 uncertain]
+         THR199.OG1             3.85     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN301*, THR199, THR200, HIS94, HIS96, HIS119, LEU198, TRP209, VAL121, VAL143, PHE131, GLN92, SER197, GLU106
+    4.5 - 6.0 A                                          LEU141, PRO201, VAL207, PRO202
+    6.0 - 8.0 A                                          LEU120, HIS64, SER29, VAL135, LEU203, TYR7, ASN67, ILE91, LEU118, HIS122, LEU144, LEU204, PHE95, HIS107, TRP5, ALA142, PRO30, ASN244, GLU117, PHE93, ASN62, GLY196, GLY145, ALA65
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (11 -> 12)
+analogue SMILES: NS(=O)(=O)c1cc(F)cc(F)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C02, C06, O08, O09 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C02    ATTACHMENT POINT (new group added here)
+   C06    ATTACHMENT POINT (new group added here)
+   F11    CHANGED

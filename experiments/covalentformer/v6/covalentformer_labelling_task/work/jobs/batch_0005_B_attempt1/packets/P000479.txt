@@ -1,0 +1,54 @@
+PAIR P000479   target C3W5S0   tanimoto 0.506
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-07-07, 1 day BEFORE the analogue (deposited 2017-07-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NCCc1ccccc1)c1nc([C@@H]2CCCN2C(=O)c2c(F)cccc2F)[nH]c(=O)c1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C14   C  TYR24.OH        A      3.20     - | polar/apolar packing
+C15   C  TYR24.OH        A      3.12     - | polar/apolar packing
+C16   C  MN301.MN        A      3.00     - | near MN
+C17   C  MN301.MN        A      2.84     - | near MN [CLOSE 2.84/3.8 uncertain]
+C18   C  LYS137.NZ       A      3.94     - | polar/apolar packing
+C19   C  LYS137.NZ       A      3.58     - | polar/apolar packing
+C22   C  HIS41.CB        A      3.93     - | hydrophobic contact
+C23   C  HIS41.ND1       A      3.30     - | polar/apolar packing
+C24   C  HIS41.ND1       A      3.83     - | polar/apolar packing
+C6    C  MG302.MG        A      3.42     - | near MG
+C7    C  MG302.MG        A      3.00     - | near MG
+N4    N  LYS134.NZ       A      3.19     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+O2    O  MG302.MG        A      2.03     - | METAL COORDINATION to MG
+         GLU80.OE1              2.87     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O3    O  MG302.MG        A      1.98     - | METAL COORDINATION to MG
+         ASP108.OD1             3.00   172 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 52 deg off, X-D..A 172 deg)
+O4    O  MN301.MN        A      2.06     - | METAL COORDINATION to MN
+         LYS134.NZ              2.77   125 | polar partner: H-bond, good geometry (donor LYS134.NZ, ROTATABLE-H, acceptor 16 deg off, X-D..A 125 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C10, C11, C12, C13, C2, C20, C21, C3, C4, C5, C8, C9, F1, F2, N1, N2, N3, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG302*, MN301*, LYS134, GLU80, GLU119, ASP108, TYR24, ILE120, HIS41, LYS137, ILE38, TYR130, ALA37, LEU106, GLY121
+    4.5 - 6.0 A                                          ARG124, ARG84, ALA20, LYS34, LEU42, PRO107, VAL122, CYS45
+    6.0 - 8.0 A                                          CYS39, GLU26, PHE105, THR40, GLU195, GLY81, GLU23, MET21, ILE118, ILE147, ILE79, ALA17, HIS146, ALA36, PHE35, ARG82, ARG196, ILE138
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (34 -> 38)
+analogue SMILES: O=C(NCCS(=O)(=O)c1ccccc1)c1nc([C@@H]2CCCN2C(=O)CSc2ccccc2Cl)[nH]c(=O)c1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 9 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C1 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)
+   C10    ATTACHMENT POINT (new group added here)
+   C2     ATTACHMENT POINT (new group added here)
+   C3     ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)
+   F1     CHANGED
+   F2     CHANGED

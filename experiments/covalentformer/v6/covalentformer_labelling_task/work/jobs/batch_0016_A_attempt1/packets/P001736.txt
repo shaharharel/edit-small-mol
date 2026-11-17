@@ -1,0 +1,46 @@
+PAIR P001736   target P56817   tanimoto 0.671
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-17, 8 days BEFORE the analogue (deposited 2020-09-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC#C[C@@]1(c2cc(NC(=O)c3ccc(C#N)cn3)ccc2F)CCOC(N)=N1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  SER35.OG        A      3.78     - | polar/apolar packing
+C1    C  SER35.OG        A      3.72     - | polar/apolar packing
+C10   C  GLY230.O        A      3.86     - | polar/apolar packing
+C11   C  GLY230.O        A      3.80     - | polar/apolar packing
+C12   C  THR232.OG1      A      3.04     - | polar/apolar packing
+C13   C  THR232.OG1      A      3.30     - | polar/apolar packing
+C14   C  SER229.O        A      3.38     - | polar/apolar packing
+C15   C  GLY230.O        A      3.23     - | polar/apolar packing
+C16   C  THR232.OG1      A      3.25     - | polar/apolar packing
+C18   C  PHE108.O        A      3.82     - | polar/apolar packing
+C19   C  ILE118.CD1      A      3.74     - | hydrophobic contact
+C2    C  ASP32.OD2       A      3.46     - | polar/apolar packing
+C3    C  ASP32.OD2       A      3.55     - | polar/apolar packing
+C6    C  ASP32.OD2       A      3.41     - | polar/apolar packing
+C7    C  ILE118.CD1      A      3.98     - | hydrophobic contact
+C8    C  GLY230.O        A      3.32     - | polar/apolar packing
+C9    C  GLY230.O        A      3.63     - | polar/apolar packing
+F     F  PHE108.CE1      A      3.26     - | hydrophobic contact
+N     N  ASP32.OD1       A      2.73     - | SALT BRIDGE to ASP32.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N1    N  ASP32.OD2       A      2.62     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N2    N  GLY230.O        A      3.06   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 38 deg off, X-D..A 117 deg)
+N3    N  GLY11.O         A      3.70     - | polar/apolar packing
+N4    N  ALA335.CB       A      3.27     - | polar/apolar packing
+         THR232.OG1             3.64     - | polar partner: polar/apolar packing
+O     O  GLY230.O        A      3.90     - | polar/apolar packing
+O1    O  ILE110.CD1      A      3.53     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C4, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP32, ASP228, THR232, GLY230, PHE108, GLY13, ALA335, GLY11, SER229, ILE110, LEU30, GLY34, GLN12, SER35, ILE118, THR231, TRP115, TRP76, TYR14, ARG307
+    4.5 - 6.0 A                                          GLU339, TYR71, ASN37, ALA39, THR33, LYS107, PHE109, SER36
+    6.0 - 8.0 A                                          VAL31, LYS9, VAL336, ILE226, VAL69, ARG235, LEU154, SER10, ASN233, GLY334, GLY120, VAL332, TYR198, VAL170, ILE102, ARG128, LEU119, PHE38, VAL227, LYS75, SER113, ASP106, GLY117
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (28 -> 33)
+analogue SMILES: CC#C[C@]1(c2cc(NC(=O)c3ccc(C#N)cn3)ccc2F)N=C(N)OCC12CC(F)(F)C2
+site_of_change -- which rows above the edit touches:
+   C4     ATTACHMENT POINT (new group added here)

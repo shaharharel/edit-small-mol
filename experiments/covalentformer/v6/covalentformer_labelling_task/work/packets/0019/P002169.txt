@@ -1,0 +1,52 @@
+PAIR P002169   target D9IEF7   tanimoto 0.611
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc([C@@H]2c3c(C)nn(-c4ccccc4)c3NC(=O)[C@@H]2NC(=O)c2cccc(C)c2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ILE1086.CG2     A      3.47     - | hydrophobic contact
+C10   C  PHE1164.CZ      A      3.26     - | hydrophobic contact
+C11   C  PHE1164.CZ      A      3.69     - | hydrophobic contact
+C12   C  GLU1116.O       A      3.14     - | polar/apolar packing
+C13   C  GLU1116.O       A      3.20     - | polar/apolar packing
+C14   C  PHE1117.CD2     A      3.33     - | hydrophobic contact
+C15   C  ALA1106.CB      A      3.89     - | hydrophobic contact
+C16   C  PHE1089.CE2     A      3.64     - | hydrophobic contact
+C17   C  VAL1102.CG1     A      3.79     - | hydrophobic contact
+C18   C  TYR1181.OH      A      3.35     - | polar/apolar packing
+C19   C  TYR1181.OH      A      3.08     - | polar/apolar packing
+C2    C  ILE1086.CG2     A      3.34     - | hydrophobic contact
+C20   C  TYR1181.OH      A      3.36     - | polar/apolar packing
+C21   C  GLN1114.OE1     A      3.48     - | polar/apolar packing
+C22   C  CYS1115.SG      A      3.26     - | polar/apolar packing
+C24   C  ALA1098.O       A      3.90     - | polar/apolar packing
+C25   C  ALA1098.O       A      3.47     - | polar/apolar packing
+C26   C  ALA1180.O       A      3.69     - | polar/apolar packing
+C27   C  ALA1180.O       A      3.35     - | polar/apolar packing
+C28   C  TYR1181.CZ      A      3.67     - | hydrophobic contact
+C3    C  ILE1086.CG2     A      3.51     - | hydrophobic contact
+C6    C  PRO1097.O       A      3.19     - | polar/apolar packing
+C7    C  PRO1097.O       A      3.10     - | polar/apolar packing
+C8    C  TYR1181.OH      A      3.92     - | polar/apolar packing
+C9    C  TYR1181.OH      A      3.59     - | polar/apolar packing
+N1    N  PHE1164.CZ      A      3.39     - | polar/apolar packing
+N2    N  TYR1181.OH      A      3.38   113 | H-bond, good geometry (donor TYR1181.OH, ROTATABLE-H, acceptor 3 deg off, X-D..A 113 deg)
+N3    N  TYR1181.OH      A      3.86     - | polar/apolar packing
+N4    N  TYR1181.OH      A      3.44   103 | H-bond, good geometry (donor TYR1181.OH, ROTATABLE-H, acceptor 6 deg off, X-D..A 103 deg)
+O1    O  CYS1115.N       A      2.37     - | short polar [SHORT 2.37 uncertain]
+O2    O  LEU1103.N       A      3.14    99 | polar contact, geometry poor (donor LEU1103.N, FIXED-H, acceptor 87 deg off, X-D..A 99 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C23, C4, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS1115, TYR1181, PRO1097, GLN1114, LEU1103, GLU1116, PHE1164, PHE1117, ILE1086, ALA1180, VAL1102, ALA1098, GLN1087, PHE1089, ALA1111, LEU1184, ILE1105, ILE1083, ALA1106, THR1113, CYS1090
+    4.5 - 6.0 A                                          SER1099, GLU1121, PHE1109, MET1177, ILE1104, ILE1100, GLN1088, ASN1183
+    6.0 - 8.0 A                                          ASP1096, SER1118, SER1101, GLY1082, ALA1112, GLY1085, ILE1179, TRP1182, LEU1093, ASP1084, TRP1107, ILE1081, VAL1185, ASP1091, LEU1095, PHE1160, ARG1110, ALA1165, LEU1137, GLU1176, ALA1178, PHE1122, PHE1157, THR1161
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (34 -> 36)
+analogue SMILES: CCN1C(=O)[C@H](NC(=O)c2cccc(C)c2)[C@H](c2ccc(F)cc2)c2c(C)nn(-c3ccccc3)c21
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     ATTACHMENT POINT (new group added here)
+   N2     ATTACHMENT POINT (new group added here)

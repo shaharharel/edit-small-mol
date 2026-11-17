@@ -1,0 +1,52 @@
+PAIR P001516   target P56817   tanimoto 0.612
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-11-24, 1 day BEFORE the analogue (deposited 2020-11-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@@]1(c2cccc(NC(=O)c3ccc(Br)cn3)c2)CCSC(N)=N1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br ALA335.CB       A      3.39     - | hydrophobic contact
+C11   C  GLY230.O        A      3.84     - | polar/apolar packing
+C15   C  GLY230.O        A      3.63     - | polar/apolar packing
+C16   C  GLY230.O        A      3.32     - | polar/apolar packing
+C19   C  ILE118.CD1      A      3.63     - | hydrophobic contact
+C2    C  THR232.OG1      A      3.32     - | polar/apolar packing
+C21   C  PHE108.CE1      A      3.62     - | hydrophobic contact
+C25   C  ASP32.OD2       A      3.63     - | polar/apolar packing
+C27   C  ASP32.OD2       A      3.49     - | polar/apolar packing
+C3    C  SER229.O        A      3.36     - | polar/apolar packing
+C32   C  TYR71.CE1       A      3.67     - | hydrophobic contact
+C38   C  ASP32.OD2       A      3.43     - | polar/apolar packing
+C6    C  GLY230.O        A      3.80     - | polar/apolar packing
+C7    C  GLN12.C         A      3.58     - | hydrophobic contact
+C9    C  THR232.OG1      A      2.99     - | polar/apolar packing
+N13   N  GLY230.O        A      2.98   120 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 24 deg off, X-D..A 120 deg)
+N26   N  ASP32.OD2       A      2.68     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N35   N  ASP228.OD2      A      2.81     - | SALT BRIDGE to ASP228.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N5    N  GLY230.O        A      3.14     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+O12   O  TRP115.CZ2      A      3.78     - | polar/apolar packing
+S28   S  THR231.OG1      A      3.78     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C18, C23, C29
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP32, ASP228, GLY230, THR232, GLY13, SER229, ALA335, GLN12, GLY11, TYR71, PHE108, ILE118, LEU30, GLY34, TRP115, THR231, SER35, TYR14, ILE110
+    4.5 - 6.0 A                                          GLU339, THR33, LYS9, GLN73, VAL336
+    6.0 - 8.0 A                                          VAL31, SER10, TRP76, ILE226, LEU154, THR72, VAL69, ASN233, ARG307, SER36, LYS107, GLY334, SER113, PHE109, VAL332, TYR198, ARG235, ASN37, PRO70, GLY120, GLY74, VAL227, LYS75, GLY117, ILE126, LEU119
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (24 -> 29)
+analogue SMILES: C[C@@]1(c2cccc(NC(=O)c3ccc(Br)cn3)c2)CO[C@@](C)(C(F)(F)F)C(N)=N1
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+site_of_change -- which rows above the edit touches:
+   C27    ATTACHMENT POINT (new group added here)
+   C29    CHANGED
+   C32    ATTACHMENT POINT (new group added here)
+   S28    CHANGED

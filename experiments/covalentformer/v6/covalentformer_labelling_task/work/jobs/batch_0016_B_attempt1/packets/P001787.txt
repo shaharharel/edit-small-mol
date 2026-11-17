@@ -1,0 +1,37 @@
+PAIR P001787   target Q59702   tanimoto 0.533
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-09-03, 36 days BEFORE the analogue (deposited 2024-10-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(C(=O)NC(C)C)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASP448.CB       A      3.63     - | hydrophobic contact
+C03   C  VAL446.CG1      A      3.50     - | hydrophobic contact
+C04   C  PHE159.CE2      A      3.45     - | hydrophobic contact
+C05   C  MET294.CE       A      3.39     - | hydrophobic contact
+C06   C  HIS162.CD2      A      3.47     - | hydrophobic contact
+C07   C  MET294.CE       A      3.61     - | hydrophobic contact
+C11   C  CYS293.SG       A      3.55     - | polar/apolar packing
+C12   C  GLY163.CA       A      3.36     - | hydrophobic contact
+C13   C  ILE108.CG2      A      3.88     - | hydrophobic contact
+N08   N  HIS162.CD2      A      3.28     - | polar/apolar packing
+         HIS162.NE2             3.97     - | polar partner: polar/apolar packing
+O09   O  ILE292.CG2      A      3.44     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS162, GLY163, MET294, ILE292, PHE159, VAL446, CYS293, ASP448, ILE108, PHE454, LEU259, MET166, PRO156, THR234
+    4.5 - 6.0 A                                          ALA112, ASN158, ASN447, LEU287, THR164
+    6.0 - 8.0 A                                          GLN291, LEU415, PRO160, ARG487(B), GLU109, GLU449, LEU161, LYS105, ILE444, ALA295, LEU260, ALA113, HIS288, ALA165, PHE389, SER155, GLY111, GLY235, PHE465, PRO445, MET438
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (13 -> 12)
+analogue SMILES: CCNC(=O)c1ccc(C)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C01, C03, C04, C06 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C11    CHANGED

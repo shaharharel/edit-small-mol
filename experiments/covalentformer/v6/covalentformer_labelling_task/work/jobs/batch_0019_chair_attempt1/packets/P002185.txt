@@ -1,0 +1,56 @@
+PAIR P002185   target Q09472   tanimoto 0.765
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-12-11, 1 day BEFORE the analogue (deposited 2019-12-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H](CN[C@@H](C(=O)Nc1ccc(-c2cnn(C)c2)cn1)c1ccccc1)c1ccc(C#N)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR1414.CG      A      3.70     - | hydrophobic contact
+C10   C  SER1400.OG      A      3.10     - | polar/apolar packing
+C11   C  SER1400.OG      A      3.56     - | polar/apolar packing
+C13   C  LEU1398.O       A      3.21     - | polar/apolar packing
+C14   C  LEU1398.CD1     A      3.50     - | hydrophobic contact
+C15   C  PRO1440.CD      A      3.87     - | hydrophobic contact
+C16   C  LEU1463.CD1     A      3.89     - | hydrophobic contact
+C17   C  PRO1458.CG      A      3.95     - | hydrophobic contact
+C18   C  GLN1455.NE2     A      3.60     - | polar/apolar packing
+C19   C  HIS1451.CD2     A      3.67     - | hydrophobic contact
+C2    C  SER1400.OG      A      3.41     - | polar/apolar packing
+C20   C  HIS1451.ND1     A      3.39     - | polar/apolar packing
+C21   C  HIS1451.CB      A      3.67     - | hydrophobic contact
+C22   C  HIS1451.CB      A      3.69     - | hydrophobic contact
+C23   C  GLN1455.O       A      3.50     - | polar/apolar packing
+C25   C  ASP1444.O       A      3.54     - | polar/apolar packing
+C26   C  GLN1455.O       A      3.21     - | polar/apolar packing
+C27   C  GLN1455.NE2     A      3.33     - | polar/apolar packing
+C3    C  TRP1466.CZ2     A      3.87     - | hydrophobic contact
+C4    C  TRP1466.CZ2     A      3.51     - | hydrophobic contact
+C5    C  TRP1466.CE2     A      3.33     - | hydrophobic contact
+C6    C  TRP1466.NE1     A      3.39     - | polar/apolar packing
+C7    C  TRP1466.CD1     A      3.19     - | hydrophobic contact
+C8    C  TRP1466.NE1     A      3.72     - | polar/apolar packing
+N1    N  TRP1466.CD1     A      3.31     - | polar/apolar packing
+N2    N  SER1400.OG      A      2.69   122 | H-bond, good geometry (donor SER1400.OG, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+N3    N  ASP1399.OD1     A      3.25   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 24 deg off, X-D..A 117 deg)
+N4    N  HIS1451.NE2     A      3.50    86 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor HIS1451.NE2, FIXED-H, acceptor 102 deg off, X-D..A 86 deg)
+N6    N  GLY1443.CA      A      3.41     - | polar/apolar packing
+         GLY1443.N              3.80     - | polar partner: polar/apolar packing
+O1    O  GLN1455.NE2     A      3.38   141 | H-bond, good geometry (donor GLN1455.NE2, ROTATABLE-H, acceptor 21 deg off, X-D..A 141 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C24, C9, N5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER1400, TRP1466, LEU1398, GLN1455, ASP1399, HIS1451, GLY1443, ASP1444, LEU1463, ILE1457, TYR1414, PRO1458, PRO1440, TYR1446, ASP1445, ARG1462, PHE1374, CYS1438, PRO1452, PRO1439, LYS1456, PRO1453
+    4.5 - 6.0 A                                          TYR1467, GLU1442, SER1441, LEU1418, THR1411, ASP1454, CYS1450
+    6.0 - 8.0 A                                          LYS1459, GLN1464, VAL1401, PHE1448, TYR1397, ALA1437, GLU1465, PHE1373, GLY1375, ARG1410, TRP1436, HIS1415, ILE1447, LYS1461, HIS1402, PRO1460, ILE1417, VAL1413, HIS1449, SER1642
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (34 -> 33)
+analogue SMILES: Cn1cc(-c2ccc(NC(=O)[C@H](NCCc3ccc(C#N)cc3)c3ccccc3)nc2)cn1
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 1).
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED

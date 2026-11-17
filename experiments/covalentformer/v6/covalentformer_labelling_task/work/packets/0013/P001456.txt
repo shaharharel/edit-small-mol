@@ -1,0 +1,43 @@
+PAIR P001456   target Q9Y5A9   tanimoto 0.553
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-15, 31 days BEFORE the analogue (deposited 2022-03-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1ncnc2c(-c3ccccc3)[nH]nc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS433.O        A      3.01     - | polar/apolar packing
+C03   C  ASP422.OD2      A      3.60     - | polar/apolar packing
+C04   C  TRP491.CH2      A      3.46     - | hydrophobic contact
+C05   C  TRP491.CH2      A      3.24     - | hydrophobic contact
+C06   C  LYS416.O        A      3.17     - | polar/apolar packing
+C07   C  LYS416.O        A      3.42     - | polar/apolar packing
+C08   C  LYS416.O        A      3.09     - | polar/apolar packing
+C09   C  ASN462.ND2      A      2.83     - | polar/apolar packing
+C10   C  TYR418.CE2      A      3.43     - | hydrophobic contact
+C11   C  TYR418.CE2      A      3.98     - | hydrophobic contact
+C12   C  ASP528.OD2      A      3.83     - | polar/apolar packing
+C16   C  ASP422.OD2      A      3.26     - | polar/apolar packing
+N02   N  CYS433.O        A      2.51    95 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 35 deg off, X-D..A 95 deg)
+N13   N  ASP528.OD2      A      2.78   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 24 deg off, X-D..A 121 deg)
+N14   N  CYS433.O        A      3.61     - | polar/apolar packing
+N15   N  TYR418.N        A      3.09   111 | H-bond, good geometry (donor TYR418.N, FIXED-H, acceptor 12 deg off, X-D..A 111 deg)
+N17   N  ASP422.OD2      A      2.60     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor] [CLOSE 2.60/3.1 uncertain]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS433, ASP422, ASP528, ASN462, LYS416, TYR418, TRP491, SER417, TRP432, TRP486, SER434, THR435, SER419
+    4.5 - 6.0 A                                          GLN488, ILE415, SER487
+    6.0 - 8.0 A                                          ARG527, THR529, ILE423, SER460, HIS437, PHE459, VAL485, GLU420, ASN439, GLY438, GLY493, LYS490, GLY463(B), ILE431, ASN462(B), LYS492, ASP421, SER526, VAL461, GLU436, SER426, ARG425, PHE495, ILE414
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (17 -> 12)
+analogue SMILES: CNc1ncnc2c(Br)[nH]nc12
+site_of_change -- which rows above the edit touches:
+   C06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C07    CHANGED
+   C08    CHANGED
+   C09    CHANGED
+   C10    CHANGED
+   C11    CHANGED
+   C12    CHANGED

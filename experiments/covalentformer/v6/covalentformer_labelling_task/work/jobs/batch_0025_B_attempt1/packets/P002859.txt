@@ -1,0 +1,29 @@
+PAIR P002859   target O00522   tanimoto 0.528
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-04-25, about 7 months BEFORE the analogue (deposited 2019-11-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=Cc1c(O)ccc2ccccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  LYS475.NZ       A      3.89     - | polar/apolar packing
+C3    C  LEU721.CD1      A      3.63     - | hydrophobic contact
+C4    C  GLN473.CB       A      3.43     - | hydrophobic contact
+C5    C  GLN473.CB       A      3.65     - | hydrophobic contact
+C6    C  GLN473.N        A      3.34     - | polar/apolar packing
+C7    C  GLN473.N        A      3.45     - | polar/apolar packing
+C8    C  PHE640.CE2      A      3.43     - | hydrophobic contact
+O1    O  LYS724.NZ       A      3.00   126 | H-bond, good geometry (donor LYS724.NZ, ROTATABLE-H, acceptor 16 deg off, X-D..A 126 deg)
+O2    O  LEU717.O        A      3.43     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, C1, C10, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS724, LYS475, GLN473, PHE640, LEU717, LEU721, VAL512, LEU472, LYS720, SER471, ALA638, TRP464
+    4.5 - 6.0 A                                          GLY716, ARG513, VAL718, LEU474, PHE639
+    6.0 - 8.0 A                                          ASP511, VAL719, TYR477, LEU494, LEU722, LEU470, LEU725, GLN714, THR462, HIS478, VAL662, ILE465, ALA637, ALA715, ARG510
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (13 -> 15)
+analogue SMILES: COc1ccc2c(C=O)c(O)ccc2c1
+site_of_change -- which rows above the edit touches:
+   C7     ATTACHMENT POINT (new group added here)

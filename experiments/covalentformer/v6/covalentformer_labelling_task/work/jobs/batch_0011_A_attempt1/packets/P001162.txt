@@ -1,0 +1,36 @@
+PAIR P001162   target A0A2I2MQD0   tanimoto 0.541
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-02-18, about 11 months BEFORE the analogue (deposited 2021-01-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COCCOc1ccc2[nH]ccc2c1
+SUSPECT RESIDUES: THR137 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASN141.O        B      3.78     - | polar/apolar packing
+C03   C  ASN141.O        B      3.70     - | polar/apolar packing
+C06   C  THR137.OG1      D      2.58     - | polar/apolar packing [CLOSE 2.58/3.2 uncertain]
+C07   C  THR137.OG1      D      3.36     - | polar/apolar packing [SUSPECT THR137 x2]
+C08   C  THR137.OG1      D      3.83     - | polar/apolar packing [SUSPECT THR137 x2]
+C09   C  THR137.OG1      D      3.68     - | polar/apolar packing [SUSPECT THR137 x2]
+C10   C  THR137.OG1      D      3.05     - | polar/apolar packing [SUSPECT THR137 x2]
+C11   C  THR137.OG1      D      2.33     - | probable covalent bond to THR137.OG1 [2.33 vs 1.43 ideal, NOT citable]
+C12   C  GLY136.CA       D      3.26     - | hydrophobic contact
+C13   C  THR105.CB       D      3.51     - | hydrophobic contact
+O05   O  THR137.OG1      D      3.07   156 | H-bond, good geometry (donor THR137.OG1, ROTATABLE-H, acceptor 46 deg off, X-D..A 156 deg) [SUSPECT THR137 x2]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, N14, O02
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR137, ASN142(B), GLY136, THR105, ASN141(B), GLY104, GLY106, ASN139(B)
+    4.5 - 6.0 A                                          ASN139, ALA109, PHE135, THR40, ARG138
+    6.0 - 8.0 A                                          SER133, VAL41, THR134, PRO140(B), THR103, PRO107, TRP43, PRO140, TYR102, ASP143(B)
+    (X) = on chain X, not the ligand's own chain D
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (14 -> 13)
+analogue SMILES: CC(C)Oc1ccc2[nH]ccc2c1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C04    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O02    CHANGED

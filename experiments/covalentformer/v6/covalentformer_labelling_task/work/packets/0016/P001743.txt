@@ -1,0 +1,50 @@
+PAIR P001743   target P03372   tanimoto 0.585
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-25, 22 days BEFORE the analogue (deposited 2022-09-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)NCCC1CCN(C(=O)C2(Nc3ccc(Cl)cc3)CCNCC2)CC1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG41.NH2       A      3.50     - | polar/apolar packing [INDEP, CYS38 excl]
+C11   C  ILE219.CD1      A      3.89     - | hydrophobic contact
+C12   C  PRO167.O        A      3.45     - | polar/apolar packing
+C13   C  VAL595.CG2      B      3.93     - | hydrophobic contact
+C14   C  VAL595.OXT      B      3.82     - | polar/apolar packing
+C15   C  VAL595.OXT      B      3.54     - | polar/apolar packing
+C18   C  VAL595.CG1      B      3.98     - | hydrophobic contact
+C2    C  CYS38.SG        A      1.81     - | COVALENT BOND to CYS38.SG
+C20   C  ASN42.OD1       A      3.67     - | polar/apolar packing
+C21   C  ASN42.OD1       A      3.46     - | polar/apolar packing
+C3    C  PHE119.CE1      A      3.86     - | hydrophobic contact
+C4    C  ILE168.CG1      A      3.61     - | hydrophobic contact
+C7    C  PRO167.CB       A      3.91     - | hydrophobic contact
+CL2   Cl LYS122.CD       A      3.34     - | hydrophobic contact
+N1    N  GLU115.OE1      A      4.59     - | no contact within 4.0 A (nearest protein atom is 4.59 A away) [INDEP, CYS38 excl]
+O1    O  ARG41.NH2       A      2.97   113 | H-bond, good geometry (donor ARG41.NH2, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg) [INDEP, CYS38 excl]
+O2    O  ILE219.CD1      A      3.71     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C16, C17, C19, C5, C6, C8, C9, N2, N3, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ARG41, GLU115, LYS122, ILE168, PRO167, ASN42, VAL595(B)~, ILE219, PHE119, GLY171, LEU218, LEU172
+    4.5 - 6.0 A                                          ASP215, SER116, SER45, GLU39, LEU222, ARG169, SER37, LEU170
+    6.0 - 8.0 A                                          VAL46, LYS49, VAL118, SER216, ASN175, ASN166, ASP126, MET162, ALA173, GLU40, ALA114, LEU43, MET123, LYS214, ARG117, LEU174, LEU36, TYR120
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+analogue SMILES: C[C@@H]1CC(Nc2ccc(Cl)cc2)(C(=O)N2CCC(CNC(=O)CCl)CC2)C[C@H](C)O1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C17, C18 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (VAL595, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C18    ATTACHMENT POINT (new group added here)
+   C4     CHANGED
+   N4     CHANGED

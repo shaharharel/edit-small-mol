@@ -1,0 +1,37 @@
+PAIR P001930   target Q9F663   tanimoto 0.610
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc2oc(=O)cc(CP(=O)(O)O)c2cc1C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS238.O        A      3.53     - | polar/apolar packing
+C02   C  THR237.O        A      3.18     - | polar/apolar packing
+C03   C  THR237.O        A      3.38     - | polar/apolar packing
+C04   C  THR237.CB       A      3.58     - | hydrophobic contact
+C06   C  THR237.CB       A      3.54     - | hydrophobic contact
+C08   C  THR237.OG1      A      3.49     - | polar/apolar packing
+C09   C  THR237.CB       A      3.81     - | hydrophobic contact
+C10   C  SER130.OG       A      3.94     - | polar/apolar packing
+C15   C  THR237.O        A      3.69     - | polar/apolar packing
+C16   C  THR237.O        A      3.47     - | polar/apolar packing
+C17   C  THR237.O        A      3.23     - | polar/apolar packing
+C18   C  ASN132.ND2      A      3.79     - | polar/apolar packing
+O05   O  THR237.CG2      A      3.37     - | polar/apolar packing
+O07   O  THR237.CG2      A      3.75     - | polar/apolar packing
+         THR237.OG1             3.99     - | polar partner: polar/apolar packing
+O12   O  SER130.OG       A      2.68   102 | H-bond, good geometry (donor SER130.OG, ROTATABLE-H, acceptor 8 deg off, X-D..A 102 deg)
+O13   O  SER70.OG        A      2.54    98 | H-bond, good geometry (donor SER70.OG, ROTATABLE-H, acceptor 12 deg off, X-D..A 98 deg)
+O14   O  THR237.OG1      A      2.48   114 | H-bond, good geometry (donor THR237.OG1, ROTATABLE-H, acceptor 5 deg off, X-D..A 114 deg)
+P11   P  THR235.OG1      A      3.55     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR237, SER70, SER130, THR235, LYS234, GLY236, CYS238, ASN132, ARG220, ASN170, GLU166, LEU167, THR216, GLY239, HIS274
+    4.5 - 6.0 A                                          TRP105, LYS73, CYS69, ASN245, TYR129, SER71, PRO104
+    6.0 - 8.0 A                                          GLU276, ALA244, VAL240, ASN214, ALA126, LEU68, VAL127, LEU169, ASP131, GLY217, VAL103, THR243, ASP246, GLN128, ASP233, PHE72
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (18): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1cc(C)c2c(CP(=O)(O)O)cc(=O)oc2c1
+site_of_change -- which rows above the edit touches:
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C18    CHANGED

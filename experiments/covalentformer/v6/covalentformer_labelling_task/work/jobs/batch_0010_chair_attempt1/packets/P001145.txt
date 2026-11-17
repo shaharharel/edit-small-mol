@@ -1,0 +1,26 @@
+PAIR P001145   target G8TV28   tanimoto 0.889
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-09-05, about 11 months BEFORE the analogue (deposited 2024-08-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCC[C@H](CC)COC(=O)c1ccccc1C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  LEU37.CD2       A      3.74     - | hydrophobic contact
+C2    C  MET41.CG        A      3.42     - | hydrophobic contact
+C3    C  LEU37.O         A      3.46     - | polar/apolar packing
+C4    C  GLN40.OE1       A      3.72     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, C1, C10, C11, C12, C14, C15, C5, C6, C7, C8, C9, O, O1, O2, O3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET41, LEU37, GLN40
+    4.5 - 6.0 A                                          GLN33, LEU38, LEU36
+    6.0 - 8.0 A                                          ASP39, GLN13, VAL42, ILE285, GLY34, PHE10
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (20 -> 28)
+analogue SMILES: CCCC[C@@H](CC)COC(=O)c1ccccc1C(=O)OC[C@@H](CC)CCCC
+*** STEREO -- A STEREOCENTRE IS INVERTED: C9 S->R
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   O      ATTACHMENT POINT (new group added here)

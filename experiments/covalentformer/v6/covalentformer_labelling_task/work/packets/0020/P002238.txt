@@ -1,0 +1,59 @@
+PAIR P002238   target Q16539   tanimoto 0.328
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1ccc(-c2nnc(N3CCN(c4ncccn4)CC3)cc2-c2ccncc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER154.CB       A      3.96     - | hydrophobic contact
+C11   C  ASP168.OD2      A      3.33     - | polar/apolar packing
+C12   C  ASP168.OD2      A      3.18     - | polar/apolar packing
+C13   C  LEU167.CD1      A      3.77     - | hydrophobic contact
+C14   C  LEU167.CD1      A      3.66     - | hydrophobic contact
+C21   C  ILE84.CD1       A      3.51     - | hydrophobic contact
+C22   C  THR106.CG2      A      3.85     - | hydrophobic contact
+C23   C  THR106.CG2      A      3.40     - | hydrophobic contact
+C24   C  THR106.CG2      A      3.40     - | hydrophobic contact
+C25   C  LYS53.CB        A      3.72     - | hydrophobic contact
+C27   C  MET109.O        A      3.33     - | polar/apolar packing
+C29   C  HIS107.O        A      3.22     - | polar/apolar packing
+C3    C  SER154.O        A      3.63     - | polar/apolar packing
+C30   C  THR106.CG2      A      3.68     - | hydrophobic contact
+C5    C  SER154.OG       A      3.15     - | polar/apolar packing
+C6    C  SER154.OG       A      3.59     - | polar/apolar packing
+C8    C  TYR35.OH        A      3.62     - | polar/apolar packing
+C9    C  TYR35.OH        A      3.51     - | polar/apolar packing
+N10   N  LEU167.CD1      A      3.80     - | polar/apolar packing
+N17   N  LYS53.NZ        A      3.09   103 | H-bond, good geometry (donor LYS53.NZ, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg)
+N18   N  LYS53.NZ        A      3.74     - | polar/apolar packing
+N2    N  SER154.CB       A      3.98     - | polar/apolar packing
+N28   N  MET109.N        A      2.79   112 | H-bond, good geometry (donor MET109.N, FIXED-H, acceptor 16 deg off, X-D..A 112 deg)
+N4    N  SER154.OG       A      3.30   100 | H-bond, good geometry (donor SER154.OG, ROTATABLE-H, acceptor 9 deg off, X-D..A 100 deg)
+N7    N  SER154.O        A      3.43     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C16, C19, C20, C26
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET109, LYS53, SER154, ASP168, HIS107, THR106, ALA51, TYR35, ILE84, ASN155, LEU167, LEU108, LEU104, LYS152, VAL38, VAL105, LEU75, VAL52
+    4.5 - 6.0 A                                          GLU71, VAL30, GLY110, ALA157, LEU86, ASP112, GLY85
+    6.0 - 8.0 A                                          VAL50, ASP150, VAL183, GLY31, ALA111, ARG186, SER37, CYS39, ASN114, SER32, ASP88, LYS54, TYR103, GLY36, GLY33, LYS165, LEU156, ALA40, PRO153, LEU87, LEU55, ARG49, ALA34, VAL158, GLY181, PHE169, ILE166
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN(C)c1cc(-c2ccncc2)c(-c2cccc3ccccc23)nn1
+EDIT: the analogue removes 5 heavy atoms from the input molecule (30 -> 25)
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C11    CHANGED
+   C12    CHANGED
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C21    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C22    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C3     CHANGED
+   C5     CHANGED
+   C6     CHANGED
+   C8     CHANGED
+   C9     CHANGED
+   N10    CHANGED
+   N2     CHANGED
+   N4     CHANGED
+   N7     CHANGED

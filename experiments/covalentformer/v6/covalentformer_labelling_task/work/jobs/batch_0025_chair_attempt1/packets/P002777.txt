@@ -1,0 +1,51 @@
+PAIR P002777   target O14744   tanimoto 0.593
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-08-31, 2 days BEFORE the analogue (deposited 2021-09-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CSC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  GLU392.OE2      A      3.45     - | polar/apolar packing
+C2    C  LYS393.CG       A      3.42     - | hydrophobic contact
+C2'   C  GLU392.OE2      A      3.35     - | polar/apolar packing
+C3'   C  TYR324.OH       A      3.41     - | polar/apolar packing
+C4    C  LYS393.CG       A      3.46     - | hydrophobic contact
+C4'   C  GLY365.O        A      3.94     - | polar/apolar packing
+C5    C  MET420.CE       A      3.81     - | hydrophobic contact
+C5'   C  PRO314.CB       A      3.73     - | hydrophobic contact
+C6    C  MET420.CE       A      3.65     - | hydrophobic contact
+C8    C  LEU436.CD2      A      3.68     - | hydrophobic contact
+CS    C  GLU435.O        A      3.61     - | polar/apolar packing
+N1    N  MET420.N        A      2.98   113 | H-bond, good geometry (donor MET420.N, FIXED-H, acceptor 9 deg off, X-D..A 113 deg)
+N3    N  LYS393.CG       A      3.28     - | polar/apolar packing
+         LYS393.N               3.51   115 | polar partner: H-bond, good geometry (donor LYS393.N, FIXED-H, acceptor 22 deg off, X-D..A 115 deg)
+N6    N  ASP419.OD1      A      3.10   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+N7    N  LEU315.CD1      A      3.37     - | polar/apolar packing
+         CYS449.SG              3.83     - | polar partner: polar/apolar packing
+N9    N  LEU436.CD2      A      3.91     - | polar/apolar packing
+O2'   O  GLU392.OE2      A      2.54   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 113 deg)
+O3'   O  GLU392.OE1      A      2.51   135 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 25 deg off, X-D..A 135 deg)
+O4'   O  GLY365.CA       A      3.29     - | polar/apolar packing
+         GLY365.O               3.88     - | polar partner: polar/apolar packing
+S5'   S  PHE327.CE2      A      3.42     - | polar/apolar packing
+         GLU435.O               3.92     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU392, TYR324, MET420, ASP419, LYS393, GLY365, LEU315, LEU436, CYS449, PHE327, GLU435, SER418, PRO314, GLY367, ARG421, ASN394, LEU319
+    4.5 - 6.0 A                                          VAL391, LEU364, GLU444, ALA366, ASN318, ASP317, ALA397, TYR334, ARG368
+    6.0 - 8.0 A                                          LEU437, MET316, LEU371, LEU312, LEU445, LEU450, GLU422, LEU637~, GLU448, SER434, LYS333, VAL363, VAL416, GLN313, THR323, PRO395, TRP579, SER446, SER417, PRO370, ALA453, TRP423, LEU401, TYR337, VAL398
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (20 -> 27)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](C[C@@H](N)CC[C@H](N)C(=O)O)[C@@H](O)[C@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 6).
+site_of_change -- which rows above the edit touches:
+   C5'    ATTACHMENT POINT (new group added here)
+   CS     CHANGED
+   S5'    CHANGED

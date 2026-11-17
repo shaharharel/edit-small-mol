@@ -1,0 +1,51 @@
+PAIR P000191   target P23946   tanimoto 0.719
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(-n2cc(C(=O)O)c(=O)n(Cc3cccc(C(F)(F)F)c3C)c2=O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG217.O        AAA    2.99     - | polar/apolar packing
+C11   C  GLY216.O        AAA    3.72     - | polar/apolar packing
+C13   C  GLY216.O        AAA    3.57     - | polar/apolar packing
+C14   C  TYR215.CB       AAA    3.91     - | hydrophobic contact
+C16   C  TYR215.CD1      AAA    3.72     - | hydrophobic contact
+C17   C  TYR215.CD1      AAA    3.57     - | hydrophobic contact
+C18   C  GLY216.O        AAA    3.13     - | polar/apolar packing
+C2    C  ALA190.O        AAA    3.50     - | polar/apolar packing
+C20   C  SER97.O         AAA    3.35     - | polar/apolar packing
+C21   C  GLY216.O        AAA    3.12     - | polar/apolar packing
+C23   C  SER218.CB       AAA    3.38     - | hydrophobic contact
+C27   C  SER195.OG       AAA    3.94     - | polar/apolar packing
+C28   C  VAL213.CG1      AAA    3.57     - | hydrophobic contact
+C3    C  GLY216.N        AAA    3.60     - | polar/apolar packing
+C4    C  GLY216.N        AAA    3.68     - | polar/apolar packing
+C5    C  GLY216.N        AAA    3.70     - | polar/apolar packing
+C6    C  ARG217.O        AAA    3.01     - | polar/apolar packing
+C7    C  LYS192.CG       AAA    3.97     - | hydrophobic contact
+C9    C  LYS192.NZ       AAA    3.68     - | polar/apolar packing
+F29   F  ALA190.O        AAA    3.13     - | polar/apolar packing
+F30   F  VAL213.CG1      AAA    2.99     - | hydrophobic contact
+F31   F  TYR215.N        AAA    3.24     - | polar/apolar packing
+N12   N  GLY216.O        AAA    3.22     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+N8    N  GLY216.O        AAA    3.58     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+O19   O  TYR215.CE1      AAA    3.95     - | polar/apolar packing
+O22   O  GLY216.N        AAA    3.11   107 | H-bond, good geometry (donor GLY216.N, FIXED-H, acceptor 15 deg off, X-D..A 107 deg)
+O24   O  SER218.CB       AAA    3.67     - | polar/apolar packing
+O25   O  LYS192.NZ       AAA    3.20     - | SALT BRIDGE to LYS192.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O26   O  LYS192.NZ       AAA    2.78    92 | H-bond, good geometry (donor LYS192.NZ, ROTATABLE-H, acceptor 18 deg off, X-D..A 92 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C15
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS192, VAL213, ARG217, GLY216, ALA190, TYR215, PHE191, ALA226, SER97, SER218, LEU99, THR98, SER214, SER195, ASP194, SER189
+    4.5 - 6.0 A                                          ALA220, VAL227, PHE228, PHE173, HIS57, GLY193, THR96, ASP219
+    6.0 - 8.0 A                                          ASP175, LYS221, HIS100, ASN95, PRO225, VAL183, ILE212, LEU160, GLY196, ILE17, GLN180, ILE16, ARG174, PRO224, VAL138, ARG143, TYR94, VAL146, ASP102, PHE176, GLY142, GLY197
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1c(Cn2c(=O)c(C(=O)O)cn(-c3ccc(N4CCNC4=O)cc3)c2=O)cccc1C(F)(F)F
+EDIT: the analogue adds 4 heavy atoms to the input molecule (31 -> 35)
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)
+   C20    CHANGED
+   O19    CHANGED

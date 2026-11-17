@@ -1,0 +1,56 @@
+PAIR P003641   target P42494   tanimoto 0.857
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c(ncn2[C@H]2C[C@H](O)[C@@H](CO[P@@](=O)(O)O[P@@](=O)(O)OP(=O)(O)O)O2)c(=O)[nH]1
+SUSPECT RESIDUES: MN202 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  HIS115.O        A      3.73     - | polar/apolar packing
+C2    C  HIS115.CE1      A      3.88     - | hydrophobic contact
+C2'   C  HIS115.O        A      3.11     - | polar/apolar packing
+C3'   C  PHE116.O        A      3.57     - | polar/apolar packing
+C4    C  VAL120.CG2      A      3.97     - | hydrophobic contact
+C4'   C  PHE116.O        A      3.40     - | polar/apolar packing
+C5    C  VAL120.CG2      A      3.44     - | hydrophobic contact
+C5'   C  ASP51.OD2       A      3.39     - | polar/apolar packing
+C6    C  VAL120.CG2      A      3.89     - | hydrophobic contact
+C8    C  VAL120.CG2      A      3.80     - | hydrophobic contact
+N2    N  ARG127.NH1      A      3.37     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+N3    N  HIS115.CE1      A      3.42     - | polar/apolar packing
+         HIS115.ND1             3.92     - | polar partner: polar/apolar packing
+N7    N  VAL120.CG2      A      3.36     - | polar/apolar packing
+O1A   O  MN202.MN        A      2.03     - | METAL COORDINATION to MN [SHORT 2.03/2.05 uncertain]
+         ASP51.OD2              2.81   129 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 129 deg)
+O1B   O  MN202.MN        A      2.03     - | METAL COORDINATION to MN [SHORT 2.03/2.05 uncertain]
+         ASP51.OD2              2.73   150 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 41 deg off, X-D..A 150 deg)
+O1G   O  ASN48.ND2       A      2.71   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+O2A   O  MN202.MN        A      4.42     - | no contact within 4.0 A (nearest protein atom is 4.42 A away) [SUSPECT MN202 x3]
+O2B   O  ARG42.NH1       A      3.00     - | SALT BRIDGE to ARG42.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2G   O  SER39.OG        A      2.75   111 | H-bond, good geometry (donor SER39.OG, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+O3'   O  PHE116.O        A      2.99   102 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 102 deg)
+O3A   O  MN202.MN        A      3.53     - | near MN [SUSPECT MN202 x3]
+O3B   O  SER39.OG        A      3.32    86 | H-bond, good geometry (donor SER39.OG, ROTATABLE-H, acceptor 23 deg off, X-D..A 86 deg)
+O3G   O  MN202.MN        A      2.03     - | METAL COORDINATION to MN [SHORT 2.03/2.05 uncertain]
+         ASP49.OD1              2.91     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O4'   O  PHE116.CD1      A      3.65     - | polar/apolar packing
+O6    O  VAL120.CG1      A      3.77     - | polar/apolar packing
+PA    P  MN202.MN        A      3.26     - | near MN [SUSPECT MN202 x3]
+PB    P  MN202.MN        A      3.19     - | near MN [SUSPECT MN202 x3]
+PG    P  MN202.MN        A      3.33     - | near MN [SUSPECT MN202 x3]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): N1, N9, O5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN202*, ASN48, ASP51, SER39, ASP49, PHE116, ARG42, HIS115, VAL120, ARG127, THR117, GLY38, LEU47, GLY118, LEU123, ASP100, MET46
+    4.5 - 6.0 A                                          PRO119, PHE102, LEU40, VAL37, ILE124, VAL50
+    6.0 - 8.0 A                                          PHE114, GLU44, GLN139, GLN98, LEU137, ASN138, MET1, SER121, ALA112, ILE113, ARG41, LEU2, LEU52
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc2c(ncn2[C@H]2C[C@H](O)[C@@H](CO[P@@](=O)([SeH])OP(=O)(O)OP(=O)(O)O)O2)c(=O)[nH]1
+EDIT: same heavy-atom count as the input molecule (31): a substitution or a relocation, not a change in size
+*** STEREO -- the edit changes the NUMBER of stereocentres (5 -> 4).
+site_of_change -- which rows above the edit touches:
+   O1A    CHANGED
+   PA     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,57 @@
+PAIR P000244   target Q460N3   tanimoto 0.633
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-06-10, 4 days BEFORE the analogue (deposited 2021-06-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]c2sccc2c2cc(OCc3cccc(Br)c3)ccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br TYR598.OH       A      3.05     - | polar/apolar packing
+CAB   C  TYR598.OH       A      3.38     - | polar/apolar packing
+CAC   C  TYR586.CE2      A      3.89     - | hydrophobic contact
+CAD   C  SER585.OG       A      3.59     - | polar/apolar packing
+CAE   C  ALA583.O        A      3.69     - | polar/apolar packing
+CAF   C  TYR604.OH       A      3.91     - | polar/apolar packing
+CAG   C  TYR604.OH       A      3.41     - | polar/apolar packing
+CAI   C  TYR591.CB       A      3.55     - | hydrophobic contact
+CAJ   C  TYR598.CE2      A      3.47     - | hydrophobic contact
+CAK   C  TYR598.CD2      A      3.93     - | hydrophobic contact
+CAL   C  TYR604.CG       A      3.97     - | hydrophobic contact
+CAM   C  GLY560.N        A      3.61     - | polar/apolar packing
+CAP   C  TYR604.CD1      A      3.37     - | hydrophobic contact
+CAQ   C  TYR604.CD1      A      3.14     - | hydrophobic contact
+CAR   C  TYR604.CD1      A      3.46     - | hydrophobic contact
+CAS   C  ASN582.ND2      A      3.42     - | polar/apolar packing
+CAU   C  TYR604.CE1      A      3.40     - | hydrophobic contact
+CAV   C  TYR591.CB       A      3.33     - | hydrophobic contact
+CAW   C  TYR598.OH       A      2.94     - | polar/apolar packing
+NAO   N  GLY560.O        A      2.81   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 22 deg off, X-D..A 103 deg)
+OAH   O  TYR591.CD2      A      3.33     - | polar/apolar packing
+         TYR604.OH              3.90     - | polar partner: polar/apolar packing
+OAN   O  GLY560.N        A      2.80   113 | H-bond, good geometry (donor GLY560.N, FIXED-H, acceptor 12 deg off, X-D..A 113 deg)
+SAT   S  GLY560.O        A      3.32     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY560, SER599, TYR598, TYR604, TYR591, HIS559, ASN582, SER585, ALA583, LEU659, TYR586, PHE558, ALA593, PHE592
+    4.5 - 6.0 A                                          THR561, VAL584, THR603, SER605, ALA600
+    6.0 - 8.0 A                                          LYS658, MET615, ASN652, ASP562, PHE660, VAL661, THR590, LYS581, LYS601, ASP595, VAL594, ALA596, TYR616, GLY589, CYS578, HIS614, PHE574, GLY587, SER565, LEU557, LYS606
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 6 heavy atoms from the input molecule (23 -> 17)
+analogue SMILES: CCOc1ccc2c(=O)[nH]c3sccc3c2c1
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   CAB    CHANGED
+   CAC    CHANGED
+   CAD    CHANGED
+   CAE    CHANGED
+   CAF    CHANGED
+   CAG    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CAW    CHANGED

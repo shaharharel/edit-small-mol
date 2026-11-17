@@ -1,0 +1,53 @@
+PAIR P003570   target Q07820   tanimoto 0.671
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1sc2ncnc(N[C@H](Cc3ccccc3)C(=O)O)c2c1-c1cccc(Cl)c1C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  VAL249.CG1      A      3.88     - | hydrophobic contact
+C12   C  THR266.CG2      A      3.65     - | hydrophobic contact
+C13   C  THR266.CG2      A      3.73     - | hydrophobic contact
+C14   C  PHE228.CE1      A      3.72     - | hydrophobic contact
+C15   C  PHE228.CE1      A      4.00     - | hydrophobic contact
+C17   C  ARG263.NE       A      3.33     - | polar/apolar packing
+C2    C  PHE270.CD2      A      3.91     - | hydrophobic contact
+C20   C  PHE270.CD1      A      3.71     - | hydrophobic contact
+C21   C  MET231.CE       A      3.76     - | hydrophobic contact
+C22   C  MET231.CE       A      3.44     - | hydrophobic contact
+C23   C  MET231.CE       A      3.60     - | hydrophobic contact
+C24   C  VAL253.CG1      A      3.90     - | hydrophobic contact
+C3    C  VAL253.CG1      A      3.97     - | hydrophobic contact
+C4    C  VAL253.CG1      A      3.76     - | hydrophobic contact
+C5    C  VAL253.CG1      A      3.71     - | hydrophobic contact
+C6    C  VAL253.CG1      A      3.89     - | hydrophobic contact
+C7    C  ARG263.O        A      3.28     - | polar/apolar packing
+C8    C  THR266.CG2      A      3.50     - | hydrophobic contact
+C9    C  THR266.CG2      A      3.99     - | hydrophobic contact
+CL1   Cl ALA227.O        A      3.10     - | polar/apolar packing
+N1    N  LEU267.CB       A      3.66     - | polar/apolar packing
+         LEU267.N               3.82     - | polar partner: polar/apolar packing
+N2    N  THR266.CG2      A      3.58     - | polar/apolar packing
+         ARG263.NH2             3.74     - | polar partner: polar/apolar packing
+N3    N  THR266.CG2      A      3.66     - | polar/apolar packing
+O1    O  ARG263.NH2      A      2.84     - | SALT BRIDGE to ARG263.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ARG263.NE       A      2.88     - | SALT BRIDGE to ARG263.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S1    S  LEU267.CD1      A      3.96     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C16, C18, C19
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG263, ALA227, MET231, THR266, LEU267, VAL253, PHE270, PHE228, PHE254, HIS224, VAL249, MET250
+    4.5 - 6.0 A                                          LEU246, VAL220, LEU235, ILE264, GLY262, GLN229, GLY230
+    6.0 - 8.0 A                                          ILE268, LEU232, VAL258, THR226, GLY257, VAL265, SER255, ASN260, ILE251, GLY271, GLU225, ASN223, SER269, LYS234, MG402*, VAL297, ARG248, VAL274, HIS252, GLN221, SER247, PHE273, ILE294, SER245
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCc1c(-c2cccc(Cl)c2C)c2c(N[C@H](Cc3ccccc3)C(=O)O)ncnc2n1C
+EDIT: the analogue adds 1 heavy atoms to the input molecule (31 -> 32)
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)
+   C4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C6     ATTACHMENT POINT (new group added here)
+   S1     CHANGED

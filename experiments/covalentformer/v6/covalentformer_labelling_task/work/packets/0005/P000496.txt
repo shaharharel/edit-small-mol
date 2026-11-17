@@ -1,0 +1,54 @@
+PAIR P000496   target P28482   tanimoto 0.554
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-04-10, 1 day BEFORE the analogue (deposited 2018-04-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)NC(=O)CN1Cc2ccc(-c3nc(NC4CCOCC4)ncc3Cl)cc2C1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY169.CA       A      3.51     - | hydrophobic contact
+C10   C  TYR36.CZ        A      3.68     - | hydrophobic contact
+C12   C  VAL39.CG2       A      3.52     - | hydrophobic contact
+C13   C  VAL39.CG2       A      3.88     - | hydrophobic contact
+C17   C  LYS54.NZ        A      3.44     - | polar/apolar packing
+C21   C  MET108.O        A      3.90     - | polar/apolar packing
+C23   C  MET108.O        A      3.54     - | polar/apolar packing
+C24   C  MET108.O        A      3.41     - | polar/apolar packing
+C25   C  LYS114.NZ       A      3.71     - | polar/apolar packing
+C27   C  ASP111.OD2      A      3.41     - | polar/apolar packing
+C28   C  THR110.O        A      3.82     - | polar/apolar packing
+C3    C  ILE56.CD1       A      3.76     - | hydrophobic contact
+C30   C  ASP106.O        A      3.15     - | polar/apolar packing
+C31   C  LEU156.CD1      A      3.66     - | hydrophobic contact
+C4    C  GLU71.CD        A      3.45     - | hydrophobic contact
+C6    C  LYS54.NZ        A      3.68     - | polar/apolar packing
+C8    C  ASP167.OD2      A      3.57     - | polar/apolar packing
+CL3   Cl GLN105.OE1      A      2.72     - | polar/apolar packing [CLOSE 2.72/3.3 uncertain]
+N22   N  MET108.O        A      2.93   102 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 27 deg off, X-D..A 102 deg)
+N29   N  MET108.N        A      3.11   110 | H-bond, good geometry (donor MET108.N, FIXED-H, acceptor 26 deg off, X-D..A 110 deg)
+N5    N  ASP167.OD1      A      3.38   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 30 deg off, X-D..A 114 deg)
+O18   O  LYS54.NZ        A      3.04   143 | H-bond, good geometry (donor LYS54.NZ, ROTATABLE-H, acceptor 33 deg off, X-D..A 143 deg)
+O26   O  LYS114.NZ       A      3.33    85 | H-bond, good geometry (donor LYS114.NZ, ROTATABLE-H, acceptor 24 deg off, X-D..A 85 deg)
+O7    O  LYS54.NZ        A      3.10    79 | H-bond, good geometry (donor LYS54.NZ, ROTATABLE-H, acceptor 30 deg off, X-D..A 79 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C14, C15, C16, C19, C2, N20, N9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN105, MET108, LYS54, ASP106, ALA52, LYS114, ASP167, ASP111, GLU71, GLY169, VAL39, ARG67, LEU156, TYR36, ILE56, GLU109, THR110, ILE31, LEU107, CYS166, ILE84, THR68, ILE103
+    4.5 - 6.0 A                                          PHE168, ASN154, TYR64, LEU170
+    6.0 - 8.0 A                                          ILE72, GLY85, LEU157, ILE53, VAL51, GLY37, VAL104, LEU69, LEU75, SER153, LYS55, ARG70, GLY32, MET38, ALA35, GLN66, PRO58, GLU33, LEU155, CYS40, GLY34, LEU112, SER41, SER57, ILE165, THR63, ILE86, TYR30, CYS65, LYS164, ALA171
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (32 -> 39)
+analogue SMILES: Cc1cccc([C@@H](CO)NC(=O)[C@@H](C)N2Cc3ccc(-c4nc(NC5CCOCC5)ncc4Cl)cc3C2=O)c1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C3 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     ATTACHMENT POINT (new group added here)
+   C3     ATTACHMENT POINT (new group added here)
+   C4     CHANGED
+   C8     ATTACHMENT POINT (new group added here)

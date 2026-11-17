@@ -1,0 +1,52 @@
+PAIR P000358   target D9IEF7   tanimoto 0.756
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(=O)N[C@@H](Cc1nc2ccc(C(C)C)cc2s1)C(=O)N[C@H](CNC(=O)C(C)C)C1CCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ALA1106.CA      A      3.48     - | hydrophobic contact
+C1    C  PHE1117.CE2     A      3.76     - | hydrophobic contact
+C10   C  PRO1097.O       A      3.52     - | polar/apolar packing
+C11   C  PRO1097.O       A      3.39     - | polar/apolar packing
+C12   C  SER1099.O       A      3.56     - | polar/apolar packing
+C14   C  GLN1114.OE1     A      3.81     - | polar/apolar packing
+C15   C  GLN1114.OE1     A      3.19     - | polar/apolar packing
+C16   C  GLN1114.OE1     A      4.22     - | no contact within 4.0 A (nearest protein atom is 4.22 A away) [INDEP, CYS1115 excl]
+C17   C  GLN1114.OE1     A      4.67     - | no contact within 4.0 A (nearest protein atom is 4.67 A away) [INDEP, CYS1115 excl]
+C18   C  ILE1083.CD1     A      5.25     - | no contact within 4.0 A (nearest protein atom is 5.25 A away) [INDEP, CYS1115 excl]
+C19   C  CYS1115.SG      A      1.82     - | COVALENT BOND to CYS1115.SG
+C2    C  PHE1089.CE2     A      3.45     - | hydrophobic contact
+C21   C  TYR1181.OH      A      3.37     - | polar/apolar packing
+C22   C  TYR1181.CE1     A      3.69     - | hydrophobic contact
+C23   C  ALA1180.CB      A      3.86     - | hydrophobic contact
+C24   C  ALA1180.CB      A      3.69     - | hydrophobic contact
+C26   C  GLU1116.O       A      3.25     - | polar/apolar packing
+C27   C  GLU1116.O       A      3.52     - | polar/apolar packing
+C4    C  VAL1102.CG1     A      3.87     - | hydrophobic contact
+C5    C  ILE1086.CG2     A      3.61     - | hydrophobic contact
+C6    C  CYS1115.N       A      3.78     - | polar/apolar packing
+C7    C  CYS1115.N       A      3.81     - | polar/apolar packing
+C8    C  PRO1097.O       A      3.88     - | polar/apolar packing
+C9    C  PRO1097.O       A      3.75     - | polar/apolar packing
+N     N  CYS1115.N       A      2.85   104 | H-bond, good geometry (donor CYS1115.N, FIXED-H, acceptor 12 deg off, X-D..A 104 deg)
+N1    N  PRO1097.O       A      2.74   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 112 deg)
+N2    N  GLN1114.OE1     A      3.17   104 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 23 deg off, X-D..A 104 deg)
+N3    N  GLN1114.OE1     A      2.97    85 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 39 deg off, X-D..A 85 deg)
+O     O  TYR1181.OH      A      2.66   120 | H-bond, good geometry (donor TYR1181.OH, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+O2    O  PRO1097.O       A      3.70     - | polar/apolar packing
+S     S  VAL1102.CG1     A      3.39     - | polar/apolar packing
+         PRO1097.O              3.56     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs PRO acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C20, C25, C3, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS1115, TYR1181, PRO1097, GLN1114, PHE1164, GLU1116, VAL1102, PHE1089, PHE1117, ALA1106, ILE1086, SER1099, LEU1184, ALA1098, ALA1180, LEU1103, ILE1105, THR1113, ILE1083, CYS1090, PHE1109, MET1177, ALA1111
+    4.5 - 6.0 A                                          ILE1100, GLU1121, TRP1107
+    6.0 - 8.0 A                                          LEU1093, GLU1176, ASP1096, LEU1137, ALA1165, ILE1104, ARG1110, GLN1087, SER1101, PHE1122, SER1118, ALA1112, LYS1108, ILE1081, PHE1160, ILE1179, THR1161, GLY1085, TRP1182, ASN1167, VAL1185, GLY1082
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (36 -> 41)
+analogue SMILES: CCC(=O)N[C@@H](Cc1nc2ccc(C(C)C)cc2s1)C(=O)N[C@H](CNC(=O)[C@@H](C)Cn1ccnc1)C1CCCCC1
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 3).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C19 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C19    ATTACHMENT POINT (new group added here)

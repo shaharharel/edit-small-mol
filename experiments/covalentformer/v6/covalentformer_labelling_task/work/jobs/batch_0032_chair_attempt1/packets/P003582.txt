@@ -1,0 +1,57 @@
+PAIR P003582   target P27448   tanimoto 0.768
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-06-11, 3 days BEFORE the analogue (deposited 2025-06-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CO[C@@H]1CO[C@H]2[C@@H]1OC[C@H]2Oc1nc(Nc2ccc(N(C)CCN(C)C)c(NC(=O)CN)c2)ncc1Cl
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLU139.OE2      A      3.61     - | polar/apolar packing
+C2    C  LEU185.CD1      A      3.56     - | hydrophobic contact
+C4    C  LEU185.CD1      A      3.65     - | hydrophobic contact
+C5    C  LEU185.CD1      A      3.57     - | hydrophobic contact
+C6    C  GLU133.O        A      3.26     - | polar/apolar packing
+CA    C  GLU139.OE2      A      3.20     - | polar/apolar packing
+CAI   C  ALA135.O        A      3.31     - | polar/apolar packing
+CAM   C  TYR134.OH       A      3.80     - | polar/apolar packing
+CAN   C  ALA135.O        A      3.17     - | polar/apolar packing
+CAQ   C  VAL205.CG2      A      3.86     - | hydrophobic contact
+CAS   C  GLU139.OE2      A      3.11     - | polar/apolar packing
+CAT   C  LEU185.CD2      A      3.97     - | hydrophobic contact
+CAU   C  GLU182.O        A      3.22     - | polar/apolar packing
+CAV   C  ALA195.CB       A      3.58     - | hydrophobic contact
+CAY   C  GLU182.O        A      3.88     - | polar/apolar packing
+CBJ   C  LYS60.NZ        A      3.71     - | polar/apolar packing
+CL5   Cl MET132.SD       A      3.68     - | polar/apolar packing
+N     N  LEU62.O         A      2.51   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 21 deg off, X-D..A 130 deg)
+N1    N  ALA135.N        A      3.00   112 | H-bond, good geometry (donor ALA135.N, FIXED-H, acceptor 16 deg off, X-D..A 112 deg)
+N3    N  LEU185.CD1      A      3.64     - | polar/apolar packing
+NAH   N  ALA135.O        A      2.61   106 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 11 deg off, X-D..A 106 deg)
+NAZ   N  LEU62.O         A      3.46   104 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 104 deg)
+O     O  ASP142.OD2      A      3.00     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+OAG   O  VAL70.CG1       A      3.61     - | polar/apolar packing
+OAR   O  VAL205.CG2      A      3.15     - | polar/apolar packing
+         GLU139.OE2             3.90     - | polar partner: polar/apolar packing
+OAW   O  LEU185.CD1      A      3.54     - | polar/apolar packing
+OAX   O  VAL205.CG2      A      3.49     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAJ, CAK, CAL, CAP, CBF, CBG, CBH, CBK, NBA, NBI
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU62, ALA135, ASP142, GLU139, VAL205, GLU182, GLU133, TYR134, LEU185, ALA195, VAL70, GLY138, MET132, LYS60, ALA83, GLY206, ILE116, ASP196, ASN183, GLY63, SER136, LYS180
+    4.5 - 6.0 A                                          GLY207, LYS137, THR61, THR204, LEU186, LEU184
+    6.0 - 8.0 A                                          LYS64, ILE84, LYS85, VAL82, ARG72, LYS208, ASP210, LYS71, LYS69, LYS193, ILE194, GLU146, ASP178, VAL140, ALA181, MET107, LEU130, TYR141, LYS117, ASN201, TYR143, ASP187, GLY65
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (37 -> 41)
+analogue SMILES: CO[C@@H]1CO[C@H]2[C@@H]1OC[C@H]2Oc1nc(Nc2ccc(N(C)CCN(C)C)c(NC(=O)c3cnn(C)c3)c2)ncc1Cl
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)
+   CA     CHANGED
+   N      CHANGED

@@ -1,0 +1,46 @@
+PAIR P002415   target A0A3I4HTM2   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-03-07, 1 day BEFORE the analogue (deposited 2023-03-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N[C@H]1[C@H](OCC(C)(C)C(C)=O)O[C@H](CO)[C@@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLN408.OE1      A      3.74     - | polar/apolar packing
+C10   C  GLN389.O        A      3.73     - | polar/apolar packing
+C11   C  GLN389.O        A      3.41     - | polar/apolar packing
+C2    C  GLN408.OE1      A      3.58     - | polar/apolar packing
+C3    C  GLU390.O        A      3.38     - | polar/apolar packing
+C4    C  GLU390.OE1      A      3.18     - | polar/apolar packing
+C5    C  GLU390.OE1      A      3.34     - | polar/apolar packing
+C6    C  GLU390.OE1      A      3.85     - | polar/apolar packing
+C7    C  GLU498.OE1      A      3.79     - | polar/apolar packing
+C8    C  GLU390.O        A      3.51     - | polar/apolar packing
+C9    C  GLN389.O        A      3.42     - | polar/apolar packing
+N1    N  GLU390.O        A      2.78   102 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 16 deg off, X-D..A 102 deg)
+O1    O  SER399.CA       A      3.51     - | polar/apolar packing
+O2    O  GLN408.OE1      A      2.66   123 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 123 deg)
+O3    O  GLU390.OE1      A      2.66   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+O4    O  GLN389.NE2      A      2.77   138 | H-bond, good geometry (donor GLN389.NE2, ROTATABLE-H, acceptor 18 deg off, X-D..A 138 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13, C14, O5, O6, O7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU390, GLN408, GLN389, SER399, TYR502, ASN464, SER391, GLU498, ILE398, ARG392, ALA397, ALA403
+    4.5 - 6.0 A                                          VAL400, ARG388, ARG326, TYR351, SER401, ILE501, LYS505
+    6.0 - 8.0 A                                          LEU32, ALA387, MET410, GLY405, ASN322, TRP318, PHE393, GLU354, LEU404, SER499, TYR463, ILE394, VAL506, MET407, GLY503, THR396, GLN319, PHE409, TYR402, ILE386, MET406, GLN497, GLY465
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+analogue SMILES: CC(=O)N[C@H]1[C@H](OCC2CCCCC2)O[C@H](CO)[C@@H](O)[C@@H]1O
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    CHANGED
+   C12    CHANGED
+   C13    CHANGED
+   C14    CHANGED
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O7     CHANGED

@@ -1,0 +1,43 @@
+PAIR P000177   target Q96EP0   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)CC=CNC(=O)c1cc2c([nH]c1=O)CCCC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LEU880.CD1      A      3.55     - | hydrophobic contact
+C02   C  GLN974.OE1      A      3.82     - | polar/apolar packing
+C03   C  LEU981.CD1      A      3.92     - | hydrophobic contact
+C04   C  HIS889.O        A      3.30     - | polar/apolar packing
+C05   C  HIS889.O        A      3.45     - | polar/apolar packing
+C06   C  PHE888.CZ       A      3.93     - | hydrophobic contact
+C08   C  HIS889.N        A      3.56     - | polar/apolar packing
+C09   C  PHE888.CE2      A      3.56     - | hydrophobic contact
+C10   C  PHE888.CE2      A      3.70     - | hydrophobic contact
+C11   C  PHE888.CD2      A      3.90     - | hydrophobic contact
+C13   C  HIS887.O        A      3.21     - | polar/apolar packing [INDEP, CYS885 excl]
+C14   C  CYS885.SG       A      1.77     - | COVALENT BOND to CYS885.SG
+C15   C  HIS887.O        A      4.96     - | no contact within 4.0 A (nearest protein atom is 4.96 A away) [INDEP, CYS885 excl]
+C16   C  HIS887.O        A      5.67     - | no contact within 4.0 A (nearest protein atom is 5.67 A away) [INDEP, CYS885 excl]
+C18   C  CYS885.SG       A      3.88     - | polar/apolar packing
+N07   N  HIS889.O        A      2.78   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 26 deg off, X-D..A 108 deg)
+N12   N  HIS887.O        A      3.15    79 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 42 deg off, X-D..A 79 deg) [INDEP, CYS885 excl]
+O19   O  HIS889.N        A      2.66   110 | H-bond, good geometry (donor HIS889.N, FIXED-H, acceptor 19 deg off, X-D..A 110 deg)
+O21   O  CYS885.SG       A      3.74     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): O17, O20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS885, HIS889, HIS887, PHE888, LEU880, GLN974, THR891, LEU981, TYR878, MET886
+    4.5 - 6.0 A                                          ARG882, CYS890, ALA881, SER899
+    6.0 - 8.0 A                                          GLY884, ILE869, PHE897, GLU973, LYS975, GLY883, GLN892, PHE876, HIS895, GLN896, GLU976, ALA879
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CNC(=O)COC(=O)/C=C/CNC(=O)c1cc2c([nH]c1=O)CCCC2
+EDIT: the analogue adds 4 heavy atoms to the input molecule (21 -> 25)
+site_of_change -- which rows above the edit touches:
+   C13    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C15    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C16    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C18    ATTACHMENT POINT (new group added here)
+   N12    MOVED (this atom is kept but its attachment point differs in the analogue)

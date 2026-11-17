@@ -1,0 +1,55 @@
+PAIR P001248   target Q14145   tanimoto 0.584
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-11-03, 8 days BEFORE the analogue (deposited 2021-11-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N1CCC[C@H]1C(=O)N[C@@H]1COC(=O)c2ccccc2C[S@](=O)C[C@H](C(=O)N(C)C)NC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG415.CG       A      3.48     - | hydrophobic contact
+C10   C  TYR572.CE2      A      3.40     - | hydrophobic contact
+C12   C  ARG415.NH1      A      3.56     - | polar/apolar packing
+C14   C  ASN382.OD1      A      3.58     - | polar/apolar packing
+C15   C  ASN387.ND2      B      3.08     - | polar/apolar packing
+C16   C  TYR334.CB       A      3.57     - | hydrophobic contact
+C18   C  TYR334.CD1      A      3.67     - | hydrophobic contact
+C2    C  ARG415.CG       A      3.70     - | hydrophobic contact
+C20   C  TYR572.CD2      A      3.59     - | hydrophobic contact
+C21   C  ASN387.ND2      B      3.46     - | polar/apolar packing
+C22   C  PHE577.CZ       A      3.40     - | hydrophobic contact
+C23   C  TYR572.OH       A      3.52     - | polar/apolar packing
+C3    C  ARG415.CG       A      3.60     - | hydrophobic contact
+C4    C  ARG415.NE       A      3.65     - | polar/apolar packing
+C5    C  ALA556.CB       A      3.46     - | hydrophobic contact
+C6    C  ALA556.CB       A      3.59     - | hydrophobic contact
+C7    C  GLY603.CA       A      3.86     - | hydrophobic contact
+C8    C  SER602.OG       A      3.59     - | polar/apolar packing
+C9    C  TYR334.CZ       A      3.97     - | hydrophobic contact
+N27   N  TYR572.CE2      A      3.37     - | polar/apolar packing
+         TYR572.OH              3.94     - | polar partner: polar/apolar packing
+O28   O  GLY603.CA       A      3.15     - | polar/apolar packing
+         GLY364.N               3.22   115 | polar partner: H-bond, good geometry (donor GLY364.N, FIXED-H, acceptor 60 deg off, X-D..A 115 deg)
+O29   O  SER602.OG       A      2.64   113 | H-bond, good geometry (donor SER602.OG, ROTATABLE-H, acceptor 3 deg off, X-D..A 113 deg)
+O30   O  TYR334.CE1      A      3.47     - | polar/apolar packing
+         TYR334.OH              3.90     - | polar partner: polar/apolar packing
+O31   O  TYR572.CE2      A      3.54     - | polar/apolar packing
+O33   O  SER555.OG       A      2.73   105 | H-bond, good geometry (donor SER555.OG, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O34   O  SER602.OG       A      3.87     - | polar/apolar packing
+S35   S  ALA556.CB       A      3.55     - | polar/apolar packing
+         SER555.OG              3.87     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C17, C19, N24, N25, N26, O32
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER602, SER555, ASN387(B), GLY603, GLY364, TYR572, PHE577, ALA556, TYR334, ARG415, ASN382, SER363, GLY509, ARG380(B), GLY462
+    4.5 - 6.0 A                                          GLN530, PRO384(B), TYR525, VAL604, SER508, ASN382(B), ASN414, LEU365, GLY571, GLY333
+    6.0 - 8.0 A                                          GLY386(B), ILE416, ALA510, LEU557, ILE461, GLY574, ASP385(B), SER383(B), VAL463, ARG601, ARG554, PHE335, ARG380, GLY524, ASN387, SER338, ARG362, ARG336, HIS575, THR576, ASP573, GLN337, GLY379, ARG483
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (35 -> 43)
+analogue SMILES: CC(=O)N1CCC[C@H]1C(=O)N[C@@H]1COC(=O)c2cccc(-c3cccc(C(=O)O)c3)c2CSC[C@H](C(=O)N(C)C)NC1=O
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 3).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C4     ATTACHMENT POINT (new group added here)
+   O33    CHANGED

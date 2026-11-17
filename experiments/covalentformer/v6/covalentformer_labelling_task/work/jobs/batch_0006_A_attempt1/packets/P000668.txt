@@ -1,0 +1,42 @@
+PAIR P000668   target P0DTD1   tanimoto 0.745
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-12-15, 25 days BEFORE the analogue (deposited 2023-01-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASP6897.OD2     A      3.41     - | polar/apolar packing
+C2    C  LEU6898.N       A      3.44     - | polar/apolar packing
+C2'   C  ASP6897.OD1     A      3.54     - | polar/apolar packing
+C3'   C  ASP6897.OD2     A      3.47     - | polar/apolar packing
+C4    C  MET6929.CG      A      3.75     - | hydrophobic contact
+C4'   C  ASP6897.OD2     A      3.73     - | polar/apolar packing
+C5    C  MET6929.SD      A      3.95     - | polar/apolar packing
+C5'   C  ASP6928.O       A      3.35     - | polar/apolar packing
+C6    C  MET6929.SD      A      3.86     - | polar/apolar packing
+C8    C  TYR6930.O       A      3.40     - | polar/apolar packing
+N1    N  CYS6913.N       A      2.99   119 | H-bond, good geometry (donor CYS6913.N, FIXED-H, acceptor 18 deg off, X-D..A 119 deg)
+N3    N  LEU6898.N       A      3.20   115 | H-bond, good geometry (donor LEU6898.N, FIXED-H, acceptor 28 deg off, X-D..A 115 deg)
+N6    N  ASP6912.OD2     A      3.29   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+N7    N  PHE6947.CD2     A      3.72     - | polar/apolar packing
+N9    N  MET6929.CG      A      3.98     - | polar/apolar packing
+O2'   O  ASP6897.OD1     A      2.53   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 125 deg)
+O3'   O  ASP6897.OD2     A      2.44   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 125 deg)
+O4'   O  TYR6930.N       A      3.24   103 | H-bond, good geometry (donor TYR6930.N, FIXED-H, acceptor 26 deg off, X-D..A 103 deg)
+O5'   O  TYR6930.O       A      2.57   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 113 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP6897, TYR6930, CYS6913, GLY6871, LEU6898, ASN6899, ASP6912, MET6929, ASP6928, PHE6947, GLY6911, GLY6869
+    4.5 - 6.0 A                                          ASP6931, SER6872, PRO6932, ALA6870, SER6896, ALA6914, LYS6968, PHE6868, ASP6873, GLY6946
+    6.0 - 8.0 A                                          PHE6901, SER6927, PHE6948, TYR6950, THR6915, LEU6909, VAL6916, ASP6900, ILE6910, VAL6876, GLU6945
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (19 -> 20)
+analogue SMILES: CSC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1O
+site_of_change -- which rows above the edit touches:
+   C5'    ATTACHMENT POINT (new group added here)
+   O5'    CHANGED

@@ -1,0 +1,40 @@
+PAIR P001067   target P00918   tanimoto 0.729
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1ccc(NS(=O)(=O)CCNC(=O)Nc2ccccc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  GLU69.CD        A      4.00     - | hydrophobic contact
+C05   C  GLU69.CG        A      3.49     - | hydrophobic contact
+C06   C  PHE70.O         A      3.57     - | polar/apolar packing
+C08   C  ILE91.CD1       A      3.79     - | hydrophobic contact
+C11   C  PHE131.CD2      A      3.75     - | hydrophobic contact
+C14   C  GLY132.CA       A      3.82     - | hydrophobic contact
+C15   C  GLY132.N        A      3.61     - | polar/apolar packing
+C16   C  GLY132.CA       A      3.63     - | hydrophobic contact
+C17   C  GLY132.CA       A      3.76     - | hydrophobic contact
+C18   C  GLY132.CA       A      3.92     - | hydrophobic contact
+C19   C  GLY132.CA       A      3.94     - | hydrophobic contact
+N07   N  GLU69.OE2       A      3.74     - | polar/apolar packing
+N10   N  PHE131.CE2      A      3.70     - | polar/apolar packing
+N13   N  PHE131.CD2      A      3.68     - | polar/apolar packing
+O21   O  PHE70.O         A      2.82     - | polar contact [INCOMPAT: ligand acceptor vs PHE acceptor]
+O22   O  LEU57.CD1       A      3.35     - | polar/apolar packing
+         PHE70.O                3.60     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs PHE acceptor]
+O25   O  GLN92.CG        A      3.05     - | polar/apolar packing
+O26   O  ASN67.ND2       A      3.64     - | polar/apolar packing
+S20   S  PHE70.O         A      3.71     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C03, C09, N23, O12, S24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE70, ASP72, GLN92, ILE91, LEU57, GLU69, GLY132, ASN67, PHE131, ASP71, ASP130
+    4.5 - 6.0 A                                          SER73, LYS133, ARG58, ASN62
+    6.0 - 8.0 A                                          VAL68, VAL135, VAL121, LEU60, PHE93, GLN136, LEU90, THR55, TRP123, HIS94, SER56, ALA134, GLN74
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1ccccc1NC(=O)NCCS(=O)(=O)Nc1ccc(S(N)(=O)=O)cc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (26 -> 27)
+site_of_change -- which rows above the edit touches:
+   C15    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,38 @@
+PAIR P002802   target Q12830   tanimoto 0.800
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-02-12, 5 days BEFORE the analogue (deposited 2021-02-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 5 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1ncc(N[C@@H]2CCNC2)c(Cl)c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE3013.CZ      A      3.83     - | hydrophobic contact
+C02   C  VAL2956.CG2     A      3.93     - | hydrophobic contact
+C03   C  VAL2956.CG2     A      3.75     - | hydrophobic contact
+C04   C  PHE3013.CD2     A      3.81     - | hydrophobic contact
+C05   C  ASN3007.OD1     A      3.35     - | polar/apolar packing
+C06   C  PRO2951.O       A      3.66     - | polar/apolar packing
+C07   C  PRO2951.O       A      3.32     - | polar/apolar packing
+C08   C  TRP2950.CZ3     A      4.00     - | hydrophobic contact
+CL01  Cl PRO2951.O       A      3.31     - | polar/apolar packing
+N01   N  PHE3013.CD2     A      3.71     - | polar/apolar packing
+N02   N  PHE3013.CE2     A      3.67     - | polar/apolar packing
+N03   N  PRO2951.O       A      2.89   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 19 deg off, X-D..A 109 deg)
+O01   O  ASN3007.ND2     A      2.79   134 | H-bond, good geometry (donor ASN3007.ND2, ROTATABLE-H, acceptor 14 deg off, X-D..A 134 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09, N04
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN3007, PRO2951, PHE2952, TYR3006, GLU2954, PHE3013, VAL2956, ALA2961, CYS3003, PRO2955, ASP2960, TRP2950, TYR2964
+    4.5 - 6.0 A                                          ASP2957, LEU2953, ASN3002
+    6.0 - 8.0 A                                          SER3011, TYR3014, ILE2999, ARG3004, PRO2962, MET2972, ASP2973, CYS3016, ASN2959, ALA3017, ALA2949, PRO3008, ILE2968, PRO2958, PRO3012, TYR3005, TYR2965
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (15 -> 14)
+analogue SMILES: Cn1ncc(NC2CNC2)c(Cl)c1=O
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+site_of_change -- which rows above the edit touches:
+   C09    CHANGED

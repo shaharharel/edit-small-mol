@@ -1,0 +1,47 @@
+PAIR P000693   target P21589   tanimoto 0.737
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-07-27, 5 days BEFORE the analogue (deposited 2021-08-01).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 5 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c(ncn2[C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  GLY392.O        A      3.25     - | polar/apolar packing
+C2    C  PHE500.CG       A      3.41     - | hydrophobic contact
+C2'   C  ASP506.OD2      A      3.14     - | polar/apolar packing
+C3'   C  ASP506.OD1      A      3.23     - | polar/apolar packing
+C4    C  PHE417.CE2      A      3.63     - | hydrophobic contact
+C4'   C  ARG395.NH2      A      3.61     - | polar/apolar packing
+C5    C  PHE500.CE1      A      3.67     - | hydrophobic contact
+C5'   C  ARG395.NH2      A      3.72     - | polar/apolar packing
+C6    C  PHE500.CD1      A      3.60     - | hydrophobic contact
+N1    N  PHE500.CD1      A      3.54     - | polar/apolar packing
+N2    N  PHE500.CB       A      3.45     - | polar/apolar packing
+N3    N  PHE417.CE2      A      3.57     - | polar/apolar packing
+         ASN390.ND2             3.78     - | polar partner: polar/apolar packing
+N7    N  PHE417.CE1      A      3.97     - | polar/apolar packing
+N9    N  PHE417.CZ       A      3.93     - | polar/apolar packing
+O2'   O  ASP506.OD2      A      2.45   105 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O3'   O  ASP506.OD1      A      2.55   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+O4'   O  ARG395.NH2      A      3.02   143 | H-bond, good geometry (donor ARG395.NH2, ROTATABLE-H, acceptor 23 deg off, X-D..A 143 deg)
+O5'   O  ARG395.NH2      A      2.76   122 | H-bond, good geometry (donor ARG395.NH2, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+O6    O  PHE417.CD1      A      3.90     - | polar/apolar packing
+OP1   O  ARG354.NH1      A      3.01     - | SALT BRIDGE to ARG354.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OP3   O  ARG395.NH1      A      2.86     - | SALT BRIDGE to ARG395.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P     P  ARG354.NH2      A      3.43     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8, OP2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP506, ARG395, ASN390, ARG354, GLY392, PHE500, GLY447, PHE417, GLY393
+    4.5 - 6.0 A                                          PRO498, GLU448, SER445, GLY391, THR446, ASP47, ASN499, ASP524
+    6.0 - 8.0 A                                          LEU501, GLY419, ARG441, ILE394, SER350, GLY505, GLY418, LEU389, PHE449, LEU415, THR420, PHE421, PRO416, PHE508, GLN444, SER49, GLY507
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (24 -> 23)
+analogue SMILES: O=c1[nH]cnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+site_of_change -- which rows above the edit touches:
+   N2     CHANGED

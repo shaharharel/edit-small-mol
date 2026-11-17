@@ -43,44 +43,95 @@ import label_molecule_params as LMP                                 # noqa: E402
 
 
 @torch.no_grad()
-def sample(model, vocab, tok, smis, instr_id, dev, max_len=128, temp=1.0, seed=0):
-    """Greedy-with-temperature decode. SEEDED per call so UP and DOWN see the same noise."""
+def sample(model, vocab, tok, smis, instr_id, dev, max_len=128, temp=1.0, seed=0,
+           batch=128):
+    """Greedy-with-temperature decode, BATCHED. SEEDED per call so UP and DOWN see the same noise.
+
+    WHY BATCHED. The original decoded ONE molecule at a time: 127 sequential decoder steps,
+    each with a .cpu() sync for multinomial. At n=5000 x 3 arms that is ~635k GPU round-trips
+    and the V100 sat at 10% utilisation -- the sweep would not have finished overnight.
+    Decoding B sequences together cuts the round-trips by B and leaves the numbers unchanged
+    in distribution: the generator is still advanced once per step, and rows that have already
+    emitted EOS are FORCE-PADDED so their tokens cannot drift.
+
+    EOS is '$' = 2. PAD is '*' = 0, BOS is '^' = 1. Breaking on 0 meant the loop never
+    terminated on a real end-of-sequence and emitted trailing garbage after a complete SMILES.
+    """
     g = torch.Generator(device='cpu').manual_seed(seed)
-    out = []
-    for s in smis:
+    out = [None] * len(smis)
+    # Encode once; keep the original index so failures stay aligned with their input row.
+    enc = []
+    for i, s in enumerate(smis):
         try:
-            src = torch.tensor(np.asarray(vocab.encode(tok.tokenize(s))).astype(np.int64)
-                               [:max_len], dtype=torch.long).unsqueeze(0).to(dev)
+            enc.append((i, np.asarray(vocab.encode(tok.tokenize(s))).astype(np.int64)[:max_len]))
         except Exception:
-            out.append(None); continue
-        sm = torch.ones(1, 1, src.size(1), dtype=torch.bool, device=dev)
-        cond = torch.tensor([instr_id], dtype=torch.long, device=dev)
+            pass                                  # out[i] stays None, as before
+    for b0 in range(0, len(enc), batch):
+        chunk = enc[b0:b0 + batch]
+        B = len(chunk)
+        L = max(len(e) for _, e in chunk)
+        src = torch.zeros(B, L, dtype=torch.long)
+        for k, (_, e) in enumerate(chunk):
+            src[k, :len(e)] = torch.from_numpy(e)
+        src = src.to(dev)
+        sm = (src != 0).unsqueeze(1).to(dev)      # PAD=0 must not be attended
+        cond = torch.full((B,), instr_id, dtype=torch.long, device=dev)
         mem, m2 = model.encode_cond(src, sm, cond)
-        ys = torch.ones(1, 1, dtype=torch.long, device=dev)
+        ys = torch.ones(B, 1, dtype=torch.long, device=dev)
+        done = torch.zeros(B, dtype=torch.bool, device=dev)
         for _ in range(max_len - 1):
             tm = subsequent_mask(ys.size(1), dev)
             logits = model.generator(model.decode(mem, m2, ys, tm))[:, -1, :]
             p = torch.softmax(logits / temp, dim=-1).cpu()
             nxt = torch.multinomial(p, 1, generator=g).to(dev)
+            nxt = torch.where(done.unsqueeze(1), torch.zeros_like(nxt), nxt)   # force PAD
             ys = torch.cat([ys, nxt], dim=1)
-            # EOS IS '$' = 2. PAD is '*' = 0 and BOS is '^' = 1. Breaking on 0 meant the
-            # loop never terminated on a real end-of-sequence and ran to max_len, emitting
-            # trailing garbage after a complete SMILES.
-            if int(nxt) == 2:
+            done = done | (nxt.squeeze(1) == 2)
+            if bool(done.all()):
                 break
-        try:
-            # vocab.decode returns a LIST OF TOKENS, not a string. Calling .replace() on it
-            # raised AttributeError, which the bare except turned into None for EVERY
-            # molecule -- reported as 0.0% validity, which reads like a model result and is
-            # actually a scorer failure. Same shape as the "21% invalid SMILES" headline that
-            # turned out to be ~1% model and the rest scorer.
-            toks = vocab.decode(ys.squeeze(0).cpu().numpy())
-            if not isinstance(toks, str):
-                toks = ''.join(str(t) for t in toks)
-            out.append(toks.replace('^', '').replace('$', '').replace('*', '').strip())
-        except Exception:
-            out.append(None)
+        ysc = ys.cpu().tolist()
+        for k, (i, _) in enumerate(chunk):
+            row = ysc[k][1:]                      # drop BOS
+            if 2 in row:
+                row = row[:row.index(2)]          # cut at EOS
+            row = [t for t in row if t != 0]
+            try:
+                d = vocab.decode(row)             # returns a token LIST, not a string
+                out[i] = ''.join(d) if isinstance(d, (list, tuple)) else d
+            except Exception:
+                out[i] = None
     return out
+
+PARAM_CACHE = {}
+
+
+def _pv_job(t):
+    return (t[0], param_value(t[0], t[1]))
+
+
+def precompute(smis, param, procs=7):
+    """Fill PARAM_CACHE in PARALLEL. Scoring is the pipeline bottleneck, not generation.
+
+    MEASURED, on real ZAP70-scale molecules (mean MW 373): warhead_planarity costs 2.709 s
+    per molecule, not the 0.092 s a toy-acrylamide benchmark suggested -- a 29x gap, because
+    ETKDG cost scales with rotatable-bond count. At 20,000 molecules that is 15 HOURS serial.
+    Across 7 workers it is ~2 hours. Only params with a conformer embed need this; the cheap
+    topological ones are unaffected either way.
+    """
+    import multiprocessing as _mp
+    todo = sorted({x for x in smis if x and (x, param) not in PARAM_CACHE})
+    if not todo:
+        return
+    with _mp.Pool(procs) as pool:
+        for smi, val in pool.imap_unordered(_pv_job, [(x, param) for x in todo], chunksize=8):
+            PARAM_CACHE[(smi, param)] = val
+
+
+def param_value_cached(smi, param):
+    k = (smi, param)
+    if k not in PARAM_CACHE:
+        PARAM_CACHE[k] = param_value(smi, param)
+    return PARAM_CACHE[k]
 
 
 def param_value(smi, param):
@@ -99,7 +150,52 @@ def param_value(smi, param):
     if param == 'acyl_N_motif':
         v = LMP.acyl_n_motif(m)
         return None if v is None else v          # categorical: compared by INEQUALITY only
+    if param == 'warhead_planarity':
+        # THIS BRANCH DID NOT EXIST, and its absence was silent: param_value fell through to
+        # `return None`, so cohort_shift recorded 5000/5000 `param_not_computable` in EVERY
+        # arm -- including the untouched prior -- and wrote a JSON of Nones that read like a
+        # coverage problem rather than a missing implementation.
+        # ETKDG fails on ~28% of molecules, so expect ~70% yield, NOT 100%.
+        f = _planar_fn()
+        if f is None:
+            return None
+        try:
+            r = f((0, smi))
+        except Exception:
+            return None
+        if not r:
+            return None
+        v = r.get('planar_dev_deg') if isinstance(r, dict) else None
+        try:
+            return float(v) if v is not None else None
+        except (TypeError, ValueError):
+            return None
     return None
+
+
+_P2D = []
+
+
+def _planar_fn():
+    """Load compute_planar_2d_e2._compute_2d_one, resolving the repo root RELATIVE to this
+    file. The labeller hardcodes a Mac absolute path, which does not exist on the GPUs."""
+    if _P2D:
+        return _P2D[0]
+    import importlib.util
+    # FOUR levels: stage0 -> covalentformer -> experiments -> edit-small-mol. Three lands on
+    # experiments/ and silently finds nothing -- the same off-by-one that broke the PRIOR path.
+    root = os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__)))))
+    path = os.path.join(root, 'scripts/compute_planar_2d_e2.py')
+    if not os.path.exists(path):
+        _P2D.append(None); return None
+    try:
+        spec = importlib.util.spec_from_file_location('p2d', path)
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        _P2D.append(mod._compute_2d_one)
+    except Exception:
+        _P2D.append(None)
+    return _P2D[0]
 
 
 def main():
@@ -131,10 +227,27 @@ def main():
     print('ckpt %s | param %s | anchors %d | dev %s'
           % (os.path.basename(a.ckpt), a.param, len(anchors), dev)); sys.stdout.flush()
 
-    up = sample(model, vocab, tok, anchors, I2N['UP'], dev, seed=a.seed)
-    print('  UP done'); sys.stdout.flush()
-    dn = sample(model, vocab, tok, anchors, I2N['DOWN'], dev, seed=a.seed)
-    print('  DOWN done'); sys.stdout.flush()
+    # CATEGORICAL PARAMS HAVE NO UP/DOWN TOKEN. acyl_N_motif's vocabulary is CHANGED/SAME
+    # (87,161 / 92,839 train rows); sampling UP here fed it a token it had never seen, and
+    # the resulting panel -- validity 0.581, QED 0.383 -- was an artifact of that, not a
+    # property of the model. Same bug that made the UP arm look like it destroyed molecules.
+    CATEGORICAL = {'acyl_N_motif'}
+    ia, ib = (('CHANGED', 'SAME') if a.param in CATEGORICAL else ('UP', 'DOWN'))
+    up = sample(model, vocab, tok, anchors, I2N[ia], dev, seed=a.seed)
+    print('  %s done' % ia); sys.stdout.flush()
+    dn = sample(model, vocab, tok, anchors, I2N[ib], dev, seed=a.seed)
+    print('  %s done' % ib); sys.stdout.flush()
+
+    # PRIME THE CACHE IN PARALLEL, same fix as cohort_shift. This path still called
+    # param_value SERIALLY: at 2.709 s/molecule for warhead_planarity that is 7.5 HOURS for
+    # 10,000 generations, which is why two planarity panels sat apparently-stalled for an
+    # hour. I added precompute() to this file and wired it only into cohort_shift.
+    _pre = [x for x in list(up) + list(dn) if x]
+    if _pre:
+        print('  precomputing %s for %d generations across 7 workers...' % (a.param, len(_pre)))
+        sys.stdout.flush()
+        precompute(_pre, a.param, procs=7)
+        print('  precompute done'); sys.stdout.flush()
 
     train_set = set()
     if a.train and os.path.exists(a.train):
@@ -161,7 +274,7 @@ def main():
                 c = classify(m)
                 if c and c['ok']:
                     wh_keep += 1
-        vu, vd = param_value(u, a.param), param_value(d, a.param)
+        vu, vd = param_value_cached(u, a.param), param_value_cached(d, a.param)
         if vu is None or vd is None:
             excl['param_not_computable'] += 1; fail += 1; continue
         ok += 1

@@ -1,0 +1,44 @@
+PAIR P000451   target A6V1E4   tanimoto 0.800
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nnc(CN(Cc2ccc(C#N)cc2)C(=O)CSc2ccccc2Cl)o1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ALA138.O        B      3.22     - | polar/apolar packing
+C10   C  ILE148.CG2      A      3.96     - | hydrophobic contact
+C13   C  VAL132.CG2      A      3.87     - | hydrophobic contact
+C14   C  VAL132.CG2      A      3.38     - | hydrophobic contact
+C17   C  SER150.OG       A      3.80     - | polar/apolar packing
+C2    C  GLN157.CD       B      3.45     - | hydrophobic contact
+C21   C  ALA138.CB       B      3.77     - | hydrophobic contact
+C24   C  ASN133.CB       A      3.92     - | hydrophobic contact
+C25   C  ASN133.OD1      A      3.34     - | polar/apolar packing
+C26   C  VAL132.CG1      A      3.57     - | hydrophobic contact
+C27   C  VAL132.CG1      A      3.45     - | hydrophobic contact
+C8    C  SER150.OG       A      3.71     - | polar/apolar packing
+C9    C  VAL132.CG2      A      3.58     - | hydrophobic contact
+CL1   Cl GLY151.CA       A      3.75     - | hydrophobic contact
+N16   N  LEU112.CD2      A      3.58     - | polar/apolar packing
+N3    N  GLN157.OE1      B      3.40     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+N4    N  GLN157.OE1      B      3.71     - | polar/apolar packing
+O18   O  GLY151.N        A      2.96   106 | H-bond, good geometry (donor GLY151.N, FIXED-H, acceptor 12 deg off, X-D..A 106 deg)
+O28   O  GLN157.CG       B      3.82     - | polar/apolar packing
+S20   S  MET169.CB       A      3.78     - | polar/apolar packing
+         GLY151.N               3.81     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C15, C19, C22, C5, C6, N7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY151, SER150, ALA138(B), ASN133, VAL132, GLN157(B), LEU112, HIS118(B), MET169, ALA136(B), ILE148, TYR152, MET114, HIS121(B), ILE130, LEU154(B), PRO69(B)
+    4.5 - 6.0 A                                          PHE166, GLY139(B), LEU137(B), LEU149, VAL155(B), HIS156(B), SER167
+    6.0 - 8.0 A                                          GLY168, GLY120(B), GLY170, HIS140(B), THR153(B), ASN134, THR153, THR68(B), THR135(B), LEU131, THR135, ASN134(B), ALA115, TYR158(B), ILE119(B), HIS95(B), THR93(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N#Cc1ccc(CN(Cc2nnc(N)o2)C(=O)CSc2ccccc2Cl)cc1
+EDIT: same heavy-atom count as the input molecule (28): a substitution or a relocation, not a change in size
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,65 @@
+PAIR P003229   target P19821   tanimoto 0.736
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1c(C#CCCCNC(=O)CCCCCCCCCO)cn2[C@H]1C[C@H](O)[C@@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  GLU615.OE2      A      3.59     - | polar/apolar packing
+C2    C  PHE667.CB       A      3.70     - | hydrophobic contact
+C2'   C  GLU615.CD       A      3.37     - | hydrophobic contact
+C3'   C  PHE667.CZ       A      3.53     - | hydrophobic contact
+C34   C  ARG660.CZ       A      3.46     - | hydrophobic contact
+C35   C  LYS663.CD       A      3.55     - | hydrophobic contact
+C37   C  LYS663.NZ       A      3.26     - | polar/apolar packing
+C39   C  ARG660.NH1      A      3.35     - | polar/apolar packing
+C4    C  PHE667.CD2      A      3.67     - | hydrophobic contact
+C40   C  LYS663.NZ       A      3.70     - | polar/apolar packing
+C42   C  LYS831.NZ       A      3.71     - | polar/apolar packing
+C44   C  ASP610.OD2      A      3.29     - | polar/apolar packing
+C45   C  ASP610.OD2      A      3.48     - | polar/apolar packing
+C47   C  GLU820.CG       A      3.54     - | hydrophobic contact
+C5    C  PHE667.CD2      A      3.72     - | hydrophobic contact
+C5'   C  ASP785.OD2      A      3.21     - | polar/apolar packing
+C7    C  PHE667.CD2      A      3.89     - | hydrophobic contact
+C8    C  PHE667.CE2      A      3.97     - | hydrophobic contact
+N1    N  PHE667.CB       A      3.83     - | polar/apolar packing
+N3    N  PHE667.CB       A      3.90     - | polar/apolar packing
+N36   N  LYS663.NZ       A      3.33     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+N9    N  PHE667.CD2      A      3.84     - | polar/apolar packing
+O1A   O  LYS663.NZ       A      2.86     - | SALT BRIDGE to LYS663.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1B   O  PHE667.CZ       A      3.10     - | polar/apolar packing
+         HIS639.NE2             3.11     - | polar partner: SALT BRIDGE to HIS639.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1G   O  ARG659.NH2      A      2.92     - | SALT BRIDGE to ARG659.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2A   O  MG901.MG        A      2.10     - | METAL COORDINATION to MG
+         ASP785.OD2             2.56     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor] [CLOSE 2.56/3.0 uncertain]
+O2B   O  MG901.MG        A      2.06     - | METAL COORDINATION to MG
+         ASP785.OD2             2.77     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O2G   O  ARG659.NH1      A      2.42     - | SALT BRIDGE to ARG659.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3'   O  GLU615.N        A      3.11   106 | H-bond, good geometry (donor GLU615.N, FIXED-H, acceptor 16 deg off, X-D..A 106 deg)
+O38   O  LYS663.NZ       A      3.19    87 | H-bond, good geometry (donor LYS663.NZ, ROTATABLE-H, acceptor 23 deg off, X-D..A 87 deg)
+O3A   O  LYS663.NZ       A      3.00    93 | H-bond, good geometry (donor LYS663.NZ, ROTATABLE-H, acceptor 16 deg off, X-D..A 93 deg)
+O3B   O  GLN613.N        A      3.19    91 | H-bond, good geometry (donor GLN613.N, FIXED-H, acceptor 27 deg off, X-D..A 91 deg)
+O3G   O  MG901.MG        A      2.00     - | METAL COORDINATION to MG
+         TYR611.O               2.72   132 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 22 deg off, X-D..A 132 deg)
+O4'   O  ARG573.NH2      A      3.24   167 | H-bond, good geometry (donor ARG573.NH2, ROTATABLE-H, acceptor 47 deg off, X-D..A 167 deg)
+O48   O  GLU820.OE1      A      3.85     - | polar/apolar packing
+O5'   O  ASP785.OD2      A      3.95     - | polar/apolar packing
+PA    P  MG902.MG        A      3.23     - | near MG
+PB    P  MG901.MG        A      3.33     - | near MG
+PG    P  ARG659.NH1      A      3.40     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C31, C32, C33, C4', C41, C43, C46, C6, N6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG901*, MG902*, ARG659, ASP785, TYR611, LYS663, GLN613, PHE667, GLU615, HIS639, ASP610, ARG573, ARG660, ILE614, SER612, GLU820, LYS831, TYR671, THR664
+    4.5 - 6.0 A                                          GLU786, VAL586, LEU616, PRO656, GLY668, ASP637, ASN750, GLN754, ALA661, HIS784, GLU832
+    6.0 - 8.0 A                                          VAL783, ALA757, ARG595, VAL821, ILE665, LEU657, LEU609, ARG617, GLU818, ARG587, VAL753, ASN666, VAL819, ALA608, ALA662, ALA830, GLY822, MET673, MET658, LEU828, VAL618, LEU670, VAL669, THR640
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1ncnc2c1c(/C=C/CCCNC(=O)CCCCCCCCCO)cn2[C@H]1C[C@H](O)[C@@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O1
+EDIT: same heavy-atom count as the input molecule (48): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C31    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C32    MOVED (this atom is kept but its attachment point differs in the analogue)

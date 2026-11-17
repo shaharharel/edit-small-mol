@@ -1,0 +1,56 @@
+PAIR P000399   target Q9Y6W6   tanimoto 0.532
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-28, 38 days BEFORE the analogue (deposited 2022-04-07).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCc1scc2c1-c1nc(SCC(=O)C(C)(C)C)ncc1CC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  TYR435.CB       A      3.85     - | hydrophobic contact
+C03   C  MET452.CE       A      3.58     - | hydrophobic contact
+C04   C  MET452.CE       A      3.69     - | hydrophobic contact
+C06   C  MET431.CE       F      3.60     - | hydrophobic contact
+C07   C  MET452.CE       F      3.69     - | hydrophobic contact
+C08   C  GLY453.N        F      3.44     - | polar/apolar packing
+C09   C  GLY453.N        F      3.60     - | polar/apolar packing
+C11   C  TYR435.OH       A      3.93     - | polar/apolar packing
+C13   C  TYR435.OH       A      3.23     - | polar/apolar packing
+C15   C  TYR435.CE1      A      3.53     - | hydrophobic contact
+C16   C  MET452.CG       A      3.82     - | hydrophobic contact
+C18   C  THR417.OG1      A      3.88     - | polar/apolar packing
+C19   C  ILE420.CD1      A      3.71     - | hydrophobic contact
+C20   C  SER413.O        A      3.48     - | polar/apolar packing
+C21   C  THR417.OG1      A      3.43     - | polar/apolar packing
+C23   C  TYR435.OH       A      3.70     - | polar/apolar packing
+C24   C  TYR435.CE2      A      3.88     - | hydrophobic contact
+N12   N  TYR435.OH       A      3.58   118 | H-bond, good geometry (donor TYR435.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+N22   N  TYR435.OH       A      3.30    78 | H-bond, good geometry (donor TYR435.OH, ROTATABLE-H, acceptor 31 deg off, X-D..A 78 deg)
+O17   O  MET452.CG       A      3.12     - | polar/apolar packing
+         ASN448.N               3.14   109 | polar partner: H-bond, good geometry (donor ASN448.N, FIXED-H, acceptor 10 deg off, X-D..A 109 deg)
+S05   S  MET431.CE       F      3.92     - | polar/apolar packing
+S14   S  TYR435.CE1      A      3.69     - | polar/apolar packing
+         TYR435.OH              3.86     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET452, ASN448, TYR435, THR417, PRO447, GLY453(F), SER413, SER446, MET452(F), MET431(F), ILE420, PHE451, LEU449(F), LEU455, ILE445, LEU456(F), ALA416, MET431
+    4.5 - 6.0 A                                          THR432, LYS439, LEU449, VAL412, ARG414, GLN454(F)
+    6.0 - 8.0 A                                          ASN450(F), THR432(F), GLY411, PHE451(F), ASN450, GLY453, ASN448(F), LEU455(F), ALA434, ILE418, ASP377, SER415, GLU457(F), LYS436, LEU456, VAL438, MET424, LEU383, ILE444, GLN454, PRO443, GLU459(F), ASP433, VAL419, THR430
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (24 -> 22)
+analogue SMILES: CC(C)(C)C(=O)CSc1ncc2c(n1)-c1cccnc1CC2
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    CHANGED
+   C03    CHANGED
+   C04    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C07    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C08    MOVED (this atom is kept but its attachment point differs in the analogue)
+   S05    CHANGED

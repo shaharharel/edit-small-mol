@@ -1,0 +1,61 @@
+PAIR P002218   target P31644   tanimoto 0.810
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-10-30, 1 day BEFORE the analogue (deposited 2022-10-31).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1onc(-c2ccc(F)cc2)c1COc1ccc(C(=O)N2CCS(=O)(=O)CC2)cn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE68.O         E      3.48     - | polar/apolar packing
+C1    C  PHE68.CB        E      3.86     - | hydrophobic contact
+C10   C  TYR49.CB        E      3.74     - | hydrophobic contact
+C11   C  THR208.CG2      A      3.27     - | hydrophobic contact
+C12   C  TYR49.CZ        E      3.39     - | hydrophobic contact
+C13   C  TYR49.OH        E      3.71     - | polar/apolar packing
+C14   C  THR208.CG2      A      3.77     - | hydrophobic contact
+C15   C  THR208.CG2      A      3.47     - | hydrophobic contact
+C16   C  TYR49.OH        E      3.77     - | polar/apolar packing
+C17   C  TYR49.OH        E      3.45     - | polar/apolar packing
+C18   C  ASN51.OD1       E      3.36     - | polar/apolar packing
+C2    C  PHE68.CB        E      3.75     - | hydrophobic contact
+C4    C  THR210.OG1      A      3.86     - | polar/apolar packing
+C5    C  TYR163.O        A      3.86     - | polar/apolar packing
+C6    C  TYR163.O        A      3.37     - | polar/apolar packing
+C7    C  TYR163.O        A      3.93     - | polar/apolar packing
+C8    C  TYR213.CE1      A      3.58     - | hydrophobic contact
+C9    C  THR210.OG1      A      3.49     - | polar/apolar packing
+F     F  SER162.O        A      3.00     - | polar/apolar packing
+N     N  THR133.CG2      E      3.18     - | polar/apolar packing
+         THR210.OG1             3.92     - | polar partner: polar/apolar packing
+N1    N  THR208.CG2      A      3.44     - | polar/apolar packing
+N2    N  TYR49.OH        E      3.64     - | polar/apolar packing
+O     O  THR133.CG2      E      3.14     - | polar/apolar packing
+         THR133.OG1             3.86     - | polar partner: polar/apolar packing
+O1    O  THR208.CB       A      3.56     - | polar/apolar packing
+O2    O  ILE206.CB       A      3.74     - | polar/apolar packing
+O3    O  HIS105.CB       A      3.04     - | polar/apolar packing
+         HIS105.ND1             3.94     - | polar partner: polar/apolar packing
+O4    O  ASN51.OD1       E      3.52     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+S     S  ASN51.OD1       E      3.95     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C19, C20, C3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER162, HIS105, THR133(E), THR208, THR210, ASN51(E), TYR163, TYR49(E), PHE68(E), TYR213, LYS159, PHE103, ILE206, MET121(E), ASP187(E), ASP47(E), SER209, ALA70(E), SER207
+    4.5 - 6.0 A                                          ASN106, ALA185(E), MET48(E), ILE215, ALA164, GLY211, GLU204, PHE69(E), GLY161, GLU141
+    6.0 - 8.0 A                                          LEU131(E), LEU134(E), GLY188(E), VAL50(E), VAL183(E), PHE104, TYR165, ARG123(E), THR214, GLU212, ASN205, PHE160, SER52(E), GLU186(E), TYR132(E), ILE67(E), ASP101, ARG135(E), PRO166, GLY107, SER181(E), LYS180(E), GLN71(E), ASN119(E), THR217, VAL184(E), ARG120(E), LEU158
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (31): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1ccc(-c2noc(C)c2COc2ccc(C(=O)N3CCS(=O)(=O)CC3)cn2)cn1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C5 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     CHANGED
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F      CHANGED

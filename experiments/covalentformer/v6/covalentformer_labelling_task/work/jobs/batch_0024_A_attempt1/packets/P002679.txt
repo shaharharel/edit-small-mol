@@ -1,0 +1,41 @@
+PAIR P002679   target O60885   tanimoto 0.609
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1noc2cc(OC)c(NS(=O)(=O)c3ccccc3OC)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  LEU94.CD1       A      3.63     - | hydrophobic contact
+CAB   C  LEU94.CD1       A      3.56     - | hydrophobic contact
+CAC   C  ASN140.OD1      A      3.46     - | polar/apolar packing
+CAD   C  ASN140.ND2      A      3.78     - | polar/apolar packing
+CAE   C  ILE146.CG1      A      3.79     - | hydrophobic contact
+CAF   C  LEU94.CD1       A      3.92     - | hydrophobic contact
+CAI   C  ILE146.CG1      A      3.78     - | hydrophobic contact
+CAJ   C  PRO82.O         A      3.65     - | polar/apolar packing
+CAK   C  VAL87.CG2       A      3.66     - | hydrophobic contact
+CAT   C  ILE146.N        A      3.92     - | polar/apolar packing
+CAU   C  MET149.SD       A      3.51     - | polar/apolar packing
+CAV   C  TRP81.CH2       A      3.39     - | hydrophobic contact
+NAH   N  ASN140.ND2      A      3.78     - | polar/apolar packing
+OAG   O  ASN140.ND2      A      2.82   118 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+OAM   O  LEU94.CD2       A      3.60     - | polar/apolar packing
+OAO   O  LEU92.CD1       A      3.61     - | polar/apolar packing
+OAP   O  LEU92.CD2       A      3.74     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAQ, CAR, CAS, CAX, CAZ, NAL, OAY, SAN
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, TRP81, MET149, LEU94, LEU92, PRO82, VAL87, PHE83, TYR139, ILE146, ASP145, CYS136, TYR97
+    4.5 - 6.0 A                                          MET132
+    6.0 - 8.0 A                                          MET105, ASN135, GLN85, ASP144, ASN93, VAL147, ASP106, PRO86, LYS91, ASP88, TYR137, GLN84, PHE79, ALA150, ILE101, ALA80, PHE133, LEU148, ILE138
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCc1noc2cc(OC)c(NS(=O)(=O)c3cc(Br)cc4c3OCC4)cc12
+EDIT: the analogue adds 2 heavy atoms to the input molecule (25 -> 27)
+site_of_change -- which rows above the edit touches:
+   CAR    ATTACHMENT POINT (new group added here)
+   CAS    ATTACHMENT POINT (new group added here)
+   CAU    ATTACHMENT POINT (new group added here)
+   CAZ    CHANGED
+   OAY    CHANGED

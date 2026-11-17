@@ -1,0 +1,39 @@
+PAIR P000247   target O14757   tanimoto 0.590
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOC(=O)c1cnc2[nH]ncc2c1N1CCOC(CN)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAB   C  GLY90.CA        A      3.82     - | hydrophobic contact
+CAC   C  SER88.O         A      3.49     - | polar/apolar packing
+CAG   C  CYS87.O         A      3.36     - | polar/apolar packing
+CAH   C  LEU137.CD1      A      3.66     - | hydrophobic contact
+CAI   C  LEU15.O         A      3.21     - | polar/apolar packing
+CAJ   C  GLY16.N         A      3.50     - | polar/apolar packing
+CAK   C  VAL23.CB        A      3.72     - | hydrophobic contact
+CAL   C  GLU91.OE2       A      3.90     - | polar/apolar packing
+CAR   C  LEU15.CD1       A      3.82     - | hydrophobic contact
+CAS   C  LEU137.CD1      A      3.95     - | hydrophobic contact
+CAT   C  LEU137.CD1      A      3.47     - | hydrophobic contact
+CAU   C  LEU137.CD1      A      3.53     - | hydrophobic contact
+CAW   C  GLU91.OE2       A      3.25     - | polar/apolar packing
+NAA   N  LEU15.O         A      3.11    81 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 29 deg off, X-D..A 81 deg)
+NAM   N  LEU137.CD1      A      3.84     - | polar/apolar packing
+NAN   N  CYS87.N         A      2.96   118 | H-bond, good geometry (donor CYS87.N, FIXED-H, acceptor 1 deg off, X-D..A 118 deg)
+NAO   N  GLU85.O         A      2.94   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 112 deg)
+O03   O  CYS87.O         A      3.53     - | polar contact [INCOMPAT: ligand acceptor vs CYS acceptor]
+O05   O  LEU15.CB        A      3.30     - | polar/apolar packing
+         LEU15.O                3.91     - | polar partner: polar/apolar packing
+OAP   O  GLY16.CA        A      3.95     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAQ, NAV
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU85, CYS87, LEU15, GLU91, ALA36, LEU137, SER88, GLY16, TYR86, GLY90, VAL23, SER147, LEU84
+    4.5 - 6.0 A                                          VAL68, GLY89, GLU134
+    6.0 - 8.0 A                                          GLN13, THR14, GLU22, GLN24, LEU138, ASP148, VAL35, VAL37, ASP94, LEU25, LYS38, LYS69, ASN135, PHE83, LYS145, ILE146, LEU136, LEU82
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (22 -> 30)
+analogue SMILES: CCOC(=O)c1cnc2[nH]nc(-c3cccc(C#N)c3)c2c1N1CCOC(CN)C1
+site_of_change -- which rows above the edit touches:
+   CAH    ATTACHMENT POINT (new group added here)

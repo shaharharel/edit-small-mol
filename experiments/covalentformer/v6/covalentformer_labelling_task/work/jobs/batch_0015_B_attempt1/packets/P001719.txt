@@ -1,0 +1,53 @@
+PAIR P001719   target Q86U44   tanimoto 0.689
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1(C)CCN(Cc2ccc(NCC3(O)CCN(c4cc(NCc5ccccc5)ncn4)CC3)c(O)c2)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS210.O        B      3.46     - | polar/apolar packing
+C03   C  GLU175.OE2      B      3.72     - | polar/apolar packing
+C04   C  TRP211.CZ2      B      3.46     - | hydrophobic contact
+C05   C  TRP211.CZ2      B      3.82     - | hydrophobic contact
+C07   C  ASP215.OD1      B      3.17     - | polar/apolar packing
+C09   C  GLU175.CB       B      3.93     - | hydrophobic contact
+C10   C  GLU175.CB       B      3.98     - | hydrophobic contact
+C11   C  ASP215.O        B      3.56     - | polar/apolar packing
+C12   C  ASP215.O        B      3.51     - | polar/apolar packing
+C18   C  LYS218.O        B      3.18     - | polar/apolar packing
+C19   C  GLU220.N        B      3.45     - | polar/apolar packing
+C20   C  GLU175.O        B      3.50     - | polar/apolar packing
+C21   C  PHE177.O        B      3.57     - | polar/apolar packing
+C23   C  GLU220.N        B      3.94     - | polar/apolar packing
+C25   C  GLU220.O        B      3.51     - | polar/apolar packing
+C29   C  LEU346.CD2      B      3.53     - | hydrophobic contact
+C30   C  ILE224.CD1      B      3.96     - | hydrophobic contact
+C31   C  LEU346.CD2      B      4.00     - | hydrophobic contact
+C33   C  THR183.CG2      B      3.20     - | hydrophobic contact
+C34   C  THR183.CG2      B      3.27     - | hydrophobic contact
+C35   C  PHE177.CD2      B      3.84     - | hydrophobic contact
+C36   C  ILE174.O        B      3.73     - | polar/apolar packing
+C38   C  ASP215.OD1      B      3.64     - | polar/apolar packing
+N06   N  ASP215.OD1      B      3.74     - | SALT BRIDGE to ASP215.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N15   N  LYS218.O        B      3.42   119 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 40 deg off, X-D..A 119 deg)
+N24   N  GLU220.N        B      2.92   108 | H-bond, good geometry (donor GLU220.N, FIXED-H, acceptor 20 deg off, X-D..A 108 deg)
+N26   N  ILE224.CD1      B      3.85     - | polar/apolar packing
+N28   N  PHE177.CD1      B      3.63     - | polar/apolar packing
+O13   O  ASP215.O        B      2.64   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C08, C14, C16, C17, C27, C32, C39, N22, O37
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP215, GLU220, LYS218, THR183, LEU219, CYS210, TRP211, GLU175, LEU346, PHE177, ILE221, ILE174, ILE224, ILE179, LEU344, LYS209, VAL360, PHE186
+    4.5 - 6.0 A                                          ALA176, ILE216, LEU358, TYR369, ASP214, ASP178, MET217, THR212, PRO184, LEU170
+    6.0 - 8.0 A                                          GLU223, ASP222, ASP173, LEU182, TRP251, PHE347, ARG180, GLU181, ALA172, LYS250, ILE189, HIS345, PRO194, LEU191, TRP213, THR359, GLY361, PRO362, ALA225, TYR374
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC1(C)CCN(Cc2ccc(NCC3(O)CCN(c4cc(OCc5ccccc5)ccn4)CC3)c(O)c2)CC1
+EDIT: same heavy-atom count as the input molecule (39): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C25    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C27    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C29    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N26    CHANGED
+   N28    CHANGED

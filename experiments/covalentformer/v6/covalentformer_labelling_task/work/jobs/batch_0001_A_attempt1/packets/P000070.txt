@@ -1,0 +1,57 @@
+PAIR P000070   target P03952   tanimoto 0.778
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2026-01-27, 1 day BEFORE the analogue (deposited 2026-01-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1c(C(=O)N2CCC[C@@]3(C2)OC(=O)Nc2ccc(Cl)c(F)c23)cnn1Cc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE524.CE1      A      4.00     - | hydrophobic contact
+C1    C  ILE531.CD1      A      3.66     - | hydrophobic contact
+C10   C  SER578.OG       A      3.16     - | polar/apolar packing
+C11   C  SER597.O        A      3.87     - | polar/apolar packing
+C13   C  GLY599.N        A      3.62     - | polar/apolar packing
+C15   C  SER578.CB       A      3.75     - | hydrophobic contact
+C16   C  GLY599.N        A      3.67     - | polar/apolar packing
+C17   C  GLY601.O        A      3.50     - | polar/apolar packing
+C18   C  ALA573.O        A      3.34     - | polar/apolar packing
+C19   C  ASP572.OD1      A      3.42     - | polar/apolar packing
+C2    C  LEU418.O        A      3.44     - | polar/apolar packing
+C20   C  TRP598.O        A      3.26     - | polar/apolar packing
+C21   C  TRP598.C        A      3.43     - | hydrophobic contact
+C22   C  LYS575.N        A      3.59     - | polar/apolar packing
+C4    C  LYS575.CE       A      3.45     - | hydrophobic contact
+C5    C  LYS575.CE       A      3.48     - | hydrophobic contact
+C6    C  LEU418.O        A      3.75     - | polar/apolar packing
+C7    C  SER578.OG       A      3.46     - | polar/apolar packing
+C8    C  SER578.OG       A      3.61     - | polar/apolar packing
+C9    C  LYS575.CG       A      3.55     - | hydrophobic contact
+CL    Cl TRP598.O        A      3.45     - | polar/apolar packing
+F     F  SER597.C        A      3.08     - | hydrophobic contact
+N1    N  LYS575.CG       A      3.62     - | polar/apolar packing
+N2    N  SER578.CB       A      3.52     - | polar/apolar packing
+         SER578.OG              3.71     - | polar partner: polar/apolar packing
+N3    N  GLY601.O        A      2.77   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 8 deg off, X-D..A 110 deg)
+N4    N  LEU418.O        A      2.77   137 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 17 deg off, X-D..A 137 deg)
+O     O  GLY576.N        A      2.79   114 | H-bond, good geometry (donor GLY576.N, FIXED-H, acceptor 28 deg off, X-D..A 114 deg)
+O1    O  CYS602.SG       A      3.42   154 | H-bond, good geometry (donor CYS602.SG, ROTATABLE-H, acceptor 45 deg off, X-D..A 154 deg)
+O2    O  LYS575.N        A      3.45    86 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor LYS575.N, FIXED-H, acceptor 104 deg off, X-D..A 86 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C14, C3, N
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU418, GLY601, GLY576, SER578, SER597, TRP598, ALA573, ASP577, CYS574, ASP572, CYS602, LYS575, THR596, GLY609, GLY599, VAL610, TYR611, ILE531, CYS419, HIS417, PHE524
+    4.5 - 6.0 A                                          GLU600, CYS435, ALA603, PRO608
+    6.0 - 8.0 A                                          GLY420, GLY579, ARG416, GLN607, GLU527, ALA564, ILE595, HIS434, VAL519, GLY523, ASP483, TYR552, GLU530, LYS528, TRP522, VAL562, ILE540, GLY529, LYS526, ARG604, CYS563, VAL392, LEU408, THR612, ALA432, GLY580, TRP445, LYS571, LEU582
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (33 -> 32)
+analogue SMILES: Nc1c(C(=O)N2CCC[C@@]3(C2)OC(=O)Nc2ccc(Cl)c(F)c23)cnn1-c1ccccc1
+site_of_change -- which rows above the edit touches:
+   C6     CHANGED

@@ -1,0 +1,30 @@
+PAIR P000165   target P0DTD1   tanimoto 0.586
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-28, 35 days BEFORE the analogue (deposited 2020-11-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1ccc(C(=O)O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAD   C  VAL49.CG2       A      3.81     - | hydrophobic contact
+CAH   C  PHE156.N        A      3.44     - | polar/apolar packing
+CAK   C  GLY130.CA       A      3.87     - | hydrophobic contact
+NAG   N  ALA129.O        A      2.88   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+OAA   O  ILE131.N        A      3.25   115 | H-bond, good geometry (donor ILE131.N, FIXED-H, acceptor 11 deg off, X-D..A 115 deg)
+OAB   O  ASP157.N        A      3.44   115 | H-bond, good geometry (donor ASP157.N, FIXED-H, acceptor 21 deg off, X-D..A 115 deg)
+OAL   O  VAL49.N         A      2.99   115 | H-bond, good geometry (donor VAL49.N, FIXED-H, acceptor 7 deg off, X-D..A 115 deg)
+OAM   O  PHE156.N        A      2.81   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+SAF   S  ALA129.O        A      3.88     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAC, CAE, CAI, CAJ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE156, ALA129, VAL49, ILE131, VAL155, PHE132, ASP157, GLY48, ALA154, GLY130, LEU160, LEU126, ALA38, PRO125
+    4.5 - 6.0 A                                          GLY47, ALA50, SER128, ALA21, LEU127
+    6.0 - 8.0 A                                          GLY133, LYS158, GLY51, TYR161, ASN37, LEU164, LYS19, ILE23, ASN20, PRO136, ALA124, ALA39, LEU153, ASP22, ASN99, ALA134, ALA52
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (13 -> 14)
+analogue SMILES: CNC(=O)c1ccc(S(N)(=O)=O)cc1
+site_of_change -- which rows above the edit touches:
+   CAH    ATTACHMENT POINT (new group added here)
+   OAM    CHANGED

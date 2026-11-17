@@ -1,0 +1,37 @@
+PAIR P001493   target A0A0U1MWF9   tanimoto 0.633
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCCCCCCC/C=C\CCCCC(=O)O
+SUSPECT RESIDUES: SER116 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  VAL309.O        A      3.94     - | polar/apolar packing
+C12   C  ALA174.CB       A      3.94     - | hydrophobic contact
+C13   C  ALA174.O        A      3.86     - | polar/apolar packing
+C15   C  GLY179.CA       A      3.68     - | hydrophobic contact
+C16   C  PHE178.CE2      A      3.67     - | hydrophobic contact
+C17   C  PHE178.CE2      A      3.96     - | hydrophobic contact
+C2    C  TYR32.CE2       A      3.44     - | hydrophobic contact
+C3    C  PHE17.O         A      3.95     - | polar/apolar packing
+C4    C  PHE17.O         A      3.28     - | polar/apolar packing
+C5    C  HIS349.NE2      A      3.15     - | polar/apolar packing
+C6    C  SER116.OG       A      2.10     - | probable covalent bond to SER116.OG [2.10 vs 1.43 ideal, NOT citable]
+C7    C  SER116.OG       A      2.12     - | probable covalent bond to SER116.OG [2.12 vs 1.43 ideal, NOT citable]
+C8    C  SER116.OG       A      3.33     - | polar/apolar packing [SUSPECT SER116 x2]
+C9    C  SER116.OG       A      3.70     - | polar/apolar packing [SUSPECT SER116 x2]
+O1    O  TYR29.OH        A      4.00     - | polar/apolar packing
+O2    O  VAL350.CG1      A      3.70     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C11, C14, C18
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER116, HIS349, PHE17, TYR32, MET117, PHE178, GLY179, VAL350, HIS115, ALA174, ALA175, GLY16, VAL309, PRO168, TYR29, VAL310, LEU242, VAL184, SER172, ILE353, MET188
+    4.5 - 6.0 A                                          LEU18, GLY19, VAL355, THR291, ALA166, PRO30, PHE59, GLY118, LEU20
+    6.0 - 8.0 A                                          ASN180, HIS15, ILE187, GLN173, ASP176, THR167, PHE285, GLY171, ALA239, GLN120, ARG65, ILE295, ASP307, MET288, PRO311, ALA238, THR243, ARG185, LEU287, LEU165, GLY308, ALA58, ASN31, LEU191, LYS177, GLY119
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCCCCCCCCC/C=C\CCCCC(=O)OC
+EDIT: the analogue adds 1 heavy atoms to the input molecule (20 -> 21)
+site_of_change -- which rows above the edit touches:
+   O2     ATTACHMENT POINT (new group added here)

@@ -1,0 +1,51 @@
+PAIR P002284   target Q06187   tanimoto 0.517
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-10-20, 2 days BEFORE the analogue (deposited 2025-10-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1coc2c1C(=O)C[C@H](c1c(Cl)cccc1Br)C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br LEU153.CD1      A      3.40     - | hydrophobic contact
+C1    C  TYR112.CD2      A      3.46     - | hydrophobic contact
+C10   C  GLU70.OE2       A      3.54     - | polar/apolar packing
+C11   C  GLU70.OE2       A      3.98     - | polar/apolar packing
+C12   C  ILE148.CD1      A      3.98     - | hydrophobic contact
+C13   C  ILE148.CD1      A      3.65     - | hydrophobic contact
+C14   C  ILE148.CD1      A      3.46     - | hydrophobic contact
+C15   C  GLU70.CD        A      3.70     - | hydrophobic contact
+C2    C  TYR112.CD2      A      3.90     - | hydrophobic contact
+C3    C  PHE114.CE1      A      3.49     - | hydrophobic contact
+C4    C  PHE146.CE1      A      3.91     - | hydrophobic contact
+C6    C  TRP147.O        A      3.80     - | polar/apolar packing
+C7    C  ILE148.CB       A      3.77     - | hydrophobic contact
+C9    C  ILE148.CD1      A      3.71     - | hydrophobic contact
+CL1   Cl ARG77.NH2       A      3.46     - | polar/apolar packing
+O1    O  ARG13.NH2       A      3.08     - | SALT BRIDGE to ARG13.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  TYR112.CD2      A      3.45     - | polar/apolar packing
+O3    O  PHE114.CE1      A      3.14     - | polar/apolar packing
+O4    O  LYS19.CD        A      3.14     - | polar/apolar packing
+         TRP147.O               3.23     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs TRP acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG13, LYS19, PHE114, TRP147, LEU153, TYR112, ARG77, ILE148, GLU70, PHE146, PHE25, THR20
+    4.5 - 6.0 A                                          SER21, ASN72, LEU111, PRO110, LYS12, LYS71, ASP149, PRO74, VAL113
+    6.0 - 8.0 A                                          LYS160, PRO101, PRO69, PRO22, VAL68, SER14, PRO73, SER145, LEU11, GLN15, LYS18, VAL67, ASN24, PHE102, GLN151, GLN16
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (21 -> 20)
+analogue SMILES: O=C(O)c1coc2c1CC[C@@H](c1c(F)cccc1Cl)C2
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 6 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- A STEREOCENTRE IS INVERTED: C8 R->R
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C14    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O4     CHANGED

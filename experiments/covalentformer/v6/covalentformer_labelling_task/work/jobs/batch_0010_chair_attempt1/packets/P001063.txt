@@ -1,0 +1,54 @@
+PAIR P001063   target Q15562   tanimoto 0.508
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-07-02, 1 day BEFORE the analogue (deposited 2019-07-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCCn1cc(C(=O)NCc2ccccc2)c(-c2ccc(Cl)c(Cl)c2)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  SER349.OG       B      3.30     - | polar/apolar packing
+C12   C  SER349.OG       B      4.00     - | polar/apolar packing
+C14   C  SER349.OG       B      3.85     - | polar/apolar packing
+C15   C  PHE386.CD1      B      3.94     - | hydrophobic contact
+C16   C  VAL354.CG2      B      3.92     - | hydrophobic contact
+C17   C  VAL354.CG2      B      3.65     - | hydrophobic contact
+C18   C  VAL354.CG2      B      3.89     - | hydrophobic contact
+C4    C  TYR382.CD2      B      3.32     - | hydrophobic contact
+C5    C  VAL354.O        B      3.55     - | polar/apolar packing
+C6    C  VAL354.O        B      3.68     - | polar/apolar packing
+CL    Cl TYR382.O        B      3.69     - | polar/apolar packing
+CL1   Cl TYR382.CB       B      2.89     - | hydrophobic contact [CLOSE 2.89/3.5 uncertain]
+N1    N  SER349.OG       B      3.52   107 | H-bond, good geometry (donor SER349.OG, ROTATABLE-H, acceptor 2 deg off, X-D..A 107 deg)
+N3    N  SER349.OG       B      2.86   100 | H-bond, good geometry (donor SER349.OG, ROTATABLE-H, acceptor 10 deg off, X-D..A 100 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, C1, C11, C13, C2, C3, C7, C8, C9, N, N2, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER349, TYR382, VAL354, LYS352(A), VAL347, PHE350, VAL355, LEU383, PHE386, PHE406, GLN353(A)
+    4.5 - 6.0 A                                          VAL354(A), LYS352
+    6.0 - 8.0 A                                          CYS348, SER349(A), VAL384, LYS389, GLU381, GLN353, CYS380, ASN385, LEU387, ASN405, LYS281(A), GLY351(A), VAL402, THR407, VAL355(A), ILE408, PHE350(A), GLU356
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (26 -> 23)
+analogue SMILES: CCOC(=O)c1cn(CCCCN)nc1-c1ccc(Cl)c(Cl)c1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C      SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C2     CHANGED
+   C3     CHANGED
+   C4     CHANGED
+   C5     CHANGED
+   C6     CHANGED
+   C7     CHANGED
+   N      MOVED (this atom is kept but its attachment point differs in the analogue)
+   N2     CHANGED

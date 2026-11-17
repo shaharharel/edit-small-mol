@@ -1,0 +1,58 @@
+PAIR P002108   target Q07820   tanimoto 0.824
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC#CCn1c(CC)c(-c2cccc(Cl)c2C)c2c(N[C@H](Cc3ccccc3)C(=O)O)ncnc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  VAL253.CG2      A      3.72     - | hydrophobic contact
+C10   C  THR266.CG2      A      3.47     - | hydrophobic contact
+C11   C  THR266.CG2      A      3.61     - | hydrophobic contact
+C12   C  HIS224.CB       A      3.55     - | hydrophobic contact
+C13   C  PHE228.CE1      A      3.85     - | hydrophobic contact
+C15   C  ARG263.NE       A      3.69     - | polar/apolar packing
+C16   C  ARG263.O        A      3.43     - | polar/apolar packing
+C17   C  VAL253.CG1      A      3.94     - | hydrophobic contact
+C18   C  LEU267.CD1      A      3.85     - | hydrophobic contact
+C19   C  LEU267.CD1      A      3.53     - | hydrophobic contact
+C2    C  PHE270.CD2      A      3.70     - | hydrophobic contact
+C20   C  PHE270.CD2      A      3.49     - | hydrophobic contact
+C21   C  LEU267.O        A      3.37     - | polar/apolar packing
+C24   C  PHE270.CG       A      3.60     - | hydrophobic contact
+C25   C  MET231.CE       A      3.85     - | hydrophobic contact
+C26   C  MET231.CE       A      3.36     - | hydrophobic contact
+C27   C  MET231.CE       A      3.39     - | hydrophobic contact
+C28   C  MET231.CE       A      3.92     - | hydrophobic contact
+C3    C  VAL253.CG1      A      3.83     - | hydrophobic contact
+C4    C  VAL253.CG1      A      3.77     - | hydrophobic contact
+C5    C  VAL253.CG1      A      3.83     - | hydrophobic contact
+C6    C  THR266.CG2      A      3.64     - | hydrophobic contact
+C7    C  THR266.CG2      A      3.95     - | hydrophobic contact
+C9    C  THR266.CG2      A      3.92     - | hydrophobic contact
+CL1   Cl ALA227.O        A      3.25     - | polar/apolar packing
+N1    N  THR266.CG2      A      3.65     - | polar/apolar packing
+N2    N  THR266.CG2      A      3.66     - | polar/apolar packing
+         ARG263.NH2             3.96     - | polar partner: polar/apolar packing
+N3    N  LEU267.CB       A      3.69     - | polar/apolar packing
+         LEU267.N               3.99     - | polar partner: polar/apolar packing
+N4    N  VAL253.CG1      A      3.96     - | polar/apolar packing
+O1    O  ARG263.NE       A      3.03     - | SALT BRIDGE to ARG263.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ARG263.NH2      A      3.53     - | SALT BRIDGE to ARG263.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C22, C23, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG263, HIS224(D), ALA227, MET231, LEU267, THR266, PHE270, HIS224, GLY271, PHE228, ALA227(D), MET250, VAL253, ILE294, PHE254, VAL249
+    4.5 - 6.0 A                                          VAL220, ASN223(D), LEU235, LEU290, LEU246, VAL274, ILE264, ILE268, GLU225(D), GLN229, THR226(D)
+    6.0 - 8.0 A                                          ALA272, GLY262, GLY230, VAL258, SER269, PHE228(D), THR226, LEU232, ILE251, LYS234, VAL265, SER255, ASN223, GLU225, LEU186, ASN260, THR266(D), GLY257, GLN221, VAL297, HIS252, VAL220(D), LYS234(D), PHE273, ASP256, ILE237, SER293, ALA275, SER247
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCc1c(-c2cccc(Cl)c2C)c2c(N[C@H](Cc3ccccc3)C(=O)O)ncnc2n1Cc1ccccc1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (35 -> 38)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)
+   C19    CHANGED
+   C20    CHANGED
+   C21    CHANGED

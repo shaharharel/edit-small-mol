@@ -1,0 +1,44 @@
+PAIR P000472   target P00734   tanimoto 0.810
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-10-02, about 12 months BEFORE the analogue (deposited 2019-10-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1cc(CNC(=O)[C@@H]2CCCN2C(=O)[C@H](N)Cc2ccccc2)cc(N)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY216.O        H      3.37     - | polar/apolar packing
+C1    C  GLY216.O        H      3.62     - | polar/apolar packing
+C10   C  HIS57.CD2       H      3.54     - | hydrophobic contact
+C11   C  TYR60.CZ        H      3.63     - | hydrophobic contact
+C12   C  TRP60.CH2       H      3.70     - | hydrophobic contact
+C13   C  GLY216.O        H      3.33     - | polar/apolar packing
+C15   C  TRP215.CB       H      3.67     - | hydrophobic contact
+C17   C  GLU97.O         H      3.65     - | polar/apolar packing
+C18   C  TYR60.OH        H      3.46     - | polar/apolar packing
+C2    C  SER214.O        H      3.70     - | polar/apolar packing
+C3    C  SER214.O        H      3.76     - | polar/apolar packing
+C4    C  SER195.OG       H      3.02     - | polar/apolar packing
+C6    C  GLU192.OE2      H      3.56     - | polar/apolar packing
+C7    C  GLU192.OE2      H      3.68     - | polar/apolar packing
+C8    C  GLY216.N        H      3.58     - | polar/apolar packing
+C9    C  TRP215.C        H      3.63     - | hydrophobic contact
+N     N  GLY216.O        H      2.80   100 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 100 deg)
+N2    N  SER214.O        H      2.85   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 114 deg)
+N3    N  GLY219.O        H      2.86   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+N4    N  GLY216.CA       H      3.43     - | polar/apolar packing
+         GLY216.N               3.59   101 | polar partner: polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor GLY216.N, FIXED-H, acceptor 97 deg off, X-D..A 101 deg)
+N5    N  TRP215.O        H      3.46    91 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 29 deg off, X-D..A 91 deg)
+O1    O  GLY216.O        H      3.01     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C16, C19, C5, N1, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY216, SER214, GLY219, GLU192, SER195, TRP215, TYR60, HIS57, CYS220, ALA190, GLU97, ASP189, ILE174, TRP60, VAL213, GLY226, CYS191, LEU99, ASN98, GLU217
+    4.5 - 6.0 A                                          PHE227, TYR228, GLY193, ASP194, TYR225, TRP96
+    6.0 - 8.0 A                                          ASN95, ARG97, ASP102, GLY196, ASP221, GLU146, LYS60, TYR94, ASP100, CYS58, MET180, PRO60, ALA183, THR172, ALA55, ARG175, VAL138, ILE212, CYS42, ARG221, LEU60, LEU160, VAL17
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (28 -> 27)
+analogue SMILES: Nc1cc(CNC(=O)[C@@H]2CCCN2C(=O)[C@H](N)Cc2ccccc2)ccn1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C6, C9 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   N5     CHANGED

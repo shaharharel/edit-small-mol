@@ -1,0 +1,41 @@
+PAIR P002785   target Q14562   tanimoto 0.578
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1cccnc1SCCc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  THR662.OG1      A      3.40     - | polar/apolar packing
+C1    C  THR662.OG1      A      3.52     - | polar/apolar packing
+C10   C  ARG668.CD       A      3.67     - | hydrophobic contact
+C11   C  SER927.OG       A      3.75     - | polar/apolar packing
+C12   C  PRO984.C        A      3.63     - | hydrophobic contact
+C13   C  PRO984.O        A      3.30     - | polar/apolar packing
+C2    C  THR662.CG2      A      3.75     - | hydrophobic contact
+C3    C  PRO618.O        A      3.53     - | polar/apolar packing
+C4    C  HIS693.ND1      A      3.39     - | polar/apolar packing
+C5    C  GLY664.CA       A      3.79     - | hydrophobic contact
+C6    C  GLY664.CA       A      3.86     - | hydrophobic contact
+C7    C  ARG647.CD       A      3.71     - | hydrophobic contact
+C8    C  ARG668.CD       A      3.50     - | hydrophobic contact
+C9    C  ARG668.CD       A      3.43     - | hydrophobic contact
+N     N  GLY664.CA       A      3.38     - | polar/apolar packing
+         HIS693.ND1             3.46   129 | polar partner: polar contact, geometry poor (donor HIS693.ND1, FIXED-H, acceptor 70 deg off, X-D..A 129 deg)
+O     O  ARG620.NH1      A      3.13     - | SALT BRIDGE to ARG620.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1    O  THR662.OG1      A      2.65   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+S     S  GLY664.CA       A      3.70     - | polar/apolar packing
+         MET665.SD              3.88     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR662, ARG647, ARG620, PRO984, GLY664, HIS693, ARG668, PRO618, ILE646, SER927, LEU985, ASP663, MET665, SER931, LEU667, PHE983
+    4.5 - 6.0 A                                          ARG619, THR645, GLU986, GLN617
+    6.0 - 8.0 A                                          PHE648, LEU671, THR691, CYS990, MET661, THR928, ALA981, PRO987, LEU666, GLU649, LEU930, MET980, ALA623, VAL621, ILE692, GLU669, THR694, GLU919, SER814, GLU982
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)c1cccnc1SC1(Cc2ccccc2)CCCC1
+EDIT: the analogue adds 4 heavy atoms to the input molecule (18 -> 22)
+site_of_change -- which rows above the edit touches:
+   C6     CHANGED
+   C7     ATTACHMENT POINT (new group added here)
+   S      ATTACHMENT POINT (new group added here)

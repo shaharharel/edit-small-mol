@@ -1,0 +1,42 @@
+PAIR P000494   target Q6XEC0   tanimoto 0.690
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1ccc(-c2n[nH]c3nc(-c4ccc(C(=O)O)cc4)cc(C(=O)O)c23)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  SER70.OG        A      3.77     - | polar/apolar packing
+C11   C  SER70.OG        A      3.62     - | polar/apolar packing
+C12   C  TYR211.CB       A      3.70     - | hydrophobic contact
+C13   C  THR209.OG1      A      3.54     - | polar/apolar packing
+C16   C  TYR211.CB       A      3.58     - | hydrophobic contact
+C17   C  TYR211.CB       A      3.74     - | hydrophobic contact
+C18   C  TRP105.CH2      A      3.92     - | hydrophobic contact
+C20   C  ARG214.NE       A      3.95     - | polar/apolar packing
+C24   C  ASP101.OD2      A      3.60     - | polar/apolar packing
+C28   C  ARG214.CZ       A      3.84     - | hydrophobic contact
+C29   C  ARG214.NE       A      3.81     - | polar/apolar packing
+N4    N  ASP101.OD2      A      3.73     - | polar/apolar packing
+N7    N  ILE102.CD1      A      3.91     - | polar/apolar packing
+O14   O  THR209.OG1      A      2.72   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+O15   O  ARG250.NH1      A      3.16     - | SALT BRIDGE to ARG250.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O21   O  ARG214.NH2      A      3.16     - | SALT BRIDGE to ARG214.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O22   O  ARG214.NE       A      3.37     - | SALT BRIDGE to ARG214.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C19, C2, C23, C25, C26, C27, C3, C6, C8, C9, N5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR209, ARG214, ARG250, SER118, GLY210, TYR211, ASP101, SER70, THR213, ILE102, TRP105, LEU158, LEU247, LYS208
+    4.5 - 6.0 A                                          VAL120, TYR117, ASP159, TRP221
+    6.0 - 8.0 A                                          GLN124, SER212, SER244, LYS116, GLN251, THR71, ALA69, VAL119, MET115, ARG100, PRO121, TRP157, SER155, GLY220, TRP222, GLY248, ILE215
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCc1ccc(-c2n[nH]c3nc(-c4cc(F)c(O)c(Cl)c4)cc(C(=O)O)c23)cc1
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    CHANGED
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O14    CHANGED
+   O15    CHANGED

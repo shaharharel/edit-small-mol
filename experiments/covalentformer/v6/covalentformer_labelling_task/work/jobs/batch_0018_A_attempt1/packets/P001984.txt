@@ -1,0 +1,37 @@
+PAIR P001984   target O00522   tanimoto 0.821
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-05-11, 41 days BEFORE the analogue (deposited 2023-06-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=Cc1c(O)ccc2cc(-c3ccco3)ccc12
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LYS720.NZ       A      1.43     - | COVALENT BOND to LYS720.NZ
+C10   C  GLN473.CB       A      3.37     - | hydrophobic contact
+C11   C  ALA638.CB       A      3.35     - | hydrophobic contact
+C12   C  PHE640.CZ       A      3.70     - | hydrophobic contact
+C14   C  LYS720.NZ       A      3.18     - | polar/apolar packing
+C15   C  LYS475.NZ       A      3.66     - | polar/apolar packing [INDEP, LYS720 excl]
+C2    C  LYS475.NZ       A      3.23     - | polar/apolar packing [INDEP, LYS720 excl]
+C3    C  LYS475.CE       A      3.36     - | hydrophobic contact [INDEP, LYS720 excl]
+C4    C  ARG513.CD       A      3.30     - | hydrophobic contact
+C5    C  ARG513.CD       A      3.67     - | hydrophobic contact
+C6    C  LEU721.CD1      A      3.80     - | hydrophobic contact
+C7    C  LEU721.CD1      A      3.70     - | hydrophobic contact
+C9    C  GLN473.CB       A      3.99     - | hydrophobic contact
+O2    O  LYS724.NZ       A      2.33     - | short polar [SHORT 2.33 uncertain]
+O3    O  PHE640.CZ       A      3.77     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS720, LYS724, LYS475, ARG513, ALA638, GLN473, PHE640, LEU721, TRP464, VAL512, SER471, LEU472
+    4.5 - 6.0 A                                          LEU717, ASP511, PHE639
+    6.0 - 8.0 A                                          LEU474, TYR477, LEU725, GLN728, VAL718, ALA637, VAL662, GLY716, LEU470, ARG510, LEU722, HIS478, ILE465, THR462, GLN714, LEU494, GLY636, VAL719, MET723
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (18): a substitution or a relocation, not a change in size
+analogue SMILES: O=Cc1c(O)ccc2ccc(-c3ccco3)cc12
+site_of_change -- which rows above the edit touches:
+   C8     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C9     MOVED (this atom is kept but its attachment point differs in the analogue)

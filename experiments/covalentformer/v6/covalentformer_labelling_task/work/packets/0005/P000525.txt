@@ -1,0 +1,60 @@
+PAIR P000525   target Q86U44   tanimoto 0.675
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1ncc(C2CC2)cc1-c1cn(C2(c3ccc(N4CCC[C@@H](NCC5CC5)C4)cn3)COC2)nn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE534.CD1      A      3.74     - | hydrophobic contact
+C10   C  PRO397.CB       A      3.93     - | hydrophobic contact
+C11   C  PRO397.CB       A      3.91     - | hydrophobic contact
+C12   C  ASP395.O        A      3.14     - | polar/apolar packing
+C13   C  PHE534.O        A      3.40     - | polar/apolar packing
+C14   C  TYR406.OH       A      3.27     - | polar/apolar packing
+C15   C  TYR406.OH       A      3.86     - | polar/apolar packing
+C16   C  SER511.O        A      3.84     - | polar/apolar packing
+C17   C  ASP395.OD1      A      3.41     - | polar/apolar packing
+C18   C  ASP395.OD1      A      3.50     - | polar/apolar packing
+C19   C  ASP395.OD1      A      3.65     - | polar/apolar packing
+C2    C  ASP377.OD1      A      3.32     - | polar/apolar packing
+C20   C  ASP395.OD1      A      3.48     - | polar/apolar packing
+C21   C  GLU481.CG       A      3.75     - | hydrophobic contact
+C22   C  ASP395.OD1      A      3.22     - | polar/apolar packing
+C23   C  LEU409.CD1      A      3.44     - | hydrophobic contact
+C25   C  LEU409.CD1      A      3.30     - | hydrophobic contact
+C26   C  PHE534.O        A      3.36     - | polar/apolar packing
+C27   C  GLN550.OE1      A      3.32     - | polar/apolar packing
+C3    C  LEU409.CD1      A      3.72     - | hydrophobic contact
+C4    C  ASN549.ND2      A      3.38     - | polar/apolar packing
+C5    C  ASN549.ND2      A      3.42     - | polar/apolar packing
+C6    C  ASN549.OD1      A      3.38     - | polar/apolar packing
+C7    C  ASN549.OD1      A      3.58     - | polar/apolar packing
+N1    N  ILE378.N        A      2.91   115 | H-bond, good geometry (donor ILE378.N, FIXED-H, acceptor 4 deg off, X-D..A 115 deg)
+N2    N  ASN549.N        A      3.20   106 | H-bond, good geometry (donor ASN549.N, FIXED-H, acceptor 22 deg off, X-D..A 106 deg)
+N3    N  ASN549.OD1      A      3.45     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+N4    N  ASN549.OD1      A      3.61     - | polar/apolar packing
+N6    N  PRO397.CA       A      3.81     - | polar/apolar packing
+N7    N  ASP395.OD1      A      2.74     - | SALT BRIDGE to ASP395.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O1    O  GLN550.CD       A      3.80     - | polar/apolar packing
+         GLN550.OE1             3.81     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C24, C8, C9, N5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP395, ILE378, ASN549, TYR406, LEU409, ASP377, GLN550, PHE534, GLY548, PRO396, THR408, TRP431, GLY407, ARG536, GLY535, HIS512, GLU481, ARG379, PRO397, SER511, CYS376, TRP457, LYS513
+    4.5 - 6.0 A                                          LEU547, TRP398, PRO537, HIS482, PRO514, VAL432
+    6.0 - 8.0 A                                          THR433, LEU533, ASN539, GLU413, TYR380, ALA394, LYS459, LEU551, THR510, LEU404, CYS483, THR410, LEU430, GLU532, LYS480, LEU417, ILE400, CYS375, ILE374, THR546, LEU381
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: c1ncc(C2CC2)cc1-c1nnc(C2(c3ccc(N4CCC[C@@H](NCC5CC5)C4)cn3)COC2)s1
+EDIT: same heavy-atom count as the input molecule (35): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C2     CHANGED
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N2     CHANGED
+   N4     MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,46 @@
+PAIR P001939   target Q6P988   tanimoto 0.756
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-12-01, 2 days BEFORE the analogue (deposited 2020-12-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]nc2ccc(Sc3ccc(Cl)cc3)nn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  PHE268.CD2      A      3.74     - | hydrophobic contact
+C04   C  TYR129.CE1      A      3.56     - | hydrophobic contact
+C06   C  THR236.OG1      A      3.26     - | polar/apolar packing
+C07   C  THR236.OG1      A      3.36     - | polar/apolar packing
+C09   C  ALA233.N        A      3.75     - | polar/apolar packing
+C12   C  SER232.OG       A      3.12     - | polar/apolar packing
+C16   C  TRP128.CE2      A      3.54     - | hydrophobic contact
+C17   C  ALA342.CB       A      3.47     - | hydrophobic contact
+C18   C  PHE268.CZ       A      3.51     - | hydrophobic contact
+CL1   Cl PHE320.CZ       A      3.50     - | hydrophobic contact
+N10   N  TRP128.N        A      3.25    85 | H-bond, good geometry (donor TRP128.N, FIXED-H, acceptor 33 deg off, X-D..A 85 deg)
+N11   N  SER232.OG       A      3.44    79 | H-bond, good geometry (donor SER232.OG, ROTATABLE-H, acceptor 30 deg off, X-D..A 79 deg)
+N14   N  TRP128.NE1      A      3.43     - | polar contact [INCOMPAT: ligand both vs TRP donor]
+N15   N  ALA342.CB       A      3.43     - | polar/apolar packing
+         TRP128.NE1             3.80     - | polar partner: polar/apolar packing
+O13   O  TRP128.N        A      2.94   128 | H-bond, good geometry (donor TRP128.N, FIXED-H, acceptor 35 deg off, X-D..A 128 deg)
+S08   S  ALA233.CB       A      3.56     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C03, C05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP128, GLY127, SER232, THR236, ALA342, PHE268, ALA233, PHE320, TYR129, PHE319, VAL187, GLY126, ILE291
+    4.5 - 6.0 A                                          PRO287, SER265, GLY266, ASP340, TYR182, SER231, GLN343
+    6.0 - 8.0 A                                          TRP316, GLY234, HIS389, THR288, GLU341, GLY237, VAL346, GLY321, LEU269, TRP267, ILE391, GLY235, LEU146, ASP270, GLU125, LEU240, CYS318, ARG139, ASN317, ASP186, TRP298, ALA290, GLN336, THR345, ALA286, SER388, LEU239
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+analogue SMILES: O=c1[nH]nc2ccc(Sc3ccc(Cl)c(Cl)c3)nn12
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C07 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C07    ATTACHMENT POINT (new group added here)

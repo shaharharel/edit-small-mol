@@ -1,0 +1,45 @@
+PAIR P000874   target O14733   tanimoto 0.286
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#Cc1nn([C@@H]2CCCN(C(=O)C=C)C2)c2ncnc(N)c12
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): CAV -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are CYS218 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming CYS218 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  MET215.O        A      2.97     - | polar/apolar packing
+C4    C  LEU266.CD1      A      3.99     - | hydrophobic contact
+C5    C  LEU266.CD1      A      3.68     - | hydrophobic contact
+C6    C  LEU266.CD1      A      3.80     - | hydrophobic contact
+CAJ   C  LEU266.CD1      A      3.95     - | hydrophobic contact
+CAL   C  MET212.CG       A      3.78     - | hydrophobic contact
+CAM   C  MET142.O        A      3.92     - | polar/apolar packing
+CAN   C  VAL150.CG2      A      3.72     - | hydrophobic contact
+CAO   C  MET142.O        A      3.32     - | polar/apolar packing
+CAS   C  LYS221.NZ       A      3.77     - | polar/apolar packing
+CAU   C  CYS218.SG       A      3.04     - | polar/apolar packing [CLOSE 3.04/3.5 uncertain]
+N1    N  MET215.N        A      2.82   101 | H-bond, good geometry (donor MET215.N, FIXED-H, acceptor 19 deg off, X-D..A 101 deg)
+N3    N  MET142.CE       A      3.63     - | polar/apolar packing
+NAG   N  GLU213.O        A      3.01   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+OAT   O  LYS221.NZ       A      3.12    96 | H-bond, good geometry (donor LYS221.NZ, ROTATABLE-H, acceptor 14 deg off, X-D..A 96 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAK, CAP, CAR, NAH, NAI, NAQ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS218, MET215, GLU213, LYS221, MET142, VAL196, LEU266, VAL150, GLY145, MET212, LEU214, ALA163, GLY143, SER144, SER263, THR217
+    4.5 - 6.0 A                                          GLY216, LYS165, THR146, CYS276, GLU220, GLY148, ALA219, PRO262, ASP182, ASP277
+    6.0 - 8.0 A                                          ASN264, GLN197, LEU222, ILE265, GLN149, GLU141, CYS147, LEU267, ILE210, VAL164, ILE162, VAL186, LYS152, TRP151, ALA211, LEU275, ASP268, CYS198, PHE278
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C=CC(=O)N1CCC[C@@H]2CN=NN3C=C1C1=NN2C(=CC=C(Cl)C=Cc2ncnc(N)c21)C(F)(F)C3
+EDIT: the analogue adds 14 heavy atoms to the input molecule (22 -> 36)
+*** STEREO -- A STEREOCENTRE COULD NOT BE COMPARED ACROSS THE EDIT: CAM
+site_of_change -- which rows above the edit touches:
+   C4     ATTACHMENT POINT (new group added here)
+   CAJ    ATTACHMENT POINT (new group added here)
+   CAK    CHANGED
+   CAL    CHANGED
+   CAO    ATTACHMENT POINT (new group added here)
+   CAP    ATTACHMENT POINT (new group added here)
+   NAH    CHANGED
+   NAI    CHANGED
+   NAQ    ATTACHMENT POINT (new group added here)

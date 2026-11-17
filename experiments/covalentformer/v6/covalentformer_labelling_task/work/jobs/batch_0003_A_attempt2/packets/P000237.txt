@@ -1,0 +1,44 @@
+PAIR P000237   target Q16873   tanimoto 0.565
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCCSC[C@H](NC(=O)CC[C@H](N)C(=O)O)C(=O)NCC(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1S   C  TYR59.OH        A      3.82     - | polar/apolar packing
+C2S   C  TYR59.OH        A      3.37     - | polar/apolar packing
+C3    C  ASN55.ND2       A      3.71     - | polar/apolar packing
+C3S   C  TRP116.NE1      A      3.38     - | polar/apolar packing
+C4S   C  TYR59.CE1       A      3.75     - | hydrophobic contact
+C5S   C  TRP116.CE2      A      3.34     - | hydrophobic contact
+C6S   C  LEU115.CD2      A      3.72     - | hydrophobic contact
+CA1   C  GLU58.OE1       A      3.84     - | polar/apolar packing
+CA2   C  TYR59.OH        A      3.08     - | polar/apolar packing
+CA3   C  ASN55.ND2       A      3.05     - | polar/apolar packing
+CB1   C  GLU58.OE2       A      3.62     - | polar/apolar packing
+CB2   C  TYR59.OH        A      3.16     - | polar/apolar packing
+CD1   C  GLU58.OE2       A      3.89     - | polar/apolar packing
+N1    N  GLU58.OE1       A      3.05     - | SALT BRIDGE to GLU58.OE1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N2    N  TYR59.OH        A      3.86     - | polar/apolar packing
+N3    N  ASN55.ND2       A      3.92     - | polar/apolar packing
+O2    O  LEU108.CD1      A      3.40     - | polar/apolar packing
+O31   O  TYR93.OH        A      2.98   112 | H-bond, good geometry (donor TYR93.OH, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+O32   O  ARG104.NH1      A      3.21     - | SALT BRIDGE to ARG104.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OE1   O  GLU58.OE2       A      3.04     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+SG2   S  TYR59.OH        A      3.82     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C2, CG1, O11, O12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR93, GLU58, ASN55, TYR59, ARG104, TRP116, LEU108, LEU115, ALA112, VAL119
+    4.5 - 6.0 A                                          ARG90, LEU62, TYR97, ARG51, LEU105, VAL54
+    6.0 - 8.0 A                                          THR66, SER111, TYR109, ARG113, PHE63, ALA101, TYR86, ALA52, LEU117, ALA114, CYS56, LEU118
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N[C@@H](CCC(=O)N[C@@H](CSCC(O)CCc1ccccc1)C(=O)NCC(=O)O)C(=O)O
+EDIT: the analogue adds 5 heavy atoms to the input molecule (26 -> 31)
+site_of_change -- which rows above the edit touches:
+   C2S    ATTACHMENT POINT (new group added here)
+   C4S    ATTACHMENT POINT (new group added here)
+   C5S    CHANGED
+   C6S    CHANGED

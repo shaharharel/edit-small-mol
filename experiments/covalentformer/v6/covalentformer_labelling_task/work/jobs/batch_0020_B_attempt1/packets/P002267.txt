@@ -1,0 +1,50 @@
+PAIR P002267   target P24863   tanimoto 0.831
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN1c2ccc(-c3cncc(Cl)c3N3CCC4(CC3)CNC(=O)O4)cc2CS1(=O)=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  VAL35.CG2       A      3.24     - | hydrophobic contact
+C11   C  LEU158.CD1      A      3.38     - | hydrophobic contact
+C12   C  LEU158.CD1      A      3.46     - | hydrophobic contact
+C14   C  ALA50.CB        A      3.36     - | hydrophobic contact
+C16   C  ALA100.O        A      3.31     - | polar/apolar packing
+C17   C  LEU158.CD1      A      3.63     - | hydrophobic contact
+C18   C  ARG356.CZ       A      3.79     - | hydrophobic contact
+C19   C  ARG356.NH2      A      3.80     - | polar/apolar packing
+C2    C  ASP173.OD1      A      3.50     - | polar/apolar packing
+C20   C  ARG356.NH1      A      3.50     - | polar/apolar packing
+C21   C  ALA155.O        A      3.18     - | polar/apolar packing
+C26   C  VAL27.O         A      3.60     - | polar/apolar packing
+C27   C  ARG356.NH1      A      3.24     - | polar/apolar packing
+C28   C  ARG356.NH1      A      3.43     - | polar/apolar packing
+C29   C  ARG356.CZ       A      3.74     - | hydrophobic contact
+C4    C  TYR32.CE2       A      3.73     - | hydrophobic contact
+C6    C  ALA172.CB       A      3.84     - | hydrophobic contact
+C7    C  LEU158.CD1      A      3.49     - | hydrophobic contact
+C9    C  VAL35.CG2       A      3.42     - | hydrophobic contact
+CL    Cl PHE97.CG        A      3.87     - | hydrophobic contact
+N15   N  ALA100.N        A      2.99   108 | H-bond, good geometry (donor ALA100.N, FIXED-H, acceptor 12 deg off, X-D..A 108 deg)
+N25   N  ARG356.NH1      A      3.67     - | polar/apolar packing
+N3    N  TYR32.CD2       A      3.18     - | polar/apolar packing
+         ASP173.OD1             3.37   143 | polar partner: H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 53 deg off, X-D..A 143 deg)
+N8    N  LEU158.CD1      A      3.87     - | polar/apolar packing
+O1    O  ASP173.OD1      A      3.10     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O23   O  HIS106.CE1      A      3.37     - | polar/apolar packing
+         HIS106.ND1             3.85     - | polar partner: polar/apolar packing
+O30   O  LYS52.NZ        A      3.54   101 | H-bond, good geometry (donor LYS52.NZ, ROTATABLE-H, acceptor 8 deg off, X-D..A 101 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5, O24, S22
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA100, ASP173, TYR32, LYS52, ALA155, VAL35, ARG356, ALA50, HIS106, LEU158, ASP98, VAL27, ASP103, ALA172, PHE97, ILE79, TYR99
+    4.5 - 6.0 A                                          GLY28, TRP105, GLU66, ASN156, GLU101
+    6.0 - 8.0 A                                          ARG29, MET174, HIS102, LEU359, GLY33, TYR49, PRO154, THR31, GLU357, MET160, LEU51, HIS34, ILE171, SER80, ILE157, LYS170, TYR36, LEU96, PHE176, LYS153, VAL159, LEU104, GLY30, LEU95, LYS26, LYS37, ASP48, GLY175, LEU70, ASP151, ILE54, LEU81
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN1c2ccc(-c3cncc(F)c3N3CCC4(CC3)CNC(=O)O4)cc2CS1(=O)=O
+EDIT: same heavy-atom count as the input molecule (30): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL     CHANGED

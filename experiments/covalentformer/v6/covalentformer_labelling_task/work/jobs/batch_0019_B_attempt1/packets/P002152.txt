@@ -1,0 +1,50 @@
+PAIR P002152   target C6H0Y9   tanimoto 0.544
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-01-22, about 29 months BEFORE the analogue (deposited 2022-06-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(CCNC(=O)c2nc(-c3ccccc3C(F)(F)F)[nH]c(=O)c2O)ccc1O
+SUSPECT RESIDUES: MN201, MN202 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  TYR24.CE2       A      3.46     - | hydrophobic contact
+C06   C  TYR24.OH        A      3.32     - | polar/apolar packing
+C09   C  MN202.MN        A      2.74     - | near MN [CLOSE 2.74/3.8 uncertain]
+C11   C  MN202.MN        A      3.31     - | near MN [SUSPECT MN202 x2]
+C12   C  MN201.MN        A      2.67     - | near MN [CLOSE 2.67/3.8 uncertain]
+C14   C  MN201.MN        A      2.64     - | near MN [CLOSE 2.64/3.8 uncertain]
+C23   C  ALA37.CB        A      3.99     - | hydrophobic contact
+C25   C  ALA37.O         A      3.88     - | polar/apolar packing
+C29   C  TYR24.CE2       A      3.57     - | hydrophobic contact
+F26   F  HIS41.CB        A      3.96     - | hydrophobic contact
+F27   F  ALA37.O         A      2.95     - | polar/apolar packing
+F28   F  HIS41.CB        A      3.21     - | hydrophobic contact
+N08   N  MN202.MN        A      4.00     - | near MN [SUSPECT MN202 x2]
+N16   N  TYR130.OH       A      3.46   156 | H-bond, good geometry (donor TYR130.OH, ROTATABLE-H, acceptor 47 deg off, X-D..A 156 deg)
+N18   N  MN202.MN        A      4.68     - | no contact within 4.0 A (nearest protein atom is 4.68 A away) [SUSPECT MN202 x2]
+O10   O  MN202.MN        A      1.72     - | METAL COORDINATION to MN [SHORT 1.72/2.05 uncertain]
+         GLU80.OE1              3.27     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O13   O  MN201.MN        A      2.06     - | METAL COORDINATION to MN [SUSPECT MN201 x3]
+         GLU119.OE2             2.50   114 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+O15   O  MN201.MN        A      2.02     - | METAL COORDINATION to MN [SHORT 2.02/2.05 uncertain]
+         ILE120.O               2.71     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+O32   O  GLU26.OE1       A      3.90     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C03, C04, C07, C17, C19, C20, C21, C22, C24, C30, C31, O02
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN202*, MN201*, GLU119, ILE120, ASP108, HIS41, ALA37, TYR130, GLU80, TYR24, THR38, GLU26, GLY121, LYS34, VAL122
+    4.5 - 6.0 A                                          LEU106, MET21, ALA20, ARG124, PRO107, LEU42, ALA36
+    6.0 - 8.0 A                                          CYS39, THR40, CYS45, ASN33, THR123, ALA17, ILE147, GLU31, PHE191, GLU195, GLU23, ARG84, PHE35, ILE118, GLY81, HIS146, GLY25, LYS22, SER194, ILE79, PHE150, PHE105, LYS134, ARG82, LEU109, LYS19, LEU16
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (32 -> 31)
+analogue SMILES: COc1cc(CCNC(=O)c2nc(-c3cccc(C(F)(F)F)c3)[nH]c(=O)c2O)ccn1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 12 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C03    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C24    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C25    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C30    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C31    CHANGED
+   O32    CHANGED

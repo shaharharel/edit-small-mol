@@ -1,0 +1,34 @@
+PAIR P001116   target P08908   tanimoto 0.641
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)CCc1c[nH]c2ccc(O)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  TYR390.CE1      R      3.64     - | hydrophobic contact
+C03   C  ASP116.OD2      R      3.19     - | polar/apolar packing
+C04   C  ASP116.OD1      R      3.44     - | polar/apolar packing
+C05   C  PHE361.CE2      R      3.77     - | hydrophobic contact
+C06   C  PHE362.CZ       R      3.98     - | hydrophobic contact
+C07   C  THR121.OG1      R      3.60     - | polar/apolar packing
+C09   C  PHE362.CE2      R      3.79     - | hydrophobic contact
+C10   C  PHE362.CE2      R      3.98     - | hydrophobic contact
+C11   C  PHE361.CE2      R      3.79     - | hydrophobic contact
+C13   C  SER199.CB       R      3.42     - | hydrophobic contact
+C14   C  SER199.CB       R      3.59     - | hydrophobic contact
+N02   N  ASP116.OD2      R      2.76     - | SALT BRIDGE to ASP116.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N08   N  THR121.OG1      R      3.08   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 28 deg off, X-D..A 103 deg)
+O15   O  ALA365.CB       R      3.85     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP116, THR121, PHE361, SER199, ALA203, CYS120, TYR390, PHE362, TRP358, ILE189, VAL117, ALA365, THR200, ASN386, ILE167
+    4.5 - 6.0 A                                          ILE124, GLY389, THR196, SER190, TYR195, LEU118
+    6.0 - 8.0 A                                          ILE113, PHE204, LYS191, CYS119, PHE112, LEU366, PHE201, TYR198, GLY202, SER122, ILE385, LEU115, TRP387, VAL89, ILE197, PRO369, LEU388, SER168, VAL364, GLY164, ALA114, VAL85, LEU90, SER391, TRP125, CYS357
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[N+](C)(C)CCc1c[nH]c2ccc(O)cc12
+EDIT: the analogue adds 1 heavy atoms to the input molecule (15 -> 16)
+site_of_change -- which rows above the edit touches:
+   N02    ATTACHMENT POINT (new group added here)

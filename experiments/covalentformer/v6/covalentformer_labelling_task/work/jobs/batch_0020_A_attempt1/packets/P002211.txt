@@ -1,0 +1,43 @@
+PAIR P002211   target A0A0H2Z7A6   tanimoto 0.688
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCCCCCc1nc2cc(Cl)ccc2c(=O)n1N
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  LEU189.CD1      A      3.97     - | hydrophobic contact
+CAE   C  ILE149.CD1      A      3.52     - | hydrophobic contact
+CAF   C  ILE236.CG2      A      3.81     - | hydrophobic contact
+CAG   C  ALA168.CB       A      3.45     - | hydrophobic contact
+CAH   C  VAL170.CG1      A      3.80     - | hydrophobic contact
+CAJ   C  ILE263.CD1      A      3.97     - | hydrophobic contact
+CAK   C  TYR258.CZ       A      3.72     - | hydrophobic contact
+CAO   C  LEU207.O        A      3.46     - | polar/apolar packing
+CAQ   C  ILE149.CD1      A      3.29     - | hydrophobic contact
+CAR   C  LEU207.O        A      3.51     - | polar/apolar packing
+CAS   C  LEU208.CD2      A      3.65     - | hydrophobic contact
+CAT   C  ILE236.CG2      A      3.77     - | hydrophobic contact
+CAU   C  ILE236.CG2      A      3.54     - | hydrophobic contact
+CL    Cl ALA168.CB       A      3.66     - | hydrophobic contact
+NAB   N  LEU207.O        A      2.86    97 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 23 deg off, X-D..A 97 deg)
+NAV   N  LEU207.O        A      3.26     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+OAC   O  LEU208.CD2      A      3.78     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAI, CAL, CAM, CAN, NAP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU207, ILE149, ALA168, ILE236, THR265, LEU208, TYR258, VAL170, LEU189, ILE263, PRO238, ALA102, ILE186, PHE221
+    4.5 - 6.0 A                                          ARG209, LYS167, ALA237, VAL211, THR166, SER255, GLN194, LEU254, HIS239, ASN206, PRO129, TRP234, LEU197
+    6.0 - 8.0 A                                          SER185, PRO210, PHE169, SER196, ALA187, MET224, ILE103, ASP264, GLY235, ASP100, GLU256, GLU259, PRO104, ILE195, LEU257, SER205, LYS266, TYR240, THR101, GLU151, ALA190, SER182, VAL267, SER188, ASP150, HIS204
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nn1c(CCCc2ccccc2)nc2cc(Cl)ccc2c1=O
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   CAA    CHANGED
+   CAH    CHANGED
+   CAI    CHANGED
+   CAJ    CHANGED
+   CAK    CHANGED
+   CAL    CHANGED
+   CAM    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

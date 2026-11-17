@@ -1,0 +1,39 @@
+PAIR P002456   target B1MDI3   tanimoto 0.642
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cccc(COC(=O)c2cn[nH]c2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PRO83.O         A      3.30     - | polar/apolar packing
+C03   C  GLY113.CA       A      3.86     - | hydrophobic contact
+C04   C  PRO83.O         A      3.53     - | polar/apolar packing
+C05   C  PRO85.CD        A      3.65     - | hydrophobic contact
+C06   C  GLY140.C        A      3.38     - | hydrophobic contact
+C08   C  PRO85.CD        A      3.43     - | hydrophobic contact
+C09   C  PRO85.CD        A      3.58     - | hydrophobic contact
+C10   C  THR84.C         A      3.67     - | hydrophobic contact
+C13   C  TYR136.O        A      3.09     - | polar/apolar packing
+C15   C  PRO85.CD        A      3.51     - | hydrophobic contact
+C16   C  TYR111.CA       A      3.58     - | hydrophobic contact
+C17   C  GLY113.CA       A      3.73     - | hydrophobic contact
+N11   N  ILE133.N        A      2.94   112 | H-bond, good geometry (donor ILE133.N, FIXED-H, acceptor 15 deg off, X-D..A 112 deg)
+N12   N  GLY134.O        A      2.96   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 114 deg)
+O02   O  GLY113.CA       A      3.28     - | polar/apolar packing
+         THR84.OG1              3.83     - | polar partner: polar/apolar packing
+O07   O  PRO85.CD        A      3.73     - | polar/apolar packing
+         PRO83.O                3.99     - | polar partner: polar/apolar packing
+O14   O  LEU138.N        A      2.82   103 | H-bond, good geometry (donor LEU138.N, FIXED-H, acceptor 19 deg off, X-D..A 103 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU138, ILE133, GLY134, TYR136, GLY113, PRO83, SER132, GLY140, PRO85, GLY141, TYR111, THR84, VAL137, GLY109, GLU112, ALA144, ILE114, VAL82, ARG110, VAL131
+    4.5 - 6.0 A                                          ASN139, ASP135, ALA107, CYS108, GLU142
+    6.0 - 8.0 A                                          ALA86, MET61, GLY87, ILE148, GLU150(B), SER183(B), VAL147(B), ARG154(B), ALA145, TYR136(B), GLU130, ILE133(B), ALA143, PHE90, TYR88, GLN92(B), TRP66, MET59, ASP115, GLU180(B), ALA151(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1cc(COC(=O)c2cn[nH]c2)cc(-c2cccnc2)c1
+EDIT: the analogue adds 6 heavy atoms to the input molecule (17 -> 23)
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)

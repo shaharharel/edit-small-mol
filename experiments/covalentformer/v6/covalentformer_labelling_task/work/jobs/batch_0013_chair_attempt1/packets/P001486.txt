@@ -1,0 +1,55 @@
+PAIR P001486   target Q9H999   tanimoto 0.515
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-21, 1 day BEFORE the analogue (deposited 2022-03-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@@H](c1ccc(CC(=O)N2CCN(c3ccc(C#N)nn3)CC2)cc1)C(F)(F)F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  SER195.OG       A      3.89     - | polar/apolar packing
+C03   C  ANP402.O1G      A      3.72     - | contact with cofactor ANP
+C04   C  ARG207.NH2      A      3.77     - | polar/apolar packing
+C05   C  ARG207.NH2      A      3.91     - | polar/apolar packing
+C06   C  ARG207.NH2      A      3.80     - | polar/apolar packing
+C07   C  ARG207.NH2      A      3.56     - | polar/apolar packing
+C08   C  THR211.O        A      3.88     - | polar/apolar packing
+C09   C  GLY210.C        A      3.75     - | hydrophobic contact
+C11   C  GLY210.O        A      3.92     - | polar/apolar packing
+C12   C  GLY210.O        A      3.65     - | polar/apolar packing
+C22   C  SER212.OG       A      3.91     - | polar/apolar packing
+C23   C  SER212.OG       A      3.65     - | polar/apolar packing
+C25   C  VAL194.O        A      3.28     - | polar/apolar packing
+C26   C  ARG207.NH2      A      3.52     - | polar/apolar packing
+F22   F  GLU138.OE1      A      2.77     - | polar/apolar packing
+F23   F  SER195.OG       A      2.81     - | polar/apolar packing
+N10   N  GLY210.O        A      3.87     - | polar/apolar packing
+O24   O  ARG207.NH2      A      2.78   103 | H-bond, good geometry (donor ARG207.NH2, ROTATABLE-H, acceptor 17 deg off, X-D..A 103 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C14, C17, C18, C20, C21, F21, N13, N15, N16, N19
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU138, ARG207, SER195, VAL194, GLY210, THR211, SER212, ANP402*, THR209, GLY193
+    4.5 - 6.0 A                                          LEU139
+    6.0 - 8.0 A                                          GLY116, SER192, ASN189, MG403*, GLY20, LEU213, GLY115, ILE196, GLY191, LEU197, VAL208, GLY19, GLY214, ASP137
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (29 -> 27)
+analogue SMILES: N#Cc1ccc(N2CCN(C(=O)Cc3ccc(C4CC4)cc3F)CC2)nn1
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C06, C12, C22 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    CHANGED
+   C03    CHANGED
+   C04    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F21    CHANGED
+   F22    CHANGED
+   F23    CHANGED

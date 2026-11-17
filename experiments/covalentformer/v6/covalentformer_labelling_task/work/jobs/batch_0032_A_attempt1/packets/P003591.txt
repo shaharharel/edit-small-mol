@@ -1,0 +1,65 @@
+PAIR P003591   target P34897   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-03-20, about 3 months BEFORE the analogue (deposited 2023-06-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2ccn(CCCCc3csc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c3F)c2c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLY170.O        A      3.42     - | polar/apolar packing
+C04   C  LEU166.CD1      A      3.54     - | hydrophobic contact
+C06   C  TYR106.OH       B      3.32     - | polar/apolar packing
+C07   C  TYR106.OH       B      3.94     - | polar/apolar packing
+C08   C  GLY601.CA       A      3.64     - | hydrophobic contact
+C12   C  PHE105.CE2      B      3.18     - | hydrophobic contact
+C13   C  PHE105.CE2      B      3.73     - | hydrophobic contact
+C15   C  LEU166.CD2      A      3.39     - | hydrophobic contact
+C16   C  PHE105.CE2      B      3.40     - | hydrophobic contact
+C17   C  PHE105.CZ       B      3.95     - | hydrophobic contact
+C20   C  PHE105.CZ       B      3.98     - | hydrophobic contact
+C21   C  PHE317.CE2      B      3.44     - | hydrophobic contact
+C22   C  PHE317.CD2      B      3.69     - | hydrophobic contact
+C23   C  PHE317.CD2      B      3.94     - | hydrophobic contact
+C29   C  GLU98.OE2       B      3.13     - | polar/apolar packing
+C30   C  PHE105.CD2      B      3.38     - | hydrophobic contact
+C31   C  PHE105.CE2      B      3.48     - | hydrophobic contact
+C32   C  LEU172.CD1      A      3.57     - | hydrophobic contact
+F33   F  PHE105.CZ       B      3.08     - | hydrophobic contact
+N03   N  GLY170.O        A      2.80   106 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 106 deg)
+N05   N  GLY601.CA       A      3.66     - | polar/apolar packing
+         GLU98.OE2              3.76     - | polar partner: polar/apolar packing
+N11   N  GLY170.O        A      3.15    88 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 32 deg off, X-D..A 88 deg)
+N19   N  PHE105.CZ       B      3.10     - | polar/apolar packing
+O10   O  LEU166.CD1      A      3.27     - | polar/apolar packing
+         LEU172.N               3.57   120 | polar partner: H-bond, good geometry (donor LEU172.N, FIXED-H, acceptor 32 deg off, X-D..A 120 deg)
+O25   O  PHE317.CD2      B      3.77     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09, C26, N01, O18, O24, O27, O28, S14
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY170(A), PHE105, GLU98, LEU166(A), TYR106, PRO321, PHE317, GLY169(A), LEU172(A), SER226(A), PHE320, ALA227(A), GLY601(A)~, HIS171(A), ASN408(A), TYR176(A), ILE183(A), ARG425(A)
+    4.5 - 6.0 A                                          LYS181(A), ASN410(A), LYS409(A), ASP168(A), LYS103, PRO167(A), TYR100, ASP165(A)
+    6.0 - 8.0 A                                          THR225(A), THR173(A), TYR228(A), ASP313, ASN316, GLY99, HIS254(A), SER178(A), SER322, SER76(A), LEU164(A), PLP602(A)*, THR411(A), GLY325, ILE74(A), TYR96, LEU383(A), GLY326, ARG104, SER184(A), GLN324, GLU397(A), ALA318, HIS174(A)
+    (X) = on chain X, not the ligand's own chain B   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 8 heavy atoms from the input molecule (33 -> 25)
+analogue SMILES: Nc1nc2ccn(CCCCc3ccc(C(=O)O)c(F)c3)c2c(=O)[nH]1
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C17    CHANGED
+   C21    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C22    CHANGED
+   C23    CHANGED
+   F33    CHANGED
+   N19    CHANGED
+   O18    CHANGED
+   O24    CHANGED
+   O25    CHANGED
+   S14    CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- PHE105. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

@@ -1,0 +1,48 @@
+PAIR P003514   target P9WPQ5   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-08-17, about 4 months BEFORE the analogue (deposited 2020-12-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)C[C@@H]1CCC[C@H]1C(=O)c1ccc(-c2nnn[nH]2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  THR41.OG1       A      3.75     - | polar/apolar packing
+C03   C  THR11.OG1       A      3.66     - | polar/apolar packing
+C04   C  THR41.OG1       A      3.43     - | polar/apolar packing
+C05   C  ARG45.NH1       A      3.36     - | polar/apolar packing
+C06   C  ARG45.NH1       A      3.44     - | polar/apolar packing
+C08   C  THR11.OG1       A      3.41     - | polar/apolar packing
+C09   C  GLY111.N        A      3.46     - | polar/apolar packing
+C12   C  MET72.O         A      3.91     - | polar/apolar packing
+C13   C  THR11.OG1       A      3.70     - | polar/apolar packing
+C14   C  LEU143.CD1      B      3.58     - | hydrophobic contact
+C15   C  GLY111.N        A      3.41     - | polar/apolar packing
+C16   C  VAL115.CG2      A      3.60     - | hydrophobic contact
+C17   C  ALA73.CB        A      3.74     - | hydrophobic contact
+C18   C  GLY144.CA       B      3.51     - | hydrophobic contact
+N19   N  GLY144.CA       B      3.51     - | polar/apolar packing
+         ASN147.N               3.72     - | polar partner: polar/apolar packing
+N20   N  ASN147.N        B      2.85   111 | H-bond, good geometry (donor ASN147.N, FIXED-H, acceptor 19 deg off, X-D..A 111 deg)
+N21   N  LEU146.N        B      3.00   103 | H-bond, good geometry (donor LEU146.N, FIXED-H, acceptor 25 deg off, X-D..A 103 deg)
+N22   N  GLY144.N        B      3.12     - | polar contact [INCOMPAT: ligand both vs GLY donor]
+O01   O  THR41.OG1       A      3.25   140 | H-bond, good geometry (donor THR41.OG1, ROTATABLE-H, acceptor 30 deg off, X-D..A 140 deg)
+O10   O  GLY111.N        A      3.14   117 | H-bond, good geometry (donor GLY111.N, FIXED-H, acceptor 5 deg off, X-D..A 117 deg)
+O11   O  THR11.OG1       A      2.79   114 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR11, ASN147(B), LEU146(B), LYS15, GLY111, GLY144(B), THR41, THR145(B), ARG45, GLY12, ASP47, VAL115, ALA110, LEU143(B), PRO71, ALA73, PRO74, MET72, GLY10, GLY109, LYS37, ASN182(B)
+    4.5 - 6.0 A                                          GLY42, ASP49, GLY112, HIS148(B), ASP142(B), GLU108, GLN70, GLN40, VAL13, VAL39
+    6.0 - 8.0 A                                          THR16, VAL178(B), LEU114, THR149(B), LYS150(B), THR43, GLU116, LEU117, GLY14, PRO69, ALA75, ALA76, ALA77, ALA185(B), ILE189(B), LEU186(B), LEU113, TYR68, ALA141(B), GLY8, SER181(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (22 -> 25)
+analogue SMILES: O=C(O)C(C(=O)O)[C@@H]1CCC[C@H]1C(=O)c1ccc(-c2nnn[nH]2)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13, C14, C15, C16 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C08    ATTACHMENT POINT (new group added here)

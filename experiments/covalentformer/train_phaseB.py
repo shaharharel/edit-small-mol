@@ -469,8 +469,33 @@ def main():
         # -- the gstats mistake one module over. The edges travel as a registered buffer, so
         # a checkpoint cannot be scored against different bin boundaries than it was trained
         # with.
+        #
+        # THE EDGES MUST BE FITTED ON THE VALUES THE ENCODER WILL ACTUALLY SEE.
+        # They used to be fitted on RAW rows while --zscore normalised every row 56 lines below,
+        # so with BOTH flags the boundaries and the inputs lived on different scales. Measured on
+        # data/phaseB/phaseB.csv (n=1332, n_bins=16):
+        #     raw input, raw edges      d: 16/16 bins occupied, largest 6.4%
+        #     --zscore + --cond-enc bin d:  1/16 bins occupied, largest 100.0%
+        # Raw d has mean 7.67, so all 15 boundaries sit above zero while the z-scored column spans
+        # ~[-2.8,+3.5]; every row lands under the first edge and d becomes a LITERAL CONSTANT --
+        # the channel this file's own comment calls dominant (6.1x cos_theta, 8.4x v_free).
+        # The arm would then report a conditioning null, and the natural reading -- "confirms
+        # #83/#91/#138, the channel is ignored" -- would be exactly BACKWARDS. Each flag is safe
+        # alone; nothing tested the conjunction. `edges` rides in the state_dict as a buffer, so
+        # strict=True catches a SHAPE mismatch but raw-vs-z-scored has the same shape and loads
+        # clean. That is the guard-depends-on-an-unrelated-flag pattern, armed for the next launch.
+        _edge_rows = tr_rows
+        if a.zscore:
+            _eg = torch.tensor([[float(r['d']), float(r['cos_theta']), float(r['v_free'])]
+                                for r in tr_rows], dtype=torch.float)
+            _emu, _esd = _eg.mean(0), _eg.std(0)
+            _esd = torch.where(_esd < 1e-6, torch.ones_like(_esd), _esd)
+            _z = (_eg - _emu) / _esd
+            _edge_rows = [{'d': float(_z[i, 0]), 'cos_theta': float(_z[i, 1]),
+                           'v_free': float(_z[i, 2])} for i in range(_z.size(0))]
+            print('  bin edges fitted on Z-SCORED train rows (matches what the encoder receives)')
         model.geom_mlp = GeomEncoder('bin', d_model, n_bins=a.n_bins,
-                                     edges=train_quantile_edges(tr_rows, a.n_bins))
+                                     edges=train_quantile_edges(_edge_rows, a.n_bins))
         model.to(dev)
         print('  cond encoder: bin (%d quantile bins/channel, TRAIN-only edges)' % a.n_bins)
     va_rows = [r for r in rows if r['target_id'] in val_t]

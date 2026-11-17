@@ -1,0 +1,65 @@
+PAIR P002157   target A0A6B9KSL0   tanimoto 0.509
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-12-17, 1 day BEFORE the analogue (deposited 2023-12-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ncc(COP(=O)(O)O)c(CN[C@@H](CCC(=O)O)C(=O)O)c1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG382.NH2      A      3.44     - | polar/apolar packing
+C2    C  ASP219.OD2      A      3.55     - | polar/apolar packing
+C2A   C  HIS222.NE2      A      3.40     - | polar/apolar packing
+C3    C  HIS148.CD2      A      3.50     - | hydrophobic contact
+C4    C  HIS148.NE2      A      3.65     - | polar/apolar packing
+C4A   C  TRP286.O        B      3.32     - | polar/apolar packing
+C5    C  HIS148.CE1      A      3.89     - | hydrophobic contact
+C5A   C  TRP286.O        B      3.47     - | polar/apolar packing
+C6    C  ASP219.OD2      A      3.36     - | polar/apolar packing
+CA    C  LYS254.NZ       A      3.88     - | polar/apolar packing
+CB    C  TRP286.O        B      3.48     - | polar/apolar packing
+CD    C  ARG289.NH1      B      3.50     - | polar/apolar packing
+CG    C  TYR57.CE2       A      3.60     - | hydrophobic contact
+N     N  HIS148.NE2      A      3.83     - | polar/apolar packing
+N1    N  ASP219.OD2      A      2.61     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor] [CLOSE 2.61/3.1 uncertain]
+O     O  ARG382.NH1      A      2.69     - | SALT BRIDGE to ARG382.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1P   O  GLN288.N        B      2.57   113 | H-bond, good geometry (donor GLN288.N, FIXED-H, acceptor 25 deg off, X-D..A 113 deg)
+O2P   O  GLN288.NE2      B      2.73   123 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 123 deg)
+O3    O  HIS222.NE2      A      2.71   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+O3P   O  SER118.OG       A      2.73   107 | H-bond, good geometry (donor SER118.OG, ROTATABLE-H, acceptor 3 deg off, X-D..A 107 deg)
+O4P   O  CYS117.CB       A      3.57     - | polar/apolar packing
+         LYS254.NZ              3.90     - | polar partner: polar/apolar packing
+OE1   O  TRP286.C        B      3.32     - | polar/apolar packing
+         MET285.O               3.48   157 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 38 deg off, X-D..A 157 deg)
+OE2   O  ARG289.NH1      B      2.52     - | SALT BRIDGE to ARG289.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OXT   O  ARG382.NH2      A      2.96     - | SALT BRIDGE to ARG382.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P     P  CYS117.N        A      3.63     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG289(B), GLN288(B), ASP219, ARG382, HIS222, CYS117, SER118, TYR57, SER287(B), ARG380, SER116, TRP286(B), SER194, MET285(B), HIS148, SER251, SER87(B), CYS150, LYS254, ASP190, ALA221, LEU86(B), ASN253, GLY260, GLU365
+    4.5 - 6.0 A                                          ARG88(B), ASN115(B), TYR59, VAL192, GLY261, ALA119, ASN115, MET151, THR250, LEU252, TYR193, PRO283(B), ARG90(B), LEU284(B), SER85(B), ILE249
+    6.0 - 8.0 A                                          SER84(B), GLU220, ILE339, VAL89(B), SER55, ASN83(B), THR195, PHE149, ALA147, ALA262, ALA120, ASP367, SER191, ALA121, TRP122(B), SER259, ILE371, LEU114, GLY282(B), ARG146, SER56, CYS189, SER223, ALA119(B), GLN278(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 10 heavy atoms from the input molecule (25 -> 15)
+analogue SMILES: Cc1ncc(COP(=O)(O)O)c(C)c1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   CA     CHANGED
+   CB     CHANGED
+   CD     CHANGED
+   CG     CHANGED
+   N      CHANGED
+   O      CHANGED
+   OE1    CHANGED
+   OE2    CHANGED
+   OXT    CHANGED

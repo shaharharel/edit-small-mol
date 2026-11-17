@@ -1,0 +1,33 @@
+PAIR P000246   target A0A2I2MQD0   tanimoto 0.514
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-02-18, about 11 months BEFORE the analogue (deposited 2021-01-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: FCCOc1ccc2[nH]ccc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  GLY104.O        D      2.93     - | polar/apolar packing
+C02   C  GLY104.O        D      3.71     - | polar/apolar packing
+C04   C  GLY136.CA       D      3.78     - | hydrophobic contact
+C05   C  THR137.N        D      3.45     - | polar/apolar packing
+C06   C  THR137.OG1      D      2.97     - | polar/apolar packing
+C08   C  ASN142.OD1      B      3.59     - | polar/apolar packing
+C09   C  GLY104.O        D      3.55     - | polar/apolar packing
+N07   N  THR137.CG2      D      3.56     - | polar/apolar packing
+         THR137.OG1             3.71     - | polar partner: polar/apolar packing
+O10   O  GLY104.O        D      3.73     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C03, C11, C12, F13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY104, THR137, ASN142(B), THR40, GLY136, ALA109, THR105, GLY106, SER133
+    4.5 - 6.0 A                                          ASN139(B), ASP143(B), PHE135, ASN141(B), ARG138
+    6.0 - 8.0 A                                          THR134, PRO132, THR103, VAL41, ALA110, PRO107, TRP43, GLU108, TRP43(B), TYR102, TYR101, TYR77, ASN139
+    (X) = on chain X, not the ligand's own chain D
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (13): a substitution or a relocation, not a change in size
+analogue SMILES: CC(C)Oc1ccc2[nH]ccc2c1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F13    CHANGED

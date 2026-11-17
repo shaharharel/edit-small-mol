@@ -1,0 +1,52 @@
+PAIR P002137   target P29475   tanimoto 0.617
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-07-03, 2 days BEFORE the analogue (deposited 2019-07-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(N)nc2cc(-c3ccc(OCC4CC4)c(CN)c3)ccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLU597.OE1      A      3.45     - | polar/apolar packing
+C03   C  HEM801.NB       A      3.27     - | contact with cofactor HEM
+C04   C  HEM801.NB       A      3.60     - | contact with cofactor HEM
+C05   C  HEM801.FE       A      3.89     - | near FE
+C06   C  VAL572.CG2      A      3.53     - | hydrophobic contact
+C07   C  VAL572.CG2      A      3.16     - | hydrophobic contact
+C08   C  VAL572.CG2      A      3.61     - | hydrophobic contact
+C09   C  HEM801.CBA      A      3.51     - | contact with cofactor HEM
+C10   C  GLU597.OE1      A      3.51     - | polar/apolar packing
+C11   C  HEM801.C1C      A      3.12     - | contact with cofactor HEM
+C21   C  VAL572.CG2      A      3.99     - | hydrophobic contact
+C22   C  HEM801.CBD      A      3.32     - | contact with cofactor HEM
+C23   C  HEM801.O2D      A      2.95     - | contact with cofactor HEM
+C24   C  TRP683.CH2      A      3.95     - | hydrophobic contact
+C25   C  HEM801.O2A      A      3.33     - | contact with cofactor HEM
+C26   C  HEM801.O2A      A      3.41     - | contact with cofactor HEM
+C27   C  HEM801.O2A      A      3.26     - | contact with cofactor HEM
+C30   C  TYR711.OH       A      3.37     - | polar/apolar packing
+C31   C  MET341.SD       A      3.74     - | polar/apolar packing
+C32   C  MET341.SD       A      3.50     - | polar/apolar packing
+C33   C  MET341.SD       A      4.00     - | polar/apolar packing
+N01   N  GLU597.OE1      A      2.61     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor] [CLOSE 2.61/3.1 uncertain]
+N02   N  TRP592.O        A      2.62   132 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 132 deg)
+N28   N  GLN483.NE2      A      3.97     - | polar/apolar packing
+O29   O  TRP683.CH2      A      3.71     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU597, TRP592, HEM801*, VAL572, TYR711, MET341, TRP683, PHE589, TYR593, GLY591, PRO570, GLN483, SER590, MET594, HIS342
+    4.5 - 6.0 A                                          MET575, ARG486, ALA571, ARG419, ARG608
+    6.0 - 8.0 A                                          ASP602, CYS420, ASN574, TRP414, TRP311(B), ARG601, ALA463, SER482, VAL654, SER462, SER573, VAL421, LEU569, TYR567, GLY595, GLY422, GLY568, PRO588, LEU429, ALA502
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (25 -> 27)
+analogue SMILES: Cc1cc(N)nc2cc(-c3ccc(OCc4cncs4)c(CN)c3)ccc12
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C32 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C31    ATTACHMENT POINT (new group added here)
+   C32    ATTACHMENT POINT (new group added here)
+   C33    CHANGED

@@ -1,0 +1,48 @@
+PAIR P003199   target P50053   tanimoto 0.632
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@]1(O)CCN(c2nc(N3C[C@@H](O)[C@@H](O)C3)cc(C(F)(F)F)c2C#N)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE260.CB       A      3.43     - | hydrophobic contact
+C10   C  THR253.CG2      A      3.64     - | hydrophobic contact
+C11   C  THR253.CG2      A      3.72     - | hydrophobic contact
+C12   C  ASN107.ND2      A      3.43     - | polar/apolar packing
+C13   C  ASN107.ND2      A      3.01     - | polar/apolar packing
+C14   C  GLU227.OE2      A      3.50     - | polar/apolar packing
+C15   C  PRO246.CB       A      3.90     - | hydrophobic contact
+C16   C  CYS289.SG       A      3.76     - | polar/apolar packing
+C3    C  GLY257.N        A      3.45     - | polar/apolar packing
+C4    C  ALA256.CB       A      3.93     - | hydrophobic contact
+C6    C  ALA226.CA       A      3.73     - | hydrophobic contact
+C7    C  CYS289.SG       A      3.74     - | polar/apolar packing
+C9    C  GLU227.OE2      A      3.94     - | polar/apolar packing
+F1    F  PRO246.CB       A      3.53     - | hydrophobic contact
+F2    F  PRO246.CB       A      3.54     - | hydrophobic contact
+F3    F  PRO247.CD       A      3.23     - | hydrophobic contact
+N1    N  ALA226.CA       A      3.87     - | polar/apolar packing
+N2    N  ALA226.CB       A      3.72     - | polar/apolar packing
+N3    N  THR253.CG2      A      3.63     - | polar/apolar packing
+N4    N  GLY286.N        A      3.60    85 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor GLY286.N, FIXED-H, acceptor 107 deg off, X-D..A 85 deg)
+O1    O  ASN107.ND2      A      2.81   144 | H-bond, good geometry (donor ASN107.ND2, ROTATABLE-H, acceptor 24 deg off, X-D..A 144 deg)
+O2    O  ASP27.OD2       B      3.51    76 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 34 deg off, X-D..A 76 deg)
+O3    O  ALA226.N        A      3.23    90 | H-bond, good geometry (donor ALA226.N, FIXED-H, acceptor 33 deg off, X-D..A 90 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C5, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN107, ALA226, PRO247, PHE260, ASP27(B), GLY257, PRO246, GLU227, ALA224, GLY286, THR253, VAL250, ALA256, ALA285, CYS289, ALA244, ASN105, TRP225, CYS282
+    4.5 - 6.0 A                                          PHE245, LYS193, GLY229, GLY106, ASP258, GLU228, LYS287
+    6.0 - 8.0 A                                          GLY281, ASN261, ARG108, GLY290, GLY255, THR259, VAL284, ALA230, GLN283, CYS223, LYS288, ARG249, ASP252, LEU254, GLU26(B), ASP243, VAL251, PRO248, SER192, LYS197
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H]1[C@H](O)CN1c1nc(N2C[C@@H](O)[C@@H](O)C2)cc(C(F)(F)F)c1C#N
+EDIT: the analogue removes 1 heavy atoms from the input molecule (26 -> 25)
+*** STEREO -- the edit changes the NUMBER of stereocentres (3 -> 4).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C3     CHANGED
+   C4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,50 @@
+PAIR P003670   target Q8WQX9   tanimoto 0.737
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-06-27, about 10 months BEFORE the analogue (deposited 2019-04-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(C2=NN(C(C)C)C(=O)[C@@H]3CC=CC[C@H]23)cc1C#CC(=O)NCc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASN825.OD1      A      3.36     - | polar/apolar packing
+C10   C  GLN874.NE2      A      3.48     - | polar/apolar packing
+C11   C  GLY873.O        A      3.37     - | polar/apolar packing
+C12   C  GLY873.O        A      3.91     - | polar/apolar packing
+C13   C  PHE877.N        A      3.66     - | polar/apolar packing
+C14   C  PHE877.N        A      3.89     - | polar/apolar packing
+C15   C  PHE877.CD1      A      3.89     - | hydrophobic contact
+C16   C  PHE877.CD1      A      3.58     - | hydrophobic contact
+C17   C  MET861.SD       A      3.93     - | polar/apolar packing
+C2    C  VAL840.CG1      A      3.93     - | hydrophobic contact
+C20   C  MET785.CE       A      4.00     - | hydrophobic contact
+C22   C  MET785.CG       A      3.62     - | hydrophobic contact
+C25   C  ASP822.OD2      A      3.68     - | polar/apolar packing
+C26   C  MET785.CG       A      3.43     - | hydrophobic contact
+C27   C  ILE823.CG2      A      3.71     - | hydrophobic contact
+C3    C  ASN825.OD1      A      3.76     - | polar/apolar packing
+C6    C  PHE877.CE1      A      3.77     - | hydrophobic contact
+C8    C  GLN874.NE2      A      3.71     - | polar/apolar packing
+C9    C  GLN874.NE2      A      3.33     - | polar/apolar packing
+N1    N  GLY873.O        A      3.99     - | polar/apolar packing
+O1    O  GLN874.NE2      A      3.44   112 | H-bond, good geometry (donor GLN874.NE2, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+O2    O  GLN874.NE2      A      2.85   143 | H-bond, good geometry (donor GLN874.NE2, ROTATABLE-H, acceptor 23 deg off, X-D..A 143 deg)
+O3    O  MET785.CG       A      3.16     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C18, C19, C21, C23, C24, C28, C4, C5, C7, N2, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN874, GLY873, MET785, ASN825, ASP822, PHE877, ILE823, ALA837, VAL840, MET861, GLY876, VAL881, HIS669, THR783, PHE844, TRP836, TYR668
+    4.5 - 6.0 A                                          LEU870, MG1001*, THR841, SER833, VAL826, PHE880, ZN1002*, LYS872, PHE862, GLU742, HIS713
+    6.0 - 8.0 A                                          ASN717, ILE875, ASP784, GLU869, MET838, ALA786, ILE878, ASP710, SER824, LYS819, HIS673, ARG834, ALA871, GLN835, HIS709, HIS788, ASP879, ALA839, MET868, LEU741, GLU843, ILE832, ASN718, ALA882, LEU859, TRP911, ALA782, LEU818, GLY821
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (34 -> 36)
+analogue SMILES: COc1ccc(C2=NN(C(C)C)C(=O)[C@@H]3CC=CC[C@H]23)cc1C#CC(=O)NCCc1ccccc1F
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C17 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C11    ATTACHMENT POINT (new group added here)
+   C12    ATTACHMENT POINT (new group added here)
+   C17    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,36 @@
+PAIR P001974   target O15382   tanimoto 0.630
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1c(C(=O)O)sc2ncn(C)c(=O)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE30.CE1       A      3.15     - | hydrophobic contact
+C10   C  ALA314.O        A      3.45     - | polar/apolar packing
+C12   C  PHE30.CD1       A      3.39     - | hydrophobic contact
+C13   C  PHE30.CE2       A      3.26     - | hydrophobic contact
+C2    C  PHE30.CE1       A      3.30     - | hydrophobic contact
+C3    C  PHE30.CE2       A      3.28     - | hydrophobic contact
+C5    C  PHE30.CG        A      3.52     - | hydrophobic contact
+C7    C  TYR173.CD2      A      3.38     - | hydrophobic contact
+C9    C  GLY171.O        A      3.23     - | polar/apolar packing
+N6    N  PHE30.CB        A      3.71     - | polar/apolar packing
+N8    N  ALA314.O        A      3.63     - | polar/apolar packing
+O11   O  LYS79.NZ        A      3.06    90 | H-bond, good geometry (donor LYS79.NZ, ROTATABLE-H, acceptor 20 deg off, X-D..A 90 deg)
+O14   O  PHE30.CE2       A      3.13     - | polar/apolar packing
+O15   O  PHE30.CZ        A      3.94     - | polar/apolar packing
+S4    S  PHE30.CD2       A      3.51     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS79, PHE30, GLY171, ALA314, TYR173, TYR141, VAL170, ALA172, LEU153(B)
+    4.5 - 6.0 A                                          GLY154(B), THR313, THR240, VAL155(B), ARG143, TYR70(B), CYS315, SER139, GLY137
+    6.0 - 8.0 A                                          PHE174, GLY31, LEU28, VAL29, PLP401*, PHE75, LYS202, GLY77, THR138, GLY312, GLN316, MET78, GLN224, PRO169, CYS168, LEU140, VAL142, MET241, PRO175, SER156(B)
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1c(C(=O)NC2CCCC2)sc2ncn(C)c(=O)c12
+EDIT: the analogue adds 5 heavy atoms to the input molecule (15 -> 20)
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   O14    CHANGED

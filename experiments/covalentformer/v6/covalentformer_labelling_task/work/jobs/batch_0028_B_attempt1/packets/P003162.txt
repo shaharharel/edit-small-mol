@@ -1,0 +1,42 @@
+PAIR P003162   target Q06187   tanimoto 0.731
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-24, about 7 months BEFORE the analogue (deposited 2025-10-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(Cl)ccc1[C@@H]1CCc2c(C(=O)O)coc2C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG28.NH2       A      3.47     - | polar/apolar packing
+C10   C  GLN15.CG        A      3.70     - | hydrophobic contact
+C11   C  GLU108.OE2      A      3.68     - | polar/apolar packing
+C12   C  GLN15.CG        A      3.73     - | hydrophobic contact
+C13   C  GLN15.CG        A      3.59     - | hydrophobic contact
+C14   C  GLN15.CA        A      3.41     - | hydrophobic contact
+C15   C  GLN15.CA        A      3.09     - | hydrophobic contact
+C16   C  SER14.O         A      3.46     - | polar/apolar packing
+C2    C  TYR39.CE2       A      4.35     - | no contact within 4.0 A (nearest protein atom is 4.35 A away) [INDEP, LYS12 excl]
+C4    C  SER14.O         A      4.15     - | no contact within 4.0 A (nearest protein atom is 4.15 A away) [INDEP, LYS12 excl]
+C5    C  TYR39.OH        A      4.03     - | no contact within 4.0 A (nearest protein atom is 4.03 A away) [INDEP, LYS12 excl]
+C6    C  LYS12.NZ        A      1.37     - | COVALENT BOND to LYS12.NZ
+C7    C  ARG13.O         A      3.34     - | polar/apolar packing [INDEP, LYS12 excl]
+C8    C  SER14.O         A      3.31     - | polar/apolar packing [INDEP, LYS12 excl]
+C9    C  GLN15.CG        A      3.56     - | hydrophobic contact
+CL1   Cl PRO110.O        A      3.54     - | polar/apolar packing
+O1    O  ARG28.NH2       A      2.61     - | SALT BRIDGE to ARG28.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  ARG28.NE        A      2.88     - | SALT BRIDGE to ARG28.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, O2, O3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS12, ARG28, GLN15, SER14, ARG13, TYR39, PRO110, GLY109, LYS53, GLU108, LEU111, TYR106
+    4.5 - 6.0 A                                          LYS26, LYS160, TYR112, GLY54
+    6.0 - 8.0 A                                          VAL104, TYR40, ILE56, LYS27, ASP107, GLU41, PHE30, SER55, LYS52, ASN24, VAL105, SER51, PHE25, TRP147, ASN161
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (21 -> 20)
+analogue SMILES: COc1ccccc1[C@H]1CCc2c(C(=O)O)coc2C1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C8 R->S
+site_of_change -- which rows above the edit touches:
+   CL1    CHANGED

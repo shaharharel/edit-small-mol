@@ -1,0 +1,43 @@
+PAIR P000337   target Q9UIF9   tanimoto 0.520
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-01-26, 3 days BEFORE the analogue (deposited 2022-01-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1c(-c2csc(CN3CCNCC3)n2)[nH]c(C)c1C(C)=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  VAL1879.CG2     A      3.66     - | hydrophobic contact
+C03   C  VAL1879.CG2     A      3.78     - | hydrophobic contact
+C04   C  VAL1879.CG2     A      3.74     - | hydrophobic contact
+C06   C  PRO1817.O       A      3.40     - | polar/apolar packing
+C07   C  PRO1817.O       A      3.28     - | polar/apolar packing
+C08   C  VAL1822.CG2     A      3.59     - | hydrophobic contact
+C09   C  ASN1873.OD1     A      3.55     - | polar/apolar packing
+C11   C  ASN1873.OD1     A      3.35     - | polar/apolar packing
+C16   C  TRP1816.O       A      3.94     - | polar/apolar packing
+C21   C  GLU1820.OE1     A      3.87     - | polar/apolar packing
+C22   C  GLU1820.OE1     A      3.74     - | polar/apolar packing
+N05   N  PRO1817.O       A      2.74   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 108 deg)
+N23   N  PRO1817.CA      A      3.88     - | polar/apolar packing
+         PRO1817.O              3.88     - | polar partner: polar/apolar packing
+O10   O  ASN1873.ND2     A      3.26   110 | H-bond, good geometry (donor ASN1873.ND2, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+S14   S  TRP1816.CZ3     A      3.97     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C12, C13, C15, C18, C19, N17, N20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PRO1817, ASN1873, PHE1872, VAL1822, TYR1830, PHE1818, VAL1879, GLU1820, TRP1816, VAL1827
+    4.5 - 6.0 A                                          CYS1869, ASN1868
+    6.0 - 8.0 A                                          VAL1865, MET1838, ILE1834, LEU1819, PRO1821, ASN1823, SER1877, GLN1870, LEU1826, ASP1839, SER1828, GLY1880, ALA1815, GLU1878, THR1871, GLY1883, GLY1829
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (23 -> 30)
+analogue SMILES: CCc1c(-c2csc(N3CCNC[C@@H]3C(=O)NCCCCO)n2)[nH]c(C)c1C(C)=O
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C16    CHANGED
+   C18    ATTACHMENT POINT (new group added here)

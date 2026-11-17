@@ -1,0 +1,36 @@
+PAIR P002534   target P0DTC9   tanimoto 0.766
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-03-25, 32 days BEFORE the analogue (deposited 2023-04-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)Cc1c[nH]c2ccc(OCc3ccccc3)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAG   C  ASN49.CB        A      3.88     - | hydrophobic contact
+CAI   C  ASN49.N         A      3.33     - | polar/apolar packing
+CAK   C  GLY125.O        B      3.74     - | polar/apolar packing
+CAL   C  GLY125.O        B      3.67     - | polar/apolar packing
+CAM   C  ASN151.OD1      A      3.96     - | polar/apolar packing
+CAN   C  ASN49.CB        A      3.56     - | hydrophobic contact
+CAQ   C  ILE147.CG2      D      3.58     - | hydrophobic contact
+CAR   C  ASN78.CB        D      3.57     - | hydrophobic contact
+CAS   C  ILE147.CG2      D      3.53     - | hydrophobic contact
+CAT   C  ASN78.CB        D      3.57     - | hydrophobic contact
+CAU   C  ASN76.ND2       D      3.56     - | polar/apolar packing
+NAC   N  ASN49.CB        A      3.83     - | polar/apolar packing
+OAA   O  ASN49.N         A      3.77     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAD, CAE, CAF, CAH, CAJ, CAO, CAP, NAB
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN49, ILE147(D), ASN76(D), ASN78(D), TRP53(D), GLY125(B), ASN151, ALA153, ILE158(D), TYR124(B), ASN127(B)
+    4.5 - 6.0 A                                          PRO152, TYR113(D), HIS146(D), ALA126(B), SER79(D), THR50
+    6.0 - 8.0 A                                          PHE54(D), THR77(D), GLY148(D), ASN155(D), ASN154, ASP83(D), SER80(D), ARG69(B), ASN141(B), PRO123(B), THR149(D), ARG150, ARG150(D), ALA156(D), TRP133(B), LYS128(B), LYS144(D)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (21 -> 23)
+analogue SMILES: CCCN(C)Cc1c[nH]c2ccc(OCc3ccccc3)cc12
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAM, CAQ, CAR are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CAM    ATTACHMENT POINT (new group added here)

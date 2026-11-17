@@ -1,0 +1,49 @@
+PAIR P000017   target O00560   tanimoto 0.812
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)c1ccc(F)c(-c2ccc(C[C@@H](C(=O)N[C@@H](C)C(=O)O)N3Cc4ccccc4C3=O)cc2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASP204.OD2      A      3.47     - | polar/apolar packing
+C1    C  ASP204.OD2      A      3.65     - | polar/apolar packing
+C10   C  ILE212.CD1      A      3.87     - | hydrophobic contact
+C11   C  ILE212.CD1      A      3.81     - | hydrophobic contact
+C12   C  PHE211.O        A      3.62     - | polar/apolar packing
+C13   C  PHE211.O        A      3.79     - | polar/apolar packing
+C14   C  PHE211.O        A      4.00     - | polar/apolar packing
+C15   C  LEU258.CD1      A      3.33     - | hydrophobic contact
+C16   C  VAL209.N        A      3.67     - | polar/apolar packing
+C18   C  PHE213.CZ       A      3.84     - | hydrophobic contact
+C19   C  ALA255.CB       A      3.64     - | hydrophobic contact
+C2    C  VAL222.CG1      A      3.87     - | hydrophobic contact
+C21   C  ASP251.CB       A      3.67     - | hydrophobic contact
+C22   C  PHE213.O        A      3.21     - | polar/apolar packing
+C23   C  PHE213.CZ       A      3.73     - | hydrophobic contact
+C24   C  PHE213.CE1      A      3.79     - | hydrophobic contact
+C25   C  HIS208.NE2      A      3.25     - | polar/apolar packing
+C26   C  HIS208.NE2      A      3.45     - | polar/apolar packing
+C27   C  HIS208.CB       A      3.52     - | hydrophobic contact
+C7    C  HIS208.CG       A      3.85     - | hydrophobic contact
+C8    C  VAL222.CG2      A      3.69     - | hydrophobic contact
+C9    C  ILE212.CD1      A      3.33     - | hydrophobic contact
+N     N  PHE211.O        A      3.11   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 34 deg off, X-D..A 118 deg)
+O     O  HIS208.O        A      3.15     - | polar contact [INCOMPAT: ligand acceptor vs HIS acceptor]
+O1    O  HIS208.CD2      A      3.48     - | polar/apolar packing
+         HIS208.NE2             3.76     - | polar partner: polar/apolar packing
+O2    O  VAL209.N        A      3.05   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+O3    O  GLY210.N        A      3.02   106 | H-bond, good geometry (donor GLY210.N, FIXED-H, acceptor 19 deg off, X-D..A 106 deg)
+O4    O  PHE213.N        A      3.03   104 | H-bond, good geometry (donor PHE213.N, FIXED-H, acceptor 19 deg off, X-D..A 104 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C20, C3, C4, C5, C6, F, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY210, PHE213, VAL209, PHE211, HIS208, ILE212, LEU258, ASP204, SER225, ALA255, ASP251, VAL222, GLY207, ASP224
+    4.5 - 6.0 A                                          SER252, LYS223, SER226, THR206, LYS214, LYS203, ILE267
+    6.0 - 8.0 A                                          ALA227, THR219, VAL265, ILE241, ILE254, ASN215, HIS202, ARG229, ILE238, GLN253, ASP256, SER259, LYS250, MET201, LYS217, SER220, SER205, LEU232, ILE221, ALA228, GLY216, ILE218
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(=O)c1ccc(F)c(-c2ccc(C[C@@H](C(=O)N[C@@H](C)C(=O)O)N3Cc4cc(Br)ccc4C3=O)cc2)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (36 -> 37)
+site_of_change -- which rows above the edit touches:
+   C20    ATTACHMENT POINT (new group added here)

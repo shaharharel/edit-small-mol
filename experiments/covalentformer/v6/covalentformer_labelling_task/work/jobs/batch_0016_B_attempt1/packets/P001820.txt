@@ -1,0 +1,52 @@
+PAIR P001820   target Q13627   tanimoto 0.524
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-29, 1 day BEFORE the analogue (deposited 2020-09-30).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nc2ccc(-c3cc(N)nc(N)c3)nc2n1CCOc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU241.O        A      3.15     - | polar/apolar packing
+C12   C  ASN292.OD1      A      3.68     - | polar/apolar packing
+C13   C  ASN292.OD1      A      3.86     - | polar/apolar packing
+C14   C  LYS167.O        A      3.76     - | polar/apolar packing
+C15   C  LYS167.O        A      3.89     - | polar/apolar packing
+C18   C  LYS188.CE       A      3.69     - | hydrophobic contact
+C19   C  ASP307.N        A      3.35     - | polar/apolar packing
+C2    C  ILE165.CG2      A      3.70     - | hydrophobic contact
+C20   C  VAL306.CB       A      3.80     - | hydrophobic contact
+C3    C  ALA186.CB       A      3.61     - | hydrophobic contact
+C4    C  GLU239.O        A      3.36     - | polar/apolar packing
+C5    C  PHE238.CB       A      3.76     - | hydrophobic contact
+C7    C  LEU294.CD2      A      3.58     - | hydrophobic contact
+C8    C  ILE165.CG2      A      3.28     - | hydrophobic contact
+C9    C  ILE165.CG2      A      3.66     - | hydrophobic contact
+N1    N  LEU241.N        A      3.03   107 | H-bond, good geometry (donor LEU241.N, FIXED-H, acceptor 14 deg off, X-D..A 107 deg)
+N2    N  LEU294.CD2      A      3.90     - | polar/apolar packing
+N3    N  LEU294.CD2      A      3.55     - | polar/apolar packing
+N4    N  LYS188.CE       A      3.45     - | polar/apolar packing
+         ASP307.OD1             3.66     - | polar partner: polar/apolar packing
+N5    N  ASP307.N        A      3.25   141 | H-bond, good geometry (donor ASP307.N, FIXED-H, acceptor 44 deg off, X-D..A 141 deg)
+N6    N  GLU203.OE2      A      3.06   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+O1    O  GLY166.CA       A      3.94     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C16, C17, C6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU241, GLU203, PHE238, ASP307, ILE165, LYS188, GLU239, ALA186, LEU294, ASN292, LYS167, PHE170, VAL306, VAL222, SER242, GLY166, GLU291, MET240, VAL173, PHE308
+    4.5 - 6.0 A                                          LEU207, GLY168, LEU236, TYR243, ASN244
+    6.0 - 8.0 A                                          ILE305, GLY309, ILE187, VAL185, ILE293, GLN172, LEU224, LEU295, VAL174, HIS223, VAL237, LYS289, GLY171, SER169, LYS175, ILE221, HIS285, LEU164, ILE190, ASP287, PRO290
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (27 -> 29)
+analogue SMILES: Cc1nc2ccc(-c3cc(N)nc(N)c3)nc2n1C[C@H](C)Oc1cccc(Br)n1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C10    ATTACHMENT POINT (new group added here)
+   C11    CHANGED
+   C12    ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)

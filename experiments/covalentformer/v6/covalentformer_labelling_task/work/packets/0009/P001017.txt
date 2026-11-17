@@ -1,0 +1,45 @@
+PAIR P001017   target Q08499   tanimoto 0.627
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-11-11, 33 days BEFORE the analogue (deposited 2020-12-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(/C(C)=N\OCC(=O)N2C[C@H](C)O[C@@H](C)C2)cc1OC1CCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASN321.OD1      A      3.75     - | polar/apolar packing
+C03   C  PHE372.CE2      A      3.53     - | hydrophobic contact
+C04   C  ASN321.OD1      A      3.56     - | polar/apolar packing
+C05   C  TYR159.OH       A      3.61     - | polar/apolar packing
+C08   C  HIS160.NE2      A      3.61     - | polar/apolar packing
+C11   C  MET273.CG       A      3.95     - | hydrophobic contact
+C15   C  PHE340.CZ       A      3.88     - | hydrophobic contact
+C16   C  SER208.CB       A      3.82     - | hydrophobic contact
+C17   C  PHE340.CZ       A      3.61     - | hydrophobic contact
+C21   C  PHE340.CZ       A      3.90     - | hydrophobic contact
+C22   C  PHE372.CZ       A      3.88     - | hydrophobic contact
+C23   C  PHE372.CE2      A      3.57     - | hydrophobic contact
+C25   C  PHE340.CE2      A      3.66     - | hydrophobic contact
+C26   C  PHE372.CD1      A      3.82     - | hydrophobic contact
+C27   C  MET357.SD       A      3.51     - | polar/apolar packing
+C28   C  GLN369.NE2      A      3.34     - | polar/apolar packing
+C29   C  PHE340.CE2      A      3.52     - | hydrophobic contact
+N14   N  PHE340.CZ       A      3.79     - | polar/apolar packing
+O02   O  GLN369.NE2      A      3.14   106 | H-bond, good geometry (donor GLN369.NE2, ROTATABLE-H, acceptor 14 deg off, X-D..A 106 deg)
+O24   O  GLN369.NE2      A      3.22   135 | H-bond, good geometry (donor GLN369.NE2, ROTATABLE-H, acceptor 16 deg off, X-D..A 135 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C06, C07, C12, C19, C20, N09, O10, O13, O18
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN369, ILE336, MET357, PHE340, PHE372, ASN321, TYR159, HIS160, SER368, THR333, SER208, CYS358, MET273, TYR329, MET337, TRP332, PRO356, GLN343
+    4.5 - 6.0 A                                          SER355, LEU319, PRO322, ASP318, VAL365, ZN502*, HIS164
+    6.0 - 8.0 A                                          GLY371, ASN209, ASP201, ASP334, MG503*, GLN210, ILE373, VAL207, TYR406, ILE376, VAL370, GLU339, GLN331, GLU347, SER364, HIS204, VAL377, LYS367, ARG335, ARG330, PHE211, THR271, GLU230, SER320, LEU328, SER274, ASP272, GLU366, LEU229, HIS200, GLY206, GLY344, PHE341
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (29 -> 28)
+analogue SMILES: COc1ccc(/C(C)=N/OCCC(=O)N2CCOCC2)cc1OC1CCCC1
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 0).
+site_of_change -- which rows above the edit touches:
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED
+   C20    CHANGED
+   O10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,42 @@
+PAIR P001594   target P33981   tanimoto 0.704
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(Nc2cc3[nH]c(-c4cn[nH]c4)cc3cn2)cc1OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ILE531.CG1      A      3.89     - | hydrophobic contact
+C1    C  ILE531.CG2      A      3.84     - | hydrophobic contact
+C13   C  VAL539.CG2      A      3.99     - | hydrophobic contact
+C14   C  ILE663.O        A      3.91     - | polar/apolar packing
+C15   C  ILE586.CD1      A      3.60     - | hydrophobic contact
+C17   C  GLY605.O        A      3.19     - | polar/apolar packing
+C2    C  ILE531.CG2      A      3.77     - | hydrophobic contact
+C3    C  ILE607.CG1      A      3.80     - | hydrophobic contact
+C4    C  ILE531.CG2      A      3.80     - | hydrophobic contact
+C5    C  LEU654.CD1      A      3.64     - | hydrophobic contact
+C6    C  GLY605.O        A      3.59     - | polar/apolar packing
+C7    C  LEU654.CD2      A      3.72     - | hydrophobic contact
+C8    C  GLU603.O        A      3.05     - | polar/apolar packing
+C9    C  ILE586.CD1      A      3.66     - | hydrophobic contact
+N     N  GLY605.N        A      3.34     - | polar contact [INCOMPAT: ligand both vs GLY donor]
+N1    N  GLU603.O        A      3.24     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N3    N  LYS553.NZ       A      3.10     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+N4    N  LYS553.NZ       A      3.13   113 | H-bond, good geometry (donor LYS553.NZ, ROTATABLE-H, acceptor 4 deg off, X-D..A 113 deg)
+O     O  ASN606.O        A      3.80     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C12, C16, N2, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU603, LYS553, GLY605, ALA551, LEU654, ILE586, ILE531, CYS604, ASN606, ILE607, MET602, ASP608, ILE663, VAL539, GLN541, SER611
+    4.5 - 6.0 A                                          ASP664, LYS529
+    6.0 - 8.0 A                                          GLN530, GLU571, TYR550, MET600, LEU575, ILE552, GLY532, ILE655, VAL656, SER537, ARG587, TRP612, ALA651, PHE540, SER533, PHE653, LEU609, LYS538, PHE665, LEU662, VAL555, ALA668, VAL601, ASN652, ASN610
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1ccccc1Nc1cc2[nH]c(-c3cn[nH]c3)cc2cn1
+EDIT: the analogue removes 2 heavy atoms from the input molecule (25 -> 23)
+site_of_change -- which rows above the edit touches:
+   C1     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C3     CHANGED
+   O      MOVED (this atom is kept but its attachment point differs in the analogue)
+   O1     CHANGED

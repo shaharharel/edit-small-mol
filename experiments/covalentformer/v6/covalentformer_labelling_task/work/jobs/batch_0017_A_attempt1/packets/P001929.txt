@@ -1,0 +1,34 @@
+PAIR P001929   target F7X6I3   tanimoto 0.579
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-09-10, 37 days BEFORE the analogue (deposited 2024-10-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(CO)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  FAD2001.O2'     A      3.50     - | contact with cofactor FAD
+C03   C  FAD2001.O2'     A      3.64     - | contact with cofactor FAD
+C04   C  FAD2001.O2'     A      3.30     - | contact with cofactor FAD
+C05   C  ALA372.CB       A      3.69     - | hydrophobic contact
+C06   C  FAD2001.C4      A      3.29     - | contact with cofactor FAD
+C07   C  FAD2001.O4      A      3.24     - | contact with cofactor FAD
+C09   C  FAD2001.N5      A      3.33     - | contact with cofactor FAD
+C10   C  FAD2001.N5      A      3.27     - | contact with cofactor FAD
+O02   O  FAD2001.O2'     A      3.55     - | contact with cofactor FAD
+O08   O  TYR373.OH       A      2.60   119 | H-bond, good geometry (donor TYR373.OH, ROTATABLE-H, acceptor 9 deg off, X-D..A 119 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR373, FAD2001*, LYS265, TYR473, ALA307, ARG489, ASP306, ALA372, LEU449, LEU486
+    4.5 - 6.0 A                                          GLU308, ARG367, LEU490, GLU225, ASP221
+    6.0 - 8.0 A                                          GLU492, GLN340, VAL338, SER263, ILE264, GLY371, GLU309, VAL369, PRO475, TYR485, HIS423, ASN304, ARG488, ILE305, LEU491, CYS448, SER267, VAL487, MET452, GLY224, HIS450
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (10): a substitution or a relocation, not a change in size
+analogue SMILES: OCc1ccc(CO)cc1
+site_of_change -- which rows above the edit touches:
+   C03    MOVED (this atom is kept but its attachment point differs in the analogue)
+   O02    MOVED (this atom is kept but its attachment point differs in the analogue)

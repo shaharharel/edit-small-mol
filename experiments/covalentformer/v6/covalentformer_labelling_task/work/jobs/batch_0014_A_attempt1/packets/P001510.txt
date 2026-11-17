@@ -1,0 +1,50 @@
+PAIR P001510   target P03372   tanimoto 0.556
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-17, 30 days BEFORE the analogue (deposited 2022-09-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)NCC1CCN(C(=O)C2(Oc3ccc(Cl)cc3)CC2)CC1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASN42.ND2       A      3.85     - | polar/apolar packing [INDEP, CYS38 excl]
+C10   C  PRO167.O        A      3.25     - | polar/apolar packing
+C11   C  PRO167.O        A      3.60     - | polar/apolar packing
+C12   C  VAL595.CG2      B      3.93     - | hydrophobic contact
+C13   C  VAL595.OXT      B      3.86     - | polar/apolar packing
+C15   C  LEU218.CD2      A      3.64     - | hydrophobic contact
+C16   C  ASP215.O        A      3.71     - | polar/apolar packing
+C17   C  PRO167.CB       A      3.63     - | hydrophobic contact
+C18   C  PRO167.CB       A      3.54     - | hydrophobic contact
+C2    C  CYS38.SG        A      1.77     - | COVALENT BOND to CYS38.SG
+C3    C  ASN42.ND2       A      3.60     - | polar/apolar packing
+C5    C  ASN42.ND2       A      3.61     - | polar/apolar packing
+C8    C  ILE219.CD1      A      3.99     - | hydrophobic contact
+C9    C  ILE219.CD1      A      3.69     - | hydrophobic contact
+CL2   Cl LYS122.NZ       A      3.47     - | polar/apolar packing
+N1    N  ASN42.ND2       A      2.90     - | polar contact [INCOMPAT: ligand both vs ASN donor] [INDEP, CYS38 excl]
+O1    O  ILE168.CD1      A      3.77     - | polar/apolar packing [INDEP, CYS38 excl]
+O3    O  ILE219.CD1      A      3.00     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C4, C6, C7, N2, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ASN42, ILE219, PRO167, LYS122, LEU218, ASP215, ARG41, ILE168, VAL595(B)~, PHE119, GLY171
+    4.5 - 6.0 A                                          GLU39, SER45, LEU172, SER37, SER216, LYS214, GLU115
+    6.0 - 8.0 A                                          LEU170, LEU222, ASP126, ARG169, ASN175, ASN166, MET123, GLU40, LYS49, SER116, VAL46, THR217, MET162, MET220, LEU174, LEU36, VAL118, SER212, LEU43
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (25 -> 30)
+analogue SMILES: C[C@@H]1CC(Nc2ccc(Cl)cc2)(C(=O)N2CCC(CNC(=O)CCl)CC2)C[C@H](C)O1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C11, C13, C16, C18, C5 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (VAL595, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)
+   C8     ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)
+   O3     CHANGED

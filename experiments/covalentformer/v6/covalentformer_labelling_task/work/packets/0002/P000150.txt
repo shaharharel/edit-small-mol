@@ -1,0 +1,60 @@
+PAIR P000150   target O96935   tanimoto 0.593
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-08-02, 11 days BEFORE the analogue (deposited 2018-08-13).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(N[C@@H](C(=O)NO)c1ccc(-c2cc(F)c(F)c(F)c2)cc1)[C@@H](F)C(F)(F)F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ZN1101.ZN       A      2.79     - | near ZN [CLOSE 2.79/3.7 uncertain]
+CA    C  ALA461.O        A      3.21     - | polar/apolar packing
+CAA   C  GLU319.O        A      3.19     - | polar/apolar packing
+CAB   C  GLU319.O        A      3.60     - | polar/apolar packing
+CAC   C  GLU319.O        A      3.81     - | polar/apolar packing
+CAD   C  GLN317.NE2      A      3.59     - | polar/apolar packing
+CAE   C  GLU319.O        A      3.26     - | polar/apolar packing
+CAF   C  GLU319.O        A      3.01     - | polar/apolar packing
+CAG   C  VAL459.CG2      A      3.84     - | hydrophobic contact
+CAH   C  VAL459.CG2      A      3.67     - | hydrophobic contact
+CAI   C  ALA461.O        A      3.19     - | polar/apolar packing
+CAJ   C  VAL459.CG2      A      3.58     - | hydrophobic contact
+CAK   C  TYR580.OH       A      3.43     - | polar/apolar packing
+CAL   C  TYR575.CD2      A      3.51     - | hydrophobic contact
+CAP   C  GLY460.N        A      3.98     - | polar/apolar packing
+FAV   F  ALA320.N        A      3.42     - | polar/apolar packing
+FAW   F  GLU572.CG       A      3.23     - | hydrophobic contact
+FAX   F  GLN317.CG       A      3.32     - | hydrophobic contact
+FAY   F  TYR580.CE2      A      3.32     - | hydrophobic contact
+FBA   F  HIS496.CE1      A      3.90     - | hydrophobic contact
+FBB   F  ARG489.NH2      A      3.43     - | polar/apolar packing
+FBC   F  ARG489.NH1      A      3.82     - | polar/apolar packing
+N     N  TYR580.OH       A      3.59    94 | H-bond, good geometry (donor TYR580.OH, ROTATABLE-H, acceptor 15 deg off, X-D..A 94 deg)
+NAS   N  ALA461.O        A      2.89   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 109 deg)
+O     O  ZN1101.ZN       A      2.11     - | METAL COORDINATION to ZN
+         TYR580.OH              2.55   111 | polar partner: H-bond, good geometry (donor TYR580.OH, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+OAR   O  GLY460.N        A      2.90    89 | H-bond, good geometry (donor GLY460.N, FIXED-H, acceptor 34 deg off, X-D..A 89 deg)
+OAU   O  ZN1101.ZN       A      2.16     - | METAL COORDINATION to ZN
+         GLU497.OE1             2.52   105 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 105 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAQ, CAZ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN1101*, GLU497, TYR580, GLU519, ALA461, GLY460, HIS500, GLU463, GLU319, HIS496, GLU572, GLN317, ALA320, ARG489, THR305, TYR575, ASN458, VAL459, MET1034, VAL493, MET571, MET462, LEU304
+    4.5 - 6.0 A                                          THR321, THR492, LYS518, ASN573, PHE457, ALA303, VAL523, SER474, THR522
+    6.0 - 8.0 A                                          GLY322, CYS318, PHE574, GLU526, ASP581, GLY306, ASN1073, LEU515, SER570, TYR308, THR576, GLN1038, ILE469, TYR498, ASN471, ASN464, ASN1032, ARG325, TRP512, VAL494, THR503, THR577, SER316, GLY520, TYR383, ASN505, ASN473
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+analogue SMILES: O=C(CC1CCCCC1)N[C@@H](C(=O)NO)c1ccc(-c2cc(F)c(F)c(F)c2)cc1
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 1).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAH, CAI, CAK, CAL are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CAQ    ATTACHMENT POINT (new group added here)
+   CAZ    CHANGED
+   FAY    CHANGED
+   FBA    CHANGED
+   FBB    CHANGED
+   FBC    CHANGED

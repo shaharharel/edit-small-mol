@@ -1,0 +1,41 @@
+PAIR P001179   target P21675   tanimoto 0.727
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)C(=O)c1cccc(-c2cn(C)c(=O)c3[nH]ccc23)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PRO1531.O       A      3.80     - | polar/apolar packing
+C10   C  PRO1527.O       A      3.59     - | polar/apolar packing
+C11   C  PRO1527.O       A      3.34     - | polar/apolar packing
+C12   C  ASN1583.ND2     A      3.76     - | polar/apolar packing
+C13   C  TYR1589.CE1     A      3.85     - | hydrophobic contact
+C14   C  TYR1589.CZ      A      3.88     - | hydrophobic contact
+C15   C  TYR1589.OH      A      3.33     - | polar/apolar packing
+C16   C  TYR1589.CZ      A      3.50     - | hydrophobic contact
+C2    C  PHE1536.CD2     A      3.75     - | hydrophobic contact
+C3    C  VAL1537.CG2     A      3.99     - | hydrophobic contact
+C4    C  PHE1536.CB      A      3.82     - | hydrophobic contact
+C5    C  TRP1526.CZ3     A      3.68     - | hydrophobic contact
+C6    C  TRP1526.CZ3     A      3.71     - | hydrophobic contact
+C7    C  VAL1537.CG2     A      3.41     - | hydrophobic contact
+C8    C  VAL1537.CG2     A      3.51     - | hydrophobic contact
+C9    C  VAL1537.CG2     A      3.76     - | hydrophobic contact
+N     N  PHE1536.CD2     A      3.87     - | polar/apolar packing
+N1    N  PRO1527.O       A      3.90     - | polar/apolar packing
+N2    N  ASN1583.OD1     A      2.83   120 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 120 deg)
+O     O  ASN1533.N       A      2.81   114 | H-bond, good geometry (donor ASN1533.N, FIXED-H, acceptor 5 deg off, X-D..A 114 deg)
+O1    O  ASN1583.ND2     A      2.81   123 | H-bond, good geometry (donor ASN1583.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN1533, ASN1583, TYR1589, PRO1527, VAL1537, TYR1582, PHE1536, VAL1532, TRP1526, PHE1528, PRO1531, TYR1540
+    4.5 - 6.0 A                                          SER1579, HIS1530, LYS1534, ASN1578
+    6.0 - 8.0 A                                          MET1548, LYS1535, ILE1575, SER1587, HIS1529, THR1590, ASP1549, ILE1544, TYR1541, VAL1580, SER1525, ALA1593, PRO1538, LYS1581, GLY1584
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C=CCCn1cc(-c2cccc(C(=O)N(C)C)c2)c2cc[nH]c2c1=O
+EDIT: the analogue adds 3 heavy atoms to the input molecule (22 -> 25)
+site_of_change -- which rows above the edit touches:
+   C11    ATTACHMENT POINT (new group added here)

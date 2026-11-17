@@ -1,0 +1,41 @@
+PAIR P002432   target Q86U86   tanimoto 0.585
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-07-06, 9 days BEFORE the analogue (deposited 2020-07-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nnc(-c2ccccc2O)cc1N1CCC(O)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASN263.ND2      A      3.72     - | polar/apolar packing
+C1    C  LEU207.CD2      A      3.58     - | hydrophobic contact
+C12   C  TYR217.CZ       A      3.60     - | hydrophobic contact
+C13   C  TYR217.CE1      A      3.65     - | hydrophobic contact
+C2    C  LEU207.CD2      A      3.93     - | hydrophobic contact
+C3    C  LEU207.O        A      3.42     - | polar/apolar packing
+C4    C  PHE208.CA       A      3.63     - | hydrophobic contact
+C5    C  ILE228.O        A      3.31     - | polar/apolar packing
+C6    C  TYR220.OH       A      3.41     - | polar/apolar packing
+C7    C  TYR220.OH       A      3.12     - | polar/apolar packing
+C8    C  LEU207.CD2      A      3.58     - | hydrophobic contact
+C9    C  LEU207.CD2      A      3.99     - | hydrophobic contact
+N     N  ASN263.OD1      A      2.91   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+N1    N  ASN263.ND2      A      2.81   117 | H-bond, good geometry (donor ASN263.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+N2    N  ASN263.ND2      A      3.57   137 | H-bond, good geometry (donor ASN263.ND2, ROTATABLE-H, acceptor 17 deg off, X-D..A 137 deg)
+O     O  TYR220.OH       A      2.68   112 | H-bond, good geometry (donor TYR220.OH, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+O1    O  TYR217.OH       A      3.08   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C14, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR220, ASN263, TYR217, ILE228, LEU207, ALA259, PHE208, TYR262, LYS210, VAL269, PRO212, LEU211, ASP229, LEU255, ASN258
+    4.5 - 6.0 A                                          GLN209, LEU230, LYS260
+    6.0 - 8.0 A                                          ILE224, ALA256, PRO227, SER213, GLU206, LEU254, LYS257, ALA273, PHE270, SER205, THR261, SER267, GLN216, TYR221, GLU264, LYS231, ILE276
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (21 -> 27)
+analogue SMILES: CC(C)(C)OC(=O)N1CCN(c2cc(-c3ccccc3O)nnc2N)CC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C11, C13 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C11    ATTACHMENT POINT (new group added here)
+   C12    CHANGED
+   C13    ATTACHMENT POINT (new group added here)
+   O1     ATTACHMENT POINT (new group added here)

@@ -1,0 +1,42 @@
+PAIR P003538   target P0DTD1   tanimoto 0.724
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc2c(c1C)OC1(CCN(Cc3ccccn3)CC1)CC2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR264.CZ       A      3.52     - | hydrophobic contact
+C12   C  PRO248.CD       A      3.41     - | hydrophobic contact
+C13   C  ASP164.OD1      A      3.09     - | polar/apolar packing
+C14   C  TYR273.OH       A      3.22     - | polar/apolar packing
+C15   C  ASN267.CA       A      3.73     - | hydrophobic contact
+C17   C  GLY163.O        A      3.54     - | polar/apolar packing
+C18   C  TYR268.O        A      3.50     - | polar/apolar packing
+C19   C  LEU162.O        A      3.60     - | polar/apolar packing
+C2    C  ASP164.OD1      A      3.28     - | polar/apolar packing
+C20   C  GLY163.C        A      3.52     - | hydrophobic contact
+C21   C  ASP164.CB       A      3.24     - | hydrophobic contact
+C3    C  ASP164.OD1      A      3.15     - | polar/apolar packing
+C4    C  ASP164.OD1      A      3.64     - | polar/apolar packing
+C5    C  THR301.OG1      A      3.74     - | polar/apolar packing
+C6    C  PRO247.CA       A      3.76     - | hydrophobic contact
+C7    C  PRO248.CD       A      3.70     - | hydrophobic contact
+N1    N  ASP164.OD1      A      2.68     - | SALT BRIDGE to ASP164.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N2    N  TYR264.OH       A      3.59   109 | H-bond, good geometry (donor TYR264.OH, ROTATABLE-H, acceptor 0 deg off, X-D..A 109 deg)
+O1    O  PRO248.CD       A      3.27     - | polar/apolar packing
+O2    O  MET208.CE       A      3.24     - | polar/apolar packing
+         PRO247.N               3.94     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C16, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP164, TYR273, MET208, PRO248, GLY163, TYR268, TYR264, LEU162, PRO247, THR301, ASN267, GLY266, PRO247(C), TYR268(C), GLU167
+    4.5 - 6.0 A                                          ALA246, LYS157, GLN269, ARG166, VAL165
+    6.0 - 8.0 A                                          MET208(C), SER270, ASP302, ARG166(C), GLU161, GLY271, TYR112, THR265, SER245, HIS272, GLU263, SER262, ILE300, ALA246(C), PRO248(C), GLY209, THR168, ALA249
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1ccc2c(c1C)OC1(CCN(Cc3cccc(N)n3)CC1)CC2=O
+EDIT: the analogue adds 1 heavy atoms to the input molecule (25 -> 26)
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)

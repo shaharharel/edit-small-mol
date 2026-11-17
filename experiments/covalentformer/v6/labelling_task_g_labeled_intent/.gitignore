@@ -1,0 +1,14 @@
+# Regenerable from the two builders via tools/make_batches.py, and large.
+__pycache__/
+batches/
+packets.jsonl
+envelope.json
+
+# NOT ignored, deliberately: batch_manifest.json, pair_join.json, pool_composition.json, label_out/.
+# The manifest is the source of every count in this task and the audit of which pairs a run
+# covered; pair_join.json is the only record of which pair a serial meant in THIS pool, and the
+# join key for an adjudicated label; pool_composition.json is the audit of the shuffle;
+# label_out/ is the deliverable.
+# A rebuild with the same sources and the same --seed reproduces the batches, which is what
+# lets an already-adjudicated batch keep its labels -- but only if the manifest it was
+# adjudicated against is still on record.

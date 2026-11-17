@@ -1,0 +1,48 @@
+PAIR P001871   target P22102   tanimoto 0.955
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2ccn(CCCCc3ccc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c(F)c3)c2c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C12   C  ILE898.CD1      A      3.76     - | hydrophobic contact
+C13   C  SER925.CB       A      3.81     - | hydrophobic contact
+C14   C  ILE898.CD1      A      3.79     - | hydrophobic contact
+C15   C  SER925.N        A      3.87     - | polar/apolar packing
+C16   C  ILE898.CD1      A      3.93     - | hydrophobic contact
+C2    C  ALA947.O        A      3.95     - | polar/apolar packing
+C20   C  MET896.O        A      3.90     - | polar/apolar packing
+C21   C  MET896.O        A      3.25     - | polar/apolar packing
+C22   C  MET896.O        A      3.15     - | polar/apolar packing
+C23   C  MET896.O        A      3.74     - | polar/apolar packing
+C26   C  ARG871.NH2      A      3.48     - | polar/apolar packing
+C29   C  ASN913.OD1      A      3.26     - | polar/apolar packing
+C30   C  ASN913.ND2      A      3.70     - | polar/apolar packing
+C4    C  VAL946.CG1      A      3.70     - | hydrophobic contact
+C5    C  ARG897.O        A      3.08     - | polar/apolar packing
+C6    C  LEU892.CD1      A      3.61     - | hydrophobic contact
+C9    C  LEU899.N        A      3.47     - | polar/apolar packing
+F34   F  SER925.CB       A      3.84     - | hydrophobic contact
+N1    N  LEU899.N        A      2.95   112 | H-bond, good geometry (donor LEU899.N, FIXED-H, acceptor 6 deg off, X-D..A 112 deg)
+N11   N  LEU899.O        A      3.27   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+N19   N  MET896.O        A      3.49   130 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 42 deg off, X-D..A 130 deg)
+N3    N  ALA947.O        A      3.46   102 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 31 deg off, X-D..A 102 deg)
+N7    N  LEU892.CD1      A      3.81     - | polar/apolar packing
+O10   O  VAL950.CG1      A      3.92     - | polar/apolar packing
+O25   O  MET896.CB       A      3.70     - | polar/apolar packing
+         MET896.O               3.91     - | polar partner: polar/apolar packing
+O27   O  ARG871.NH2      A      2.63     - | SALT BRIDGE to ARG871.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O28   O  ARG871.NH1      A      3.00     - | SALT BRIDGE to ARG871.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C31, C32, C33, C8, O18, O24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG871, LEU899, ARG897, ILE898, MET896, ASN913, GLU948, ALA947, VAL904, VAL946, LEU892, SER925, PHE895, VAL950, GLY924, HIS944
+    4.5 - 6.0 A                                          HIS915, ASP949, SER900, GLY901, ILE914
+    6.0 - 8.0 A                                          HIS865, LYS844, PHE945, LYS923, ASN926, MET911, ASN843, SER815, PRO916, LEU912, GLY953, GLY894, PHE903, ASP951, ASP875, PHE874, LEU919, LEU813, GLN905, ALA893, PHE922
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc2ccn(CCCc3ccc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c(F)c3)c2c(=O)[nH]1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (34 -> 33)
+site_of_change -- which rows above the edit touches:
+   C31    CHANGED

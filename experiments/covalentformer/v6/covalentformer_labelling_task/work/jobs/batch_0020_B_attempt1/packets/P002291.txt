@@ -1,0 +1,55 @@
+PAIR P002291   target Q9H8M2   tanimoto 0.818
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-11-15, about 2 months BEFORE the analogue (deposited 2025-01-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(=O)c1cc(-c2cc(OC)c(Cn3ccnc3)c(OC)c2)c2ccccn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  TYR222.CE2      A      3.32     - | hydrophobic contact
+CAB   C  TYR222.CE2      A      3.46     - | hydrophobic contact
+CAC   C  ASN216.OD1      A      3.24     - | polar/apolar packing
+CAE   C  TYR222.CZ       A      3.42     - | hydrophobic contact
+CAF   C  TYR222.CZ       A      3.26     - | hydrophobic contact
+CAG   C  VAL165.CG2      A      3.70     - | hydrophobic contact
+CAH   C  PHE160.O        A      3.58     - | polar/apolar packing
+CAI   C  TYR222.CE1      A      3.53     - | hydrophobic contact
+CAJ   C  VAL165.CG2      A      3.67     - | hydrophobic contact
+CAK   C  VAL165.CG2      A      3.40     - | hydrophobic contact
+CAM   C  ILE169.CD1      A      3.46     - | hydrophobic contact
+CAN   C  ILE169.CD1      A      3.45     - | hydrophobic contact
+CAO   C  ILE169.CD1      A      3.78     - | hydrophobic contact
+CAP   C  PHE160.CD1      A      4.00     - | hydrophobic contact
+CAQ   C  PHE160.CD1      A      3.62     - | hydrophobic contact
+CAR   C  PHE160.CD1      A      3.56     - | hydrophobic contact
+CAS   C  HIS158.NE2      B      3.59     - | polar/apolar packing
+CAU   C  ILE169.CD1      A      3.85     - | hydrophobic contact
+CAV   C  VAL221.CG1      B      3.66     - | hydrophobic contact
+CAX   C  HIS158.CD2      B      3.52     - | hydrophobic contact
+CAZ   C  VAL221.CG2      B      3.50     - | hydrophobic contact
+CBB   C  GLY159.O        A      3.30     - | polar/apolar packing
+CBC   C  PHE161.CE1      A      3.14     - | hydrophobic contact
+NAD   N  TYR222.CD2      A      3.68     - | polar/apolar packing
+NAT   N  HIS158.NE2      B      3.95     - | polar/apolar packing
+OAL   O  ASN216.ND2      A      2.87   116 | H-bond, good geometry (donor ASN216.ND2, ROTATABLE-H, acceptor 4 deg off, X-D..A 116 deg)
+OAY   O  PHE160.CZ       B      3.11     - | polar/apolar packing
+OBA   O  PHE163.CZ       A      3.67     - | polar/apolar packing
+         GLY159.O               3.81     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): NAW
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN216, PHE160(B), PHE161, TYR222, GLY159, PHE160, ILE169, VAL165, VAL221(B), HIS158(B), PHE163, ALA170, TYR215, TYR222(B), ALA162, ALA212
+    4.5 - 6.0 A                                          TYR173, PRO164, HIS158, ASN211, MET208
+    6.0 - 8.0 A                                          TYR223, ALA226, LEU225, PRO171, THR166, MET181, MET213, ASP156, ASP182, THR220, PRO157(B), LEU225(B), VAL221, LYS228(B), ALA168, CYS209, THR220(B), ILE177, ILE229, LYS224(B), THR214, GLY159(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (29 -> 28)
+analogue SMILES: COc1cc(-c2cc(C(C)=O)n3ccccc23)cc(OC)c1Cn1ccnc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: OAY, OBA are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CBC    CHANGED

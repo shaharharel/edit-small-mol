@@ -1,0 +1,49 @@
+PAIR P003343   target G9I933   tanimoto 0.542
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-07-03, 53 days BEFORE the analogue (deposited 2022-08-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(Cl)nc(NC(=O)NS(=O)(=O)c2ccccc2C(=O)O)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ALA209.CB       A      3.29     - | hydrophobic contact
+C1    C  ARG150.CD       A      3.86     - | hydrophobic contact
+C10   C  VAL42.O         B      3.55     - | polar/apolar packing
+C11   C  SER142.CB       A      3.43     - | hydrophobic contact
+C12   C  GLY146.O        A      3.18     - | polar/apolar packing
+C2    C  HIS333.NE2      A      3.83     - | polar/apolar packing
+C3    C  TRP296.CH2      A      3.57     - | hydrophobic contact
+C4    C  PHE257.CZ       A      3.70     - | hydrophobic contact
+C5    C  PHE257.CZ       A      3.65     - | hydrophobic contact
+C9    C  ASN141.O        A      3.90     - | polar/apolar packing
+CL    Cl ARG44.O         B      2.91     - | polar/apolar packing
+N3    N  SER142.CB       A      3.59     - | polar/apolar packing
+         SER142.OG              3.89     - | polar partner: polar/apolar packing
+O     O  GLY78.N         A      2.82   133 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+O1    O  HIS333.NE2      A      3.03     - | SALT BRIDGE to HIS333.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ALA210.CB       A      3.51     - | polar/apolar packing
+O3    O  GLY78.CA        A      3.43     - | polar/apolar packing
+         GLY78.O                3.46     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+O4    O  ARG150.NH1      A      3.13   133 | H-bond, good geometry (donor ARG150.NH1, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+O5    O  SER142.OG       A      3.17   101 | H-bond, good geometry (donor SER142.OG, ROTATABLE-H, acceptor 8 deg off, X-D..A 101 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C6, C7, C8, N, N1, N2, S
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY78, ARG44(B), HIS333, ALA210, ALA209, ARG150, SER142, GLY146, ASN141, VAL42(B), TRP296, ASN123(B), PHE293, PHE257, ALA147, ALA234, TRP297, GLY77, ILE43(B)
+    4.5 - 6.0 A                                          GLY79, TYR45(B), HIS208, SER143, ASP151, SER46(B), GLY140, LEU80, PHE334, SER211, GLU232, VAL149
+    6.0 - 8.0 A                                          GLU145, TRP148, PRO233, PHE36(B), HIS76, THR235, THR300, GLY179, TRP292, SER181, LYS144, ASN47(B), PRO41(B), GLY212, TYR231, PHE122(B), THR139, PHE52(B), MET178
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (25 -> 26)
+analogue SMILES: COc1cc(OC)nc(NC(=O)NS(=O)(=O)c2c(C(=O)O)cnn2C)n1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)
+   C3     CHANGED
+   C4     CHANGED
+   C5     CHANGED
+   C6     ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)
+   CL     CHANGED

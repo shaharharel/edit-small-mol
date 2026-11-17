@@ -1,0 +1,56 @@
+PAIR P001090   target C6H0Y9   tanimoto 0.570
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-12-19, 26 days BEFORE the analogue (deposited 2020-01-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(NC(=O)OCc1ccccc1)c1nc(C(=O)NCCn2cnc3c(N)ncnc32)c(O)c(=O)[nH]1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): C1, C2, C3, C4, C5, C6, C7, C8, O1, O2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  MN201.MN        A      3.00     - | near MN
+C02   C  MN201.MN        A      2.97     - | near MN [CLOSE 2.97/3.8 uncertain]
+C03   C  MN202.MN        A      3.55     - | near MN
+C04   C  MN202.MN        A      3.07     - | near MN
+C06   C  TYR24.CE2       A      3.97     - | hydrophobic contact
+C19   C  TYR24.CD2       A      3.47     - | hydrophobic contact
+C20   C  TYR24.CG        A      3.69     - | hydrophobic contact
+C21   C  TYR24.CB        A      3.60     - | hydrophobic contact
+C22   C  TYR24.CD2       A      3.76     - | hydrophobic contact
+N01   N  HIS41.CE1       A      4.00     - | polar/apolar packing
+N04   N  LYS34.CE        A      3.84     - | polar/apolar packing
+N05   N  TYR24.CE2       A      3.71     - | polar/apolar packing
+N07   N  TYR24.CD2       A      3.55     - | polar/apolar packing
+N08   N  LYS34.NZ        A      3.58     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+N09   N  LYS34.NZ        A      2.89   116 | H-bond, good geometry (donor LYS34.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 116 deg)
+O01   O  MN201.MN        A      2.26     - | METAL COORDINATION to MN
+         ILE120.O               2.71     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+O02   O  MN201.MN        A      2.15     - | METAL COORDINATION to MN
+         GLU119.OE2             2.81   113 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+O03   O  MN202.MN        A      2.16     - | METAL COORDINATION to MN
+         GLU80.OE2              3.32     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C07, C15, C16, C17, C18, N02, N03, N06
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN201*, MN202*, ILE120, HIS41, GLU119, LYS34, ASP108, GLU80, TYR24, LEU106, GLY121, GLU26, ILE38
+    4.5 - 6.0 A                                          ALA37, VAL122, ALA20, PRO107, GLU133, MET21
+    6.0 - 8.0 A                                          CYS45, GLY25, PHE105, GLU195, GLU23, ARG124, HIS146, ILE118, GLY81, TRP88, CYS39, ILE79, LEU42, ARG84, ILE147, LYS22, LEU109, THR123, ALA17, LYS134, ASN33
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (37 -> 36)
+analogue SMILES: COc1cc(CCNC(=O)c2nc(C(C)(C)NC(=O)OCc3ccccc3)[nH]c(=O)c2O)ccc1O
+site_of_change -- which rows above the edit touches:
+   C06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C18    CHANGED
+   C19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C21    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C22    CHANGED
+   N05    CHANGED
+   N06    CHANGED
+   N07    CHANGED
+   N08    CHANGED
+   N09    CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- ILE38. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

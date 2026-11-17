@@ -1,0 +1,27 @@
+PAIR P000887   target B3Y6A6   tanimoto 0.615
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-10-06, about 10 months BEFORE the analogue (deposited 2024-08-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CO[C@@H]1C(O)O[C@H](CO)[C@@H](OP(=O)(O)O)[C@@H]1O
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O52
+atom  el faces           chain  dist   ang | interaction (never truncated)
+O55   O  LYS122.NZ       C      3.32     - | SALT BRIDGE to LYS122.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O56   O  LYS122.NZ       C      3.31     - | SALT BRIDGE to LYS122.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P51   P  LYS122.NZ       C      3.96     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C2, C3, C4, C48, C5, C6, O3, O4, O47, O5, O54, OXT
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS122, SER120, PHE121
+    4.5 - 6.0 A                                          SER415(B), LYS341(A)
+    6.0 - 8.0 A                                          LYS58, LYS388(B), LYS362(A), SER57, GLY123, GLY363(A), GLY389(B), PHE119, ILE124, SER416(B), TYR296(A)
+    (X) = on chain X, not the ligand's own chain C
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (17): a substitution or a relocation, not a change in size
+analogue SMILES: CO[C@@H]1C(O)O[C@H](COP(=O)(O)O)[C@@H](O)[C@@H]1O
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   O4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   P51    MOVED (this atom is kept but its attachment point differs in the analogue)

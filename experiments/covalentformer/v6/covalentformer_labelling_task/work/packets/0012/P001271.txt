@@ -1,0 +1,42 @@
+PAIR P001271   target P00491   tanimoto 0.745
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]cnc2c(Sc3ccccc3OCP(=O)(O)O)c[nH]c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  HIS257.CD2      A      3.85     - | hydrophobic contact
+C12   C  PHE159.CZ       B      3.45     - | hydrophobic contact
+C13   C  TYR88.OH        A      3.98     - | polar/apolar packing
+C16   C  HIS86.NE2       A      3.56     - | polar/apolar packing
+C2    C  PHE200.CD1      A      3.51     - | hydrophobic contact
+C21   C  THR242.OG1      A      3.35     - | polar/apolar packing
+C23   C  GLY118.N        A      3.30     - | polar/apolar packing
+C4    C  GLU201.OE2      A      3.24     - | polar/apolar packing
+C6    C  VAL217.O        A      3.50     - | polar/apolar packing
+C7    C  ALA116.O        A      3.91     - | polar/apolar packing
+N22   N  ASN243.OD1      A      2.75   123 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 4 deg off, X-D..A 123 deg)
+N3    N  GLU201.OE1      A      2.63   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 9 deg off, X-D..A 110 deg)
+N5    N  MET219.CE       A      3.45     - | polar/apolar packing
+         VAL217.O               3.47     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs VAL acceptor]
+O1    O  ASN243.ND2      A      2.94   118 | H-bond, good geometry (donor ASN243.ND2, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+O18   O  HIS86.NE2       A      2.90     - | SALT BRIDGE to HIS86.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O19   O  ALA116.N        A      3.01   108 | H-bond, good geometry (donor ALA116.N, FIXED-H, acceptor 13 deg off, X-D..A 108 deg)
+O20   O  SER220.OG       A      2.52    99 | H-bond, good geometry (donor SER220.OG, ROTATABLE-H, acceptor 11 deg off, X-D..A 99 deg)
+P17   P  HIS86.NE2       A      3.66     - | polar/apolar packing
+S8    S  ALA116.O        A      3.21     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C14, C9, O15
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER220, GLU201, ASN243, HIS86, ALA116, ARG84, GLY118, VAL245, THR242, ASN115, SER33, MET219, PHE159(B), VAL217, PHE200, HIS257, GLY218, ALA117, TYR88, VAL260, GLY32
+    4.5 - 6.0 A                                          TYR192, ALA255, THR114, VAL195, THR221, CYS31, GLY119, PRO198, LYS244, SER199, LEU240
+    6.0 - 8.0 A                                          GLU259, ASN256, CYS206, ILE246, ARG158(B), PHE85, LEU209, ILE241, GLY197, VAL193, LEU120, ILE30, GLY83, GLU224, GLY34, LEU261, ALA216, GLU258, GLU89, PHE238, SER239, ALA196, MET194, VAL113
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1cccc(Sc2c[nH]c3c(=O)[nH]cnc23)c1OCP(=O)(O)O
+EDIT: the analogue adds 2 heavy atoms to the input molecule (23 -> 25)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)

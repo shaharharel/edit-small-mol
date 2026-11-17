@@ -1,0 +1,50 @@
+PAIR P000650   target P31947   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-11-14, 55 days BEFORE the analogue (deposited 2021-01-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(-n2ccnc2-c2ccccc2)cc1C(F)(F)F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LYS122.NZ       A      1.43     - | COVALENT BOND to LYS122.NZ
+C02   C  TRP73.CD2       P      3.60     - | hydrophobic contact [INDEP, LYS122 excl]
+C03   C  TRP73.NE1       P      3.48     - | polar/apolar packing [INDEP, LYS122 excl]
+C04   C  TRP73.NE1       P      3.30     - | polar/apolar packing
+C05   C  TRP73.CZ2       P      3.49     - | hydrophobic contact
+C07   C  PRO167.CB       A      3.65     - | hydrophobic contact
+C09   C  ASN42.ND2       A      3.50     - | polar/apolar packing
+C10   C  ASN42.ND2       A      3.25     - | polar/apolar packing
+C11   C  ASN42.OD1       A      3.97     - | polar/apolar packing
+C12   C  ILE168.CB       A      3.99     - | hydrophobic contact
+C15   C  PRO167.CB       A      3.95     - | hydrophobic contact
+C16   C  TRP73.CZ2       P      3.87     - | hydrophobic contact
+C17   C  TRP73.CZ2       P      3.43     - | hydrophobic contact
+C18   C  TRP73.CH2       P      3.75     - | hydrophobic contact [INDEP, LYS122 excl]
+C19   C  PHE119.CE2      A      3.75     - | hydrophobic contact
+F20   F  PHE119.CE2      A      2.87     - | hydrophobic contact
+F21   F  ASN42.OD1       A      3.17     - | polar/apolar packing
+F22   F  TRP73.CZ3       P      2.99     - | hydrophobic contact
+N06   N  PRO167.CB       A      3.80     - | polar/apolar packing
+N14   N  PRO167.CB       A      3.76     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS122, PHE119, TRP73(P), SER45, ASN42, PRO167, ILE168, ILE219, GLY171, GLU115
+    4.5 - 6.0 A                                          ASP215, LYS49, LEU172, ASN175, ARG41, ASP126, MET123, LEU170, ASN166, VAL46
+    6.0 - 8.0 A                                          LEU218, ARG169, GLU39, SER216, GLN75(P), ARG74(P), LEU43, LEU174, LYS214, TYR120, VAL118, LEU44, MET162, SER37, LEU222, ALA173, SER212, ASP211, SER116
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (22 -> 21)
+analogue SMILES: COc1cc(-n2ccnc2-c2ccccc2)ccc1C=O
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C01    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C19    CHANGED
+   F20    CHANGED
+   F21    CHANGED
+   F22    CHANGED

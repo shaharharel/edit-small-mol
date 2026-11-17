@@ -1,0 +1,54 @@
+PAIR P001964   target P00533   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-08-27, 1 day BEFORE the analogue (deposited 2020-08-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(Nc1nccs1)[C@@H](c1cc(F)ccc1O)N1Cc2ccccc2C1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASP855.CA       D      3.59     - | hydrophobic contact
+C03   C  PHE856.CZ       D      3.43     - | hydrophobic contact
+C04   C  CYS775.O        D      3.34     - | polar/apolar packing
+C05   C  LEU777.N        D      3.73     - | polar/apolar packing
+C08   C  ASP855.OD1      D      3.72     - | polar/apolar packing
+C09   C  ASP855.OD1      D      3.25     - | polar/apolar packing
+C10   C  ASP855.OD1      D      3.32     - | polar/apolar packing
+C12   C  MET790.SD       D      3.49     - | polar/apolar packing
+C14   C  VAL726.CG1      D      3.44     - | hydrophobic contact
+C15   C  ALA743.O        D      3.26     - | polar/apolar packing
+C19   C  LEU788.CD1      D      3.37     - | hydrophobic contact
+C20   C  LEU788.CD1      D      3.32     - | hydrophobic contact
+C21   C  LEU788.CD1      D      3.57     - | hydrophobic contact
+C22   C  ILE759.CG2      D      3.69     - | hydrophobic contact
+C23   C  ILE759.O        D      3.40     - | polar/apolar packing
+C24   C  ALA763.CA       D      3.82     - | hydrophobic contact
+C25   C  LEU858.CD2      D      3.78     - | hydrophobic contact
+C26   C  LEU858.CD2      D      3.97     - | hydrophobic contact
+F06   F  ARG776.C        D      3.05     - | hydrophobic contact
+N11   N  ASP855.OD1      D      2.62   106 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 106 deg)
+N13   N  LYS745.NZ       D      3.24   137 | H-bond, good geometry (donor LYS745.NZ, ROTATABLE-H, acceptor 28 deg off, X-D..A 137 deg)
+N18   N  LEU858.CD2      D      3.79     - | polar/apolar packing
+O01   O  PHE856.O        D      2.70   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 119 deg)
+O17   O  LEU788.CB       D      3.53     - | polar/apolar packing
+O27   O  LYS745.CD       D      3.44     - | polar/apolar packing
+S16   S  LEU788.O        D      3.43     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP855, PHE856, ARG776, LEU777, LYS745, ALA743, LEU788, CYS775, LEU858, ILE759, VAL726, MET790, ILE744, ANP1101*, ALA763, MET766, THR854, GLU762, LEU747
+    4.5 - 6.0 A                                          ILE789, GLY857, LEU778, LEU760, ILE780, ILE853, VAL769, PHE723, TYR727, GLU758
+    6.0 - 8.0 A                                          VAL774, MG1102*, VAL786, GLN791, ALA767, TYR764, LEU844, THR725, GLU746, ASP761, GLY779, VAL742, GLN787, LEU718, HIS835, ASN842, GLY724, VAL765, LEU828, LEU704, LEU792, ASN756, ALA755, MET793, LEU833, LYS728, SER768
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 13 heavy atoms to the input molecule (27 -> 40)
+analogue SMILES: CN1CCC(c2ccc(-c3ccc4c(c3)C(=O)N([C@@H](C(=O)Nc3nccs3)c3cc(F)ccc3O)C4)cc2)CC1
+site_of_change -- which rows above the edit touches:
+   C22    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,32 @@
+PAIR P000933   target C7C422   tanimoto 0.714
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1c(CP(=O)(O)O)c2ccc(Br)cc2n(CC2CCCC2)c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  HIS250.CG       A      3.24     - | hydrophobic contact
+C04   C  ZN304.ZN        A      3.50     - | near ZN
+C09   C  GLY219.CA       A      4.00     - | hydrophobic contact
+C10   C  ASN220.N        A      3.38     - | polar/apolar packing
+C11   C  ASN220.N        A      3.27     - | polar/apolar packing
+C12   C  GLY219.CA       A      3.83     - | hydrophobic contact
+C18   C  PHE70.CD1       A      3.64     - | hydrophobic contact
+C22   C  PHE70.CD1       A      3.95     - | hydrophobic contact
+O06   O  ZN304.ZN        A      1.82     - | METAL COORDINATION to ZN
+         HIS250.NE2             3.03     - | polar partner: SALT BRIDGE to HIS250.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O07   O  LYS211.NZ       A      2.77     - | SALT BRIDGE to LYS211.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O08   O  ASN220.N        A      3.08   104 | H-bond, good geometry (donor ASN220.N, FIXED-H, acceptor 13 deg off, X-D..A 104 deg)
+P05   P  ZN304.ZN        A      3.06     - | near ZN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): BR13, C02, C03, C14, C15, C17, C19, C20, C21, C23, N16, O24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN304*, LYS211, HIS250, ASN220, GLY219, HIS189, CYS208, PHE70, LEU218
+    4.5 - 6.0 A                                          VAL73, SER217, GLY69, ASP124, SER249, ALA74, ASN110(B), ZN303*, LEU221, ILE210
+    6.0 - 8.0 A                                          LEU209, SER251, GLY207, GLY71, HIS122, HIS120, TRP93, TYR229, MET67, LYS125, LYS216, ALA72, ASP212, ALA215, SER75, GLY222, GLN107(B)
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+analogue SMILES: Cc1c(CP(=O)(O)O)c2cc(F)c(Br)cc2n(CC2CCCC2)c1=O
+site_of_change -- which rows above the edit touches:
+   C11    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,48 @@
+PAIR P000305   target P03366   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=CC(=O)N(C)CCOc1cc(Cl)ccc1Oc1cc(Cl)cc(C#N)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR181.CE2      A      3.70     - | hydrophobic contact
+C10   C  TYR188.CD2      A      3.48     - | hydrophobic contact
+C11   C  LEU100.CD1      A      3.65     - | hydrophobic contact
+C12   C  VAL106.CG2      A      3.70     - | hydrophobic contact
+C13   C  LYS101.O        A      3.37     - | polar/apolar packing
+C14   C  TYR318.CE2      A      3.58     - | hydrophobic contact
+C15   C  LYS103.N        A      2.99     - | polar/apolar packing
+C16   C  VAL106.CG2      A      3.86     - | hydrophobic contact
+C17   C  PRO236.CA       A      3.41     - | hydrophobic contact
+C18   C  LYS103.O        A      2.86     - | polar/apolar packing
+C19   C  LYS101.O        A      3.48     - | polar/apolar packing
+C2    C  TYR181.CE2      A      3.56     - | hydrophobic contact
+C3    C  TYR188.O        A      3.51     - | polar/apolar packing
+C4    C  VAL106.CG2      A      3.75     - | hydrophobic contact
+C5    C  TYR188.CB       A      3.72     - | hydrophobic contact
+C6    C  TYR188.CG       A      3.88     - | hydrophobic contact
+C7    C  TYR188.CD1      A      3.58     - | hydrophobic contact
+C8    C  TYR188.CE1      A      3.64     - | hydrophobic contact
+C9    C  TYR188.CD2      A      3.50     - | hydrophobic contact
+CL1   Cl LYS103.CE       A      3.38     - | hydrophobic contact
+CL2   Cl TYR188.CD2      A      3.86     - | hydrophobic contact
+N1    N  PHE227.CB       A      3.46     - | polar/apolar packing
+N2    N  TYR318.CE2      A      3.76     - | polar/apolar packing
+O1    O  VAL106.CG1      A      3.31     - | polar/apolar packing
+O2    O  VAL106.CG2      A      3.72     - | polar/apolar packing
+O3    O  HIS235.O        A      3.94     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS103, VAL106, LYS101, PRO236, VAL179, LYS102, PHE227, TYR188, VAL108, TYR181, TYR318, LEU100, LEU234, PRO95, HIS235, TRP229, LYS104, GLY190, VAL189
+    4.5 - 6.0 A                                          SER105, PRO225, ASP237, GLU138(B), ILE180, LEU228, THR107
+    6.0 - 8.0 A                                          TYR183, SER191, ASP186, PRO97, ASN136(B), HIS96, LEU187, LYS238, LYS223, ASP192, ASN137(B), ILE178, ILE94, GLN182, PRO226, GLY99, TRP239, MET230, TYR319, LEU109, TYR232, GLN222
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (26 -> 29)
+analogue SMILES: C=CC(=O)N(C)CCOc1cc(Cl)ccc1Oc1cccc2cc(C#N)ccc12
+site_of_change -- which rows above the edit touches:
+   C10    ATTACHMENT POINT (new group added here)
+   C11    ATTACHMENT POINT (new group added here)
+   C6     ATTACHMENT POINT (new group added here)
+   C7     ATTACHMENT POINT (new group added here)
+   CL2    CHANGED

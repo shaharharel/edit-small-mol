@@ -1,0 +1,31 @@
+PAIR P001591   target P02766   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CCON=Cc1ccccc1C(F)(F)F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  THR119.OG1      A      3.32     - | polar/apolar packing
+C10   C  LYS15.CD        A      3.97     - | hydrophobic contact
+C2    C  THR119.OG1      A      3.78     - | polar/apolar packing
+C5    C  LEU110.CD2      A      3.93     - | hydrophobic contact
+C6    C  SER117.CB       A      3.08     - | hydrophobic contact
+N8    N  ALA108.CB       A      3.88     - | polar/apolar packing
+O13   O  LYS15.CD        A      3.24     - | polar/apolar packing
+O14   O  THR106.CG2      A      3.63     - | polar/apolar packing
+O9    O  LEU17.CD1       A      3.96     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C15, C3, C4, C7, F16, F17, F18
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER117, LYS15, THR119, THR106, VAL121, ALA108, LEU110, LEU17, THR118, ALA109
+    4.5 - 6.0 A                                          SER115(B), TYR116(B)
+    6.0 - 8.0 A                                          GLU54, ILE107, TYR116, ALA120, SER117(B), MET13, VAL14, VAL16, LEU111, TYR114(B), TYR105, VAL122, GLY53
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CS(=O)(=O)NC(=O)CCO/N=C/c1ccccc1C(F)(F)F
+EDIT: the analogue adds 4 heavy atoms to the input molecule (18 -> 22)
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   O14    CHANGED

@@ -1,0 +1,48 @@
+PAIR P001956   target Q9ZAU3   tanimoto 0.800
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-04-04, about 4 months BEFORE the analogue (deposited 2025-08-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cccc2c1C(=O)c1c(O)c3c(c(O)c1C2=O)C[C@@](O)(C(C)=O)C[C@@H]3O[C@H]1C[C@H](N)[C@H](O)[C@H](C)O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  THR94.CB        A      3.86     - | hydrophobic contact
+C13   C  HEM501.NA       A      3.89     - | contact with cofactor HEM
+C14   C  HEM501.CBA      A      3.84     - | contact with cofactor HEM
+C15   C  HEM501.C4D      A      3.95     - | contact with cofactor HEM
+C16   C  ALA261.CB       A      3.59     - | hydrophobic contact
+C17   C  ILE96.CG2       A      3.66     - | hydrophobic contact
+C2    C  TYR253.CE2      A      3.63     - | hydrophobic contact
+C2'   C  ASP84.OD1       A      3.81     - | polar/apolar packing
+C20   C  GLY257.CA       A      3.74     - | hydrophobic contact
+C21   C  TYR253.CE1      A      3.61     - | hydrophobic contact
+C3    C  TYR253.CZ       A      3.42     - | hydrophobic contact
+C3'   C  ASP84.OD1       A      3.64     - | polar/apolar packing
+C4    C  GLY257.CA       A      3.40     - | hydrophobic contact
+C4'   C  ALA409.O        A      3.58     - | polar/apolar packing
+C5    C  GLY257.CA       A      3.37     - | hydrophobic contact
+C6    C  GLY257.CA       A      3.83     - | hydrophobic contact
+C6'   C  ALA409.O        A      3.63     - | polar/apolar packing
+C9    C  ALA261.CB       A      3.79     - | hydrophobic contact
+N3'   N  ASP84.OD1       A      2.82     - | SALT BRIDGE to ASP84.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O12   O  LEU309.CD1      A      3.40     - | polar/apolar packing
+O13   O  HEM501.NA       A      3.02     - | contact with cofactor HEM
+O17   O  HEM501.C3D      A      3.13     - | contact with cofactor HEM
+O19   O  LEU95.CB        A      3.84     - | polar/apolar packing
+O4    O  GLY257.CA       A      3.79     - | polar/apolar packing
+O4'   O  ALA409.O        A      2.80   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 113 deg)
+O6    O  LYS185.CG       A      3.42     - | polar/apolar packing
+O8    O  PHE260.CD1      A      3.53     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C10, C11, C12, C18, C19, C5', C7, C8, O10, O5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA409, ASP84, HEM501*, ILE96, GLY257, LEU309, LYS185, TYR253, PHE260, LEU189, ALA261, THR265, THR94, THR411, GLY82, PHE93, LEU95, GLY188, VAL305, THR256, LEU184
+    4.5 - 6.0 A                                          GLN410, MET254, ASP264, ASP81, LEU83, LEU258, TYR307, CYS369
+    6.0 - 8.0 A                                          ALA186, LEU187, PRO304, LEU90, THR308, HIS110, ILE255, PRO86, PRO306, ALA97, ILE370, GLY262, THR361, GLY408, VAL252, VAL181, ILE334, LEU106, TRP310, LYS67, HIS367, ALA412, ILE259, PHE362, GLN250, ASP80, GLY190, ARG91, THR266, LYS407, ARG413, PHE13, VAL183, GLY363, ILE85, SER268, SER182
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (38 -> 37)
+analogue SMILES: CC[C@]1(O)Cc2c(O)c3c(c(O)c2[C@@H](O[C@H]2C[C@H](N)[C@H](O)[C@H](C)O2)C1)C(=O)c1c(OC)cccc1C3=O
+site_of_change -- which rows above the edit touches:
+   O13    CHANGED

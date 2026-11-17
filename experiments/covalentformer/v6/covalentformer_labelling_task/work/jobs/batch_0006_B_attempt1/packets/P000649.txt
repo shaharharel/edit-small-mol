@@ -1,0 +1,38 @@
+PAIR P000649   target Q6P988   tanimoto 0.533
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCc1cn(-c2ccc(Cl)c(C(F)(F)F)c2Cl)nn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE268.CE2      A      3.32     - | hydrophobic contact
+C05   C  SER232.OG       A      3.78     - | polar/apolar packing
+C06   C  SER232.OG       A      3.57     - | polar/apolar packing
+C08   C  PHE268.CZ       A      3.56     - | hydrophobic contact
+C09   C  PHE268.CE2      A      3.37     - | hydrophobic contact
+C10   C  THR236.OG1      A      3.31     - | polar/apolar packing
+C11   C  PHE268.CD2      A      3.33     - | hydrophobic contact
+C13   C  PHE268.CD2      A      3.43     - | hydrophobic contact
+C14   C  PRO287.CB       A      3.79     - | hydrophobic contact
+C18   C  PHE268.CE2      A      3.51     - | hydrophobic contact
+CL12  Cl PHE319.O        A      3.49     - | polar/apolar packing
+CL19  Cl TRP128.CZ3      A      3.44     - | hydrophobic contact
+F15   F  PRO287.CB       A      3.32     - | hydrophobic contact
+F16   F  TYR129.OH       A      3.46     - | polar/apolar packing
+F17   F  PHE268.CG       A      3.06     - | hydrophobic contact
+N02   N  PHE268.CZ       A      3.87     - | polar/apolar packing
+N03   N  ALA233.CB       A      3.48     - | polar/apolar packing
+         ALA233.N               3.57   118 | polar partner: polar contact, geometry poor (donor ALA233.N, FIXED-H, acceptor 72 deg off, X-D..A 118 deg)
+N04   N  TRP128.N        A      2.98    86 | H-bond, good geometry (donor TRP128.N, FIXED-H, acceptor 34 deg off, X-D..A 86 deg)
+O07   O  SER232.OG       A      2.69   109 | H-bond, good geometry (donor SER232.OG, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER232, TRP128, PHE268, THR236, PRO287, PHE320, TYR129, ALA233, PHE319, GLY127, VAL346, ALA342, ILE291, VAL187
+    4.5 - 6.0 A                                          GLN343, GLY126, LEU269, ALA290, GLY266, SER265, CYS285, THR288, ALA286, TYR182, ASP340, SER231
+    6.0 - 8.0 A                                          GLY234, ASP270, TRP316, GLY321, THR282, ILE283, TRP267, GLY237, THR345, GLY235, ASN271, CYS318, GLU341, HIS389, ILE391, ASP347, LEU240, LEU344, ASN317, ARG139, GLU289, GLU125, TRP298
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (19 -> 17)
+analogue SMILES: FC(F)(F)c1c(Cl)ccc(-n2ccnn2)c1Cl
+site_of_change -- which rows above the edit touches:
+   C06    CHANGED
+   O07    CHANGED

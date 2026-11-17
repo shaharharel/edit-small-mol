@@ -378,12 +378,16 @@ def train(args, rw):
     # (REWARD_PROFILE) rather than a flag, which makes it exactly the sort of thing that goes
     # unrecorded and leaves two runs' curves incomparable for reasons nobody can reconstruct.
     active = {k: v for k, v in sorted(rw.WEIGHTS.items()) if v}
-    print('[grpo] reward profile %s  MIN_CLAIMS=%d  single_step<=%d  weights %s'
-          % (rw.PROFILE, rw.MIN_CLAIMS, rw.SINGLE_STEP_MAX,
+    print('[grpo] reward profile %s  MIN_CLAIMS=%d  single_step<=%d  words<=%d  weights %s'
+          % (rw.PROFILE, rw.MIN_CLAIMS, rw.SINGLE_STEP_MAX, rw.WORD_BUDGET_MAX,
              ' '.join('%s=%.2f' % kv for kv in active.items())))
     logf.write(json.dumps({'step': -1, 'reward_profile': rw.PROFILE,
                            'min_claims': rw.MIN_CLAIMS,
                            'single_step_max': rw.SINGLE_STEP_MAX,
+                           # also an environment variable (REWARD_WORD_BUDGET), and it moved from
+                           # 35 to 70 on 2026-10-29, so a run that does not record it cannot be
+                           # compared to one either side of that change.
+                           'word_budget_max': rw.WORD_BUDGET_MAX,
                            'weights': active, 'args': vars(args)}) + '\n')
     logf.flush()
 

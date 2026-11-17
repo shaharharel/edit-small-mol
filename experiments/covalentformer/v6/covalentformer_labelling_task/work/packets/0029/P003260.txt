@@ -1,0 +1,29 @@
+PAIR P003260   target P02766   tanimoto 0.703
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CCON=C1c2ccccc2-c2ccccc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU17.CD1       A      3.53     - | hydrophobic contact
+C11   C  LEU17.CD1       A      3.01     - | hydrophobic contact
+C12   C  LEU17.CD1       A      3.67     - | hydrophobic contact
+C18   C  LEU110.CD2      A      3.84     - | hydrophobic contact
+C7    C  ALA108.CB       A      3.33     - | hydrophobic contact
+C8    C  ALA108.CB       A      3.58     - | hydrophobic contact
+O20   O  LEU110.CD2      A      2.77     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C13, C16, C17, C2, C3, C4, C5, C6, C9, N14, O15, O19
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU110, LEU17, ALA108, VAL121, LYS15, THR106, SER117
+    4.5 - 6.0 A                                          THR119
+    6.0 - 8.0 A                                          ILE107, GLU54, ALA109, ALA120, ALA19, SER52, VAL16, LEU111, SER115(B), THR118, PRO24, SER23, VAL14, SER117(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)CNC(=O)CCON=C1c2ccccc2-c2ccccc21
+EDIT: the analogue adds 4 heavy atoms to the input molecule (20 -> 24)
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)
+   O19    CHANGED

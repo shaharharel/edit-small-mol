@@ -1,0 +1,42 @@
+PAIR P000727   target P54645   tanimoto 0.651
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1c[nH]c2cc(Cl)c(-c3ccc(C4(O)CCC4)cc3)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ILE46.CD1       A      3.91     - | hydrophobic contact
+C10   C  VAL113.CG2      B      3.66     - | hydrophobic contact
+C11   C  VAL113.CG2      B      3.58     - | hydrophobic contact
+C12   C  LYS31.CE        A      3.61     - | hydrophobic contact
+C13   C  LYS31.CD        A      3.67     - | hydrophobic contact
+C14   C  LYS31.CD        A      3.83     - | hydrophobic contact
+C15   C  LYS31.NZ        A      3.81     - | polar/apolar packing
+C16   C  THR106.CG2      B      3.98     - | hydrophobic contact
+C17   C  THR106.CG2      B      3.68     - | hydrophobic contact
+C18   C  LEU18.O         A      3.38     - | polar/apolar packing
+C2    C  VAL113.CG1      B      3.97     - | hydrophobic contact
+C3    C  ASP88.OD2       A      3.62     - | polar/apolar packing
+C6    C  ILE46.CG2       A      3.65     - | hydrophobic contact
+C7    C  ARG83.NH1       B      3.41     - | polar/apolar packing
+C9    C  VAL113.CG1      B      3.88     - | hydrophobic contact
+CL1   Cl VAL81.CG1       B      3.75     - | hydrophobic contact
+N1    N  ASP88.OD1       A      2.72   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 121 deg)
+O1    O  LYS31.NZ        A      2.81   113 | H-bond, good geometry (donor LYS31.NZ, ROTATABLE-H, acceptor 4 deg off, X-D..A 113 deg)
+O2    O  LYS29.NZ        A      3.34     - | SALT BRIDGE to LYS29.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C19, C4, C5, C8, O3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP88, LYS31, ARG83(B), LYS29, LEU18, GLY19, VAL113(B), ASP108(B), ILE46, THR106(B), VAL81(B), VAL11, ILE115(B), ASN111(B), PHE90, ARG107(B), ASN48
+    4.5 - 6.0 A                                          ASP20, THR21, LEU47, ALA114(B)
+    6.0 - 8.0 A                                          PHE82(B), ILE17, GLN109(B), PHE112(B), ARG10, GLY28, SER87, VAL32, ILE89, LYS12, ARG49, LYS51, THR85, ILE13, LEU105(B), ASN110(B), THR80(B), THR85(B), VAL30, VAL44, VAL24, PHE27
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O[C@@H]1O[C@H](C(=O)O)[C@@H](O)[C@H](O)[C@H]1O)c1c[nH]c2cc(Cl)c(-c3ccc(C4(O)CCC4)cc3)cc12
+EDIT: the analogue adds 12 heavy atoms to the input molecule (24 -> 36)
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 5).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   O2     ATTACHMENT POINT (new group added here)

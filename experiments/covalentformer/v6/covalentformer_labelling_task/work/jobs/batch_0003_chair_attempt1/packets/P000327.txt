@@ -1,0 +1,46 @@
+PAIR P000327   target P29476   tanimoto 0.682
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N=C(Nc1cccc(CNCCc2ccc(-c3ccccc3)cc2CN)c1)c1ccco1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLY586.N        A      3.15     - | polar/apolar packing
+C03   C  PRO565.O        A      3.11     - | polar/apolar packing
+C04   C  PRO565.O        A      3.27     - | polar/apolar packing
+C05   C  PRO565.CB       A      3.77     - | hydrophobic contact
+C06   C  GLU592.OE2      A      3.35     - | polar/apolar packing
+C11   C  GLU592.OE1      A      3.45     - | polar/apolar packing
+C12   C  HEM801.C1A      A      3.62     - | contact with cofactor HEM
+C13   C  HEM801.C4D      A      3.39     - | contact with cofactor HEM
+C14   C  VAL567.CG2      A      3.35     - | hydrophobic contact
+C15   C  VAL567.CG2      A      3.51     - | hydrophobic contact
+C16   C  GLU592.OE1      A      3.47     - | polar/apolar packing
+C17   C  HEM801.O2A      A      3.47     - | contact with cofactor HEM
+C19   C  HEM801.O2A      A      3.54     - | contact with cofactor HEM
+C20   C  HEM801.O2A      A      3.59     - | contact with cofactor HEM
+N07   N  GLU592.OE1      A      2.67   113 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 113 deg)
+N08   N  GLU592.OE2      A      2.67   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+N18   N  HEM801.O2A      A      2.87     - | contact with cofactor HEM
+N28   N  MET336.CE       A      3.80     - | polar/apolar packing
+         ARG596.NH2             3.83     - | polar partner: polar/apolar packing
+O01   O  HEM801.C4B      A      3.17     - | contact with cofactor HEM
+         HEM801.NB              3.21     - | polar partner: contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C21, C22, C23, C24, C25, C26, C27, C31, C32, C33, C34, C35, C36
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU592, HEM801*, TRP587, PRO565, GLY586, VAL567, PHE584, SER585, MET336, TRP678, ARG596, TYR588, ALA566, MET589
+    4.5 - 6.0 A                                          GLN478, TYR706, MET570, LEU337, ASP600, ASN569
+    6.0 - 8.0 A                                          ALA497, CYS415, LEU564, SER477, ASP709, ALA458, ARG603, SER457, TRP409, ARG481, ARG414, SER602, PRO583, SER568, VAL416, VAL649, GLY417, GLY590, HIS445, PRO496, GLY563
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N=C(Nc1cccc(CNCCc2ccc(-c3ccccc3)cc2CN)c1)c1cncs1
+EDIT: same heavy-atom count as the input molecule (32): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C02    CHANGED
+   C03    CHANGED
+   C04    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C05    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O01    CHANGED

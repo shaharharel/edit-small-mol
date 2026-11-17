@@ -1,0 +1,37 @@
+PAIR P000001   target Q6PL18   tanimoto 0.522
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-02, 47 days BEFORE the analogue (deposited 2022-03-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=CCNC(=O)[C@H](CCC(N)=O)NC(C)=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU1061.CD2     AAA    4.21     - | no contact within 4.0 A (nearest protein atom is 4.21 A away) [INDEP, CYS1079 excl]
+C10   C  ARG1072.CB      AAA    3.61     - | hydrophobic contact
+C2    C  CYS1079.SG      AAA    1.73     - | COVALENT BOND to CYS1079.SG
+C3    C  ARG1075.O       AAA    3.82     - | polar/apolar packing [INDEP, CYS1079 excl]
+C5    C  ARG1072.O       AAA    3.76     - | polar/apolar packing
+C7    C  ARG1075.NH2     AAA    2.76     - | polar/apolar packing [CLOSE 2.76/3.2 uncertain]
+C8    C  ARG1075.NH2     AAA    3.04     - | polar/apolar packing
+C9    C  HIS1076.CD2     AAA    3.68     - | hydrophobic contact
+N1    N  ARG1075.CB      AAA    3.94     - | polar/apolar packing [INDEP, CYS1079 excl]
+N2    N  ARG1075.NH2     AAA    3.37     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+N3    N  HIS1076.CD2     AAA    3.11     - | polar/apolar packing
+O2    O  ARG1075.NE      AAA    3.60   102 | H-bond, good geometry (donor ARG1075.NE, FIXED-H, acceptor 19 deg off, X-D..A 102 deg)
+O3    O  HIS1076.CD2     AAA    3.77     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C6, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS1079, ARG1075, HIS1076, ARG1072, LEU1061
+    4.5 - 6.0 A                                          LEU1073, CYS1057, ARG1082, ASP1071, ASP1066, ALA1078
+    6.0 - 8.0 A                                          ALA1080, ARG1077, PRO1069, ASP1083, ARG1067, PRO1065, ILE1074, ASN1064, ASP1068
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (16 -> 19)
+analogue SMILES: C=CCNC(=O)[C@H](Cc1ccc(O)cc1)NC(C)=O
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)
+   C7     CHANGED
+   C8     CHANGED
+   N2     CHANGED
+   O2     CHANGED

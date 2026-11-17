@@ -1,0 +1,58 @@
+PAIR P003411   target A0A1S0WIC1   tanimoto 0.780
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-06-26, 1 day BEFORE the analogue (deposited 2019-06-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N1CCc2cc(S(=O)(=O)N3CCN(c4cccc(C(F)(F)F)c4)CC3)ccc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE82.CZ        A      3.62     - | hydrophobic contact
+C04   C  MET156.SD       A      3.73     - | polar/apolar packing
+C05   C  ALA153.CB       A      3.66     - | hydrophobic contact
+C07   C  TRP46.O         A      3.35     - | polar/apolar packing
+C08   C  LEU83.CD1       A      3.65     - | hydrophobic contact
+C13   C  ARG80.O         A      3.58     - | polar/apolar packing
+C14   C  ASN79.O         A      3.16     - | polar/apolar packing
+C15   C  ARG80.NH1       A      3.50     - | polar/apolar packing
+C16   C  ARG80.NH1       A      3.68     - | polar/apolar packing
+C17   C  ARG157.CG       A      3.69     - | hydrophobic contact
+C18   C  SER160.OG       A      3.36     - | polar/apolar packing
+C19   C  SER160.OG       A      3.27     - | polar/apolar packing
+C21   C  PHE128.CE2      A      3.39     - | hydrophobic contact
+C23   C  TYR125.CD1      A      3.57     - | hydrophobic contact
+C24   C  PHE141.CD1      A      3.61     - | hydrophobic contact
+C25   C  PHE141.CD1      A      3.61     - | hydrophobic contact
+C26   C  PHE141.CB       A      3.53     - | hydrophobic contact
+C27   C  PHE141.CB       A      3.85     - | hydrophobic contact
+C28   C  PHE141.CD1      A      3.96     - | hydrophobic contact
+F30   F  ILE137.CG2      A      3.44     - | hydrophobic contact
+F31   F  PHE141.CD1      A      3.40     - | hydrophobic contact
+N06   N  ALA153.CB       A      3.78     - | polar/apolar packing
+N20   N  PHE128.CE2      A      3.45     - | polar/apolar packing
+         ARG80.NH1              3.69     - | polar partner: polar/apolar packing
+O10   O  TRP46.N         A      3.14   103 | H-bond, good geometry (donor TRP46.N, FIXED-H, acceptor 16 deg off, X-D..A 103 deg)
+O11   O  ARG157.NH1      A      2.44   143 | H-bond, good geometry (donor ARG157.NH1, ROTATABLE-H, acceptor 23 deg off, X-D..A 143 deg)
+O22   O  ASN79.ND2       A      3.13   114 | H-bond, good geometry (donor ASN79.ND2, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+S09   S  ARG157.NH1      A      3.82     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C12, F29, N03
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG157, ASN79, TRP46, ALA45, SER160, PHE128, PHE141, ARG80, ALA153, ILE137, ILE152, TYR125, PHE82, LEU83, MET156, VAL132, GLN138, ILE47, GLU44
+    4.5 - 6.0 A                                          ALA154, LEU140, ASP81, ARG149, LYS131, HIS133
+    6.0 - 8.0 A                                          LEU144, LYS161, HIS195, LEU142, THR134, ALA158, ARG139, GLY78, ASP159, PHE43, GLY48, MN302*, ASP41, ARG129, HIS150, ASP116, TRP136, GLY124, ARG155, ASN164, ASP122, PRO135, LEU126, ILE148, HIS114
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (31 -> 32)
+analogue SMILES: CC(=O)N1CCc2cc(S(=O)(=O)N3CCN(c4cc(Cl)cc(C(F)(F)F)c4)CC3)ccc21
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C05, C07 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C27    ATTACHMENT POINT (new group added here)

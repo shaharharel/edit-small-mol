@@ -1,0 +1,47 @@
+PAIR P000338   target G0SFD1   tanimoto 0.507
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-07-13, about 14 months BEFORE the analogue (deposited 2022-09-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(-c2ccco2)ccc1NCc1ccc(CN2C[C@H](O)[C@@H](O)[C@H](O)[C@H]2CO)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  PHE421.CE2      A      3.95     - | hydrophobic contact
+C13   C  TYR725.OH       A      3.41     - | polar/apolar packing
+C14   C  PHE475.CD2      A      3.89     - | hydrophobic contact
+C2    C  ASP424.OD1      A      3.53     - | polar/apolar packing
+C20   C  ARG419.NH2      A      3.99     - | polar/apolar packing
+C3    C  GLY584.O        A      3.70     - | polar/apolar packing
+C4    C  ASP586.OD1      A      3.80     - | polar/apolar packing
+C5    C  TYR725.OH       A      3.13     - | polar/apolar packing
+C6    C  ASP424.OD2      A      3.30     - | polar/apolar packing
+C7    C  TYR725.OH       A      3.63     - | polar/apolar packing
+C8    C  PHE417.CE1      A      3.62     - | hydrophobic contact
+C9    C  PHE421.CE2      A      3.64     - | hydrophobic contact
+N1    N  TYR725.OH       A      3.84     - | polar/apolar packing
+N2    N  PHE475.CE2      A      3.95     - | polar/apolar packing
+O1    O  ASP586.OD1      A      2.72   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 20 deg off, X-D..A 130 deg)
+O2    O  GLY584.O        A      2.69   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+O3    O  ASP424.OD1      A      2.47   127 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 127 deg)
+O4    O  ASP424.OD2      A      2.64   105 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O5    O  PHE416.O        A      3.65     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C11, C12, C15, C16, C17, C18, C19, C21, C22, C23, C24, C25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP424, GLY584, ASP586, TRP423, TYR725, TRP726, PHE421, PHE798, PHE417, PHE416, PRO412, LYS470, GLU783, TRP801, PHE475, ARG419, PRO472, PRO415, TRP731
+    4.5 - 6.0 A                                          LEU585, GLU460, ARG459, VAL471, ASN484, LEU581, SER583
+    6.0 - 8.0 A                                          ASN733, LEU422, PRO418, THR795, ASP587, HIS428, SER413, ARG794, GLY800, ILE411, PRO485, CYS92, SER469, THR582, GLU425, GLY420, ARG414, CYS580, GLN784, GLU723, PHE427, GLU93
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (32 -> 33)
+analogue SMILES: Cc1cc(NCc2ccc(CN3C[C@H](O)[C@@H](O)[C@H](O)[C@H]3CO)cc2)cc(-c2cccnn2)c1
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C18    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C21    CHANGED
+   C22    ATTACHMENT POINT (new group added here)
+   C25    ATTACHMENT POINT (new group added here)
+   O5     CHANGED

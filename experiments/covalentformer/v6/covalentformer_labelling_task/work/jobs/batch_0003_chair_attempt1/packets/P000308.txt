@@ -1,0 +1,63 @@
+PAIR P000308   target Q9UQ13   tanimoto 0.289
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)[C@H](Nc1ccc2oc(=O)[nH]c2c1)c1ccccc1OCc1cc(-c2ccccc2)ccc1Cl
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG223.NH2      A      3.50     - | polar/apolar packing
+C2    C  ARG223.NH2      A      3.94     - | polar/apolar packing
+C20   C  ARG288.CD       A      3.81     - | hydrophobic contact
+C21   C  ARG288.CD       A      3.52     - | hydrophobic contact
+C22   C  GLU311.OE1      A      3.09     - | polar/apolar packing
+C23   C  GLU311.OE1      A      3.41     - | polar/apolar packing
+C24   C  LEU289.C        A      3.59     - | hydrophobic contact
+C25   C  GLY290.N        A      3.59     - | polar/apolar packing
+C26   C  ASP267.CB       A      3.59     - | hydrophobic contact
+C27   C  ASP267.CB       A      3.37     - | hydrophobic contact
+C28   C  ASP267.CB       A      3.66     - | hydrophobic contact
+C4    C  ARG292.NH2      A      3.93     - | polar/apolar packing
+C5    C  ARG292.NH2      A      3.36     - | polar/apolar packing
+C6    C  ARG292.CZ       A      3.39     - | hydrophobic contact
+C7    C  ARG292.CD       A      3.33     - | hydrophobic contact
+C8    C  ARG292.NH1      A      3.67     - | polar/apolar packing
+C9    C  GLN269.NE2      A      3.36     - | polar/apolar packing
+CL1   Cl ASP244.CB       A      3.39     - | hydrophobic contact
+N2    N  ASP267.OD1      A      2.94   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 9 deg off, X-D..A 122 deg)
+O2    O  ARG223.NH2      A      2.51     - | SALT BRIDGE to ARG223.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3    O  ASN313.ND2      A      2.89    93 | H-bond, good geometry (donor ASN313.ND2, ROTATABLE-H, acceptor 27 deg off, X-D..A 93 deg)
+O4    O  ARG292.N        A      2.86   110 | H-bond, good geometry (donor ARG292.N, FIXED-H, acceptor 10 deg off, X-D..A 110 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C3, N1, O1, O5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG223, GLY290, ARG292, GLN269, ASN313, ASP267, LEU291, GLU311, ASP244, ASN265, ARG288, THR242, LEU289, LEU266
+    4.5 - 6.0 A                                          LEU243, HIS247, LEU312, LEU268, LEU314, MET219, TYR293, SER335, ARG200, GLU315, SER221
+    6.0 - 8.0 A                                          ALA246, HIS270, THR264, SER287, ASN294, LEU220, VAL245, GLU224, THR337, GLU310, ILE241, LEU286, LEU309, ASN317, ILE263
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(C)(C(=O)O)[C@H](NC(=O)Cc1cccc(I)c1)c1ccc2oc(=O)[nH]c2c1
+EDIT: the analogue removes 8 heavy atoms from the input molecule (36 -> 28)
+*** STEREO -- A STEREOCENTRE COULD NOT BE COMPARED ACROSS THE EDIT: C2
+site_of_change -- which rows above the edit touches:
+   C1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C15    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED
+   C18    CHANGED
+   C19    CHANGED
+   C20    CHANGED
+   C21    CHANGED
+   C22    CHANGED
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C26    CHANGED
+   C27    CHANGED
+   C28    CHANGED
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL1    CHANGED
+   N1     CHANGED
+   O2     CHANGED
+   O5     MOVED (this atom is kept but its attachment point differs in the analogue)

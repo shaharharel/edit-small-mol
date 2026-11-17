@@ -1,0 +1,57 @@
+PAIR P002302   target P40337   tanimoto 0.770
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ncsc1-c1ccc(CNC(=O)[C@@H]2C[C@@H](O)CN2C(=O)[C@@H](NC(=O)C2(F)CC2)C(C)(C)C)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  HIS110.O        C      3.53     - | polar/apolar packing
+CA    C  HIS110.O        C      3.30     - | polar/apolar packing
+CAA   C  VAL181.CG2      L      3.85     - | hydrophobic contact
+CAB   C  TYR98.OH        C      3.65     - | polar/apolar packing
+CAK   C  TYR98.CE2       C      3.78     - | hydrophobic contact
+CAM   C  ILE109.CG2      C      3.40     - | hydrophobic contact
+CAN   C  PRO99.O         C      3.07     - | polar/apolar packing
+CAO   C  ASN67.OD1       C      3.50     - | polar/apolar packing
+CAP   C  TYR112.CE2      C      3.30     - | hydrophobic contact
+CAQ   C  HIS110.O        C      3.85     - | polar/apolar packing
+CAY   C  TYR112.CE1      C      3.56     - | hydrophobic contact
+CAZ   C  TYR112.CE1      C      3.76     - | hydrophobic contact
+CB    C  TRP117.CZ2      C      3.50     - | hydrophobic contact
+CBA   C  ILE109.CG2      C      3.98     - | hydrophobic contact
+CBB   C  TYR98.CE2       C      3.87     - | hydrophobic contact
+CBC   C  ILE109.CG2      C      3.75     - | hydrophobic contact
+CBD   C  ILE109.CG2      C      3.66     - | hydrophobic contact
+CBJ   C  TYR112.CZ       C      3.72     - | hydrophobic contact
+CD2   C  TYR98.OH        C      3.44     - | polar/apolar packing
+CG    C  HIS115.ND1      C      3.57     - | polar/apolar packing
+FAI   F  TYR112.OH       C      3.57     - | polar/apolar packing
+N     N  TYR98.OH        C      3.74     - | polar/apolar packing
+NAT   N  PRO99.CB        C      3.78     - | polar/apolar packing
+         PRO99.O                3.81     - | polar partner: polar/apolar packing
+NAU   N  HIS110.O        C      2.82   111 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 111 deg)
+NAV   N  TYR112.CE1      C      3.78     - | polar/apolar packing
+O     O  TYR98.OH        C      2.70   108 | H-bond, good geometry (donor TYR98.OH, ROTATABLE-H, acceptor 1 deg off, X-D..A 108 deg)
+OAF   O  HIS115.CE1      C      3.24     - | polar/apolar packing
+         HIS115.NE2             3.77     - | polar partner: polar/apolar packing
+OAG   O  TYR112.CE1      C      3.57     - | polar/apolar packing
+OD1   O  HIS115.ND1      C      2.63   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 119 deg)
+SAW   S  TYR98.CB        C      3.79     - | polar/apolar packing
+         PRO99.O                3.94     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAC, CAD, CAJ, CAL, CBG, CBI
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS115, TYR98, HIS110, SER111, PRO99, TYR112, ILE109, PHE91, ASN67, TRP117, TRP88, ARG69, VAL181(L), PHE76, ARG107, PRO86, LEU101, GLN96
+    4.5 - 6.0 A                                          THR100, GLU70, SER68, SER183(L), ARG182(L), ARG108
+    6.0 - 8.0 A                                          VAL66, PRO138, SER65, VAL84, LEU116, SER72, PRO71, ARG113, ASN90, ASN108(K), PHE119, LEU89, PRO97, GLY106, LEU85, VAL87, GLU186(L), GLY114, VAL74, ILE180(L)
+    (X) = on chain X, not the ligand's own chain C
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1ncsc1-c1ccc(CNC(=O)[C@@H]2C[C@@H](O)CN2C(=O)[C@@H](NC(=O)C2CCC2)C(C)(C)C)cc1
+EDIT: same heavy-atom count as the input molecule (36): a substitution or a relocation, not a change in size
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CAP    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CBJ    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   FAI    CHANGED

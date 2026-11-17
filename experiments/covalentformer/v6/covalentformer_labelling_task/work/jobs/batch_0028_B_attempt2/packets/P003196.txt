@@ -1,0 +1,27 @@
+PAIR P003196   target Q8II73   tanimoto 0.400
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(N)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR264.OH       A      3.26     - | polar/apolar packing
+C2    C  TYR264.CE1      A      3.46     - | hydrophobic contact
+C3    C  GLN229.CG       A      3.49     - | hydrophobic contact
+C4    C  ILE269.CD1      A      3.41     - | hydrophobic contact
+C5    C  ASP199.OD1      A      3.30     - | polar/apolar packing
+C6    C  ASP199.OD2      A      3.61     - | polar/apolar packing
+C7    C  TYR264.CE1      A      3.60     - | hydrophobic contact
+N1    N  ASP199.OD2      A      2.81   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 106 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP199, TYR264, SER197, ILE269, GLN229, TYR102, GLN93, ILE92, VAL91, TRP51, PRO265, ASP196, SER198
+    4.5 - 6.0 A                                          GLU231, GLU46, MET50
+    6.0 - 8.0 A                                          THR263, LEU94, CYS268, HIS236, CYS230, MET106, VAL195, SER232, GLY270, HIS103, LEU88, ILE261, PRO200, ASP127, PHE208, SER48, GLY125, LEU86
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: NCc1ccc(N)cc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (8 -> 9)
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)

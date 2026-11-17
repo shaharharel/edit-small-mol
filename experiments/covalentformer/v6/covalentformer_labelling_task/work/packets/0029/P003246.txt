@@ -1,0 +1,42 @@
+PAIR P003246   target O60674   tanimoto 0.603
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-01-08, 21 days BEFORE the analogue (deposited 2020-01-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#CC[C@H](C1CCCC1)n1cc(-c2ncnc3[nH]ccc23)cn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAB   C  ARG980.O        D      3.41     - | polar/apolar packing
+CAC   C  GLU930.O        D      3.53     - | polar/apolar packing
+CAD   C  LEU983.CD1      D      3.53     - | hydrophobic contact
+CAE   C  LEU932.O        D      3.46     - | polar/apolar packing
+CAF   C  LEU855.O        D      3.74     - | polar/apolar packing
+CAH   C  GLY858.N        D      3.79     - | polar/apolar packing
+CAI   C  GLY858.CA       D      3.60     - | hydrophobic contact
+CAJ   C  ARG980.O        D      3.46     - | polar/apolar packing
+CAK   C  VAL863.CG2      D      3.59     - | hydrophobic contact
+CAQ   C  LEU983.CD2      D      3.81     - | hydrophobic contact
+CAR   C  LEU983.CD1      D      3.56     - | hydrophobic contact
+CAS   C  LEU983.CD1      D      3.22     - | hydrophobic contact
+CAT   C  LEU983.CD1      D      3.47     - | hydrophobic contact
+CAV   C  ASP994.OD1      D      3.95     - | polar/apolar packing
+NAA   N  GLY993.C        D      3.44     - | polar/apolar packing
+         GLY993.O               3.64     - | polar partner: polar/apolar packing
+NAM   N  LEU855.CD1      D      3.70     - | polar/apolar packing
+NAN   N  GLU930.O        D      2.65   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 121 deg)
+NAO   N  GLY856.CA       D      3.78     - | polar/apolar packing
+NAP   N  LEU932.N        D      3.11   117 | H-bond, good geometry (donor LEU932.N, FIXED-H, acceptor 3 deg off, X-D..A 117 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAG, CAL, CAU, NAW
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU930, LEU932, LEU983, ALA880, ARG980, GLY993, ASN981, MET929, VAL863, GLY858, GLY856, LEU855, VAL911, ASP994, LYS857, TYR931, ILE982, GLY861, SER862, LYS882
+    4.5 - 6.0 A                                          GLY935, ILE992, ASN859, PRO933, SER936, LYS991
+    6.0 - 8.0 A                                          LYS912, VAL881, THR979, VAL879, TYR934, ASP976, LYS883, GLU864, LEU902, PHE995, ILE928, GLY996, ALA978, MET865, VAL984, GLN854, LEU937, PHE860, GLU898, LEU927, HIS974, ASP939, TYR913, GLN885
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 13 heavy atoms to the input molecule (23 -> 36)
+analogue SMILES: N#CC[C@@H](C1CCCC1)n1cc(-c2nc(Nc3ccc(C4CCNCC4)cc3)nc3[nH]ccc23)cn1
+*** STEREO -- A STEREOCENTRE IS INVERTED: CAV R->S
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAK, CAL are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CAE    ATTACHMENT POINT (new group added here)

@@ -41,7 +41,10 @@ WHAT IS CHECKED, and what each rule is really asking
        The first 2,000 labels pass this at 100% -- it is here to keep it that way, not to find
        problems.
 
-  r6   at most 35 words.
+  r6   at most WORD_BUDGET_MAX words (70; see sentence_budget.py). This was 35, and 35 is not
+       a neutral number -- g2 and g3g4 were authored to it exactly, while 87%% of
+       sft_out_intent and 92%% of sft_out_intent_external gold rows exceed it. Nothing in any
+       corpus exceeds 70, so this rule now flags no existing accepted label.
 
 Rounding: distances are compared at two decimals, which is how both the packet and the sentences
 print them. A sentence citing 3.4 where the table says 3.39 therefore counts as a miss; that is
@@ -58,6 +61,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sentence_budget import WORD_BUDGET_MAX
 
 AA = frozenset('ALA ARG ASN ASP CYS GLN GLU GLY HIS ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL '
                'MSE SEC PYL HID HIE HIP'.split())
@@ -163,7 +169,7 @@ def check(sentence, rec):
         'r2b': bool(named & soc_res),
         'r3': not _PROV.search(sentence),
         'r5': not _BANNED.search(sentence),
-        'r6': len(sentence.split()) <= 35,
+        'r6': len(sentence.split()) <= WORD_BUDGET_MAX,
         'ungrounded_residues': sorted(named - (inp_res | env_res)),
         'residues_only_in_envelope': sorted((named & env_res) - inp_res),
         'analogue_numbers_cited': bad_nums,

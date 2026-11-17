@@ -1,0 +1,49 @@
+PAIR P002834   target Q9Y6E0   tanimoto 0.740
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1ncc2cc(-c3ccc(-c4cccc(C)n4)cc3Cl)c(=O)n(CCCCN)c2n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU114.O        A      3.41     - | polar/apolar packing
+C1    C  LEU114.O        A      3.59     - | polar/apolar packing
+C10   C  GLU82.OE2       A      3.58     - | polar/apolar packing
+C11   C  LEU86.CD1       A      3.55     - | hydrophobic contact
+C12   C  GLU82.CD        A      3.66     - | hydrophobic contact
+C13   C  GLU82.OE1       A      3.50     - | polar/apolar packing
+C14   C  GLU82.OE1       A      3.29     - | polar/apolar packing
+C15   C  GLU82.OE1       A      3.57     - | polar/apolar packing
+C16   C  MET111.SD       A      3.45     - | polar/apolar packing
+C17   C  MET111.CG       A      3.48     - | hydrophobic contact
+C18   C  VAL50.CG1       A      3.78     - | hydrophobic contact
+C2    C  GLU112.O        A      3.29     - | polar/apolar packing
+C21   C  ASP174.OD2      A      3.57     - | polar/apolar packing
+C22   C  ALA160.O        A      3.01     - | polar/apolar packing
+C23   C  LEU163.CD1      A      3.94     - | hydrophobic contact
+C3    C  ALA63.CB        A      3.47     - | hydrophobic contact
+C4    C  ALA63.CB        A      3.55     - | hydrophobic contact
+C6    C  MET111.SD       A      3.81     - | polar/apolar packing
+C7    C  ASP174.OD1      A      3.65     - | polar/apolar packing
+C8    C  ASP174.OD1      A      3.45     - | polar/apolar packing
+C9    C  LYS65.NZ        A      3.61     - | polar/apolar packing
+CL    Cl MET111.CG       A      3.32     - | hydrophobic contact
+N     N  LEU114.O        A      2.63   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 8 deg off, X-D..A 110 deg)
+N1    N  LEU114.N        A      3.00   115 | H-bond, good geometry (donor LEU114.N, FIXED-H, acceptor 10 deg off, X-D..A 115 deg)
+N2    N  LYS65.NZ        A      2.87   105 | H-bond, good geometry (donor LYS65.NZ, ROTATABLE-H, acceptor 5 deg off, X-D..A 105 deg)
+N4    N  ALA160.O        A      2.74    86 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 23 deg off, X-D..A 86 deg)
+N5    N  ILE42.CD1       A      3.73     - | polar/apolar packing
+O     O  VAL50.CG2       A      3.46     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C19, C20, C5, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU114, ALA160, ASP174, LYS65, ASN161, GLU82, GLU112, MET111, VAL50, ALA63, LEU86, ILE83, LEU163, ILE42, ILE109, TYR113, ILE67, PHE47, ILE79, ILE64, SER46, GLY117
+    4.5 - 6.0 A                                          ALA173, GLY115, SER118, THR95, ILE110, GLY45, GLY43, TYR97, ASP78, ASP121, GLY116, LEU164, VAL162
+    6.0 - 8.0 A                                          PHE175, GLN80, PHE51, VAL62, GLN81, THR84, LYS44, ALA159, LEU107, GLY48, GLU49, ILE66, LYS158, LYS96, VAL85, LYS52, GLU75, LEU172, ASP156, LEU120, SER100, TRP108, SER165, ALA119, SER87, LYS41, VAL61
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cccc(-c2ccc(-c3cc4cnc(Nc5ccc(CCCO)cc5)nc4n(CCCCN)c3=O)c(Cl)c2)n1
+EDIT: the analogue adds 9 heavy atoms to the input molecule (32 -> 41)
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   N      ATTACHMENT POINT (new group added here)

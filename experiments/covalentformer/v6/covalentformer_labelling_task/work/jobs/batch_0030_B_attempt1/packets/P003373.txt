@@ -1,0 +1,35 @@
+PAIR P003373   target Q8U093   tanimoto 0.619
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-07-29, 1 day BEFORE the analogue (deposited 2021-07-30).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N[C@@H](Cc1c[nH]c2cccc(Cl)c12)C(=O)O
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): C, CA, CB, N, O, OXT
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU161.CD2      A      3.62     - | hydrophobic contact
+C2    C  TYR301.CD2      A      3.51     - | hydrophobic contact
+C3    C  VAL187.CG2      A      3.52     - | hydrophobic contact
+C4    C  VAL187.CG2      A      3.69     - | hydrophobic contact
+C5    C  LEU161.CD2      A      3.67     - | hydrophobic contact
+C6    C  LEU161.CD2      A      3.57     - | hydrophobic contact
+C7    C  GLU104.OE2      A      3.68     - | polar/apolar packing
+CL1   Cl GLY298.O        A      2.99     - | polar/apolar packing
+N1    N  GLU104.OE2      A      2.76   125 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 125 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR105, GLU104, HIS110, GLY298, GLY106, GLY228, GLN109, TYR301, VAL187, LEU161, ALA107, SER185, ILE165, GLY184, GLY227, GLY108, PRO297
+    4.5 - 6.0 A                                          GLY111, LEU299, ILE183, ASP300, GLY229
+    6.0 - 8.0 A                                          GLY303, VAL186, VAL226, MET277, GLU345, MET129, ASP133, LEU182, SER230, TYR181, GLU275, GLY188, VAL304, NA402*, HIS81, VAL112, PRO302, GLY305, ASN140, LYS162, ALA103, ALA113, TYR128, ALA80, LYS376, MET144, ILE127, ALA296, ASN85
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (16 -> 15)
+analogue SMILES: N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O
+site_of_change -- which rows above the edit touches:
+   CL1    CHANGED

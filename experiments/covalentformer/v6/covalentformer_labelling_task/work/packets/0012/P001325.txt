@@ -1,0 +1,50 @@
+PAIR P001325   target P17752   tanimoto 0.754
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]c(=O)n(C2CC2)c2nc(Cc3nc4ccccc4[nH]3)n(Cc3ccccc3)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  LEU236.O        A      3.51     - | polar/apolar packing
+C4    C  PHE241.CD2      A      3.87     - | hydrophobic contact
+C5    C  PHE241.CD1      A      3.52     - | hydrophobic contact
+C6    C  LEU236.O        A      3.50     - | polar/apolar packing
+C8    C  PHE241.CZ       A      3.67     - | hydrophobic contact
+CAC   C  TYR235.N        A      3.68     - | polar/apolar packing
+CAD   C  TYR235.N        A      3.64     - | polar/apolar packing
+CAE   C  PRO268.CD       A      3.73     - | hydrophobic contact
+CAF   C  PHE318.CE2      A      3.90     - | hydrophobic contact
+CAH   C  THR253.CG2      A      3.66     - | hydrophobic contact
+CAI   C  TYR235.CD1      A      3.80     - | hydrophobic contact
+CAJ   C  GLU317.OE1      A      3.16     - | polar/apolar packing
+CAL   C  TYR312.CE1      A      3.53     - | hydrophobic contact
+CAM   C  ALA309.CB       A      3.98     - | hydrophobic contact
+CAN   C  GLU317.OE2      A      3.33     - | polar/apolar packing
+CAO   C  PHE241.CE1      A      3.52     - | hydrophobic contact
+CAU   C  FE502.FE        A      2.98     - | near FE [CLOSE 2.98/3.7 uncertain]
+CAY   C  FE502.FE        A      3.00     - | near FE
+CAZ   C  PRO268.CG       A      3.62     - | hydrophobic contact
+N1    N  LEU236.O        A      2.62   120 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 120 deg)
+N7    N  PHE241.CE1      A      3.42     - | polar/apolar packing
+N9    N  PHE241.CE2      A      3.91     - | polar/apolar packing
+NAP   N  FE502.FE        A      2.02     - | METAL COORDINATION to FE
+         GLU317.OE2             2.85   118 | polar partner: polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 67 deg off, X-D..A 118 deg)
+NAR   N  PRO268.CG       A      3.44     - | polar/apolar packing
+O2    O  PRO238.CA       A      3.04     - | polar/apolar packing
+         PRO238.N               3.20     - | polar partner: polar contact, geometry unknown (no hydrogen direction available for either atom, so this cannot be called a hydrogen bond)
+O6    O  LEU236.N        A      2.76   115 | H-bond, good geometry (donor LEU236.N, FIXED-H, acceptor 8 deg off, X-D..A 115 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAG, CAK, CAT, CBC, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not FE502*, LEU236, GLU317, HIS272, PRO238, PRO268, TYR235, PHE241, TYR312, GLY234, THR253, SER237, PHE318, HIS277, ALA309, TYR255, ILE366, GLY333, VAL232, LEU242, PHE313
+    4.5 - 6.0 A                                          HIS251, GLU267, GLU273, ARG239, PHE250, ALA332, ALA233, LEU365
+    6.0 - 8.0 A                                          SER336, CYS252, THR310, GLN370, LEU334, ASP240, LEU308, VAL305, PRO266, ASP269, ARG145, GLN306, THR265, VAL316, GLU340, VAL122, CYS364, ARG121, THR367, LEU245, GLY331, SER337, ILE293, THR368, GLN254
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=c1[nH]c(=O)n(C2CC2)c2nc(Cc3nc4cc5c(cc4[nH]3)OCO5)n(Cc3ccccc3)c12
+EDIT: the analogue adds 3 heavy atoms to the input molecule (31 -> 34)
+site_of_change -- which rows above the edit touches:
+   CAF    ATTACHMENT POINT (new group added here)
+   CAG    ATTACHMENT POINT (new group added here)

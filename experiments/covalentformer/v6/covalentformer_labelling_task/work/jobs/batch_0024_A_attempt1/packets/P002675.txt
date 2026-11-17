@@ -1,0 +1,40 @@
+PAIR P002675   target P04585   tanimoto 0.548
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-10-01, 2 days BEFORE the analogue (deposited 2019-10-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccn([C@H]2CC[C@@H](COP(=O)(O)O)O2)c(=O)n1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2'   C  ASP185.OD1      A      3.48     - | polar/apolar packing
+C3'   C  ASP185.OD1      A      3.22     - | polar/apolar packing
+C4'   C  TYR183.CD2      A      3.89     - | hydrophobic contact
+C5'   C  ASP186.OD2      A      3.43     - | polar/apolar packing
+O4'   O  TYR183.CE2      A      3.36     - | polar/apolar packing
+OP1   O  MET230.N        A      3.78     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C4, C5, C6, N1, N3, N4, O2, O5', OP2, P
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP185(A), TYR183(A), ASP186(A), VAL184(A), MET230(A)
+    4.5 - 6.0 A                                          GLY231(A), TRP229(A), ASP110(A), TYR115(A), LEU228(A)
+    6.0 - 8.0 A                                          GLN161(A), MG604(A)*, ARG72(A), GLN242(A), PRO157(A), TYR232(A), GLN222(A), PHE160(A), ALA114(A), VAL108(A), LEU187(A)
+    (X) = on chain X, not the ligand's own chain P   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (19 -> 27)
+analogue SMILES: Nc1ccn([C@@H]2CS[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O2)c(=O)n1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C1' R->S
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: OP2 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C2'    ATTACHMENT POINT (new group added here)
+   C3'    CHANGED
+   C4'    ATTACHMENT POINT (new group added here)
+   OP2    ATTACHMENT POINT (new group added here)
+*** RESIDUE IDENTITY UNVERIFIED -- VAL184. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

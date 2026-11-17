@@ -1,0 +1,49 @@
+PAIR P001211   target A0A2H4A2U9   tanimoto 0.810
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(OC(Cn1ccnc1)c1ccc(F)cc1)c1cccc(C(F)(F)F)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ALA293.CB       A      3.93     - | hydrophobic contact
+C10   C  THR297.CG2      A      4.00     - | hydrophobic contact
+C11   C  HEM501.FE       A      2.98     - | near FE [CLOSE 2.98/3.7 uncertain]
+C12   C  HEM501.FE       A      3.02     - | near FE
+C13   C  ALA289.O        A      3.59     - | polar/apolar packing
+C14   C  HEM501.CMD      A      3.85     - | contact with cofactor HEM
+C15   C  ALA289.CB       A      3.87     - | hydrophobic contact
+C16   C  VAL119.CG1      A      3.55     - | hydrophobic contact
+C17   C  TYR120.OH       A      3.41     - | polar/apolar packing
+C18   C  TYR120.OH       A      3.26     - | polar/apolar packing
+C2    C  PHE292.CE1      A      3.94     - | hydrophobic contact
+C4    C  TYR120.CE2      A      3.80     - | hydrophobic contact
+C5    C  TYR120.CE2      A      3.80     - | hydrophobic contact
+C6    C  MET110.CG       A      3.62     - | hydrophobic contact
+C7    C  MET110.CG       A      3.64     - | hydrophobic contact
+C8    C  PHE292.CE1      A      3.54     - | hydrophobic contact
+C9    C  LEU358.CD1      A      3.66     - | hydrophobic contact
+F     F  PHE109.CZ       A      3.21     - | hydrophobic contact
+F1    F  VAL119.CG2      A      3.46     - | hydrophobic contact
+F2    F  VAL135.CG2      A      3.57     - | hydrophobic contact
+F3    F  GLY290.N        A      3.03     - | polar/apolar packing
+N     N  LEU358.CD1      A      3.54     - | polar/apolar packing
+N1    N  HEM501.FE       A      1.97     - | METAL COORDINATION to FE in HEM501
+         HEM501.NA              2.75     - | polar partner: contact with cofactor HEM
+O     O  ALA293.CB       A      3.39     - | polar/apolar packing
+         ALA293.N               3.66     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, C3, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HEM501*, GLY290, ALA289, PHE109, TYR120, MET110, ALA293, VAL119, PHE292, LEU358, TYR107, VAL135, THR297, PHE114, VAL132, LEU467, ILE286, CYS430
+    4.5 - 6.0 A                                          GLN131, ILE431, LEU291, VAL106, VAL118, GLY294, GLY285, VAL468, ILE288
+    6.0 - 8.0 A                                          MET128, LEU287, SER136, ARG108, ILE211, PHE216, LYS133, GLY432, HIS296, PHE423, MET362, PHE134, SER298, MET129, GLN295, PRO422, PRO357, LEU186, LEU103, HIS428, GLU433, MET360, ALA436, LYS429, ARG111, VAL263, VAL113, LEU139
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1ccc([C@H](Cn2ccnc2)OC(=O)c2cccc(C(F)(F)F)c2)cc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (27 -> 28)
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)
+   F      CHANGED

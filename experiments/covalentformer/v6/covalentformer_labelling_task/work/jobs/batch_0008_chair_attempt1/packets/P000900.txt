@@ -1,0 +1,35 @@
+PAIR P000900   target Q6ZQW0   tanimoto 0.561
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-16, about 7 months BEFORE the analogue (deposited 2025-12-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCCc1c[nH]c2ccc(O)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CA    C  GLY623.O        A      3.28     - | polar/apolar packing
+CB    C  GLY623.O        A      3.79     - | polar/apolar packing
+CD1   C  HEM807.C3B      A      3.59     - | contact with cofactor HEM
+CD2   C  PHE524.CZ       A      3.71     - | hydrophobic contact
+CE2   C  PHE524.CZ       A      3.18     - | hydrophobic contact
+CE3   C  SER624.CA       A      3.18     - | hydrophobic contact
+CG    C  LEU595.CD1      A      3.98     - | hydrophobic contact
+CH2   C  ALA625.CB       A      3.62     - | hydrophobic contact
+CZ2   C  PHE524.CZ       A      3.47     - | hydrophobic contact
+CZ3   C  ALA625.N        A      3.29     - | polar/apolar packing
+NE1   N  HEM807.C4B      A      3.15     - | contact with cofactor HEM
+         HEM807.NB              3.61     - | polar partner: contact with cofactor HEM
+NZ    N  HEM807.O2A      A      2.88     - | contact with cofactor HEM
+OH    O  HIS487.ND1      A      2.84   123 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS487, HEM807*, PHE524, SER624, GLY623, ALA625, LEU490, LEU595, THR528, PHE587, VAL491
+    4.5 - 6.0 A                                          GLN627, VAL486, MET578, ARG592, GLY622, ALA626, SER488
+    6.0 - 8.0 A                                          LEU485, SER628, HIS704, LEU712, MET707, SER596, ILE525, VAL708, VAL744, ILE591, ASP489, TYR711, LEU492, ALA529, PHE649, GLU532, ILE593
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (13 -> 16)
+analogue SMILES: N[C@@H](Cc1c[nH]c2ccc(O)cc12)C(=O)O
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   CA     ATTACHMENT POINT (new group added here)

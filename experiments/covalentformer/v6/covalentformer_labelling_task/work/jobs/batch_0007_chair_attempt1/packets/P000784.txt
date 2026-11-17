@@ -1,0 +1,53 @@
+PAIR P000784   target O60885   tanimoto 0.776
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-02-08, 17 days BEFORE the analogue (deposited 2018-02-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(C(=O)N2CCC(N3CCN(C)CC3)CC2)ccc1Nc1ncc2c(n1)N(C1CCCC1)c1ccccc1C(=O)N2C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  LEU92.CD1       A      3.68     - | hydrophobic contact
+C6    C  PRO82.O         A      3.07     - | polar/apolar packing
+CAC   C  PHE83.CE1       A      3.53     - | hydrophobic contact
+CAF   C  TYR139.CE2      A      3.54     - | hydrophobic contact
+CAG   C  LEU94.CD1       A      3.81     - | hydrophobic contact
+CAH   C  TRP81.CZ3       A      3.36     - | hydrophobic contact
+CAI   C  TRP81.CZ3       A      3.49     - | hydrophobic contact
+CAJ   C  ASN140.OD1      A      3.54     - | polar/apolar packing
+CAM   C  TRP81.CZ3       A      3.73     - | hydrophobic contact
+CAN   C  ILE146.CB       A      3.82     - | hydrophobic contact
+CAO   C  TRP81.CH2       A      3.83     - | hydrophobic contact
+CAP   C  ILE146.CB       A      3.82     - | hydrophobic contact
+CAQ   C  TRP81.CH2       A      3.84     - | hydrophobic contact
+CAR   C  TRP81.CE3       A      3.48     - | hydrophobic contact
+CAT   C  TRP81.CZ3       A      3.63     - | hydrophobic contact
+CAV   C  TRP81.NE1       A      3.87     - | polar/apolar packing
+CAX   C  TRP81.NE1       A      3.95     - | polar/apolar packing
+CBE   C  TRP81.CZ3       A      3.49     - | hydrophobic contact
+CBF   C  TRP81.CZ3       A      3.72     - | hydrophobic contact
+CBH   C  TRP81.CZ3       A      3.84     - | hydrophobic contact
+CBI   C  ILE146.CG1      A      3.77     - | hydrophobic contact
+N1    N  PRO82.O         A      3.07     - | polar contact [INCOMPAT: ligand acceptor vs PRO acceptor]
+N3    N  LEU92.CD1       A      3.71     - | polar/apolar packing
+NBB   N  LEU92.CD1       A      3.75     - | polar/apolar packing
+NBS   N  ILE146.CG1      A      3.79     - | polar/apolar packing
+OAE   O  ASN140.ND2      A      3.05   135 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 15 deg off, X-D..A 135 deg)
+OBC   O  GLN85.NE2       A      3.84     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C5, CAA, CAB, CAK, CAS, CAU, CAW, CAY, CBD, CBJ, CBK, CBN, CBO, NBP, NBQ, NBR, NBT, OAD
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, PRO82, TRP81, PHE83, TYR139, LEU92, ILE146, LEU94, GLN85, VAL87, CYS136
+    4.5 - 6.0 A                                          TYR97, MET149, ASP145, PRO86, GLN78, ASP88, ASN135
+    6.0 - 8.0 A                                          VAL147, TYR137, MET132, GLN84, ALA150, ASP144, LYS91, MET105, ASN93, ASP96, ALA80, ASP106, PHE133, ILE101, PHE79, ALA89
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (46 -> 45)
+analogue SMILES: CC[C@@H](C)N1c2ccccc2C(=O)N(C)c2cnc(Nc3ccc(C(=O)N4CCC(N5CCN(C)CC5)CC4)cc3OC)nc21
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   CAN    CHANGED
+   CAO    CHANGED
+   CAP    CHANGED
+   CAQ    CHANGED
+   CBO    CHANGED
+   NBT    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

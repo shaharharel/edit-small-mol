@@ -1,0 +1,37 @@
+PAIR P000178   target Q9HU22   tanimoto 0.872
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(c1c(N)n(Cc2ccccc2)c(=O)[nH]c1=O)S(=O)(=O)c1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAI   C  LEU45.CD2       A      3.81     - | hydrophobic contact
+CAJ   C  TYR113.O        A      3.40     - | polar/apolar packing
+CAK   C  TYR113.O        A      3.41     - | polar/apolar packing
+CAR   C  LEU45.CD2       A      3.17     - | hydrophobic contact
+CAS   C  SER41.O         A      3.55     - | polar/apolar packing
+CAT   C  SER41.CB        A      3.57     - | hydrophobic contact
+CAW   C  LEU45.CD1       A      3.71     - | hydrophobic contact
+CAX   C  LEU45.CD1       A      3.26     - | hydrophobic contact
+CAZ   C  LEU45.CD1       A      3.83     - | hydrophobic contact
+CBA   C  LEU45.CD1       A      3.34     - | hydrophobic contact
+NAD   N  ILE256.CG1      A      3.81     - | polar/apolar packing
+OAA   O  ALA251.N        A      3.03   113 | H-bond, good geometry (donor ALA251.N, FIXED-H, acceptor 8 deg off, X-D..A 113 deg)
+OAC   O  GLY115.N        A      3.07   119 | H-bond, good geometry (donor GLY115.N, FIXED-H, acceptor 2 deg off, X-D..A 119 deg)
+OAL   O  GLU255.OE2      A      3.49     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+OAQ   O  LEU45.CD2       A      3.13     - | polar/apolar packing
+         GLY115.O               3.79     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAB, CAE, CAF, CAM, CAO, CAU, CAV, CAY, NAG, NAN, NAP, SAH
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA251, GLY115, LEU45, PHE118, TYR113, GLU255, VAL250, SER41, ILE256, ARG259, TYR38, THR42, TYR114, LYS249, HIS119, GLN260
+    4.5 - 6.0 A                                          CYS252, HIS116, ASP117, TYR37, PRO39, TYR293~
+    6.0 - 8.0 A                                          GLN246, GLU120, LEU122, TYR283, LEU40, LEU112, LEU43, VAL292, TYR221, MET44, ALA257, LEU287, LEU242, ILE239, ALA46, ASN111, TYR258, LEU248, GLU243, PRO253, ALA222, GLU254, LYS261, GLY47, LYS33
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN(c1c(N)n(Cc2ccc(Br)cc2)c(=O)[nH]c1=O)S(=O)(=O)c1ccccc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (27 -> 28)
+site_of_change -- which rows above the edit touches:
+   CBA    ATTACHMENT POINT (new group added here)

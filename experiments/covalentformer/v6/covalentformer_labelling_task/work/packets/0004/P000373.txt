@@ -1,0 +1,44 @@
+PAIR P000373   target Q06187   tanimoto 0.596
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-24, about 7 months BEFORE the analogue (deposited 2025-10-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1coc2c1CC[C@H](c1ccc(Cl)cc1)C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR106.CE1      A      3.83     - | hydrophobic contact
+C10   C  LYS12.NZ        A      3.27     - | polar/apolar packing
+C11   C  SER14.OG        A      3.97     - | polar/apolar packing
+C12   C  GLN15.N         A      3.96     - | polar/apolar packing [INDEP, LYS12 excl]
+C13   C  GLN15.CB        A      3.42     - | hydrophobic contact
+C14   C  TYR106.OH       A      3.57     - | polar/apolar packing
+C15   C  TYR106.OH       A      2.83     - | polar/apolar packing
+C2    C  PRO110.O        A      3.78     - | polar/apolar packing
+C3    C  LEU111.CD1      A      3.59     - | hydrophobic contact
+C4    C  LEU111.CD1      A      3.83     - | hydrophobic contact
+C5    C  TYR39.OH        A      3.35     - | polar/apolar packing [INDEP, LYS12 excl]
+C6    C  ARG13.O         A      3.47     - | polar/apolar packing [INDEP, LYS12 excl]
+C7    C  LYS12.NZ        A      1.36     - | COVALENT BOND to LYS12.NZ
+C8    C  SER14.OG        A      3.63     - | polar/apolar packing [INDEP, LYS12 excl]
+C9    C  SER14.OG        A      3.52     - | polar/apolar packing [INDEP, LYS12 excl]
+CL1   Cl TYR106.CE1      A      3.33     - | hydrophobic contact
+O1    O  LYS12.NZ        A      2.61     - | SALT BRIDGE to LYS12.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ARG28.NH2       A      2.96     - | SALT BRIDGE to ARG28.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): O3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS12, TYR106, ARG28, GLY109, TYR39, PRO110, GLN15, ARG13, SER14, LEU111, LYS53, GLU108, LYS26
+    4.5 - 6.0 A                                          ILE56, TYR112, VAL104, GLY54
+    6.0 - 8.0 A                                          ASP107, LYS160, GLN16, LYS27, TYR40, GLU41, LYS17, VAL105, SER55, PHE30, LYS52, SER51, ASN24, PHE25
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (19 -> 22)
+analogue SMILES: O=C(O)c1coc2c1CC[C@@H](c1cccc(C(F)(F)F)c1)C2
+*** STEREO -- A STEREOCENTRE IS INVERTED: C5 S->R
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C15 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C15    ATTACHMENT POINT (new group added here)
+   CL1    CHANGED

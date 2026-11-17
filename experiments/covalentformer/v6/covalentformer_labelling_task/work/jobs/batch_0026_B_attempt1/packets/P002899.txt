@@ -1,0 +1,65 @@
+PAIR P002899   target Q12866   tanimoto 0.811
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1cc(-c2oc3ncnc(Oc4ccc(NC(=O)c5cn(C)n(-c6ccc(F)cc6)c5=O)cc4)c3c2-c2cccc(N)c2)cn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  MET730.CE       A      3.55     - | hydrophobic contact
+C02   C  MET730.CE       A      3.55     - | hydrophobic contact
+C04   C  PRO672.O        A      3.14     - | polar/apolar packing
+C06   C  MET730.CE       A      3.81     - | hydrophobic contact
+C08   C  MET674.O        A      3.97     - | polar/apolar packing
+C10   C  LEU593.CD2      A      3.86     - | hydrophobic contact
+C11   C  PHE742.CE2      A      3.96     - | hydrophobic contact
+C12   C  VAL601.CG1      A      3.48     - | hydrophobic contact
+C13   C  PHE742.CE2      A      3.48     - | hydrophobic contact
+C14   C  PHE742.CE2      A      3.60     - | hydrophobic contact
+C15   C  PHE742.CE2      A      3.89     - | hydrophobic contact
+C16   C  PHE742.CZ       A      3.90     - | hydrophobic contact
+C18   C  LEU593.CD2      A      3.62     - | hydrophobic contact
+C21   C  MET674.O        A      3.57     - | polar/apolar packing
+C22   C  LYS675.O        A      3.57     - | polar/apolar packing
+C24   C  PHE742.CE2      A      3.32     - | hydrophobic contact
+C25   C  PHE742.CZ       A      3.56     - | hydrophobic contact
+C26   C  ALA740.CB       A      3.84     - | hydrophobic contact
+C27   C  ASP741.O        A      3.80     - | polar/apolar packing
+C28   C  LEU671.CD2      A      3.75     - | hydrophobic contact
+C29   C  VAL601.CG2      A      3.64     - | hydrophobic contact
+C31   C  ASP741.O        A      3.35     - | polar/apolar packing
+C33   C  ASP741.O        A      3.35     - | polar/apolar packing
+C34   C  ASP741.O        A      3.31     - | polar/apolar packing
+C37   C  MET641.SD       A      3.62     - | polar/apolar packing
+C39   C  MET641.SD       A      3.71     - | polar/apolar packing
+C40   C  ASP741.CB       A      3.39     - | hydrophobic contact
+C41   C  PHE719.CE2      A      3.60     - | hydrophobic contact
+C42   C  PHE719.CE2      A      3.69     - | hydrophobic contact
+C44   C  MET641.SD       A      3.51     - | polar/apolar packing
+C46   C  MET641.SD       A      3.53     - | polar/apolar packing
+F45   F  LEU714.CD2      A      3.25     - | hydrophobic contact
+N03   N  MET674.N        A      3.20   114 | H-bond, good geometry (donor MET674.N, FIXED-H, acceptor 23 deg off, X-D..A 114 deg)
+N05   N  ALA617.CB       A      3.45     - | polar/apolar packing
+N17   N  ASP678.OD1      A      3.64     - | polar/apolar packing
+N19   N  LEU593.CD2      A      3.85     - | polar/apolar packing
+N30   N  ASP741.O        A      3.01   112 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 64 deg off, X-D..A 112 deg)
+N35   N  MET641.SD       A      3.26     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+N36   N  MET641.SD       A      3.19     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O09   O  MET674.O        A      3.16     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O23   O  PHE742.CE2      A      3.17     - | polar/apolar packing
+O32   O  LEU671.CD2      A      3.45     - | polar/apolar packing
+         LYS619.NZ              3.49   104 | polar partner: H-bond, good geometry (donor LYS619.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 104 deg)
+O38   O  ASP741.N        A      2.92   116 | H-bond, good geometry (donor ASP741.N, FIXED-H, acceptor 31 deg off, X-D..A 116 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07, C43, N20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP741, PRO672, MET674, PHE742, MET641, LEU714, ALA617, PHE719, LEU671, VAL601, LYS619, GLY594, GLU637, MET730, LYS675, LEU593, PHE673, ASP678, ALA740, GLY677, ILE650, HIS721, VAL669, VAL739, VAL649, ALA638
+    4.5 - 6.0 A                                          PHE644, TYR676, THR681, GLU595, LEU720, VAL618, PHE634, MET711
+    6.0 - 8.0 A                                          ARG727, MET602, VAL616, ASN728, ILE670, SER600, SER636, TYR685, ILE592, GLY710, ALA639, LEU652, CYS640, LEU731, ARG722, THR620, LYS615, ARG651, CYS729, GLU603, GLY599, MET668, ASP723, TYR713, CYS738, ASP782, ASN648, LEU679, GLY596, GLU633, LEU635, LYS642
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN(C)Cc1cccc(-c2c(-c3cnn(C)c3)oc3ncnc(Oc4ccc(NC(=O)c5cn(C)n(-c6ccc(F)cc6)c5=O)cc4)c23)c1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (46 -> 49)
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   N17    CHANGED

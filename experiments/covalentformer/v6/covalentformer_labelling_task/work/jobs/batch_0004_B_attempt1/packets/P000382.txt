@@ -1,0 +1,45 @@
+PAIR P000382   target Q8C6L5   tanimoto 0.612
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-05-07, about 11 months BEFORE the analogue (deposited 2023-04-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c(ncn2[C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  GTP605.O5'      A      3.48     - | contact with cofactor GTP
+C3'   C  LYS288.NZ       A      3.53     - | polar/apolar packing
+C4    C  GTP605.C4'      A      3.99     - | contact with cofactor GTP
+C4'   C  GTP605.O2'      A      3.78     - | contact with cofactor GTP
+C5    C  GTP605.C4'      A      3.92     - | contact with cofactor GTP
+C5'   C  LYS288.CD       A      5.12     - | no contact within 4.0 A (nearest protein atom is 5.12 A away) [INDEP, GTP605 excl]
+C6    C  SER420.N        A      3.71     - | polar/apolar packing
+N1    N  GTP605.O3G      A      2.95     - | contact with cofactor GTP
+N2    N  GTP605.O2G      A      3.31     - | contact with cofactor GTP
+N3    N  GTP605.O3'      A      3.89     - | contact with cofactor GTP
+N7    N  CYS419.CB       A      3.45     - | polar/apolar packing
+         LYS409.NZ              3.82     - | polar partner: polar/apolar packing
+N9    N  GTP605.O2'      A      4.00     - | contact with cofactor GTP
+O2'   O  LYS288.NZ       A      3.81     - | polar/apolar packing
+O3'   O  LYS288.NZ       A      2.71   114 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 114 deg)
+O4'   O  GTP605.O2'      A      3.14     - | contact with cofactor GTP
+O5'   O  SER291.CB       A      4.69     - | no contact within 4.0 A (nearest protein atom is 4.69 A away) [INDEP, GTP605 excl]
+O6    O  SER420.N        A      2.71   109 | H-bond, good geometry (donor SER420.N, FIXED-H, acceptor 19 deg off, X-D..A 109 deg)
+OP1   O  CYS419.CB       A      5.20     - | no contact within 4.0 A (nearest protein atom is 5.20 A away) [INDEP, GTP605 excl]
+OP2   O  GLY290.O        A      4.00     - | polar/apolar packing [INDEP, GTP605 excl]
+P     P  GTP605.O2'      A      1.61     - | COVALENT BOND to GTP605.O2'
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2', C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GTP605*, LYS288, SER420, CYS419, GLU211, LYS409, MG602*, PHE418, GLY290, MG601*
+    4.5 - 6.0 A                                          SER291, GLU285, TYR421, ASP416, PRO292, LEU405, ARG364, ASP307, GLU406, ASP213, PRO289
+    6.0 - 8.0 A                                          ALA417, THR295, LYS402, LYS205, SER199, LEU415, HIS422, SER305, PHE212, LYS350, ASN210, ALA293, LYS286, VAL423
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (24 -> 31)
+analogue SMILES: Nc1nc2c(ncn2[C@H]2C[C@H](O)[C@@H](CO[P@@](=O)(O)O[P@@](=O)(O)OP(=O)(O)O)O2)c(=O)[nH]1
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 5).
+*** NO ATTACHMENT POINT FOUND despite NEW atoms
+site_of_change -- which rows above the edit touches:
+   O2'    CHANGED

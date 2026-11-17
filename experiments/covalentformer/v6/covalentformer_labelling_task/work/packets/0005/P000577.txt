@@ -1,0 +1,52 @@
+PAIR P000577   target A0A059ZJE9   tanimoto 0.390
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H](Nc1ccc2ncc(CO)cc2c1)C(=O)Nc1ccc(Cl)c(N(C)C)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU413.CD1      A      3.66     - | hydrophobic contact
+C11   C  ALA249.CB       A      3.75     - | hydrophobic contact
+C13   C  LEU24.CD2       B      3.63     - | hydrophobic contact
+C14   C  THR248.CB       A      3.86     - | hydrophobic contact
+C17   C  GLY387.CA       A      3.71     - | hydrophobic contact
+C18   C  GLY387.N        A      3.48     - | polar/apolar packing
+C2    C  GLU416.CD       A      3.64     - | hydrophobic contact
+C21   C  ALA249.CB       A      3.64     - | hydrophobic contact
+C22   C  ALA249.CB       A      3.60     - | hydrophobic contact
+C23   C  ALA249.CB       A      3.73     - | hydrophobic contact
+C27   C  GLY297.O        A      3.33     - | polar/apolar packing
+C3    C  ALA249.CB       A      3.71     - | hydrophobic contact
+C6    C  GLU416.OE2      A      3.72     - | polar/apolar packing
+C7    C  TYR445.CE2      B      3.39     - | hydrophobic contact
+C8    C  SER441.O        B      3.54     - | polar/apolar packing
+CL15  Cl GLY444.O        B      3.19     - | polar/apolar packing
+N16   N  GLY387.CA       A      3.30     - | polar/apolar packing
+N5    N  GLU416.OE2      A      2.99   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 11 deg off, X-D..A 110 deg)
+O28   O  GLY299.N        A      3.25   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 118 deg)
+O4    O  ALA249.CB       A      3.38     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C19, C20, C24, C25, C9, N12, N26
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU416, GLY444(B), GLY299, GLY387, GLY297, ALA249, TYR445(B), SER441(B), ILE298, LEU24(B), LEU413, MET386, THR248, VAL414, THR306, PRO25(B), ASN276, MET392, HIS250, VAL23(B)
+    4.5 - 6.0 A                                          CYS304, SER21(B), PRO415, PRO300, ASP247, ASP336, SER442(B), SER388, SER253, GLY417, ARG440(B)
+    6.0 - 8.0 A                                          GLY385, MET443(B), LYS295, THR225, THR446(B), GLY251, VAL256, ALA310, GLY301, ILE312, GLY447(B), LYS72, ILE277, ILE303, GLY313, ARG307, VAL296, MET49, THR305, ALA48, THR22(B), GLY438(B), GLY275, ALA391, ALA19(B), GLY437(B), LYS26(B), VAL309, GLY337, HIS252
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H](Nc1ccc2ncc3c(c2c1)CCOC3)C(=O)Nc1ccc(Cl)nc1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (28 -> 27)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C13    CHANGED
+   C14    CHANGED
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C27    CHANGED
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     CHANGED
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N12    CHANGED
+   O28    CHANGED

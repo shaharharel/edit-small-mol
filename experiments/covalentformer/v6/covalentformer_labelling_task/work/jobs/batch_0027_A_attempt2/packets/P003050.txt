@@ -1,0 +1,79 @@
+PAIR P003050   target P68400   tanimoto 0.505
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-12, 36 days BEFORE the analogue (deposited 2025-04-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CS(=O)(=O)NC(=O)c1ccc2c(c1)nc(NCCNCCCCNCc1ccc(-c3ccccc3)c(Cl)c1)c1ccncc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU85.CD2       A      2.97     - | hydrophobic contact
+C1    C  ASP175.N        A      3.40     - | polar/apolar packing
+C10   C  MET163.SD       A      3.95     - | polar/apolar packing
+C11   C  VAL116.O        A      3.37     - | polar/apolar packing
+C12   C  VAL66.CG2       A      3.52     - | hydrophobic contact
+C13   C  VAL66.CG2       A      3.78     - | hydrophobic contact
+C14   C  MET163.CE       A      3.68     - | hydrophobic contact
+C15   C  MET163.CE       A      3.86     - | hydrophobic contact
+C16   C  MET163.CE       A      3.48     - | hydrophobic contact
+C17   C  PHE121.CD1      A      3.65     - | hydrophobic contact
+C18   C  PRO159.O        A      3.50     - | polar/apolar packing
+C19   C  VAL162.O        A      3.13     - | polar/apolar packing
+C2    C  ILE174.CB       A      3.90     - | hydrophobic contact
+C20   C  VAL162.O        A      3.39     - | polar/apolar packing
+C21   C  ILE164.CD1      A      3.91     - | hydrophobic contact
+C22   C  ILE164.CD1      A      3.69     - | hydrophobic contact
+C23   C  LEU128.CD1      A      3.77     - | hydrophobic contact
+C26   C  PRO159.O        A      3.50     - | polar/apolar packing
+C28   C  TYR136.CB       A      3.94     - | hydrophobic contact
+C29   C  MET137.CG       A      3.81     - | hydrophobic contact
+C3    C  PHE113.CG       A      3.48     - | hydrophobic contact
+C30   C  MET137.CE       A      3.08     - | hydrophobic contact
+C31   C  MET225.CG       A      3.40     - | hydrophobic contact
+C32   C  MET225.CG       A      3.58     - | hydrophobic contact
+C4    C  PHE113.CB       A      3.81     - | hydrophobic contact
+C5    C  VAL66.CG1       A      3.82     - | hydrophobic contact
+C6    C  ILE174.CD1      A      3.67     - | hydrophobic contact
+C7    C  ILE174.CD1      A      3.53     - | hydrophobic contact
+C8    C  MET163.CE       A      3.88     - | hydrophobic contact
+C9    C  MET163.SD       A      3.98     - | polar/apolar packing
+CL    Cl MET221.SD       A      3.38     - | polar/apolar packing
+N     N  ASP175.N        A      3.01     - | polar contact [INCOMPAT: ligand both vs ASP donor]
+N1    N  VAL53.CG1       A      3.69     - | polar/apolar packing
+N2    N  VAL116.N        A      2.95   115 | H-bond, good geometry (donor VAL116.N, FIXED-H, acceptor 6 deg off, X-D..A 115 deg)
+N3    N  MET163.CE       A      3.91     - | polar/apolar packing
+N4    N  MET163.CE       A      3.88     - | polar/apolar packing
+N5    N  VAL162.O        A      2.82    99 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 84 deg off, X-D..A 99 deg)
+O     O  PHE113.CZ       A      2.35     - | polar/apolar packing [CLOSE 2.35/3.2 uncertain]
+         GLU81.OE2              2.90     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O1    O  TRP176.N        A      2.51   131 | H-bond, good geometry (donor TRP176.N, FIXED-H, acceptor 29 deg off, X-D..A 131 deg)
+O2    O  LYS68.NZ        A      2.76    94 | H-bond, good geometry (donor LYS68.NZ, ROTATABLE-H, acceptor 16 deg off, X-D..A 94 deg)
+S     S  GLU81.OE2       A      3.21     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C24, C25, C27
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE113, TRP176, ASP175, GLU81, LYS68, VAL162, PRO159, VAL116, LEU85, MET137, MET221, MET225, MET163, VAL66, ILE174, PHE121, GLU114, GLY177, VAL53, ILE164, LEU124, HIS115, LEU128, ILE95, LEU111, ILE140, HIS160, ILE133, TYR136, ASN118, LEU45, LEU222
+    4.5 - 6.0 A                                          LYS158, ASN161, TYR125, ASP132, THR119, ASN117, SER51, LEU97, LEU173, LEU171, ARG134, SER224
+    6.0 - 8.0 A                                          GLY46, LEU218, LEU178, VAL65, ASP120, TYR323, VAL157, ILE226, HIS154, ALA223, PHE135, ILE94, THR96, LYS122, GLU55, ILE84, LEU70, ARG172, VAL67, VAL112, TYR138, PHE54, CYS220, ILE82, ASP165, ALA179, THR129, GLN123, LYS64, PHE197, GLN126, GLY219, LEU88, GLU52, ARG43
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (44 -> 39)
+analogue SMILES: NC(=O)c1ccc2c(c1)nc(NCCOCCCCNCc1ccc(OC(F)(F)F)c(Cl)c1)c1ccncc12
+*** TWO TRANSFORMATIONS -- The edited atoms form 3 separate groups, and the nearest atoms of two of them are 22 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   C15    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C27    CHANGED
+   C28    CHANGED
+   C29    CHANGED
+   C30    CHANGED
+   C31    CHANGED
+   C32    CHANGED
+   N4     CHANGED
+   O      CHANGED
+   O1     CHANGED
+   S      CHANGED

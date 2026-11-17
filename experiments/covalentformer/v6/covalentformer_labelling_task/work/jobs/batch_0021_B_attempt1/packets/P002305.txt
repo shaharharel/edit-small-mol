@@ -1,0 +1,33 @@
+PAIR P002305   target Q96MU7   tanimoto 0.933
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-06, about 15 months BEFORE the analogue (deposited 2021-07-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNC(=O)c1n[nH]c2c1CCC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  SER378.O        A      3.27     - | polar/apolar packing
+C03   C  SER378.O        A      3.90     - | polar/apolar packing
+C04   C  LEU439.CD2      A      3.82     - | hydrophobic contact
+C06   C  ASN363.ND2      A      3.63     - | polar/apolar packing
+C07   C  ASN363.ND2      A      3.61     - | polar/apolar packing
+C08   C  MET434.CE       A      3.71     - | hydrophobic contact
+C09   C  LEU380.CG       A      3.95     - | hydrophobic contact
+N02   N  SER378.O        A      2.69   100 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 21 deg off, X-D..A 100 deg)
+N10   N  ASP476.OD2      A      3.63     - | polar/apolar packing
+N11   N  LEU439.CD2      A      3.68     - | polar/apolar packing
+         SER378.O               3.75     - | polar partner: polar/apolar packing
+O12   O  ASN367.ND2      A      2.92   139 | H-bond, good geometry (donor ASN367.ND2, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER378, ASN367, TRP428, TRP377, ASN363, PRO431, ASP476, MET434, LEU439, LEU380, THR379, LEU430, VAL429
+    4.5 - 6.0 A                                          SER362, LYS361, ASN364, ASN383
+    6.0 - 8.0 A                                          ARG404, ILE360, VAL368, VAL376, ALA371, ILE426, PRO381, LEU370, PHE401, MET438, GLY440, VAL382, GLU366, SER435, HIS427, ALA432, GLY477
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (12 -> 13)
+analogue SMILES: CNC(=O)c1n[nH]c2c1CCCC2
+site_of_change -- which rows above the edit touches:
+   C08    ATTACHMENT POINT (new group added here)
+   C09    ATTACHMENT POINT (new group added here)

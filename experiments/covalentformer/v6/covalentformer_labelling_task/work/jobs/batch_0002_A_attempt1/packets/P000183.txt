@@ -1,0 +1,36 @@
+PAIR P000183   target Q96MU7   tanimoto 0.357
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1nc(Cl)nc2c(C)n[nH]c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LYS361.O        A      3.06     - | polar/apolar packing
+C02   C  LYS361.O        A      2.98     - | polar/apolar packing
+C03   C  LYS361.O        A      3.56     - | polar/apolar packing
+C07   C  TRP377.CZ2      A      3.76     - | hydrophobic contact
+C08   C  TRP377.CZ2      A      3.53     - | hydrophobic contact
+C10   C  SER378.O        A      3.31     - | polar/apolar packing
+C12   C  MET434.CE       A      3.45     - | hydrophobic contact
+CL13  Cl ASN364.ND2      A      3.11     - | polar/apolar packing
+N04   N  ASN363.N        A      3.05   119 | H-bond, good geometry (donor ASN363.N, FIXED-H, acceptor 2 deg off, X-D..A 119 deg)
+N05   N  ASP476.OD2      A      2.68     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N06   N  ASP476.OD2      A      3.63     - | polar/apolar packing
+N09   N  SER378.O        A      2.63   104 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 104 deg)
+N11   N  ASN367.ND2      A      2.93   127 | H-bond, good geometry (donor ASN367.ND2, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER378, ASP476, ASN367, LYS361, ASN363, ASN364, TRP377, MET434, TRP428, SER362, PRO431, LEU439, VAL429, THR379
+    4.5 - 6.0 A                                          LEU380, ILE360, ASN383, ARG404, LEU430
+    6.0 - 8.0 A                                          HIS365, VAL368, GLU366, VAL376, GLY477, ILE426, ALA371, PHE401, LEU370, SER402, ARG475, GLY441, VAL403, LEU359, ALA432, HIS427
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CNc1nc(Cl)nc2c1ncn2C
+EDIT: same heavy-atom count as the input molecule (13): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    CHANGED
+   C03    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N05    CHANGED
+   N06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

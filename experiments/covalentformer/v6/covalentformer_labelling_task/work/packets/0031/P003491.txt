@@ -1,0 +1,48 @@
+PAIR P003491   target P00734   tanimoto 0.576
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-10-11, 30 days BEFORE the analogue (deposited 2019-11-10).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1cc(CNC(=O)[C@@H]2CCCN2C(=O)[C@H](N)Cc2ccccc2)ccn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY216.O        H      3.43     - | polar/apolar packing
+C1    C  GLY216.O        H      3.50     - | polar/apolar packing
+C10   C  SER214.O        H      3.72     - | polar/apolar packing
+C11   C  SER195.OG       H      3.07     - | polar/apolar packing
+C13   C  GLU192.OE2      H      3.33     - | polar/apolar packing
+C14   C  GLY219.O        H      3.43     - | polar/apolar packing
+C15   C  GLY216.N        H      3.53     - | polar/apolar packing
+C16   C  TRP215.C        H      3.61     - | hydrophobic contact
+C17   C  HIS57.CD2       H      3.46     - | hydrophobic contact
+C18   C  TYR60.CZ        H      3.62     - | hydrophobic contact
+C19   C  TRP60.CH2       H      3.70     - | hydrophobic contact
+C4    C  TYR60.OH        H      3.57     - | polar/apolar packing
+C5    C  GLU97.O         H      3.50     - | polar/apolar packing
+C6    C  LEU99.CG        H      3.78     - | hydrophobic contact
+C7    C  TRP215.CB       H      3.63     - | hydrophobic contact
+C8    C  GLY216.O        H      3.65     - | polar/apolar packing
+C9    C  SER214.O        H      3.67     - | polar/apolar packing
+N     N  GLY216.O        H      2.69   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 107 deg)
+N2    N  SER214.O        H      2.84   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 4 deg off, X-D..A 116 deg)
+N3    N  GLY219.O        H      3.29     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+N4    N  TRP215.O        H      3.51    92 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 28 deg off, X-D..A 92 deg)
+O     O  GLU192.CG       H      3.97     - | polar/apolar packing
+O1    O  GLY216.N        H      3.02   108 | H-bond, good geometry (donor GLY216.N, FIXED-H, acceptor 11 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C2, C3, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY216, SER214, SER195, TRP215, GLY219, GLU192, HIS57, GLU97, ALA190, TYR60, ASP189, TRP60, LEU99, GLY226, ILE174, VAL213, ASN98, CYS191, CYS220
+    4.5 - 6.0 A                                          GLU217, PHE227, TYR228, TYR225, GLY193, ASP194, TRP96
+    6.0 - 8.0 A                                          ASN95, ARG97, ASP102, ASP221, GLY196, TYR94, ASP100, MET180, CYS58, LYS60, PRO60, ALA183, THR172, ALA55, ARG175, GLU146, VAL138, CYS42, VAL17, LEU60, ARG221, ILE212, LEU160
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (27 -> 32)
+analogue SMILES: N[C@@H](C(=O)N1CCC[C@H]1C(=O)NCc1ccncc1)C(c1ccccc1)c1ccccc1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 11 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)
+   N4     CHANGED

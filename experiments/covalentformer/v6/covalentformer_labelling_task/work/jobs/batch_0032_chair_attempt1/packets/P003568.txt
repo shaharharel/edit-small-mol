@@ -1,0 +1,57 @@
+PAIR P003568   target P36639   tanimoto 0.847
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-01-13, 23 days BEFORE the analogue (deposited 2023-02-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1[nH]c(=O)nc2c1ncn2[C@H]1C[C@H](O)[C@@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASN33.OD1       B      3.07     - | polar/apolar packing
+C2    C  ASN33.ND2       B      3.36     - | polar/apolar packing
+C2'   C  THR8.O          B      3.82     - | polar/apolar packing
+C3'   C  THR8.O          B      3.27     - | polar/apolar packing
+C4    C  TRP117.CD1      B      3.86     - | hydrophobic contact
+C4'   C  LYS23.NZ        B      3.56     - | polar/apolar packing
+C5    C  TRP117.NE1      B      3.79     - | polar/apolar packing
+C5'   C  TYR7.CD2        B      3.72     - | hydrophobic contact
+C6    C  TRP117.CG       B      3.42     - | hydrophobic contact
+C8    C  MET81.SD        B      3.59     - | polar/apolar packing
+N1    N  ASP119.OD2      B      2.79   113 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 22 deg off, X-D..A 113 deg)
+N3    N  ASN33.ND2       B      2.94   108 | H-bond, good geometry (donor ASN33.ND2, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+N6    N  ASP119.OD1      B      2.84   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+N7    N  MET81.SD        B      3.88     - | polar/apolar packing
+N9    N  ASN33.OD1       B      3.92     - | polar/apolar packing
+O1A   O  GLY37.CA        B      3.62     - | polar/apolar packing
+         LYS38.N                3.75     - | polar partner: polar/apolar packing
+O1B   O  LYS38.NZ        B      3.01     - | SALT BRIDGE to LYS38.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ASP120.OD1      B      2.50     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor] [CLOSE 2.50/3.0 uncertain]
+O2A   O  NA202.NA        B      2.45     - | METAL COORDINATION to NA
+         LYS23.NZ               3.69     - | polar partner: SALT BRIDGE to LYS23.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3'   O  THR8.O          B      2.53   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+O4'   O  LYS23.NZ        B      3.03   163 | H-bond, good geometry (donor LYS23.NZ, ROTATABLE-H, acceptor 53 deg off, X-D..A 163 deg)
+O5'   O  GLY37.CA        B      3.36     - | polar/apolar packing
+         GLY36.O                3.97     - | polar partner: polar/apolar packing
+PA    P  NA202.NA        B      3.45     - | near NA
+NOTHING WITHIN 4.0 A (listed, so the table is complete): O1G, O2B, O2G, O3A, O3B, O3G, PB, PG
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not NA202*, ASP120, THR8, ASP119, ASN33, LYS38, LYS23, GLY36, PHE72, GLY37, TRP117, TRP123, TYR7, MET81, LEU9, PHE35, PHE139, VAL83, GLU56, PHE27
+    4.5 - 6.0 A                                          PHE74, GLY34, ILE70, VAL10, GLU52, PRO118
+    6.0 - 8.0 A                                          GLU100, TRP32, GLY28, ARG25, PHE137, GLY26, PHE124, ARG31, MET116, GLU77, GLN142, HIS84, LEU11, MET101, VAL85, VAL39, LEU6, SER121, VAL71, ASP82, ILE145, GLU73, GLY141, LEU20
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 8 heavy atoms from the input molecule (31 -> 23)
+analogue SMILES: Nc1[nH]c(=O)nc2c1ncn2[C@H]1C[C@H](O)[C@@H](COP(=O)(O)O)O1
+site_of_change -- which rows above the edit touches:
+   O1B    CHANGED
+   O1G    CHANGED
+   O2B    CHANGED
+   O2G    CHANGED
+   O3B    CHANGED
+   O3G    CHANGED
+   PB     CHANGED
+   PG     CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- NA202. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

@@ -1,0 +1,53 @@
+PAIR P000505   target C3W5S0   tanimoto 0.770
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-07-01, 4 days BEFORE the analogue (deposited 2017-07-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1nc([C@@H]2CCCN2C(=O)COc2cccc3ccccc23)[nH]c(=O)c1O
+SUSPECT RESIDUES: MN301 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  MN301.MN        A      2.71     - | near MN [CLOSE 2.71/3.8 uncertain]
+C10   C  TYR24.CE1       A      3.92     - | hydrophobic contact
+C13   C  TYR24.CG        A      3.92     - | hydrophobic contact
+C14   C  TYR24.CD2       A      3.59     - | hydrophobic contact
+C15   C  TYR24.CD2       A      3.47     - | hydrophobic contact
+C16   C  ALA20.O         A      3.27     - | polar/apolar packing
+C17   C  MET21.CA        A      3.64     - | hydrophobic contact
+C18   C  LYS34.CD        A      3.44     - | hydrophobic contact
+C2    C  MN301.MN        A      2.76     - | near MN [CLOSE 2.76/3.8 uncertain]
+C3    C  MN302.MN        A      3.63     - | near MN
+C4    C  MN302.MN        A      3.11     - | near MN
+C5    C  MN301.MN        A      5.06     - | no contact within 4.0 A (nearest protein atom is 5.06 A away) [SUSPECT MN301 x3]
+C8    C  TYR24.OH        A      3.32     - | polar/apolar packing
+C9    C  TYR24.CZ        A      3.64     - | hydrophobic contact
+N3    N  MN301.MN        A      4.06     - | no contact within 4.0 A (nearest protein atom is 4.06 A away) [SUSPECT MN301 x3]
+O1    O  MN301.MN        A      2.06     - | METAL COORDINATION to MN [SUSPECT MN301 x3]
+         GLU80.OE1              3.38     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O2    O  MN301.MN        A      2.00     - | METAL COORDINATION to MN [SHORT 2.00/2.05 uncertain]
+         HIS41.NE2              3.21   139 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+O3    O  LYS134.NZ       A      2.58     - | SALT BRIDGE to LYS134.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  MN302.MN        A      2.04     - | METAL COORDINATION to MN [SHORT 2.04/2.05 uncertain]
+         ILE120.O               2.99     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+O5    O  TYR24.CE2       A      3.46     - | polar/apolar packing
+         TYR24.OH               3.56    76 | polar partner: H-bond, good geometry (donor TYR24.OH, ROTATABLE-H, acceptor 33 deg off, X-D..A 76 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C19, C20, C21, C6, C7, N1, N2, O6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN301*, MN302*, LYS134, ILE120, TYR130, HIS41, ALA20, GLU119, ASP108, TYR24, GLU80, LYS34, ILE38, MET21, GLU26, LEU106, GLY121
+    4.5 - 6.0 A                                          VAL122, PRO107, PHE105, ALA17, LYS22, CYS45
+    6.0 - 8.0 A                                          GLU23, LYS19, GLY25, ARG84, PHE35, GLU31, LYS137, GLU18, ILE147, ILE118, ASP27, LEU16, ALA37, GLY81, LEU42, THR123, HIS146, ILE79
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (30 -> 26)
+analogue SMILES: O=C(O)c1nc([C@@H]2CCCN2C(=O)COc2ccccc2)[nH]c(=O)c1O
+site_of_change -- which rows above the edit touches:
+   C15    CHANGED
+   C16    CHANGED
+   C17    CHANGED
+   C18    CHANGED

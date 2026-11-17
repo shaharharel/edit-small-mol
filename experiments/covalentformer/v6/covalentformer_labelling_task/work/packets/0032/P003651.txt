@@ -1,0 +1,41 @@
+PAIR P003651   target O00481   tanimoto 0.528
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-04-07, about 3 months BEFORE the analogue (deposited 2023-07-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=CC/C(=C\COP(=O)(O)OP(=O)(O)O)CO
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  TYR352.N        A      3.27     - | polar/apolar packing
+CAB   C  LEU471.CD2      A      3.55     - | hydrophobic contact
+CAC   C  HIS351.ND1      A      3.64     - | polar/apolar packing
+CAD   C  LEU471.CD1      A      3.92     - | hydrophobic contact
+CAE   C  LEU471.CD1      A      3.86     - | hydrophobic contact
+CAO   C  TRP350.NE1      A      3.72     - | polar/apolar packing
+CAQ   C  TRP350.O        A      3.52     - | polar/apolar packing
+OAF   O  HIS351.CE1      A      3.80     - | polar/apolar packing
+OAI   O  LYS393.NZ       A      2.69     - | SALT BRIDGE to LYS393.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAL   O  ARG418.NH2      A      2.83     - | SALT BRIDGE to ARG418.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAM   O  ARG469.NH2      A      2.75     - | SALT BRIDGE to ARG469.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAN   O  ARG418.NE       A      2.72     - | SALT BRIDGE to ARG418.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAP   O  HIS351.ND1      A      2.75   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 107 deg)
+PAG   P  LYS393.NZ       A      3.76     - | polar/apolar packing
+PAK   P  ARG418.NH2      A      3.68     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): OAH, OAJ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS393, ARG418, HIS351, ARG469, ARG412, TYR352, LEU471, TRP350, TRP391, LEU414
+    4.5 - 6.0 A                                          HIS378, MET394, CYS353, GLU376, VAL392, THR406, ILE470
+    6.0 - 8.0 A                                          ASN320, THR415, THR413, ASN349, THR402, THR395, LEU405, ILE322, PHE468, PHE348
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (17 -> 14)
+analogue SMILES: CC(C)=CCO[P@@](=O)(O)OP(=O)(O)O
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   CAO    CHANGED
+   CAQ    CHANGED
+   OAP    CHANGED

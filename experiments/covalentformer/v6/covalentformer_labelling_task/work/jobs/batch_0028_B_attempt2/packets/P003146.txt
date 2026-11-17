@@ -1,0 +1,48 @@
+PAIR P003146   target A0A067E666   tanimoto 0.787
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-07-22, about 25 months BEFORE the analogue (deposited 2022-09-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(=O)n(C)c2ccc(S(=O)(=O)NCc3ccccc3)cc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ILE139.CD1      A      3.51     - | hydrophobic contact
+C11   C  PHE188.CZ       A      4.00     - | hydrophobic contact
+C12   C  LYS88.NZ        A      3.46     - | polar/apolar packing
+C15   C  VAL192.CG1      A      3.48     - | hydrophobic contact
+C16   C  TYR149.CZ       A      3.88     - | hydrophobic contact
+C17   C  TYR149.CZ       A      3.83     - | hydrophobic contact
+C18   C  ILE139.CD1      A      3.68     - | hydrophobic contact
+C2    C  VAL112.CG2      A      3.98     - | hydrophobic contact
+C3    C  VAL112.CG2      A      3.98     - | hydrophobic contact
+C8    C  LEU146.CD1      A      3.62     - | hydrophobic contact
+C9    C  ALA118.CB       A      3.52     - | hydrophobic contact
+N1    N  GLU123.OE2      A      2.60   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 114 deg)
+N2    N  ALA118.CB       A      3.77     - | polar/apolar packing
+O1    O  VAL110.CG1      A      2.97     - | polar/apolar packing
+         GLU123.OE2             3.56     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O2    O  ILE91.CD1       A      3.47     - | polar/apolar packing
+O3    O  PHE188.CZ       A      3.21     - | polar/apolar packing
+S1    S  GLU123.OE2      A      3.73     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C13, C14, C4, C5, C6, C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU123, VAL110, PHE188, LYS88, ILE91, VAL192, ILE139, ALA118, LEU146, SER121, HIS144, PHE137, TYR149, VAL112, ASN196, PRO117, LEU116, HIS89, PHE90
+    4.5 - 6.0 A                                          VAL193, TRP385(B), ARG145, ARG108, ALA189, THR120, PRO84, GLU170
+    6.0 - 8.0 A                                          ASN111, VAL393(B), GLU143, GLY141, ALA119, GLY392(B), SER93, THR122, ILE113, SER151, TYR172, ASP109, ARG147, GLY142, GLN85, VAL174, CYS94, THR191, ASP190, LYS92, GLY115, ARG150, GLN386(B), LYS194
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (24): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1cc(=O)n(C)c2ccc(CNS(=O)(=O)c3ccccc3)cc12
+site_of_change -- which rows above the edit touches:
+   C4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C7     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N2     MOVED (this atom is kept but its attachment point differs in the analogue)
+*** RESIDUE IDENTITY UNVERIFIED -- VAL112. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

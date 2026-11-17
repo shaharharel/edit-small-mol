@@ -1,0 +1,38 @@
+PAIR P001142   target Q6PL18   tanimoto 0.594
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-10-12, about 11 months BEFORE the analogue (deposited 2018-08-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)c1nc(NC(=O)[C@@H]2CNCCN2)sc1-c1cncc(N)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  HIS1076.CD2     A      3.23     - | hydrophobic contact
+CAE   C  HIS1076.NE2     A      3.55     - | polar/apolar packing
+CAG   C  CYS1079.CB      A      3.49     - | hydrophobic contact
+CAQ   C  ARG1072.O       A      3.94     - | polar/apolar packing
+CAS   C  HIS1076.CD2     A      3.32     - | hydrophobic contact
+CAU   C  ARG1075.NE      A      3.73     - | polar/apolar packing
+NAB   N  HIS1076.O       A      3.13   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+NAL   N  ARG1075.NE      A      3.27   111 | H-bond, good geometry (donor ARG1075.NE, FIXED-H, acceptor 18 deg off, X-D..A 111 deg)
+NAO   N  ARG1075.NE      A      3.39     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+OAC   O  ARG1072.O       A      3.09     - | polar contact [INCOMPAT: ligand acceptor vs ARG acceptor]
+SAP   S  CYS1079.SG      A      3.81     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, CA, CAF, CAH, CAI, CAT, CAV, CAW, CB, N, NAK, NAM, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG1072, HIS1076, ARG1075, CYS1079, ALA1080, LEU1061
+    4.5 - 6.0 A                                          ASP1083, LEU1073, ARG1077, ASP1071, PRO1065, ARG1082
+    6.0 - 8.0 A                                          ALA1078, ILE1074, LEU1081, ASN1064, ASP1066, ARG1005, CYS1057, PRO1069, GLU1062, ASP1068, GLY1070
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (24 -> 29)
+analogue SMILES: CC(=O)c1nc(NC(=O)[C@H]2CNCCN2)sc1-c1ccc(N2CCCC2=O)cc1
+*** STEREO -- A STEREOCENTRE IS INVERTED: CA S->R
+site_of_change -- which rows above the edit touches:
+   CAE    ATTACHMENT POINT (new group added here)
+   CAF    ATTACHMENT POINT (new group added here)
+   NAB    CHANGED
+   NAK    CHANGED

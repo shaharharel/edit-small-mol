@@ -1,0 +1,41 @@
+PAIR P000446   target G0L000   tanimoto 0.515
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-11-20, 1 day BEFORE the analogue (deposited 2024-11-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=S(=O)(O)O[C@@H]1[C@H]2OC[C@@H](O[C@@H]1O)[C@@H]2O
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  ARG205.NH1      A      3.92     - | polar/apolar packing
+C4    C  TYR207.OH       A      3.82     - | polar/apolar packing
+C5    C  VAL257.CG2      A      3.66     - | hydrophobic contact
+O2    O  ARG205.NH1      A      3.20   163 | H-bond, good geometry (donor ARG205.NH1, ROTATABLE-H, acceptor 43 deg off, X-D..A 163 deg)
+O4    O  VAL257.CG2      A      3.65     - | polar/apolar packing
+O8    O  HIS120.CB       A      3.06     - | polar/apolar packing
+         ARG205.NH1             3.25     - | polar partner: SALT BRIDGE to ARG205.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O9    O  ARG205.NH1      A      2.69     - | SALT BRIDGE to ARG205.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S     S  ARG205.NH1      A      3.23     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C3, C6, O3, O5, O7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG205(A), HIS120(A), VAL257(A), TYR207(A), HIS256(A), TYR479(A)
+    4.5 - 6.0 A                                          ASP206(A), PHE119(A), PRO258(A), LYS332(A), HIS321(A)
+    6.0 - 8.0 A                                          ASN121(A), GLY181(A), ASP57(A), GLY180(A), ASN318(A), ASP183(A), LEU118(A), ASN117(A), HIS157(A), VAL505(B), ASN449(B)
+    (X) = on chain X, not the ligand's own chain G
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (15 -> 11)
+analogue SMILES: O[C@@H]1[C@H]2OC[C@@H](O[C@@H]1O)[C@@H]2O
+site_of_change -- which rows above the edit touches:
+   O7     CHANGED
+   O8     CHANGED
+   O9     CHANGED
+   S      CHANGED

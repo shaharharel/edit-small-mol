@@ -1,0 +1,38 @@
+PAIR P001912   target Q13526   tanimoto 0.719
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-03-23, 14 days BEFORE the analogue (deposited 2021-04-06).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)N1CCC2(CC1)SCC(=O)N2Cc1ccc(Br)o1
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): C14 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are CYS113 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming CYS113 with caution.
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  SER154.OG       A      3.48     - | polar/apolar packing
+C11   C  CYS113.SG       A      3.43     - | polar/apolar packing
+C13   C  CYS113.SG       A      2.64     - | probable covalent bond to CYS113.SG [2.64 vs 1.81 ideal, NOT citable]
+C4    C  GLN129.O        A      3.66     - | polar/apolar packing
+C5    C  GLN131.CD       A      3.83     - | hydrophobic contact
+C6    C  GLN131.OE1      A      3.28     - | polar/apolar packing
+C7    C  PHE134.CG       A      3.70     - | hydrophobic contact
+C9    C  SER154.OG       A      3.34     - | polar/apolar packing
+N1    N  GLN131.OE1      A      3.52     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+N2    N  CYS113.SG       A      3.36   108 | H-bond, good geometry (donor CYS113.SG, ROTATABLE-H, acceptor 2 deg off, X-D..A 108 deg)
+O2    O  GLN131.N        A      2.80   113 | H-bond, good geometry (donor GLN131.N, FIXED-H, acceptor 17 deg off, X-D..A 113 deg)
+O3    O  ARG69.NH2       A      2.82    89 | H-bond, good geometry (donor ARG69.NH2, ROTATABLE-H, acceptor 31 deg off, X-D..A 89 deg)
+S1    S  HIS59.CE1       A      3.38     - | polar/apolar packing
+         HIS59.NE2              3.64     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): BR1, C1, C12, C2, C3, C8, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS113, GLN131, ARG69, SER154, HIS59, MET130, SER114, LEU61, GLN129, PHE134, HIS157, ARG68, LEU122, LYS63, ASP112, SER115
+    4.5 - 6.0 A                                          THR152, LYS132
+    6.0 - 8.0 A                                          GLU135, ALA116, SER111, SER71, GLY155, PHE125, SER72, ASP153, ILE159, PRO133, TRP73, SER138, GLY128, GLY120
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (22 -> 27)
+analogue SMILES: O=C(CCl)N1CCC2(CC1)SCC(=O)N2Cc1ccc(-c2ccccc2)o1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C10, C11 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C3     ATTACHMENT POINT (new group added here)

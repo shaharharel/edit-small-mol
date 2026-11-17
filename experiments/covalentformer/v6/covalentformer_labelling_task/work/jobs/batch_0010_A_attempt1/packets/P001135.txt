@@ -1,0 +1,37 @@
+PAIR P001135   target P00519   tanimoto 0.583
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)NC1=NN(c2ccc(Cl)c(Cl)c2)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ALA452.O        A      3.48     - | polar/apolar packing
+C10   C  PRO484.CD       A      3.49     - | hydrophobic contact
+C11   C  PRO484.CD       A      3.55     - | hydrophobic contact
+C12   C  LEU360.N        A      3.72     - | polar/apolar packing
+C13   C  VAL487.CG1      A      3.84     - | hydrophobic contact
+C15   C  VAL487.CG1      A      3.82     - | hydrophobic contact
+C17   C  ALA452.CB       A      3.69     - | hydrophobic contact
+C2    C  GLU481.O        A      3.20     - | polar/apolar packing
+C5    C  GLY482.O        A      3.26     - | polar/apolar packing
+C8    C  GLY482.O        A      3.37     - | polar/apolar packing
+C9    C  GLY482.O        A      3.46     - | polar/apolar packing
+CL14  Cl ALA363.CB       A      3.53     - | hydrophobic contact
+CL16  Cl LEU448.O        A      3.28     - | polar/apolar packing
+N4    N  ALA452.O        A      2.72   113 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 113 deg)
+N6    N  LEU359.CD1      A      3.46     - | polar/apolar packing
+         ALA452.O               3.64     - | polar partner: polar/apolar packing
+N7    N  GLY482.O        A      3.57     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+O3    O  GLU481.O        A      3.48     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA452, GLU481, GLY482, LEU448, LEU359, PRO484, ALA363, ALA356, PHE512, ILE451, LEU360, TYR454, VAL487, CYS483, ARG351
+    4.5 - 6.0 A                                          THR453, MET491, TRP449, ASN355, VAL357, PRO480, LEU447, THR364, TYR361
+    6.0 - 8.0 A                                          MET515, GLU450, MET362, VAL358, VAL354, TYR488, LEU490, PHE444, GLY445, ARG479, LYS486, VAL446
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(=O)NC1=NN(c2ccc(Cl)c(Cl)c2)CC1C
+EDIT: the analogue adds 1 heavy atoms to the input molecule (17 -> 18)
+site_of_change -- which rows above the edit touches:
+   C9     ATTACHMENT POINT (new group added here)

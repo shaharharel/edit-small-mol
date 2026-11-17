@@ -1,0 +1,49 @@
+PAIR P000832   target E1BQ43   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc2c(cc1OS(N)(=O)=O)CCN(Cc1cc(Br)c(OC)c(OC)c1)C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br VAL238.O        B      3.44     - | polar/apolar packing
+C01   C  LYS352.CB       B      3.46     - | hydrophobic contact
+C02   C  ASN258.OD1      B      3.53     - | polar/apolar packing
+C03   C  ASN258.OD1      B      3.35     - | polar/apolar packing
+C04   C  ASN258.CB       B      3.65     - | hydrophobic contact
+C05   C  ASN258.CB       B      3.69     - | hydrophobic contact
+C06   C  LYS352.CB       B      3.43     - | hydrophobic contact
+C07   C  THR179.O        A      3.76     - | polar/apolar packing
+C10   C  ALA250.CB       B      3.83     - | hydrophobic contact
+C11   C  LEU248.CD2      B      3.92     - | hydrophobic contact
+C12   C  LEU255.CD1      B      3.83     - | hydrophobic contact
+C14   C  CYS241.SG       B      3.76     - | polar/apolar packing
+C15   C  LEU248.CD2      B      3.88     - | hydrophobic contact
+C16   C  LEU248.CD2      B      3.40     - | hydrophobic contact
+C17   C  ILE318.CG2      B      3.65     - | hydrophobic contact
+C18   C  ALA317.O        B      2.83     - | polar/apolar packing
+C19   C  VAL315.O        B      3.53     - | polar/apolar packing
+N02   N  ASN349.O        B      3.17   105 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O01   O  ALA317.O        B      3.30     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+O02   O  ILE318.CB       B      3.60     - | polar/apolar packing
+         CYS241.SG              3.90     - | polar partner: polar/apolar packing
+O03   O  VAL181.CG2      A      3.32     - | polar/apolar packing
+O04   O  VAL181.CG2      A      2.82     - | polar/apolar packing
+         VAL181.N               3.24   105 | polar partner: polar contact, geometry poor (donor VAL181.N, FIXED-H, acceptor 71 deg off, X-D..A 105 deg)
+O05   O  SER178.OG       A      2.86   133 | H-bond, good geometry (donor SER178.OG, ROTATABLE-H, acceptor 24 deg off, X-D..A 133 deg)
+O06   O  LYS352.NZ       B      3.33   106 | H-bond, good geometry (donor LYS352.NZ, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+S01   S  SER178.OG       A      3.58     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C09, C13, N01
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL181(A), ALA317, SER178(A), ALA354, ASN349, ALA180(A), LYS352, ASN258, LEU248, THR179(A), VAL238, VAL315, ILE318, MET259, VAL351, CYS241, ASN350, THR314, ALA250, LEU255, ILE378, ALA316, THR353, LYS254, THR376
+    4.5 - 6.0 A                                          GLY237, THR239, GLU183(A), TYR202, PHE377, ASN101(A), PRO348, ASP251, VAL355, THR240, LEU242, PHE319, VAL182(A)
+    6.0 - 8.0 A                                          LEU313, PRO175(A), PHE404(A), ILE347, ALA256, ASN249, VAL177(A), ALA174(A), VAL257, ARG253, VAL260, PRO184(A), LEU252, GLY271, ALA375, SER236, CYS356, MET295, GLY379, THR234
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1cc2c(cc1OS(N)(=O)=O)CC(C)N(Cc1cc(Br)c(OC)c(OC)c1)C2
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C08    ATTACHMENT POINT (new group added here)

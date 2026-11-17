@@ -1,0 +1,52 @@
+PAIR P002947   target P27707   tanimoto 0.724
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCN(c1nc(-c2nc(N)cc(N)n2)cs1)c1cc(-c2ccc(CCN3CCN(C)CC3)nc2)ccc1C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR86.OH        A      3.84     - | polar/apolar packing
+C10   C  PHE96.CE2       A      3.34     - | hydrophobic contact
+C12   C  TYR204.OH       A      3.89     - | polar/apolar packing
+C18   C  SER144.OG       A      3.99     - | polar/apolar packing
+C2    C  ILE30.CD1       A      3.77     - | hydrophobic contact
+C20   C  SER144.O        A      3.98     - | polar/apolar packing
+C23   C  SER144.CB       A      4.00     - | hydrophobic contact
+C24   C  SER144.CB       A      3.96     - | hydrophobic contact
+C25   C  TYR204.CE1      A      3.89     - | hydrophobic contact
+C26   C  MET85.O         A      3.59     - | polar/apolar packing
+C27   C  MET85.O         A      3.58     - | polar/apolar packing
+C28   C  TYR86.CE1       A      3.78     - | hydrophobic contact
+C29   C  TYR86.CZ        A      3.44     - | hydrophobic contact
+C3    C  TYR86.OH        A      3.63     - | polar/apolar packing
+C4    C  PHE96.CE2       A      3.88     - | hydrophobic contact
+C5    C  PHE96.CE2       A      3.34     - | hydrophobic contact
+C6    C  PHE137.CG       A      3.36     - | hydrophobic contact
+C7    C  VAL55.CG1       A      3.69     - | hydrophobic contact
+C8    C  PHE137.CD2      A      3.69     - | hydrophobic contact
+C9    C  PHE137.CD2      A      3.63     - | hydrophobic contact
+N2    N  PHE96.CE2       A      3.69     - | polar/apolar packing
+N3    N  PHE137.CD1      A      3.83     - | polar/apolar packing
+N4    N  GLU53.OE1       A      3.28   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+N5    N  ASP133.OD1      A      2.94   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+N6    N  GLN97.NE2       A      2.96   115 | H-bond, good geometry (donor GLN97.NE2, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+N7    N  SER144.CB       A      3.54     - | polar/apolar packing
+         SER144.OG              3.87     - | polar partner: polar/apolar packing
+N9    N  TYR204.CE1      A      3.86     - | polar/apolar packing
+S1    S  PHE96.CE2       A      3.75     - | polar/apolar packing
+         TYR204.OH              3.80     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C14, C15, C16, C17, C19, C21, C22, N1, N8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP133, GLN97, PHE137, GLU53, PHE96, ARG128, VAL55, TYR86, SER144, MET85, LEU82, ILE30, TYR204, LEU141, GLU197, ALA100, GLU145, ILE200, PRO89, ARG104, ASN140
+    4.5 - 6.0 A                                          LYS207, GLU143, SER146, SER132, ALA56, ALA138, CYS101, ARG192, ARG134
+    6.0 - 8.0 A                                          TYR155, ARG194, LEU208, GLU87, SER93, VAL81, GLN83, ILE189, SER129, GLU203, MET84, PRO54, ILE136, GLU196, LYS88, SER59, THR98, PRO201, LEU205, VAL130, LYS34, ALA31, TRP58, GLU127, TYR99, GLU90, TYR142, TYR135, UDP401*
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (39 -> 40)
+analogue SMILES: CCCN(c1nc(-c2nc(N)cc(N)n2)cs1)c1cc(-c2ccc(S(=O)(=O)N3CCN(C)CC3)nc2)ccc1C
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C18    CHANGED
+   C19    CHANGED
+   N7     ATTACHMENT POINT (new group added here)

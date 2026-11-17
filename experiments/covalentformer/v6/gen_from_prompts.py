@@ -44,7 +44,14 @@ import train_sft               # noqa: E402
 
 
 @torch.no_grad()
-def run(model, tok, rows, device, max_new, n_samples, temperature, top_p, seed):
+def run(model, tok, rows, device, max_new, n_samples, temperature, top_p, seed, sink=None):
+    """Generate, appending each row to `sink` as it is produced.
+
+    WHY INCREMENTAL. The first version buffered everything and wrote once at the end. On a
+    preemptible box being reclaimed roughly hourly, a 65-minute step then has an expected yield of
+    nothing: A lost 420 of 1,560 completed generations to exactly that. Appending as we go means a
+    restart resumes mid-step, and `--resume` below skips what is already on disk.
+    """
     out = []
     t0 = time.time()
     for i, r in enumerate(rows):
@@ -69,6 +76,9 @@ def run(model, tok, rows, device, max_new, n_samples, temperature, top_p, seed):
             rec.pop('prompt', None)          # the prompt is in the input file; do not duplicate it
             rec.update(sample_idx=s, completion=txt, gen_smiles=smi, extraction_method=how)
             out.append(rec)
+            if sink is not None:
+                sink.write(json.dumps(rec) + '\n')
+                sink.flush()
         if (i + 1) % 10 == 0 or i + 1 == len(rows):
             el = time.time() - t0
             print('[gen] %d/%d prompts  %.2fs/prompt  elapsed %.1f min  eta %.1f min'
@@ -92,11 +102,28 @@ def main():
     ap.add_argument('--top-p', dest='top_p', type=float, default=None)
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--no-merge', dest='no_merge', action='store_true')
+    ap.add_argument('--resume', action='store_true',
+                    help='skip prompts already present in --out and append. The key is the prompt '
+                         'text itself, so a reordered or extended prompt file still resumes safely.')
     a = ap.parse_args()
 
     rows = [json.loads(l) for l in open(a.prompts)]
     if a.limit:
         rows = rows[:a.limit]
+    done_keys = set()
+    if a.resume and os.path.exists(a.out):
+        for line in open(a.out):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue          # a half-written final line from a kill: ignore it
+            done_keys.add((r.get('input_smiles'), r.get('arm'), r.get('sample_idx')))
+        before = len(rows)
+        rows = [r for r in rows
+                if not all((r.get('input_smiles'), r.get('arm'), s) in done_keys
+                           for s in range(a.num_samples))]
+        print('resume: %d of %d prompts already complete, %d to run'
+              % (before - len(rows), before, len(rows)))
     assert all('prompt' in r for r in rows), 'every row of the prompts file needs a `prompt`'
     print('prompts: %d | samples each: %d | temperature %s | top_p %s'
           % (len(rows), a.num_samples, a.temperature, a.top_p))
@@ -116,10 +143,10 @@ def main():
             model = model.merge_and_unload()
     model.eval()
 
-    out = run(model, tok, rows, 'cuda', a.max_new, a.num_samples, a.temperature, a.top_p, a.seed)
-    with open(a.out, 'w') as fh:
-        for r in out:
-            fh.write(json.dumps(r) + '\n')
+    mode = 'a' if (a.resume and os.path.exists(a.out)) else 'w'
+    with open(a.out, mode) as sink:
+        out = run(model, tok, rows, 'cuda', a.max_new, a.num_samples, a.temperature, a.top_p,
+                  a.seed, sink=sink)
     meta = {'prompts': len(rows), 'generations': len(out), 'model': a.model,
             'adapter': a.adapter, 'num_samples': a.num_samples,
             'temperature': a.temperature, 'top_p': a.top_p, 'seed': a.seed,

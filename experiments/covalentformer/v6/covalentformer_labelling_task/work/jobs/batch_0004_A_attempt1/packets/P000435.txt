@@ -1,0 +1,48 @@
+PAIR P000435   target O32164   tanimoto 0.585
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-31, about 3 months BEFORE the analogue (deposited 2022-06-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ncc(COP(=O)(O)O)c(/C=N/[C@H](C(=O)O)C(C)(C)S)c1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG376.NH1      A      3.55     - | polar/apolar packing
+CA    C  LYS224.NZ       A      3.95     - | polar/apolar packing
+CAJ   C  ASP198.OD2      A      3.56     - | polar/apolar packing
+CAK   C  HIS121.CD2      A      3.52     - | hydrophobic contact
+CAL   C  HIS121.NE2      A      3.66     - | polar/apolar packing
+CAM   C  THR92.CG2       A      3.70     - | hydrophobic contact
+CAO   C  LYS224.NZ       A      3.33     - | polar/apolar packing
+CAQ   C  ASP198.OD2      A      3.44     - | polar/apolar packing
+CAR   C  HIS121.NE2      A      3.52     - | polar/apolar packing
+CAS   C  THR93.OG1       A      3.76     - | polar/apolar packing
+CG1   C  HIS360.C        A      3.67     - | hydrophobic contact
+N     N  LYS224.NZ       A      3.65     - | polar/apolar packing
+NAN   N  ASP198.OD2      A      2.81     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O     O  ARG376.NH1      A      2.84     - | SALT BRIDGE to ARG376.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAP   O  GLN201.NE2      A      2.93   120 | H-bond, good geometry (donor GLN201.NE2, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+OAT   O  SER221.OG       A      3.38   137 | H-bond, good geometry (donor SER221.OG, ROTATABLE-H, acceptor 27 deg off, X-D..A 137 deg)
+OAV   O  THR93.OG1       A      2.64   105 | H-bond, good geometry (donor THR93.OG1, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+OAW   O  SER221.OG       A      2.60   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+OAX   O  HIS223.NE2      A      3.69     - | SALT BRIDGE to HIS223.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OXT   O  ARG376.NH2      A      2.85     - | SALT BRIDGE to ARG376.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+PAU   P  SER221.OG       A      3.52     - | polar/apolar packing
+SG    S  HIS121.NE2      A      2.55     - | probable covalent bond to HIS121.NE2 [2.55 vs 1.70 ideal, NOT citable]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CB, CG2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS121, SER221, THR93, ASP198, ARG376, GLN201, ASN173, THR92, ALA29, LYS224, ALA28, HIS223, ALA200, HIS360, GLY91, CYS361, ARG356, SER169
+    4.5 - 6.0 A                                          VAL171, THR94, ASP26, LEU96, ALA123, LYS90, VAL231, THR30, SER222, LEU220, GLY232, SER172
+    6.0 - 8.0 A                                          HIS359, GLU120, GLY199, ASN124, VAL174, THR229, ALA362, SER27, SER95, HIS122, HIS170, MET119, GLY230, ALA219, THR89, SER202, SER378, LEU331, VAL233, GLY358
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+analogue SMILES: Cc1ncc(COP(=O)(O)O)c(/C=N/CCCCC(N)C(=O)O)c1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CG1, OAV, OAW are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CAO    ATTACHMENT POINT (new group added here)
+   CG1    ATTACHMENT POINT (new group added here)
+   CG2    CHANGED
+   N      MOVED (this atom is kept but its attachment point differs in the analogue)
+   SG     CHANGED

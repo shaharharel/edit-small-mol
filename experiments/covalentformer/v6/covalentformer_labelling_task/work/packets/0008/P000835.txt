@@ -1,0 +1,56 @@
+PAIR P000835   target Q02RL6   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-03-13, about 12 months BEFORE the analogue (deposited 2019-03-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCN(CC)Cc1ccc(CNC(=O)c2csc3nc[nH]c(=O)c23)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  TYR120.OH       A      3.53     - | polar/apolar packing
+CAB   C  TYR120.O        A      3.19     - | polar/apolar packing
+CAE   C  ARG119.O        A      3.52     - | polar/apolar packing
+CAF   C  LEU143.O        A      3.34     - | polar/apolar packing
+CAG   C  TYR120.O        A      3.74     - | polar/apolar packing
+CAH   C  TYR120.CE2      A      3.28     - | hydrophobic contact
+CAI   C  GLY139.O        A      3.17     - | polar/apolar packing
+CAJ   C  LEU92.C         A      3.37     - | hydrophobic contact
+CAK   C  TYR120.OH       A      3.68     - | polar/apolar packing
+CAL   C  HIS185.NE2      B      3.48     - | polar/apolar packing
+CAM   C  LEU143.O        A      3.22     - | polar/apolar packing
+CAS   C  GLY145.C        A      3.62     - | hydrophobic contact
+CAT   C  LEU143.O        A      3.73     - | polar/apolar packing
+CAV   C  PRO94.CD        A      3.89     - | hydrophobic contact
+CAW   C  PRO94.CG        A      3.82     - | hydrophobic contact
+CAX   C  PRO149.CG       A      3.73     - | hydrophobic contact
+CAY   C  PRO94.N         A      3.87     - | polar/apolar packing
+NAO   N  ILE138.N        A      3.13   118 | H-bond, good geometry (donor ILE138.N, FIXED-H, acceptor 4 deg off, X-D..A 118 deg)
+NAP   N  PRO94.CG        A      3.67     - | polar/apolar packing
+         LEU143.O               3.70     - | polar partner: polar/apolar packing
+NAQ   N  TYR141.O        A      2.83   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 114 deg)
+NAZ   N  TYR120.O        A      3.63     - | polar/apolar packing
+OAC   O  GLY146.N        A      2.99    93 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor GLY146.N, FIXED-H, acceptor 96 deg off, X-D..A 93 deg)
+OAD   O  LEU143.N        A      3.04   105 | H-bond, good geometry (donor LEU143.N, FIXED-H, acceptor 14 deg off, X-D..A 105 deg)
+SAR   S  SER93.N         A      3.30    98 | polar contact, geometry poor (donor SER93.N, FIXED-H, acceptor 82 deg off, X-D..A 98 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAN, CAU
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR141, GLY146, LEU143, GLY145, ILE138, GLY139, TYR120, GLY122, SER93, SER137, LEU92, HIS185(B), PRO149, ARG119, ASP182(B), PRO94, GLU121, GLY118, SER144, VAL142, TRP136, GLN95
+    4.5 - 6.0 A                                          MET64, ARG159(B), ASP140, TYR91, GLU147, ALA117
+    6.0 - 8.0 A                                          ALA150, ILE123, PRO62, CYS183(B), GLY63, ILE116, VAL65, ASP155(B), LEU148, VAL152(B), GLY96, LEU181(B), TYR141(B), ILE138(B), GLN101(B), GLN98, GLU135, ALA156(B), LEU99, LEU180(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (26 -> 28)
+analogue SMILES: NC1CCN(Cc2ccc(CNC(=O)c3csc4nc[nH]c(=O)c34)cc2)CC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAE, CAF are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CAA    CHANGED
+   CAB    CHANGED
+   CAK    CHANGED
+   CAL    CHANGED
+   CAN    ATTACHMENT POINT (new group added here)
+   NAZ    CHANGED

@@ -1,0 +1,41 @@
+PAIR P003551   target P29373   tanimoto 0.512
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-05-19, 58 days BEFORE the analogue (deposited 2020-07-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#Cc1ccc2cc(/C=C(/C)C(=O)OC)ccc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  VAL76.CG2       A      3.77     - | hydrophobic contact
+CAB   C  TYR39.OH        A      3.50     - | polar/apolar packing
+CAE   C  TYR39.OH        A      3.48     - | polar/apolar packing
+CAF   C  TYR39.OH        A      2.74     - | polar/apolar packing [CLOSE 2.74/3.2 uncertain]
+CAG   C  VAL76.O         A      3.21     - | polar/apolar packing
+CAH   C  VAL76.O         A      2.66     - | polar/apolar packing [CLOSE 2.66/3.2 uncertain]
+CAJ   C  LEU121.CD1      A      3.67     - | hydrophobic contact
+CAK   C  GLN132.OE1      A      3.64     - | polar/apolar packing
+CAL   C  GLN132.OE1      A      3.44     - | polar/apolar packing
+CAM   C  LEU121.CD1      A      3.16     - | hydrophobic contact [INDEP, LYS111 excl]
+CAN   C  LEU121.CD1      A      3.33     - | hydrophobic contact [INDEP, LYS111 excl]
+CAO   C  LEU121.CD1      A      4.03     - | no contact within 4.0 A (nearest protein atom is 4.03 A away) [INDEP, LYS111 excl]
+CAP   C  LYS111.NZ       A      1.43     - | COVALENT BOND to LYS111.NZ
+CAS   C  TRP109.CD1      A      3.60     - | hydrophobic contact
+OAQ   O  LYS111.NZ       A      3.05   171 | polar contact, geometry poor (donor LYS111.NZ, ROTATABLE-H, acceptor 62 deg off, X-D..A 171 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAC, CAD, CAI, OAR
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS111, VAL76, TYR39, LEU121, GLN132, TRP109, VAL54, PHE15, ILE52, MET123, LEU19
+    4.5 - 6.0 A                                          THR75, ILE63, PHE134, VAL41, ASP77, GLU73, GLN97, GLN74
+    6.0 - 8.0 A                                          THR122, LEU22, ALA32, SER108, GLY78, LEU18, ILE43, THR110, THR61, LEU119, CYS95, ILE9, ALA36, PHE65, LYS53, ALA40, CYS130, VAL24, THR56, SER55, THR124, GLU42, SER12, PHE71, VAL85
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (19 -> 14)
+analogue SMILES: COC(=O)/C(C)=C\c1ccc(O)cc1
+site_of_change -- which rows above the edit touches:
+   CAA    CHANGED
+   CAB    CHANGED
+   CAC    CHANGED
+   CAE    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CAF    CHANGED
+   CAG    CHANGED
+   CAH    CHANGED

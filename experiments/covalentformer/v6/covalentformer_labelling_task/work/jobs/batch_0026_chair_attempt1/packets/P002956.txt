@@ -1,0 +1,46 @@
+PAIR P002956   target Q9Y5P4   tanimoto 0.694
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-05-25, about 8 months BEFORE the analogue (deposited 2019-01-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=S(=O)(CCO)c1ccc(-c2ccc(C3CCCC3)c([C@H]3C[C@H]3c3ccccn3)c2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  HIS469.NE2      A      3.86     - | polar/apolar packing
+C12   C  TYR553.OH       A      3.54     - | polar/apolar packing
+C13   C  GLU446.OE1      A      3.39     - | polar/apolar packing
+C14   C  PHE436.CZ       A      3.94     - | hydrophobic contact
+C16   C  ILE523.CD1      A      3.91     - | hydrophobic contact
+C18   C  TYR576.OH       A      3.87     - | polar/apolar packing
+C21   C  VAL571.CG1      A      3.68     - | hydrophobic contact
+C23   C  TYR576.CZ       A      3.48     - | hydrophobic contact
+C24   C  GLU575.CB       A      3.75     - | hydrophobic contact
+C26   C  THR448.OG1      A      3.52     - | polar/apolar packing
+C4    C  LEU568.CD2      A      3.98     - | hydrophobic contact
+C5    C  ARG478.CG       A      3.78     - | hydrophobic contact
+C8    C  HIS469.NE2      A      3.61     - | polar/apolar packing
+O1    O  GLN467.NE2      A      2.93   122 | H-bond, good geometry (donor GLN467.NE2, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+O2    O  ASN504.ND2      A      3.03   124 | H-bond, good geometry (donor ASN504.ND2, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+O3    O  TYR553.OH       A      2.77   116 | H-bond, good geometry (donor TYR553.OH, ROTATABLE-H, acceptor 6 deg off, X-D..A 116 deg)
+S1    S  TYR553.OH       A      3.98     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C11, C15, C17, C19, C2, C20, C22, C25, C27, C3, C6, C7, C9, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR553, GLN467, ASN504, GLU446, PHE436, TYR576, THR448, VAL525, HIS469, VAL571, TYR482, GLU575, ARG478, PRO559, LEU568, ILE523, VAL557, ARG442, VAL472, TRP445, ALA572, ILE449, PHE579
+    4.5 - 6.0 A                                          VAL480, ALA521, SER476, LYS470, ALA563, ASN558, ALA555, ALA475
+    6.0 - 8.0 A                                          GLN477, MET527, VAL554, THR447, GLY560, PHE452, ALA526, ARG471, PRO577, LYS573, ASP479, ARG574, TRP562, ASN524, ILE465, VAL567, LYS522, GLY561, CYS503, PHE505, VAL414, LEU418, ARG569, SER484, VAL519, VAL502, LYS578, ALA570, LEU580, THR468, TRP473, ASN556, ILE413, ARG520
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (32 -> 30)
+analogue SMILES: CCCc1ccc(-c2ccc(S(=O)(=O)CCO)cc2)cc1[C@H]1C[C@H]1c1ccccn1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C16, O2, O3 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     CHANGED
+   C3     CHANGED
+   C4     CHANGED
+   C5     CHANGED
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

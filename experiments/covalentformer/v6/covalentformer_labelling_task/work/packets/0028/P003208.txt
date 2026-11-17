@@ -1,0 +1,38 @@
+PAIR P003208   target P19793   tanimoto 0.735
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=C/C=C/C(C)=C/C(=O)O)/C=C1\CCCc2ccccc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  CYS432.SG       A      3.73     - | polar/apolar packing
+C1'   C  CYS432.O        A      3.54     - | polar/apolar packing
+C10   C  ALA272.CB       A      3.68     - | hydrophobic contact
+C11   C  ALA272.CB       A      3.77     - | hydrophobic contact
+C12   C  ALA272.CB       A      3.32     - | hydrophobic contact
+C13   C  PHE313.CD2      A      3.65     - | hydrophobic contact
+C14   C  GLN275.CG       A      3.80     - | hydrophobic contact
+C15   C  GLN275.CG       A      3.59     - | hydrophobic contact
+C18   C  PHE439.CE1      A      3.93     - | hydrophobic contact
+C19   C  LEU436.CD1      A      3.40     - | hydrophobic contact
+C2'   C  LEU436.CD2      A      3.67     - | hydrophobic contact
+C20   C  PHE313.CD2      A      3.76     - | hydrophobic contact
+C3    C  PHE346.CD1      A      3.86     - | hydrophobic contact
+C4    C  ILE345.CG2      A      3.77     - | hydrophobic contact
+C6    C  CYS432.SG       A      3.65     - | polar/apolar packing
+C7    C  ILE268.CG2      A      3.70     - | hydrophobic contact
+O1    O  ARG316.NH1      A      2.86     - | SALT BRIDGE to ARG316.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ALA327.N        A      2.96   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C5, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG316, ALA327, ALA271, ALA272, LEU436, PHE313, GLN275, CYS432, LEU326, ILE268, ILE345, PHE346, PHE439, LEU309, TRP305, HIS435, VAL342, ASN306, ILE310
+    4.5 - 6.0 A                                          VAL349, LEU325, THR328, ILE324, LEU433, SER312, CYS269, GLU243, VAL265, ASN267, ASP273, LEU451, GLY429
+    6.0 - 8.0 A                                          ALA337, LYS431, ILE428, SER314, GLU307, GLN270, ASP347, LEU276, GLU434, GLY329, VAL332, LEU330, GLY343, LYS274, PHE437, PRO264, LEU455, ALA344, LEU308, SER317, ALA311, GLY341, LEU350, THR445
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(=C/C=C/C(C)=C/C(=O)O)/C=C1\CCCc2ccc(C)cc21
+EDIT: the analogue adds 1 heavy atoms to the input molecule (22 -> 23)
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)

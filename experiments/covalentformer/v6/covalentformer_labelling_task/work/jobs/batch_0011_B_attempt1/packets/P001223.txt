@@ -1,0 +1,67 @@
+PAIR P001223   target P01116   tanimoto 0.531
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-10-28, 1 day BEFORE the analogue (deposited 2019-10-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(=O)N1CCN(c2nc(OC[C@@H]3CCCN3C)nc3c2CCN(c2cccc4ccccc24)C3)CC1
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): C32 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are CYS12 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming CYS12 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR96.CE1       A      3.93     - | hydrophobic contact
+C10   C  TYR64.OH        A      3.52     - | polar/apolar packing
+C14   C  LYS16.NZ        A      3.84     - | polar/apolar packing
+C16   C  GLY60.O         A      3.37     - | polar/apolar packing
+C19   C  GLU63.O         A      3.40     - | polar/apolar packing
+C2    C  TYR96.CE1       A      3.64     - | hydrophobic contact
+C20   C  ASP69.OD1       A      3.38     - | polar/apolar packing
+C21   C  ASP69.OD1       A      3.53     - | polar/apolar packing
+C22   C  MET72.CG        A      3.65     - | hydrophobic contact
+C23   C  MET72.CE        A      3.68     - | hydrophobic contact
+C24   C  GLN99.O         A      3.35     - | polar/apolar packing
+C25   C  GLN99.C         A      3.42     - | hydrophobic contact
+C26   C  MET72.CE        A      3.54     - | hydrophobic contact
+C27   C  MET72.CE        A      3.39     - | hydrophobic contact
+C28   C  GLU62.OE1       A      3.44     - | polar/apolar packing
+C29   C  CYS12.SG        A      3.17     - | polar/apolar packing
+C30   C  CYS12.SG        A      2.66     - | probable covalent bond to CYS12.SG [2.66 vs 1.81 ideal, NOT citable]
+C33   C  GLU62.OE1       A      3.79     - | polar/apolar packing
+C35   C  GLU62.OE2       A      3.67     - | polar/apolar packing
+C36   C  HIS95.CG        A      3.64     - | hydrophobic contact
+C37   C  HIS95.CD2       A      3.68     - | hydrophobic contact
+C38   C  GLN61.NE2       B      3.26     - | polar/apolar packing
+C4    C  TYR96.OH        A      3.27     - | polar/apolar packing
+C6    C  GLU62.CB        A      3.80     - | hydrophobic contact
+C7    C  ARG68.NH2       A      3.73     - | polar/apolar packing
+C8    C  ARG68.NH2       A      3.67     - | polar/apolar packing
+N15   N  CYS12.SG        A      3.56   127 | H-bond, good geometry (donor CYS12.SG, ROTATABLE-H, acceptor 18 deg off, X-D..A 127 deg)
+N3    N  HIS95.NE2       A      2.93   106 | H-bond, good geometry (donor HIS95.NE2, FIXED-H, acceptor 26 deg off, X-D..A 106 deg)
+N34   N  GLU62.OE1       A      2.93     - | SALT BRIDGE to GLU62.OE1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N5    N  TYR96.OH        A      3.22   117 | H-bond, good geometry (donor TYR96.OH, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+O11   O  GLU62.OE1       A      3.24     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O31   O  LYS16.NZ        A      3.03    98 | H-bond, good geometry (donor LYS16.NZ, ROTATABLE-H, acceptor 12 deg off, X-D..A 98 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C17, C18, N12, N9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS12, GLU62, HIS95, LYS16, TYR96, GLN61(B), GLN99, GLY60, ASP69, MET72, GLU63, TYR64(B), PRO34, ILE100, TYR64, ALA59, ARG68, VAL103, THR58, ARG102, GLY10, ASP92, GDP201*, GLN61, VAL9
+    4.5 - 6.0 A                                          MG202*, ALA11, GLU62(B), PHE78, GLY13, THR35, SER65, GLU63(B), LYS101
+    6.0 - 8.0 A                                          GLU37, ARG73, ARG97, GLU98, LYS88, VAL7, HIS94, ASP57, SER17, GLN70, ILE36, ASP33, VAL8, LYS104, GLU91, ILE93, VAL14, LEU80, HIS95(B), TYR71, MET67, TYR32, ALA66, SER89, GLY15, GLN99(B)
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (38 -> 43)
+analogue SMILES: C[C@H](F)C(=O)N1CCN(c2nc(OC[C@@H]3CCCN3C)nc3c2CCN(c2cccc4cccc(Cl)c24)C3)C[C@@H]1CC#N
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 3).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C14 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)
+   C27    ATTACHMENT POINT (new group added here)
+   C30    ATTACHMENT POINT (new group added here)

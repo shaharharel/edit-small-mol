@@ -1,0 +1,68 @@
+PAIR P000279   target P22455   tanimoto 0.663
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-06-29, 1 day BEFORE the analogue (deposited 2022-06-30).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)cncc1Cl
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): CAJ -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are CYS552 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming CYS552 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BRAV  Br ARG483.CZ       A      3.28     - | hydrophobic contact
+CAA   C  ALA554.CA       A      3.59     - | hydrophobic contact [INDEP, CYS552 excl]
+CAB   C  ALA554.CA       A      3.51     - | hydrophobic contact [INDEP, CYS552 excl]
+CAC   C  ALA554.O        A      3.48     - | polar/apolar packing
+CAD   C  ALA554.O        A      3.62     - | polar/apolar packing
+CAE   C  ALA553.O        A      3.14     - | polar/apolar packing
+CAH   C  GLY556.CA       A      3.70     - | hydrophobic contact
+CAI   C  ALA553.O        A      3.31     - | polar/apolar packing
+CAK   C  ALA553.O        A      3.44     - | polar/apolar packing
+CAN   C  ALA554.O        A      3.97     - | polar/apolar packing
+CAO   C  LEU473.CD1      A      3.71     - | hydrophobic contact
+CAP   C  LEU473.CD1      A      3.99     - | hydrophobic contact
+CAQ   C  LEU619.CD1      A      3.78     - | hydrophobic contact
+CAR   C  LEU619.CD1      A      3.33     - | hydrophobic contact
+CAS   C  GLU551.O        A      3.36     - | polar/apolar packing
+CAW   C  ALA554.O        A      3.14     - | polar/apolar packing
+CBC   C  ALA554.O        A      3.58     - | polar/apolar packing
+CBF   C  VAL481.CG2      A      3.60     - | hydrophobic contact
+CBH   C  ASN557.ND2      A      3.53     - | polar/apolar packing
+CBJ   C  ARG616.NH1      A      3.09     - | polar/apolar packing
+CBK   C  ARG616.NH1      A      3.64     - | polar/apolar packing
+CBO   C  LEU619.CD1      A      3.61     - | hydrophobic contact
+CLBL  Cl LEU473.O        A      3.29     - | polar/apolar packing
+CLBM  Cl ASP630.OD2      A      3.48     - | polar/apolar packing
+NAF   N  ALA553.O        A      3.10     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor] [INDEP, CYS552 excl]
+NAG   N  ALA554.O        A      3.85     - | polar/apolar packing
+NAM   N  ALA553.O        A      3.36   119 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 69 deg off, X-D..A 119 deg)
+NAT   N  ALA553.N        A      3.32   114 | H-bond, good geometry (donor ALA553.N, FIXED-H, acceptor 7 deg off, X-D..A 114 deg)
+NAX   N  ALA554.O        A      3.70     - | polar/apolar packing
+NBI   N  ASN557.ND2      A      2.94   115 | H-bond, good geometry (donor ASN557.ND2, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+NBP   N  VAL550.CG2      A      3.70     - | polar/apolar packing
+OAL   O  GLY556.CA       A      3.59     - | polar/apolar packing
+OBN   O  ALA554.N        A      3.30    92 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor ALA554.N, FIXED-H, acceptor 94 deg off, X-D..A 92 deg) [INDEP, CYS552 excl]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAY, CAZ, CBB, CBD, CBE, CBG, OAU, OBA
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS552, ASN557, ARG616, ALA553, ALA554, ARG483, LEU473, LEU619, GLU551, ASP630, GLY474, GLY556, VAL481, ALA501, VAL550, THR499, ALA629, ILE534, LYS555, GLU475, GLU560, ASN617
+    4.5 - 6.0 A                                          VAL500, PHE478, LYS503, MET524, ARG565, GLN480, VAL618
+    6.0 - 8.0 A                                          GLU520, GLY476, PRO472, ALA484, ALA615, LEU558, ASN648, GLY479, VAL502, VAL620, GLU622, THR621, VAL482, ALA564, ILE628, VAL548, ASN535, GLU485, ARG559, LYS627, LYS471, PHE631, ILE549, PHE561, SER498, LEU633
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 6 heavy atoms from the input molecule (42 -> 36)
+analogue SMILES: COCCNc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N
+site_of_change -- which rows above the edit touches:
+   CAQ    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CBE    CHANGED
+   CBF    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CBG    CHANGED
+   CBH    CHANGED
+   CBJ    CHANGED
+   CBK    CHANGED
+   CLBL   CHANGED
+   CLBM   CHANGED
+   NBI    CHANGED
+   OAU    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

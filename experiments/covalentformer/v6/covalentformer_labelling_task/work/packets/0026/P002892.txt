@@ -1,0 +1,48 @@
+PAIR P002892   target P50613   tanimoto 0.544
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-05-30, 28 days BEFORE the analogue (deposited 2023-06-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)c1cnn2c(NCc3ccccc3)cc(N[C@H]3CCCNC3)nc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE91.CD1       J      3.57     - | hydrophobic contact
+C03   C  ILE75.CD1       J      3.82     - | hydrophobic contact
+C04   C  LEU144.CD1      J      3.92     - | hydrophobic contact
+C05   C  MET94.CB        J      3.63     - | hydrophobic contact
+C08   C  LEU18.CD1       J      3.67     - | hydrophobic contact
+C10   C  MET94.O         J      3.16     - | polar/apolar packing
+C11   C  GLU95.O         J      3.70     - | polar/apolar packing
+C14   C  ASP97.OD1       J      3.54     - | polar/apolar packing
+C15   C  THR96.C         J      3.44     - | hydrophobic contact
+C16   C  MET94.O         J      3.70     - | polar/apolar packing
+C17   C  LEU18.CB        J      3.84     - | hydrophobic contact
+C20   C  VAL26.CG2       J      3.83     - | hydrophobic contact
+C21   C  VAL26.CG2       J      3.68     - | hydrophobic contact
+C22   C  GLU20.O         J      3.71     - | polar/apolar packing
+N06   N  MET94.N         J      3.14   100 | H-bond, good geometry (donor MET94.N, FIXED-H, acceptor 25 deg off, X-D..A 100 deg)
+N09   N  MET94.O         J      2.78   132 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 44 deg off, X-D..A 132 deg)
+N19   N  LEU18.O         J      3.95     - | polar/apolar packing
+N26   N  VAL26.CG1       J      3.83     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C12, C13, C18, C23, C25, C27, N07, N24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET94, PHE93, THR96, ASP97, PHE91, ALA39, ASP92, LEU18, VAL26, GLU95, GLU20, ILE75, GLY21, GLY19, LEU144, LYS41, ALA154, VAL100
+    4.5 - 6.0 A                                          ALA24, ASP155, ILE40, ASN141, THR25, LEU89, GLN22
+    6.0 - 8.0 A                                          GLU62, LEU145, ASN142, TYR27, VAL38, LEU98, GLY76, VAL90, LEU143, LEU66, LYS28, LEU153, PHE17, GLU99, PRO140, PHE23, LYS42, LYS139, PRO310, PHE156, LYS152
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (27 -> 31)
+analogue SMILES: COc1ccccc1CNc1cc(NC[C@H]2CCNC[C@@H]2O)nc2c(C(C)C)cnn12
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C16 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)
+   C20    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C21    ATTACHMENT POINT (new group added here)
+   C22    ATTACHMENT POINT (new group added here)
+   N19    ATTACHMENT POINT (new group added here)

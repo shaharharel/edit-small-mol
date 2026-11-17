@@ -1,0 +1,34 @@
+PAIR P002082   target P9WPP7   tanimoto 0.528
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1[nH]ncc1-c1ccc(O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAB   C  VAL78.CG1       A      3.24     - | hydrophobic contact
+CAC   C  PHE168.CZ       A      3.80     - | hydrophobic contact
+CAD   C  PHE168.CZ       A      3.81     - | hydrophobic contact
+CAG   C  THR229.CG2      A      3.89     - | hydrophobic contact
+CAH   C  THR229.O        A      3.38     - | polar/apolar packing
+CAI   C  THR229.CB       A      3.51     - | hydrophobic contact
+NAA   N  VAL78.CG1       A      3.57     - | polar/apolar packing
+         ALA167.O               3.83     - | polar partner: polar/apolar packing
+NAE   N  PHE168.CE1      A      3.80     - | polar/apolar packing
+NAF   N  THR229.CA       A      3.08     - | polar/apolar packing
+         VAL228.O               3.15   157 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 36 deg off, X-D..A 157 deg)
+OAM   O  ASN85.ND2       A      3.57   111 | H-bond, good geometry (donor ASN85.ND2, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAJ, CAK, CAL
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR229, VAL228, VAL78, ASN85, ALA167, ALA233, PHE168, GLY232, HEM401*, THR77, TRP182, VAL82
+    4.5 - 6.0 A                                          PHE230, LEU164, VAL83, PHE231, MET86
+    6.0 - 8.0 A                                          GLN385, THR225, GLY227, MET62, GLY234, ASN84, ILE166, SER163, ASP185, ILE226, ALA178, ILE89, ILE236, PRO79, MET169, PRO346, LEU76, ARG386
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1ccc(-c2cccc(-c3cn[nH]c3N)c2)cc1
+EDIT: the analogue adds 6 heavy atoms to the input molecule (13 -> 19)
+site_of_change -- which rows above the edit touches:
+   CAK    ATTACHMENT POINT (new group added here)
+   OAM    CHANGED

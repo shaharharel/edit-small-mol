@@ -1,0 +1,32 @@
+PAIR P002568   target O60674   tanimoto 0.627
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1cc(O)ccc1-c1ccc2c(C(N)=O)n[nH]c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LYS882.CB       A      3.87     - | hydrophobic contact
+C13   C  GLU930.O        A      3.89     - | polar/apolar packing
+C18   C  LEU855.CD1      A      3.90     - | hydrophobic contact
+C4    C  GLU898.OE2      A      3.99     - | polar/apolar packing
+C5    C  GLU898.OE2      A      3.93     - | polar/apolar packing
+C6    C  ASP994.N        A      3.57     - | polar/apolar packing
+C7    C  ASP994.N        A      3.95     - | polar/apolar packing
+N15   N  GLU930.O        A      2.93   119 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 16 deg off, X-D..A 119 deg)
+N16   N  LEU932.N        A      3.43   118 | H-bond, good geometry (donor LEU932.N, FIXED-H, acceptor 10 deg off, X-D..A 118 deg)
+N20   N  LEU932.O        A      3.30   135 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 135 deg)
+O19   O  LEU855.CD1      A      3.85     - | polar/apolar packing
+O21   O  GLU898.OE2      A      2.96   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C12, C14, C17, C2, C3, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU930, GLU898, LEU932, PHE995, ASP994, TYR931, LEU902, LEU855, LYS882, MET929, ALA880, LEU983, VAL863, VAL911, GLY935, GLY993, LEU927, VAL881
+    4.5 - 6.0 A                                          GLY996, PRO933, SER936, TYR934, ILE928
+    6.0 - 8.0 A                                          ILE992, SER862, GLU864, VAL879, GLY856, LYS883, LYS912, ASN981, PHE895, MET865, ILE899, VAL984, ASP939, GLN854, LEU997, HIS974, THR998, ARG980, ILE901
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCc1cc(O)ccc1-c1ccc2c(C(=O)Nc3ccc(C)nc3)n[nH]c2c1
+EDIT: the analogue adds 7 heavy atoms to the input molecule (21 -> 28)
+site_of_change -- which rows above the edit touches:
+   N20    ATTACHMENT POINT (new group added here)

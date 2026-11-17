@@ -1,0 +1,49 @@
+PAIR P000615   target Q07889   tanimoto 0.810
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1c([C@@H](C)Nc2nnc(C)c3ccc(N4CCNCC4)cc23)cccc1C(F)(F)F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASN879.OD1      A      3.23     - | polar/apolar packing
+C1    C  ASN879.OD1      A      3.52     - | polar/apolar packing
+C12   C  HIS905.CG       A      3.44     - | hydrophobic contact
+C13   C  HIS905.CD2      A      3.32     - | hydrophobic contact
+C14   C  GLU909.OE2      A      3.78     - | polar/apolar packing
+C15   C  HIS905.NE2      A      3.17     - | polar/apolar packing
+C16   C  HIS905.NE2      A      3.52     - | polar/apolar packing
+C17   C  HIS905.NE2      A      3.94     - | polar/apolar packing
+C18   C  HIS905.CE1      A      3.87     - | hydrophobic contact
+C19   C  ASN879.OD1      A      3.23     - | polar/apolar packing
+C1A   C  HIS905.NE2      A      3.31     - | polar/apolar packing
+C1B   C  TYR884.CE1      A      3.51     - | hydrophobic contact
+C1C   C  ASN879.O        A      3.46     - | polar/apolar packing
+C1F   C  LEU901.CD2      A      3.77     - | hydrophobic contact
+C1G   C  TYR884.CD1      A      3.62     - | hydrophobic contact
+C1H   C  TYR884.CD1      A      3.64     - | hydrophobic contact
+C1I   C  PHE890.CD1      A      3.44     - | hydrophobic contact
+C1K   C  LEU901.CD2      A      3.50     - | hydrophobic contact
+C1L   C  LEU901.CD2      A      3.75     - | hydrophobic contact
+C1M   C  GLU902.CG       A      3.65     - | hydrophobic contact
+C1N   C  LYS898.CG       A      3.97     - | hydrophobic contact
+F     F  LYS898.CG       A      3.78     - | hydrophobic contact
+F1    F  PHE890.CD1      A      3.21     - | hydrophobic contact
+F12   F  LYS898.CG       A      3.37     - | hydrophobic contact
+N     N  ASN879.OD1      A      2.79   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 19 deg off, X-D..A 108 deg)
+N1    N  HIS905.CG       A      3.45     - | polar/apolar packing
+         GLU902.OE2             3.61     - | polar partner: polar/apolar packing
+N12   N  GLU902.OE1      A      2.97     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1D, C1E, N13, N14
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN879, GLU902, HIS905, PHE890, LYS898, LEU901, TYR884, GLU909, MET878, VAL875
+    4.5 - 6.0 A                                          GLN897, ILE893, ILE856, SER880, VAL874, LYS899, VAL883, GLU906, GLU891
+    6.0 - 8.0 A                                          SER876, GLU903, PRO894, ALA904, ILE900, SER881, ALA877, LEU886, THR889, ARG885, VAL852, SER895, SER908, ASP887, LEU859, GLN892, VAL871
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1nnc(N[C@H](C)c2cccc(C(F)(F)F)c2C)c2cc(N3CCNCC3)ccc12
+EDIT: the analogue adds 1 heavy atoms to the input molecule (31 -> 32)
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   C14    CHANGED

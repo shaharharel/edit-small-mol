@@ -1,0 +1,57 @@
+PAIR P002611   target A0A287AGU7   tanimoto 0.756
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-06-19, 3 days BEFORE the analogue (deposited 2020-06-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1ccc(Oc2cccc(CNc3cc4c(cn3)[nH]c3ccccc34)c2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ILE316.CD1      B      3.59     - | hydrophobic contact
+C02   C  ILE316.CG1      B      3.67     - | hydrophobic contact
+C04   C  ALA314.CB       B      3.55     - | hydrophobic contact
+C05   C  ALA314.CB       B      3.50     - | hydrophobic contact
+C06   C  LEU253.CD2      B      3.74     - | hydrophobic contact
+C07   C  LEU253.CD2      B      3.72     - | hydrophobic contact
+C08   C  LEU253.CD2      B      3.81     - | hydrophobic contact
+C10   C  GLU198.OE2      B      3.45     - | polar/apolar packing
+C12   C  TYR200.OH       B      3.39     - | polar/apolar packing
+C13   C  LEU253.CD1      B      3.79     - | hydrophobic contact
+C15   C  VAL236.O        B      3.12     - | polar/apolar packing
+C17   C  LEU250.CD2      B      3.31     - | hydrophobic contact
+C18   C  GLN134.OE1      B      3.55     - | polar/apolar packing
+C19   C  GLN134.OE1      B      3.16     - | polar/apolar packing
+C20   C  ASN165.ND2      B      3.90     - | polar/apolar packing
+C21   C  TYR200.CE2      B      3.67     - | hydrophobic contact
+C23   C  PHE167.CD2      B      3.26     - | hydrophobic contact
+C24   C  PHE167.CD2      B      3.36     - | hydrophobic contact
+C25   C  LEU135.O        B      3.52     - | polar/apolar packing
+C26   C  GLN134.NE2      B      3.30     - | polar/apolar packing
+C27   C  GLN134.NE2      B      3.38     - | polar/apolar packing
+C28   C  GLN134.OE1      B      3.62     - | polar/apolar packing
+N09   N  MET257.CG       B      3.58     - | polar/apolar packing
+N11   N  GLU198.OE2      B      2.83     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N14   N  GLU198.OE1      B      3.06    97 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 32 deg off, X-D..A 97 deg)
+O22   O  PHE167.CD2      B      3.53     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C03, C16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU198, TYR200, VAL236, GLN134, PHE167, LEU250, MET233, LEU240, LEU253, ALA314, LEU135, MET257, TYR50, THR136, ILE316, ASN165, ALA352, THR166, LEU246, THR237, THR179(A), PHE20, ILE368, ILE4, HIS6, ALA315
+    4.5 - 6.0 A                                          CYS239, ALA254, THR351, LYS350, PHE266, PHE133, VAL313, ILE7
+    6.0 - 8.0 A                                          ASN256, SER234, LYS252, GLY235, THR238, THR232, VAL255, VAL353, SER168, ASP249, GLY17, HIS137, THR199, ALA248, GLN245, ILE16, ILE163, VAL49, MET164, VAL258, GLN131, THR366, TRP21, PHE317, ASP197, ARG251, GLY132, VAL349, VAL5, THR312, ILE24, VAL229, ALA180(A)
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 7 heavy atoms from the input molecule (28 -> 21)
+analogue SMILES: c1ccc(CNc2cc3c(cn2)[nH]c2ccccc23)cc1
+site_of_change -- which rows above the edit touches:
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C26    CHANGED
+   C27    CHANGED
+   C28    CHANGED
+   O22    CHANGED

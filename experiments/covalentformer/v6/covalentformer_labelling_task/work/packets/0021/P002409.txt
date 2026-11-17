@@ -1,0 +1,36 @@
+PAIR P002409   target Q8IJ72   tanimoto 0.609
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccccc1-c1[nH]c(C)c2c1CCCCC2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLN365.OE1      A      3.62     - | polar/apolar packing
+C03   C  GLN365.OE1      A      3.47     - | polar/apolar packing
+C04   C  GLN365.NE2      A      3.41     - | polar/apolar packing
+C05   C  GLN365.NE2      A      3.24     - | polar/apolar packing
+C06   C  ILE355.O        A      3.61     - | polar/apolar packing
+C07   C  ILE355.CB       A      3.81     - | hydrophobic contact
+C08   C  ILE355.O        A      3.78     - | polar/apolar packing
+C10   C  ILE355.O        A      3.65     - | polar/apolar packing
+C11   C  PHE356.CE1      A      3.68     - | hydrophobic contact
+C13   C  VAL360.CG2      A      3.85     - | hydrophobic contact
+C14   C  GLN365.CB       A      3.84     - | hydrophobic contact
+C16   C  ASN413.OD1      A      3.14     - | polar/apolar packing
+C17   C  TYR412.CE2      A      3.46     - | hydrophobic contact
+C18   C  ASN413.OD1      A      3.60     - | polar/apolar packing
+N09   N  ILE355.O        A      2.75   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 121 deg)
+O19   O  ASN413.ND2      A      2.86   107 | H-bond, good geometry (donor ASN413.ND2, ROTATABLE-H, acceptor 13 deg off, X-D..A 107 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C12, C15
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE355, ASN413, GLN365, TYR412, PHE356, VAL360, TYR370, VAL419, CYS367
+    4.5 - 6.0 A                                          HIS354, CYS409, LYS358, ASN408, ILE405
+    6.0 - 8.0 A                                          LEU359, ASP361, GLU357, MET378, ASN366, ILE374, SER410, ALA420, LYS364, SER417, GLY352, VAL418, ASP369, LEU411, GLY353, GLY423, ALA362, THR414, SER379
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(C(N)=O)ccc1-c1[nH]c(C)c2c1CCCCC2=O
+EDIT: the analogue adds 3 heavy atoms to the input molecule (19 -> 22)
+site_of_change -- which rows above the edit touches:
+   C04    ATTACHMENT POINT (new group added here)

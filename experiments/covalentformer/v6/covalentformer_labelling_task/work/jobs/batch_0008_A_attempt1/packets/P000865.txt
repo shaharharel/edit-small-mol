@@ -1,0 +1,43 @@
+PAIR P000865   target P31947   tanimoto 0.523
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-02-23, 27 days BEFORE the analogue (deposited 2021-03-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)C1CCN(S(=O)(=O)c2ccc(C=O)cc2)CC1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  ARG50.O         P      3.82     - | polar/apolar packing
+C09   C  ILE168.CD1      A      3.64     - | hydrophobic contact
+C10   C  PRO167.O        A      3.52     - | polar/apolar packing
+C11   C  PRO167.O        A      3.59     - | polar/apolar packing [INDEP, LYS122 excl]
+C12   C  ILE168.CD1      A      4.08     - | no contact within 4.0 A (nearest protein atom is 4.08 A away) [INDEP, LYS122 excl]
+C13   C  ILE168.CD1      A      3.98     - | hydrophobic contact [INDEP, LYS122 excl]
+C14   C  ASN42.OD1       A      3.73     - | polar/apolar packing
+C15   C  LYS122.NZ       A      1.43     - | COVALENT BOND to LYS122.NZ
+C20   C  ARG50.O         P      3.27     - | polar/apolar packing
+O08   O  PRO167.CB       A      3.25     - | polar/apolar packing
+O17   O  ASN42.OD1       A      3.57     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C03, C05, C18, C19, N02, N06, S07
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS122, PRO167, ARG50(P), ASN42, ILE168, ILE46(P), GLY171, SER51(P), ILE219, PHE119
+    4.5 - 6.0 A                                          LEU218, LEU172, ASN175, SER45, ASP126, LYS49, ASP215, LEU170, GLY48(P)
+    6.0 - 8.0 A                                          ARG169, VAL46, ARG49(P), ASN166, MET123, PRO47(P), GLU14, LEU174, LEU222, SER216, ALA173, ARG41, VAL118
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (20 -> 17)
+analogue SMILES: C[C@H]1CCCN1S(=O)(=O)c1ccc(C=O)cc1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C19    CHANGED
+   C20    CHANGED
+   N02    CHANGED

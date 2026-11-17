@@ -1,0 +1,46 @@
+PAIR P001472   target Q13526   tanimoto 0.742
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-04-06, about 2 months BEFORE the analogue (deposited 2021-06-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCl)N1CCC2(CC1)SCC(=O)N2Cc1ccc(-c2ccccc2)o1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  SER154.OG       A      3.47     - | polar/apolar packing
+C03   C  CYS113.SG       A      3.37     - | polar/apolar packing
+C06   C  SER154.OG       A      3.31     - | polar/apolar packing
+C08   C  GLN131.OE1      A      3.31     - | polar/apolar packing
+C09   C  GLN131.OE1      A      3.14     - | polar/apolar packing
+C14   C  MET130.SD       A      3.48     - | polar/apolar packing
+C15   C  GLN129.O        A      3.59     - | polar/apolar packing
+C16   C  GLN129.O        A      3.63     - | polar/apolar packing
+C17   C  MET130.SD       A      3.57     - | polar/apolar packing
+C19   C  LEU122.O        A      3.45     - | polar/apolar packing
+C20   C  LEU122.O        A      3.28     - | polar/apolar packing
+C21   C  GLN129.NE2      A      3.95     - | polar/apolar packing
+C22   C  MET130.SD       A      3.72     - | polar/apolar packing
+C23   C  LEU61.CD2       A      3.96     - | hydrophobic contact [INDEP, CYS113 excl]
+C24   C  CYS113.SG       A      1.70     - | COVALENT BOND to CYS113.SG
+N02   N  HIS59.CE1       A      4.17     - | no contact within 4.0 A (nearest protein atom is 4.17 A away) [INDEP, CYS113 excl]
+N10   N  GLN131.OE1      A      3.78     - | polar/apolar packing
+O13   O  MET130.CE       A      3.39     - | polar/apolar packing
+         MET130.SD              3.76     - | polar partner: polar/apolar packing
+O25   O  LEU61.CD2       A      3.20     - | polar/apolar packing [INDEP, CYS113 excl]
+         ASP112.O               3.69     - | polar partner: polar/apolar packing
+O26   O  GLN131.N        A      2.52   119 | H-bond, good geometry (donor GLN131.N, FIXED-H, acceptor 9 deg off, X-D..A 119 deg)
+S07   S  HIS157.CE1      A      3.86     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C05, C11, C12, C18
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS113, GLN131, LEU61, MET130, LEU122, SER154, PHE134, SER114, GLN129, ASP112, HIS157, HIS59, ARG68, LYS63, SER115
+    4.5 - 6.0 A                                          ALA124, PHE125, THR152, GLY123, LYS132
+    6.0 - 8.0 A                                          GLU135, ASP121, SER71, SER111, ALA116, GLY155, SER72, ARG69, ILE159, PRO133, ARG54, TRP73, ASP153, SER126, SER138, GLY128, CYS57, VAL62, VAL150
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (27 -> 31)
+analogue SMILES: O=C(CCl)N1CCC2(CC1)SCC(=O)N2Cc1ccc(-c2cccc3ccccc23)o1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18, C19 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)
+   C19    ATTACHMENT POINT (new group added here)

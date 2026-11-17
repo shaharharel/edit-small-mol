@@ -1,0 +1,47 @@
+PAIR P003223   target O14744   tanimoto 0.507
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(NC(=O)C(=O)N2C[C@@H](C)CC[C@@H]2c2ccc(O)cc2)cnc1N
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): N15 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are GLU444 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming GLU444 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE577.O        A      3.72     - | polar/apolar packing
+C10   C  SER578.O        A      3.77     - | polar/apolar packing
+C13   C  PHE327.CZ       A      3.54     - | hydrophobic contact
+C14   C  GLU444.OE2      A      2.90     - | polar/apolar packing
+C16   C  GLU444.OE2      A      3.12     - | polar/apolar packing
+C18   C  LEU437.O        A      3.61     - | polar/apolar packing
+C19   C  GLU435.O        A      3.22     - | polar/apolar packing
+C2    C  PHE580.CE2      A      3.93     - | hydrophobic contact
+C20   C  PHE327.CZ       A      3.35     - | hydrophobic contact
+C21   C  LEU312.CD1      A      3.76     - | hydrophobic contact
+C22   C  LEU312.CD1      A      3.95     - | hydrophobic contact
+C23   C  GLN309.NE2      A      3.56     - | polar/apolar packing
+C24   C  SER310.O        A      3.05     - | polar/apolar packing
+C26   C  SER310.O        A      3.09     - | polar/apolar packing
+C27   C  LEU312.CG       A      3.99     - | hydrophobic contact
+C7    C  PHE580.CD2      A      3.63     - | hydrophobic contact
+C8    C  SER578.O        A      3.69     - | polar/apolar packing
+N12   N  SER578.O        A      2.91   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 115 deg)
+N17   N  GLU444.OE1      A      2.57   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+O25   O  SER310.O        A      2.27     - | short polar [SHORT 2.27 uncertain]
+O9    O  PHE580.N        A      3.06   108 | H-bond, good geometry (donor PHE580.N, FIXED-H, acceptor 12 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, C4, C5, N6, O11
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU444, SER310, SER578, PHE580, GLU435, LEU437, PHE327, TRP579, GLN309, VAL503, PHE577, LEU312, LEU436, SER439, GLY438, PRO311, VAL326, PHE300
+    4.5 - 6.0 A                                          PRO314, TYR304, LYS333, THR323, PRO581
+    6.0 - 8.0 A                                          LEU319, TYR334, ASN443, LEU308, VAL504, SER446, GLN322, ALA441, GLN313, TYR502, ARG505, ILE567, TYR337, ILE582, PHE555, TYR307, TYR297, TYR324, SER434, PHE440, ALA301, GLY365, GLU328, LEU315
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cncc(NC(=O)C(=O)N2C[C@@H](C)CC[C@@H]2c2ccc3scnc3c2)c1N
+EDIT: the analogue adds 2 heavy atoms to the input molecule (27 -> 29)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   C20    ATTACHMENT POINT (new group added here)
+   C23    ATTACHMENT POINT (new group added here)
+   C24    ATTACHMENT POINT (new group added here)
+   N17    CHANGED
+   O25    CHANGED

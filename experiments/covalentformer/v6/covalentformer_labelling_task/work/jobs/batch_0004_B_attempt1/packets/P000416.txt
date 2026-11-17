@@ -1,0 +1,35 @@
+PAIR P000416   target Q9H999   tanimoto 0.688
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-09, about 3 months BEFORE the analogue (deposited 2024-11-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCS(=O)(=O)Nc1ccc(CC(=O)N2CCN(c3ccc(Cl)nn3)CC2)c(F)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLY210.C        A      3.74     - | hydrophobic contact
+C05   C  THR209.OG1      A      3.71     - | polar/apolar packing
+C17   C  ARG207.NH2      A      3.60     - | polar/apolar packing
+C18   C  ARG207.NH2      A      3.85     - | polar/apolar packing
+C21   C  ARG207.NH2      A      3.90     - | polar/apolar packing
+C25   C  SER195.OG       A      3.17     - | polar/apolar packing
+C28   C  ARG207.NH2      A      3.65     - | polar/apolar packing
+C29   C  VAL194.O        A      3.33     - | polar/apolar packing
+O01   O  ARG207.NH2      A      2.86   101 | H-bond, good geometry (donor ARG207.NH2, ROTATABLE-H, acceptor 19 deg off, X-D..A 101 deg)
+O26   O  ANP403.O2G      A      3.71     - | contact with cofactor ANP
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C07, C10, C12, C13, C14, C15, C16, C20, C24, CL11, F19, N03, N06, N08, N09, N22, O27, S23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG207, SER195, GLY210, VAL194, THR211, THR209, ANP403*, GLY193, SER212, GLU138
+    4.5 - 6.0 A                                          GLY116
+    6.0 - 8.0 A                                          SER192, MG404*, GLY20, ASN189, LEU213, GLY115, ILE196, GLY19, VAL208, LEU197, GLY191, ILE18, GLY214, GLY117
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+analogue SMILES: CCS(=O)(=O)Nc1ccc(CC(=O)N2CCN(c3ccc(Cl)nn3)CC2)cc1F
+site_of_change -- which rows above the edit touches:
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F19    CHANGED

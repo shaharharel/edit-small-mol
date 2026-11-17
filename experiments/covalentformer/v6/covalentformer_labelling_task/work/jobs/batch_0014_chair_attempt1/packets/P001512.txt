@@ -1,0 +1,53 @@
+PAIR P001512   target O96935   tanimoto 0.692
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-08-02, 11 days BEFORE the analogue (deposited 2018-08-13).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(N[C@@H](C(=O)NO)c1ccc(-c2cc(F)c(F)c(F)c2)cc1)C1CCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ZN1101.ZN       A      2.79     - | near ZN [CLOSE 2.79/3.7 uncertain]
+CA    C  ALA461.O        A      3.24     - | polar/apolar packing
+CAG   C  TYR575.CD1      A      3.47     - | hydrophobic contact
+CAH   C  VAL459.CG2      A      3.60     - | hydrophobic contact
+CAI   C  TYR580.OH       A      3.37     - | polar/apolar packing
+CAJ   C  ALA461.O        A      3.27     - | polar/apolar packing
+CAK   C  GLN317.NE2      A      3.65     - | polar/apolar packing
+CAL   C  TYR575.CE2      A      3.65     - | hydrophobic contact
+CAN   C  HIS496.CE1      A      3.52     - | hydrophobic contact
+CAO   C  ARG489.NH2      A      3.79     - | polar/apolar packing
+CAP   C  TYR580.CE1      A      3.60     - | hydrophobic contact
+CAT   C  GLY460.N        A      3.91     - | polar/apolar packing
+CAU   C  GLU319.O        A      3.29     - | polar/apolar packing
+CAV   C  GLU319.O        A      3.23     - | polar/apolar packing
+CAW   C  VAL459.CG2      A      3.80     - | hydrophobic contact
+CAX   C  MET1034.CE      A      3.86     - | hydrophobic contact
+CAY   C  VAL459.CG2      A      3.55     - | hydrophobic contact
+CAZ   C  GLU319.O        A      3.03     - | polar/apolar packing
+FAD   F  GLN317.CG       A      3.38     - | hydrophobic contact
+FAE   F  ALA320.N        A      3.41     - | polar/apolar packing
+FAF   F  GLU572.CG       A      3.26     - | hydrophobic contact
+N     N  TYR580.OH       A      3.75     - | polar/apolar packing
+NAQ   N  GLU497.OE2      A      2.87   141 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 49 deg off, X-D..A 141 deg)
+O     O  ZN1101.ZN       A      2.07     - | METAL COORDINATION to ZN
+         TYR580.OH              2.66   109 | polar partner: H-bond, good geometry (donor TYR580.OH, ROTATABLE-H, acceptor 0 deg off, X-D..A 109 deg)
+OAB   O  GLY460.N        A      2.88    86 | H-bond, good geometry (donor GLY460.N, FIXED-H, acceptor 35 deg off, X-D..A 86 deg)
+OAC   O  ZN1101.ZN       A      2.16     - | METAL COORDINATION to ZN
+         GLU497.OE1             2.52   103 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAM, CBA
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN1101*, GLU497, TYR580, GLU519, GLY460, GLU463, ALA461, HIS500, GLU319, HIS496, GLU572, GLN317, ALA320, VAL459, TYR575, THR305, ASN458, MET1034, ARG489, MET571, MET462, VAL493, LEU304
+    4.5 - 6.0 A                                          VAL523, THR492, THR321, LYS518, PHE457, ASN573, ALA303, THR522
+    6.0 - 8.0 A                                          GLY322, CYS318, SER474, PHE574, GLY306, ASP581, ASN1073, GLU526, LEU515, SER570, TYR308, ILE469, GLN1038, ASN471, VAL494, ASN464, TYR498, ASN1032, THR576, ARG325, TRP512, THR503, ASN505, GLY520, SER316, TYR383, PHE470
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (28 -> 30)
+analogue SMILES: O=C(CC1CCCCC1)N[C@@H](C(=O)NO)c1ccc(-c2cc(F)c(F)c(F)c2)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAM, CAN are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CAM    ATTACHMENT POINT (new group added here)
+   CAN    ATTACHMENT POINT (new group added here)
+   CAT    ATTACHMENT POINT (new group added here)
+   CBA    ATTACHMENT POINT (new group added here)

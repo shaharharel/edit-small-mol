@@ -1,0 +1,38 @@
+PAIR P002567   target P02766   tanimoto 0.683
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1cccc(/C=C/c2ccc(B(O)O)cc2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+B01   B  LYS15.NZ        A      2.88     - | polar/apolar packing [CLOSE 2.88/3.5 uncertain]
+C01   C  SER117.OG       A      3.12     - | polar/apolar packing
+C02   C  LEU110.CB       A      3.94     - | hydrophobic contact
+C05   C  ALA108.CB       A      3.34     - | hydrophobic contact
+C06   C  SER117.O        A      3.77     - | polar/apolar packing
+C07   C  LEU17.CD1       A      3.91     - | hydrophobic contact
+C08   C  LEU17.CD1       A      3.09     - | hydrophobic contact
+C09   C  LEU17.CD1       A      3.42     - | hydrophobic contact
+C10   C  LEU17.CD1       A      3.15     - | hydrophobic contact
+C11   C  LYS15.NZ        A      3.97     - | polar/apolar packing
+C12   C  LYS15.NZ        A      3.23     - | polar/apolar packing
+C13   C  LYS15.NZ        A      3.62     - | polar/apolar packing
+C15   C  LEU110.CD2      A      3.58     - | hydrophobic contact
+O01   O  LYS15.NZ        A      3.21   125 | H-bond, good geometry (donor LYS15.NZ, ROTATABLE-H, acceptor 16 deg off, X-D..A 125 deg)
+O02   O  LYS15.NZ        A      3.30   141 | H-bond, good geometry (donor LYS15.NZ, ROTATABLE-H, acceptor 31 deg off, X-D..A 141 deg)
+O03   O  LEU110.CD2      A      3.85     - | polar/apolar packing
+O04   O  SER117.OG       A      3.27   134 | H-bond, good geometry (donor SER117.OG, ROTATABLE-H, acceptor 25 deg off, X-D..A 134 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C03, C04, C14
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS15, LEU17, SER117, ALA108, LEU110, ALA109, THR119
+    4.5 - 6.0 A                                          THR118, GLU54, SER115(B)
+    6.0 - 8.0 A                                          SER117(B), ILE107, SER52, LEU111, TYR116, TYR116(B), VAL16, THR106, ALA120, MET13, VAL121, PRO24, ALA19
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)c1cccc(/C=C/c2ccc(B(O)O)cc2Cl)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (20 -> 21)
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)

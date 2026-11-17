@@ -1,0 +1,43 @@
+PAIR P002435   target O14744   tanimoto 0.839
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(NC(=O)C(=O)N2C[C@@H](C)CC[C@@H]2c2ccccc2)cnc1N
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE577.O        A      3.52     - | polar/apolar packing
+C10   C  SER578.O        A      3.64     - | polar/apolar packing
+C13   C  PHE327.CE1      A      3.49     - | hydrophobic contact
+C14   C  GLU444.OE2      A      2.90     - | polar/apolar packing
+C16   C  LEU437.O        A      3.21     - | polar/apolar packing
+C18   C  PHE327.CZ       A      3.41     - | hydrophobic contact
+C19   C  PHE327.CD2      A      3.55     - | hydrophobic contact
+C2    C  PHE580.CE2      A      3.65     - | hydrophobic contact
+C20   C  PHE327.CE1      A      3.20     - | hydrophobic contact
+C21   C  LEU312.CD1      A      3.74     - | hydrophobic contact
+C22   C  GLN309.OE1      A      3.88     - | polar/apolar packing
+C23   C  GLN309.NE2      A      3.51     - | polar/apolar packing
+C24   C  GLN309.CD       A      3.58     - | hydrophobic contact
+C25   C  SER310.O        A      3.44     - | polar/apolar packing
+C26   C  LEU312.CD1      A      3.89     - | hydrophobic contact
+C4    C  VAL326.CG2      A      3.89     - | hydrophobic contact
+C7    C  PHE580.CD2      A      3.52     - | hydrophobic contact
+C8    C  SER578.O        A      3.52     - | polar/apolar packing
+N12   N  SER578.O        A      2.86   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 4 deg off, X-D..A 114 deg)
+N15   N  GLU444.OE2      A      2.28     - | short polar [SHORT 2.28 uncertain]
+N17   N  GLU444.OE1      A      2.93   104 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 104 deg)
+O11   O  LEU312.CD1      A      3.76     - | polar/apolar packing
+O9    O  PHE580.N        A      3.02   107 | H-bond, good geometry (donor PHE580.N, FIXED-H, acceptor 12 deg off, X-D..A 107 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, C5, N6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU444, SER578, PHE580, GLU435, LEU437, PHE327, TRP579, SER310, GLN309, PHE577, VAL503, LEU312, VAL326, SER439, LYS333, PHE300, LEU436, GLY438, TYR304
+    4.5 - 6.0 A                                          PRO311, PRO314, THR323, TYR334, PRO581
+    6.0 - 8.0 A                                          LEU319, VAL504, ILE567, ARG505, ASN443, TYR307, GLU328, LEU308, TYR502, TYR297, PHE555, GLN313, GLN322, ALA441, ALA301, ASP330, ILE582, TYR337, TYR324, GLY365, GLU320, SER434
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(NC(=O)C(=O)N2C[C@@H](C)CC[C@@H]2c2ccc(O)cc2)cnc1N
+EDIT: the analogue adds 1 heavy atoms to the input molecule (26 -> 27)
+site_of_change -- which rows above the edit touches:
+   C24    ATTACHMENT POINT (new group added here)

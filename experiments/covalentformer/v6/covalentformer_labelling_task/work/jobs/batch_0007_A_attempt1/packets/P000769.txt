@@ -1,0 +1,56 @@
+PAIR P000769   target P24941   tanimoto 0.532
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-09-03, 3 days BEFORE the analogue (deposited 2024-09-06).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)[C@H](CO)Nc1nc(N[C@H]2CCN(S(C)(=O)=O)C2)c2ncn(C(C)C)c2n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY11.C         A      3.53     - | hydrophobic contact
+C1    C  GLN131.OE1      A      3.95     - | polar/apolar packing
+C10   C  PHE80.CB        A      3.79     - | hydrophobic contact
+C11   C  ALA144.CB       A      3.36     - | hydrophobic contact
+C12   C  PHE80.CD2       A      3.50     - | hydrophobic contact
+C13   C  LEU83.O         A      3.52     - | polar/apolar packing
+C14   C  LEU83.O         A      3.50     - | polar/apolar packing
+C15   C  HIS84.O         A      3.35     - | polar/apolar packing
+C16   C  GLN85.CA        A      3.72     - | hydrophobic contact
+C2    C  GLN131.OE1      A      3.71     - | polar/apolar packing
+C4    C  ASP86.OD2       A      3.41     - | polar/apolar packing
+C6    C  LEU134.CD2      A      3.68     - | hydrophobic contact
+C7    C  LEU134.CD1      A      3.73     - | hydrophobic contact
+C8    C  LEU134.CD1      A      3.59     - | hydrophobic contact
+C9    C  GLU81.O         A      3.14     - | polar/apolar packing
+N1    N  ILE10.CG2       A      3.90     - | polar/apolar packing
+N2    N  VAL18.CG1       A      3.86     - | polar/apolar packing
+N3    N  ALA31.CB        A      3.57     - | polar/apolar packing
+N4    N  LEU83.N         A      3.06   119 | H-bond, good geometry (donor LEU83.N, FIXED-H, acceptor 5 deg off, X-D..A 119 deg)
+N5    N  LEU83.O         A      2.82   107 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 107 deg)
+N6    N  HIS84.O         A      3.31     - | polar contact [INCOMPAT: ligand acceptor vs HIS acceptor]
+O     O  ASP86.OD2       A      2.52   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+O1    O  LYS89.CD        A      3.00     - | polar/apolar packing
+         LYS89.NZ               3.09   100 | polar partner: H-bond, good geometry (donor LYS89.NZ, ROTATABLE-H, acceptor 10 deg off, X-D..A 100 deg)
+O2    O  ASP86.N         A      2.89   116 | H-bond, good geometry (donor ASP86.N, FIXED-H, acceptor 15 deg off, X-D..A 116 deg)
+S     S  LYS89.CD        A      3.76     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C3, C5, N
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP86, LEU83, LYS89, GLU81, HIS84, ALA144, ALA31, PHE80, GLY11, GLN131, LEU134, GLN85, LYS33, PHE82, GLU12, VAL18, ILE10, GLY13, VAL64
+    4.5 - 6.0 A                                          ASP145, LEU32, THR14, ASN132, LEU87
+    6.0 - 8.0 A                                          PHE90, GLY16, LEU78, VAL17, LYS20, VAL30, LYS88, LEU143, PRO130, TYR19, LEU133, VAL79, LYS65, LYS129, ILE135, LEU298, LYS9, ARG297, LYS142, LEU148, LEU66, TYR15, LYS34
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+analogue SMILES: CCNS(=O)(=O)N1CC[C@H](Nc2nc(N[C@@H](CC)[C@@H](C)O)nc3c2ncn3CC)C1
+*** TWO TRANSFORMATIONS -- The edited atoms form 3 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- A STEREOCENTRE IS INVERTED: C3 R->S
+site_of_change -- which rows above the edit touches:
+   C11    CHANGED
+   C17    CHANGED
+   C2     CHANGED
+   C4     ATTACHMENT POINT (new group added here)
+   S      ATTACHMENT POINT (new group added here)

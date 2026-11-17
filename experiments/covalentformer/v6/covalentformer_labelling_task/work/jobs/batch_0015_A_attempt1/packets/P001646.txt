@@ -1,0 +1,41 @@
+PAIR P001646   target Q92731   tanimoto 0.583
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-05-25, 2 days BEFORE the analogue (deposited 2022-05-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#C[C@@H](Cc1ccc(O)cc1)c1ccc(O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE356.CE1      A      3.79     - | hydrophobic contact
+C12   C  HIS475.ND1      A      3.56     - | polar/apolar packing
+C13   C  HIS475.ND1      A      3.51     - | polar/apolar packing
+C14   C  MET295.CE       A      3.48     - | hydrophobic contact
+C3    C  MET336.SD       A      3.91     - | polar/apolar packing
+C5    C  PHE356.CE1      A      3.93     - | hydrophobic contact
+C6    C  LEU339.CB       A      3.64     - | hydrophobic contact
+C7    C  GLU305.OE2      A      3.19     - | polar/apolar packing
+C8    C  GLU305.OE2      A      3.13     - | polar/apolar packing
+C9    C  LEU298.O        A      3.91     - | polar/apolar packing
+N1    N  PHE356.CZ       A      3.55     - | polar/apolar packing
+O1    O  GLU305.OE2      A      2.52   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 13 deg off, X-D..A 107 deg)
+O2    O  HIS475.ND1      A      2.66   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 117 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C15, C2, C4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU305, HIS475, ARG346, LEU476, MET295, PHE356, LEU339, LEU380, MET479, ILE373, LEU298, MET336, ALA302, GLY472, ILE376, LEU301, PHE377, MET340, LEU343, THR299
+    4.5 - 6.0 A                                          LEU477, GLY342, VAL485, LYS471, MET473, LEU354
+    6.0 - 8.0 A                                          TRP335, VAL338, ILE355, GLU474, MET341, VAL370, ASP303, SER297, ASN478, GLY372, LEU491, LYS480, LEU360, MET294, ALA468, ALA357, MET344, GLU371, LEU362, LYS300, MET296, GLU337, MET309, SER469, LEU306
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+analogue SMILES: N#C[C@@H](Cc1ccc(O)cc1)c1ccc(O)cc1Cl
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C15 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C15    ATTACHMENT POINT (new group added here)

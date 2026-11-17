@@ -1,0 +1,46 @@
+PAIR P002114   target P16152   tanimoto 0.377
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)n1nc(-c2cccc(O)c2)c2c(N)ncnc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  TRP229.CD1      A      3.42     - | hydrophobic contact
+C18   C  TRP229.CD1      A      3.87     - | hydrophobic contact
+C19   C  MET141.CE       A      3.92     - | hydrophobic contact
+C2    C  TRP229.CB       A      3.65     - | hydrophobic contact
+C21   C  TRP229.CZ2      A      3.73     - | hydrophobic contact
+C26   C  TYR193.OH       A      3.38     - | polar/apolar packing
+C27   C  NDP309.O7N      A      3.62     - | contact with cofactor NDP
+C28   C  NDP309.C4N      A      3.63     - | contact with cofactor NDP
+C29   C  NDP309.C4N      A      3.26     - | contact with cofactor NDP
+C30   C  NDP309.O7N      A      3.61     - | contact with cofactor NDP
+C4    C  TRP229.CD1      A      3.55     - | hydrophobic contact
+C6    C  TRP229.CB       A      4.00     - | hydrophobic contact
+C7    C  MET141.CE       A      3.73     - | hydrophobic contact
+N1    N  GLY228.O        A      3.48   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 130 deg)
+N11   N  MET141.CE       A      3.80     - | polar/apolar packing
+         TRP229.NE1             3.83     - | polar partner: polar/apolar packing
+N15   N  TRP229.NE1      A      3.58   108 | polar contact, geometry poor (donor TRP229.NE1, FIXED-H, acceptor 82 deg off, X-D..A 108 deg)
+N5    N  TRP229.CB       A      3.72     - | polar/apolar packing
+O33   O  TYR193.OH       A      2.50   106 | H-bond, good geometry (donor TYR193.OH, ROTATABLE-H, acceptor 3 deg off, X-D..A 106 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C20, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR193, SER139, NDP309*, TRP229, GLY228, MET141, MET234, ILE140, CYS226, ALA235
+    4.5 - 6.0 A                                          SER138, LYS197, VAL230, ALA93
+    6.0 - 8.0 A                                          PRO227, THR232, THR240, ALA239, SER142, GLY236, ARG144, ILE92, ILE16, LYS238, LYS95, GLY194, VAL137, VAL96, SER269, ASN113, CYS225, ASP233
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CNc1ncnc2c1c(-c1cccc(O)c1)cn2C(C)C
+EDIT: same heavy-atom count as the input molecule (21): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C20    CHANGED
+   C4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C7     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N15    CHANGED

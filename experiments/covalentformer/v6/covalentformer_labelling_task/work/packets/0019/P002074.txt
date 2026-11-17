@@ -1,0 +1,50 @@
+PAIR P002074   target Q16716   tanimoto 0.531
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-12-01, 50 days BEFORE the analogue (deposited 2022-01-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CNS(=O)(=O)c1cc2c(cc1O)C(=O)c1ccccc1C2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PRO65.CD        B      3.75     - | hydrophobic contact
+C1    C  PRO65.CD        B      3.67     - | hydrophobic contact
+C10   C  HIS90.CD2       B      3.50     - | hydrophobic contact
+C11   C  ALA378.CB       B      3.49     - | hydrophobic contact
+C12   C  SER374.OG       B      3.84     - | polar/apolar packing
+C13   C  HIS90.NE2       B      3.27     - | polar/apolar packing
+C14   C  ALA378.CB       B      3.57     - | hydrophobic contact
+C15   C  LYS379.CG       B      3.86     - | hydrophobic contact
+C2    C  PRO65.CD        B      3.87     - | hydrophobic contact
+C3    C  TYR95.CZ        B      3.95     - | hydrophobic contact
+C4    C  GLY91.CA        B      3.43     - | hydrophobic contact
+C5    C  GLY91.N         B      3.44     - | polar/apolar packing
+C6    C  HIS90.CB        B      3.48     - | hydrophobic contact
+C7    C  HIS90.CB        B      3.28     - | hydrophobic contact
+C9    C  HIS90.CD2       B      3.69     - | hydrophobic contact
+N     N  SER374.OG       B      2.71   131 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 36 deg off, X-D..A 131 deg)
+O     O  LYS379.CG       B      3.30     - | polar/apolar packing
+O1    O  HIS90.CB        B      3.18     - | polar/apolar packing
+         ASN87.O                3.54     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+O2    O  ASN87.ND2       B      3.29   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+O3    O  HIS90.NE2       B      2.74     - | SALT BRIDGE to HIS90.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  ASN87.ND2       B      2.65   121 | H-bond, good geometry (donor ASN87.ND2, ROTATABLE-H, acceptor 1 deg off, X-D..A 121 deg)
+O5    O  SER374.OG       B      2.51   118 | H-bond, good geometry (donor SER374.OG, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+O6    O  GLY375.CA       B      3.41     - | polar/apolar packing
+         GLY375.N               3.99     - | polar partner: polar/apolar packing
+S     S  SER374.OG       B      2.97     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER374, ASN87, HIS90, GLY375, LYS379, ALA378, THR62, ARG85, GLY91, TYR95, PRO65, HIS96
+    4.5 - 6.0 A                                          ILE63, GLY64, LEU373, MG604*, SER92, GLU376, SER89, K605*, PHE88, LEU86, THR377
+    6.0 - 8.0 A                                          ILE347, GLY380, ARG68, MET372, ALA66, ASP125, THR340, LYS282, ALA61, SER99, ASP308, GLU344
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (25 -> 27)
+analogue SMILES: O=C(O)CCNS(=O)(=O)c1cc2c(c(O)c1O)C(=O)c1ccccc1C2=O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   C13    ATTACHMENT POINT (new group added here)
+   C15    ATTACHMENT POINT (new group added here)

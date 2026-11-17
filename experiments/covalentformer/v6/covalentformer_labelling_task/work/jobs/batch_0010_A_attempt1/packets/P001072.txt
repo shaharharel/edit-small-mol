@@ -1,0 +1,50 @@
+PAIR P001072   target P51449   tanimoto 0.590
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-02-03, 23 days BEFORE the analogue (deposited 2021-02-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccc(OCc2c(-c3c(Cl)cccc3C(F)(F)F)noc2-c2ccc[nH]2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ALA497.N        A      3.39     - | polar/apolar packing
+C10   C  THR325.OG1      A      3.96     - | polar/apolar packing
+C11   C  THR325.OG1      A      3.54     - | polar/apolar packing
+C12   C  TRP317.CH2      A      3.61     - | hydrophobic contact
+C13   C  PHE506.CZ       A      3.79     - | hydrophobic contact
+C14   C  PHE506.CZ       A      3.69     - | hydrophobic contact
+C15   C  GLN484.NE2      A      3.67     - | polar/apolar packing
+C16   C  LEU505.CD1      A      3.52     - | hydrophobic contact
+C17   C  LEU505.CD1      A      3.64     - | hydrophobic contact
+C18   C  LEU505.CG       A      3.68     - | hydrophobic contact
+C19   C  LEU353.O        A      3.63     - | polar/apolar packing
+C20   C  LEU353.O        A      3.33     - | polar/apolar packing
+C21   C  TYR502.CA       A      3.74     - | hydrophobic contact
+C22   C  TYR502.N        A      3.41     - | polar/apolar packing
+C4    C  ILE328.CG2      A      3.92     - | hydrophobic contact
+C5    C  PHE506.CE1      A      3.66     - | hydrophobic contact
+CL1   Cl LEU324.C        A      3.62     - | hydrophobic contact
+F1    F  GLN484.OE1      A      3.36     - | polar/apolar packing
+F2    F  GLN484.CD       A      3.25     - | hydrophobic contact
+F3    F  GLN484.NE2      A      3.31     - | polar/apolar packing
+N1    N  LEU483.CD1      A      3.70     - | polar/apolar packing
+N2    N  MET358.CB       A      3.98     - | polar/apolar packing
+O1    O  GLN329.NE2      A      2.75   116 | H-bond, good geometry (donor GLN329.NE2, ROTATABLE-H, acceptor 4 deg off, X-D..A 116 deg)
+O2    O  PHE498.N        A      2.80   103 | H-bond, good geometry (donor PHE498.N, FIXED-H, acceptor 20 deg off, X-D..A 103 deg)
+O3    O  LEU505.CG       A      3.52     - | polar/apolar packing
+O4    O  MET358.CE       A      3.53     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C3, C6, C7, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN329, PHE498, ALA497, GLN484, LEU353, TYR502, LYS354, LEU505, MET358, THR325, PHE506, TRP317, LEU324, GLN487, ALA496, GLN495, LEU483, ALA321, ILE328, VAL480, LEU501, ALA357, VAL494, ILE492, PRO499
+    4.5 - 6.0 A                                          ALA355, GLY356, HIS322, LYS503, VAL332, CYS320
+    6.0 - 8.0 A                                          GLU326, CYS476, ILE485, HIS323, HIS488, GLU481, PRO500, ARG482, GLU359, HIS479, LEU352, PHE486, GLU504, ILE350, ALA327, SER507, VAL361, VAL331, PRO491, HIS490, LEU425, VAL351, GLU318, TYR330, VAL493
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (32 -> 33)
+analogue SMILES: O=C(O)c1ccc(OCc2c(-c3c(Cl)cccc3C(F)(F)F)noc2-c2cc[nH]c2)cc1F
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 6 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C3 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C16    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C17    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C3     ATTACHMENT POINT (new group added here)

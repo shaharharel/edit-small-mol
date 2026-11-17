@@ -1,0 +1,43 @@
+PAIR P001321   target Q94BU8   tanimoto 0.574
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-11-12, 20 days BEFORE the analogue (deposited 2020-12-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]c(=O)c2ncn([C@@H]3O[C@H](CO)[C@@H](O)[C@H]3O)c2[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  PHE139.CD1      A      3.93     - | hydrophobic contact
+C2    C  ZN201.ZN        A      2.58     - | near ZN [CLOSE 2.58/3.7 uncertain]
+C2'   C  CYS110.CB       A      3.87     - | hydrophobic contact
+C3'   C  ASP140.O        A      3.55     - | polar/apolar packing
+C4    C  HIS80.CE1       A      3.25     - | hydrophobic contact
+C4'   C  PHE139.CB       A      3.84     - | hydrophobic contact
+C5    C  HIS80.ND1       A      3.35     - | polar/apolar packing
+C5'   C  ALA134.CB       A      3.92     - | hydrophobic contact
+C6    C  HIS80.ND1       A      3.17     - | polar/apolar packing
+C8    C  PHE53.CE2       A      3.14     - | hydrophobic contact
+N1    N  GLU82.OE1       A      2.65   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 9 deg off, X-D..A 112 deg)
+N3    N  HIS80.ND1       A      3.26   131 | polar contact, geometry poor (donor HIS80.ND1, FIXED-H, acceptor 61 deg off, X-D..A 131 deg)
+N7    N  TYR185.OH       A      2.90   115 | H-bond, good geometry (donor TYR185.OH, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+N9    N  PHE53.CZ        A      3.49     - | polar/apolar packing
+O2    O  ZN201.ZN        A      2.39     - | METAL COORDINATION to ZN
+         CYS110.N               2.97   113 | polar partner: H-bond, good geometry (donor CYS110.N, FIXED-H, acceptor 11 deg off, X-D..A 113 deg)
+O2'   O  LEU119.CD2      D      3.41     - | polar/apolar packing
+O3'   O  ASP140.O        A      2.82   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+O4'   O  PHE53.CZ        A      3.51     - | polar/apolar packing
+O5'   O  GLU108.O        A      3.48   134 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 24 deg off, X-D..A 134 deg)
+O6    O  ASN69.ND2       A      2.96   117 | H-bond, good geometry (donor ASN69.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN201*, GLU82, ASP140, TYR185~, ASN69, CYS110, HIS80, ALA81, PHE53, LEU119(D), PRO109, PHE142, GLU108, CYS113, PHE139, ALA134, ALA131
+    4.5 - 6.0 A                                          CYS107, ILE135, ASP141, ALA79, GLY51, VAL71, HIS68, ILE143, GLU132, GLY54
+    6.0 - 8.0 A                                          PRO111, MET70, PHE114, PRO52, PHE175, MET112, LYS130, VAL83, HIS118(D), GLY138, ALA105, ARG121(D), ALA133, GLY50, ALA144, PRO77, THR78, ALA129, SER106, THR84, GLY115(D), LEU184, ALA55, ILE117, PHE182, ALA136, ILE137, ARG148
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+analogue SMILES: Nc1[nH]c(=O)nc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O6     CHANGED

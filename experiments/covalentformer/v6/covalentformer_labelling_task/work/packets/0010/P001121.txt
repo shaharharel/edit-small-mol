@@ -1,0 +1,62 @@
+PAIR P001121   target I6X8D2   tanimoto 0.681
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-07-29, 1 day BEFORE the analogue (deposited 2023-07-30).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(-c2noc(C(=O)N[C@@H](C#N)Cc3ccc(C(=O)N4CCC4)cc3)n2)cc1OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY1682.O       A      3.07     - | polar/apolar packing
+C10   C  TYR1663.OH      A      3.50     - | polar/apolar packing
+C11   C  TYR1663.OH      A      3.27     - | polar/apolar packing
+C12   C  ASN1640.OD1     A      3.54     - | polar/apolar packing
+C13   C  TYR1663.CE1     A      3.51     - | hydrophobic contact
+C14   C  ALA1667.CB      A      3.95     - | hydrophobic contact
+C15   C  ALA1667.CB      A      3.63     - | hydrophobic contact
+C16   C  ALA1667.CA      A      3.53     - | hydrophobic contact
+C17   C  HIS1664.NE2     A      3.96     - | polar/apolar packing
+C18   C  HIS1664.CE1     A      3.62     - | hydrophobic contact
+C19   C  SER1533.OG      A      3.69     - | polar/apolar packing
+C2    C  ARG1563.CB      A      3.38     - | hydrophobic contact
+C20   C  HIS1664.NE2     A      3.76     - | polar/apolar packing
+C23   C  PHE1670.CB      A      3.67     - | hydrophobic contact
+C24   C  ASN1640.OD1     A      3.06     - | polar/apolar packing
+C3    C  TRP1683.CE2     A      3.13     - | hydrophobic contact
+C4    C  ARG1563.N       A      3.22     - | polar/apolar packing
+C5    C  ARG1563.CA      A      3.48     - | hydrophobic contact
+C6    C  ILE1643.CG2     A      3.58     - | hydrophobic contact
+C7    C  ARG1563.CB      A      3.60     - | hydrophobic contact
+C8    C  ILE1643.O       A      3.43     - | polar/apolar packing
+C9    C  VAL1562.O       A      3.53     - | polar/apolar packing
+N1    N  ALA1561.C       A      3.00     - | polar/apolar packing
+         ALA1561.O              3.23     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+N2    N  VAL1562.O       A      3.30     - | polar contact [INCOMPAT: ligand acceptor vs VAL acceptor]
+N3    N  TYR1674.OH      A      3.20    97 | H-bond, good geometry (donor TYR1674.OH, ROTATABLE-H, acceptor 13 deg off, X-D..A 97 deg)
+N5    N  ASN1640.OD1     A      3.11     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+O1    O  ARG1563.NH1     A      3.20    96 | H-bond, good geometry (donor ARG1563.NH1, ROTATABLE-H, acceptor 24 deg off, X-D..A 96 deg)
+O2    O  ARG1563.CD      A      3.61     - | polar/apolar packing
+O3    O  ALA1561.CA      A      3.15     - | polar/apolar packing
+         VAL1562.N              3.54   133 | polar partner: polar contact, geometry poor (donor VAL1562.N, FIXED-H, acceptor 68 deg off, X-D..A 133 deg)
+O4    O  SER1533.OG      A      3.16   105 | H-bond, good geometry (donor SER1533.OG, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O5    O  HIS1664.NE2     A      2.94   121 | H-bond, good geometry (donor HIS1664.NE2, FIXED-H, acceptor 12 deg off, X-D..A 121 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C21, C22, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS1664, ALA1561, ASN1640, GLY1682, TRP1683, SER1533, TYR1663, PHE1670, ARG1563, TYR1674, VAL1537, VAL1562, ILE1643, HIS1699, ALA1667, ILE1648, TYR1686, GLY1681, LEU1534, ASP1666, ASP1560, ASP1644
+    4.5 - 6.0 A                                          ILE1700, ARG1641, ALA1646, ALA1564, GLU1567, THR1645, TRP1532, GLY1536, ILE1668, ASP1639
+    6.0 - 8.0 A                                          ILE1568, SER1636, GLU1671, GLU1685, ALA1477, ILE1559, LEU1558, GLY1684, GLY1535, TYR1540, TYR1637, MET1669, ASP1680, ALA1642, ASP1665, LEU1657, GLN1647, VAL1687, TYR1582, GLN1649, ARG1677, GLY1531, LEU1538, GLN1633, GLU1566, PRO1476, LEU1638, HIS1632
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (34 -> 32)
+analogue SMILES: COc1ccc(-c2noc(C(=O)NCCc3ccc(C(=O)N4CCC4)cc3)n2)cc1OC
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+site_of_change -- which rows above the edit touches:
+   C24    CHANGED
+   N5     CHANGED

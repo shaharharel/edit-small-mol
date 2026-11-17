@@ -1,0 +1,53 @@
+PAIR P003464   target I6X8D2   tanimoto 0.870
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-05-29, 16 days BEFORE the analogue (deposited 2024-06-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CS(=O)(=O)Nc1ncn(-c2cc(F)c(COc3ccc(OS(O)(O)F)cc3)c(F)c2)n1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): F1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE898.CD2      A      3.40     - | hydrophobic contact
+C06   C  ARG900.NH1      A      3.71     - | polar/apolar packing
+C09   C  LEU847.CD2      A      3.41     - | hydrophobic contact
+C11   C  LEU847.CD2      A      3.47     - | hydrophobic contact
+C12   C  LEU847.CD2      A      3.49     - | hydrophobic contact
+C13   C  GLN996.NE2      A      2.98     - | polar/apolar packing
+C14   C  GLN996.NE2      A      3.30     - | polar/apolar packing
+C15   C  PHE902.CZ       A      4.00     - | hydrophobic contact
+C16   C  ARG900.NH1      A      3.44     - | polar/apolar packing
+C18   C  PHE719.CD1      A      3.62     - | hydrophobic contact
+C20   C  PHE719.CD1      A      3.46     - | hydrophobic contact
+C21   C  GLN800.OE1      A      3.25     - | polar/apolar packing
+C22   C  VAL869.CG2      A      3.46     - | hydrophobic contact
+C23   C  PHE719.CD2      A      3.82     - | hydrophobic contact [INDEP, SER801 excl]
+C24   C  PHE719.CD2      A      3.48     - | hydrophobic contact
+C25   C  PHE719.CD1      A      3.37     - | hydrophobic contact
+F17   F  PHE719.CD1      A      3.32     - | hydrophobic contact
+F36   F  GLN996.NE2      A      2.97     - | polar/apolar packing
+N05   N  ARG900.NH1      A      3.93     - | polar/apolar packing
+N07   N  ARG900.NH1      A      2.80   142 | H-bond, good geometry (donor ARG900.NH1, ROTATABLE-H, acceptor 22 deg off, X-D..A 142 deg)
+N08   N  LEU847.CD2      A      3.17     - | polar/apolar packing
+         ARG900.NH1             3.70     - | polar partner: polar/apolar packing
+N10   N  LEU847.CD2      A      3.81     - | polar/apolar packing
+         GLN875.NE2             3.97     - | polar partner: polar/apolar packing
+O04   O  PHE898.CE2      A      3.23     - | polar/apolar packing
+O19   O  PHE719.CD1      A      3.72     - | polar/apolar packing
+O26   O  SER908.OG       A      3.69     - | polar/apolar packing [INDEP, SER801 excl]
+O28   O  PHE719.CB       A      3.44     - | polar/apolar packing [INDEP, SER801 excl]
+O29   O  SER908.OG       A      3.20   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 110 deg) [INDEP, SER801 excl]
+S02   S  PHE898.CE2      A      3.81     - | polar/apolar packing
+S27   S  SER801.OG       A      1.69     - | COVALENT BOND to SER801.OG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): O03
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER801, ARG900, GLN996, LEU847, ALA871, SER908, PHE898, GLN800, PHE719, ARG826, VAL869, HIS909, MET845, GLN875, VAL877, MET830, VAL992, PHE902, LEU802, GLY720
+    4.5 - 6.0 A                                          ALA899, GLN773, CYS868, MET995, GLY718, VAL967
+    6.0 - 8.0 A                                          ALA872, ALA721, LEU963, GLY803, LEU999, THR876, TYR870, ALA717, ALA993, PHE969, ALA907, ALA846, LYS901, ILE769, GLU849, THR904, GLY962, ILE878, MET913, VAL848, GLN722, THR772, GLY906
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (31): a substitution or a relocation, not a change in size
+analogue SMILES: CS(=O)(=O)Nc1ncn(-c2cc(F)c(COc3ccc(OS(=O)(=O)O)cc3)c(F)c2)n1
+site_of_change -- which rows above the edit touches:
+   O29    CHANGED
+   S27    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

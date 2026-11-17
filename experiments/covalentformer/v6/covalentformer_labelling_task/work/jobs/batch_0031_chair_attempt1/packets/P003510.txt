@@ -1,0 +1,41 @@
+PAIR P003510   target P9WPP1   tanimoto 0.582
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-16, about 3 months BEFORE the analogue (deposited 2022-05-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1cc(-c2ccc3c(ccn3CCN3CCNCC3)c2)ccn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  HEM502.NA       A      2.86     - | contact with cofactor HEM
+C10   C  THR201.CG2      A      3.41     - | hydrophobic contact
+C11   C  ILE97.CD1       A      3.85     - | hydrophobic contact
+C12   C  MET200.O        A      3.89     - | polar/apolar packing
+C13   C  PHE100.CE1      A      3.53     - | hydrophobic contact
+C15   C  MET200.O        A      3.83     - | polar/apolar packing
+C17   C  TRP414.CH2      A      3.80     - | hydrophobic contact
+C18   C  ALA268.CA       A      3.26     - | hydrophobic contact
+C19   C  HEM502.NB       A      3.01     - | contact with cofactor HEM
+C2    C  ALA268.CB       A      3.75     - | hydrophobic contact
+C3    C  ALA268.CB       A      3.62     - | hydrophobic contact
+C4    C  ALA268.CA       A      3.99     - | hydrophobic contact
+C6    C  VAL267.CG2      A      3.78     - | hydrophobic contact
+C7    C  TRP414.CH2      A      3.49     - | hydrophobic contact
+C8    C  TRP414.CH2      A      3.43     - | hydrophobic contact
+C9    C  THR201.CG2      A      3.23     - | hydrophobic contact
+N1    N  TRP414.CZ2      A      3.81     - | polar/apolar packing
+N2    N  ILE97.CD1       A      3.57     - | polar/apolar packing
+N4    N  HEM502.FE       A      2.12     - | METAL COORDINATION to FE in HEM502
+         HEM502.NA              2.54     - | polar partner: contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C16, C5, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HEM502*, ALA268, THR201, TRP414, THR272, PHE100, ILE97, VAL267, MET200, PHE316, LEU415, PRO213, LEU117, GLY202, MET264, GLU204, GLN112, CYS377
+    4.5 - 6.0 A                                          VAL313, GLY269, GLU271, ASN203, ARG99, ILE104
+    6.0 - 8.0 A                                          LYS214, ASN270, GLU199, SER217, VAL96, PHE369, THR273, LYS101, ASP108, ILE378, GLY379, HIS375, GLY368, ASN118, SER197, VAL115, VAL263, ALA266, PRO312, LEU265, ASP212, ALA380, SER412, TYR376, VAL111, LEU410, ASN198, GLY370
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (23 -> 26)
+analogue SMILES: NC(=O)c1cc2cc(-c3ccncc3)ccc2n1CCN1CCNCC1
+site_of_change -- which rows above the edit touches:
+   C10    ATTACHMENT POINT (new group added here)

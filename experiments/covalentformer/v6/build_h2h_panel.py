@@ -33,9 +33,19 @@ SCR = ('/private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-m
 # ChemDFM g3 and ether0 schema B have never been scored in one panel by the in-house reviewers --
 # the in-house ordering between them was assembled across two separate panels, which is not a
 # comparison. Same cases, same reviewers, two arms.
-MODELS = {'chemdfm_g3':     'sft_2k/chemdfm_pocket_g3/generations.jsonl',
-          'ether0_schemaB': SCR + '/ether0_schema_g3_v2/eval/generations.jsonl'}
-SLOTS = 'AB' 
+# The arms are now passed in as `--models name=path`, because every previous use of this script
+# edited this constant in place -- which means the file no longer records which panel it built, and
+# two panels built a week apart are indistinguishable in git. The pair below is only a default for
+# the current question: the A+B literature arm at epoch 5 against the published g3+g4 crystal arm.
+MODELS = {}
+DEFAULT_MODELS = {
+    'sarlitAB_ep5': 'sft_runs/chemdfm_pocket_sarlitAB/eval_ep5/generations.jsonl',
+    'g3g4':         'g3g4_eval_results/chemdfm/generations.jsonl',
+}
+# Sliced to the number of arms. This was 'AB', and the rubric below said "TWO INDEPENDENT
+# PROPOSALS", "For EACH of A and B" and "best_overall (A | B | none)" in prose -- so passing a
+# third arm would have printed a third card onto a page that never asked anyone to score it.
+SLOTS = 'ABCDEF'
 
 
 def canon(s):
@@ -64,7 +74,18 @@ def main():
     ap.add_argument('--n', type=int, default=30)
     ap.add_argument('--out', required=True)
     ap.add_argument('--seed', type=int, default=7)
+    ap.add_argument('--models', nargs='+', default=None, metavar='NAME=PATH',
+                    help='arms to compare, e.g. sarlitAB_ep5=<path> g3g4=<path>')
+    ap.add_argument('--restrict-to-batches', default=None,
+                    help='only sample cases appearing in these panel .txt batches, so a '
+                         'difference between two panels cannot be a difference in which '
+                         'molecules were looked at. Off by default: it was hard-wired to one '
+                         'earlier panel, which silently shrank eligibility for every later use.')
     a = ap.parse_args()
+
+    global MODELS
+    MODELS = dict(m.split('=', 1) for m in a.models) if a.models else dict(DEFAULT_MODELS)
+    print('arms: %s' % ', '.join(MODELS))
 
     gens = {}
     for k, p in MODELS.items():
@@ -82,20 +103,44 @@ def main():
                 ok = False
         if ok:
             eligible.append(pid)
-    # Draw ONLY from the cases the external 165-case panel scored, so a difference between the two
-    # panels cannot be a difference in which molecules were looked at.
-    import glob as _g, re as _re, os as _os
-    ext = set()
-    for _f in _g.glob(_os.path.expanduser(
-            '~/Downloads/covalentformer_labelling_task/metrics_eval/batches/*.txt')):
-        ext |= set(_re.findall(r'id (\S+ \S+->\S+)', open(_f).read()))
-    before = len(eligible)
-    eligible = [p for p in eligible if p in ext]
-    print('eligible restricted to the external panel\'s cases: %d of %d' % (len(eligible), before))
+    if a.restrict_to_batches:
+        import glob as _g
+        import re as _re
+        ext = set()
+        for _f in _g.glob(os.path.join(os.path.expanduser(a.restrict_to_batches), '*.txt')):
+            ext |= set(_re.findall(r'id (\S+ \S+->\S+)', open(_f).read()))
+        before = len(eligible)
+        eligible = [p for p in eligible if p in ext]
+        print("eligible restricted to %s: %d of %d" % (a.restrict_to_batches, len(eligible), before))
+    # ONE CASE PER DISTINCT SET OF PROPOSALS, NOT PER BENCHMARK PAIR. A benchmark pair is
+    # (input -> reference analogue), but a model's proposal is a function of the INPUT ALONE -- it
+    # never sees the reference. So two pairs that share an input and differ only in which analogue
+    # was crystallised yield the IDENTICAL two proposals, and putting both in the panel asks a
+    # reviewer to score the same two molecules and the same two sentences twice.
+    #
+    # The first run of this panel sampled 60 pairs and carried only 54 distinct proposal sets:
+    # cases 56-59 were one set scored four times. That inflates n by 10% with correlated
+    # observations, and it is invisible in the panel text because the pair ids differ.
+    #
+    # Dedup on the proposals themselves rather than on the input, because two inputs could in
+    # principle both produce an echo or the same obvious analogue, and that is the same problem.
     rng = random.Random(a.seed)
-    chosen = sorted(rng.sample(eligible, min(a.n, len(eligible))))
-    print('eligible pairs (both models emitted a molecule and a sentence): %d; sampled %d'
-          % (len(eligible), len(chosen)))
+    by_props, dropped = {}, 0
+    for pid in eligible:
+        sig = frozenset(canon(gens[k][pid].get('gen_smiles_canonical')
+                              or gens[k][pid].get('gen_smiles')) for k in MODELS)
+        if sig in by_props:
+            dropped += 1
+            continue
+        by_props[sig] = pid
+    uniq = sorted(by_props.values())
+    if dropped:
+        print('dropped %d pair(s) whose proposals duplicate another pair\'s (same input, '
+              'different reference analogue): %d distinct proposal sets from %d eligible pairs'
+              % (dropped, len(uniq), len(eligible)))
+    chosen = sorted(rng.sample(uniq, min(a.n, len(uniq))))
+    print('eligible pairs (both models emitted a molecule and a sentence): %d; distinct proposal '
+          'sets %d; sampled %d' % (len(eligible), len(uniq), len(chosen)))
 
     recs = {}
     for line in open(EV):
@@ -104,6 +149,11 @@ def main():
             recs[r['pair']] = r
 
     os.makedirs(a.out, exist_ok=True)
+    n_arms = len(MODELS)
+    n_word = {2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE', 6: 'SIX'}.get(n_arms, str(n_arms))
+    slot_list = (', '.join(SLOTS[:n_arms - 1]) + ' and ' + SLOTS[n_arms - 1]
+                 if n_arms > 1 else SLOTS[0])
+    slot_choices = ' | '.join(SLOTS[:n_arms])
     key, blocks = {}, []
     for i, pid in enumerate(chosen, 1):
         rec = recs[pid]
@@ -129,13 +179,13 @@ INPUT CONTACT TABLE -- each atom's NEAREST protein atom, measured in the input c
 {atoms}
 
 --------------------------------------------------------------------------------
-TWO INDEPENDENT PROPOSALS. Each is one model's OWN proposed molecule together with
+{n_word} INDEPENDENT PROPOSALS. Each is one model's OWN proposed molecule together with
 its OWN rationale. There is no reference answer and you are NOT being asked whether
 the proposed molecule is the one a crystallographer made -- many analogues are valid.
 
 {cards}
 --------------------------------------------------------------------------------
-For EACH of A and B, judge ONLY self-consistency and groundedness:
+For EACH of {slot_list}, judge ONLY self-consistency and groundedness:
 
   edit_identified_correctly  Compare the INPUT SMILES with that proposal's OWN molecule. Does the
                              rationale describe the change that actually separates those two
@@ -152,19 +202,31 @@ For EACH of A and B, judge ONLY self-consistency and groundedness:
                              chemistry audience?
   one_line_why
 
-Then: best_overall (A | B | none) and why.
+Then: best_overall ({slot_choices} | none) and why.
 
-Return ONE json object keyed by the case id, each value holding a key per slot A-B with the five
+Return ONE json object keyed by the case id, each value holding a key per slot {slot_list} with the five
 booleans plus one_line_why, and best_overall. Score every slot on every case: a slot you skip is
 indistinguishable from a slot you judged false, and the rates are what the table reports.
 """.format(i=i, n=len(chosen), pid=pid, tgt=rec.get('target', '?'),
            ins=mi.get('input_smiles', '?'), atoms=fmt_atoms(mi.get('atoms') or []),
-           cards='\n\n'.join(cards)))
+           cards='\n\n'.join(cards), n_word=n_word, slot_list=slot_list,
+           slot_choices=slot_choices))
 
     open(os.path.join(a.out, 'panel.txt'), 'w').write('\n'.join(blocks))
-    json.dump(key, open(os.path.join(a.out, 'KEY_DO_NOT_SHOW_REVIEWERS.json'), 'w'), indent=2)
-    print('wrote %s/panel.txt: %d cases; side balance smiley_as_A=%d'
-          % (a.out, len(key), sum(1 for v in key.values() if v['A'] == 'smiley')))
+    # OUTSIDE a.out. The key was previously written into the folder that gets handed to reviewers,
+    # where the slot-to-arm mapping is one `ls` away from unblinding the whole panel.
+    kp = os.path.join(os.path.dirname(a.out.rstrip('/')),
+                      os.path.basename(a.out.rstrip('/')) + '_KEY.json')
+    json.dump(key, open(kp, 'w'), indent=2)
+    print('wrote %s/panel.txt: %d cases; key at %s' % (a.out, len(key), kp))
+    # Every arm against every slot, not just "arm one in slot A". With three arms a shuffle can be
+    # balanced on slot A and still put one arm last twice as often as the others, and slot position
+    # is a known bias at this panel size -- so it has to be visible before reviewers are dispatched.
+    print('slot balance (arm x slot, out of %d cases)' % len(key))
+    for m in sorted(MODELS):
+        print('  %-18s %s' % (m, '  '.join(
+            '%s:%d' % (sl, sum(1 for v in key.values() if v.get(sl) == m))
+            for sl in SLOTS[:n_arms])))
 
 
 if __name__ == '__main__':

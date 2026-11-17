@@ -1,0 +1,48 @@
+PAIR P003066   target Q06187   tanimoto 0.517
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-24, about 3 months BEFORE the analogue (deposited 2025-06-19).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cccc(Br)c1[C@@H]1CCc2c(C(=O)O)coc2C1
+SUSPECT RESIDUES: LYS12 -- see brief
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): C6 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are LYS12 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming LYS12 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br SER14.O         A      2.72     - | polar/apolar packing [CLOSE 2.72/3.4 uncertain]
+C1    C  LYS12.NZ        A      3.16     - | polar/apolar packing [SUSPECT LYS12 x2]
+C12   C  PRO110.O        A      3.93     - | polar/apolar packing
+C13   C  TYR106.OH       A      3.47     - | polar/apolar packing
+C14   C  LEU111.CD1      A      3.67     - | hydrophobic contact
+C15   C  TYR106.OH       A      3.14     - | polar/apolar packing
+C16   C  GLN15.CA        A      3.99     - | hydrophobic contact
+C2    C  LYS12.NZ        A      3.05     - | polar/apolar packing [SUSPECT LYS12 x2]
+C3    C  GLN15.N         A      3.81     - | polar/apolar packing
+C4    C  LYS12.NZ        A      3.56     - | polar/apolar packing [SUSPECT LYS12 x2]
+C5    C  LYS12.NZ        A      2.37     - | probable covalent bond to LYS12.NZ [2.37 vs 1.47 ideal, NOT citable]
+C7    C  LYS12.NZ        A      2.45     - | polar/apolar packing [CLOSE 2.45/3.2 uncertain]
+C8    C  ARG13.O         A      3.41     - | polar/apolar packing
+O1    O  LYS12.NZ        A      2.57     - | SALT BRIDGE to LYS12.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies) [SUSPECT LYS12 x2]
+O2    O  ARG28.NH2       A      2.71     - | SALT BRIDGE to ARG28.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3    O  GLN15.CB        A      3.16     - | polar/apolar packing
+         GLN15.OE1              3.39     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+O4    O  TYR39.OH        A      3.35   127 | H-bond, good geometry (donor TYR39.OH, ROTATABLE-H, acceptor 17 deg off, X-D..A 127 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS12, ARG28, SER14, ARG13, TYR106, GLN15, TYR39, LYS53, LEU111, PRO110, GLN16, ILE56
+    4.5 - 6.0 A                                          GLU108, LYS160, LYS26, LEU23, LYS17, GLY54, GLY109, SER55, TYR112
+    6.0 - 8.0 A                                          TYR40, ASN24, GLU41, PHE30, LYS27, LYS52, VAL104, SER51, TRP147, LYS18, LEU37, PHE25
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (21 -> 18)
+analogue SMILES: O=C(O)c1coc2c1CC[C@H](c1cc(Br)cs1)C2
+*** STEREO -- A STEREOCENTRE IS INVERTED: C8 R->S
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    CHANGED
+   C14    CHANGED
+   C15    CHANGED
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O4     CHANGED

@@ -1,0 +1,46 @@
+PAIR P000430   target O68183   tanimoto 0.632
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-26, about 3 months BEFORE the analogue (deposited 2025-06-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OC[C@@H](O)Cn1cc(-c2c(Cl)cnc3[nH]ccc23)nn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  LYS46.NZ        B      3.35     - | polar/apolar packing
+C03   C  ASP217.OD1      B      3.87     - | polar/apolar packing
+C04   C  ALA36.CB        B      3.84     - | hydrophobic contact
+C08   C  ILE216.CD1      B      3.99     - | hydrophobic contact
+C09   C  ILE44.CG2       B      3.98     - | hydrophobic contact
+C10   C  ILE44.CG1       B      3.94     - | hydrophobic contact
+C11   C  ILE44.CG1       B      3.74     - | hydrophobic contact
+C13   C  THR96.O         B      3.14     - | polar/apolar packing
+C15   C  ILE98.N         B      3.46     - | polar/apolar packing
+C16   C  ILE216.CG2      B      3.90     - | hydrophobic contact
+C17   C  ILE216.CD1      B      3.58     - | hydrophobic contact
+C18   C  LEU204.CD1      B      3.34     - | hydrophobic contact
+CL12  Cl PHE95.CD1       B      3.74     - | hydrophobic contact
+N06   N  LYS46.NZ        B      3.21    91 | H-bond, good geometry (donor LYS46.NZ, ROTATABLE-H, acceptor 18 deg off, X-D..A 91 deg)
+N07   N  LYS46.NZ        B      3.56    84 | H-bond, good geometry (donor LYS46.NZ, ROTATABLE-H, acceptor 26 deg off, X-D..A 84 deg)
+N14   N  ILE98.N         B      2.70   115 | H-bond, good geometry (donor ILE98.N, FIXED-H, acceptor 4 deg off, X-D..A 115 deg)
+N19   N  ILE98.O         B      2.62   126 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 7 deg off, X-D..A 126 deg)
+O01   O  LYS46.NZ        B      2.98   104 | H-bond, good geometry (donor LYS46.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 104 deg)
+O20   O  GLY31.N         B      3.35   159 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 50 deg off, X-D..A 159 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): N05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE98, LYS46, THR96, LEU204, LYS97, GLY31, ASP217, ILE216, ILE44, CYS34, PHE95, PRO76, GLU30, ALA36, SER28, GLY29
+    4.5 - 6.0 A                                          LYS99, GLU60, GLY100, ILE35, ASP33, HIS202, ASN32
+    6.0 - 8.0 A                                          LEU64, PHE218, GLU77, ILE75, GLY219, PHE43, PHE45, ASP201, GLU38, GLY94, ILE215, ASP42, LEU57, PRO102, TYR37, PHE47, VAL101, ALA93, ASP197, ASP220, GLY214, ASN56, LYS49, GLY53
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+analogue SMILES: COC(=O)Cn1cc(-c2c(Cl)cnc3[nH]ccc23)nn1
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+site_of_change -- which rows above the edit touches:
+   C02    CHANGED
+   C03    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O01    CHANGED
+   O20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

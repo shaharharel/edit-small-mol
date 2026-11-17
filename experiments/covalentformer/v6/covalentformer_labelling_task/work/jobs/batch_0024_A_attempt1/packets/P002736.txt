@@ -1,0 +1,40 @@
+PAIR P002736   target A0A0D6G5A8   tanimoto 1.000
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-01-12, 1 day BEFORE the analogue (deposited 2020-01-13).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCCCCCC(=O)O
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  COA703.S1P      A      1.84     - | COVALENT BOND to COA703.S1P
+C10   C  MET134.CG       A      3.57     - | hydrophobic contact
+C2    C  FAD701.C4       A      3.57     - | contact with cofactor FAD [INDEP, COA703 excl]
+C3    C  TYR446.CD2      A      3.78     - | hydrophobic contact [INDEP, COA703 excl]
+C4    C  MET303.CE       A      3.74     - | hydrophobic contact
+C5    C  THR198.OG1      A      3.92     - | polar/apolar packing
+C6    C  MET303.CE       A      3.75     - | hydrophobic contact
+C7    C  MET130.SD       A      3.54     - | polar/apolar packing
+C9    C  ALA160.O        A      3.63     - | polar/apolar packing
+O1    O  ALA447.N        A      2.74   105 | H-bond, good geometry (donor ALA447.N, FIXED-H, acceptor 18 deg off, X-D..A 105 deg) [INDEP, COA703 excl]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not COA703*, ALA447, FAD701*, TYR446, MET130, MET134, ALA160, MET303, THR161, MET162, THR198, MET127, ALA300, VAL304
+    4.5 - 6.0 A                                          GLY448, SER199, VAL296, THR165, LEU164, GLY131, LEU445
+    6.0 - 8.0 A                                          PHE196, TYR128, MET210, ARG301, SER264, TYR126, GLY159, ILE297, LEU212, ALA129, ILE197, LEU261, VAL163, GLN299, LYS404, GLY133, ILE442, ASP443, LYS307, PRO123, THR449, ALA124, ARG195, GLY170, HIS211, SER135
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 7 heavy atoms to the input molecule (12 -> 19)
+analogue SMILES: CCCCCCCCCCCCCCCCC(=O)O
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C10    ATTACHMENT POINT (new group added here)

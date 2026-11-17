@@ -1,0 +1,46 @@
+PAIR P003487   target Q28175   tanimoto 0.560
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-26, 1 day BEFORE the analogue (deposited 2020-09-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCC[C@@H](O)c1ccc(F)c(OCC2CCCCC2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLU148.OE2      A      3.39     - | polar/apolar packing
+C1    C  GLU148.OE2      A      3.58     - | polar/apolar packing
+C11   C  ASN194.ND2      A      3.54     - | polar/apolar packing
+C12   C  ASN194.ND2      A      3.94     - | polar/apolar packing
+C13   C  PHE103.CD1      A      3.85     - | hydrophobic contact
+C14   C  THR147.OG1      A      3.89     - | polar/apolar packing
+C15   C  THR147.OG1      A      3.33     - | polar/apolar packing
+C2    C  THR147.OG1      A      3.93     - | polar/apolar packing
+C3    C  THR147.OG1      A      3.70     - | polar/apolar packing
+C4    C  GLU148.OE1      A      3.53     - | polar/apolar packing
+C5    C  PHE103.CD1      A      3.62     - | hydrophobic contact
+C6    C  GLU148.O        A      3.79     - | polar/apolar packing
+C8    C  GLU148.O        A      3.64     - | polar/apolar packing
+F     F  TYR275.CD2      A      3.15     - | hydrophobic contact
+N     N  GLU148.OE2      A      3.00     - | SALT BRIDGE to GLU148.OE2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O     O  THR147.OG1      A      3.11   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C7, C9, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU148, THR147, TYR275, VAL134, ASN194, PHE61, PHE103, TYR338, TYR239, ILE259, THR149, HIS241, THR129, PHE264, ASN175
+    4.5 - 6.0 A                                          PHE279, LEU133, GLY176, PHE196, GLU102, VAL128, ALA179, PHE526, ASN131
+    6.0 - 8.0 A                                          ASN150, CYS146, PRO237, ASP62, VAL240, ALA177, HIS527, THR101, GLY104, HIS59, LEU261, SER238, PHE336, PHE312, HIS180, MET276, ASN135, GLY193, LEU60, ASP130, VAL174, LEU341, CYS195, HIS313, ALA132, ASN274, THR178
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (20 -> 21)
+analogue SMILES: CCCC(CCC)COc1cc([C@H](O)CCN)ccc1F
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    CHANGED
+   C12    CHANGED
+   C6     ATTACHMENT POINT (new group added here)
+   C7     CHANGED
+   C8     CHANGED
+   C9     CHANGED

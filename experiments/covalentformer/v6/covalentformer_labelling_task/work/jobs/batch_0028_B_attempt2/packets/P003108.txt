@@ -1,0 +1,32 @@
+PAIR P003108   target Q9Y5A9   tanimoto 0.439
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1ncnc2c(C)n[nH]c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS433.O        A      3.27     - | polar/apolar packing
+C03   C  TRP491.CZ2      A      3.49     - | hydrophobic contact
+C04   C  TRP491.CH2      A      3.34     - | hydrophobic contact
+C07   C  LYS416.O        A      2.87     - | polar/apolar packing
+C08   C  LYS416.O        A      3.11     - | polar/apolar packing
+C09   C  TRP491.CH2      A      3.26     - | hydrophobic contact
+C11   C  ASP422.OD2      A      3.17     - | polar/apolar packing
+N02   N  CYS433.O        A      2.68   100 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 21 deg off, X-D..A 100 deg)
+N05   N  TRP491.CZ3      A      3.53     - | polar/apolar packing
+         ASP528.OD2             3.61     - | polar partner: polar/apolar packing
+N06   N  ASP528.OD2      A      2.72     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N10   N  TYR418.N        A      3.01   109 | H-bond, good geometry (donor TYR418.N, FIXED-H, acceptor 15 deg off, X-D..A 109 deg)
+N12   N  ASP422.OD2      A      2.67     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP422, CYS433, ASP528, LYS416, TYR418, SER417, TRP491, TRP432, TRP486, SER434, SER419, ASN462
+    4.5 - 6.0 A                                          THR435, ILE415
+    6.0 - 8.0 A                                          SER487, GLN488, THR529, ILE423, GLU420, ARG425, LYS490, GLY463(B), ILE431, PHE459, ARG527, SER460, VAL485, ASN462(B), SER426, ASN439, GLY493, ASP421, GLY438, HIS437, ILE414, VAL461, LYS492
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (12 -> 17)
+analogue SMILES: CNc1ncnc2c(-c3ccccc3)[nH]nc12
+site_of_change -- which rows above the edit touches:
+   C07    ATTACHMENT POINT (new group added here)
+   C08    CHANGED

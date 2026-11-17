@@ -1,0 +1,375 @@
+"""The sanctioned readout for the four steering arms, and a launcher that cannot hide a FATAL.
+
+WHY THIS FILE EXISTS. train_phaseA's deterministic all-wrong control is gated on `mode == 'role'`
+(train_phaseA.py:409). Every steering arm is mode='geom', so n_w stays 0 and GAP_det is `nan` in
+every epoch of every arm -- including on the line the trainer itself annotates "<- quote this one".
+That refusal is CORRECT: relabelling to a "wrong role" is meaningless for a continuous channel, and
+fabricating a zero would be worse. But it leaves the arms with exactly one non-nan effect size, the
+permutation GAP, which train_phaseA's own comments call "DILUTED and BATCH-ORDER-DEPENDENT ... Do
+not quote `gap` as an effect size". So as wired, the four-arm comparison has NO sanctioned number
+and the arms would be compared on valid loss alone.
+
+THE CONTROL THIS BUILDS, and why negation rather than relabelling. For a continuous steering channel
+the meaningful counterfactual is not "a wrong class" but "the opposite instruction": if the model is
+using the channel, asking it to make extent SMALLER when the true edit made it LARGER must cost
+something. Negation is deterministic (no seed, no batch order), it is defined for every row, and it
+is the same magnitude as the true request -- so it cannot be confounded by the conditioning simply
+being larger or smaller. That is the property the single-draw controls in this project lacked: a
+FIXED seed made every checkpoint inherit the same offset, usable for differences but never levels.
+
+THREE CONTROLS, reported side by side because they fail differently:
+  GAP_neg   loss(-c) - loss(c)   DETERMINISTIC. The headline. No seed, no batch-order dependence.
+  GAP_perm  loss(c[perm]) - loss(c)  replicated over N seeds, mean and sd reported. Diluted, because
+            a permuted value is sometimes close to the true one; strictly a lower bound.
+  GAP_zero  loss(0) - loss(c)   ablation: what the channel is worth against having no channel.
+
+WHAT THE `none` ARM MUST REPORT, stated before any number exists so it cannot be narrated later:
+its conditioning is constant zero, so -c == c == 0 and GAP_neg is EXACTLY +0.0000 by arithmetic, not
+by measurement. Same for GAP_perm and GAP_zero. That is the correct behaviour of a control arm and
+it is NOT evidence that "the none arm shows no dependence" -- there is nothing there to depend on.
+Any non-zero value in the none row means this script is broken.
+
+INTERPRETATION BOUNDS, IN THE UNITS THIS FILE ACTUALLY COMPUTES.
+
+The previous version of this paragraph quoted "a FLOOR of 40.4% and an ORACLE of 68.2% at tolerance
+0.9 A". Both were wrong to put here and one was wrong outright: 68.2 appears nowhere in the repo,
+40.4 appears once as a MAJORITY SHARE at deadband 0.25 (not a floor at 0.9), and both are
+percentages of a pick-the-variant ACCURACY while this file emits per-token cross-entropy ONLY. So
+they could not be compared to a single number produced here. That is the #179 shape -- a bound
+quoted in units the producer does not emit.
+
+THE CORRECT CEILING, computed exactly rather than guessed. The readout is teacher-forced per-token
+CE over the variant, conditioned on parent + one scalar. Given the parent, the conditioning is a
+deterministic function of WHICH variant is being asked for, so the total loss a perfect user of the
+channel recovers over a perfect ignorer is exactly the entropy of variant-given-parent: sum log(k)
+over rows / total scored tokens. Computed two independent ways (closed form and a prefix-trie
+accumulation of -log P(variant|parent)) agreeing to the decimal: 537.0 nats / 36,364 tokens.
+
+  oracle-vs-ignorer ceiling   0.0123 nats/token (smoke3 valid), 0.0148 whole set
+  SIMULATED NEGATION ceiling, by obedience level epsilon (mass kept on variants it was told
+  NOT to make):  eps=0.50 -> +0.0116   eps=0.30 -> +0.0182   eps=0.10 -> +0.0307   eps=0.01 -> +0.0550
+
+  => THE SMALLEST CREDIBLE GAP_neg FOR A GENUINELY STEERING MODEL IS ~ +0.010 nats/token pooled.
+
+QUOTE GAP_neg AGAINST +0.0116, NEVER AGAINST THE ~0.194 BASE LOSS. 6% of base loss IS near-maximal
+steering here and a reader shown 0.0116/0.194 will call it noise. The channel structurally cannot
+move most of the loss: even at an absurd k_eff=1000 the ceiling is 0.133.
+
+TWO DILUTIONS THAT MUST BE STATED WITH ANY POOLED NUMBER:
+  - negation REDIRECTS to a different variant on only 47.9% of valid rows (66.7% of multi-variant
+    rows). On the rest, the nearest variant to -c IS the true variant, so the "opposite instruction"
+    asks for the same output and the row contributes exactly zero. Pooled +0.01159 vs +0.02398
+    restricted to redirecting rows: GAP_neg as computed here is DILUTED 2.07x.
+  - 23.7% of rows have a SINGLE-VARIANT parent. The conditioning has nothing to resolve on those and
+    contributes exactly zero for ANY model.
+
+AND A CONFOUND THIS READOUT CANNOT REPORT: a loss difference cannot separate "the model ignores the
+channel" from "the model uses it but -c is out of distribution". A generation-based obedience metric
+is a COMPLEMENT, not a replacement.
+"""
+from __future__ import annotations
+import os, sys, json, argparse, subprocess
+import numpy as np
+import torch
+
+ROOT = '/Users/shaharharel/Documents/github/edit-small-mol'
+CF = os.path.join(ROOT, 'experiments/covalentformer')
+sys.path.insert(0, CF)
+ARMS = ('none', 'extent', 'topodiam', 'resid')
+
+
+def _eval(model, loader, dev, transform, detail=False):
+    """TOKEN-WEIGHTED (micro) mean loss with `transform` applied to the conditioning.
+
+    NOT THE SAME ESTIMATOR AS train_phaseA's history.json valid, and the difference is 24x the
+    effect being reported. The trainer computes sum(loss*mask)/mask.sum() PER BATCH and averages
+    those batch means -- a MACRO average, in which a 7-row final batch carries one third of the
+    answer. This accumulates loss and tokens across the whole loader and divides once. Measured
+    offset on the four probe checkpoints: -0.00483, -0.00486, -0.00488, -0.00482, against GAPs of
+    at most +0.00023. Reproducing the trainer's recipe gives its numbers bit-identically in all 17
+    digits, so the cause is isolated and it is aggregation alone (the extra pad mask here is inert
+    to the last bit; batch size matters only under macro averaging).
+
+    Micro is the better estimator. But loss_true from this function MUST NEVER be quoted beside a
+    trainer valid loss -- that is the estimator straddle that produced four wrong numbers earlier in
+    this project. The GAPs are differences of two calls to THIS function and are internally
+    consistent.
+    """
+    import torch.nn.functional as F
+    model.eval()
+    tot, ntok = 0.0, 0
+    rl, rt = [], []          # PER-ROW loss sums and token counts, in loader order
+    with torch.no_grad():
+        for batch in loader:
+            if batch is None:
+                continue
+            src, sm, tgt, cond, _r = batch
+            src, sm, tgt, cond = src.to(dev), sm.to(dev), tgt.to(dev), cond.to(dev)
+            c = transform(cond)
+            ti, to = tgt[:, :-1], tgt[:, 1:]
+            import train_phaseA as TA
+            tm = TA.subsequent_mask(ti.size(1), dev) & (ti != 0).unsqueeze(-2)
+            out = model.forward_cond(src, sm, ti, tm, c)
+            lg = model.generator(out)
+            m = (to != 0)
+            if not m.any():
+                continue
+            # PER-ROW, then summed -- not reduction='sum' over the flat masked selection.
+            # Same arithmetic, but it yields the row-level decomposition that EVERY confidence
+            # interval on a GAP needs. Without it the only honest statement about GAP_neg is a
+            # point estimate, which is how "all CIs span zero, largest |t|=1.03" stayed unquantified.
+            lo = F.cross_entropy(lg.reshape(-1, lg.size(-1)), to.reshape(-1),
+                                 reduction='none').view(to.shape) * m
+            # float64 accumulation. Re-associating the sum changes the float32 result in the last
+            # bits: measured against the previous reduction='sum' path, 1.5e-5 nats on a 194-nat
+            # batch = 2.6e-7 nats/token, ~1000x below this readout's 0.00028 MDE. Recorded rather
+            # than waved away, because "I refactored the loss and the number moved" is how an
+            # estimator silently changes underneath a comparison. Accumulating in double makes this
+            # path strictly MORE accurate than the one it replaces, not merely different.
+            rs, rn = lo.double().sum(1), m.sum(1)
+            rl.append(rs.detach().cpu().numpy()); rt.append(rn.detach().cpu().numpy())
+            tot += float(rs.sum()); ntok += int(rn.sum())
+    pooled = tot / max(ntok, 1)
+    if not detail:
+        return pooled
+    return dict(pooled=pooled,
+                row_loss=np.concatenate(rl) if rl else np.zeros(0),
+                row_ntok=np.concatenate(rt) if rt else np.zeros(0))
+
+
+def _negation_reaches_model(ckpt_path, valid_csv):
+    """Assert the negated conditioning ACTUALLY reaches the model and changes its output.
+
+    This is the self-check that the `none`-arm test could not perform. `none` is constant-zero
+    conditioned, so -c == c by arithmetic and its GAP_neg is 0 whether the transform is applied or
+    not -- a silently-unapplied transform passes that check cleanly. The only way to distinguish
+    "the channel is inert" from "my transform is a no-op" is to instrument the tensors on a
+    CONDITIONED arm, which is what this does. Returns the two magnitudes the caller asserts on.
+    """
+    import train_phaseA as TA
+    from torch.utils.data import DataLoader
+    ck = torch.load(ckpt_path, map_location='cpu', weights_only=False)
+    V = TA.Vocabulary
+    _v = ck['vocabulary']
+    vocab = _v if isinstance(_v, V) else V(_v['tokens'] if isinstance(_v, dict) and 'tokens' in _v else _v)
+    m = TA.PhaseA(mode='geom', **dict(ck['network_parameter']))
+    m.load_state_dict(ck['model_state'], strict=True)
+    m.eval()
+    ds = TA.RoleData(valid_csv, vocab, TA.SMILESTokenizer(), 'geom')
+    b = next(iter(DataLoader(ds, batch_size=16, shuffle=False, collate_fn=TA.collate)))
+    src, sm, tgt, cond, _r = b
+    neg = torch.stack([-cond[:, 0], cond[:, 1]], 1)
+    assert torch.equal(cond[:, 1], neg[:, 1]), 'slot 1 must be untouched by the negation'
+    with torch.no_grad():
+        ti = tgt[:, :-1]
+        tm = TA.subsequent_mask(ti.size(1), 'cpu') & (ti != 0).unsqueeze(-2)
+        o1 = m.generator(m.forward_cond(src, sm, ti, tm, cond.float()))
+        o2 = m.generator(m.forward_cond(src, sm, ti, tm, neg.float()))
+    return dict(dc=float((cond - neg).abs().max()), dlogit=float((o1 - o2).abs().max()))
+
+
+def score(ckpt_path, valid_csv, n_perm=20, seed=20260915):
+    # n_perm 5 -> 20. The permutation sd is the yardstick the headline is judged against, and at
+    # n=5 its own standard error is ~32% of itself (1/sqrt(2(n-1))), i.e. the ruler was more
+    # uncertain than most of the differences being measured against it. At n=20 that falls to ~16%.
+    # Cost is 15 extra forward passes over a 71-row valid set -- seconds.
+    import train_phaseA as TA
+    from torch.utils.data import DataLoader
+    dev = 'mps' if torch.backends.mps.is_available() else 'cpu'
+    # LOADER WIRED TO train_phaseA's OWN SAVE FORMAT, AND strict=True ON PURPOSE.
+    # train_phaseA saves {'model_state', 'network_parameter', 'vocabulary', 'mode', 'seed', ...}.
+    # It LOADS the prior with strict=False because the prior has no role_emb/geom_mlp yet -- correct
+    # there, wrong here: an arm checkpoint contains every key, so anything missing or unexpected
+    # means the architecture I rebuilt is not the architecture that was trained. strict=False is
+    # exactly how `cond_repeat` evaluated a k=8 model as k=1 without erroring. A scorer that loads
+    # leniently reports a plausible wrong number, which is the failure mode this whole project keeps
+    # hitting. So: rebuild from the checkpoint's OWN network_parameter and mode, load strictly, and
+    # refuse if the stamped mode is not the one being scored.
+    # Take Vocabulary/SMILESTokenizer FROM train_phaseA's namespace rather than re-importing.
+    # My first attempt guessed `reinvent_models.molformer.models.vocabulary`; the real path is
+    # `reinvent.models.transformer.core.vocabulary`, reachable only after train_phaseA's own
+    # sys.path.insert(0, REINVENT). Importing TA already ran that, so TA.Vocabulary is the same
+    # class object the checkpoint was written with -- and re-importing by a guessed path risks
+    # loading a DIFFERENT class that isinstance() would then silently reject.
+    Vocabulary, SMILESTokenizer = TA.Vocabulary, TA.SMILESTokenizer
+    ck = torch.load(ckpt_path, map_location='cpu', weights_only=False)
+    if ck.get('mode') != 'geom':
+        raise SystemExit('FATAL: %s is stamped mode=%r; this scorer negates slot 0 of a geom '
+                         'conditioning vector and is meaningless for any other mode.'
+                         % (ckpt_path, ck.get('mode')))
+    _v = ck['vocabulary']
+    vocab = _v if isinstance(_v, Vocabulary) else Vocabulary(
+        _v['tokens'] if isinstance(_v, dict) and 'tokens' in _v else _v)
+    tok = SMILESTokenizer()
+    model = TA.PhaseA(mode='geom', **dict(ck['network_parameter']))
+    model.load_state_dict(ck['model_state'], strict=True)   # strict: see above
+    # CHECK THE CHECKPOINT'S OWN PAIRING STAMP. train_phaseA records valid_file precisely so the
+    # pairing is checkable afterwards, and this scorer -- built to be paranoid about strict=True --
+    # was throwing it away. Demonstrated: scoring the EXTENT checkpoint against none_valid.csv
+    # returns GAP_neg +0.000000 with no warning, a flawless "the channel is inert" result
+    # manufactured entirely by the wrong data file.
+    _want = ck.get('valid_file')
+    if _want and os.path.basename(valid_csv) != _want:
+        raise SystemExit('FATAL: %s was trained against valid_file=%r but is being scored on %r. '
+                         'A mismatched pair yields a spectacular fake result.'
+                         % (ckpt_path, _want, os.path.basename(valid_csv)))
+    model.to(dev)
+    ds = TA.RoleData(valid_csv, vocab, tok, 'geom')
+    dl = DataLoader(ds, batch_size=32, shuffle=False, collate_fn=TA.collate)
+    dbase = _eval(model, dl, dev, lambda c: c, detail=True)
+    dneg = _eval(model, dl, dev, lambda c: torch.stack([-c[:, 0], c[:, 1]], 1), detail=True)
+    base, neg = dbase['pooled'], dneg['pooled']
+    zero = _eval(model, dl, dev, lambda c: torch.zeros_like(c))
+    g = torch.Generator().manual_seed(seed)
+    perms = []
+    for _ in range(n_perm):
+        def t(c, _g=g):
+            p = torch.randperm(c.size(0), generator=_g).to(c.device)
+            return torch.stack([c[p, 0], c[:, 1]], 1)
+        perms.append(_eval(model, dl, dev, t))
+    perms = np.array(perms)
+
+    # ---- BOOTSTRAP CI ON GAP_neg. Until now GAP_neg was a bare point estimate, so "all CIs span
+    # zero, largest |t| = 1.03" was an assertion with nothing behind it. The resample is over ROWS
+    # and is PAIRED by construction -- d_i is the same row's negated-minus-true loss, so the
+    # within-row correlation that makes the contrast precise is preserved instead of being thrown
+    # away by resampling the two arms independently.
+    d_row = dneg['row_loss'] - dbase['row_loss']
+    n_row = dbase['row_ntok'].astype(float)
+    rng = np.random.default_rng(seed)
+    def _boot(mask=None, B=2000):
+        dd, nn = (d_row, n_row) if mask is None else (d_row[mask], n_row[mask])
+        if len(dd) < 2 or nn.sum() <= 0:
+            return (float('nan'), float('nan'), float('nan'), 0)
+        idx = rng.integers(0, len(dd), size=(B, len(dd)))
+        bs = dd[idx].sum(1) / np.maximum(nn[idx].sum(1), 1e-9)
+        return (float(dd.sum() / nn.sum()), float(np.percentile(bs, 2.5)),
+                float(np.percentile(bs, 97.5)), int(len(dd)))
+    gn, lo95, hi95, n_all = _boot()
+
+    # ---- RESTRICTED TO REDIRECTING ROWS. Negation only ASKS for a different variant on some rows;
+    # on the rest the nearest achievable variant to -c IS the true target, so the row contributes
+    # exactly zero for ANY model and dilutes the pooled number (measured 2.07x). Recomputed here
+    # from the valid CSV rather than inherited as a constant.
+    # THE GUARD MATTERS: RoleData can drop unparseable rows, and a silently misaligned mask would
+    # label the WRONG rows as redirecting and produce a confident wrong number -- the exact failure
+    # class this scorer exists to avoid. If the lengths disagree the statistic is REFUSED, not fudged.
+    red = None
+    try:
+        import pandas as _pd
+        _dv = _pd.read_csv(valid_csv)
+        if len(_dv) == len(d_row):
+            _c = _dv['d'].values.astype(float)
+            _m = np.zeros(len(_dv), dtype=bool)
+            for _a, _g2 in _dv.groupby('anchor').groups.items():
+                _i = np.asarray(list(_g2))
+                if len(_i) < 2:
+                    continue                      # single-variant parent: nothing to redirect to
+                for _k in _i:
+                    _j = _i[np.argmin(np.abs(_c[_i] - (-_c[_k])))]
+                    _m[_k] = (_j != _k)
+                red = _m
+        else:
+            print('    [redirect] REFUSED: csv has %d rows, scorer collected %d -- mask would be '
+                  'misaligned' % (len(_dv), len(d_row)))
+    except Exception as e:
+        print('    [redirect] REFUSED: %s' % e)
+    gnr, rlo, rhi, n_red = _boot(red) if red is not None else (float('nan'),) * 3 + (0,)
+
+    return dict(loss_true=base, GAP_neg=neg - base, GAP_zero=zero - base,
+                GAP_neg_rowsum=gn, GAP_neg_ci95=[lo95, hi95], n_rows_scored=n_all,
+                GAP_neg_redirecting=gnr, GAP_neg_redirecting_ci95=[rlo, rhi],
+                n_redirecting=n_red,
+                redirect_frac=(float(n_red) / n_all) if (n_all and n_red) else None,
+                GAP_perm_mean=float(perms.mean() - base),
+                # ddof=1: np.std defaults to ddof=0, which biases the sd LOW -- and this sd is the
+                # yardstick GAP_neg is judged against, so biasing it low makes every arm look more
+                # significant than it is. At the old n_perm=5 the understatement was ~11%.
+                GAP_perm_sd=float(perms.std(ddof=1)) if n_perm > 1 else float('nan'),
+                n_perm=n_perm, perm_seed=seed, n_valid_rows=len(ds))
+
+
+def launch(armdir, outdir, epochs=3, bs=64, seed=20260914):
+    """Run all four arms, CHECKING EXIT STATUS. Four silent FATALs scrolling past in a long log is
+    the guaranteed outcome of a shell loop without `set -e`, and that is exactly what happened to
+    the first attempt at this experiment -- every arm exited before step 0 on a canonicality gate
+    and nothing in the loop noticed."""
+    os.makedirs(outdir, exist_ok=True)
+    results = {}
+    for arm in ARMS:
+        ck = os.path.join(outdir, 'ckpt_%s' % arm)
+        cmd = [sys.executable, os.path.join(CF, 'train_phaseA.py'),
+               '--data', armdir, '--train-file', '%s_train.csv' % arm,
+               '--valid-file', '%s_valid.csv' % arm, '--mode', 'geom',
+               '--epochs', str(epochs), '--bs', str(bs), '--seed', str(seed), '--out', ck]
+        print('\n=== ARM %s ===' % arm, flush=True)
+        rc = subprocess.call(cmd)
+        if rc != 0:
+            raise SystemExit('FATAL: arm %s exited %d. NOT continuing -- a failed arm makes the '
+                             'four-arm comparison incomplete, and continuing would leave that '
+                             'discoverable only by noticing a missing checkpoint later.' % (arm, rc))
+        results[arm] = dict(ckpt=ck, returncode=rc)
+    json.dump(results, open(os.path.join(outdir, 'launch.json'), 'w'), indent=1)
+    print('\nall four arms completed with exit status 0')
+    return results
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--armdir', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--epochs', type=int, default=3)
+    ap.add_argument('--bs', type=int, default=64)
+    ap.add_argument('--score-only', action='store_true')
+    a = ap.parse_args()
+    if not a.score_only:
+        launch(a.armdir, a.out, a.epochs, a.bs)
+    tbl = {}
+    for arm in ARMS:
+        ck = os.path.join(a.out, 'ckpt_%s' % arm, 'ep%d.ckpt' % (a.epochs - 1))
+        if not os.path.exists(ck):
+            print('  %-9s NO CHECKPOINT at %s' % (arm, ck)); continue
+        tbl[arm] = score(ck, os.path.join(a.armdir, '%s_valid.csv' % arm))
+        r = tbl[arm]
+        print('  %-9s loss %.4f | GAP_neg %+.4f [%+.4f, %+.4f] | GAP_zero %+.4f | '
+              'GAP_perm %+.4f +- %.4f (n=%d)'
+              % (arm, r['loss_true'], r['GAP_neg'], r['GAP_neg_ci95'][0], r['GAP_neg_ci95'][1],
+                 r['GAP_zero'], r['GAP_perm_mean'], r['GAP_perm_sd'], r['n_perm']))
+        # The restricted number is the one to read for "does the channel steer", and the pooled one
+        # is the one to read for "how much loss does it move on this dataset". Printing both, with
+        # the dilution factor, so neither can be quoted as the other. Per the docstring the pooled
+        # figure is diluted ~2.07x by rows where the negated request has nowhere else to go.
+        if r.get('n_redirecting'):
+            print('  %-9s   redirecting-only %+.4f [%+.4f, %+.4f] on %d/%d rows (%.1f%%), '
+                  'dilution %.2fx'
+                  % ('', r['GAP_neg_redirecting'], r['GAP_neg_redirecting_ci95'][0],
+                     r['GAP_neg_redirecting_ci95'][1], r['n_redirecting'], r['n_rows_scored'],
+                     100 * r['redirect_frac'],
+                     (r['GAP_neg_redirecting'] / r['GAP_neg_rowsum'])
+                     if abs(r['GAP_neg_rowsum']) > 1e-12 else float('nan')))
+    # THE PREVIOUS SELF-CHECK COULD NOT FIRE. It asserted the `none` arm's GAP_neg is 0 and called a
+    # non-zero value proof the scorer is broken. But `none` is constant-zero-conditioned, so -c == c
+    # by ARITHMETIC whether the transform is applied or not: simulating a silently-unapplied
+    # transform gives 0.000000 for the none arm in BOTH worlds. It tested a property of the DATA and
+    # never of the SCORER -- precisely the guard-that-cannot-fire pattern this project has shipped
+    # three times (G7 twice, the dropped-row counter once). Replaced with an assertion on a
+    # CONDITIONED arm that the tensor entering the model actually differs.
+    for _arm in ('extent', 'topodiam', 'resid'):
+        _ck = os.path.join(a.out, 'ckpt_%s' % _arm, 'ep%d.ckpt' % (a.epochs - 1))
+        if not os.path.exists(_ck):
+            continue
+        _d = _negation_reaches_model(_ck, os.path.join(a.armdir, '%s_valid.csv' % _arm))
+        print('  SELF-CHECK %s: max|c-(-c)| %.4f | max|dlogit| %.4f' % (_arm, _d['dc'], _d['dlogit']))
+        if _d['dc'] < 1e-9 or _d['dlogit'] < 1e-9:
+            raise SystemExit('FATAL: negation does not reach the model for arm %s (dc=%.2e, '
+                             'dlogit=%.2e). Every GAP_neg in this table would be a no-op artefact.'
+                             % (_arm, _d['dc'], _d['dlogit']))
+        break
+    json.dump(tbl, open(os.path.join(a.out, 'steer_gaps.json'), 'w'), indent=1)
+    print('\nwritten -> %s/steer_gaps.json' % a.out)
+    # A SCORING RUN THAT FOUND NOTHING MUST NOT EXIT 0. The previous version printed four
+    # "NO CHECKPOINT" lines, wrote `{}`, and returned 0 -- indistinguishable from success to any
+    # caller checking $?, in the file whose own title is "a launcher that cannot hide a FATAL".
+    if len(tbl) < len(ARMS):
+        raise SystemExit('FATAL: scored %d of %d arms. An incomplete table is not a result.'
+                         % (len(tbl), len(ARMS)))

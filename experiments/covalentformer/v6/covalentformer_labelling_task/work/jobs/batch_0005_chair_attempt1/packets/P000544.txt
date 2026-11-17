@@ -1,0 +1,55 @@
+PAIR P000544   target Q8WQX9   tanimoto 0.642
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-04-15, 1 day BEFORE the analogue (deposited 2019-04-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cccc(NC(=O)C#Cc2cc(C3=NN(C(C)C)C(=O)[C@@H]4CC=CC[C@H]34)ccc2OC)c1
+SUSPECT RESIDUES: MET861 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  VAL840.CG1      A      3.95     - | hydrophobic contact
+C11   C  VAL840.CG1      A      3.92     - | hydrophobic contact
+C12   C  ASN825.OD1      A      3.31     - | polar/apolar packing
+C13   C  ASN825.OD1      A      3.81     - | polar/apolar packing
+C15   C  PHE877.CE1      A      3.97     - | hydrophobic contact
+C16   C  PHE877.CE1      A      3.89     - | hydrophobic contact
+C20   C  MET785.CE       A      3.92     - | hydrophobic contact
+C21   C  MET785.CG       A      3.81     - | hydrophobic contact
+C24   C  ASP822.OD2      A      3.66     - | polar/apolar packing
+C25   C  ASP822.OD2      A      3.52     - | polar/apolar packing
+C26   C  ILE823.CG2      A      3.83     - | hydrophobic contact
+C28   C  MET861.CE       A      3.73     - | hydrophobic contact [SUSPECT MET861 x2]
+C3    C  PHE877.CD1      A      3.80     - | hydrophobic contact
+C4    C  MET861.CE       A      3.33     - | hydrophobic contact [SUSPECT MET861 x2]
+C5    C  MET861.CE       A      2.57     - | hydrophobic contact [CLOSE 2.57/3.4 uncertain]
+C6    C  MET861.CE       A      2.83     - | hydrophobic contact [CLOSE 2.83/3.4 uncertain]
+C7    C  MET861.CE       A      3.66     - | hydrophobic contact [SUSPECT MET861 x2]
+C8    C  GLN874.NE2      A      3.67     - | polar/apolar packing
+C9    C  GLN874.NE2      A      3.81     - | polar/apolar packing
+N1    N  MET861.CE       A      2.98     - | polar/apolar packing [SUSPECT MET861 x2]
+         GLY873.O               3.64     - | polar partner: polar/apolar packing
+O2    O  GLN874.NE2      A      3.27   144 | H-bond, good geometry (donor GLN874.NE2, ROTATABLE-H, acceptor 24 deg off, X-D..A 144 deg)
+O3    O  GLN874.NE2      A      3.47   116 | H-bond, good geometry (donor GLN874.NE2, ROTATABLE-H, acceptor 4 deg off, X-D..A 116 deg)
+O4    O  MET785.CG       A      3.31     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C14, C17, C18, C19, C2, C22, C23, C27, N2, N3, O1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET861, GLN874, MET785, ASN825, GLY873, ASP822, PHE877, ALA837, ILE823, VAL840, GLY876, PHE844, THR783, HIS669, PHE880, TRP836, TYR668
+    4.5 - 6.0 A                                          VAL881, THR841, LEU870, MG1002*, SER833, VAL826, ZN1001*, PHE862, LYS872
+    6.0 - 8.0 A                                          GLU869, ASN717, MET838, HIS713, GLU742, ASP784, ASP710, ALA786, ILE875, ILE878, LYS819, HIS673, SER824, ARG834, ALA871, GLN835, HIS709, HIS788, ASP879, ALA839, GLU843, ILE832, ASN718, LEU741, LEU859, MET868
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (35 -> 36)
+analogue SMILES: COc1ccc(C2=NN(C(C)C)C(=O)[C@@H]3CC=CC[C@H]23)cc1C#CC(=O)NCCc1ccccc1F
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     ATTACHMENT POINT (new group added here)
+   C3     ATTACHMENT POINT (new group added here)
+   C6     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N1     ATTACHMENT POINT (new group added here)
+   O1     CHANGED

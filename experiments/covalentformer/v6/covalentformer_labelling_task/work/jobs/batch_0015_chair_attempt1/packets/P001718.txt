@@ -1,0 +1,54 @@
+PAIR P001718   target P34736   tanimoto 0.621
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-06-13, 8 days BEFORE the analogue (deposited 2017-06-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1=C(CCOP(=O)(O)OP(=O)(O)O)SCN1Cc1cnc(C)nc1N
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  ILE189.CD1      A      3.91     - | hydrophobic contact
+C2'   C  LEU116.N        A      3.60     - | polar/apolar packing
+C4    C  ILE189.CD1      A      3.51     - | hydrophobic contact
+C4'   C  LEU116.CD1      A      3.55     - | hydrophobic contact
+C5    C  ILE189.CD1      A      3.46     - | hydrophobic contact
+C5'   C  LEU116.CD1      A      3.75     - | hydrophobic contact
+C6    C  ILE189.CD1      A      3.76     - | hydrophobic contact
+C7    C  LEU116.CD1      A      3.93     - | hydrophobic contact
+CM2   C  GLU160.OE2      A      3.22     - | polar/apolar packing
+CM4   C  ILE189.CD1      A      3.89     - | hydrophobic contact
+N1'   N  GLU160.OE2      A      3.83     - | polar/apolar packing
+N3    N  LEU116.CD1      A      3.79     - | polar/apolar packing
+N3'   N  LEU116.N        A      3.02   117 | H-bond, good geometry (donor LEU116.N, FIXED-H, acceptor 7 deg off, X-D..A 117 deg)
+N4'   N  GLY114.O        A      2.90   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+O1A   O  GLY156.N        A      2.91   101 | H-bond, good geometry (donor GLY156.N, FIXED-H, acceptor 19 deg off, X-D..A 101 deg)
+O1B   O  HIS261.ND1      A      2.89     - | SALT BRIDGE to HIS261.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2A   O  CA701.CA        A      2.23     - | METAL COORDINATION to CA
+         ILE187.O               3.25   127 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 127 deg)
+O2B   O  ILE187.O        A      2.95   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+O3A   O  HIS66.NE2       A      3.25    87 | H-bond, good geometry (donor HIS66.NE2, FIXED-H, acceptor 46 deg off, X-D..A 87 deg)
+O3B   O  CA701.CA        A      2.43     - | METAL COORDINATION to CA
+         ASN185.ND2             2.83   111 | polar partner: H-bond, good geometry (donor ASN185.ND2, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+O7    O  SER188.CB       A      3.64     - | polar/apolar packing
+PA    P  CA701.CA        A      3.46     - | near CA
+PB    P  CA701.CA        A      3.41     - | near CA
+S1    S  HIS261.CE1      A      3.50     - | polar/apolar packing
+         HIS66.ND1              3.65     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C6', C7'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CA701*, ASN185, HIS66, HIS261, GLY114, GLY156, ILE187, LEU116, GLU160, ASP155, ILE189, ILE248, PRO115, SER188, ALA30, GLY154, CYS157, ASP183
+    4.5 - 6.0 A                                          ASN64, HIS27, HIS100, GLY29, MET159, THR193, GLY117, LEU153
+    6.0 - 8.0 A                                          ALA67, PRO31, LYS186, GLY262, LEU158, VAL260, HIS258, ASP190, GLN118, THR257, GLY191, TRP182, THR246, LEU34, GLY65, PRO28, ASP184, SER63, PHE197, HIS416, THR113, GLY448, VAL162, GLY249
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (26): a substitution or a relocation, not a change in size
+analogue SMILES: C=C1[C@H](CCOP(=O)(O)OP(=O)(O)O)SCN1Cc1cnc(C)nc1N
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   C4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue)
+   CM4    CHANGED

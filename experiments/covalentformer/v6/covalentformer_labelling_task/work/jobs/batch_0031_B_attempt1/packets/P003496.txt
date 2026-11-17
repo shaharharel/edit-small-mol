@@ -1,0 +1,74 @@
+PAIR P003496   target Q86WV6   tanimoto 0.731
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c(ncn2[C@@H]2O[C@@H]3COP(=O)(O)O[C@H]4[C@H](O)[C@H](n5cc(-c6ccccc6)c6c(N)ncnc65)O[C@@H]4COP(=O)(O)O[C@H]2[C@@H]3O)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ARG238.NH2      A      3.80     - | polar/apolar packing
+C1'   C  TYR167.CB       B      3.36     - | hydrophobic contact
+C12   C  ARG238.NH2      A      3.32     - | polar/apolar packing
+C16   C  SER162.OG       B      3.27     - | polar/apolar packing
+C2    C  TYR167.CE1      B      3.40     - | hydrophobic contact
+C24   C  SER162.O        A      3.39     - | polar/apolar packing
+C25   C  SER162.O        A      3.05     - | polar/apolar packing
+C3    C  TYR240.OH       B      3.52     - | polar/apolar packing
+C32   C  TYR167.CB       A      3.88     - | hydrophobic contact
+C34   C  ARG238.NH2      A      2.98     - | polar/apolar packing
+C36   C  TYR167.CD1      A      3.62     - | hydrophobic contact
+C37   C  TYR167.CD1      A      3.59     - | hydrophobic contact
+C38   C  TYR167.CE1      A      3.56     - | hydrophobic contact
+C4    C  TYR167.CD1      B      3.44     - | hydrophobic contact
+C40   C  TYR167.CE1      A      3.50     - | hydrophobic contact
+C5    C  ARG238.NH2      A      3.15     - | polar/apolar packing
+C6    C  ARG238.NE       A      3.48     - | polar/apolar packing
+C7    C  TYR240.OH       B      3.85     - | polar/apolar packing
+C8    C  ARG238.NH2      A      3.80     - | polar/apolar packing
+N01   N  VAL239.O        B      3.11   128 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 128 deg)
+N1    N  ARG238.NE       A      3.49    90 | polar contact, geometry poor (donor ARG238.NE, FIXED-H, acceptor 90 deg off, X-D..A 90 deg)
+N3    N  TYR167.CE1      B      3.30     - | polar/apolar packing
+         ARG238.NH1             3.60     - | polar partner: polar/apolar packing
+N33   N  TYR167.CB       A      3.73     - | polar/apolar packing
+N35   N  ARG238.NH2      A      2.58   142 | H-bond, good geometry (donor ARG238.NH2, ROTATABLE-H, acceptor 22 deg off, X-D..A 142 deg)
+N39   N  TYR167.CE1      A      3.27     - | polar/apolar packing
+N41   N  THR263.OG1      A      3.36   105 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 105 deg)
+N42   N  TYR167.CG       A      3.56     - | polar/apolar packing
+         THR263.OG1             3.98     - | polar partner: polar/apolar packing
+N9    N  TYR167.CB       B      3.62     - | polar/apolar packing
+         ARG238.NH2             3.82     - | polar partner: polar/apolar packing
+O19   O  SER162.OG       B      3.11   153 | H-bond, good geometry (donor SER162.OG, ROTATABLE-H, acceptor 43 deg off, X-D..A 153 deg)
+O2'   O  THR263.CB       B      3.29     - | polar/apolar packing
+         THR263.OG1             3.44   137 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 28 deg off, X-D..A 137 deg)
+O20   O  THR263.CB       A      3.89     - | polar/apolar packing
+O23   O  PRO264.CG       A      3.24     - | polar/apolar packing
+O29   O  ARG238.NH1      A      3.25     - | SALT BRIDGE to ARG238.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O30   O  THR267.OG1      B      3.16   146 | H-bond, good geometry (donor THR267.OG1, ROTATABLE-H, acceptor 36 deg off, X-D..A 146 deg)
+O31   O  TYR167.CB       A      3.48     - | polar/apolar packing
+         SER162.O               3.86     - | polar partner: polar/apolar packing
+O4'   O  TYR167.CB       B      3.24     - | polar/apolar packing
+O43   O  TYR240.CD2      A      3.42     - | polar/apolar packing
+O44   O  THR263.CG2      A      3.24     - | polar/apolar packing
+         ARG232.NH2             3.54     - | polar partner: SALT BRIDGE to ARG232.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C2', C21, C22, C3', C4', C9, O17, O26, O28, P18, P27
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG238, SER162, SER162(B), VAL239(B), THR267(B), THR263, PRO264, TYR167(B), TYR167, THR263(B), GLU260, TYR240, TYR240(B), ARG232(B), ILE235(B), TYR163(B), PRO264(B), TYR163, GLY166(B), GLY166, ILE235, VAL239, ARG238(B), THR267
+    4.5 - 6.0 A                                          ARG232, SER241(B), TYR261, SER241, LEU159, ALA262(B), GLU260(B), TYR164, GLN266, ILE165, LEU168(B), LEU159(B), TYR164(B), LEU168
+    6.0 - 8.0 A                                          ALA233(B), ALA262, ILE165(B), ASN242, ASN242(B), TRP161, TRP161(B), TYR261(B), GLN266(B), LEU265(B), LEU265, GLY230(B), ILE171, ILE171(B), PHE291, LEU170(B), GLY158(B), ALA160, LEU198, GLN228(B), LEU268(B), ALA233, ILE200, LEU170, GLN228, GLY158, ASP237(B), ALA160(B), PHE291(B), ASP237
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (51 -> 56)
+analogue SMILES: Nc1ncnc2c1c(-c1ccccc1)cn2[C@@H]1O[C@@H]2COP(=O)(O)O[C@H]3[C@H](O)[C@H](n4cc(-c5ccccc5)c5c(N)ncnc54)O[C@@H]3COP(=O)(O)O[C@H]2[C@@H]1O
+*** STEREO -- stereochemistry at C32, C24, C21, C22 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C21    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C22    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C24    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C32    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C34    ATTACHMENT POINT (new group added here)
+   C37    ATTACHMENT POINT (new group added here)
+   C38    ATTACHMENT POINT (new group added here)
+   N35    CHANGED
+   N41    CHANGED
+   O43    CHANGED

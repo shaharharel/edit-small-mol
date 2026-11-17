@@ -84,8 +84,15 @@ for e in ev:
             info['H-bonds (nearest atom)']+= 1
             if not a['angle_deg']:
                 bad['H-bond without an angle']+= 1
-            elif a['angle_deg'] < 90:
-                bad['H-bond with an impossible angle']+= 1
+            elif 'the acceptor lies' not in t:
+                # `elif a['angle_deg'] < 90` used to sit here. It dates from the era when the angle
+                # was measured at whichever atom the caller passed first and 180 deg was called
+                # ideal. On the X-D...A convention measured at the real DONOR, 79-90 deg with the
+                # hydrogen only 44 deg off its axis is an ordinary good hydrogen bond (D-H...A
+                # ~136 deg), so the test flagged correct rows -- 10% of pairs. The geometry band is
+                # enforced inside type_contact now; what is worth checking here is that every
+                # H-bond row carries the numbers that justify its own typing.
+                bad['H-bond typed without its geometry disclosed']+= 1
             if d > 3.6:
                 bad['H-bond beyond 3.6 A']+= 1
         if a['polar_interaction'] and a['polar_interaction'].startswith('H-bond'):

@@ -1,0 +1,51 @@
+PAIR P002739   target O14744   tanimoto 0.810
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(NC(=O)C(=O)N2C[C@@H](C)CC[C@@H]2c2ccc3sc(C4CCN(C)CC4)nc3c2)cnc1N
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER578.O        A      3.37     - | polar/apolar packing
+C10   C  SER578.O        A      3.96     - | polar/apolar packing
+C13   C  TRP579.NE1      A      3.11     - | polar/apolar packing
+C14   C  GLU444.OE2      A      3.20     - | polar/apolar packing
+C16   C  LEU437.O        A      3.06     - | polar/apolar packing
+C18   C  TRP579.NE1      A      3.56     - | polar/apolar packing
+C19   C  GLU435.OE2      A      3.83     - | polar/apolar packing
+C2    C  PHE580.CE2      A      3.67     - | hydrophobic contact
+C20   C  TRP579.NE1      A      3.26     - | polar/apolar packing
+C21   C  LEU312.CD1      A      3.54     - | hydrophobic contact
+C22   C  LEU312.CD1      A      3.82     - | hydrophobic contact
+C23   C  SER310.O        A      3.49     - | polar/apolar packing
+C24   C  LEU312.CG       A      3.55     - | hydrophobic contact
+C26   C  LEU312.CD2      A      3.77     - | hydrophobic contact
+C28   C  LEU312.CD2      A      3.57     - | hydrophobic contact
+C29   C  LEU312.CD1      A      3.54     - | hydrophobic contact
+C34   C  GLU320.OE1      A      3.71     - | polar/apolar packing
+C4    C  VAL326.CG2      A      3.89     - | hydrophobic contact
+C7    C  PHE580.CD2      A      3.49     - | hydrophobic contact
+C8    C  SER578.O        A      3.79     - | polar/apolar packing
+N12   N  SER578.O        A      3.17   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 116 deg)
+N15   N  GLU444.OE2      A      2.74     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N17   N  GLU435.O        A      2.84   144 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 24 deg off, X-D..A 144 deg)
+N27   N  LEU312.CD2      A      3.68     - | polar/apolar packing
+         GLN309.NE2             3.89     - | polar partner: polar/apolar packing
+N33   N  GLU320.OE1      A      3.77     - | SALT BRIDGE to GLU320.OE1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+O11   O  LEU312.CD1      A      3.62     - | polar/apolar packing
+O9    O  PHE580.N        A      2.92   110 | H-bond, good geometry (donor PHE580.N, FIXED-H, acceptor 13 deg off, X-D..A 110 deg)
+S25   S  SER310.O        A      3.37     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, C30, C31, C32, C35, C36, C5, N6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU444, GLU435, PHE580, LEU437, TRP579, SER578, PHE327, VAL503, SER310, LEU312, GLN309, SER439, GLU320, PHE577, VAL326, HIS147(C), LYS333, PHE300, GLY438, LEU436
+    4.5 - 6.0 A                                          THR323, PRO314, PRO311, TYR304, PRO581, TYR334
+    6.0 - 8.0 A                                          HIS146(C), SER148(C), LEU319, VAL504, ASN443, ARG505, LEU308, ILE567, GLN322, GLU328, ILE582, ALA115(C), TYR307, ALA441, GLN313, TYR502, PHE555, GLY145(C), SER434, TYR297, PHE440, TYR324, ASP330, GLY365, ASP317, ALA301, ASN318, TYR337
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@H]1CC[C@H](c2ccc3sc(C4CCN(C)CC4)nc3c2)N(C(=O)C(=O)Nc2cnc(N)c(C3COC3)c2)C1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (36 -> 39)
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)
+   C19    CHANGED

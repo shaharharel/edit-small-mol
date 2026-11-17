@@ -1,0 +1,62 @@
+PAIR P002767   target P30613   tanimoto 0.595
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)c1ccc(S(=O)(=O)c2ccc3c(=O)n(Cc4ccccc4)ncc3c2)c2nonc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE38.CD1       D      3.63     - | hydrophobic contact
+C10   C  PHE38.CE2       D      3.42     - | hydrophobic contact
+C11   C  PHE38.CD2       D      3.60     - | hydrophobic contact
+C12   C  PHE38.CD2       D      3.88     - | hydrophobic contact
+C13   C  LEU267.O        B      3.82     - | polar/apolar packing
+C14   C  LEU267.O        B      3.64     - | polar/apolar packing
+C15   C  LEU308.CD1      B      3.66     - | hydrophobic contact
+C16   C  ASN232.OD1      B      3.07     - | polar/apolar packing
+C17   C  ASP268.O        B      2.98     - | polar/apolar packing
+C18   C  LEU308.CD1      B      3.57     - | hydrophobic contact
+C19   C  PHE38.CD2       D      3.52     - | hydrophobic contact
+C2    C  PHE38.CD2       B      3.91     - | hydrophobic contact
+C20   C  GLN307.OE1      B      3.16     - | polar/apolar packing
+C21   C  GLN307.OE1      B      3.27     - | polar/apolar packing
+C22   C  PHE38.CG        D      3.57     - | hydrophobic contact
+C3    C  LEU308.CA       D      3.84     - | hydrophobic contact
+C4    C  GLU311.OE1      D      3.24     - | polar/apolar packing
+C5    C  LEU308.CD1      D      3.68     - | hydrophobic contact
+C6    C  LEU308.CD1      D      3.77     - | hydrophobic contact
+C7    C  PHE38.CD2       B      3.98     - | hydrophobic contact
+C8    C  PHE38.CE2       B      3.31     - | hydrophobic contact
+C9    C  PHE38.CZ        D      3.54     - | hydrophobic contact
+N     N  PHE38.CE1       D      3.77     - | polar/apolar packing
+N1    N  PHE38.CE2       B      3.60     - | polar/apolar packing
+N2    N  ASN232.OD1      B      3.63     - | polar/apolar packing
+N3    N  LEU39.CB        D      3.40     - | polar/apolar packing
+         GLU311.OE1             3.45     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N4    N  GLU311.OE1      B      3.26     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O     O  GLN307.OE1      D      2.87     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+O1    O  GLU311.OE1      B      2.45     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor] [CLOSE 2.45/3.0 uncertain]
+O2    O  TYR304.CB       B      3.54     - | polar/apolar packing
+O3    O  TYR304.O        B      3.32     - | polar contact [INCOMPAT: ligand acceptor vs TYR acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, S
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU311, GLN307(D), ASP268, ASN232, GLN307, LEU308, GLU311(D), LEU42(D), PHE38, TYR304, LEU39(D), PHE38(D), LEU267, LEU308(D), TYR304(D), GLY229, LEU39, LEU42
+    4.5 - 6.0 A                                          LEU312, LEU267(D), ASP268(D), ILE228, GLY269, VAL303, ASN232(D), HIS305, LYS225, HIS41, VAL303(D), ARG306, ALA302, THR37(D)
+    6.0 - 8.0 A                                          LEU233, GLU40(D), ARG359, LEU312(D), HIS305(D), GLY269(D), PHE309(D), ARG230, PHE309, VAL266, HIS41(D), GLU40, THR37, ARG306(D), GLY229(D), CYS43(D), ALA270, GLU310, ALA302(D), ARG357, MET226, VAL266(D), GLU310(D), CYS231, ILE228(D), ARG381, MET227, LYS225(D), ARG359(D), GLN224, ALA265
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN(C)c1ccc(S(=O)(=O)c2ccc3c(=O)n(Cc4cn[nH]c4)ccc3c2)c2nonc12
+EDIT: the analogue removes 1 heavy atoms from the input molecule (33 -> 32)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C4     CHANGED
+   C5     CHANGED
+   C6     CHANGED
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N      SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N1     CHANGED

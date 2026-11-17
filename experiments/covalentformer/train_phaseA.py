@@ -32,7 +32,17 @@ sys.path.insert(0, REINVENT)
 from reinvent.models.transformer.core.network.encode_decode.model import EncoderDecoder
 from reinvent.models.transformer.core.vocabulary import Vocabulary, SMILESTokenizer
 
-PRIOR = 'models/reinvent4_mol2mol_warhead_tokens.prior'
+# ANCHORED TO THIS FILE, NOT TO THE CALLER'S CWD. This was the bare relative path
+# 'models/reinvent4_mol2mol_warhead_tokens.prior', which resolves only when the process happens to
+# start in the repo root. Every arm all night was launched from there, so the dependency was
+# invisible -- until a launcher that cd'd into experiments/covalentformer first killed EIGHT
+# queued training runs in a row with FileNotFoundError, ~3 minutes after the queue started.
+# Scoring survived because --score-only never loads the prior, which is what made the failure look
+# like a queue that had raced through its work rather than one that had produced nothing.
+# The repo root is two levels up from this file; deriving it from __file__ makes the path hold from
+# any working directory. --prior still overrides.
+PRIOR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                     'models/reinvent4_mol2mol_warhead_tokens.prior')
 ROLES = ['EDIT_WARHEAD', 'EDIT_LINKER', 'EDIT_SCAFFOLD', 'EDIT_DECORATION']
 R2I = {r: i for i, r in enumerate(ROLES)}
 
@@ -328,6 +338,27 @@ def main():
                      dtype=torch.float, device=dev)
     print('  role counts %s' % {ROLES[i]: cnt.get(i, 0) for i in range(len(ROLES))})
     print('  class weights %s' % [round(float(x), 2) for x in w])
+    # THE ROLE WEIGHTS REACH THE LOSS (line ~362: wts = w[roles]; loss = (per*mask*wts).sum() /
+    # (mask*wts).sum()). That is correct for mode='role'. For mode='geom' on data with NO `role`
+    # column, every row falls to the R2I default and lands in ONE bucket, so wts is a CONSTANT and
+    # cancels exactly: sum(p*m*c)/sum(m*c) == sum(p*m)/sum(m) for any c != 0. Harmless TODAY.
+    # It is a LATENT hazard, not a live bug: the instant any row carries a different role -- a
+    # column added, a default changed -- the ratio jumps to 1000/0.25 = 4000x and every geom number
+    # silently inherits a weighting nobody asked for. That is the `cond_repeat` shape exactly: a
+    # switch that is correct until an unrelated change makes it wrong, with no error either way.
+    # So: assert the condition that makes it safe, rather than relying on it.
+    _occupied = [i for i in range(len(ROLES)) if cnt.get(i, 0) > 0]
+    if a.mode == 'geom' and len(_occupied) > 1:
+        print('  FATAL: mode=geom but rows span %d role buckets %s, so the role class-weights '
+              '(%s) would apply a %.0fx weighting to a geometry run that never asked for one. '
+              'Either supply mode=role, or strip the role column.'
+              % (len(_occupied), [ROLES[i] for i in _occupied],
+                 [round(float(x), 2) for x in w],
+                 float(max(w[_occupied]) / min(w[_occupied]))))
+        return 2
+    if a.mode == 'geom':
+        print('  geom-mode weight check: all rows in ONE bucket (%s) -> wts is constant and '
+              'cancels exactly in the loss ratio' % ROLES[_occupied[0]])
 
     dl = torch.utils.data.DataLoader(tr, batch_size=a.bs, shuffle=True, collate_fn=collate,
                                      drop_last=True)
@@ -439,6 +470,14 @@ def main():
         torch.save({'model_state': model.state_dict(), 'network_parameter': npm,
                     'vocabulary': ck['vocabulary'], 'epoch': ep, 'mode': a.mode,
                     'train_file': a.train_file, 'valid_file': a.valid_file, 'seed': a.seed,
+                    # CONTENT HASH OF THE VALID FILE. `valid_file` is a NAME, and four directories
+                    # on disk hold an identically-named extentdisc_valid.csv with different bin
+                    # means (per-split refit vs pooled). The scorer's pairing guard compares
+                    # basenames, so scoring a checkpoint against the wrong directory's file passes
+                    # silently and returns a plausible wrong GAP. Stamping the sha lets the scorer
+                    # catch it; without this the guard can only ever check the name.
+                    'valid_sha': __import__('hashlib').sha256(
+                        open(os.path.join(a.data, a.valid_file), 'rb').read()).hexdigest()[:16],
                     # STAMP THE ROLE ORDER. This is the last genuinely SILENT architecture-replay
                     # hazard in the project and it is the worst-shaped one: role_emb is a 4x256
                     # Embedding, so reordering ROLES permutes what every index MEANS while the

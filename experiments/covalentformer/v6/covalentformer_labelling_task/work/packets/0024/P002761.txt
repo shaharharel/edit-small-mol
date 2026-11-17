@@ -1,0 +1,51 @@
+PAIR P002761   target Q9Y6W6   tanimoto 0.685
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-04-07, 1 day BEFORE the analogue (deposited 2022-04-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)C(=O)CSc1ncc2c(n1)-c1cccnc1CC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  MET452.N        A      3.63     - | polar/apolar packing
+C02   C  THR417.OG1      A      3.94     - | polar/apolar packing
+C03   C  ILE420.CD1      A      3.63     - | hydrophobic contact
+C04   C  SER413.O        A      3.46     - | polar/apolar packing
+C05   C  SER446.O        A      3.70     - | polar/apolar packing
+C07   C  SER446.O        A      3.56     - | polar/apolar packing
+C09   C  TYR435.OH       A      3.25     - | polar/apolar packing
+C11   C  MET452.CE       A      3.85     - | hydrophobic contact
+C14   C  TYR435.CE1      A      3.97     - | hydrophobic contact
+C15   C  TYR435.CD1      A      3.62     - | hydrophobic contact
+C17   C  MET431.CG       A      3.75     - | hydrophobic contact
+C18   C  TYR435.CB       A      3.66     - | hydrophobic contact
+C19   C  TYR435.CG       A      3.72     - | hydrophobic contact
+C20   C  TYR435.CE1      A      3.66     - | hydrophobic contact
+C21   C  TYR435.CZ       A      3.58     - | hydrophobic contact
+N10   N  TYR435.OH       A      3.59   115 | H-bond, good geometry (donor TYR435.OH, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+N16   N  TYR435.CD1      A      3.75     - | polar/apolar packing
+N22   N  TYR435.CZ       A      3.33     - | polar/apolar packing
+         TYR435.OH              3.36    77 | polar partner: H-bond, good geometry (donor TYR435.OH, ROTATABLE-H, acceptor 33 deg off, X-D..A 77 deg)
+O06   O  ASN448.N        A      3.06   108 | H-bond, good geometry (donor ASN448.N, FIXED-H, acceptor 12 deg off, X-D..A 108 deg)
+S08   S  ILE445.O        A      3.42     - | polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN448, MET452, TYR435, PRO447, ILE445, SER413, SER446, THR417, ILE420, PHE451, MET431, LEU455
+    4.5 - 6.0 A                                          THR432, ALA416, LEU449, VAL412, ARG414, LYS439
+    6.0 - 8.0 A                                          GLY411, GLY453, ASN450, LYS436, ASP433, ASP377, ALA434, ILE418, LEU456, SER415, VAL438, LEU383, ILE444, MET424, GLN454, THR430, GLU459, PRO443
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (22 -> 21)
+analogue SMILES: CC(C)(C)C(=O)CSc1ncc2c(n1)-c1ccsc1CC2
+site_of_change -- which rows above the edit touches:
+   C15    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N16    CHANGED

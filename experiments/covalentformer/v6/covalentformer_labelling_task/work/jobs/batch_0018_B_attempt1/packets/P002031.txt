@@ -1,0 +1,61 @@
+PAIR P002031   target P00533   tanimoto 0.623
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-01, about 3 months BEFORE the analogue (deposited 2024-11-07).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCC(=O)N1Cc2nc(-c3cc(-c4ccccc4F)c(F)cn3)n(-c3ccncn3)c2C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASP855.OD1      A      3.47     - | polar/apolar packing
+C1    C  MET766.CE       A      3.61     - | hydrophobic contact
+C10   C  THR790.OG1      A      3.33     - | polar/apolar packing
+C11   C  VAL726.CG2      A      3.96     - | hydrophobic contact
+C12   C  VAL726.CG2      A      3.86     - | hydrophobic contact
+C13   C  ARG841.O        A      3.96     - | polar/apolar packing
+C14   C  LEU844.CD2      A      3.49     - | hydrophobic contact
+C15   C  LEU844.CD2      A      3.62     - | hydrophobic contact
+C16   C  LEU844.CD1      A      3.65     - | hydrophobic contact
+C17   C  VAL726.CG1      A      3.70     - | hydrophobic contact
+C18   C  MET793.O        A      3.46     - | polar/apolar packing
+C19   C  ALA743.CB       A      3.35     - | hydrophobic contact
+C2    C  MET766.CE       A      3.88     - | hydrophobic contact
+C20   C  ARG841.O        A      4.47     - | no contact within 4.0 A (nearest protein atom is 4.47 A away) [INDEP, CYS797 excl]
+C21   C  ARG841.O        A      3.88     - | polar/apolar packing [INDEP, CYS797 excl]
+C22   C  CYS797.SG       A      1.79     - | COVALENT BOND to CYS797.SG
+C3    C  ASP855.N        A      3.85     - | polar/apolar packing
+C4    C  THR854.OG1      A      3.36     - | polar/apolar packing
+C5    C  ASP855.OD1      A      3.43     - | polar/apolar packing
+C6    C  ASP855.OD1      A      3.67     - | polar/apolar packing
+C7    C  ASP855.OD1      A      3.30     - | polar/apolar packing
+C9    C  THR790.OG1      A      3.40     - | polar/apolar packing
+F     F  LEU788.CD1      A      3.09     - | hydrophobic contact
+F1    F  LEU788.O        A      3.19     - | polar/apolar packing
+N     N  VAL726.CG1      A      3.56     - | polar/apolar packing
+N1    N  LYS745.NZ       A      3.22   112 | H-bond, good geometry (donor LYS745.NZ, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+N2    N  LEU844.CD2      A      3.88     - | polar/apolar packing
+N3    N  LEU844.CD1      A      3.70     - | polar/apolar packing
+N4    N  MET793.N        A      2.65   114 | H-bond, good geometry (donor MET793.N, FIXED-H, acceptor 17 deg off, X-D..A 114 deg)
+N5    N  LEU844.CD1      A      3.24     - | polar/apolar packing
+O     O  CYS797.SG       A      3.15    82 | H-bond, good geometry (donor CYS797.SG, ROTATABLE-H, acceptor 28 deg off, X-D..A 82 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS797, MET793, LEU788, LYS745, LEU844, ASP855, THR790, ALA743, THR854, GLN791, ASP800, LEU858, LEU792, VAL726, MET766, ARG841, LEU718, ILE789, PHE856, ILE744, GLY796, CYS775, LEU777
+    4.5 - 6.0 A                                          ARG776, LEU799, PRO794, LEU747, ALA840, ASN842, LEU798
+    6.0 - 8.0 A                                          PHE795, GLY857, TYR727, VAL742, GLY719, ILE853, GLY779, GLN787, VAL843, SER720, THR725, LEU778, GLU746, VAL769, GLY721, LYS728, TYR801, ALA767, VAL845, PHE723, VAL774, GLY724, ARG803, VAL786, ALA763, HIS835
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (32 -> 35)
+analogue SMILES: CCC(=O)N1Cc2nc(-c3cc(-c4cnn(C(F)F)c4C)c(F)cc3F)n(-c3ccncn3)c2C1
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C2     ATTACHMENT POINT (new group added here)
+   C6     ATTACHMENT POINT (new group added here)
+   C7     CHANGED
+   C8     CHANGED
+   C9     CHANGED
+   F1     ATTACHMENT POINT (new group added here)
+   N      CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- LEU844, MET793. This deposition's numbering for those residues could not be
+    confirmed, so a row above naming one of them may not be the residue it says it is. Do not anchor a
+    reasoning on them. Every other row in the table is unaffected.

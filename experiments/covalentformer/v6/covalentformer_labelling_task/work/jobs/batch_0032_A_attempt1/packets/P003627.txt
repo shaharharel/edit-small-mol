@@ -1,0 +1,54 @@
+PAIR P003627   target O60885   tanimoto 0.577
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-05-22, 1 day BEFORE the analogue (deposited 2024-05-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(F)cc(C)c1Oc1ccc(C(C)(C)O)cc1-c1cn(C)c(=O)c2cc(-c3cnc(-c4ccccc4)[nH]3)oc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAC   C  ILE146.CG1      A      3.69     - | hydrophobic contact
+CAE   C  ILE146.CD1      A      3.61     - | hydrophobic contact
+CAH   C  LEU94.CD2       A      3.92     - | hydrophobic contact
+CAI   C  ASN140.OD1      A      3.41     - | polar/apolar packing
+CAJ   C  LEU92.CD1       A      3.80     - | hydrophobic contact
+CAL   C  VAL87.CG2       A      3.51     - | hydrophobic contact
+CAM   C  LEU92.CD1       A      3.37     - | hydrophobic contact
+CAN   C  LEU92.CD1       A      3.71     - | hydrophobic contact
+CAO   C  TRP81.CZ3       A      3.69     - | hydrophobic contact
+CAP   C  TRP81.CH2       B      3.63     - | hydrophobic contact
+CAT   C  TRP81.CZ2       B      3.66     - | hydrophobic contact
+CAU   C  TRP81.CZ2       B      3.57     - | hydrophobic contact
+CAX   C  TRP81.CH2       A      3.97     - | hydrophobic contact
+CAZ   C  TRP81.CH2       A      3.67     - | hydrophobic contact
+CBA   C  LEU92.CD2       A      3.81     - | hydrophobic contact
+CBD   C  GLN85.NE2       A      3.11     - | polar/apolar packing
+CBF   C  LEU94.CD2       A      3.71     - | hydrophobic contact
+CBJ   C  LEU94.CD2       A      3.64     - | hydrophobic contact
+NAD   N  VAL87.CG2       A      3.52     - | polar/apolar packing
+NBG   N  ASN140.OD1      A      3.91     - | polar/apolar packing
+NBI   N  LEU94.CD1       A      3.56     - | polar/apolar packing
+OAG   O  LEU92.CD1       A      3.95     - | polar/apolar packing
+OAK   O  ASN140.ND2      A      2.99   129 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 9 deg off, X-D..A 129 deg)
+OBE   O  ASP88.N         A      3.76     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAA, CAB, CAF, CAQ, CAS, CAV, CAW, CBB, CBC, CBH, CBK, CBL, CBM, CBN, CBO, CBP, FAY, OAR
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, GLN85, LEU92, VAL87, ILE146, LEU94, TRP81(B), TRP81, PHE83, ASP88, PRO82, PRO86, MET149, TYR139, CYS136, TYR97, ASP145(B), ASP145
+    4.5 - 6.0 A                                          GLN78(B), LYS91, ASP144, MET149(B), ASN93, ASN135
+    6.0 - 8.0 A                                          LYS141, MET132, MET105, ASP96, ALA89, GLN84(B), GLN84, TYR137, PRO82(B), GLN85(B), VAL147, ALA150, PHE79, ILE146(B), ASP106, PHE79(B), ILE101, PRO95, PHE133, ALA80
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (42 -> 48)
+analogue SMILES: CCc1nc(C23CC4CC(CC(C4)C2)C3)[nH]c1-c1cc2c(=O)n(C)cc(-c3cc(C(C)(C)O)ccc3Oc3c(C)cc(F)cc3C)c2o1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CBM, CBO are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CBJ    ATTACHMENT POINT (new group added here)
+   CBK    ATTACHMENT POINT (new group added here)
+   CBM    ATTACHMENT POINT (new group added here)
+   CBO    ATTACHMENT POINT (new group added here)

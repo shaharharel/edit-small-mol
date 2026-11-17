@@ -1,0 +1,36 @@
+PAIR P000402   target Q6PL18   tanimoto 0.524
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-01, 48 days BEFORE the analogue (deposited 2022-03-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC[C@H](C)[C@H](NC(C)=O)C(=O)NCC#CBr
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br VAL1008.CG2     AAA    3.93     - | hydrophobic contact
+C1    C  VAL1013.CG2     AAA    3.13     - | hydrophobic contact
+C11   C  VAL1008.CG2     AAA    3.90     - | hydrophobic contact
+C2    C  TYR1063.CE2     AAA    3.45     - | hydrophobic contact
+C3    C  ASN1064.OD1     AAA    3.85     - | polar/apolar packing
+C4    C  ASN1064.OD1     AAA    3.17     - | polar/apolar packing
+C5    C  ASN1064.OD1     AAA    3.57     - | polar/apolar packing
+C6    C  ASN1064.ND2     AAA    3.74     - | polar/apolar packing
+C8    C  ILE1074.CD1     AAA    3.10     - | hydrophobic contact
+N2    N  VAL1008.CG2     AAA    3.77     - | polar/apolar packing
+O1    O  ASN1064.ND2     AAA    2.72   135 | H-bond, good geometry (donor ASN1064.ND2, ROTATABLE-H, acceptor 15 deg off, X-D..A 135 deg)
+O2    O  ILE1074.CD1     AAA    2.52     - | polar/apolar packing [CLOSE 2.52/3.2 uncertain]
+         ASN1064.OD1            3.93     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C7, C9, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE1074, ASN1064, VAL1013, VAL1018, TYR1063, VAL1008, TYR1021, PHE1009
+    4.5 - 6.0 A                                          ALA1060, GLY1070, ARG1007, ASN1059, ASP1071, ASP1014
+    6.0 - 8.0 A                                          ILE1056, LYS1011, GLU1017, MET1029, LEU1061, ILE1025, ARG1077, PRO1012, ASP1020, THR1010, GLU1062, ARG1075, ASP1030, ALA1078, LEU1073, ASP1068, PRO1019, PRO1015, PHE1006, CYS1057
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (16): a substitution or a relocation, not a change in size
+analogue SMILES: CC(=O)N[C@@H](CC(N)=O)C(=O)NCC#CBr
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 1).
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     CHANGED
+   C4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

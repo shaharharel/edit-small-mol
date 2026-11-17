@@ -1,0 +1,55 @@
+PAIR P003287   target Q08499   tanimoto 0.595
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-10-12, about 6 months BEFORE the analogue (deposited 2019-04-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(C2=NN(C(C)C)C(=O)[C@@H]3CC=CC[C@H]23)cc1C#CC(=O)NCc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLN369.NE2      A      3.79     - | polar/apolar packing
+C10   C  GLN369.NE2      A      3.16     - | polar/apolar packing
+C13   C  PHE372.CD1      A      3.83     - | hydrophobic contact
+C14   C  ILE376.CD1      A      3.75     - | hydrophobic contact
+C16   C  PHE372.N        A      3.78     - | polar/apolar packing
+C17   C  SER368.O        A      3.38     - | polar/apolar packing
+C2    C  PHE372.CE2      A      3.35     - | hydrophobic contact
+C20   C  ILE376.CD1      A      3.65     - | hydrophobic contact
+C22   C  MET273.CG       A      3.60     - | hydrophobic contact
+C25   C  ASP318.OD2      A      3.99     - | polar/apolar packing
+C26   C  MET273.CG       A      3.78     - | hydrophobic contact
+C27   C  LEU319.CD2      A      3.57     - | hydrophobic contact
+C3    C  PHE372.CE2      A      3.63     - | hydrophobic contact
+C4    C  PHE372.CZ       A      3.65     - | hydrophobic contact
+C5    C  PHE372.CZ       A      3.54     - | hydrophobic contact
+C6    C  PHE372.CZ       A      3.54     - | hydrophobic contact
+C7    C  PHE372.CE2      A      3.57     - | hydrophobic contact
+C8    C  GLN369.NE2      A      3.19     - | polar/apolar packing
+C9    C  GLN369.NE2      A      2.88     - | polar/apolar packing
+N1    N  SER368.CB       A      3.19     - | polar/apolar packing
+         SER368.OG              3.33   117 | polar partner: H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 117 deg)
+N3    N  MET273.CG       A      3.94     - | polar/apolar packing
+O1    O  GLN369.NE2      A      3.02   117 | H-bond, good geometry (donor GLN369.NE2, ROTATABLE-H, acceptor 2 deg off, X-D..A 117 deg)
+O2    O  MET337.CE       A      2.60     - | polar/apolar packing [CLOSE 2.60/3.2 uncertain]
+         GLN369.NE2             2.79   121 | polar partner: H-bond, good geometry (donor GLN369.NE2, ROTATABLE-H, acceptor 1 deg off, X-D..A 121 deg)
+O3    O  MET273.CG       A      3.25     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C15, C18, C19, C21, C23, C24, C28, N2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET337, GLN369, SER368, MET273, PHE372, MET357, LEU319, ILE336, ILE376, ASP318, VAL365, THR333, HIS160, ASN321, GLY371, PHE340, MG514*, TYR159, TYR329, THR271
+    4.5 - 6.0 A                                          TRP332, PRO356, PRO322, ZN510*, TYR375, SER364, HIS204, ASP201, LYS367, GLU230
+    6.0 - 8.0 A                                          GLU366, VAL370, HIS315, ASP272, SER274, SER208, HIS164, ILE373, ASP334, HIS200, LEU229, VAL377, TYR406, ASN209, CYS358, GLN331, GLU339, SER320, HIS276, ARG335, ARG330, ASP374, VAL207, PHE341, HIS233
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (34 -> 37)
+analogue SMILES: COc1ccc(C2=NN(C3CCCCCC3)C(=O)[C@@H]3CC=CC[C@H]23)cc1C#CC(=O)NCc1ccco1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 11 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   C13    CHANGED
+   C14    CHANGED
+   C15    ATTACHMENT POINT (new group added here)
+   C19    CHANGED
+   C20    CHANGED
+   C21    CHANGED
+   N3     ATTACHMENT POINT (new group added here)

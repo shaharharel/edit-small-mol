@@ -1,0 +1,35 @@
+PAIR P001327   target A0A0H2Z7A6   tanimoto 0.457
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCCCCCc1cc(=O)c2ccccc2[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  LEU189.CD1      A      3.61     - | hydrophobic contact
+CAC   C  ILE149.CD1      A      3.35     - | hydrophobic contact
+CAD   C  ILE149.CD1      A      3.60     - | hydrophobic contact
+CAE   C  ILE149.CD1      A      3.59     - | hydrophobic contact
+CAF   C  ILE236.O        A      3.86     - | polar/apolar packing
+CAG   C  LEU207.O        A      3.54     - | polar/apolar packing
+CAH   C  LEU189.CD1      A      3.47     - | hydrophobic contact
+CAI   C  TYR258.CD2      A      4.00     - | hydrophobic contact
+CAO   C  LEU207.CD2      A      3.48     - | hydrophobic contact
+CAQ   C  LEU207.O        A      3.80     - | polar/apolar packing
+CAR   C  ILE236.CG2      A      3.85     - | hydrophobic contact
+CAT   C  ILE236.CG2      A      3.73     - | hydrophobic contact
+OAB   O  ILE236.CD1      A      3.74     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAJ, CAK, CAL, CAM, CAN, CAS, NAP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE149, LEU189, LEU207, ALA168, ILE236, VAL170, TYR258, THR265, LEU208, ILE263, PHE221, ILE186, VAL211, ALA102
+    4.5 - 6.0 A                                          PRO238, SER255, ALA237, LEU254, LEU197, PRO129, GLN194, TRP234, LYS167
+    6.0 - 8.0 A                                          ARG209, THR166, GLU259, ASN206, GLU256, PHE169, MET224, ASP264, SER196, GLY235, ALA187, HIS239, LEU257, LYS266, ASP100, ILE195, PRO210, ILE103, THR101, SER185, ASP150, ALA190, SER205, HIS204
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCCCCCCCc1nc2ccccc2c(=O)[nH]1
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   CAG    CHANGED
+   CAQ    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CAR    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

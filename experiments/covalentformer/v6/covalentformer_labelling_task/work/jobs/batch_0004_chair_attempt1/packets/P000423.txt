@@ -1,0 +1,52 @@
+PAIR P000423   target P14902   tanimoto 0.880
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#Cc1ccc(NC(=O)OC[C@]23CN(S(=O)(=O)c4ccc(C(C)(C)C)cc4C)C[C@H]2C[C@H]2C[C@@H]3C2(C)C)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU124.O        A      3.33     - | polar/apolar packing
+C10   C  HIS346.CD2      A      3.70     - | hydrophobic contact
+C11   C  PHE163.CZ       A      3.81     - | hydrophobic contact
+C12   C  PHE163.CZ       A      3.65     - | hydrophobic contact
+C13   C  PHE163.CZ       A      3.70     - | hydrophobic contact
+C14   C  PHE163.CZ       A      3.91     - | hydrophobic contact
+C16   C  GLY262.C        A      3.56     - | hydrophobic contact
+C17   C  PHE226.CZ       A      3.72     - | hydrophobic contact
+C18   C  GLY262.O        A      3.73     - | polar/apolar packing
+C19   C  PHE226.CZ       A      3.81     - | hydrophobic contact
+C2    C  CYS129.SG       A      3.14     - | polar/apolar packing
+C21   C  ILE349.CG2      A      3.88     - | hydrophobic contact
+C22   C  SER167.OG       A      3.38     - | polar/apolar packing
+C23   C  SER167.OG       A      3.71     - | polar/apolar packing
+C24   C  PHE214.CZ       A      3.82     - | hydrophobic contact
+C25   C  PHE214.CE2      A      3.77     - | hydrophobic contact
+C26   C  PHE214.CE2      A      3.49     - | hydrophobic contact
+C3    C  CYS129.SG       A      3.45     - | polar/apolar packing
+C30   C  TYR126.OH       A      3.57     - | polar/apolar packing
+C31   C  TYR126.CD1      A      3.84     - | hydrophobic contact
+C32   C  CYS129.SG       A      3.18     - | polar/apolar packing
+C4    C  GLN266.OE1      A      3.52     - | polar/apolar packing
+C5    C  TYR126.CD1      A      3.47     - | hydrophobic contact
+C6    C  TYR126.CD1      A      3.34     - | hydrophobic contact
+C7    C  TYR126.CE1      A      3.37     - | hydrophobic contact
+C8    C  SER267.CB       A      3.83     - | hydrophobic contact
+N1    N  TYR126.CD1      A      3.53     - | polar/apolar packing
+O1    O  ALA264.CA       A      3.43     - | polar/apolar packing
+         SER263.O               3.44     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+O2    O  TYR126.CE1      A      3.66     - | polar/apolar packing
+O3    O  HIS346.ND1      A      2.82   161 | H-bond, good geometry (donor HIS346.ND1, ROTATABLE-H, acceptor 41 deg off, X-D..A 161 deg)
+O4    O  PHE163.CE1      A      3.61     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C20, C27, C28, C29, C9, N2, S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS346, CYS129, LEU124, TYR126, SER167, ALA264, SER263, PHE214, GLN266, GLY262, VAL125, PHE163, ILE349, GLU171, PHE226, ILE217, SER267, VAL170, LEU234, ILE354, ARG231, PHE270, VAL130, VAL350, VAL269, PHE164
+    4.5 - 6.0 A                                          TYR353, GLY265, LEU342, GLY261, VAL166, TYR233
+    6.0 - 8.0 A                                          ALA127, LEU168, TYR345, ASP128, ILE123, LEU347, LEU230, MET88, ALA210, THR351, SER235, ALA260, ALA174, SER268, LEU169, PHE154, ARG343, LEU388, ILE232, GLN348, LYS352, LEU384, ILE172, LEU131, VAL213, LEU211, VAL221, TYR298, LEU339, MET295, PHE227
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C#Cc1ccc(NC(=O)OC[C@]23CN(S(=O)(=O)c4ccc(C(C)(C)C(=O)O)cc4C)C[C@H]2C[C@H]2C[C@@H]3C2(C)C)cc1
+EDIT: the analogue adds 2 heavy atoms to the input molecule (39 -> 41)
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)

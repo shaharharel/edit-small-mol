@@ -1,0 +1,47 @@
+PAIR P002595   target P37231   tanimoto 0.673
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-24, about 6 months BEFORE the analogue (deposited 2023-03-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CSc1nc(Cl)cc(Nc2cccc3c2CCCC3)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE363.CD1      A      3.98     - | hydrophobic contact
+C10   C  LEU340.O        A      3.81     - | polar/apolar packing
+C11   C  LEU330.CD1      A      3.78     - | hydrophobic contact
+C12   C  LEU330.CD1      A      3.91     - | hydrophobic contact
+C13   C  ILE326.CG2      A      3.99     - | hydrophobic contact
+C14   C  SER289.OG       A      3.65     - | polar/apolar packing
+C2    C  GLN286.CG       A      3.58     - | hydrophobic contact
+C3    C  TYR473.OH       A      3.35     - | polar/apolar packing
+C4    C  SER289.OG       A      3.41     - | polar/apolar packing
+C5    C  ARG288.CB       A      3.76     - | hydrophobic contact
+C6    C  ARG288.CB       A      3.77     - | hydrophobic contact
+C7    C  CYS285.SG       A      3.67     - | polar/apolar packing
+C8    C  CYS285.SG       A      3.99     - | polar/apolar packing
+C9    C  LEU340.O        A      3.77     - | polar/apolar packing
+CL    Cl LYS367.CG       A      3.45     - | hydrophobic contact
+N     N  PHE363.CD1      A      3.52     - | polar/apolar packing
+N1    N  SER289.OG       A      3.30   154 | H-bond, good geometry (donor SER289.OG, ROTATABLE-H, acceptor 45 deg off, X-D..A 154 deg)
+N2    N  SER289.OG       A      3.16   141 | H-bond, good geometry (donor SER289.OG, ROTATABLE-H, acceptor 32 deg off, X-D..A 141 deg)
+O     O  SER289.OG       A      2.57   110 | H-bond, good geometry (donor SER289.OG, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+O1    O  TYR473.OH       A      2.56   121 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 121 deg)
+S     S  HIS449.CE1      A      3.50     - | polar/apolar packing
+         HIS449.NE2             3.99     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, C15
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR473, SER289, CYS285, LYS367, HIS449, PHE363, GLN286, PHE282, MET364, LEU330, ARG288, ILE326, LEU340, VAL339, TYR327, LEU453, LEU333, LEU469, ILE341, ALA292
+    4.5 - 6.0 A                                          HIS323, MET334, MET348, GLY284
+    6.0 - 8.0 A                                          SER342, GLU365, VAL290, PHE287, GLN283, LEU465, PHE368, LEU452, MET329, ILE456, ILE281, LEU353, GLU343, PRO366, GLU291, ILE445, VAL293, HIS466, ASP362, LEU228, ILE325, GLN470, ILE296, GLY344, ALA331, PHE360, GLU295, GLY346
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (23 -> 21)
+analogue SMILES: Cc1cccc(Nc2cc(Cl)nc(SCC(=O)O)n2)c1C
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C7     CHANGED
+   C8     CHANGED
+   C9     CHANGED

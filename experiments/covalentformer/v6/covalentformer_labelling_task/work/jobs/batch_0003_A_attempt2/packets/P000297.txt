@@ -1,0 +1,34 @@
+PAIR P000297   target P68400   tanimoto 0.618
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCc1ccc(-c2ccccc2)c(Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PRO159.O        B      3.33     - | polar/apolar packing
+C1    C  PRO159.O        B      3.79     - | polar/apolar packing
+C10   C  TYR136.CB       B      3.71     - | hydrophobic contact
+C12   C  MET221.CE       B      3.98     - | hydrophobic contact
+C2    C  PRO159.O        B      3.34     - | polar/apolar packing
+C3    C  ILE164.CD1      B      3.70     - | hydrophobic contact
+C4    C  ILE164.CD1      B      3.67     - | hydrophobic contact
+C6    C  PHE121.CD2      B      3.60     - | hydrophobic contact
+C7    C  ILE164.CD1      B      4.00     - | hydrophobic contact
+C8    C  LEU128.CD1      B      3.71     - | hydrophobic contact
+C9    C  TYR136.CB       B      3.57     - | hydrophobic contact
+CL    Cl VAL162.CG1      B      3.06     - | hydrophobic contact
+N     N  VAL162.O        B      2.80   131 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 21 deg off, X-D..A 131 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL162, PRO159, MET221, TYR136, PHE121, ILE140, ILE164, LEU128, ILE133, ASN118, MET137, MET225, ASP132, MET163
+    4.5 - 6.0 A                                          HIS160, LEU171, THR119, LYS158, ARG134, ASN161, LEU222
+    6.0 - 8.0 A                                          PHE135, LEU218, ATP405*, THR129, TYR138, GLU230, SER224, TYR323, ASP120, ARG172, VAL157, TYR131, ILE226, ASP130, LEU173, HIS166, ILE174
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CNCc1ccc(-c2ccccc2)c(Cl)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (15 -> 16)
+site_of_change -- which rows above the edit touches:
+   N      ATTACHMENT POINT (new group added here)

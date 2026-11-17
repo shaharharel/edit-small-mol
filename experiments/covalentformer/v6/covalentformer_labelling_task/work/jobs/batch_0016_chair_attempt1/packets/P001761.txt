@@ -1,0 +1,53 @@
+PAIR P001761   target Q183J3   tanimoto 0.936
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N=C(NCCSC[C@H]1O[C@@H](n2cnc3c(NCCCc4ccccc4)ncnc32)[C@H](O)[C@@H]1O)NCC1CCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  TYR30.CZ        A      3.76     - | hydrophobic contact
+C13   C  ILE169.CD1      A      3.96     - | hydrophobic contact
+C2    C  ASP114.OD2      A      3.65     - | polar/apolar packing
+C22   C  ASP114.OD1      A      3.41     - | polar/apolar packing
+C24   C  PRO167.CG       A      3.48     - | hydrophobic contact
+C26   C  ILE115.CG2      A      3.86     - | hydrophobic contact
+C27   C  ILE115.CG2      A      3.60     - | hydrophobic contact
+C29   C  ILE115.N        A      3.43     - | polar/apolar packing
+C3    C  ASP114.OD1      A      3.42     - | polar/apolar packing
+C31   C  PHE200.CZ       A      3.71     - | hydrophobic contact
+C33   C  ASP149.OD1      A      3.70     - | polar/apolar packing
+C34   C  TYR178.OH       A      3.76     - | polar/apolar packing
+C35   C  TYR178.CZ       A      3.85     - | hydrophobic contact
+C39   C  GLU175.OE1      A      3.81     - | polar/apolar packing
+C40   C  GLU175.OE1      A      3.56     - | polar/apolar packing
+C41   C  TYR178.CD1      A      3.51     - | hydrophobic contact
+C5    C  ASP114.OD2      A      3.61     - | polar/apolar packing
+C9    C  PRO167.CA       A      3.98     - | hydrophobic contact
+N10   N  TYR30.CZ        A      3.37     - | polar/apolar packing
+         TYR30.OH               3.86     - | polar partner: polar/apolar packing
+N20   N  TYR30.OH        A      2.92   124 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+N23   N  ILE115.CG2      A      3.69     - | polar/apolar packing
+N25   N  PRO167.CG       A      3.42     - | polar/apolar packing
+N28   N  ILE115.N        A      3.14   108 | H-bond, good geometry (donor ILE115.N, FIXED-H, acceptor 30 deg off, X-D..A 108 deg)
+N30   N  SER150.N        A      2.98   117 | H-bond, good geometry (donor SER150.N, FIXED-H, acceptor 5 deg off, X-D..A 117 deg)
+N32   N  ASP149.OD1      A      2.96   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 109 deg)
+O1    O  ASP114.OD2      A      3.04   104 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 104 deg)
+O21   O  SER62.CB        A      3.32     - | polar/apolar packing
+         ASP114.OD2             3.84     - | polar partner: polar/apolar packing
+O4    O  ASP114.OD1      A      2.50   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 118 deg)
+S7    S  PRO167.CB       A      3.52     - | polar/apolar packing
+         PRO167.N               3.80     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C15, C16, C17, C18, C19, C36, C37, C38, C6, C8, N12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP114, TYR30, ASP149, SER150, ILE115, SER62, PRO167, CYS148, TYR178, GLU175, GLY64, PHE200, ASP116, ILE61, ILE169, LEU196, ASN165, PRO166, TYR168
+    4.5 - 6.0 A                                          LEU151, ALA113, ALA119, LEU174, CYS63, CYS65
+    6.0 - 8.0 A                                          LYS152, LEU182, PHE146, GLU117, CYS147, LYS173, ASP60, LYS179, PHE181, ILE120, ASN67, LYS177, TYR31, ILE256, TRP155, GLY66, LYS176, THR32, LYS153, CYS199
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N=C(NCCCSC[C@H]1O[C@@H](n2cnc3c(NCCCc4ccccc4)ncnc32)[C@H](O)[C@@H]1O)NCC1CCCCC1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (41 -> 42)
+site_of_change -- which rows above the edit touches:
+   C9     ATTACHMENT POINT (new group added here)
+   N10    ATTACHMENT POINT (new group added here)

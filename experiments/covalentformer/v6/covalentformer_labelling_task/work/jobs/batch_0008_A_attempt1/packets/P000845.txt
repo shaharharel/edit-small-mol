@@ -1,0 +1,30 @@
+PAIR P000845   target P0DTD1   tanimoto 0.559
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-28, 35 days BEFORE the analogue (deposited 2020-11-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCc1nc2ccccc2[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CD1   C  ALA52.CB        A      3.70     - | hydrophobic contact
+CD2   C  ALA52.CB        A      3.69     - | hydrophobic contact
+CE2   C  PHE156.CD2      A      3.63     - | hydrophobic contact
+CE3   C  GLY48.C         A      3.53     - | hydrophobic contact
+CH2   C  VAL49.CG2       A      3.86     - | hydrophobic contact
+CZ2   C  PHE156.CD2      A      3.49     - | hydrophobic contact
+CZ3   C  VAL49.N         A      3.53     - | polar/apolar packing
+NE1   N  ASP22.OD2       A      3.18   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 122 deg)
+NG    N  ALA52.CB        A      3.76     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP22, PHE156, GLY48, VAL49, ALA52, ILE23
+    4.5 - 6.0 A                                          VAL24, LYS55, GLY47
+    6.0 - 8.0 A                                          ALA50, ALA21, LEU53, GLY51, PRO125, ALA154, GLU25, VAL155, ASP157, GLY130, ILE131, ALA56, ALA38
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (11 -> 14)
+analogue SMILES: CS(=O)(=O)Cc1nc2ccccc2[nH]1
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)
+   O      CHANGED

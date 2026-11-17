@@ -1,0 +1,51 @@
+PAIR P003131   target P08246   tanimoto 0.719
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1=C(C#N)[C@@H](c2ccc(C#N)cc2S(C)(=O)=O)NC(=O)N1c1cccc(C(F)(F)F)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR98.OH        A      3.73     - | polar/apolar packing
+C11   C  HIS57.NE2       A      3.86     - | polar/apolar packing
+C13   C  SER221.O        A      3.39     - | polar/apolar packing
+C14   C  PHE199.CZ       A      3.56     - | hydrophobic contact
+C15   C  SER202.OG       A      3.74     - | polar/apolar packing
+C16   C  PHE199.N        A      3.68     - | polar/apolar packing
+C17   C  CYS198.C        A      3.43     - | hydrophobic contact
+C18   C  SER202.OG       A      3.79     - | polar/apolar packing
+C2    C  TYR98.OH        A      3.64     - | polar/apolar packing
+C22   C  PHE199.CE1      B      3.59     - | hydrophobic contact
+C24   C  HIS57.CD2       A      3.60     - | hydrophobic contact
+C25   C  HIS57.NE2       A      3.47     - | polar/apolar packing
+C28   C  PHE199.CG       B      3.05     - | hydrophobic contact
+C3    C  SER221.O        A      3.15     - | polar/apolar packing
+C31   C  ASP106.OD2      A      3.55     - | polar/apolar packing
+C5    C  SER221.O        A      3.09     - | polar/apolar packing
+C8    C  PHE199.CZ       B      3.65     - | hydrophobic contact
+C9    C  PHE199.CE1      B      3.56     - | hydrophobic contact
+F19   F  ALA220.C        A      3.15     - | hydrophobic contact
+F20   F  VAL197.CG2      A      3.29     - | hydrophobic contact
+F21   F  VAL197.CG2      A      3.28     - | hydrophobic contact
+N10   N  PHE199.CZ       B      3.88     - | polar/apolar packing
+N30   N  ASP106.CB       A      3.41     - | polar/apolar packing
+         ASP106.OD2             3.60     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N32   N  HIS57.CD2       A      3.65     - | polar/apolar packing
+N7    N  PHE199.CZ       B      3.41     - | polar/apolar packing
+O23   O  VAL223.N        A      3.23   114 | H-bond, good geometry (donor VAL223.N, FIXED-H, acceptor 6 deg off, X-D..A 114 deg)
+O27   O  PRO100.CB       A      3.62     - | polar/apolar packing
+         PRO100.O               3.64     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C4, C6, O29, S26
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE199(B), SER221, ALA220, SER202, VAL223, VAL197, PHE222, ASP106, CYS198, LEU103, HIS57, PHE199, TYR98, PRO100, ASP201, LEU147(B), LEU104, CYS227, ALA236
+    4.5 - 6.0 A                                          VAL101, GLY203, ASP99, GLY200, ASN105, ASP235, ASN102, ARG224, ILE219
+    6.0 - 8.0 A                                          GLY200(B), CYS58, ALA55, PHE237, CYS198(B), GLY226, SER204, ASN184, CYS42, ALA56, ILE107, ILE155(B), CYS227(B), ALA60, ASN61, GLY196, ALA238, ILE16, PHE41, MET143, LEU147, GLY146, ALA228, PHE41(B), VAL59, GLY226(B), GLY225
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC1=C(C#N)[C@@H](c2ccc(C#N)cc2S(C)(=O)=O)N(C)C(=O)N1c1cccc(C(F)(F)F)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (32 -> 33)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   N7     ATTACHMENT POINT (new group added here)

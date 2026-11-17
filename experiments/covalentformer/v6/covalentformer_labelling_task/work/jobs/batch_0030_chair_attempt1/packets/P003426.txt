@@ -1,0 +1,62 @@
+PAIR P003426   target P11586   tanimoto 0.553
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-07-19, 3 days BEFORE the analogue (deposited 2024-07-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc(N)c(NC(=O)Nc2ccc(C(=O)N[C@@H](CCc3nnn[nH]3)C(=O)O)cc2)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASP125.OD2      A      2.92     - | polar/apolar packing
+C04   C  GLN100.NE2      A      3.51     - | polar/apolar packing
+C05   C  LYS56.NZ        A      3.95     - | polar/apolar packing
+C06   C  LYS56.NZ        A      3.48     - | polar/apolar packing
+C08   C  LYS56.NZ        A      3.95     - | polar/apolar packing
+C13   C  NAP401.C5N      A      3.46     - | contact with cofactor NAP
+C14   C  TYR52.CE1       A      3.64     - | hydrophobic contact
+C15   C  TYR52.CD1       A      3.77     - | hydrophobic contact
+C16   C  VAL280.CG2      A      3.63     - | hydrophobic contact
+C18   C  GLY276.CA       A      3.54     - | hydrophobic contact
+C21   C  GLY276.CA       A      3.80     - | hydrophobic contact
+C22   C  GLY273.N        A      3.54     - | polar/apolar packing
+N01   N  ASP125.OD2      A      2.50    94 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 25 deg off, X-D..A 94 deg)
+N03   N  LEU101.N        A      3.06   116 | H-bond, good geometry (donor LEU101.N, FIXED-H, acceptor 4 deg off, X-D..A 116 deg)
+N07   N  NAP401.O7N      A      3.47     - | contact with cofactor NAP
+N09   N  NAP401.C4N      A      3.70     - | contact with cofactor NAP
+N11   N  NAP401.O7N      A      2.72     - | contact with cofactor NAP
+N20   N  GLY276.CA       A      3.20     - | polar/apolar packing
+N28   N  LEU51.CD2       A      4.00     - | polar/apolar packing
+N29   N  LEU51.CD2       A      3.92     - | polar/apolar packing
+N30   N  TYR240.OH       A      3.61     - | polar/apolar packing
+N31   N  TYR240.OH       A      3.70     - | polar/apolar packing
+N33   N  ASP125.OD2      A      2.47    92 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 28 deg off, X-D..A 92 deg)
+O12   O  LYS56.NZ        A      2.87    86 | H-bond, good geometry (donor LYS56.NZ, ROTATABLE-H, acceptor 23 deg off, X-D..A 86 deg)
+O19   O  VAL55.CG1       A      3.49     - | polar/apolar packing
+         GLY276.O               3.66     - | polar partner: polar/apolar packing
+O24   O  GLY273.N        A      2.50   109 | H-bond, good geometry (donor GLY273.N, FIXED-H, acceptor 12 deg off, X-D..A 109 deg)
+O25   O  ILE238.CD1      A      3.27     - | polar/apolar packing
+         GLY273.N               3.81     - | polar partner: polar/apolar packing
+O32   O  LYS56.NZ        A      3.50   124 | H-bond, good geometry (donor LYS56.NZ, ROTATABLE-H, acceptor 14 deg off, X-D..A 124 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C17, C23, C26, C27
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP125, GLY273, NAP401*, VAL99, LEU101, LYS56, GLY276, GLN100, ILE238, PRO277, LEU98, VAL55, PRO272, LEU127, TYR240, VAL280, TYR52, VAL252, LEU51, ILE176, THR279, GLY274
+    4.5 - 6.0 A                                          THR148, PRO102, CYS147, VAL275, VAL271, GLY237, SER49
+    6.0 - 8.0 A                                          ILE53, ILE115, PRO270, CYS236, LEU283, MET278, VAL177, LYS10, PRO146, GLY9, LEU41, ILE40, ASN239, ASP48, ASP123, ASP235, PRO149, LYS251, GLY126, ALA281, PHE97, ARG46, VAL124, ILE118, VAL253, ASN54, SER13
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (33 -> 32)
+analogue SMILES: Cc1cc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)ccc1NC(=O)Nc1c(N)nc(N)[nH]c1=O
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C26    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C27    CHANGED
+   N28    CHANGED
+   N29    CHANGED
+   N30    CHANGED
+   N31    CHANGED

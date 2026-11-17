@@ -1,0 +1,48 @@
+PAIR P003101   target P21589   tanimoto 0.662
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)CP(=O)(O)O)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  GLY392.O        A      3.16     - | polar/apolar packing
+C2    C  PHE500.CG       A      3.45     - | hydrophobic contact
+C2'   C  ASP506.OD2      A      3.20     - | polar/apolar packing
+C3'   C  ASP506.OD1      A      3.26     - | polar/apolar packing
+C3A   C  HIS243.O        A      3.13     - | polar/apolar packing
+C4    C  PHE417.CE2      A      3.56     - | hydrophobic contact
+C4'   C  ARG354.NH2      A      3.81     - | polar/apolar packing
+C5    C  PHE417.CE2      A      3.63     - | hydrophobic contact
+C5'   C  ARG395.NH2      A      3.88     - | polar/apolar packing
+C6    C  PHE417.CD2      A      3.69     - | hydrophobic contact
+N1    N  PHE500.CD1      A      3.44     - | polar/apolar packing
+N3    N  ASN390.ND2      A      3.16   148 | H-bond, good geometry (donor ASN390.ND2, ROTATABLE-H, acceptor 28 deg off, X-D..A 148 deg)
+N6    N  LEU184.O        A      3.90     - | polar/apolar packing
+N7    N  HIS118.CE1      A      3.76     - | polar/apolar packing
+O1A   O  ASN245.ND2      A      3.05   125 | H-bond, good geometry (donor ASN245.ND2, ROTATABLE-H, acceptor 6 deg off, X-D..A 125 deg)
+O1B   O  ZN601.ZN        A      2.06     - | METAL COORDINATION to ZN
+         ASP85.OD2              2.84     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O2'   O  ASP506.OD2      A      2.44   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 108 deg)
+O2A   O  ARG354.NH1      A      2.86     - | SALT BRIDGE to ARG354.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2B   O  HIS118.NE2      A      2.60     - | SALT BRIDGE to HIS118.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3'   O  ASP506.OD1      A      2.55   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 106 deg)
+O3B   O  ZN602.ZN        A      2.09     - | METAL COORDINATION to ZN
+         ASN117.ND2             2.58   101 | polar partner: H-bond, good geometry (donor ASN117.ND2, ROTATABLE-H, acceptor 19 deg off, X-D..A 101 deg)
+O4'   O  GLY392.O        A      2.96     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+O5'   O  ARG395.NH2      A      2.95   139 | H-bond, good geometry (donor ARG395.NH2, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+PA    P  ARG354.NH2      A      3.63     - | polar/apolar packing
+PB    P  ZN601.ZN        A      3.16     - | near ZN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C8, N9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN601*, ZN602*, ASP506, ASN117, HIS118, ASP85, ARG354, ARG395, GLY392, HIS243, HIS38, ASN245, ASN390, GLY447, PHE500, PHE417, GLY393, ASP36, LEU184, HIS220
+    4.5 - 6.0 A                                          GLU448, SER445, THR446, SER244, GLY391, ASP121, PRO498, SER185
+    6.0 - 8.0 A                                          ILE394, ARG441, PHE283, ASN499, LEU501, PHE183, GLY419, PHE449, GLY116, ALA282, SER350, GLU180, GLY505, GLN88, TYR87, ASN186, ASP524, GLN444, SER178, GLY242, PHE508, GLY418, LEU389, PRO416, GLY84, GLY507, THR181, LEU415, GLU119, VAL37
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C=CCSc1nc(N)c2ncn([C@@H]3O[C@H](COP(=O)(O)CP(=O)(O)O)[C@@H](O)[C@H]3O)c2n1
+EDIT: the analogue adds 4 heavy atoms to the input molecule (27 -> 31)
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)

@@ -1,0 +1,47 @@
+PAIR P002177   target Q32ZE1   tanimoto 0.941
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N=C(N)N[C@@H]1CCCCNC(=O)[C@H](CCCCN)NC(=O)[C@H](CCCCN)NC(=O)Cc2cccc(c2)CNC(=O)CCCNC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  ASP129.OD1      B      3.50     - | polar/apolar packing
+C13   C  ASP129.OD2      B      3.58     - | polar/apolar packing
+C16   C  ASP129.OD1      B      3.22     - | polar/apolar packing
+C17   C  TYR130.O        B      3.38     - | polar/apolar packing
+C18   C  TYR130.O        B      3.38     - | polar/apolar packing
+C19   C  SER135.OG       B      3.25     - | polar/apolar packing
+C21   C  GLY151.O        B      3.17     - | polar/apolar packing
+C23   C  GLY151.O        B      2.99     - | polar/apolar packing
+C24   C  HIS51.NE2       B      3.32     - | polar/apolar packing
+C26   C  ASN152.OD1      B      3.59     - | polar/apolar packing
+C27   C  ASP83.OD1       A      3.04     - | polar/apolar packing
+C30   C  TYR161.OH       B      3.30     - | polar/apolar packing
+C32   C  TYR161.CE1      B      3.72     - | hydrophobic contact
+C33   C  GLY153.O        B      3.08     - | polar/apolar packing
+C34   C  GLY153.O        B      3.92     - | polar/apolar packing
+C35   C  PHE84.O         A      3.32     - | polar/apolar packing
+N12   N  ASP129.OD1      B      2.65     - | SALT BRIDGE to ASP129.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N14   N  VAL155.CG2      B      3.90     - | polar/apolar packing
+N15   N  ASP129.OD2      B      2.81   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+N20   N  GLY151.O        B      2.65    97 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 34 deg off, X-D..A 97 deg)
+N28   N  ASP83.OD1       A      2.71     - | SALT BRIDGE to ASP83.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N29   N  TYR161.OH       B      3.97     - | polar/apolar packing
+O22   O  SER135.OG       B      3.52   149 | H-bond, good geometry (donor SER135.OG, ROTATABLE-H, acceptor 39 deg off, X-D..A 149 deg)
+O31   O  TYR161.OH       B      2.42   115 | H-bond, good geometry (donor TYR161.OH, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+O40   O  VAL155.CG2      B      3.80     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C03, C05, C06, C07, C08, C10, C25, C36, C39, C41, C42, C43, C44, C45, N04, N09, N37, N38, O46, O47
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR161, ASP129, GLY151, ASP83(A), GLY82(A), GLY153, ASN152, SER135, TYR130, PHE84(A), HIS51, GLY159, SER160, TYR150, ASP75, VAL155, ALA132, PRO131, SER85(A)
+    4.5 - 6.0 A                                          SER81(A), VAL154, THR134, LEU128, GLY133, SER163
+    6.0 - 8.0 A                                          VAL162, VAL72, ASP79(A), GLY136, MET49, LEU86(A), VAL52, LYS73, LEU78(A), VAL36, ILE156, ALA164, GLN74, ASN158, TRP50, ALA77(A), LYS54, SER137
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: N=C(N)N[C@@H]1CCCCNC(=O)[C@H](CCCCN)NC(=O)[C@H](CCCCN)NC(=O)Cc2cccc(c2)CNC(=O)CCNC1=O
+EDIT: the analogue removes 1 heavy atoms from the input molecule (47 -> 46)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C06    CHANGED

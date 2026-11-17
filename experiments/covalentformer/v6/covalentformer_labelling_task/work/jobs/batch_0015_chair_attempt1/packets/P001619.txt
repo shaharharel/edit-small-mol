@@ -1,0 +1,48 @@
+PAIR P001619   target G9I933   tanimoto 0.532
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-07-03, about 10 months BEFORE the analogue (deposited 2023-04-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOC(=O)c1ccccc1S(=O)(=O)NC(=O)Nc1nc(Cl)cc(OC)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2'   C  PHE23.CD1       B      3.59     - | hydrophobic contact
+C4    C  ILE25.CD1       B      3.57     - | hydrophobic contact
+C4'   C  PHE23.CD1       B      3.42     - | hydrophobic contact
+C5    C  ILE25.CD1       B      3.56     - | hydrophobic contact
+C5'   C  PHE61.CE1       B      3.24     - | hydrophobic contact
+C6'   C  PHE23.CE1       B      3.52     - | hydrophobic contact
+C8'   C  TYR107.OH       B      3.46     - | polar/apolar packing
+CL4'  Cl PHE61.CE1       B      3.18     - | hydrophobic contact
+N1'   N  HIS199.NE2      B      3.03   112 | H-bond, good geometry (donor HIS199.NE2, FIXED-H, acceptor 26 deg off, X-D..A 112 deg)
+N12   N  ASN173.ND2      A      3.40     - | polar contact [INCOMPAT: ligand both vs ASN donor]
+N14   N  PHE23.CG        B      3.81     - | polar/apolar packing
+N3'   N  PHE23.CD1       B      3.45     - | polar/apolar packing
+O13   O  HIS199.CE1      B      3.13     - | polar/apolar packing
+         HIS199.NE2             3.54   147 | polar partner: polar contact, geometry poor (donor HIS199.NE2, FIXED-H, acceptor 72 deg off, X-D..A 147 deg)
+O7'   O  HIS199.NE2      B      3.18   109 | H-bond, good geometry (donor HIS199.NE2, FIXED-H, acceptor 19 deg off, X-D..A 109 deg)
+OBA   O  TYR170.CE2      A      3.98     - | polar/apolar packing
+OBB   O  ASN173.ND2      A      3.10   100 | H-bond, good geometry (donor ASN173.ND2, ROTATABLE-H, acceptor 20 deg off, X-D..A 100 deg)
+S11   S  ASN173.ND2      A      3.85     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C10, C13, C2, C3, C6, C7, C9, O7, O8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS199, ASN173(A), PHE61, PHE23, TYR107, ILE25, SER22, TYR170(A), GLY91(A), SER87(A), TYR24, GLY21
+    4.5 - 6.0 A                                          PRO89(A), GLN20, ILE200, LYS195, ARG13(A), ARG92(A), GLU19, ASP90(A), THR88(A), GLY26, GLY169(A)
+    6.0 - 8.0 A                                          VAL59, LEU196, LYS176(A), THR105, GLU86(A), ASP172(A), HIS83(A), PRO93(A), ASN60, THR198, GLU171(A), ALA63, GLN62, TYR174(A)
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (27 -> 28)
+analogue SMILES: COC(=O)c1ccccc1CS(=O)(=O)NC(=O)Nc1nc(OC)cc(OC)n1
+*** TWO TRANSFORMATIONS -- The edited atoms form 3 separate groups, and the nearest atoms of two of them are 12 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C2     ATTACHMENT POINT (new group added here)
+   C4'    ATTACHMENT POINT (new group added here)
+   CL4'   CHANGED
+   S11    ATTACHMENT POINT (new group added here)

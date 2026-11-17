@@ -1,0 +1,48 @@
+PAIR P002670   target Q8IU85   tanimoto 0.716
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)c1cnc(N2CCC[C@H](N)C2)nc1Nc1cccc(C(F)(F)F)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASN149.OD1      A      3.17     - | polar/apolar packing
+C1    C  GLU148.O        A      3.78     - | polar/apolar packing
+C10   C  VAL101.O        A      3.71     - | polar/apolar packing
+C11   C  LEU151.CD1      A      3.88     - | hydrophobic contact
+C15   C  VAL101.O        A      3.32     - | polar/apolar packing
+C2    C  GLU148.O        A      3.59     - | polar/apolar packing
+C3    C  LEU29.O         A      3.38     - | polar/apolar packing
+C4    C  ASP165.OD2      A      3.36     - | polar/apolar packing
+C5    C  VAL37.CG1       A      3.99     - | hydrophobic contact
+C6    C  SER164.O        A      3.13     - | polar/apolar packing
+C7    C  SER164.O        A      3.80     - | polar/apolar packing
+C8    C  ALA50.CB        A      3.45     - | hydrophobic contact
+C9    C  LEU151.CD1      A      3.42     - | hydrophobic contact
+F1    F  SER102.CB       A      3.15     - | hydrophobic contact
+F2    F  LEU39.CD2       A      3.97     - | hydrophobic contact
+N     N  ASP165.OD2      A      2.78     - | SALT BRIDGE to ASP165.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N2    N  VAL37.CG1       A      3.38     - | polar/apolar packing
+         SER164.O               3.77     - | polar partner: polar/apolar packing
+N3    N  SER164.O        A      3.00   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+N4    N  LEU151.CD1      A      3.44     - | polar/apolar packing
+         VAL101.O               3.76     - | polar partner: polar/apolar packing
+N5    N  LEU151.CD1      A      3.70     - | polar/apolar packing
+O     O  VAL101.N        A      2.77   116 | H-bond, good geometry (donor VAL101.N, FIXED-H, acceptor 2 deg off, X-D..A 116 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13, C14, C16, F, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL101, ASP165, ASN149, SER164, GLN99, SER102, LEU29, VAL37, LEU100, LEU151, ALA50, VAL82, GLU148, LEU39, MET98, GLY30
+    4.5 - 6.0 A                                          GLU105, GLU27, LYS146, GLY103, ASP144, LYS52
+    6.0 - 8.0 A                                          PHE49, THR31, ILE163, GLY104, PHE166, VAL38, ARG298(B), VAL51, GLU36, LEU150, THR28, LEU48, GLY32, ALA83, SER35, PRO147, MET162, LYS303(B), TYR152, GLY167, ALA302(B), ILE81, VAL97, ALA40
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CS(=O)(=O)c1cccc(Nc2nc(N3CCC[C@H](N)C3)ncc2C(N)=O)c1
+EDIT: same heavy-atom count as the input molecule (27): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C16    CHANGED
+   F      CHANGED
+   F1     CHANGED
+   F2     CHANGED

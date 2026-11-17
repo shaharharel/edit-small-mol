@@ -1,0 +1,45 @@
+PAIR P003378   target Q9Y5P4   tanimoto 0.606
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-05-25, about 8 months BEFORE the analogue (deposited 2019-01-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)c1cc(-c2ccc(S(=O)(=O)CCO)cc2)cc([C@@H]2C[C@@H]2c2ccccn2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR576.OH       A      3.13     - | polar/apolar packing
+C14   C  ARG478.CB       A      3.52     - | hydrophobic contact
+C15   C  VAL472.CB       A      3.59     - | hydrophobic contact
+C16   C  ALA475.CB       A      3.90     - | hydrophobic contact
+C17   C  ARG478.CD       A      3.34     - | hydrophobic contact
+C19   C  VAL472.CG2      A      3.44     - | hydrophobic contact
+C20   C  GLU446.OE1      A      3.72     - | polar/apolar packing
+C21   C  GLU446.OE1      A      3.29     - | polar/apolar packing
+C22   C  ARG478.CG       A      3.89     - | hydrophobic contact
+C23   C  TYR576.OH       A      3.80     - | polar/apolar packing
+C24   C  TYR576.OH       A      3.57     - | polar/apolar packing
+C25   C  TYR576.CE2      A      2.85     - | hydrophobic contact [CLOSE 2.85/3.4 uncertain]
+C26   C  LEU568.CD2      A      3.74     - | hydrophobic contact
+C27   C  TYR576.OH       A      3.07     - | polar/apolar packing
+C5    C  HIS469.NE2      A      3.94     - | polar/apolar packing
+C7    C  TYR553.OH       A      3.98     - | polar/apolar packing
+C8    C  TYR553.OH       A      3.46     - | polar/apolar packing
+O1    O  TYR553.OH       A      2.72   124 | H-bond, good geometry (donor TYR553.OH, ROTATABLE-H, acceptor 14 deg off, X-D..A 124 deg)
+O2    O  ASN504.ND2      A      3.01   125 | H-bond, good geometry (donor ASN504.ND2, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+O3    O  GLN467.NE2      A      2.89   118 | H-bond, good geometry (donor GLN467.NE2, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+S1    S  PHE436.CZ       A      3.98     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C12, C13, C18, C3, C4, C6, C9, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR553, TYR576, GLN467, ASN504, GLU446, ARG478, PHE436, VAL472, VAL525, TYR482, LEU568, PHE579, ALA475, HIS469, VAL557, ALA572, VAL571, ARG442, ALA521, ILE523, TRP445, THR448, ILE449
+    4.5 - 6.0 A                                          SER476, PRO559, ALA563, LYS470, VAL567, VAL480, ASP416, ASN558, ARG471, GLU575, ALA555, GLN477, LEU418
+    6.0 - 8.0 A                                          ARG569, MET527, ASP479, TRP473, LYS573, PRO564, VAL554, ASN556, LEU415, LYS522, GLY560, ALA526, VAL519, TRP562, ASN524, ILE465, CYS503, VAL414, PHE505, SER484, ARG520, PRO474, ALA570, VAL502, PRO417, GLY561, PHE452, ARG574, THR468, THR447, LEU580, LEU483
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (31 -> 30)
+analogue SMILES: CCCc1ccc(-c2ccc(S(=O)(=O)CCO)cc2)cc1[C@H]1C[C@H]1c1ccccn1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C13 R->S, C14 S->R
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C8 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C23    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C24    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C27    CHANGED

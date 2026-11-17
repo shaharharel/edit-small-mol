@@ -1,0 +1,40 @@
+PAIR P002988   target P04637   tanimoto 0.324
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(CN)Nc1cc(CS)cc2sc(C(=N)N)cc12
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): S09 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are CYS38 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming CYS38 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASN42.CB        A      3.97     - | hydrophobic contact
+C03   C  ASN42.CB        A      3.73     - | hydrophobic contact
+C04   C  ASN42.CG        A      3.76     - | hydrophobic contact
+C05   C  ASN42.ND2       A      3.84     - | polar/apolar packing
+C07   C  GLU39.CA        A      3.69     - | hydrophobic contact
+C08   C  CYS38.SG        A      3.54     - | polar/apolar packing
+C15   C  ASN42.CB        A      3.80     - | hydrophobic contact
+C17   C  GLU14.OE2       A      3.58     - | polar/apolar packing
+N10   N  ASN42.OD1       A      3.81     - | polar/apolar packing
+N13   N  ASN42.OD1       A      2.88   139 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 29 deg off, X-D..A 139 deg)
+N18   N  GLU14.OE1       A      2.80   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+N19   N  GLU14.OE2       A      2.71     - | SALT BRIDGE to GLU14.OE2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+S01   S  GLU39.CG        A      3.54     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C06, C11, C12, C14, C16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, GLU14, ASN42, LEU43, GLU39, VAL46
+    4.5 - 6.0 A                                          ASP215, GLU115, GLU388(P), MET22, PRO167, LYS11, PHE119, ARG41, GLU40
+    6.0 - 8.0 A                                          ILE168, SER37, LEU218, ILE219, ALA10, ALA47, PRO390(P), LEU44, ASN50, GLY389(P), TYR19, SER45, GLN15
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(C)Oc1ccc(C(=O)NCCN)c2cc(C(=N)N)sc12
+EDIT: the analogue adds 3 heavy atoms to the input molecule (19 -> 22)
+site_of_change -- which rows above the edit touches:
+   C03    ATTACHMENT POINT (new group added here)
+   C04    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C08    ATTACHMENT POINT (new group added here)
+   C14    CHANGED
+   C15    MOVED (this atom is kept but its attachment point differs in the analogue)
+   N10    MOVED (this atom is kept but its attachment point differs in the analogue)

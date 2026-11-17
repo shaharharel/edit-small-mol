@@ -1,0 +1,46 @@
+PAIR P000048   target Q9H8M2   tanimoto 0.818
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(-c2cc(C(C)=O)n3ccccc23)cc(OC)c1Cn1ccnc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  TYR222.CE2      A      3.47     - | hydrophobic contact
+CAB   C  TYR222.CE2      A      3.45     - | hydrophobic contact
+CAC   C  ASN216.OD1      A      3.27     - | polar/apolar packing
+CAE   C  TYR222.CZ       A      3.40     - | hydrophobic contact
+CAF   C  TYR222.CZ       A      3.36     - | hydrophobic contact
+CAG   C  TYR222.CD1      A      3.49     - | hydrophobic contact
+CAH   C  PHE160.O        A      3.43     - | polar/apolar packing
+CAI   C  TYR222.CE1      A      3.42     - | hydrophobic contact
+CAJ   C  TYR222.CB       A      3.84     - | hydrophobic contact
+CAK   C  PHE160.O        A      3.74     - | polar/apolar packing
+CAM   C  ILE169.CD1      A      3.70     - | hydrophobic contact
+CAN   C  PHE160.O        A      3.63     - | polar/apolar packing
+CAR   C  TYR222.OH       A      3.69     - | polar/apolar packing
+CAS   C  HIS158.NE2      B      3.45     - | polar/apolar packing
+CAU   C  PHE163.CZ       A      3.64     - | hydrophobic contact
+CAZ   C  PHE160.CZ       B      3.34     - | hydrophobic contact
+CBB   C  GLY159.O        A      3.10     - | polar/apolar packing
+NAD   N  TYR222.CG       A      3.60     - | polar/apolar packing
+NAT   N  HIS158.NE2      B      3.91     - | polar/apolar packing
+NAW   N  VAL221.CG1      B      3.95     - | polar/apolar packing
+OAL   O  ASN216.ND2      A      3.02   117 | H-bond, good geometry (donor ASN216.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+OAY   O  PHE160.CZ       B      3.08     - | polar/apolar packing
+OBA   O  PHE163.CZ       A      3.27     - | polar/apolar packing
+         GLY159.O               3.72     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAO, CAP, CAQ, CAV, CAX
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN216, PHE160(B), GLY159, PHE163, TYR222, PHE160, HIS158(B), VAL221(B), TYR222(B), ILE169, PHE161, VAL165, ALA170, ALA162, TYR215, TYR173
+    4.5 - 6.0 A                                          ALA212, PRO164, HIS158, ASN211
+    6.0 - 8.0 A                                          MET208, THR166, PRO171, TYR223, ASP156, MET213, MET181, ALA226, ASP182, LEU225(B), THR220, LEU225, VAL221, PRO157(B), ALA168, ILE177, THR220(B), CYS209, LYS224(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCC(=O)c1cc(-c2cc(OC)c(Cn3ccnc3)c(OC)c2)c2ccccn12
+EDIT: the analogue adds 1 heavy atoms to the input molecule (28 -> 29)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CAK    ATTACHMENT POINT (new group added here)

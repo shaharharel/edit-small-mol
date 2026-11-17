@@ -1,0 +1,64 @@
+PAIR P002064   target P05637   tanimoto 0.566
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-13, 1 day BEFORE the analogue (deposited 2025-05-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc(=O)c2ncn([C@@H]3O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]3O)c2[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  SER230.CB       A      3.53     - | hydrophobic contact
+C2'   C  TRP249.CZ2      A      3.42     - | hydrophobic contact
+C3'   C  TRP249.CZ2      A      3.36     - | hydrophobic contact
+C4    C  SER230.CB       A      3.83     - | hydrophobic contact
+C5    C  SER230.CA       A      3.84     - | hydrophobic contact
+C5'   C  ARG184.NH2      A      3.83     - | polar/apolar packing
+C6    C  SER230.CA       A      3.65     - | hydrophobic contact
+C8    C  TRP249.CD1      A      3.91     - | hydrophobic contact
+N1    N  SER230.CB       A      3.62     - | polar/apolar packing
+N3    N  SER230.CB       A      3.66     - | polar/apolar packing
+O1A   O  TRP249.NE1      A      2.81   116 | H-bond, good geometry (donor TRP249.NE1, FIXED-H, acceptor 16 deg off, X-D..A 116 deg)
+O1B   O  ARG41.NH1       A      2.37     - | SALT BRIDGE to ARG41.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1G   O  LYS197.NZ       A      2.46     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2'   O  TRP249.CH2      A      3.67     - | polar/apolar packing
+O2A   O  ALA229.N        A      3.19   129 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 20 deg off, X-D..A 129 deg)
+O2B   O  MN304.MN        A      2.13     - | METAL COORDINATION to MN
+         ASN65.OD1              3.05   151 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 42 deg off, X-D..A 151 deg)
+O2G   O  LYS197.NZ       A      2.65     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3'   O  TRP249.CH2      A      3.86     - | polar/apolar packing
+O3A   O  ARG184.NH2      A      2.99   172 | H-bond, good geometry (donor ARG184.NH2, ROTATABLE-H, acceptor 52 deg off, X-D..A 172 deg)
+O3B   O  ARG41.NH2       A      3.21   127 | H-bond, good geometry (donor ARG41.NH2, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+O3G   O  HIS227.CE1      A      3.21     - | polar/apolar packing
+         ARG184.NH2             3.26   110 | polar partner: H-bond, good geometry (donor ARG184.NH2, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+O4A   O  ARG184.NH1      A      2.41     - | SALT BRIDGE to ARG184.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4B   O  LYS197.NZ       A      2.93     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4G   O  ARG182.CG       A      2.97     - | polar/apolar packing
+         ASN65.ND2              3.07   103 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 103 deg)
+O5'   O  TRP249.CZ2      A      3.68     - | polar/apolar packing
+O6    O  GLU232.OE2      A      3.56     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+PA    P  ARG184.NH2      A      3.67     - | polar/apolar packing
+PB    P  MG303.MG        A      3.43     - | near MG
+PD    P  HIS227.CE1      A      3.50     - | hydrophobic contact
+PG    P  LYS197.NZ       A      3.01     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C4', N2, N7, N9, O4'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN304*, ARG41, ARG184, LYS197, MG303*, MN302*, TRP249, ARG182, HIS66, ASN65, HIS227, ALA229, ASP37, HIS10, SER230, GLU232, THR181, TRP228, HIS120, ASP244
+    4.5 - 6.0 A                                          GLU198, ASP8, SER199, CYS248, MET183, MET194, LEU231, GLY246
+    6.0 - 8.0 A                                          SER196, GLU202, LYS83(B), ASN178, TYR195, GLY64, ASP193, GLY226, THR245, VAL39, ALA121, LYS81(B), THR177, ALA40, LYS81, ASP158, GLY251, LYS197(B), CYS247, GLY250, LYS234, GLY36
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 15 heavy atoms to the input molecule (36 -> 51)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)OP(=O)(O)OC[C@H]2O[C@@H](n3ccc(=O)[nH]c3=O)[C@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 16 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 8).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O4G is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)
+   N2     CHANGED
+   O4G    ATTACHMENT POINT (new group added here)
+   O6     CHANGED

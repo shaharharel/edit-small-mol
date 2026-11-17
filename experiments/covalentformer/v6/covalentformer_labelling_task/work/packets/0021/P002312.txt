@@ -1,0 +1,48 @@
+PAIR P002312   target P21675   tanimoto 0.578
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc2c(cc1N1C(=O)c3cccc4c(CCCO)ccc(c34)C1=O)n(C)c(=O)n2C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  HIS1530.ND1     A      3.96     - | polar/apolar packing
+C1    C  TRP1526.O       A      3.93     - | polar/apolar packing
+C11   C  PRO1531.O       A      3.44     - | polar/apolar packing
+C12   C  HIS1530.CB      A      3.94     - | hydrophobic contact
+C13   C  ASN1533.N       A      3.88     - | polar/apolar packing
+C15   C  VAL1537.CG2     A      3.93     - | hydrophobic contact
+C16   C  VAL1537.CG2     A      3.55     - | hydrophobic contact
+C17   C  TYR1589.CE1     A      3.81     - | hydrophobic contact
+C18   C  VAL1532.CG2     A      3.80     - | hydrophobic contact
+C19   C  PRO1527.O       A      3.41     - | polar/apolar packing
+C2    C  TRP1526.O       A      3.59     - | polar/apolar packing
+C20   C  ASN1583.ND2     A      3.84     - | polar/apolar packing
+C21   C  ASN1583.OD1     A      3.40     - | polar/apolar packing
+C22   C  PRO1527.O       A      3.40     - | polar/apolar packing
+C23   C  VAL1537.CG2     A      3.86     - | hydrophobic contact
+C24   C  PRO1527.CA      A      3.90     - | hydrophobic contact
+C5    C  HIS1530.ND1     A      3.90     - | polar/apolar packing
+C6    C  HIS1530.ND1     A      3.72     - | polar/apolar packing
+C7    C  HIS1530.ND1     A      3.56     - | polar/apolar packing
+C8    C  HIS1530.CG      A      3.85     - | hydrophobic contact
+C9    C  HIS1530.CD2     A      3.76     - | hydrophobic contact
+N1    N  VAL1532.CG2     A      3.78     - | polar/apolar packing
+N2    N  TYR1589.CE1     A      3.79     - | polar/apolar packing
+O1    O  ASN1583.ND2     A      2.83   126 | H-bond, good geometry (donor ASN1583.ND2, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+O2    O  ASN1533.N       A      2.83   113 | H-bond, good geometry (donor ASN1533.N, FIXED-H, acceptor 7 deg off, X-D..A 113 deg)
+O3    O  PRO1527.CA      A      3.42     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C14, C3, C4, N, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN1533, ASN1583, VAL1532, PRO1527, PRO1531, VAL1537, HIS1530, TRP1526, PHE1528, TYR1589, TYR1582, TYR1540, PHE1536
+    4.5 - 6.0 A                                          SER1579, LYS1534, ASN1578, GLU1551
+    6.0 - 8.0 A                                          HIS1529, MET1548, ILE1575, SER1587, THR1590, TYR1541, SER1525, ASP1549, ILE1544, VAL1580, LYS1535, ASP1539, ALA1593, ASP1524
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cn1c(=O)[nH]c2cc(N3C(=O)c4cccc5c(CCCO)ccc(c45)C3=O)ccc21
+EDIT: the analogue removes 2 heavy atoms from the input molecule (32 -> 30)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   C22    CHANGED
+   C23    CHANGED

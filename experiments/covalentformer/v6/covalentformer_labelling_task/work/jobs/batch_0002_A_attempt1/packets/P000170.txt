@@ -1,0 +1,45 @@
+PAIR P000170   target P31224   tanimoto 0.740
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCc1cccc(-c2ccc3nc(N4CCNCC4)c(Cl)cc3c2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ILE445.CD1      A      3.34     - | hydrophobic contact
+C11   C  ILE445.CD1      A      3.50     - | hydrophobic contact
+C12   C  VAL411.CG1      A      3.60     - | hydrophobic contact
+C13   C  VAL411.CG1      A      3.62     - | hydrophobic contact
+C14   C  ILE445.CD1      A      3.35     - | hydrophobic contact
+C15   C  ILE445.CD1      A      3.52     - | hydrophobic contact
+C16   C  ILE445.CD1      A      3.66     - | hydrophobic contact
+C17   C  ASP408.OD1      A      3.46     - | polar/apolar packing
+C18   C  LEU404.O        A      3.26     - | polar/apolar packing
+C19   C  ASP408.OD1      A      3.07     - | polar/apolar packing
+C2    C  PHE948.CE2      A      3.39     - | hydrophobic contact
+C20   C  ASP408.OD1      A      3.27     - | polar/apolar packing
+C3    C  PHE948.CZ       A      3.38     - | hydrophobic contact
+C4    C  GLU947.CG       A      3.77     - | hydrophobic contact
+C5    C  GLU947.CG       A      3.68     - | hydrophobic contact
+C7    C  GLN437.O        A      3.75     - | polar/apolar packing
+C9    C  GLU947.CG       A      3.67     - | hydrophobic contact
+CL1   Cl LYS940.O        A      3.60     - | polar/apolar packing
+N1    N  GLU947.OE2      A      2.75     - | SALT BRIDGE to GLU947.OE2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N2    N  ILE445.CD1      A      3.66     - | polar/apolar packing
+N3    N  ILE445.CG2      A      3.65     - | polar/apolar packing
+         ASP408.OD1             3.86     - | polar partner: polar/apolar packing
+N4    N  ASP408.OD1      A      2.52     - | SALT BRIDGE to ASP408.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C6, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP408, GLU947, LEU404, ILE445, PHE948, VAL411, LYS940, LEU944, ILE438, GLN437, ASP407, LEU442, LEU449, ALA441, ALA446, ILE943, ASP951, LEU405
+    4.5 - 6.0 A                                          ASN415, ARG418, VAL482, ASN941, ALA939, ARG971, GLN439, MET478, VAL406
+    6.0 - 8.0 A                                          VAL443, GLY403, SER481, MET447, LYS955, GLY440, ALA942, GLY444, ILE945, VAL412, ALA409, GLU414, TYR892, LEU891, LYS950, GLY936, GLY436, MET970, VAL448, ILE402, ALA401, LEU952, THR978, ALA949, SER434, LEU937, VAL946, SER450
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1cccc(-c2ccc3nc(N4CCNCC4)c(Cl)cc3c2)c1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (25 -> 24)
+site_of_change -- which rows above the edit touches:
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C7     CHANGED
+   N1     CHANGED

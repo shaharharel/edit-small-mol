@@ -1,0 +1,56 @@
+PAIR P003485   target O14936   tanimoto 0.427
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(Br)c(CNc2ncc(C(=O)NCCCN3CCOC3=O)c(NC3CCCC3)n2)cc1Br
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR    Br CYS146.O        A      3.19     - | polar/apolar packing
+BR1   Br VAL26.CG2       A      3.98     - | hydrophobic contact
+C     C  ILE18.CD1       A      3.82     - | hydrophobic contact
+C1    C  MET94.O         A      3.25     - | polar/apolar packing
+C10   C  ALA39.CB        A      3.67     - | hydrophobic contact
+C12   C  LEU148.CD2      A      3.92     - | hydrophobic contact
+C13   C  GLY161.CA       A      3.92     - | hydrophobic contact
+C14   C  GLY162.N        A      3.58     - | polar/apolar packing
+C15   C  GLY162.N        A      3.27     - | polar/apolar packing
+C16   C  GLY162.N        A      3.92     - | polar/apolar packing
+C18   C  ILE18.CD1       A      3.66     - | hydrophobic contact
+C20   C  GLY19.CA        A      3.38     - | hydrophobic contact
+C21   C  GLY19.CA        A      3.92     - | hydrophobic contact
+C4    C  ASP95.OD1       A      3.12     - | polar/apolar packing
+C5    C  LYS152.CE       A      3.72     - | hydrophobic contact
+C6    C  ALA97.N         A      3.92     - | polar/apolar packing
+C7    C  ILE18.CD1       A      3.55     - | hydrophobic contact
+C8    C  MET94.O         A      3.01     - | polar/apolar packing
+C9    C  ALA39.CB        A      3.36     - | hydrophobic contact
+N     N  MET94.O         A      3.07   121 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 66 deg off, X-D..A 121 deg)
+N2    N  MET94.N         A      2.94   109 | H-bond, good geometry (donor MET94.N, FIXED-H, acceptor 10 deg off, X-D..A 109 deg)
+N3    N  ALA39.CB        A      3.25     - | polar/apolar packing
+         GLU92.O                3.27   111 | polar partner: H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 20 deg off, X-D..A 111 deg)
+N4    N  ALA39.CB        A      3.91     - | polar/apolar packing
+N5    N  ILE18.CG1       A      3.89     - | polar/apolar packing
+O     O  ILE18.CB        A      3.41     - | polar/apolar packing
+         ILE18.O                3.57     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+O1    O  LYS105.NZ       A      3.18   159 | H-bond, good geometry (donor LYS105.NZ, ROTATABLE-H, acceptor 49 deg off, X-D..A 159 deg)
+O2    O  ALA97.N         A      3.68     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C17, C19, C2, C22, C23, C3, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET94, ASP95, GLY96, LYS105, CYS146, ALA39, GLU92, GLY162, GLY19, GLY161, ILE18, LEU148, ALA97, GLU102, LYS152, VAL26, HIS145, PHE93, PHE91, VAL75, LYS159, LYS41, LEU160
+    4.5 - 6.0 A                                          VAL147, LYS20, GLU16
+    6.0 - 8.0 A                                          VAL40, PHE163, LEU149, PHE38, ASP98, MET89, HIS139, VAL25, VAL17, GLU62, GLY21, ARG27, GLU76, PHE101, SER151, PRO144, ARG28, LYS143, ARG106, VAL90, SER24, ALA150, ILE74, ILE42, ASP141, VAL158, HIS73, GLY164
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCN(Cc1ccc(Cl)cc1)c1ncc(C(=O)NCCCN2CCCC2=O)c(NC2CCCC2)n1
+EDIT: same heavy-atom count as the input molecule (35): a substitution or a relocation, not a change in size
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   BR     CHANGED
+   BR1    CHANGED
+   C10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O1     CHANGED

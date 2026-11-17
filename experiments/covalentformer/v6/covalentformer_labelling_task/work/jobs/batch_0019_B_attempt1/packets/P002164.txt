@@ -1,0 +1,46 @@
+PAIR P002164   target P11172   tanimoto 0.774
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-28, about 3 months BEFORE the analogue (deposited 2020-07-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1cc(=O)[nH]c(=O)n1[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASP312.OD2      A      3.57     - | polar/apolar packing
+C2    C  PRO417.CB       A      3.52     - | hydrophobic contact
+C3'   C  ASP259.OD2      A      3.43     - | polar/apolar packing
+C4    C  PRO417.CG       A      3.32     - | hydrophobic contact
+C4'   C  SER257.OG       A      3.44     - | polar/apolar packing
+C5    C  PRO417.CG       A      3.46     - | hydrophobic contact
+C5'   C  GLN430.NE2      A      3.69     - | polar/apolar packing
+C6    C  PRO417.CG       A      3.67     - | hydrophobic contact
+C7    C  ASP312.OD2      A      3.15     - | polar/apolar packing
+N1    N  PRO417.CB       A      3.68     - | polar/apolar packing
+N3    N  SER372.OG       A      2.72   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 118 deg)
+O1P   O  GLY450.N        A      2.87    99 | H-bond, good geometry (donor GLY450.N, FIXED-H, acceptor 20 deg off, X-D..A 99 deg)
+O2    O  GLN430.NE2      A      2.90   127 | H-bond, good geometry (donor GLN430.NE2, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+O2'   O  HIS283.NE2      A      2.95   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 20 deg off, X-D..A 130 deg)
+O2P   O  ARG451.N        A      2.70   117 | H-bond, good geometry (donor ARG451.N, FIXED-H, acceptor 4 deg off, X-D..A 117 deg)
+O3'   O  ASP259.OD2      A      2.71   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 108 deg)
+O3P   O  TYR432.OH       A      2.66   114 | H-bond, good geometry (donor TYR432.OH, ROTATABLE-H, acceptor 4 deg off, X-D..A 114 deg)
+O4    O  SER372.N        A      2.96   108 | H-bond, good geometry (donor SER372.N, FIXED-H, acceptor 17 deg off, X-D..A 108 deg)
+O4'   O  LYS281.CE       A      3.59     - | polar/apolar packing
+         LYS281.NZ              3.70     - | polar partner: polar/apolar packing
+O5'   O  ASP259.OD2      A      3.82     - | polar/apolar packing
+O71   O  ASP312.OD1      A      2.49     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor] [CLOSE 2.49/3.0 uncertain]
+O72   O  ASP312.OD2      A      3.03    84 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 36 deg off, X-D..A 84 deg)
+P     P  TYR432.OH       A      3.60     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP312, TYR432, ARG451, ASP259, SER372, GLY450, GLN430, LYS281, HIS283, SER257, MET371, PRO417, ASN341, ILE401, ILE448, VAL449, GLU370, GLY418, VAL419
+    4.5 - 6.0 A                                          PHE310, GLY452, SER373, GLN420, ILE368, ASP426, ILE454
+    6.0 - 8.0 A                                          ALA258, ILE453, SER402, THR416, THR282, GLN431, ARG313, LEU415, SER455, ILE286, HIS343, SER376, CYS255, GLY403, LEU366, GLY425, GLU311, LEU256, TYR466, ALA342, ALA369, PHE400
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (24): a substitution or a relocation, not a change in size
+analogue SMILES: NC(=S)c1cc(=O)[nH]c(=O)n1[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+site_of_change -- which rows above the edit touches:
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O71    CHANGED
+   O72    CHANGED

@@ -1,0 +1,61 @@
+PAIR P003142   target O60885   tanimoto 0.511
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-06-29, 55 days BEFORE the analogue (deposited 2021-08-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(C(C)C)cc1Oc1nccc(-c2c(-c3ccc(C(F)(F)F)cc3)ncn2[C@@H]2CCN(CCN(C)C)C2)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C03   C  LEU92.CD2       A      3.71     - | hydrophobic contact
+C07   C  TRP81.CH2       A      3.91     - | hydrophobic contact
+C08   C  TRP81.CH2       A      3.18     - | hydrophobic contact
+C09   C  TRP81.CH2       A      3.99     - | hydrophobic contact
+C13   C  LEU92.CD1       A      3.94     - | hydrophobic contact
+C14   C  ILE146.CG1      A      3.96     - | hydrophobic contact
+C15   C  ILE146.CG1      A      3.70     - | hydrophobic contact
+C17   C  VAL87.CG2       A      3.86     - | hydrophobic contact
+C18   C  TYR97.OH        A      3.25     - | polar/apolar packing
+C19   C  VAL87.CG2       A      3.73     - | hydrophobic contact
+C20   C  MET132.O        A      3.85     - | polar/apolar packing
+C24   C  PRO82.O         A      3.48     - | polar/apolar packing
+C25   C  PRO82.O         A      3.80     - | polar/apolar packing
+C27   C  ASN140.OD1      A      3.15     - | polar/apolar packing
+C36   C  ASN140.OD1      A      3.38     - | polar/apolar packing
+C37   C  LEU94.CD2       A      3.76     - | hydrophobic contact
+C39   C  LEU92.CD1       A      3.54     - | hydrophobic contact
+C40   C  LEU92.CD1       A      3.56     - | hydrophobic contact
+C42   C  LEU92.CD2       A      3.88     - | hydrophobic contact
+F21   F  MET132.O        A      2.95     - | polar/apolar packing
+F22   F  TYR97.OH        A      3.32     - | polar/apolar packing
+F23   F  MET105.O        A      3.57     - | polar/apolar packing
+N26   N  ASN140.ND2      A      2.99   108 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+N34   N  ASN140.OD1      A      3.92     - | polar/apolar packing
+N41   N  PRO82.CB        A      3.87     - | polar/apolar packing
+O10   O  TRP81.CZ3       A      3.33     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C04, C05, C06, C11, C16, C29, C30, C32, C33, C35, C38, N12, N28, N31
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET132, ASN140, TRP81, PHE83, TYR97, MET105, PRO82, LEU92, ASN135, CYS136, VAL87, ILE146, LEU94, ASP144, TYR139, ASP106
+    4.5 - 6.0 A                                          PHE133, MET149, GLN85, LYS91, THR131, MET107, ASP88, ASN93, GLN84, LYS141
+    6.0 - 8.0 A                                          PRO86, ALA150, THR134, TYR137, PRO104, ILE101, ASP145, VAL147, THR103, PHE129, ALA80, TYR98, ILE138, LEU153, ASN130, GLY108, PHE79, ASP96, ASP128
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 7 heavy atoms from the input molecule (42 -> 35)
+analogue SMILES: Cc1cc(C)cc(Oc2nccc(-c3c(-c4ccc(I)cc4)ncn3[C@@H]3CCN(CCN)C3)n2)c1
+*** TWO TRANSFORMATIONS -- The edited atoms form 4 separate groups, and the nearest atoms of two of them are 17 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18, C24 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C03    CHANGED
+   C06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C08    CHANGED
+   C19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C20    CHANGED
+   C35    CHANGED
+   C36    CHANGED
+   F21    CHANGED
+   F22    CHANGED
+   F23    CHANGED

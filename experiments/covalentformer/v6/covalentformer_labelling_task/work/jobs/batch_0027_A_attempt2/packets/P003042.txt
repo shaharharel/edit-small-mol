@@ -1,0 +1,61 @@
+PAIR P003042   target Q9FEW9   tanimoto 0.663
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-09-27, about 8 months BEFORE the analogue (deposited 2024-05-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)C1=CN([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](OP(=O)(O)O)[C@@H]3O)[C@@H](O)[C@H]2O)CCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ARG294.NH2      B      3.61     - | polar/apolar packing
+C2    C  TYR284.O        B      3.57     - | polar/apolar packing
+C2'   C  ARG294.NH2      B      3.84     - | polar/apolar packing
+C4    C  ARG294.NH2      B      3.16     - | polar/apolar packing
+C5    C  ARG294.CZ       B      3.40     - | hydrophobic contact
+C6    C  ARG294.NH1      B      3.56     - | polar/apolar packing
+C8    C  ARG294.NE       B      3.83     - | polar/apolar packing
+CBH   C  TYR364.O        A      3.41     - | polar/apolar packing
+CBK   C  LYS363.CB       A      3.43     - | hydrophobic contact
+CBM   C  TYR364.CE2      A      3.23     - | hydrophobic contact
+CBN   C  ASN362.O        A      3.59     - | polar/apolar packing
+CBO   C  ASN362.O        A      3.41     - | polar/apolar packing
+CBR   C  LYS363.CA       A      3.66     - | hydrophobic contact
+CBS   C  LEU361.O        A      3.26     - | polar/apolar packing
+N1    N  ARG294.NH1      B      3.53   102 | H-bond, good geometry (donor ARG294.NH1, ROTATABLE-H, acceptor 18 deg off, X-D..A 102 deg)
+N3    N  ARG294.NH2      B      3.36    93 | H-bond, good geometry (donor ARG294.NH2, ROTATABLE-H, acceptor 27 deg off, X-D..A 93 deg)
+N7    N  ARG294.NE       B      3.51   100 | polar contact, geometry poor (donor ARG294.NE, FIXED-H, acceptor 75 deg off, X-D..A 100 deg)
+N9    N  ARG294.NH2      B      3.31    98 | H-bond, good geometry (donor ARG294.NH2, ROTATABLE-H, acceptor 22 deg off, X-D..A 98 deg)
+NBP   N  LYS363.CA       A      3.83     - | polar/apolar packing
+NBU   N  LEU361.O        A      3.64     - | polar/apolar packing
+O2'   O  ARG294.NH2      B      2.97   123 | H-bond, good geometry (donor ARG294.NH2, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+OBG   O  TYR364.N        A      3.01   117 | H-bond, good geometry (donor TYR364.N, FIXED-H, acceptor 5 deg off, X-D..A 117 deg)
+OBI   O  TYR364.OH       A      3.90     - | polar/apolar packing
+OBJ   O  TYR364.OH       A      2.88    86 | H-bond, good geometry (donor TYR364.OH, ROTATABLE-H, acceptor 24 deg off, X-D..A 86 deg)
+OBL   O  TYR364.O        A      3.98     - | polar/apolar packing
+OP1   O  TYR364.OH       A      2.64   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 106 deg)
+OP2   O  TYR364.OH       A      3.21   100 | H-bond, good geometry (donor TYR364.OH, ROTATABLE-H, acceptor 9 deg off, X-D..A 100 deg)
+OP3   O  ARG294.NE       B      2.53     - | SALT BRIDGE to ARG294.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P2'   P  TYR364.OH       A      3.38     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3', C4', C5', CBE, CBF, CBQ, CBT, N6, O3', O4', O5', OAB, OAC, OAD, OAF, OAG, OBV, PAA, PAE
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG294(B), TYR364, ARG343, ARG366, LEU361, ASN362, LYS363, TYR284(B), LEU344, GLY288(B), VAL285(B), SER297(B), LEU326(B)
+    4.5 - 6.0 A                                          SER347, GLU329(B), PHE369, ASP283(B), ASN348, GLN289(B), ASN365, ALA286(B), TYR287(B)
+    6.0 - 8.0 A                                          PRO282(B), PRO360, GLN281(B), FMN401*, GLY321(B), ALA302(B), GLY293(B), GLY320(B), THR323(B), GLU325(B), GLU298(B), THR290(B), TYR381, GLY296(B), LYS367
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (48): a substitution or a relocation, not a change in size
+analogue SMILES: NC(=O)[C@H]1C=CCN([C@@H]2O[C@H](CO[P@@](=O)(O)O[P@](=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](OP(=O)(O)O)[C@@H]3O)[C@@H](O)[C@H]2O)C1
+*** STEREO -- the edit changes the NUMBER of stereocentres (8 -> 11).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CBN    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CBQ    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CBR    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CBS    MOVED (this atom is kept but its attachment point differs in the analogue)
+*** RESIDUE IDENTITY UNVERIFIED -- LEU361. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

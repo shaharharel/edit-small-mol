@@ -1,0 +1,49 @@
+PAIR P003240   target Q4Q5S8   tanimoto 0.440
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN1CCC(N(C)c2nc(N(C)CCC#N)c3ccccc3n2)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY205.CA       A      3.85     - | hydrophobic contact
+C10   C  TYR345.OH       A      3.31     - | polar/apolar packing
+C11   C  TYR217.OH       A      3.24     - | polar/apolar packing
+C12   C  TYR345.OH       A      3.39     - | polar/apolar packing
+C13   C  TYR217.OH       A      3.62     - | polar/apolar packing
+C14   C  TYR217.OH       A      3.58     - | polar/apolar packing
+C15   C  LEU421.O        A      3.10     - | polar/apolar packing
+C16   C  ASN167.OD1      A      3.27     - | polar/apolar packing
+C17   C  TYR80.OH        A      3.96     - | polar/apolar packing
+C18   C  TYR92.OH        A      3.76     - | polar/apolar packing
+C2    C  VAL81.CG1       A      3.99     - | hydrophobic contact
+C3    C  GLY205.N        A      3.33     - | polar/apolar packing
+C4    C  TYR217.CE2      A      3.58     - | hydrophobic contact
+C5    C  TYR217.CZ       A      3.87     - | hydrophobic contact
+C7    C  HIS219.CE1      A      3.26     - | hydrophobic contact
+C8    C  HIS219.CE1      A      3.23     - | hydrophobic contact
+C9    C  TYR345.OH       A      2.98     - | polar/apolar packing
+N     N  TYR217.CE2      A      3.72     - | polar/apolar packing
+N1    N  GLY205.N        A      3.17   114 | H-bond, good geometry (donor GLY205.N, FIXED-H, acceptor 17 deg off, X-D..A 114 deg)
+N2    N  TYR345.OH       A      2.80   116 | H-bond, good geometry (donor TYR345.OH, ROTATABLE-H, acceptor 7 deg off, X-D..A 116 deg)
+N3    N  TYR217.OH       A      3.32    90 | H-bond, good geometry (donor TYR217.OH, ROTATABLE-H, acceptor 20 deg off, X-D..A 90 deg)
+N4    N  TYR217.OH       A      3.44   119 | H-bond, good geometry (donor TYR217.OH, ROTATABLE-H, acceptor 10 deg off, X-D..A 119 deg)
+N5    N  LEU421.O        A      3.84     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C, C6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR345, LEU421~, GLY205, HIS219, TYR217, PHE90, ASN167, ASN376, TYR92, THR203, ILE328, HIS398, TYR80, VAL81, GLY397, ALA204, MET420
+    4.5 - 6.0 A                                          LEU399, PHE232, VAL206, PHE168, ILE166, ASP396
+    6.0 - 8.0 A                                          TYR326, PHE218, ALA343, TYR202, MET377, GLY395, VAL374, VAL378, LEU341, LEU169, GLU82, SER330, ARG400, CYS375, ASP83, VAL419, ALA344, PHE96, TYR401
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCN(C)c1nc(N(C)C2CCN(C)CC2)nc2ccc(S(=O)(=O)Nc3c(C)nn(C)c3C)cc12
+EDIT: the analogue adds 10 heavy atoms to the input molecule (25 -> 35)
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)
+   C2     CHANGED
+   C3     ATTACHMENT POINT (new group added here)
+   C7     ATTACHMENT POINT (new group added here)
+   N1     CHANGED

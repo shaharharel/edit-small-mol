@@ -1,0 +1,59 @@
+PAIR P002862   target O14733   tanimoto 0.375
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C#CCNC(=O)c1cc(NC(=O)C=C)cc(-c2n[nH]c3ccccc23)c1
+SUSPECT RESIDUES: SER218 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  SER218.CB       A      3.29     - | hydrophobic contact [SUSPECT SER218 x2]
+C04   C  THR217.CA       A      4.00     - | hydrophobic contact
+C05   C  THR217.CA       A      3.73     - | hydrophobic contact
+C06   C  MET215.O        A      3.49     - | polar/apolar packing
+C07   C  MET215.O        A      3.03     - | polar/apolar packing
+C08   C  MET142.CE       A      3.47     - | hydrophobic contact
+C10   C  MET142.CE       A      3.58     - | hydrophobic contact
+C13   C  GLU213.O        A      3.53     - | polar/apolar packing
+C14   C  VAL196.CG2      A      3.74     - | hydrophobic contact
+C15   C  ASP277.OD1      A      2.89     - | polar/apolar packing
+C16   C  ASP277.OD1      A      3.21     - | polar/apolar packing
+C17   C  LEU266.CD1      A      3.81     - | hydrophobic contact
+C18   C  LEU266.CD1      A      3.71     - | hydrophobic contact
+C19   C  MET142.CE       A      3.11     - | hydrophobic contact
+C22   C  MET142.CE       A      3.66     - | hydrophobic contact
+C25   C  SER218.OG       A      2.54     - | polar/apolar packing [CLOSE 2.54/3.2 uncertain]
+C26   C  SER218.OG       A      2.05     - | probable covalent bond to SER218.OG [2.05 vs 1.43 ideal, NOT citable]
+N03   N  SER218.N        A      3.85     - | polar/apolar packing [SUSPECT SER218 x2]
+N11   N  MET215.N        A      2.64   116 | H-bond, good geometry (donor MET215.N, FIXED-H, acceptor 5 deg off, X-D..A 116 deg)
+N12   N  GLU213.O        A      2.58   123 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 2 deg off, X-D..A 123 deg)
+N21   N  MET215.O        A      2.86   106 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 16 deg off, X-D..A 106 deg)
+O01   O  SER218.CB       A      3.51     - | polar/apolar packing [SUSPECT SER218 x2]
+         SER218.OG              3.98     - | polar partner: polar/apolar packing
+O20   O  MET142.CE       A      3.28     - | polar/apolar packing
+         GLY216.O               3.80     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09, C23, C24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER218, GLU213, MET215, ASP277, MET142, GLY216, SER263, LEU214, CYS276, LEU266, THR217, VAL196, GLU220, MET212, ALA163, LYS221, SER144, LYS152
+    4.5 - 6.0 A                                          LYS165, GLY143, PHE278, PRO262, ASN264, ALA219, GLY145
+    6.0 - 8.0 A                                          ILE265, GLN197, VAL150, LEU267, LEU275, GLU141, ILE162, VAL161, VAL164, LEU222, MET414, VAL186, ALA211, THR146, ASP268, LYS261, PHE410, LEU139, CYS198, GLY140, ILE210, ARG225
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C=CC(=O)NC1=CC(c2n[nH]c3ccccc23)=CC2=CN=NN(c3ccccc3C)C=C1CNC2=O
+EDIT: the analogue adds 10 heavy atoms to the input molecule (26 -> 36)
+site_of_change -- which rows above the edit touches:
+   C02    CHANGED
+   C05    ATTACHMENT POINT (new group added here)
+   C06    ATTACHMENT POINT (new group added here)
+   C08    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C10    ATTACHMENT POINT (new group added here)
+   C19    ATTACHMENT POINT (new group added here)
+   C22    CHANGED
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C26    CHANGED
+   N03    CHANGED
+   N21    ATTACHMENT POINT (new group added here)
+   O01    ATTACHMENT POINT (new group added here)

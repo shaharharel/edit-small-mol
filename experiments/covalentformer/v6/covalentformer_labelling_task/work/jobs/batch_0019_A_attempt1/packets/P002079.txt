@@ -1,0 +1,52 @@
+PAIR P002079   target P9WFY7   tanimoto 0.592
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-03-13, about 12 months BEFORE the analogue (deposited 2019-03-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCN(Cc1ccc(CNC(=O)c2csc3nc[nH]c(=O)c23)cc1)C1CCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  GLU112.OE1      A      3.42     - | polar/apolar packing
+CAD   C  PRO85.CD        A      3.80     - | hydrophobic contact
+CAE   C  LEU138.O        A      3.28     - | polar/apolar packing
+CAF   C  GLU112.O        A      3.30     - | polar/apolar packing
+CAG   C  VAL137.CG1      A      3.82     - | hydrophobic contact
+CAH   C  GLY134.O        A      3.22     - | polar/apolar packing
+CAI   C  PRO83.C         A      3.27     - | hydrophobic contact
+CAK   C  VAL137.CG1      A      3.77     - | hydrophobic contact
+CAM   C  GLU112.OE1      A      3.86     - | polar/apolar packing
+CAN   C  VAL137.CG1      A      3.93     - | hydrophobic contact
+CAP   C  LEU138.O        A      3.39     - | polar/apolar packing
+CAQ   C  GLU112.OE1      A      3.08     - | polar/apolar packing
+CAV   C  PRO85.CD        A      3.79     - | hydrophobic contact
+CAW   C  LEU138.O        A      3.81     - | polar/apolar packing
+CAY   C  PRO85.CD        A      3.78     - | hydrophobic contact
+CAZ   C  TYR136.O        A      3.70     - | polar/apolar packing
+CBA   C  THR84.C         A      3.93     - | hydrophobic contact
+CBB   C  PRO85.CD        A      3.77     - | hydrophobic contact
+NAR   N  ILE133.N        A      3.34   115 | H-bond, good geometry (donor ILE133.N, FIXED-H, acceptor 8 deg off, X-D..A 115 deg)
+NAS   N  LEU138.O        A      3.54   135 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 66 deg off, X-D..A 135 deg)
+NAT   N  TYR136.O        A      2.64   106 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 16 deg off, X-D..A 106 deg)
+NBD   N  GLU112.OE1      A      3.83     - | SALT BRIDGE to GLU112.OE1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+OAB   O  GLY141.N        A      3.24    90 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor GLY141.N, FIXED-H, acceptor 92 deg off, X-D..A 90 deg)
+OAC   O  LEU138.N        A      2.98   114 | H-bond, good geometry (donor LEU138.N, FIXED-H, acceptor 4 deg off, X-D..A 114 deg)
+SAU   S  THR84.N         A      3.27   103 | polar contact, geometry poor (donor THR84.N, FIXED-H, acceptor 75 deg off, X-D..A 103 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAJ, CAL, CAO, CAX, CBC
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR136, LEU138, GLU112, GLY134, GLY141, PRO83, THR84, ILE133, SER132, GLY140, ALA144, PRO85, VAL137, VAL131, TYR111, GLY109, PRO139, GLY113
+    4.5 - 6.0 A                                          MET148, ASP135, PRO57, ARG110, GLU142
+    6.0 - 8.0 A                                          VAL82, CYS108, ALA145, ALA86, ALA107, ILE114, SER143, LEU89, GLY87, GLY58, MET59, VAL88, GLY56, GLU130, PHE90
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (30 -> 28)
+analogue SMILES: NC1CCN(Cc2ccc(CNC(=O)c3csc4nc[nH]c(=O)c34)cc2)CC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAF, CAG, CAK, CAL are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   CAA    CHANGED
+   CAJ    CHANGED
+   CAK    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CAL    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CAM    CHANGED
+   CAQ    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   NBD    MOVED (this atom is kept but its attachment point differs in the analogue)

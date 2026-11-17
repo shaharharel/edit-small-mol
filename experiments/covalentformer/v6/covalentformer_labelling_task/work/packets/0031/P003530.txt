@@ -1,0 +1,36 @@
+PAIR P003530   target Q6P988   tanimoto 0.761
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccccc1OCC(=O)Nc1cccnc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE268.CG       A      3.76     - | hydrophobic contact
+C02   C  PHE268.CD1      A      3.56     - | hydrophobic contact
+C03   C  PHE268.CB       A      3.68     - | hydrophobic contact
+C04   C  PHE319.O        A      3.04     - | polar/apolar packing
+C05   C  PHE319.O        A      3.51     - | polar/apolar packing
+C06   C  THR236.OG1      A      3.91     - | polar/apolar packing
+C07   C  PHE268.CD1      A      3.77     - | hydrophobic contact
+C09   C  PHE268.CE1      A      3.77     - | hydrophobic contact
+C13   C  TRP128.CD1      A      3.57     - | hydrophobic contact
+C14   C  TRP128.NE1      A      3.24     - | polar/apolar packing
+C15   C  TRP128.CE2      A      3.33     - | hydrophobic contact
+C16   C  TRP128.CD2      A      3.75     - | hydrophobic contact
+C18   C  TRP128.CG       A      3.98     - | hydrophobic contact
+N12   N  TRP128.CD1      A      3.90     - | polar/apolar packing
+O08   O  TYR129.CE2      A      3.67     - | polar/apolar packing
+O11   O  TRP128.CA       A      3.59     - | polar/apolar packing
+         TRP128.N               3.79     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, N17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE319, TRP128, THR236, PHE268, VAL346, TYR129, PHE320, PRO287, SER232, ALA342, VAL187, THR345, ALA233, ILE291
+    4.5 - 6.0 A                                          GLY127, GLY266, HIS389
+    6.0 - 8.0 A                                          LEU269, GLN343, GLY321, TRP316, SER265, LEU240, TRP267, THR288, GLU341, GLY126, CYS318, TYR182, GLY234, ASP270, GLY237, ALA286, ASP340, SER231, ASN317, TRP298, GLY235, THR282, CYS285, LEU239, ALA290
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+analogue SMILES: Cc1cc(F)ccc1OCC(=O)Nc1cccnc1
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C04    ATTACHMENT POINT (new group added here)

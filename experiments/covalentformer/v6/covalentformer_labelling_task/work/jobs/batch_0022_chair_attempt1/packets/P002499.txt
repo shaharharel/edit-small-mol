@@ -1,0 +1,47 @@
+PAIR P002499   target O14744   tanimoto 0.643
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cncc(NC(=O)C(=O)N2CCCCC2c2cccn2C)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE327.CE1      A      3.81     - | hydrophobic contact
+C12   C  GLN309.OE1      A      3.14     - | polar/apolar packing
+C13   C  GLN309.NE2      A      3.60     - | polar/apolar packing
+C14   C  LEU312.CD1      A      3.58     - | hydrophobic contact
+C15   C  LEU312.CD1      A      3.69     - | hydrophobic contact
+C16   C  PHE580.CE2      A      3.86     - | hydrophobic contact
+C17   C  PHE580.CE2      A      3.85     - | hydrophobic contact
+C19   C  PHE300.CZ       A      3.50     - | hydrophobic contact
+C2    C  LEU437.O        A      3.16     - | polar/apolar packing
+C21   C  SER578.O        A      3.09     - | polar/apolar packing
+C24   C  LYS333.NZ       A      3.37     - | polar/apolar packing
+C4    C  GLU444.OE2      A      2.94     - | polar/apolar packing
+C5    C  SER578.O        A      3.29     - | polar/apolar packing
+C6    C  SER578.O        A      3.22     - | polar/apolar packing
+C8    C  SER578.O        A      3.57     - | polar/apolar packing
+C9    C  SER578.O        A      3.82     - | polar/apolar packing
+N20   N  PHE580.CE2      A      3.99     - | polar/apolar packing
+N3    N  GLU444.OE2      A      2.64     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N7    N  SER578.O        A      2.60   107 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 24 deg off, X-D..A 107 deg)
+O22   O  LEU312.CD1      A      3.96     - | polar/apolar packing
+O23   O  PHE580.N        A      3.16   111 | H-bond, good geometry (donor PHE580.N, FIXED-H, acceptor 9 deg off, X-D..A 111 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C18, N10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER578, GLU444, LEU437, GLN309, PHE580, PHE327, LYS333, PHE300, VAL503, TRP579, LEU312, GLU435, SER439, PHE577, TYR304, GLY438
+    4.5 - 6.0 A                                          PRO314, VAL326, LEU436, THR323, TYR334, SER310, PRO311
+    6.0 - 8.0 A                                          PRO581, LEU319, VAL504, ALA301, ASN443, TYR297, TYR307, GLU328, ASP330, TYR337, ILE567, GLN313, ARG505, ILE582, PHE555, LEU308, ALA441, MET576, TYR324, PHE440, SER434, PRO370
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cncc(NC(=O)C(=O)N2CCCCC2C)c1
+EDIT: the analogue removes 5 heavy atoms from the input molecule (24 -> 19)
+site_of_change -- which rows above the edit touches:
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C16    CHANGED
+   C17    CHANGED
+   C18    CHANGED
+   C19    CHANGED
+   C21    CHANGED
+   N20    CHANGED

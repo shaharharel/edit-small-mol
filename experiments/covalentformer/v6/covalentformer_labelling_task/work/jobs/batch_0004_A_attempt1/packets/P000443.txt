@@ -1,0 +1,30 @@
+PAIR P000443   target Q9HX08   tanimoto 0.379
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)=CCOP(=O)(O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  FMN302.C9       A      3.66     - | contact with cofactor FMN
+CAB   C  TRP200.CE2      A      3.66     - | hydrophobic contact
+CAF   C  FMN302.N5       A      3.29     - | contact with cofactor FMN
+CAG   C  FMN302.N5       A      3.33     - | contact with cofactor FMN
+CAI   C  FMN302.C5A      A      3.54     - | contact with cofactor FMN
+OAC   O  TYR169.OH       A      2.81   114 | H-bond, good geometry (donor TYR169.OH, ROTATABLE-H, acceptor 4 deg off, X-D..A 114 deg)
+OAD   O  ARG185.NH2      A      2.63     - | SALT BRIDGE to ARG185.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OAE   O  FMN302.C4       A      3.98     - | contact with cofactor FMN
+OAH   O  TYR169.OH       A      3.67     - | polar/apolar packing
+PAJ   P  ARG185.NH2      A      3.59     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG185, TYR169, FMN302*, TRP200, PHE181
+    6.0 - 8.0 A                                          GLY167, HIS170, LEU197, ALA165, PRO166, PHE168, GLY201
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(C)CCOP(=O)(O)O
+EDIT: same heavy-atom count as the input molecule (10): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   CAF    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CAI    MOVED (this atom is kept but its attachment point differs in the analogue)

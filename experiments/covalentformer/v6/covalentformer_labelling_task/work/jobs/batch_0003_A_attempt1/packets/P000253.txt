@@ -1,0 +1,33 @@
+PAIR P000253   target P00918   tanimoto 0.641
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)c1ccc(SC)c(S(N)(=O)=O)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  PRO202.CG       A      3.64     - | hydrophobic contact
+C16   C  TRP5.CH2        A      3.47     - | hydrophobic contact
+C4    C  PRO201.O        A      3.50     - | polar/apolar packing
+C5    C  THR200.OG1      A      3.22     - | polar/apolar packing
+N15   N  ASN67.ND2       A      2.64     - | polar contact [INCOMPAT: ligand both vs ASN donor] [CLOSE 2.64/3.1 uncertain]
+O11   O  PHE131.CE1      A      3.22     - | polar/apolar packing
+O13   O  ASN62.CB        A      3.73     - | polar/apolar packing
+O14   O  ASN67.ND2       A      3.75     - | polar/apolar packing
+O9    O  PRO202.CD       A      3.43     - | polar/apolar packing
+S12   S  ASN67.ND2       A      3.67     - | polar/apolar packing
+S7    S  ASN62.CG        A      3.75     - | polar/apolar packing
+         ASN62.ND2              3.79     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C2, C3, C6, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN67, PHE131, THR200, ASN62, PRO202, TRP5, PRO201, HIS64, LEU198, GLN92, VAL135, LEU204
+    4.5 - 6.0 A                                          LEU60, TYR7
+    6.0 - 8.0 A                                          ALA65, HIS94, LEU203, GLY63, PHE66, GLU69, CYS206, GLY132, LEU141, ASN61, HIS96, THR199, ILE91, GLN136, PHE93, TRP16, VAL121, ZN301*, ARG58
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COC(=O)c1ccc(S(C)(=O)=O)c(S(N)(=O)=O)c1
+EDIT: the analogue adds 2 heavy atoms to the input molecule (16 -> 18)
+site_of_change -- which rows above the edit touches:
+   S7     ATTACHMENT POINT (new group added here)

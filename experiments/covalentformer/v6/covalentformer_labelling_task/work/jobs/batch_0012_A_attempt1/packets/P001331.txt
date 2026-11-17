@@ -1,0 +1,48 @@
+PAIR P001331   target P22303   tanimoto 0.984
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OC[C@H]1O[C@@H](OCCCCc2cn(CCCCc3ccc(O)c(/C=N/O)n3)nn2)[C@@H](O)[C@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  TYR72.OH        aa     3.54     - | polar/apolar packing
+C03   C  TYR72.OH        aa     3.99     - | polar/apolar packing
+C05   C  TRP286.CG       A      3.72     - | hydrophobic contact
+C07   C  TRP286.CD2      A      3.93     - | hydrophobic contact
+C09   C  TYR341.CD1      A      3.55     - | hydrophobic contact
+C10   C  TRP286.CZ2      A      3.50     - | hydrophobic contact
+C11   C  TRP286.CH2      A      3.75     - | hydrophobic contact
+C12   C  TYR124.OH       aa     3.08     - | polar/apolar packing
+C14   C  TYR124.OH       aa     3.76     - | polar/apolar packing
+C15   C  TYR124.OH       aa     3.23     - | polar/apolar packing
+C16   C  TYR124.OH       aa     3.49     - | polar/apolar packing
+C17   C  TYR337.CE1      A      3.21     - | hydrophobic contact
+C20   C  SER203.OG       aa     3.71     - | polar/apolar packing
+C21   C  GLU202.OE1      aa     3.20     - | polar/apolar packing
+C24   C  SER203.OG       aa     3.13     - | polar/apolar packing
+C26   C  GLY122.N        aa     3.28     - | polar/apolar packing
+C27   C  PHE338.CE1      A      3.71     - | hydrophobic contact
+N13   N  TYR124.OH       aa     3.52   125 | H-bond, good geometry (donor TYR124.OH, ROTATABLE-H, acceptor 15 deg off, X-D..A 125 deg)
+N22   N  GLU202.OE1      aa     3.29     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N29   N  TRP286.CH2      A      3.58     - | polar/apolar packing
+O04   O  TYR72.OH        aa     3.27    99 | H-bond, good geometry (donor TYR72.OH, ROTATABLE-H, acceptor 11 deg off, X-D..A 99 deg)
+O23   O  TRP86.CE3       aa     3.38     - | polar/apolar packing
+O25   O  SER203.OG       aa     2.30     - | short polar [SHORT 2.30 uncertain]
+O35   O  HIS287.NE2      A      3.57   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 17 deg off, X-D..A 126 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C18, C30, C32, C34, N19, N28, O01, O06, O31, O33
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER203, GLY122, TYR124, GLY121, GLU202, TYR337(A), TYR72, TRP86, ALA204, TRP286(A), TYR341(A), HIS287(A), PHE338(A), PHE297(A), HIS447(A), GLY120
+    4.5 - 6.0 A                                          ASP74, TYR133, PHE295(A), TRP236, ASN283(A), ILE451(A), PHE123, GLY448(A), ARG296(A), SER125, VAL294(A), GLY205
+    6.0 - 8.0 A                                          GLY342(A), SER293(A), LEU76, THR75, TYR119, LEU130, SER229, LEU289(A), THR83, GLY126, GLU285(A), HIS284(A), VAL282(A), VAL73, ALA206, ASN87, MET85, VAL340(A), GLU292(A), TYR151, TYR449(A), TRP117, GLY82, GLN228, TRP439(A), VAL132, VAL288(A), GLY230, ALA207, LEU339(A)
+    (X) = on chain X, not the ligand's own chain aa
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: OC[C@H]1O[C@@H](OCCCCc2cn(CCCCc3ccc(O)c(/C=N/O)n3)nn2)[C@@H](O)[C@@H]1O
+EDIT: the analogue removes 2 heavy atoms from the input molecule (35 -> 33)
+*** STEREO -- the edit changes the NUMBER of stereocentres (5 -> 4).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C30    CHANGED
+   O31    CHANGED

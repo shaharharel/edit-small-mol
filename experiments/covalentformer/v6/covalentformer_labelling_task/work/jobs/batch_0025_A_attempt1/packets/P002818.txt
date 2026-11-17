@@ -1,0 +1,60 @@
+PAIR P002818   target P05637   tanimoto 0.516
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-14, 6 days BEFORE the analogue (deposited 2025-05-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 6 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1ccn([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)OP(=O)(O)OCC3O[C@@H](n4ccc(=O)[nH]c4=O)[C@@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)c(=O)[nH]1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): C1, C12, C14, C2, C4, C5, C6, C7, C9, N1, N2, O1, O2, O3, O4, O5
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  ARG184.NH2      A      3.50     - | polar/apolar packing
+C05   C  LYS197.CD       A      3.86     - | hydrophobic contact
+C09   C  TRP249.NE1      A      3.64     - | polar/apolar packing
+C10   C  TRP249.NE1      A      3.46     - | polar/apolar packing
+C18   C  TRP249.CZ2      A      3.62     - | hydrophobic contact
+N12   N  SER230.CB       A      3.87     - | polar/apolar packing
+O01   O  TRP249.NE1      A      2.90   120 | H-bond, good geometry (donor TRP249.NE1, FIXED-H, acceptor 10 deg off, X-D..A 120 deg)
+O03   O  TRP249.CZ2      A      3.60     - | polar/apolar packing
+         ARG41.NH2              3.77     - | polar partner: polar/apolar packing
+O14   O  ALA229.O        A      3.88     - | polar/apolar packing
+O20   O  ARG184.NH2      A      2.96   173 | H-bond, good geometry (donor ARG184.NH2, ROTATABLE-H, acceptor 53 deg off, X-D..A 173 deg)
+O22   O  MN304.MN        A      2.22     - | METAL COORDINATION to MN
+         ASN65.ND2              2.83    97 | polar partner: H-bond, good geometry (donor ASN65.ND2, ROTATABLE-H, acceptor 23 deg off, X-D..A 97 deg)
+O23   O  HIS66.NE2       A      2.90   120 | H-bond, good geometry (donor HIS66.NE2, FIXED-H, acceptor 7 deg off, X-D..A 120 deg)
+O25   O  ASN65.ND2       A      3.29   172 | H-bond, good geometry (donor ASN65.ND2, ROTATABLE-H, acceptor 52 deg off, X-D..A 172 deg)
+O26   O  ARG184.NH2      A      3.30   113 | H-bond, good geometry (donor ARG184.NH2, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+O28   O  ARG184.NH1      A      2.67   123 | H-bond, good geometry (donor ARG184.NH1, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+O29   O  ASN65.ND2       A      2.78   127 | H-bond, good geometry (donor ASN65.ND2, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+O46   O  LYS197.NZ       A      2.69     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O47   O  LYS197.NZ       A      2.85     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O48   O  MN302.MN        A      2.47     - | METAL COORDINATION to MN
+         ARG41.NH1              2.70     - | polar partner: SALT BRIDGE to ARG41.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O49   O  ALA229.N        A      3.16   101 | H-bond, good geometry (donor ALA229.N, FIXED-H, acceptor 21 deg off, X-D..A 101 deg)
+P02   P  ARG184.NH2      A      3.63     - | polar/apolar packing
+P21   P  HIS66.NE2       A      3.29     - | polar/apolar packing
+P24   P  ASN65.ND2       A      3.66     - | polar/apolar packing
+P27   P  ARG184.NH1      A      3.51     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07, C11, C13, C16, N08, O06, O15, O17, O19
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN304*, MN302*, MG303*, ARG184, LYS197, ARG41, HIS227, ASN65, HIS66, TRP249, HIS10, ALA229, ASP37, ARG182, SER230, TRP228, ASP244, HIS120, THR181
+    4.5 - 6.0 A                                          ASP8, MET183, GLU232, MET194, CYS248, GLU198, GLY246
+    6.0 - 8.0 A                                          LEU231, TYR195, SER199, THR245, GLY64, VAL39, ASN178, ALA121, SER196, GLU202, ALA40, LYS197(B), GLY251, GLY226, LYS83, LYS81, HIS69, ASP158, CYS247, ASP193, ASP84, GLY250, GLY36, ASP67
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (49 -> 53)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO[P@](=O)(O)O[P@](=O)(O)O[P@@](=O)(O)O[P@@](=O)(O)OC[C@H]2O[C@@H](n3cnc4c(N)ncnc43)[C@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+*** STEREO -- A STEREOCENTRE IS INVERTED: C5 S->R
+site_of_change -- which rows above the edit touches:
+   C07    ATTACHMENT POINT (new group added here)
+   C09    ATTACHMENT POINT (new group added here)
+   C10    ATTACHMENT POINT (new group added here)
+   C13    ATTACHMENT POINT (new group added here)
+   N08    MOVED (this atom is kept but its attachment point differs in the analogue)
+   O14    CHANGED
+   O15    CHANGED

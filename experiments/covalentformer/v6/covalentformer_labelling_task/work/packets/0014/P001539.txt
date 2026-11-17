@@ -1,0 +1,45 @@
+PAIR P001539   target A0A6L9JR93   tanimoto 0.683
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-10-28, 5 days BEFORE the analogue (deposited 2022-11-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 5 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(O)cc2c1C(=O)c1c(O)cccc1C2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  PHE84.CE1       A      3.61     - | hydrophobic contact
+CAB   C  TYR307.CE1      A      3.83     - | hydrophobic contact
+CAD   C  MET143.CE       A      3.88     - | hydrophobic contact
+CAF   C  MET143.CE       A      3.52     - | hydrophobic contact
+CAG   C  HIS229.NE2      A      3.24     - | polar/apolar packing
+CAH   C  HIS229.NE2      A      3.07     - | polar/apolar packing
+CAJ   C  PHE139.CE1      A      3.52     - | hydrophobic contact
+CAK   C  PHE139.CE1      A      3.63     - | hydrophobic contact
+CAM   C  PHE139.CE1      A      3.42     - | hydrophobic contact
+CAN   C  MET143.CE       A      3.60     - | hydrophobic contact
+CAO   C  PHE268.CE1      A      3.51     - | hydrophobic contact
+CAQ   C  PHE268.CE1      A      3.81     - | hydrophobic contact
+CAT   C  PHE84.CE1       A      3.65     - | hydrophobic contact
+OAE   O  ASN226.ND2      A      3.38   110 | H-bond, good geometry (donor ASN226.ND2, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+OAI   O  HIS229.NE2      A      2.64   111 | H-bond, good geometry (donor HIS229.NE2, FIXED-H, acceptor 21 deg off, X-D..A 111 deg)
+OAL   O  NA405.NA        A      3.27     - | near NA
+OAP   O  NA405.NA        A      2.48     - | METAL COORDINATION to NA
+OAS   O  NA405.NA        A      3.47     - | near NA
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAC, CAR
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not NA405*, HIS229, ASN226, ASN230, PHE139, PHE268, MET143, LEU275, PHE84, MET258, MET88, SAH401*~, PHE276, LEU142, MET272, TYR307, TYR97, VAL146, TYR310, ARG10(D), LEU271
+    4.5 - 6.0 A                                          PHE125, GLU92, VAL227, PHE126, THR3(D)
+    6.0 - 8.0 A                                          LEU91, LYS225, LEU228, SER308, PHE87, ASN257, ILE89, ILE6(D), ALA7(D), GLU85, SER147, GLU280, LEU149, LEU129, TRP231, GLY170
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (20 -> 21)
+analogue SMILES: COc1cc(O)c2c(c1)C(=O)c1cccc(OC)c1C2=O
+site_of_change -- which rows above the edit touches:
+   CAN    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CAO    MOVED (this atom is kept but its attachment point differs in the analogue)
+   OAS    ATTACHMENT POINT (new group added here)

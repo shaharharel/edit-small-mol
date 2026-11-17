@@ -1,0 +1,52 @@
+PAIR P000554   target O96935   tanimoto 0.745
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-10-26, 5 days BEFORE the analogue (deposited 2022-10-31).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 5 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CNc1ccc(F)cc1)N[C@@H](C(=O)NO)c1ccc(Br)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR01  Br GLU319.O        A      3.42     - | polar/apolar packing
+C02   C  TYR575.CD2      A      3.59     - | hydrophobic contact
+C03   C  GLU319.OE1      A      3.57     - | polar/apolar packing
+C04   C  ALA461.O        A      3.82     - | polar/apolar packing
+C05   C  TYR580.OH       A      3.55     - | polar/apolar packing
+C06   C  TYR580.OH       A      3.43     - | polar/apolar packing
+C07   C  TYR575.CD2      A      3.27     - | hydrophobic contact
+C08   C  ALA461.O        A      3.35     - | polar/apolar packing
+C10   C  GLY460.N        A      3.74     - | polar/apolar packing
+C13   C  GLY460.N        A      3.45     - | polar/apolar packing
+C14   C  ARG489.NH2      A      3.12     - | polar/apolar packing
+C15   C  VAL459.C        A      3.90     - | hydrophobic contact
+C16   C  VAL459.CA       A      3.73     - | hydrophobic contact
+C18   C  VAL459.CA       A      3.61     - | hydrophobic contact
+C19   C  VAL459.CB       A      3.69     - | hydrophobic contact
+C21   C  ZN1103.ZN       A      2.84     - | near ZN [CLOSE 2.84/3.7 uncertain]
+F17   F  ARG997.NH1      A      3.33     - | polar/apolar packing
+N09   N  TYR580.OH       A      3.52    99 | H-bond, good geometry (donor TYR580.OH, ROTATABLE-H, acceptor 10 deg off, X-D..A 99 deg)
+N12   N  ARG489.NH2      A      3.69     - | polar/apolar packing
+N22   N  ALA461.O        A      2.86   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 108 deg)
+O20   O  GLY460.N        A      2.78    93 | H-bond, good geometry (donor GLY460.N, FIXED-H, acceptor 27 deg off, X-D..A 93 deg)
+O23   O  ZN1103.ZN       A      2.17     - | METAL COORDINATION to ZN
+         GLU497.OE1             2.41   102 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 102 deg)
+O24   O  ZN1103.ZN       A      2.13     - | METAL COORDINATION to ZN
+         TYR580.OH              2.59   113 | polar partner: H-bond, good geometry (donor TYR580.OH, ROTATABLE-H, acceptor 4 deg off, X-D..A 113 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN1103*, GLU497, TYR580, GLY460, ALA461, GLU463, GLU519, HIS500, ARG489, HIS496, TYR575, ARG997, GLU319, ASN458, GLN1038, VAL459, ALA320, GLN317, MET462
+    4.5 - 6.0 A                                          MET1034, GLU572, ASN471, LYS518, SER474, VAL493, THR522, PHE457
+    6.0 - 8.0 A                                          ASN473, THR321, MET571, ASN994, CYS318, LEU1001, VAL1035, VAL523, PRO993, LEU515, ILE469, TRP512, ASN464, TYR383, THR576, TYR498, THR305, ASN573, PHE574, GLU526, THR503, GLY322, ASN505, GLY520
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (24): a substitution or a relocation, not a change in size
+analogue SMILES: O=C(CNc1cccc(F)c1)N[C@@H](C(=O)NO)c1ccc(Br)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C03, C04, C06, C07 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C13    MOVED (this atom is kept but its attachment point differs in the analogue)
+   N12    MOVED (this atom is kept but its attachment point differs in the analogue)

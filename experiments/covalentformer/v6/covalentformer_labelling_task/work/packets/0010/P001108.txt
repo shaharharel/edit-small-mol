@@ -1,0 +1,59 @@
+PAIR P001108   target Q9NP87   tanimoto 0.514
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-08-30, about 2 months BEFORE the analogue (deposited 2018-11-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c([nH]c(=O)n2[C@H]2C[C@H](O)[C@@H](CO[P@@](=O)(O)O[P@@](=O)(O)OP(=O)(O)O)O2)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  GLY433.O        A      3.25     - | polar/apolar packing
+C2'   C  LYS438.N        A      3.60     - | polar/apolar packing
+C3'   C  GLY436.CA       A      3.95     - | hydrophobic contact
+C4'   C  TRP434.O        A      3.38     - | polar/apolar packing
+C5    C  LYS438.CG       A      3.95     - | hydrophobic contact
+C5'   C  TRP434.O        A      3.68     - | polar/apolar packing
+C6    C  LYS438.CE       A      3.64     - | hydrophobic contact
+N1    N  LYS438.CD       A      3.68     - | polar/apolar packing
+         LYS438.NZ              3.92     - | polar partner: polar/apolar packing
+O1A   O  CA501.CA        A      2.43     - | METAL COORDINATION to CA
+         ASP330.OD1             2.75     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1B   O  CA501.CA        A      2.37     - | METAL COORDINATION to CA
+         GLY320.N               2.83   115 | polar partner: H-bond, good geometry (donor GLY320.N, FIXED-H, acceptor 13 deg off, X-D..A 115 deg)
+O1G   O  LYS325.NZ       A      2.80     - | SALT BRIDGE to LYS325.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2A   O  HIS329.CE1      A      3.56     - | polar/apolar packing
+O2B   O  ARG323.NH1      A      2.81     - | SALT BRIDGE to ARG323.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2G   O  HIS329.ND1      A      2.98     - | SALT BRIDGE to HIS329.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3'   O  GLY436.CA       A      3.23     - | polar/apolar packing
+         ARG323.NH1             3.27   137 | polar partner: H-bond, good geometry (donor ARG323.NH1, ROTATABLE-H, acceptor 18 deg off, X-D..A 137 deg)
+O3A   O  CA501.CA        A      3.91     - | near CA
+O3B   O  CA501.CA        A      3.81     - | near CA
+O3G   O  CA501.CA        A      2.31     - | METAL COORDINATION to CA
+         HIS329.ND1             3.30     - | polar partner: SALT BRIDGE to HIS329.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4'   O  GLY433.O        A      3.79     - | polar/apolar packing
+O5'   O  CA502.CA        A      3.82     - | near CA
+O6    O  LYS438.CE       A      3.32     - | polar/apolar packing
+         LYS438.NZ              3.41    74 | polar partner: H-bond, good geometry (donor LYS438.NZ, ROTATABLE-H, acceptor 36 deg off, X-D..A 74 deg)
+O8    O  GLY433.O        A      4.00     - | polar/apolar packing
+PA    P  CA502.CA        A      3.46     - | near CA
+PB    P  CA501.CA        A      3.47     - | near CA
+PG    P  HIS329.N        A      3.55     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C4, C8, N2, N3, N7, N9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CA501*, CA502*, ASP330, LYS325, ARG323, GLY320, HIS329, ASP332, GLY436, GLY433, LYS438, TRP434, GLY328, GLY319, SER437, THR435, GLN441, GLN327, ARG445
+    4.5 - 6.0 A                                          ASP418, PHE321, THR318, VAL331, ARG442
+    6.0 - 8.0 A                                          LEU439, LEU432, SER458, ARG416, ASN493, ARG322, PHE440, ARG492, VAL290, ALA430, ARG387, LEU326, LEU431
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (32 -> 30)
+analogue SMILES: Nc1ncnc2c1ncn2[C@H]1C[C@H](O)[C@@H](CO[P@](=O)(O)O[P@@](=O)(O)OP(=O)(O)O)O1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N2     CHANGED
+   O6     CHANGED
+   O8     CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- CA501. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

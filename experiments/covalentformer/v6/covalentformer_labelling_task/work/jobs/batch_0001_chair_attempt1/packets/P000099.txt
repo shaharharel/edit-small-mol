@@ -1,0 +1,50 @@
+PAIR P000099   target P48775   tanimoto 0.540
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-01-29, 17 days BEFORE the analogue (deposited 2024-02-15).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1ccc2c(-c3ccc4c(c3)nnn4CC3CCNCC3)c[nH]c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR45.CD2       B      3.60     - | hydrophobic contact
+C11   C  PHE140.CZ       A      3.99     - | hydrophobic contact
+C12   C  LEU336.CD1      A      3.79     - | hydrophobic contact
+C14   C  GLY341.C        A      3.29     - | hydrophobic contact
+C15   C  GLY341.O        A      3.57     - | polar/apolar packing
+C16   C  SER148.OG       A      3.80     - | polar/apolar packing
+C18   C  HEM401.NB       A      3.30     - | contact with cofactor HEM
+C19   C  HIS76.NE2       A      3.51     - | polar/apolar packing
+C2    C  ALA150.CB       A      3.82     - | hydrophobic contact
+C20   C  TYR42.CD1       B      3.48     - | hydrophobic contact
+C3    C  ALA150.O        A      3.35     - | polar/apolar packing
+C4    C  PHE72.CZ        A      3.59     - | hydrophobic contact
+C5    C  PHE72.CZ        A      3.86     - | hydrophobic contact
+C6    C  ALA150.O        A      4.00     - | polar/apolar packing
+C7    C  SER151.OG       A      3.50     - | polar/apolar packing
+C8    C  HEM401.CMA      A      3.65     - | contact with cofactor HEM
+N1    N  ARG144.CG       A      3.24     - | polar/apolar packing
+         ARG144.NE              3.87     - | polar partner: polar/apolar packing
+N2    N  ARG144.NE       A      3.19   105 | H-bond, good geometry (donor ARG144.NE, FIXED-H, acceptor 23 deg off, X-D..A 105 deg)
+N3    N  LEU336.CD1      A      3.67     - | polar/apolar packing
+N5    N  HIS76.NE2       A      2.93   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 35 deg off, X-D..A 103 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C13, C17, C9, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS76, ARG144, GLY341, HEM401*, ALA150, TYR42(B), SER151, GLY152, PHE72, THR342, TYR45(B), PHE140, LEU336, SER148, LEU147
+    4.5 - 6.0 A                                          LEU46(B), GLU256(C), PRO149, ALA340, HIS328
+    6.0 - 8.0 A                                          PHE153, TYR175, LEU40(B), GLU145, GLN154, ILE41(B), SER345, LYS259(C), VAL332, GLU252(C), GLY43(B), ILE73, GLY344, PHE143, GLY347, LEU132, TYR146, MET335, MET331, GLU69, LYS339, ASN176, GLU80, ASN141
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (25 -> 24)
+analogue SMILES: c1ccc2c(-c3ccc4nnn(CN5CCNC5)c4c3)c[nH]c2c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C15, C17 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C12    CHANGED
+   C13    CHANGED
+   C14    CHANGED
+   C15    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

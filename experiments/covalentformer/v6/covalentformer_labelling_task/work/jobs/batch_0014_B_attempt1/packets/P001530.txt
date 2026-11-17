@@ -1,0 +1,45 @@
+PAIR P001530   target Q16716   tanimoto 0.568
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-12-01, 50 days BEFORE the analogue (deposited 2022-01-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C1c2ccccc2C(=O)c2c1cc(S(=O)(=O)O)c(O)c2O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  HIS90.CB        A      3.36     - | hydrophobic contact
+C10   C  HIS90.NE2       A      3.21     - | polar/apolar packing
+C12   C  TYR95.CE2       A      3.32     - | hydrophobic contact
+C13   C  HIS90.NE2       A      3.34     - | polar/apolar packing
+C14   C  GLY91.N         A      3.86     - | polar/apolar packing
+C2    C  HIS90.CD2       A      3.29     - | hydrophobic contact
+C3    C  HIS90.CB        A      3.25     - | hydrophobic contact
+C4    C  HIS90.CG        A      3.49     - | hydrophobic contact
+C5    C  HIS90.CD2       A      3.17     - | hydrophobic contact
+C6    C  HIS90.CB        A      3.57     - | hydrophobic contact
+C7    C  HIS90.CB        A      3.63     - | hydrophobic contact
+C8    C  HIS90.ND1       A      3.78     - | polar/apolar packing
+C9    C  HIS90.CE1       A      3.48     - | hydrophobic contact
+O     O  HIS90.CB        A      3.84     - | polar/apolar packing
+O1    O  ASN87.ND2       A      3.39   113 | H-bond, good geometry (donor ASN87.ND2, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+O3    O  HIS90.NE2       A      3.69     - | polar/apolar packing
+O4    O  HIS90.NE2       A      3.85     - | SALT BRIDGE to HIS90.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O5    O  LYS379.NZ       A      2.28     - | SALT BRIDGE to LYS379.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O6    O  HIS90.CE1       A      3.48     - | polar/apolar packing
+S1    S  LYS379.NZ       A      3.72     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS379, HIS90, TYR95, ASN87, GLY91, ALA378, PRO65, THR62, GLY64, ILE63
+    4.5 - 6.0 A                                          HIS96, GLY375, ARG85, SER374, SER92
+    6.0 - 8.0 A                                          LEU86, SER89, ARG68, PHE88, ILE347, SER99, THR377, GLU376, GLU344, K605*, ALA66, LEU373, SER67
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (22 -> 27)
+analogue SMILES: O=C(O)CCNS(=O)(=O)c1cc2c(c(O)c1O)C(=O)c1ccccc1C2=O
+site_of_change -- which rows above the edit touches:
+   O6     CHANGED
+   S1     ATTACHMENT POINT (new group added here)

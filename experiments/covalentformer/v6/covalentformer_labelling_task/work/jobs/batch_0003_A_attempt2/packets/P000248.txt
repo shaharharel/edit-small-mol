@@ -1,0 +1,46 @@
+PAIR P000248   target A0A3Q0KSG2   tanimoto 0.750
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-04-05, 13 days BEFORE the analogue (deposited 2021-04-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1ccc(CCNC(=S)Nc2ccc(I)cc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLN115.NE2      A      3.37     - | polar/apolar packing
+C1    C  ILE158.CD1      A      3.68     - | hydrophobic contact
+C10   C  LEU230.CD2      A      3.53     - | hydrophobic contact
+C11   C  LEU230.CD2      A      3.45     - | hydrophobic contact
+C12   C  LEU230.CD2      A      3.62     - | hydrophobic contact
+C13   C  THR232.OG1      A      3.16     - | polar/apolar packing
+C14   C  THR232.OG1      A      3.28     - | polar/apolar packing
+C2    C  ILE158.CD1      A      3.13     - | hydrophobic contact
+C3    C  PRO154.CB       A      3.92     - | hydrophobic contact
+C5    C  GLN115.OE1      A      3.89     - | polar/apolar packing
+C6    C  GLN115.OE1      A      3.31     - | polar/apolar packing
+C7    C  GLN115.NE2      A      3.61     - | polar/apolar packing
+C8    C  LEU230.CD1      A      3.89     - | hydrophobic contact
+C9    C  LEU230.CD2      A      3.75     - | hydrophobic contact
+N     N  ILE158.CD1      A      3.50     - | polar/apolar packing
+N1    N  GLN115.NE2      A      3.90     - | polar/apolar packing
+N2    N  ZN402.ZN        A      2.05     - | METAL COORDINATION to ZN
+         THR231.OG1             2.57   116 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 116 deg)
+O     O  THR231.N        A      2.76   110 | H-bond, good geometry (donor THR231.N, FIXED-H, acceptor 22 deg off, X-D..A 110 deg)
+O1    O  ZN402.ZN        A      2.69     - | METAL COORDINATION to ZN
+         HIS117.NE2             2.91    82 | polar partner: H-bond, good geometry (donor HIS117.NE2, FIXED-H, acceptor 46 deg off, X-D..A 82 deg)
+S     S  GLN115.NE2      A      2.23     - | probable covalent bond to GLN115.NE2 [2.23 vs 1.70 ideal, NOT citable]
+S1    S  ZN402.ZN        A      2.93     - | near ZN [CLOSE 2.93/3.8 uncertain]
+         HIS117.NE2             3.41    92 | polar partner: H-bond, good geometry (donor HIS117.NE2, FIXED-H, acceptor 35 deg off, X-D..A 92 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, I
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN402*, GLN115, THR231, HIS117, ILE158, THR232, HIS142, LEU230, HIS119, TRP241, VAL144, GLU129, PRO154, ILE114, VAL166, SER229, GLU91
+    4.5 - 6.0 A                                          LYS93, SER155, ARG96, LEU164, VAL239, PRO233, PHE94, TYR27
+    6.0 - 8.0 A                                          PRO234, SER51, ILE143, HIS88, CYS235, LEU167, GLY141, TRP25, SER153, THR236, PRO95, HIS130, SER145, PRO52, VAL92, PHE118, MET116, GLU140, GLU156, ASN275, ARG277, PHE146, SER89, ASN86, ALA165, GLY228, GLY159, GLY168, ASN238
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (23): a substitution or a relocation, not a change in size
+analogue SMILES: NS(=O)(=O)c1ccc(CCNC(=O)Nc2ccc(I)cc2)cc1
+site_of_change -- which rows above the edit touches:
+   C      SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   S      CHANGED

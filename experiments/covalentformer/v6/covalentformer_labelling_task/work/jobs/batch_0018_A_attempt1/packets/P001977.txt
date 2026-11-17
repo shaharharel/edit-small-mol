@@ -1,0 +1,54 @@
+PAIR P001977   target P9WPP1   tanimoto 0.581
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-04-17, 22 days BEFORE the analogue (deposited 2022-05-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOC(=O)c1cc2cc(-c3ccncc3)ccc2n1CCN1CCOCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  VAL111.O        A      3.93     - | polar/apolar packing
+C02   C  SER217.OG       A      3.38     - | polar/apolar packing
+C04   C  MET200.CE       A      3.86     - | hydrophobic contact
+C09   C  VAL267.CG1      A      3.60     - | hydrophobic contact
+C10   C  VAL267.CG1      A      3.31     - | hydrophobic contact
+C11   C  LEU117.CD2      A      3.66     - | hydrophobic contact
+C12   C  VAL267.CG1      A      3.72     - | hydrophobic contact
+C13   C  PHE316.CZ       A      3.79     - | hydrophobic contact
+C15   C  ALA268.CB       A      3.22     - | hydrophobic contact
+C16   C  LEU117.CD2      A      3.29     - | hydrophobic contact
+C17   C  VAL267.CG1      A      3.50     - | hydrophobic contact
+C18   C  ILE97.CD1       A      3.91     - | hydrophobic contact
+C21   C  GLN112.OE1      A      3.26     - | polar/apolar packing
+C22   C  MET200.O        A      3.87     - | polar/apolar packing
+C24   C  MET200.O        A      3.06     - | polar/apolar packing
+C25   C  ASN203.ND2      A      3.58     - | polar/apolar packing
+C28   C  GLN112.NE2      A      3.45     - | polar/apolar packing
+N14   N  ALA268.CA       A      3.59     - | polar/apolar packing
+N20   N  GLN112.OE1      A      3.90     - | polar/apolar packing
+O03   O  VAL263.CG1      A      3.53     - | polar/apolar packing
+O05   O  MET200.CE       A      3.75     - | polar/apolar packing
+O26   O  ASN203.ND2      A      3.85     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C06, C07, C08, C19, C27, N23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET200, ALA268, GLN112, LEU117, VAL267, SER217, VAL263, ASN203, PRO213, ILE97, TRP414, PHE316, VAL115, VAL111, MET264, HEM502*, PHE100, PHE260, THR272
+    4.5 - 6.0 A                                          VAL313, ILE104, THR201, ASP108, ILE221, PHE114, ASN118, GLY269, LYS214
+    6.0 - 8.0 A                                          LEU415, GLY202, GLU199, ARG113, VAL96, LEU265, LYS101, ALA218, CYS377, ILE109, GLU204, ILE211, ALA266, ARG99, ASP212, GLU110, SER216, ASN270, VAL297(B), GLY259, MET116, HIS375, LEU220, GLU271, VAL262, PRO312
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (28 -> 26)
+analogue SMILES: NC(=O)c1cc2cc(-c3ccncc3)ccc2n1CCN1CCNCC1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 9 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C25, C27 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    CHANGED
+   C04    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C25    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C27    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O03    CHANGED
+   O26    CHANGED

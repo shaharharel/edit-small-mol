@@ -1,0 +1,38 @@
+PAIR P001598   target Q8RLA6   tanimoto 0.609
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1cccc(CS(=O)(=O)NCB(O)O)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+B03   B  SER81.OG        A      1.45     - | COVALENT BOND to SER81.OG
+C06   C  VAL130.CG2      A      3.76     - | hydrophobic contact [INDEP, SER81 excl]
+C11   C  MET223.CE       A      3.37     - | hydrophobic contact
+C13   C  TRP115.CZ2      A      3.65     - | hydrophobic contact
+C14   C  MET114.CE       A      3.52     - | hydrophobic contact
+C15   C  SER128.CB       A      3.71     - | hydrophobic contact
+C17   C  ARG261.NH2      A      3.38     - | polar/apolar packing
+C20   C  TRP221.CB       A      3.95     - | hydrophobic contact
+N07   N  TRP221.O        A      2.83   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 22 deg off, X-D..A 115 deg) [INDEP, SER81 excl]
+O04   O  TRP221.N        A      2.70   112 | H-bond, good geometry (donor TRP221.N, FIXED-H, acceptor 7 deg off, X-D..A 112 deg) [INDEP, SER81 excl]
+O05   O  SER128.OG       A      2.63   103 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg) [INDEP, SER81 excl]
+O09   O  TRP115.CH2      A      3.40     - | polar/apolar packing
+O10   O  MET223.CG       A      3.60     - | polar/apolar packing
+         TRP221.O               3.61     - | polar partner: polar/apolar packing
+O18   O  SER219.OG       A      2.76   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 112 deg)
+O19   O  ARG261.NH2      A      2.68     - | SALT BRIDGE to ARG261.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S08   S  TRP221.O        A      3.82     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER81, SER128, ARG261, TRP221, SER219, ALA80, MET223, TRP115, TYR112, MET114, VAL130, GLY220, LEU127, GLY222, LYS218
+    4.5 - 6.0 A                                          LEU168, THR82, PRO79, GLY224, TRP231
+    6.0 - 8.0 A                                          ALA126, ALA129, GLY258, VAL229, TRP167, THR111, ASN262, MET125, PRO131, GLY230, PHE83, SER259, MET252, VAL78, LEU232, GLN228, ALA124
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC[C@@H](NS(=O)(=O)Cc1cccc(C(=O)O)c1)B(O)O
+EDIT: the analogue adds 2 heavy atoms to the input molecule (18 -> 20)
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   C06    ATTACHMENT POINT (new group added here)

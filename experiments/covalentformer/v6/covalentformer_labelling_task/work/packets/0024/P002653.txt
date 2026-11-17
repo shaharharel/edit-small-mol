@@ -1,0 +1,49 @@
+PAIR P002653   target Q13627   tanimoto 0.750
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-29, 1 day BEFORE the analogue (deposited 2020-09-30).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nc2ccc(-c3cc(N)nc(N)c3)nc2n1CCOc1ccccn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU241.O        A      3.22     - | polar/apolar packing
+C11   C  GLU291.O        A      3.38     - | polar/apolar packing
+C12   C  ASN292.OD1      A      3.37     - | polar/apolar packing
+C14   C  LYS167.O        A      3.74     - | polar/apolar packing
+C15   C  VAL306.CB       A      3.89     - | hydrophobic contact
+C17   C  LYS188.NZ       A      3.62     - | polar/apolar packing
+C18   C  ASP307.N        A      3.49     - | polar/apolar packing
+C19   C  VAL306.CB       A      3.65     - | hydrophobic contact
+C2    C  LEU294.CD2      A      3.83     - | hydrophobic contact
+C3    C  ALA186.CB       A      3.55     - | hydrophobic contact
+C4    C  GLU239.O        A      3.34     - | polar/apolar packing
+C5    C  PHE238.CB       A      3.79     - | hydrophobic contact
+C7    C  LEU294.CD2      A      3.73     - | hydrophobic contact
+C8    C  ILE165.O        A      3.58     - | polar/apolar packing
+C9    C  ILE165.O        A      3.46     - | polar/apolar packing
+N1    N  LEU241.N        A      3.01   107 | H-bond, good geometry (donor LEU241.N, FIXED-H, acceptor 16 deg off, X-D..A 107 deg)
+N3    N  LEU294.CD2      A      3.66     - | polar/apolar packing
+N5    N  ASP307.OD2      A      3.21   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 125 deg)
+N6    N  LYS188.NZ       A      2.95   103 | H-bond, good geometry (donor LYS188.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 103 deg)
+N7    N  GLU203.OE2      A      2.75   132 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 132 deg)
+O1    O  LEU294.CD2      A      3.95     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C13, C16, C6, N2, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU203, LYS188, LEU241, PHE238, ASP307, GLU239, ASN292, GLU291, ILE165, PHE170, ALA186, VAL306, LEU294, LYS167, VAL222, SER242, MET240, GLY166, VAL173
+    4.5 - 6.0 A                                          PHE308, LEU207, ASN244, GLY168, LEU236, TYR243
+    6.0 - 8.0 A                                          ILE305, ILE293, GLY309, VAL185, LYS289, ILE187, HIS223, LEU295, LYS175, GLN172, ASP247, GLY171, LEU224, PRO290, VAL237, VAL174, ILE190, ASP287, SER169, HIS285, LEU164, ILE221, CYS296, LYS304
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (27 -> 28)
+analogue SMILES: Cc1nc2ccc(-c3cc(N)nc(N)c3)nc2n1CCOc1cccc(Br)n1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C17, C18 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)

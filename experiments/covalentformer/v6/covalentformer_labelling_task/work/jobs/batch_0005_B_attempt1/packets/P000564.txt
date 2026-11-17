@@ -1,0 +1,32 @@
+PAIR P000564   target O75164   tanimoto 0.340
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]cnc2cnccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR132.OH       A      3.41     - | polar/apolar packing
+C2    C  TYR177.CE1      A      3.41     - | hydrophobic contact
+C3    C  PHE185.CG       A      3.53     - | hydrophobic contact
+C4    C  ZN401.ZN        A      3.06     - | near ZN
+C5    C  ZN401.ZN        A      3.16     - | near ZN
+C6    C  TRP208.CH2      A      3.55     - | hydrophobic contact
+C7    C  PHE185.CD1      A      3.56     - | hydrophobic contact
+N1    N  TYR132.OH       A      2.64   118 | H-bond, good geometry (donor TYR132.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+N2    N  LYS241.NZ       A      2.97   127 | H-bond, good geometry (donor LYS241.NZ, ROTATABLE-H, acceptor 17 deg off, X-D..A 127 deg)
+N3    N  ZN401.ZN        A      2.21     - | METAL COORDINATION to ZN
+         HIS188.NE2             3.23    81 | polar partner: H-bond, good geometry (donor HIS188.NE2, FIXED-H, acceptor 45 deg off, X-D..A 81 deg)
+O     O  LYS206.NZ       A      2.72    89 | H-bond, good geometry (donor LYS206.NZ, ROTATABLE-H, acceptor 21 deg off, X-D..A 89 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN401*, TYR132, LYS206, LYS241, HIS188, HIS276, PHE185, TYR177, TRP208, ASN198, GLU190
+    4.5 - 6.0 A                                          ALA286, ASN280, SER184, SER288, ALA134, SER196, THR270, ASP135
+    6.0 - 8.0 A                                          ALA186, GLN262, LEU200, ALA277, GLY278, GLN73, ILE197, ASN284, PHE279, THR183, MET268, LEU44, SER207, GLU287, ILE71, PHE178, LEU176, THR189, TYR175, ASN290, GLY179, CYS285, GLN84, TYR199
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=c1[nH]cnc2c(CNCc3ccco3)nccc12
+EDIT: the analogue adds 8 heavy atoms to the input molecule (11 -> 19)
+site_of_change -- which rows above the edit touches:
+   C4     ATTACHMENT POINT (new group added here)

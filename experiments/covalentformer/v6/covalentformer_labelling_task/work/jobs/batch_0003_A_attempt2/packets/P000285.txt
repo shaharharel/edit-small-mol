@@ -1,0 +1,44 @@
+PAIR P000285   target Q6PL18   tanimoto 0.594
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-10-12, about 11 months BEFORE the analogue (deposited 2018-08-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)c1nc(NC(=O)[C@H]2CNCCN2)sc1-c1cncc(N)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASN1064.OD1     A      3.49     - | polar/apolar packing
+CA    C  ASN1064.OD1     A      3.33     - | polar/apolar packing
+CAA   C  VAL1013.CG2     A      3.69     - | hydrophobic contact
+CAE   C  VAL1013.CG2     A      4.00     - | hydrophobic contact
+CAF   C  VAL1018.CG2     A      3.68     - | hydrophobic contact
+CAG   C  VAL1008.CG2     A      3.29     - | hydrophobic contact
+CAH   C  ASP1071.OD1     A      3.29     - | polar/apolar packing
+CAI   C  ASP1071.OD1     A      3.25     - | polar/apolar packing
+CAS   C  VAL1008.O       A      3.68     - | polar/apolar packing
+CAU   C  ILE1074.CD1     A      3.20     - | hydrophobic contact
+CB    C  ASP1071.OD1     A      3.36     - | polar/apolar packing
+N     N  ASP1071.OD1     A      3.84     - | SALT BRIDGE to ASP1071.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+NAB   N  VAL1008.O       A      2.87   117 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+NAK   N  VAL1013.CG1     A      3.69     - | polar/apolar packing
+NAL   N  ASN1064.ND2     A      3.18   110 | H-bond, good geometry (donor ASN1064.ND2, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+NAM   N  ASP1071.OD1     A      2.68     - | SALT BRIDGE to ASP1071.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+NAO   N  ASN1064.OD1     A      2.68   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 116 deg)
+OAC   O  ASN1064.ND2     A      3.21   156 | H-bond, good geometry (donor ASN1064.ND2, ROTATABLE-H, acceptor 36 deg off, X-D..A 156 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAQ, CAT, CAV, CAW, O, SAP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN1064, ASP1071, VAL1008, ILE1074, TYR1063, VAL1018, VAL1013, ASP1068, ALA1060, LYS1011, TYR1021
+    4.5 - 6.0 A                                          PRO1012, ASP1014, GLY1070, ARG1007, PHE1009, ASN1059, ASP1066, GLU1017, THR1010, PRO1065
+    6.0 - 8.0 A                                          LEU1061, ASP1020, ILE1056, PRO1069, MET1029, ILE1025, ARG1072, ASP1030, PHE1006, ALA1078, ARG1075, GLU1062, PRO1015, CYS1057
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (24 -> 29)
+analogue SMILES: CC(=O)c1nc(NC(=O)[C@H]2CNCCN2)sc1-c1ccc(N2CCCC2=O)cc1
+site_of_change -- which rows above the edit touches:
+   CAE    ATTACHMENT POINT (new group added here)
+   CAF    ATTACHMENT POINT (new group added here)
+   NAB    CHANGED
+   NAK    CHANGED

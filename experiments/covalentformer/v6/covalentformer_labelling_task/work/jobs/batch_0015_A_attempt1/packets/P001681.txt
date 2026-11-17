@@ -1,0 +1,55 @@
+PAIR P001681   target O60885   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-05-16, about 14 months BEFORE the analogue (deposited 2020-07-29).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCS(=O)(=O)Nc1cc(-c2cn(C)c3c(=O)[nH]ccc23)cc2c1ccn2C(C)(c1ccccn1)c1ccccn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  LEU92.O         A      3.93     - | polar/apolar packing
+C13   C  TRP81.CH2       A      3.97     - | hydrophobic contact
+C14   C  LEU92.CD1       A      3.93     - | hydrophobic contact
+C15   C  LEU92.CD1       A      3.65     - | hydrophobic contact
+C17   C  PRO82.O         A      3.36     - | polar/apolar packing
+C18   C  VAL87.CG2       A      3.61     - | hydrophobic contact
+C19   C  ILE146.CG1      A      3.74     - | hydrophobic contact
+C22   C  ASN140.OD1      A      3.62     - | polar/apolar packing
+C23   C  ASN140.ND2      A      3.54     - | polar/apolar packing
+C24   C  LEU92.CD1       A      3.53     - | hydrophobic contact
+C25   C  LEU92.CD1       A      3.69     - | hydrophobic contact
+C26   C  PRO82.O         A      3.44     - | polar/apolar packing
+C27   C  TRP81.O         A      3.49     - | polar/apolar packing
+C28   C  LEU92.CD2       A      3.62     - | hydrophobic contact
+C29   C  TRP81.CZ3       A      3.48     - | hydrophobic contact
+C30   C  TRP81.CH2       A      3.52     - | hydrophobic contact
+C4    C  TRP81.CH2       A      3.74     - | hydrophobic contact
+C5    C  MET149.SD       A      3.82     - | polar/apolar packing
+C6    C  ASP145.OD1      A      3.71     - | polar/apolar packing
+C7    C  ASP145.OD1      A      3.35     - | polar/apolar packing
+C9    C  LEU92.CD2       A      3.89     - | hydrophobic contact
+N2    N  LEU92.CD2       A      3.92     - | polar/apolar packing
+N3    N  TRP81.CH2       A      3.75     - | polar/apolar packing
+N4    N  VAL87.CG2       A      3.56     - | polar/apolar packing
+N5    N  ASN140.OD1      A      2.92   120 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 25 deg off, X-D..A 120 deg)
+O1    O  ASN140.ND2      A      2.84   123 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+O2    O  ASP88.N         A      2.88   117 | H-bond, good geometry (donor ASP88.N, FIXED-H, acceptor 8 deg off, X-D..A 117 deg)
+O3    O  LYS91.NZ        A      2.99    95 | H-bond, good geometry (donor LYS91.NZ, ROTATABLE-H, acceptor 14 deg off, X-D..A 95 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C11, C12, C16, C2, C20, C21, C3, C8, N1, N6, S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, ASP88, LYS91, ASP145, PRO82, TRP81, LEU92, VAL87, PRO86, PHE83, ILE146, GLN85, MET149, TYR139, CYS136, TYR97, LEU94
+    4.5 - 6.0 A                                          GLN84, ASN135, ALA89, MET132
+    6.0 - 8.0 A                                          ASN93, MET105, TYR137, ALA80, VAL147, ILE101, ASP144, ALA150, ASP106, TYR98, PHE79, PHE133, VAL90, ILE138, ASN44, LYS141, THR134
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (40 -> 44)
+analogue SMILES: CCS(=O)(=O)Nc1cc(-c2cc(NC3CCNCC3)c(=O)n(C)c2)cc2c1ccn2C(C)(c1ccccn1)c1ccccn1
+site_of_change -- which rows above the edit touches:
+   C19    ATTACHMENT POINT (new group added here)
+   C21    CHANGED
+   C22    CHANGED
+   N4     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N5     CHANGED

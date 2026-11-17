@@ -1,0 +1,35 @@
+PAIR P002062   target A0A861B9Z9   tanimoto 0.568
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-10-25, about 17 months BEFORE the analogue (deposited 2026-03-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1ccc2c3c([nH]c2c1)CNCC3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLU200.OE2      A      3.75     - | polar/apolar packing
+C11   C  LEU199.CB       A      3.86     - | hydrophobic contact
+C2    C  GLU200.OE2      A      3.12     - | polar/apolar packing
+C3    C  LEU196.O        A      3.45     - | polar/apolar packing
+C4    C  PHE524.CZ       A      3.55     - | hydrophobic contact
+C5    C  PHE524.CE2      A      3.48     - | hydrophobic contact
+C6    C  PHE524.CE2      A      3.53     - | hydrophobic contact
+C7    C  MET216.CE       A      3.47     - | hydrophobic contact
+C8    C  MET216.CE       A      3.77     - | hydrophobic contact
+C9    C  LEU215.O        A      3.00     - | polar/apolar packing
+N1    N  MET216.O        A      2.82   111 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 31 deg off, X-D..A 111 deg)
+N2    N  LEU215.O        A      2.74    85 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 44 deg off, X-D..A 85 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU215, MET216, GLU200, LEU196, PHE524, PRO219, LEU199, THR373, PHE372, LEU183, SER523
+    4.5 - 6.0 A                                          ASP516, MET217, LYS587, ASP197, SER218, GLN500, VAL220, ARG214
+    6.0 - 8.0 A                                          PRO250, GLN198, THR195, ASP184, ALA256, VAL187, TRP515, ASP213, PHE430, LEU254, SER201, LYS258, VAL497, TYR212, ILE504, GLY374, THR181, VAL189, HIS517, ALA512
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (13 -> 14)
+analogue SMILES: Brc1cccc2c3c([nH]c12)CNCC3
+site_of_change -- which rows above the edit touches:
+   C8     ATTACHMENT POINT (new group added here)

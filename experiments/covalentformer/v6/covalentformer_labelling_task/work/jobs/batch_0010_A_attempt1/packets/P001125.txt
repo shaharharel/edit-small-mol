@@ -1,0 +1,47 @@
+PAIR P001125   target A0A3Q0KSG2   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-03-17, 32 days BEFORE the analogue (deposited 2021-04-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1ccc(NC(=O)Nc2ccc(F)cc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  HIS117.CE1      AAA    3.49     - | hydrophobic contact
+C10   C  GLN115.NE2      AAA    3.31     - | polar/apolar packing
+C14   C  GLN115.NE2      AAA    3.63     - | polar/apolar packing
+C15   C  GLN115.NE2      AAA    2.87     - | polar/apolar packing
+C2    C  LEU230.CD2      AAA    3.44     - | hydrophobic contact
+C3    C  GLN115.OE1      AAA    3.47     - | polar/apolar packing
+C4    C  LEU230.CD2      AAA    3.89     - | hydrophobic contact
+C5    C  THR232.OG1      AAA    3.45     - | polar/apolar packing
+C6    C  THR232.OG1      AAA    3.23     - | polar/apolar packing
+C8    C  GLN115.OE1      AAA    3.15     - | polar/apolar packing
+F13   F  SER155.N        AAA    3.54     - | polar/apolar packing
+N1    N  ZN401.ZN        AAA    1.91     - | METAL COORDINATION to ZN
+         HIS117.NE2             2.60   101 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 101 deg)
+N7    N  GLN115.OE1      AAA    3.76     - | polar/apolar packing
+N9    N  GLN115.NE2      AAA    3.44     - | polar contact [INCOMPAT: ligand both vs GLN donor]
+O1    O  ZN401.ZN        AAA    2.77     - | METAL COORDINATION to ZN
+         HIS117.NE2             2.96    72 | polar partner: H-bond, good geometry (donor HIS117.NE2, FIXED-H, acceptor 56 deg off, X-D..A 72 deg)
+O2    O  THR231.N        AAA    2.78   111 | H-bond, good geometry (donor THR231.N, FIXED-H, acceptor 21 deg off, X-D..A 111 deg)
+O8    O  GLN115.OE1      AAA    2.33     - | short polar [SHORT 2.33 uncertain]
+S1    S  ZN401.ZN        AAA    2.93     - | near ZN [CLOSE 2.93/3.8 uncertain]
+         HIS117.NE2             3.31    82 | polar partner: H-bond, good geometry (donor HIS117.NE2, FIXED-H, acceptor 44 deg off, X-D..A 82 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN401*, GLN115, HIS117, THR231, THR232, HIS142, LEU230, VAL144, ILE158, SER155, HIS119, TRP241, PRO154, VAL166, GLU129, SER229, ILE114
+    4.5 - 6.0 A                                          GLU91, LEU164, VAL239, PRO233, GLU156
+    6.0 - 8.0 A                                          TYR27, ILE143, SER51, SER153, HIS88, PRO234, LEU167, GLY141, CYS235, ALA157, LYS93, PHE118, SER145, THR236, HIS130, TRP25, PHE146, PRO52, MET116, SER89, GLY159, GLU140, ASN275, ALA165, ARG96, ARG277, ASN86, GLY168
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (21 -> 23)
+analogue SMILES: NS(=O)(=O)c1ccc(CCNC(=O)Nc2ccc(I)cc2)cc1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 6 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O1, O2 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   C4     ATTACHMENT POINT (new group added here)
+   F13    CHANGED
+   N7     ATTACHMENT POINT (new group added here)

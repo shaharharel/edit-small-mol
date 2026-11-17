@@ -1,0 +1,44 @@
+PAIR P001703   target Q9NZ08   tanimoto 0.741
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-08-22, 1 day BEFORE the analogue (deposited 2024-08-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CN1C(=O)CSc2ccccc21)NC1(C(=O)O)CCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LYS685.NZ       A      3.57     - | polar/apolar packing
+C10   C  GLN881.NE2      A      3.45     - | polar/apolar packing
+C12   C  ASN678.OD1      A      3.71     - | polar/apolar packing
+C13   C  ASN678.OD1      A      3.24     - | polar/apolar packing
+C14   C  ILE681.CD1      A      3.76     - | hydrophobic contact
+C16   C  ILE681.CG2      A      3.96     - | hydrophobic contact
+C2    C  ARG807.NH1      A      3.99     - | polar/apolar packing
+C3    C  LEU733.CD2      A      3.62     - | hydrophobic contact
+C4    C  LEU733.CD2      A      3.87     - | hydrophobic contact
+C5    C  GLN730.OE1      A      3.86     - | polar/apolar packing
+C6    C  TYR684.OH       A      3.27     - | polar/apolar packing
+C8    C  ARG841.NH2      A      3.97     - | polar/apolar packing
+C9    C  GLN881.NE2      A      3.59     - | polar/apolar packing
+O     O  LYS685.NZ       A      2.80     - | SALT BRIDGE to LYS685.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1    O  TYR684.OH       A      2.66   112 | H-bond, good geometry (donor TYR684.OH, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+O2    O  ILE681.CG2      A      3.19     - | polar/apolar packing
+         LYS685.NZ              3.95     - | polar partner: polar/apolar packing
+O3    O  GLN881.NE2      A      2.92   136 | H-bond, good geometry (donor GLN881.NE2, ROTATABLE-H, acceptor 16 deg off, X-D..A 136 deg)
+S     S  PRO682.CG       A      3.94     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C11, C15, C7, N, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR684, LYS685, ARG807, GLN881, ARG841, ILE681, ASN678, LEU733, PHE803, HIS738, GLN730, PRO682, LEU734, LEU677, VAL737
+    4.5 - 6.0 A                                          GLU688, PRO843, PHE674, LYS700, GLU679, ASN842
+    6.0 - 8.0 A                                          LYS689, LEU838, ALA735, THR837, ASN880, MET683, LEU680, LEU703, SER729, GLY840, GLY676, GLN675, LEU732, GLY877, LEU731, ALA773, LEU769, LEU686, ASP406, GLU409, CYS736
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+analogue SMILES: O=C(CN1C(=O)CSc2ccc(Cl)cc21)NC1(C(=O)O)CCCCC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C2, C6 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)

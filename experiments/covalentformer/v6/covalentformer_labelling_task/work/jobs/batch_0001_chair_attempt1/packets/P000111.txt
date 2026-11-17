@@ -1,0 +1,38 @@
+PAIR P000111   target P62623   tanimoto 0.581
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=P(O)(O)OP(=O)(O)OCC/C=C/O
+SUSPECT RESIDUES: SF4317 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  SF4317.FE3      A      2.79     - | near FE [CLOSE 2.79/3.7 uncertain]
+C27   C  HIS74.CD2       A      3.56     - | hydrophobic contact
+C28   C  VAL15.CG2       A      3.42     - | hydrophobic contact
+C30   C  SF4317.FE3      A      2.82     - | near FE [CLOSE 2.82/3.7 uncertain]
+O14   O  HIS41.N         A      2.63   118 | H-bond, good geometry (donor HIS41.N, FIXED-H, acceptor 9 deg off, X-D..A 118 deg)
+O15   O  SER269.OG       A      2.71   106 | H-bond, good geometry (donor SER269.OG, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+O16   O  HIS74.NE2       A      3.36    85 | H-bond, good geometry (donor HIS74.NE2, FIXED-H, acceptor 41 deg off, X-D..A 85 deg)
+O18   O  ASN227.N        A      2.82   116 | H-bond, good geometry (donor ASN227.N, FIXED-H, acceptor 13 deg off, X-D..A 116 deg)
+O19   O  HIS124.NE2      A      2.95     - | SALT BRIDGE to HIS124.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O20   O  HIS41.ND1       A      2.76     - | SALT BRIDGE to HIS41.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O29   O  ASN227.ND2      A      3.30   157 | H-bond, good geometry (donor ASN227.ND2, ROTATABLE-H, acceptor 36 deg off, X-D..A 157 deg)
+O33   O  SF4317.FE3      A      2.14     - | METAL COORDINATION to FE in SF4317 [SUSPECT SF4317 x2]
+         THR167.OG1             2.93   147 | polar partner: H-bond, good geometry (donor THR167.OG1, ROTATABLE-H, acceptor 38 deg off, X-D..A 147 deg)
+P13   P  ASN227.ND2      A      3.70     - | polar/apolar packing
+P17   P  HIS124.NE2      A      3.43     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SF4317*, HIS41, SER225, SER269, HIS74, SER226, ASN227, HIS124, THR167, GLU126, VAL15, VAL40, ASN224, THR168, VAL99
+    4.5 - 6.0 A                                          ALA73, ALA268, SER228, GLN166, CYS12, VAL39, ASN42, CYS96, CYS197
+    6.0 - 8.0 A                                          GLU38, PRO125, THR200, GLY267, ALA270, GLY14, SER222, GLY75, ASN229, LEU98, ARG230, GLY221, LEU169, SER72, LYS223, ALA18, THR95, VAL127, ASP16
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=CCCCOP(=O)(O)OP(=O)(O)O
+EDIT: same heavy-atom count as the input molecule (14): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C13    CHANGED
+   C30    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O33    CHANGED

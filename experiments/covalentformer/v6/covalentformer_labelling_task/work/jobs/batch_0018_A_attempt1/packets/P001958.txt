@@ -1,0 +1,38 @@
+PAIR P001958   target A0A022MRT4   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-08-12, about 4 months BEFORE the analogue (deposited 2019-12-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1c(O)cccc1C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  THR135.CG2      A      3.48     - | hydrophobic contact
+C2    C  THR135.CG2      A      3.32     - | hydrophobic contact
+C3    C  GLY237.C        A      3.71     - | hydrophobic contact
+C4    C  GLU235.OE2      A      3.19     - | polar/apolar packing
+C5    C  GLU235.OE2      A      3.21     - | polar/apolar packing
+C6    C  LEU138.CD2      A      3.42     - | hydrophobic contact
+C7    C  THR135.CG2      A      3.44     - | hydrophobic contact
+N10   N  ANP503.C8       A      3.28     - | contact with cofactor ANP
+         ANP503.N7              3.43     - | polar partner: contact with cofactor ANP
+O11   O  GLU235.OE2      A      2.45   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+O8    O  THR135.CG2      A      3.62     - | polar/apolar packing
+         ANP503.O5'             3.81     - | polar partner: contact with cofactor ANP
+O9    O  ANP503.O5'      A      3.04     - | contact with cofactor ANP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU235, ANP503*, THR135, GLY237, LEU138, ALA211, THR239, SER238, ILE134, ALA212, TYR236, THR243, TRP178, GLY242
+    4.5 - 6.0 A                                          LYS418(B), SER88, PHE111, THR210
+    6.0 - 8.0 A                                          ALA245, ILE244, MG510*, GLU213, VAL133, SER87, GLU240, THR241, LYS114, GLU234, LEU107, GLU86, GLY136, THR128, ALA139, ARG110, ASN180, PRO129, TYR99, MET253, LEU297
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (11 -> 10)
+analogue SMILES: O=C(O)c1ccccc1O
+site_of_change -- which rows above the edit touches:
+   C1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N10    CHANGED
+   O11    CHANGED

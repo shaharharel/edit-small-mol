@@ -1,0 +1,43 @@
+PAIR P001406   target O08760   tanimoto 0.519
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-12-03, about 3 months BEFORE the analogue (deposited 2022-03-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(Nc1noc2c1CCCC2)[C@@H]1CC12CCC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLY42.O         AAA    3.57     - | polar/apolar packing
+C04   C  GLY42.O         AAA    3.71     - | polar/apolar packing
+C07   C  MET257.CE       AAA    3.96     - | hydrophobic contact
+C08   C  MET257.CE       AAA    3.47     - | hydrophobic contact
+C09   C  MET257.CE       AAA    3.46     - | hydrophobic contact
+C10   C  ALA316.CB       AAA    3.63     - | hydrophobic contact
+C11   C  LEU256.CD2      AAA    3.60     - | hydrophobic contact
+C12   C  GLN315.OE1      AAA    3.57     - | polar/apolar packing
+C13   C  GLY42.O         AAA    3.52     - | polar/apolar packing
+C14   C  SER147.CB       AAA    3.52     - | hydrophobic contact
+C16   C  ASN150.O        AAA    4.00     - | polar/apolar packing
+C18   C  ILE152.CG1      AAA    3.38     - | hydrophobic contact
+N03   N  GLY42.O         AAA    2.70   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 115 deg)
+N05   N  LYS249.NZ       AAA    3.50   125 | H-bond, good geometry (donor LYS249.NZ, ROTATABLE-H, acceptor 15 deg off, X-D..A 125 deg)
+O01   O  LYS249.NZ       AAA    2.66   129 | H-bond, good geometry (donor LYS249.NZ, ROTATABLE-H, acceptor 19 deg off, X-D..A 129 deg)
+O06   O  PRO266.CB       AAA    3.54     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C15, C17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS249, GLY42, ILE152, MET257, SER147, PRO266, GLN315, LEU256, PHE319, ALA316, GLN43, PHE144, GLY312, ILE155, PHE45, ASN150, CYS253, SER41, LEU132
+    4.5 - 6.0 A                                          ASN151, ASP268, VAL271
+    6.0 - 8.0 A                                          LEU323, VAL267, TRP313, VAL317, SER148, VAL265, SER320, ALA264, SER143, ARG131, HIS270, CYS146, ALA153, VAL130, ALA314, ASN149, ALA311, ASP252, SER44, GLN135, LEU318, VAL38, LEU133, LEU37
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (18 -> 20)
+analogue SMILES: O=C(Nc1noc2c1CCCC2)[C@@H]1Cc2ccccc21
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C16 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C14    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C15    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C16    ATTACHMENT POINT (new group added here)
+   C17    ATTACHMENT POINT (new group added here)

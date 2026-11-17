@@ -1,0 +1,44 @@
+PAIR P002173   target O95696   tanimoto 0.795
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc2c(cc1N1C(=O)c3cccc4cccc(c34)C1=O)n(C)c(=O)n2C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  PHE648.CE1      B      3.66     - | hydrophobic contact
+CAC   C  ILE586.CG2      B      3.65     - | hydrophobic contact
+CAD   C  ASN642.ND2      B      3.71     - | polar/apolar packing
+CAG   C  ASN642.OD1      B      3.56     - | polar/apolar packing
+CAH   C  PHE648.CE1      B      3.63     - | hydrophobic contact
+CAI   C  PHE648.CE1      B      3.77     - | hydrophobic contact
+CAJ   C  PHE648.CE1      B      3.91     - | hydrophobic contact
+CAK   C  GLU595.CB       B      3.94     - | hydrophobic contact
+CAL   C  PHE648.CE1      B      3.89     - | hydrophobic contact
+CAP   C  GLN589.NE2      B      3.45     - | polar/apolar packing
+CAQ   C  GLN589.CG       B      3.64     - | hydrophobic contact
+CAR   C  GLN589.CG       B      3.51     - | hydrophobic contact
+CAS   C  GLN589.CD       B      3.43     - | hydrophobic contact
+CAT   C  GLN589.NE2      B      3.39     - | polar/apolar packing
+CAV   C  ALA584.O        B      3.57     - | polar/apolar packing
+CAW   C  ARG585.O        B      3.71     - | polar/apolar packing
+CAX   C  GLN589.NE2      B      3.72     - | polar/apolar packing
+CAY   C  GLN589.NE2      B      3.21     - | polar/apolar packing
+CBB   C  ILE586.O        B      3.50     - | polar/apolar packing
+NAB   N  VAL591.CG2      B      3.53     - | polar/apolar packing
+OAE   O  ASN642.ND2      B      2.83   133 | H-bond, good geometry (donor ASN642.ND2, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+OAO   O  SER592.N        B      2.92   113 | H-bond, good geometry (donor SER592.N, FIXED-H, acceptor 16 deg off, X-D..A 113 deg)
+OBA   O  PHE648.CE1      B      3.55     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAN, CAU, CAZ, NAF, NAM
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN642, SER592, GLN589, ILE586, VAL591, PHE648, TYR641, ALA584, ARG585, PHE587, PRO590, VAL596, CYS638, GLU595
+    4.5 - 6.0 A                                          TYR599, ASN637
+    6.0 - 8.0 A                                          LEU593, ILE634, ARG644(A), ALA588, MET639, MET607, TYR649, VAL647, ASP582, ILE603, PRO583, ALA652, ALA651, LYS594, ASP608, LYS640, THR646, ASP598, ILE635
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc2c(cc1N1C(=O)c3cccc4cc(O)cc(c34)C1=O)n(C)c(=O)n2C
+EDIT: the analogue adds 1 heavy atoms to the input molecule (28 -> 29)
+site_of_change -- which rows above the edit touches:
+   CAR    ATTACHMENT POINT (new group added here)

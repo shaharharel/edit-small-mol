@@ -1,0 +1,41 @@
+PAIR P001576   target Q6P988   tanimoto 0.623
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccccc1OCC(=O)Nc1ccc2cnccc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  THR236.OG1      A      3.75     - | polar/apolar packing
+C1    C  PHE268.CD2      A      3.52     - | hydrophobic contact
+C10   C  TRP128.CG       A      3.66     - | hydrophobic contact
+C11   C  TRP128.CE3      A      3.61     - | hydrophobic contact
+C12   C  TRP128.CH2      A      3.73     - | hydrophobic contact
+C13   C  TRP128.CH2      A      3.56     - | hydrophobic contact
+C14   C  TRP128.CZ2      A      3.69     - | hydrophobic contact
+C15   C  TRP128.CZ2      A      3.45     - | hydrophobic contact
+C16   C  TRP128.CE2      A      3.41     - | hydrophobic contact
+C17   C  TRP128.NE1      A      3.39     - | polar/apolar packing
+C2    C  ILE291.CD1      A      3.45     - | hydrophobic contact
+C3    C  PHE268.CB       A      3.52     - | hydrophobic contact
+C4    C  PHE268.CG       A      3.34     - | hydrophobic contact
+C5    C  PHE268.CD2      A      3.54     - | hydrophobic contact
+C6    C  PHE268.CE2      A      3.41     - | hydrophobic contact
+C7    C  PHE268.CZ       A      3.80     - | hydrophobic contact
+C8    C  TRP128.CD1      A      3.81     - | hydrophobic contact
+C9    C  TRP128.CD1      A      3.55     - | hydrophobic contact
+N     N  TRP128.CD1      A      3.72     - | polar/apolar packing
+N1    N  TRP128.CH2      A      3.64     - | polar/apolar packing
+O     O  PHE268.CE2      A      3.74     - | polar/apolar packing
+O1    O  TYR129.CE2      A      3.45     - | polar/apolar packing
+         TRP128.NE1             3.95     - | polar partner: polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE268, TRP128, TYR129, ILE291, THR345, VAL346, THR236, VAL187, PHE320, PRO287, ALA342, PHE319
+    4.5 - 6.0 A                                          SER232, ALA233, ILE283, GLN343, LEU269, GLY266, HIS389, THR282
+    6.0 - 8.0 A                                          GLY127, THR288, SER265, CYS285, HIS350, ASP270, GLY237, ASN348, TRP267, LEU240, TRP298, GLU341, TRP316, ASP340, GLY321, MET143, GLY234, ALA286, ALA290, TYR182, THR284, ASP347, ASP186, GLY235, ARG139
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+analogue SMILES: O=C(COc1cccc(Cl)c1)Nc1ccc2cnccc2c1
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

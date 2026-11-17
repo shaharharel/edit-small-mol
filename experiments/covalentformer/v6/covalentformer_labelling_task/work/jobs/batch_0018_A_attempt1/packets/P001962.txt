@@ -1,0 +1,68 @@
+PAIR P001962   target C3W5S0   tanimoto 0.533
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-06-27, 7 days BEFORE the analogue (deposited 2017-07-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc2c(cc1OC)CC(NC(=O)c1nc([C@@H]3CCCN3C(=O)CSc3ccccc3Cl)[nH]c(=O)c1O)C2
+SUSPECT RESIDUES: MN201, MN202 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  MN201.MN        A      2.72     - | near MN [CLOSE 2.72/3.8 uncertain]
+C10   C  TYR24.CD1       A      3.51     - | hydrophobic contact
+C18   C  LYS34.NZ        A      3.38     - | polar/apolar packing
+C19   C  LYS34.NZ        A      3.49     - | polar/apolar packing
+C2    C  MN201.MN        A      2.89     - | near MN [CLOSE 2.89/3.8 uncertain]
+C20   C  LYS34.NZ        A      3.34     - | polar/apolar packing
+C23   C  ALA20.CB        A      3.81     - | hydrophobic contact
+C24   C  ILE38.CD1       A      3.42     - | hydrophobic contact
+C25   C  ILE38.CD1       A      3.69     - | hydrophobic contact
+C3    C  MN202.MN        A      3.49     - | near MN [SUSPECT MN202 x3]
+C4    C  MN202.MN        A      2.99     - | near MN [CLOSE 2.99/3.8 uncertain]
+C6    C  TYR24.OH        A      3.36     - | polar/apolar packing
+C7    C  TYR24.OH        A      3.66     - | polar/apolar packing
+C8    C  TYR24.CZ        A      3.53     - | hydrophobic contact
+CL1   Cl GLU26.CG        A      3.80     - | hydrophobic contact
+N1    N  MN202.MN        A      4.16     - | no contact within 4.0 A (nearest protein atom is 4.16 A away) [SUSPECT MN202 x3]
+N2    N  MN202.MN        A      4.83     - | no contact within 4.0 A (nearest protein atom is 4.83 A away) [SUSPECT MN202 x3]
+N4    N  MN201.MN        A      4.03     - | no contact within 4.0 A (nearest protein atom is 4.03 A away) [SUSPECT MN201 x3]
+O1    O  MN201.MN        A      1.98     - | METAL COORDINATION to MN [SHORT 1.98/2.05 uncertain]
+         HIS41.NE2              2.78   120 | polar partner: H-bond, good geometry (donor HIS41.NE2, FIXED-H, acceptor 58 deg off, X-D..A 120 deg)
+O2    O  MN202.MN        A      2.02     - | METAL COORDINATION to MN [SHORT 2.02/2.05 uncertain]
+         ASP108.OD1             2.87   178 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 58 deg off, X-D..A 178 deg)
+O5    O  MN202.MN        A      1.97     - | METAL COORDINATION to MN [SHORT 1.97/2.05 uncertain]
+         GLU80.OE1              3.09     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O6    O  LYS34.NZ        A      2.66   113 | H-bond, good geometry (donor LYS34.NZ, ROTATABLE-H, acceptor 3 deg off, X-D..A 113 deg)
+S1    S  LYS34.NZ        A      2.62   139 | H-bond, good geometry (donor LYS34.NZ, ROTATABLE-H, acceptor 30 deg off, X-D..A 139 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C13, C14, C15, C16, C17, C21, C22, C26, C27, C28, C5, C9, N3, O3, O4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN202*, MN201*, LYS34, HIS41, GLU119, ASP108, ILE120, GLU80, TYR24, ILE38, ALA20, GLU26, MET21, TYR130, LEU106, GLY121
+    4.5 - 6.0 A                                          VAL122, PRO107, ALA17, CYS45
+    6.0 - 8.0 A                                          PHE105, LYS22, GLY25, LYS19, GLU23, TRP88, GLY81, LEU16, ARG84, GLU31, LYS137, ILE118, LYS134, ALA37, GLU18, ILE79, ASP27, HIS146, PHE35, LEU42, ARG82, LEU109, GLU133
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (40 -> 35)
+analogue SMILES: O=C(NCCc1ccccc1)c1nc([C@@H]2CCCN2C(=O)COc2ccccc2Cl)[nH]c(=O)c1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C7 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C12    CHANGED
+   C15    CHANGED
+   C19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     CHANGED
+   C6     CHANGED
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O3     CHANGED
+   O4     CHANGED
+   S1     CHANGED

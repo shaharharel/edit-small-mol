@@ -1,0 +1,85 @@
+16,244 rows -> 2243 selected (both SMILES, an A accession, not a surrogate pocket, direction_basis in explicit/scheme_order/potency)
+   reason_type: {'post_hoc_explanation': 205, 'observation_only': 452, 'explicit_design_intent': 1586}
+   B has a deposited structure: 554 of 2243
+targets: 2854 from the PDB sweep, 107569 more from v2_entry_meta
+A-side accessions: 620 distinct, 1 not in the mirror
+  downloaded 0/1
+reading 620 mmCIFs on 16 workers ...
+CCD cache +579 from 2 given extension file(s)
+candidate het components: 746 distinct, 4 with no definition in the CCD cache
+  parsing components.cif.gz for them ...
+  extracted 0/4 definitions -> /private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-mol-experiments-covalentformer-v6/e7d0227f-d8cc-4a6f-9427-248ac8e8a8d7/scratchpad/val5/ccd_atoms_ext_intent.json
+  CCD cache 8933 -> 8933 (+0)
+
+==============================================================================
+SITE_OF_CHANGE VALIDATION
+==============================================================================
+selected pairs carrying a pdb_id_b: 554
+B-side accessions: 523 distinct, 1 not in the mirror
+  downloaded 0/1
+  CCD +0 for the B-side entries
+comparable pairs (both components resolve, A nameable): 409
+    skipped: A's component does not resolve                       107
+    skipped: B's component does not resolve in B's entry          30
+    skipped: isotope-only or duplicate edit (dropped by the builder too) 5
+    skipped: A's atoms cannot be named from its component         2
+    skipped: an mmCIF is missing                                  1
+  25/409
+  50/409
+  75/409
+  100/409
+  125/409
+  150/409
+  175/409
+  200/409
+  225/409
+  250/409
+  275/409
+  300/409
+  325/409
+  350/409
+  375/409
+  400/409
+
+built both ways on 405 of 409 pairs
+    not built: no CCD graph for B                                   4
+
+LABEL-SIDE INVARIANCE (does passing B's crystal change the site of change?)
+    unchanged on 405 of 405; CHANGED on 0
+
+PAPER B vs DEPOSITED B, as molecules
+    A CCD graph has no stereochemistry and no formal charges, so a canonical-SMILES
+    difference is usually not a structural one. Stratified:
+      identical                  234  (57.8%)
+      stereochemistry only       146  (36.0%)
+      protonation / tautomer / salt form only 25  (6.2%)
+    Only a DIFFERENT MOLECULE forces a drop: the pair would be describing an edit
+    nobody made. Stereo and protonation differences are cosmetic here -- the edit is
+    still the edit -- but a rate quoted over them overstates the result, so the
+    strata are reported apart.
+
+    PAIRS TO DROP on this ground: 0
+
+    8 of the 405 have an EMPTY site of change on BOTH sides. Those agree, but they
+    are pairs the builder DROPS (rules 1c/1d/1e need a site), so the rate that matters
+    is the one over the 397 that would actually ship.
+
+  pairs that would SHIP  (n=397)
+    identical atom set AND identical roles: 397  (100.0%)
+    identical atom set, roles may differ:   397  (100.0%)
+    mean per-pair atom Jaccard:             1.000
+
+  where the two B molecules differ cosmetically  (n=163)
+    identical atom set AND identical roles: 163  (100.0%)
+    identical atom set, roles may differ:   163  (100.0%)
+    mean per-pair atom Jaccard:             1.000
+
+  every comparable pair, shipped or dropped  (n=405)
+    identical atom set AND identical roles: 405  (100.0%)
+    identical atom set, roles may differ:   405  (100.0%)
+    mean per-pair atom Jaccard:             1.000
+
+FAILURE CASES (0 of 405), worst first:
+
+wrote /private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-mol-experiments-covalentformer-v6/e7d0227f-d8cc-4a6f-9427-248ac8e8a8d7/scratchpad/val5/site_of_change_validation.json
+

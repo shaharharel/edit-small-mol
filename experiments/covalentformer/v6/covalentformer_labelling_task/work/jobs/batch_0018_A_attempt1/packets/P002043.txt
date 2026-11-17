@@ -1,0 +1,49 @@
+PAIR P002043   target P00734   tanimoto 0.537
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-10-13, 28 days BEFORE the analogue (deposited 2019-11-10).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccc(CNC(=O)[C@@H]2CCCN2C(=O)[C@H](N)Cc2ccccc2)cn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY216.O        H      3.61     - | polar/apolar packing
+C1    C  GLY216.O        H      3.74     - | polar/apolar packing
+C10   C  SER214.O        H      3.76     - | polar/apolar packing
+C11   C  SER195.OG       H      3.05     - | polar/apolar packing
+C12   C  CYS191.C        H      3.97     - | hydrophobic contact
+C13   C  GLU192.OE2      H      3.42     - | polar/apolar packing
+C14   C  GLY219.O        H      3.37     - | polar/apolar packing
+C15   C  ALA190.O        H      3.46     - | polar/apolar packing
+C16   C  CYS191.O        H      3.91     - | polar/apolar packing
+C17   C  HIS57.CD2       H      3.50     - | hydrophobic contact
+C18   C  TYR60.CZ        H      3.57     - | hydrophobic contact
+C19   C  TRP60.CH2       H      3.74     - | hydrophobic contact
+C4    C  TYR60.OH        H      3.66     - | polar/apolar packing
+C5    C  GLU97.O         H      3.52     - | polar/apolar packing
+C6    C  LEU99.CG        H      3.75     - | hydrophobic contact
+C7    C  TRP215.CB       H      3.65     - | hydrophobic contact
+C8    C  GLY216.O        H      3.76     - | polar/apolar packing
+C9    C  SER214.O        H      3.70     - | polar/apolar packing
+N     N  GLY216.O        H      2.78   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+N2    N  SER214.O        H      2.87   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 116 deg)
+N3    N  GLY219.O        H      2.74   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 111 deg)
+N4    N  ALA190.O        H      3.34     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+O     O  GLU192.CG       H      3.84     - | polar/apolar packing
+O1    O  GLY216.O        H      3.08     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C3, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY219, GLY216, SER214, ASP189, SER195, ALA190, TRP215, GLU192, HIS57, GLU97, TYR60, TRP60, LEU99, CYS220, CYS191, ILE174, VAL213, ASN98, GLU217
+    4.5 - 6.0 A                                          ASP221, GLY193, GLY226, TYR225, ASP194, TRP96
+    6.0 - 8.0 A                                          PHE227, ASN95, ARG97, ASP102, GLY196, TYR94, TYR228, ASP100, MET180, LYS60, VAL17, CYS58, ARG221, PRO60, GLU146, LYS224, THR172, ALA55, ARG175, CYS42, LEU60
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (27 -> 32)
+analogue SMILES: N[C@@H](C(=O)N1CCC[C@H]1C(=O)NCc1ccncc1)C(c1ccccc1)c1ccccc1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C12    MOVED (this atom is kept but its attachment point differs in the analogue)
+   N3     CHANGED

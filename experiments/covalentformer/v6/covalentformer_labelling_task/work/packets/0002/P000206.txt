@@ -1,0 +1,46 @@
+PAIR P000206   target A0A045IAS2   tanimoto 0.656
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-05-08, about 7 months BEFORE the analogue (deposited 2022-12-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]cnc2c(Sc3ccc(Br)cc3/C=C/P(=O)(O)O)c[nH]c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br LEU247.CD1      A      3.41     - | hydrophobic contact
+C1    C  TYR188.CD1      A      3.58     - | hydrophobic contact
+C10   C  SER36.OG        A      3.72     - | polar/apolar packing
+C11   C  TYR188.OH       A      3.42     - | polar/apolar packing
+C12   C  TYR188.OH       A      3.54     - | polar/apolar packing
+C14   C  SER36.OG        A      3.47     - | polar/apolar packing
+C2    C  GLU189.OE2      A      3.03     - | polar/apolar packing
+C3    C  VAL205.O        A      3.52     - | polar/apolar packing
+C4    C  GLY122.N        A      3.48     - | polar/apolar packing
+C6    C  THR230.OG1      A      3.36     - | polar/apolar packing
+C9    C  SER36.OG        A      3.38     - | polar/apolar packing
+N1    N  GLU189.OE1      A      2.64   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 7 deg off, X-D..A 110 deg)
+N2    N  MET207.CE       A      3.47     - | polar/apolar packing
+         VAL205.O               3.58     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs VAL acceptor]
+N3    N  ASN231.OD1      A      2.91   123 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 4 deg off, X-D..A 123 deg)
+O1    O  SER208.OG       A      2.58    96 | H-bond, good geometry (donor SER208.OG, ROTATABLE-H, acceptor 14 deg off, X-D..A 96 deg)
+O2    O  ALA120.N        A      2.99   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 119 deg)
+O3    O  HIS90.NE2       A      2.60     - | SALT BRIDGE to HIS90.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  ASN231.ND2      A      3.00   123 | H-bond, good geometry (donor ASN231.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+P1    P  ARG88.NH1       A      3.45     - | polar/apolar packing
+S1    S  ALA120.O        A      3.62     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C5, C7, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER208, HIS90, GLU189, ASN231, ALA120, GLY35, ARG88, ASN119, GLY122, THR230, SER36, LEU247, TYR188, MET207, VAL205, GLY206, ALA121, VAL246, PHE153(B), HIS243, LEU241, TYR92, GLY37, ALA233, THR118
+    4.5 - 6.0 A                                          TYR180, THR209, ALA234, LEU232, HIS187, TRP38, LEU34, ILE194, GLY123, LEU228
+    6.0 - 8.0 A                                          LEU183, PRO186, ALA181, LEU124, ILE89, GLY151(B), GLY185, VAL229, GLU212, VAL33, GLY87, LEU197, LEU204, VAL226, LEU39, GLU93, SER227, ALA248, ASP155(B), GLY182
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+analogue SMILES: COc1ccc(/C=C/P(=O)(O)O)c(Sc2c[nH]c3c(=O)[nH]cnc23)c1
+site_of_change -- which rows above the edit touches:
+   BR1    CHANGED
+   C11    ATTACHMENT POINT (new group added here)

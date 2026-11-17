@@ -1,0 +1,109 @@
+FROZEN POOL -- g_leaked_supp   (SUPPLEMENTARY: the benchmark-leak pairs, labelled deliberately)
+
+WHAT THIS POOL IS, AND WHY IT IS SEPARATE
+These are the 547 pairs the main build DROPS for overlapping the frozen 262-pair val benchmark.
+The decision is to label them anyway and filter at TRAINING time instead, so every pair carries
+the reason it leaked as a data column rather than being identified by which folder it is in --
+a pool can be concatenated; a column cannot be lost. This pool must never be merged into
+g_labeled_intent, and a model evaluated on the frozen val benchmark must exclude it.
+
+pool              547 pairs, 5 batches (67-120 per batch)
+ids               GL00001 .. GL00547, assigned AFTER the combined shuffle; the ONLY id on a page
+                  GL, NOT GI. The two pools are cut separately and both number from 1, so a
+                  shared prefix would give two different pairs one serial. 0 ids collide.
+provenance        crystal 301, literature 246
+seed              7   (--per 120, --id-prefix GL)
+fingerprint       8eb2391b6438   sha1 of the sorted GL-id -> source_key mapping, first 12 hex
+batches sha256    f00a79c89c85   over batches/*.txt in name order
+sources           crystal    data/pdb_mirror/intent_crystal/leaked_supp
+                  literature experiments/covalentformer/v6/intent_sarlit_leaked_supp
+                  both built with --benchmark-invert: the guard is run backwards, keeping exactly
+                  what it would drop. The builders refuse to run inverted without the drop list.
+drop list         /private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-mol/
+                  a64ce54a-c2cc-42bc-bc54-bfe1ad41d081/scratchpad/benchmark_leak_drop.json
+
+THE FUNNEL -- 547 in, 547 shipped
+  crystal      301 selected -> 301 built (0 lost to the pocket or tier-1 gates), 157 re-oriented
+  literature   246 selected -> 246 built (0 lost)
+Nothing was expected to survive intact and it did: the drop list was cut from pairs that had
+already passed those gates in the main build, so there was nothing left for them to reject.
+
+THE FILTER COLUMN
+Every pair carries `benchmark_leak` in packets.jsonl, pair_join.json, heldout_join.json and
+benchmark_leak.json -- four files, one computation, asserted equal on all 547.
+    why       the agreed drop list's own reason, verbatim
+    guards    recomputed here against the benchmark, normalised to target/pdb/input_smiles/verbatim
+    verbatim  true if BOTH molecules are a val pair, i.e. outright train-on-test. 36 pairs.
+`verbatim` is not in the drop list and is the strongest of the four; it was computed here by
+canonical SMILES on both sides. benchmark_leak.json is keyed on `source_key` and is the file a
+training filter should read.
+
+  guards                              pairs
+  target                                352
+  target+pdb+input_smiles               147
+  target+pdb+input_smiles+verbatim       35
+  target+pdb                              8
+  input_smiles                            4
+  input_smiles+verbatim                   1
+
+IT IS ON NO PAGE. `benchmark_leak` is manifest-side by intent_packet_schema: render_record never
+reads it. A labeller who could see that their pair overlaps the held-out benchmark would know the
+label is destined to be filtered, and has every reason to spend less on it.
+
+join              pair_join.json maps every GL id -> builder_pair_id, source_key, mined_key,
+                  join_key, join_file, benchmark_leak.
+                  THE JOIN KEY IS NEVER THE GL ID. A serial is assigned over the whole pool and
+                  moves if either stream's count changes; `source_key` is a property of the pair.
+                  For a re-oriented (BACKWARD) crystal pair the `source_key` is the REVERSED id,
+                  which is NOT the id the row was mined under -- that is `mined_key`. Any lookup
+                  spanning the two must try both. This distinction destroyed the main pool's
+                  heldout_join.json twice.
+                  heldout_join.json resolves 547/547 and was re-checked BY MOLECULE, not by key:
+                  every crystal row's withheld evidence has A's canonical input SMILES.
+
+contract          briefs/ copied byte-for-byte from labelling_task_g_labeled_intent
+                    REVIEWER.md   v10, body sha256 ef1dc3588630  (whole file fc2395e1a182)
+                    CHAIR_FULL.md sha256 06c59d19dbb8
+                  tools/ copied from the same place. Two files diverge, both only on the id shape:
+                    verify_output.py  SERIAL -> ^GL\d{5}$, and the prose that quotes it back
+                    make_batches.py   --id-prefix (default GI, unchanged) + the benchmark_leak
+                                      column + benchmark_leak.json
+                  The other four (_intent_packets, _intent_schema, check_label_rules,
+                  check_my_submission) are byte-identical to the frozen pool's.
+
+verified at freeze  547 ids unique and contiguous; crystal 301 + literature 246 = 547; no
+                    source-pure batch (every batch mixes both, min 33 of the smaller stream);
+                    provenance share 55.0/45.0 corpus vs 55.3/44.7 and 54.7/45.3 across the id
+                    halves; 547 pages scanned, no builder id, source_key or mined_key on any of
+                    them; held-out token-run gate, B-side marker gate, benchmark-leak-column gate
+                    and the new-oracle gate all 0; all 547 trip a benchmark guard and all 547
+                    carry a reason; 6 of 6 positive controls fired.
+                    g_labeled_intent re-verified untouched: fingerprint 714865179a8d.
+                    0 pairs and 0 serials shared between the two pools.
+
+KNOWN DEFECT, NOT INTRODUCED BY THIS POOL
+`RE-ORIENTED:` is printed by intent_packet_schema.direction_block on any pair rebuilt in the
+opposite orientation, which only ever happens on the crystal stream. It is a provenance tell on
+BOTH pools -- 48.5% of the frozen pool's crystal pages and 52.2% of this one's, against 0% of
+either's literature pages. The frozen pool's "0 structural oracles" was therefore the detector's
+50% threshold being missed by a point and a half, not cleanliness. It is listed in
+tools/final_gate.py's KNOWN_TELLS so a NEW tell still fails the run. Removing the line is a
+decision about what a crystal page is allowed to withhold from its labeller, and it would move
+every serial in both pools, so it is not taken here.
+
+The frozen pool's own KNOWN DEFECT -- sections 6 and 7 worded differently on the two streams --
+does NOT reproduce here. Both streams of this pool render through intent_packet_schema, and
+make_batches' provenance-tell gate passes without --allow-provenance-tell.
+
+HOW IT WAS CUT
+  python scripts/extraction/build_intent_crystal_packets.py build --benchmark-invert \
+      --out-dir data/pdb_mirror/intent_crystal/leaked_supp --per 120
+  python scripts/extraction/build_intent_sarlit_packets.py --benchmark-invert \
+      --benchmark-drop <drop list> --out-dir experiments/covalentformer/v6/intent_sarlit_leaked_supp \
+      --ccd-ext experiments/covalentformer/v6/intent_sarlit_packets/ccd_atoms_ext_intent.json \
+      --provisional-batches --per 120
+  python tools/make_batches.py --source <crystal> --name crystal \
+      --source <literature> --name literature --id-prefix GL --per 120 --seed 7
+  python tools/build_heldout_join.py
+  python tools/add_verbatim_guard.py
+  python tools/final_gate.py

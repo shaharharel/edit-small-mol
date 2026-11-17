@@ -1,0 +1,47 @@
+PAIR P003237   target P27707   tanimoto 0.753
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCN(c1nc(-c2nc(N)cc(N)n2)cs1)c1cc(-c2ccc(S(=O)(=O)N3CCN(C)CC3)nc2)ccc1C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR86.OH        A      3.71     - | polar/apolar packing
+C10   C  PHE96.CE2       A      3.40     - | hydrophobic contact
+C12   C  TYR204.OH       A      3.89     - | polar/apolar packing
+C15   C  ILE200.CD1      A      3.84     - | hydrophobic contact
+C2    C  ILE30.CD1       A      3.84     - | hydrophobic contact
+C23   C  TYR204.CE1      A      3.72     - | hydrophobic contact
+C24   C  TYR86.CD1       A      3.87     - | hydrophobic contact
+C25   C  TYR86.CD1       A      3.42     - | hydrophobic contact
+C26   C  TYR86.CE1       A      3.72     - | hydrophobic contact
+C27   C  LEU82.CD2       A      3.67     - | hydrophobic contact
+C3    C  TYR86.OH        A      3.61     - | polar/apolar packing
+C4    C  TYR204.OH       A      3.91     - | polar/apolar packing
+C5    C  PHE137.CD1      A      3.43     - | hydrophobic contact
+C6    C  PHE137.CD1      A      3.40     - | hydrophobic contact
+C7    C  PHE137.CE2      A      3.74     - | hydrophobic contact
+C8    C  ASP133.OD1      A      3.67     - | polar/apolar packing
+C9    C  PHE137.CG       A      3.56     - | hydrophobic contact
+N2    N  PHE96.CE2       A      3.83     - | polar/apolar packing
+N3    N  PHE137.CE1      A      3.75     - | polar/apolar packing
+N4    N  GLU53.OE1       A      3.09   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+N5    N  GLN97.OE1       A      2.98   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+N6    N  GLN97.NE2       A      3.07   115 | H-bond, good geometry (donor GLN97.NE2, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+N9    N  TYR204.CD1      A      3.54     - | polar/apolar packing
+O1    O  TYR204.CB       A      3.57     - | polar/apolar packing
+O2    O  PRO201.CG       A      3.31     - | polar/apolar packing
+S1    S  TYR204.OH       A      3.74     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C14, C16, C17, C18, C19, C20, C21, C22, N1, N7, N8, S2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN97, ASP133, GLU53, PHE137, PRO201, PHE96, ARG128, TYR86, TYR204, VAL55, LEU82, GLU197, ILE30, ILE200, MET85, LEU141, SER144, ALA100, SER146, ARG104
+    4.5 - 6.0 A                                          PRO89, LYS207, ASN140, SER132, ALA138, ALA56, GLU203, ARG192, CYS101, ARG134, ARG194, TYR155, GLY199
+    6.0 - 8.0 A                                          VAL81, ILE189, GLU90, GLU87, GLN83, SER93, LEU208, LEU205, GLU145, SER129, PRO54, SER59, MET84, ILE136, GLU196, THR98, LYS34, GLU127, VAL130, GLU143, ALA31, LYS88, LEU202, TRP58, TYR99, UDP301*, TYR135, GLN198
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (40 -> 42)
+analogue SMILES: CCCN(c1nc(-c2nc(N)cc(N)n2)cs1)c1cc(-c2ccc(S(=O)(=O)N3CCN(C)CC3)c(OC)c2)ccc1C
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C23    ATTACHMENT POINT (new group added here)
+   N9     CHANGED

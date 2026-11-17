@@ -1,0 +1,32 @@
+PAIR P001641   target Q8II73   tanimoto 0.654
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCCCN[C@H]1CC[C@H](N)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLN93.O         A      3.36     - | polar/apolar packing
+C2    C  GLN93.O         A      3.52     - | polar/apolar packing
+C3    C  TYR264.OH       A      2.85     - | polar/apolar packing
+C4    C  SER197.O        A      3.28     - | polar/apolar packing
+C5    C  GLN93.OE1       A      3.14     - | polar/apolar packing
+C6    C  ASP199.OD2      A      3.53     - | polar/apolar packing
+C7    C  ASP199.OD2      A      3.76     - | polar/apolar packing
+C8    C  ILE269.CD1      A      3.40     - | hydrophobic contact
+C9    C  ILE269.CD1      A      3.62     - | hydrophobic contact
+N1    N  ASP127.OD2      A      2.66     - | SALT BRIDGE to ASP127.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N2    N  SER197.O        A      2.97    88 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 36 deg off, X-D..A 88 deg)
+N3    N  ASP199.OD2      A      2.96     - | SALT BRIDGE to ASP199.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP127, TYR264, HIS103, ASP196, ASP199, SER197, GLN93, ILE269, ILE92, TYR102, VAL91, PRO265, GLN229, SER198, TRP51, LEU94
+    4.5 - 6.0 A                                          GLY125, GLU46, ILE130, GLY129
+    6.0 - 8.0 A                                          GLY126, GLY128, MET50, GLU99, THR263, CYS230, LEU86, VAL195, GLY124, ILE163, LEU88, CYS268, MET106, THR95, GLU231, GLY270, ILE261, PRO200, VAL122, VAL123, PHE208, ILE235, SER232, VAL152
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: NCCCNC1CCCCC1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (12 -> 11)
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 0).
+site_of_change -- which rows above the edit touches:
+   N3     CHANGED

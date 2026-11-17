@@ -1,0 +1,30 @@
+PAIR P001182   target O60885   tanimoto 0.567
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-22, 9 days BEFORE the analogue (deposited 2022-03-31).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(Br)ccc1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR8   Br TYR97.OH        A      3.00     - | polar/apolar packing
+C1    C  ASN140.ND2      A      3.58     - | polar/apolar packing
+C10   C  ASN140.OD1      A      2.80     - | polar/apolar packing
+C2    C  ASN140.ND2      A      2.94     - | polar/apolar packing
+C3    C  ILE146.CD1      A      3.14     - | hydrophobic contact
+C4    C  ILE146.CD1      A      2.78     - | hydrophobic contact [CLOSE 2.78/3.4 uncertain]
+C5    C  ILE146.CD1      A      3.47     - | hydrophobic contact
+C6    C  ILE146.CD1      A      2.97     - | hydrophobic contact
+O7    O  ASN140.OD1      A      3.04     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+O9    O  ILE146.CD1      A      3.77     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE146, ASN140, TYR97, CYS136, VAL87, TYR139, LEU92, LEU94, ASN135
+    4.5 - 6.0 A                                          PRO82, MET132, PHE83, TYR137, ILE101, ASP144
+    6.0 - 8.0 A                                          PHE133, MET105, THR134, ILE138, GLN85, ASP88, THR131, PRO86, TRP81, VAL147, LYS141, ALA150, ASP145, PRO104
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (10 -> 11)
+analogue SMILES: COc1cc(Br)ccc1CO
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)
+   O9     CHANGED

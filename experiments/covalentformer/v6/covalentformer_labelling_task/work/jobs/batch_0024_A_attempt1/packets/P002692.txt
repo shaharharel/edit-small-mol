@@ -1,0 +1,28 @@
+PAIR P002692   target Q9HY79   tanimoto 0.735
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C1NC(=O)c2c(NCCCc3ccccc3O)cccc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  PRO69.O         D      3.55     - | polar/apolar packing
+C04   C  PRO69.O         D      3.76     - | polar/apolar packing
+C12   C  LEU68.CD1       D      3.86     - | hydrophobic contact
+C13   C  LEU68.CD1       D      3.60     - | hydrophobic contact
+N03   N  PRO69.O         D      2.66   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 117 deg)
+O01   O  LEU71.N         D      2.85   109 | H-bond, good geometry (donor LEU71.N, FIXED-H, acceptor 28 deg off, X-D..A 109 deg)
+O22   O  LEU68.CD2       D      3.23     - | polar/apolar packing
+         PRO69.O                3.95     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C06, C08, C09, C10, C11, C14, C15, C16, C18, C19, C20, C21, N07, O17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PRO69, LEU71, GLN72, LEU68, ASN70
+    4.5 - 6.0 A                                          ASP73
+    6.0 - 8.0 A                                          GLY67, LEU63, ASN12, LEU19, LEU15
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C1NC(=O)c2c(NCCCc3cc(F)ccc3O)cccc21
+EDIT: the analogue adds 1 heavy atoms to the input molecule (22 -> 23)
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,80 @@
+PAIR P001024   target A0A067YS87   tanimoto 0.575
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-01-15, 3 days BEFORE the analogue (deposited 2022-01-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=CC1=C(C)[C@@H](Cc2[nH]c(/C=C3\N=C(/C=C4\NC(=O)[C@H](C)[C@H]4CC)C(C)=C3CCC(=O)O)c(CCC(=O)O)c2C)NC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1A   C  ASP69.OD2       A      3.44     - | polar/apolar packing
+C1B   C  CYS137.SG       B      3.15     - | polar/apolar packing
+C1C   C  GLY70.CA        A      3.32     - | hydrophobic contact
+C1D   C  ASP54.OD1       B      3.93     - | polar/apolar packing
+C2A   C  PHE141.CZ       B      4.04     - | no contact within 4.0 A (nearest protein atom is 4.04 A away) [INDEP, CYS50 excl]
+C2B   C  CYS137.SG       B      3.56     - | polar/apolar packing
+C2C   C  GLY70.CA        A      3.42     - | hydrophobic contact
+C2D   C  GLY58.CA        B      3.61     - | hydrophobic contact [INDEP, CYS61 excl]
+C3A   C  PHE141.CZ       B      4.33     - | no contact within 4.0 A (nearest protein atom is 4.33 A away) [INDEP, CYS50 excl]
+C3B   C  ASP69.CB        A      3.59     - | hydrophobic contact
+C3C   C  GLY70.CA        A      3.89     - | hydrophobic contact
+C3D   C  GLY58.CA        B      3.83     - | hydrophobic contact [INDEP, CYS61 excl]
+C4A   C  ASP69.OD2       A      3.84     - | polar/apolar packing [INDEP, CYS50 excl]
+C4B   C  ASP69.CB        A      3.61     - | hydrophobic contact
+C4C   C  ASP54.OD2       B      3.56     - | polar/apolar packing
+C4D   C  SER71.O         A      3.21     - | polar/apolar packing [INDEP, CYS61 excl]
+CAA   C  CYS50.SG        B      1.77     - | COVALENT BOND to CYS50.SG
+CAB   C  ALA136.O        B      3.63     - | polar/apolar packing
+CAC   C  GLY70.CA        A      3.87     - | hydrophobic contact
+CAD   C  CYS61.SG        B      1.77     - | COVALENT BOND to CYS61.SG
+CBA   C  ASP54.CG        B      3.85     - | hydrophobic contact [INDEP, CYS50 excl]
+CBB   C  ALA140.CB       B      3.59     - | hydrophobic contact
+CBC   C  ALA136.CB       B      3.79     - | hydrophobic contact
+CBD   C  GLU65.O         A      3.37     - | polar/apolar packing [INDEP, CYS61 excl]
+CGB   C  ASP69.OD1       A      3.87     - | polar/apolar packing
+CGC   C  ARG129.NH1      B      3.83     - | polar/apolar packing
+CHA   C  CYS137.SG       B      3.48     - | polar/apolar packing
+CHB   C  GLY70.CA        A      3.62     - | hydrophobic contact
+CHC   C  ASP54.OD2       B      3.61     - | polar/apolar packing
+CMA   C  CYS50.SG        B      3.48     - | polar/apolar packing
+CMB   C  ASP69.OD2       A      3.63     - | polar/apolar packing
+CMC   C  ARG129.NH2      B      3.57     - | polar/apolar packing
+CMD   C  GLY58.N         B      3.45     - | polar/apolar packing
+NA    N  ASP69.OD2       A      2.75   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 25 deg off, X-D..A 109 deg)
+NB    N  ASP54.OD2       B      2.86     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+NC    N  ASP54.OD2       B      2.76   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 26 deg off, X-D..A 112 deg)
+ND    N  SER71.O         A      2.94    89 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 36 deg off, X-D..A 89 deg)
+O1B   O  GLY70.N         A      3.54   120 | H-bond, good geometry (donor GLY70.N, FIXED-H, acceptor 48 deg off, X-D..A 120 deg)
+O1C   O  ALA136.CB       B      3.95     - | polar/apolar packing
+O2B   O  ASP69.OD1       A      3.69     - | polar/apolar packing
+O2C   O  ARG129.NH1      B      2.90     - | SALT BRIDGE to ARG129.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OA    O  ASP69.OD2       A      3.39     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+OD    O  SER71.O         A      2.78     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS50, CYS61, ASP69(A), ASP54, SER71(A), ARG129, CYS137, VAL72(A), GLY70(A), GLU65(A), LEU68(R), GLY58, ASN47, VAL64(Q), ALA140, ALA136, PHE141, LYS64(A), SER57, LYS66(A), ILE133, LYS150(D), GLU62, GLY67(R), ILE51, THR145, CYS50(D)
+    4.5 - 6.0 A                                          SER132, PHE63(A), GLY67(A), MET65(Q), ASP69(R), ALA55, SER53, LYS66(R), SER138, ASN47(D), LEU68(A), MET59
+    6.0 - 8.0 A                                          ILE60, SER61(Q), SER49, LYS135, VAL56, ASP54(D), SER152(D), ASP60(Q), VAL52, LYS149(D), MET134, VAL139, SER63(Q), PHE60(A), SER46, ALA48, PHE141(D), SER43, GLY62(A), SER46(D), SER53(D), ASN63, VAL131, GLU59(A), ASN144
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (43): a substitution or a relocation, not a change in size
+analogue SMILES: C=CC1=C(C)[C@@H](CC2=N/C(=C\c3[nH]c(/C=C4\NC(=O)C(C)=C4C=C)c(C)c3CCC(=O)O)C(CCC(=O)O)=C2C)NC1=O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (3 -> 1).
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C1D    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C2A    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C3A    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C4A    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CAA    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CBA    CHANGED
+   CHA    MOVED (this atom is kept but its attachment point differs in the analogue)
+   CHC    MOVED (this atom is kept but its attachment point differs in the analogue)
+*** RESIDUE IDENTITY UNVERIFIED -- ASP69, GLU65. This deposition's numbering for those residues could not be
+    confirmed, so a row above naming one of them may not be the residue it says it is. Do not anchor a
+    reasoning on them. Every other row in the table is unaffected.

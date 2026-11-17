@@ -1,0 +1,56 @@
+PAIR P003114   target A0A1M5ABR5   tanimoto 0.603
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-07-07, 19 days BEFORE the analogue (deposited 2023-07-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO[P@](=O)(O)C[P@](=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  PRO278.N        A      3.54     - | polar/apolar packing
+C2'   C  ASP385.OD2      A      3.28     - | polar/apolar packing
+C3'   C  ASP385.OD2      A      3.52     - | polar/apolar packing
+C4    C  ALA277.N        A      3.95     - | polar/apolar packing
+C5    C  GLY276.N        A      3.73     - | polar/apolar packing
+C5'   C  GLY301.O        A      3.35     - | polar/apolar packing
+C6    C  ALA277.O        A      3.56     - | polar/apolar packing
+C8    C  GLY301.O        A      3.33     - | polar/apolar packing
+N1    N  ALA277.O        A      3.38     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+N3    N  PRO278.N        A      3.78     - | polar/apolar packing
+N6    N  HIS298.NE2      A      2.84   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+N7    N  GLY276.N        A      3.14    94 | H-bond, good geometry (donor GLY276.N, FIXED-H, acceptor 29 deg off, X-D..A 94 deg)
+N9    N  GLY276.O        A      3.84     - | polar/apolar packing
+O1A   O  GLN303.N        A      3.16   127 | H-bond, good geometry (donor GLN303.N, FIXED-H, acceptor 39 deg off, X-D..A 127 deg)
+O1B   O  GLY276.O        A      3.61     - | polar/apolar packing
+O1G   O  THR163.CA       A      3.63     - | polar/apolar packing
+         PHE162.O               3.79     - | polar partner: polar/apolar packing
+O2'   O  ASP385.OD1      A      2.63   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 113 deg)
+O2A   O  GLU304.OE1      A      2.88   158 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 49 deg off, X-D..A 158 deg)
+O2G   O  GLY164.N        A      3.07   105 | H-bond, good geometry (donor GLY164.N, FIXED-H, acceptor 22 deg off, X-D..A 105 deg)
+O3'   O  ASP385.OD2      A      3.01    99 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 99 deg)
+O3G   O  ARG490.CB       A      2.96     - | polar/apolar packing
+O4'   O  GLY276.O        A      3.60     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+PA    P  GLN303.N        A      3.83     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C3A, C4', O2B, O3B, O5', PB, PG
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP385, HIS298, GLU304, ARG490, CYS299, GLY164, GLY276, GLN303, GLY301, ALA277, SER302, THR163, PRO278, GLY275, VAL327, LEU397, PHE162, TYR300, ARG82, HIS492, ARG400, THR383
+    4.5 - 6.0 A                                          GLN415, MET308, SER279, TYR274, GLY491, LYS171, PHE85, GLY165, VAL173
+    6.0 - 8.0 A                                          GLY384, ASP206, PRO489, PRO249, ASP399, LEU207, GLY305, THR488, THR309, TRP307, TYR365, GLY161, VAL84, SER326, LEU381, PHE246, ALA170, LEU386, GLY306, VAL297, HIS382, HIS419, ALA401, CYS247, ASP403, VAL354
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 12 heavy atoms from the input molecule (31 -> 19)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (6 -> 4).
+site_of_change -- which rows above the edit touches:
+   C3A    CHANGED
+   O1A    CHANGED
+   O1B    CHANGED
+   O1G    CHANGED
+   O2A    CHANGED
+   O2B    CHANGED
+   O2G    CHANGED
+   O3B    CHANGED
+   O3G    CHANGED
+   PA     CHANGED
+   PB     CHANGED
+   PG     CHANGED

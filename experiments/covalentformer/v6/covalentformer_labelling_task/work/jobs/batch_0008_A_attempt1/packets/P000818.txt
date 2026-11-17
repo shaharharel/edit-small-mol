@@ -1,0 +1,34 @@
+PAIR P000818   target Q6P988   tanimoto 0.575
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCc1cn(-c2ccc(Cl)c(Cl)c2)nn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE268.CE1      A      3.39     - | hydrophobic contact
+C02   C  PHE268.CD1      A      3.61     - | hydrophobic contact
+C03   C  PHE268.CD1      A      3.37     - | hydrophobic contact
+C04   C  PHE268.CD1      A      3.40     - | hydrophobic contact
+C05   C  PHE268.CE1      A      3.43     - | hydrophobic contact
+C06   C  PHE268.CE1      A      3.27     - | hydrophobic contact
+C08   C  PHE268.CZ       A      3.30     - | hydrophobic contact
+C09   C  TRP128.CD2      A      3.74     - | hydrophobic contact
+C12   C  ALA342.CB       A      3.61     - | hydrophobic contact
+CL1   Cl PRO287.CB       A      3.45     - | hydrophobic contact
+CL2   Cl PHE320.CZ       A      3.81     - | hydrophobic contact
+N07   N  PHE268.CZ       A      3.70     - | polar/apolar packing
+N10   N  TRP128.N        A      3.03    86 | H-bond, good geometry (donor TRP128.N, FIXED-H, acceptor 32 deg off, X-D..A 86 deg)
+N11   N  TRP128.CA       A      3.54     - | polar/apolar packing
+         TRP128.N               3.70     - | polar partner: polar/apolar packing
+O13   O  SER232.OG       A      3.57   100 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 100 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP128, PHE268, PRO287, SER232, ALA342, ALA233, PHE320, THR236, PHE319, TYR129, GLY127, VAL346, ILE291
+    4.5 - 6.0 A                                          VAL187, SER265, GLY126, LEU269, GLY266, GLN343, ASP340
+    6.0 - 8.0 A                                          ILE391, THR288, GLY234, TYR182, TRP316, SER231, GLY321, ASP270, ALA286, GLU341, TRP267, HIS389, GLY237, CYS318, GLY235, THR345, ARG139, ASP347, LEU240, ASN317, TRP298
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (15): a substitution or a relocation, not a change in size
+analogue SMILES: OCc1cn(-c2ccc(Cl)cc2Cl)nn1
+site_of_change -- which rows above the edit touches:
+   C05    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL1    CHANGED

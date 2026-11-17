@@ -1,0 +1,51 @@
+PAIR P000825   target P04585   tanimoto 0.603
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(/C=C/C#N)cc(C)c1N1CC(=O)Nc2cnc(Nc3ccc(C#N)cc3)nc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LEU100.CD2      A      3.67     - | hydrophobic contact
+C02   C  LEU100.CD2      A      3.58     - | hydrophobic contact
+C04   C  LYS101.O        A      3.54     - | polar/apolar packing
+C06   C  LEU100.CD2      A      3.74     - | hydrophobic contact
+C11   C  TYR188.CB       A      3.54     - | hydrophobic contact
+C12   C  TYR188.CB       A      3.32     - | hydrophobic contact
+C13   C  TYR188.CB       A      3.69     - | hydrophobic contact
+C15   C  LEU100.CD2      A      3.78     - | hydrophobic contact
+C16   C  VAL106.CG1      A      3.78     - | hydrophobic contact
+C18   C  TYR188.CD1      A      3.53     - | hydrophobic contact
+C19   C  TYR188.CD1      A      3.41     - | hydrophobic contact
+C20   C  TYR181.CB       A      3.26     - | hydrophobic contact
+C21   C  LYS101.O        A      3.54     - | polar/apolar packing
+C23   C  VAL106.CG2      A      3.79     - | hydrophobic contact
+C24   C  HIS235.O        A      3.56     - | polar/apolar packing
+C25   C  HIS235.O        A      3.06     - | polar/apolar packing
+C26   C  LYS101.O        A      3.46     - | polar/apolar packing
+C27   C  HIS235.O        A      3.22     - | polar/apolar packing
+C28   C  VAL179.CB       A      3.80     - | hydrophobic contact
+C30   C  PHE227.CB       A      3.41     - | hydrophobic contact
+N03   N  LEU100.CD2      A      3.59     - | polar/apolar packing
+N05   N  LYS101.N        A      3.22   114 | H-bond, good geometry (donor LYS101.N, FIXED-H, acceptor 33 deg off, X-D..A 114 deg)
+N07   N  VAL179.CB       A      3.76     - | polar/apolar packing
+N08   N  LYS101.O        A      2.77   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 112 deg)
+N31   N  PHE227.CB       A      3.23     - | polar/apolar packing
+         LEU228.O               3.50     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+N32   N  HIS235.C        A      3.21     - | polar/apolar packing
+         LEU234.O               3.33     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+O29   O  GLU138.O        B      3.39     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09, C10, C14, C22, N17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS101, HIS235, PHE227, TYR181, TYR188, LEU234, TRP229, GLU138(B), TYR318, LEU228, LEU100, PRO236, VAL106, VAL108, ILE180, VAL179, LYS103, GLY190, VAL189, PRO225, PRO95
+    4.5 - 6.0 A                                          LYS102, ASP237, THR139(B), LYS238, PRO226, GLY99, THR107
+    6.0 - 8.0 A                                          SER191, SER105, ARG172, GLN182, MET230, PRO97, ASN137(B), GLU233, LYS104, GLU224, ASN136(B), TYR232, LEU187, LYS223, HIS96, ILE178, ILE94, TRP239, ASP186, TYR183, ILE135(B), PRO140(B), TYR319
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(/C=C/C#N)cc(C)c1-n1c(=O)[nH]c2cnc(Nc3ccc(C#N)cc3)nc21
+EDIT: the analogue removes 1 heavy atoms from the input molecule (32 -> 31)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C20    CHANGED

@@ -1,0 +1,41 @@
+PAIR P003055   target P31947   tanimoto 0.714
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-09-20, 45 days BEFORE the analogue (deposited 2022-11-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(CCS)C(=O)c1ccc(C=O)c(F)c1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU218.CD2      A      3.86     - | hydrophobic contact
+C10   C  CYS180.SG       B      3.76     - | polar/apolar packing [INDEP, LYS122 excl]
+C11   C  CYS180.SG       B      3.73     - | polar/apolar packing
+C2    C  GLN181.O        B      3.27     - | polar/apolar packing [INDEP, CYS180 excl]
+C3    C  GLN181.O        B      3.53     - | polar/apolar packing [INDEP, CYS180 excl]
+C4    C  ILE219.CD1      A      3.85     - | hydrophobic contact
+C5    C  CYS180.SG       B      3.58     - | polar/apolar packing
+C6    C  PRO167.O        A      3.32     - | polar/apolar packing
+C7    C  PRO167.O        A      3.52     - | polar/apolar packing [INDEP, LYS122 excl]
+C8    C  CYS180.SG       B      3.67     - | polar/apolar packing [INDEP, LYS122 excl]
+C9    C  LYS122.NZ       A      1.43     - | COVALENT BOND to LYS122.NZ
+F1    F  SER45.OG        A      3.73     - | polar/apolar packing
+O1    O  ILE219.CD1      A      3.61     - | polar/apolar packing
+S1    S  CYS180.SG       B      2.02     - | COVALENT BOND to CYS180.SG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS122, CYS180(B), GLN181(B), PRO167, PHE119, ILE168, ILE219, SER45, GLY171, LEU218, LEU222, ASN42, LEU174
+    4.5 - 6.0 A                                          LEU172, ASP215, LEU170, ARG169
+    6.0 - 8.0 A                                          VAL46, LYS49, ASP126, ASN175, MET123, ARG41, ASN166, VAL118, SER216, TYR120, MET220, LYS214, GLU115, LEU43, ALA173
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (16): a substitution or a relocation, not a change in size
+analogue SMILES: CN(CCS)C(=O)c1ccc(C=O)c(Br)c1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F1     CHANGED

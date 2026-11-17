@@ -1,0 +1,32 @@
+PAIR P000811   target O14744   tanimoto 0.636
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1c(N)nc2cccc(Cl)c21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU437.O        A      3.08     - | polar/apolar packing
+C1    C  PHE327.CZ       A      3.53     - | hydrophobic contact
+C12   C  PHE327.CZ       A      3.64     - | hydrophobic contact
+C13   C  PHE327.CE1      A      3.38     - | hydrophobic contact
+C14   C  GLU435.O        A      3.23     - | polar/apolar packing
+C15   C  TRP579.NE1      A      3.57     - | polar/apolar packing
+C16   C  SER578.O        A      3.68     - | polar/apolar packing
+C17   C  SER578.O        A      3.00     - | polar/apolar packing
+CL    Cl LYS333.NZ       A      2.71     - | polar/apolar packing [CLOSE 2.71/3.3 uncertain]
+N     N  GLU444.OE2      A      2.60     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor] [CLOSE 2.60/3.1 uncertain]
+N1    N  LEU437.O        A      3.68     - | polar/apolar packing
+N12   N  GLU444.OE1      A      2.59   114 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU444, LYS333, GLU435, SER578, LEU437, PHE327, TRP579, LEU436, PRO314, LEU312, GLY438
+    4.5 - 6.0 A                                          TYR334, SER439, VAL326, PHE580, GLU328, LEU319
+    6.0 - 8.0 A                                          ASP330, THR323, VAL503, TYR337, PHE577, ASN443, TYR324, SER434, GLY365, GLN313, LYS329, MET576, ALA441, PHE555, LEU371, PRO311, PRO370, SER446, LEU315
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cn1c(N)nc2cccc(F)c21
+EDIT: same heavy-atom count as the input molecule (12): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL     CHANGED

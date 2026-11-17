@@ -1,0 +1,50 @@
+PAIR P000388   target Q16716   tanimoto 0.844
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-12-01, 50 days BEFORE the analogue (deposited 2022-01-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CCCCNS(=O)(=O)c1cc2c(c(O)c1O)C(=O)c1ccccc1C2=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ALA378.CB       A      3.43     - | hydrophobic contact
+C1    C  ALA378.CB       A      3.58     - | hydrophobic contact
+C10   C  TYR95.CE1       A      3.37     - | hydrophobic contact
+C11   C  TYR95.CE1       A      3.59     - | hydrophobic contact
+C12   C  PRO65.CD        A      3.82     - | hydrophobic contact
+C13   C  HIS90.CB        A      3.61     - | hydrophobic contact
+C14   C  HIS90.NE2       A      3.66     - | polar/apolar packing
+C15   C  HIS90.NE2       A      3.64     - | polar/apolar packing
+C3    C  ALA378.CB       A      3.72     - | hydrophobic contact
+C6    C  PRO65.CD        A      3.56     - | hydrophobic contact
+C7    C  PRO65.CD        A      3.39     - | hydrophobic contact
+C8    C  PRO65.CG        A      3.49     - | hydrophobic contact
+C9    C  TYR95.CZ        A      3.81     - | hydrophobic contact
+O     O  ASN87.ND2       A      2.71   114 | H-bond, good geometry (donor ASN87.ND2, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+O1    O  GLY375.CA       A      3.47     - | polar/apolar packing
+         GLY375.N               3.96     - | polar partner: polar/apolar packing
+O2    O  LYS379.CD       A      3.31     - | polar/apolar packing
+         LYS379.NZ              3.77     - | polar partner: polar/apolar packing
+O3    O  HIS90.CB        A      3.70     - | polar/apolar packing
+         ASN87.O                4.00     - | polar partner: polar/apolar packing
+O4    O  PRO65.CG        A      3.70     - | polar/apolar packing
+O7    O  SER374.C        A      2.77     - | polar/apolar packing
+         GLY375.N               3.10   105 | polar partner: polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor GLY375.N, FIXED-H, acceptor 102 deg off, X-D..A 105 deg)
+S     S  THR62.CG2       A      3.69     - | polar/apolar packing
+         ASN87.ND2              3.91     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16, C17, C18, C2, C4, C5, N, O5, O6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN87, SER374, GLY375, THR62, ARG85, ALA378, LYS379, TYR95, PRO65, GLY91, HIS90, HIS96, ILE63
+    4.5 - 6.0 A                                          GLY64, LEU373, SER92, GLU376, THR377, LEU86, SER89
+    6.0 - 8.0 A                                          ASP308, PHE88, MG604*, ILE347, THR340, ARG68, GLY380, K605*, SER99, MET372, ILE311, GLY307, ASP125, GLN341, ALA66, GLU344, ALA61
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (29 -> 27)
+analogue SMILES: O=C(O)CCNS(=O)(=O)c1cc2c(c(O)c1O)C(=O)c1ccccc1C2=O
+site_of_change -- which rows above the edit touches:
+   C16    CHANGED
+   C17    CHANGED

@@ -1,0 +1,53 @@
+PAIR P003238   target P12821   tanimoto 0.814
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCCCC[C@H](N[C@@H](CCc1ccccc1)C(=O)O)C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ZN701.ZN        A      2.60     - | near ZN [CLOSE 2.60/3.7 uncertain]
+CA    C  TYR523.OH       A      3.25     - | polar/apolar packing
+CAH   C  VAL518.CG2      A      3.89     - | hydrophobic contact
+CAJ   C  VAL380.CG2      A      3.52     - | hydrophobic contact
+CAK   C  VAL380.CG2      A      3.36     - | hydrophobic contact
+CAL   C  VAL518.CG2      A      3.81     - | hydrophobic contact
+CAM   C  PHE512.CE2      A      3.69     - | hydrophobic contact
+CAN   C  ASP415.OD1      A      3.86     - | polar/apolar packing
+CAP   C  TYR523.CD2      A      3.57     - | hydrophobic contact
+CAR   C  VAL380.CG1      A      3.41     - | hydrophobic contact
+CAS   C  HIS353.NE2      A      3.41     - | polar/apolar packing
+CAT   C  TYR523.OH       A      3.57     - | polar/apolar packing
+CAU   C  GLU384.OE2      A      3.68     - | polar/apolar packing
+CAW   C  PHE457.CZ       A      3.72     - | hydrophobic contact
+CB    C  ALA354.O        A      3.20     - | polar/apolar packing
+CBB   C  GLN281.NE2      A      3.38     - | polar/apolar packing
+CBC   C  HIS353.NE2      A      3.50     - | polar/apolar packing
+CBD   C  VAL518.CG2      A      3.95     - | hydrophobic contact
+CBF   C  HIS383.ND1      A      3.80     - | polar/apolar packing
+CBI   C  HIS353.NE2      A      3.68     - | polar/apolar packing
+CBJ   C  TYR523.CE2      A      3.79     - | hydrophobic contact
+N     N  ALA354.O        A      2.90   105 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 31 deg off, X-D..A 105 deg)
+NAA   N  ASP377.OD1      A      3.79     - | SALT BRIDGE to ASP377.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+NAX   N  TYR523.CE2      A      3.74     - | polar/apolar packing
+NXZ   N  ASP415.OD2      A      3.17   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 19 deg off, X-D..A 115 deg)
+O     O  ZN701.ZN        A      2.22     - | METAL COORDINATION to ZN
+         TYR523.OH              2.48   117 | polar partner: H-bond, good geometry (donor TYR523.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 117 deg)
+OAC   O  TYR520.OH       A      2.70   123 | H-bond, good geometry (donor TYR520.OH, ROTATABLE-H, acceptor 14 deg off, X-D..A 123 deg)
+OAD   O  HIS353.NE2      A      2.75   110 | H-bond, good geometry (donor HIS353.NE2, FIXED-H, acceptor 16 deg off, X-D..A 110 deg)
+OAF   O  GLN281.NE2      A      3.57   142 | H-bond, good geometry (donor GLN281.NE2, ROTATABLE-H, acceptor 22 deg off, X-D..A 142 deg)
+OXT   O  ZN701.ZN        A      2.38     - | METAL COORDINATION to ZN
+         GLU384.OE2             2.81   143 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 23 deg off, X-D..A 143 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAG, CAI, CAO, CAQ, CBE, CBG
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN701*, TYR523, TYR520, HIS353, HIS513, GLU384, LYS511, ALA354, GLU411, GLN281, ASP415, HIS383, HIS387, VAL380, PHE527, PHE512, PHE457, ASP377, GLU162, VAL518, SER355, VAL379
+    4.5 - 6.0 A                                          ARG522, GLU376, ALA356, PHE460, LYS454, SER526, GLU143, SER516, GLN530, ASN70, GLN369
+    6.0 - 8.0 A                                          TRP357, TRP279, THR282, CYS352, CYS370, ALA381, VAL351, ASN66, LYS368, ALA418, PRO519, SER517, SER461, THR166, ASN277, HIS410, ALA412, PHE524, GLY414, LEU378, HIS382, THR372, THR371, VAL464, PRO407, LEU375, ASN374, ASP453
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCC[C@H](N[C@@H](CCc1ccccc1)C(=O)O)C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O
+EDIT: the analogue removes 1 heavy atoms from the input molecule (36 -> 35)
+site_of_change -- which rows above the edit touches:
+   NAA    CHANGED

@@ -1,0 +1,57 @@
+PAIR P003505   target C3W5S0   tanimoto 0.548
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-06-26, 8 days BEFORE the analogue (deposited 2017-07-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NC1Cc2ccccc2C1)c1nc([C@@H]2CCCN2C(=O)CSc2ccccc2Cl)[nH]c(=O)c1O
+SUSPECT RESIDUES: MN201 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  MN201.MN        A      2.72     - | near MN [CLOSE 2.72/3.8 uncertain]
+C10   C  TYR24.CD2       A      3.79     - | hydrophobic contact
+C11   C  TYR24.CG        A      3.52     - | hydrophobic contact
+C12   C  TYR24.CD2       A      3.60     - | hydrophobic contact
+C13   C  TYR24.CZ        A      3.60     - | hydrophobic contact
+C18   C  ILE38.CG1       A      3.93     - | hydrophobic contact
+C2    C  MN201.MN        A      2.95     - | near MN [CLOSE 2.95/3.8 uncertain]
+C20   C  ALA37.CB        A      3.92     - | hydrophobic contact
+C21   C  HIS41.CB        A      3.45     - | hydrophobic contact
+C22   C  HIS41.CG        A      3.37     - | hydrophobic contact
+C23   C  ILE38.CG1       A      3.84     - | hydrophobic contact
+C3    C  MN202.MN        A      3.59     - | near MN
+C4    C  MN202.MN        A      3.13     - | near MN
+C6    C  TYR24.CE2       A      3.87     - | hydrophobic contact
+C7    C  TYR24.CE2       A      3.63     - | hydrophobic contact
+C8    C  TYR24.CD2       A      3.96     - | hydrophobic contact
+C9    C  ALA20.O         A      3.91     - | polar/apolar packing
+CL1   Cl ILE38.CG1       A      3.66     - | hydrophobic contact
+N4    N  TYR130.OH       A      3.82     - | polar/apolar packing
+O1    O  MN201.MN        A      1.92     - | METAL COORDINATION to MN [SHORT 1.92/2.05 uncertain]
+         GLU119.OE1             2.73     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O2    O  MN202.MN        A      2.03     - | METAL COORDINATION to MN [SHORT 2.03/2.05 uncertain]
+         ASP108.OD1             2.96   177 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 57 deg off, X-D..A 177 deg)
+O3    O  MN202.MN        A      2.11     - | METAL COORDINATION to MN
+         GLU80.OE1              3.00     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+S1    S  ILE38.CG1       A      3.90     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C15, C16, C17, C19, C24, C25, C26, C5, N1, N2, N3, O4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN201*, MN202*, GLU119, ILE120, ASP108, HIS41, GLU80, TYR24, ILE38, TYR130, ALA37, ALA20, LYS34, MET21, GLY121
+    4.5 - 6.0 A                                          GLU26, LEU106, VAL122, PRO107, ALA17, PHE105
+    6.0 - 8.0 A                                          LEU42, CYS45, GLU23, THR40, LYS22, CYS39, GLY25, GLY81, GLU195, ARG82, LYS137, ARG84, THR123, LYS19, LEU16, ALA36, PHE35, ASN33, PHE191, ILE118, LYS134, HIS146, GLU18, ILE147, ILE79, GLU133
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (36 -> 35)
+analogue SMILES: O=C(NCCc1ccccc1)c1nc([C@@H]2CCCN2C(=O)COc2ccccc2Cl)[nH]c(=O)c1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    CHANGED
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C22    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     CHANGED
+   C6     CHANGED
+   N1     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   S1     CHANGED

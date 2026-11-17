@@ -1,0 +1,43 @@
+PAIR P002241   target M1JS91   tanimoto 0.730
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)=CCC/C(C)=C/COP(=O)(O)OP(=O)(O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP179.OD1      A      3.48     - | polar/apolar packing
+C10   C  GLN247.CB       A      3.42     - | hydrophobic contact
+C2    C  ASP179.CG       A      3.48     - | hydrophobic contact
+C4    C  TYR280.OH       A      3.45     - | polar/apolar packing
+C5    C  LYS276.CG       A      3.91     - | hydrophobic contact
+C6    C  GLN247.OE1      A      3.51     - | polar/apolar packing
+C7    C  GLN247.CB       A      3.73     - | hydrophobic contact
+C8    C  GLN247.CB       A      3.58     - | hydrophobic contact
+C9    C  LEU175.O        A      3.54     - | polar/apolar packing
+O1    O  LYS276.NZ       A      2.98   133 | H-bond, good geometry (donor LYS276.NZ, ROTATABLE-H, acceptor 23 deg off, X-D..A 133 deg)
+O1A   O  MG503.MG        A      2.14     - | METAL COORDINATION to MG
+         ASP183.OD1             2.73     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1B   O  MG502.MG        A      1.87     - | METAL COORDINATION to MG [SHORT 1.87/1.95 uncertain]
+         ARG188.NH2             2.72     - | polar partner: SALT BRIDGE to ARG188.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2A   O  LYS276.NZ       A      3.54     - | SALT BRIDGE to LYS276.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2B   O  ARG188.NH1      A      2.94     - | SALT BRIDGE to ARG188.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3A   O  LYS342.NZ       A      3.02   105 | H-bond, good geometry (donor LYS342.NZ, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+O3B   O  MG504.MG        A      2.09     - | METAL COORDINATION to MG
+         LYS342.NZ              2.60     - | polar partner: SALT BRIDGE to LYS342.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+PA    P  MG503.MG        A      3.26     - | near MG
+PB    P  MG502.MG        A      3.06     - | near MG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG502*, MG504*, MG503*, LYS342, ARG188, ASP183, ASP179, LYS276, GLN247, TYR280, ASN244, LEU175, MET178, THR243, LEU176, ASP250, ASN206(B)
+    4.5 - 6.0 A                                          MET182, LEU209(B), ASP180, GLU340, ASP337, SER185, MG501*, THR277, LYS333, ASN240, SER174, THR336, GLN172
+    6.0 - 8.0 A                                          MET245, SER248, CYS208, ASP323, GLY246, ARG136, THR281, GLN316, ASP319, THR187, ILE177, ILE272, HIS210(B), ASP320, CYS343, LYS242, ILE205(B), PHE241, TYR275, ASP207(B), LEU171, VAL239, CYS193
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(C)=CCC/C(Br)=C/COP(=O)(O)OP(=O)(O)O
+EDIT: same heavy-atom count as the input molecule (19): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C4     CHANGED

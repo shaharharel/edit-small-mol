@@ -1,0 +1,42 @@
+PAIR P003334   target P10635   tanimoto 0.703
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1cc([C@@H]2C[C@@H]3CSC(N)=N[C@@]3(c3ccc(F)cc3F)CO2)cn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C12   C  SER304.OG       A      3.48     - | polar/apolar packing
+C13   C  SER304.OG       A      3.00     - | polar/apolar packing
+C14   C  GLU216.OE2      A      3.10     - | polar/apolar packing
+C15   C  PHE483.CE2      A      3.27     - | hydrophobic contact
+C16   C  PHE120.CE1      A      3.53     - | hydrophobic contact
+C17   C  HEM601.C4A      A      3.34     - | contact with cofactor HEM
+C2    C  GLN244.OE1      A      3.82     - | polar/apolar packing
+C3    C  GLN244.OE1      A      3.04     - | polar/apolar packing
+C4    C  GLN244.OE1      A      3.43     - | polar/apolar packing
+C5    C  ALA209.O        A      3.30     - | polar/apolar packing
+C6    C  SER304.CB       A      3.64     - | hydrophobic contact
+C7    C  GLU216.OE1      A      3.73     - | polar/apolar packing
+C9    C  ALA305.CA       A      3.67     - | hydrophobic contact
+F1    F  SER304.CB       A      3.36     - | hydrophobic contact
+F2    F  GLN244.OE1      A      3.45     - | polar/apolar packing
+N1    N  GLU216.OE2      A      3.00     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N2    N  GLU216.OE2      A      2.42     - | SALT BRIDGE to GLU216.OE2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N3    N  PHE483.CE2      A      3.48     - | polar/apolar packing
+N4    N  THR309.CG2      A      3.80     - | polar/apolar packing
+O1    O  GLU216.OE1      A      3.91     - | polar/apolar packing
+S1    S  ASP301.OD2      A      3.63     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C10, C11, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU216, SER304, GLN244, PHE483, ALA209, HEM601*, PHE120, ASP301, ALA305, GLY212, THR309, PHE247, LEU121, LEU213, VAL370, LEU484, VAL374, ALA300, VAL308, LEU208
+    4.5 - 6.0 A                                          PHE243, GLN210, MET307, ARG221, GLY373, GLU211, LEU302, GLY306
+    6.0 - 8.0 A                                          CYS443, GLU215, ILE369, LEU110, LEU248, LYS245, PHE303, LYS214, PRO435, ILE297, PHE112, LEU205, THR107, VAL119, ALA246, LEU399, PHE436, VAL299, VAL104, ASP207, LEU241, VAL298, ARG101, LEU206, VAL485
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: NC1=N[C@@]2(c3ccc(F)cc3F)CO[C@H](c3cn[nH]c3)C[C@@H]2CS1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (25 -> 24)
+site_of_change -- which rows above the edit touches:
+   C17    CHANGED

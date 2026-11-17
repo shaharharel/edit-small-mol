@@ -1,0 +1,50 @@
+PAIR P000993   target Q9Y5P4   tanimoto 0.522
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-09-18, about 4 months BEFORE the analogue (deposited 2019-01-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCCCc1ccc(-c2ccc(S(=O)(=O)CCO)cc2)cc1/C=C\c1ccccn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  HIS469.NE2      A      3.67     - | polar/apolar packing
+C10   C  HIS469.NE2      A      3.93     - | polar/apolar packing
+C11   C  HIS469.NE2      A      3.63     - | polar/apolar packing
+C12   C  ILE523.CD1      A      3.54     - | hydrophobic contact
+C14   C  VAL571.CG1      A      3.48     - | hydrophobic contact
+C15   C  GLU575.CB       A      3.58     - | hydrophobic contact
+C16   C  GLU575.CB       A      3.41     - | hydrophobic contact
+C17   C  TYR576.CZ       A      3.32     - | hydrophobic contact
+C18   C  VAL571.CG1      A      3.77     - | hydrophobic contact
+C19   C  THR448.OG1      A      3.56     - | polar/apolar packing
+C20   C  PHE436.CE1      A      3.82     - | hydrophobic contact
+C21   C  GLU446.OE1      A      3.38     - | polar/apolar packing
+C23   C  VAL557.CG1      A      3.96     - | hydrophobic contact
+C26   C  ARG478.CD       A      3.78     - | hydrophobic contact
+C28   C  ALA475.CB       A      3.38     - | hydrophobic contact
+C3    C  VAL557.CG1      A      3.73     - | hydrophobic contact
+C4    C  VAL557.CG1      A      3.91     - | hydrophobic contact
+C8    C  TYR553.OH       A      3.77     - | polar/apolar packing
+O1    O  TYR553.OH       A      2.91   120 | H-bond, good geometry (donor TYR553.OH, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+O2    O  ASN504.ND2      A      2.89   114 | H-bond, good geometry (donor ASN504.ND2, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+O3    O  GLU446.OE1      A      2.70   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 106 deg)
+S1    S  ASN504.ND2      A      3.91     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C24, C25, C27, C5, C6, C7, C9, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU446, ASN504, TYR553, GLN467, TYR576, ALA475, GLU575, PHE436, VAL525, VAL571, ILE523, THR448, TYR482, HIS469, VAL557, ARG478, LEU568, VAL480, ARG442, TRP445, ALA521, ILE449, ALA563, PRO559, VAL472, SER476
+    4.5 - 6.0 A                                          ALA572, VAL567, PHE579, ALA555, LYS470, ASP479
+    6.0 - 8.0 A                                          ASN558, PRO564, VAL554, GLN477, ARG574, ARG471, LYS522, MET527, LYS573, ALA526, PRO577, THR447, PHE505, PRO474, CYS503, TRP562, ILE465, TRP473, SER484, ASN524, LEU418, GLY560, VAL502, VAL519, LYS578, ARG520, ALA570, LEU483, ASN556, THR468, PHE452, ARG569, SER506, VAL414, LEU580
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (31 -> 30)
+analogue SMILES: CCCc1ccc(-c2ccc(S(=O)(=O)CCO)cc2)cc1[C@H]1C[C@H]1c1ccccn1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 6 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C8 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C13    CHANGED
+   C14    CHANGED
+   C18    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C27    CHANGED
+   C28    CHANGED

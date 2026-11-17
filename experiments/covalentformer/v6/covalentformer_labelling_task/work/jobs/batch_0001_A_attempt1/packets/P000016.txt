@@ -1,0 +1,42 @@
+PAIR P000016   target Q86U44   tanimoto 0.636
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-12-30, 52 days BEFORE the analogue (deposited 2020-02-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASN549.OD1      A      3.30     - | polar/apolar packing
+C2    C  CYS376.O        A      3.23     - | polar/apolar packing
+C2'   C  ASN549.OD1      A      3.47     - | polar/apolar packing
+C3'   C  GLN550.OE1      A      3.44     - | polar/apolar packing
+C4    C  ASN549.ND2      A      3.25     - | polar/apolar packing
+C4'   C  PHE534.O        A      3.69     - | polar/apolar packing
+C5    C  ASN549.ND2      A      3.38     - | polar/apolar packing
+C6    C  ASN549.ND2      A      3.89     - | polar/apolar packing
+C8    C  GLY407.O        A      3.39     - | polar/apolar packing
+N1    N  ILE378.N        A      2.94   116 | H-bond, good geometry (donor ILE378.N, FIXED-H, acceptor 6 deg off, X-D..A 116 deg)
+N3    N  ASN549.N        A      3.15   114 | H-bond, good geometry (donor ASN549.N, FIXED-H, acceptor 33 deg off, X-D..A 114 deg)
+N6    N  ASP377.OD1      A      2.84   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+N7    N  LEU409.CD1      A      3.65     - | polar/apolar packing
+         ASN549.ND2             3.69     - | polar partner: polar/apolar packing
+N9    N  ASN549.ND2      A      3.50    86 | H-bond, good geometry (donor ASN549.ND2, ROTATABLE-H, acceptor 34 deg off, X-D..A 86 deg)
+O2'   O  ASN549.OD1      A      2.61   116 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 116 deg)
+O3'   O  GLN550.OE1      A      2.64   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+O4'   O  PHE534.CB       A      3.53     - | polar/apolar packing
+         PHE534.O               3.99     - | polar partner: polar/apolar packing
+O5'   O  ARG536.NH1      A      3.26   137 | H-bond, good geometry (donor ARG536.NH1, ROTATABLE-H, acceptor 16 deg off, X-D..A 137 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN549, GLN550, ASP377, ILE378, CYS376, ARG536, GLY407, PHE534, PRO397, LEU409, ARG379, GLY548, ASP395, SER511
+    4.5 - 6.0 A                                          GLY535, THR408, PRO396, LEU547
+    6.0 - 8.0 A                                          LEU533, LEU551, TYR380, THR510, PRO537, LYS513, LEU417, ASN539, GLU413, HIS512, CYS375, ILE374, TRP398, HIS538, LEU381
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (19 -> 27)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](C[C@@H](N)CC[C@H](N)C(=O)O)[C@@H](O)[C@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 6).
+site_of_change -- which rows above the edit touches:
+   C4'    ATTACHMENT POINT (new group added here)
+   C5'    ATTACHMENT POINT (new group added here)

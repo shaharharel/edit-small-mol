@@ -1,0 +1,37 @@
+PAIR P002711   target P68400   tanimoto 0.778
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCNCc1ccc(-c2ccccc2)c(Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  HIS160.CD2      A      3.59     - | hydrophobic contact
+C1    C  VAL162.O        A      3.37     - | polar/apolar packing
+C11   C  MET225.CG       A      3.93     - | hydrophobic contact
+C12   C  MET225.CG       A      3.06     - | hydrophobic contact
+C13   C  MET225.CG       A      2.47     - | hydrophobic contact [CLOSE 2.47/3.4 uncertain]
+C14   C  MET225.CG       A      2.99     - | hydrophobic contact
+C2    C  VAL162.O        A      3.27     - | polar/apolar packing
+C3    C  VAL162.O        A      3.80     - | polar/apolar packing
+C4    C  PHE121.CD1      A      3.77     - | hydrophobic contact
+C5    C  ILE164.CD1      A      3.98     - | hydrophobic contact
+C6    C  ILE164.CD1      A      3.90     - | hydrophobic contact
+C7    C  ILE164.CD1      A      3.93     - | hydrophobic contact
+C8    C  PRO159.O        A      3.39     - | polar/apolar packing
+C9    C  MET225.CG       A      3.90     - | hydrophobic contact
+CL    Cl MET221.CE       A      3.34     - | hydrophobic contact
+N     N  PRO159.O        A      3.04   115 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 61 deg off, X-D..A 115 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET225, PRO159, VAL162, MET221, ASN118, HIS160, MET163, PHE121, LEU124, ILE164, ILE133, TYR136, ILE140, MET137
+    4.5 - 6.0 A                                          LEU128, LYS158, LEU222, ASP132, THR119, ADP401*, ASN161, SER224, LEU171
+    6.0 - 8.0 A                                          TYR125, ASP120, ARG134, ILE226, LEU218, PHE135, ALA223, TYR323, LYS122, ILE174, VAL157, CYS220, THR129, TYR138, GLU230, ARG172, ASP165, LEU173
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCCNCc1ccc(-c2ccccc2)c(Cl)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (17 -> 18)
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)

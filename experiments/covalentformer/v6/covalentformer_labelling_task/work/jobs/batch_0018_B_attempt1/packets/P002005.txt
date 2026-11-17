@@ -1,0 +1,51 @@
+PAIR P002005   target Q50940   tanimoto 0.523
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-07-20, 15 days BEFORE the analogue (deposited 2022-08-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1nnc(NC(=O)CCc2ccccc2)s1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  HIS92.CE1       A      3.79     - | hydrophobic contact
+C13   C  LYS152.CE       C      3.47     - | hydrophobic contact
+C14   C  LYS152.NZ       C      3.50     - | polar/apolar packing
+C15   C  LYS152.NZ       C      3.79     - | polar/apolar packing
+C16   C  LEU176.CD1      A      3.91     - | hydrophobic contact
+C17   C  PRO121.CG       A      3.86     - | hydrophobic contact
+C18   C  VAL113.CG1      A      4.00     - | hydrophobic contact
+C19   C  LYS152.NZ       C      3.89     - | polar/apolar packing
+N01   N  ZN302.ZN        A      2.09     - | METAL COORDINATION to ZN
+         THR177.OG1             2.54   122 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+N06   N  HIS92.CE1       A      3.60     - | polar/apolar packing
+N07   N  GLN90.NE2       A      3.72     - | polar/apolar packing
+N09   N  LEU176.CD1      A      3.88     - | polar/apolar packing
+O03   O  ZN302.ZN        A      2.10     - | METAL COORDINATION to ZN
+         HIS111.ND1             2.95   128 | polar partner: H-bond, good geometry (donor HIS111.ND1, FIXED-H, acceptor 53 deg off, X-D..A 128 deg)
+O04   O  THR177.N        A      3.34   109 | H-bond, good geometry (donor THR177.N, FIXED-H, acceptor 18 deg off, X-D..A 109 deg)
+O11   O  GLN90.NE2       A      3.55   149 | H-bond, good geometry (donor GLN90.NE2, ROTATABLE-H, acceptor 29 deg off, X-D..A 149 deg)
+S02   S  ZN302.ZN        A      2.58     - | METAL COORDINATION to ZN
+         HIS92.NE2              3.57    88 | polar partner: H-bond, good geometry (donor HIS92.NE2, FIXED-H, acceptor 39 deg off, X-D..A 88 deg)
+S20   S  THR178.OG1      A      2.91   157 | H-bond, good geometry (donor THR178.OG1, ROTATABLE-H, acceptor 48 deg off, X-D..A 157 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C10, C12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN302*, THR177, THR178, HIS111, HIS92, HIS94, LYS152(C), GLN90, VAL113, LEU176, TRP187, PRO121, GLU98, LEU115, VAL123, SER175
+    4.5 - 6.0 A                                          HIS114, VAL185, GLN69, THR182, ASP60(C), LYS89
+    6.0 - 8.0 A                                          ASN154(C), TYR9, PRO179, PHE112, LEU122, SER35, PRO180, LYS119, PRO73(C), GLN120, ALA110, LYS150(C), ASN212, PHE93, THR67, GLU183, CYS181, TRP7, GLU109, LEU124, ARG214, GLY184, LYS32(G), ASN71, ASN64, PHE91, PRO36, ASN99, ALA125
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 7 heavy atoms from the input molecule (20 -> 13)
+analogue SMILES: CC(=O)Nc1nnc(S(N)(=O)=O)s1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C13    CHANGED
+   C14    CHANGED
+   C15    CHANGED
+   C16    CHANGED
+   C17    CHANGED
+   C18    CHANGED
+   C19    CHANGED

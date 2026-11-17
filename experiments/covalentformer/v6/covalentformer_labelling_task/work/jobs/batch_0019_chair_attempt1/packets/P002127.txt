@@ -1,0 +1,43 @@
+PAIR P002127   target O43570   tanimoto 0.647
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)c1cc(S(N)(=O)=O)c(Cl)cc1SC1CCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU197.CD2      A      3.61     - | hydrophobic contact
+C10   C  THR199.CG2      A      3.75     - | hydrophobic contact
+C19   C  SER133.CB       A      3.86     - | hydrophobic contact
+C2    C  LEU197.CG       A      3.65     - | hydrophobic contact
+C20   C  ALA129.C        A      3.65     - | hydrophobic contact
+C21   C  ALA129.CB       A      3.80     - | hydrophobic contact
+C22   C  GLN89.NE2       A      3.91     - | polar/apolar packing
+C3    C  HIS91.CE1       A      3.76     - | hydrophobic contact
+C4    C  THR199.OG1      A      3.39     - | polar/apolar packing
+C5    C  THR199.OG1      A      3.35     - | polar/apolar packing
+C6    C  LEU197.CD2      A      3.85     - | hydrophobic contact
+C7    C  THR199.OG1      A      3.15     - | polar/apolar packing
+CL1   Cl VAL141.CG2      A      3.54     - | hydrophobic contact
+N14   N  ZN301.ZN        A      1.95     - | METAL COORDINATION to ZN
+         THR198.OG1             2.80   118 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+O12   O  ZN301.ZN        A      2.99     - | near ZN
+         HIS117.ND1             3.29   120 | polar partner: polar contact, geometry poor (donor HIS117.ND1, FIXED-H, acceptor 61 deg off, X-D..A 120 deg)
+O13   O  THR198.N        A      2.95   109 | H-bond, good geometry (donor THR198.N, FIXED-H, acceptor 14 deg off, X-D..A 109 deg)
+O8    O  THR199.OG1      A      3.42   124 | H-bond, good geometry (donor THR199.OG1, ROTATABLE-H, acceptor 15 deg off, X-D..A 124 deg)
+O9    O  THR199.OG1      A      3.36   103 | H-bond, good geometry (donor THR199.OG1, ROTATABLE-H, acceptor 6 deg off, X-D..A 103 deg)
+S11   S  ZN301.ZN        A      2.98     - | near ZN [CLOSE 2.98/3.8 uncertain]
+         THR198.OG1             3.80     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C18, S16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN301*, THR198, THR199, HIS91, HIS117, HIS93, LEU197, TRP208, VAL141, ALA129, SER130, VAL119, SER133, GLU104, GLN89, HIS66, TRP4, SER196, LEU139, VAL206, THR88, PRO200, ASN64
+    4.5 - 6.0 A                                          SER67, TYR6, PRO201
+    6.0 - 8.0 A                                          ILE118, THR131, SER28, TYR121, ALA140, ASP128, HIS120, LEU142, LYS69, ALA132, ASN203, THR205, ASN134, LEU116, LEU92, GLY65, HIS105, ASN245, GLU115, ALA143, CYS202, VAL68, PRO29, LEU90, GLY195, ARG247, GLY138
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COC(=O)c1cc(S(N)(=O)=O)c(Cl)cc1S(=O)(=O)C1CCCCC1
+EDIT: the analogue adds 2 heavy atoms to the input molecule (22 -> 24)
+site_of_change -- which rows above the edit touches:
+   S16    ATTACHMENT POINT (new group added here)

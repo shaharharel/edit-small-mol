@@ -1,0 +1,64 @@
+PAIR P000705   target A0A222AI25   tanimoto 0.727
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-06-22, 1 day BEFORE the analogue (deposited 2022-06-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1=C(C#C/C(C)=C/C=C/C(C)=C/C=C/C=C(C)/C=C/C=C(\C)C#CC2=C(C)C[C@@H](O)CC2(C)C)C(C)(C)C[C@H](O)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  LEU177.CD1      1      3.45     - | hydrophobic contact
+C06   C  PRO217.O        1      3.61     - | polar/apolar packing
+C07   C  PHE179.CE2      1      3.34     - | hydrophobic contact
+C08   C  PRO217.O        1      3.43     - | polar/apolar packing
+C09   C  PHE174.CE2      1      3.91     - | hydrophobic contact
+C10   C  MET206.CE       1      3.64     - | hydrophobic contact
+C11   C  PHE174.CE2      1      3.39     - | hydrophobic contact
+C12   C  HIS209.ND1      1      3.47     - | polar/apolar packing
+C13   C  PHE174.CE2      1      3.41     - | hydrophobic contact
+C14   C  MET206.CG       1      3.80     - | hydrophobic contact
+C16   C  CLA608.C6       1      3.55     - | contact with cofactor CLA
+C17   C  MET206.CE       1      3.31     - | hydrophobic contact
+C19   C  CLA608.MG       1      2.87     - | near MG
+C20   C  ALA202.O        1      3.25     - | polar/apolar packing
+C22   C  MET206.CE       1      3.49     - | hydrophobic contact
+C23   C  CLA608.C7       1      3.87     - | contact with cofactor CLA
+C24   C  ALA202.CB       1      3.42     - | hydrophobic contact
+C25   C  CLA608.C7       1      3.88     - | contact with cofactor CLA
+C26   C  ALA202.CB       1      3.20     - | hydrophobic contact
+C28   C  ALA202.CB       1      3.72     - | hydrophobic contact
+C29   C  CLA608.C7       1      3.41     - | contact with cofactor CLA
+C30   C  ALA202.CB       1      3.33     - | hydrophobic contact
+C31   C  CLA608.C12      1      3.45     - | contact with cofactor CLA
+C32   C  ALA202.CB       1      3.96     - | hydrophobic contact
+C33   C  CLA608.C12      1      3.58     - | contact with cofactor CLA
+C35   C  MET100.CG       1      3.54     - | hydrophobic contact
+C37   C  CLA608.C12      1      3.50     - | contact with cofactor CLA
+C38   C  ASN195.OD1      1      3.65     - | polar/apolar packing
+C39   C  MET100.CG       1      3.01     - | hydrophobic contact
+C41   C  MET100.CG       1      3.06     - | hydrophobic contact
+C42   C  MET100.CG       1      3.29     - | hydrophobic contact
+O01   O  LEU177.N        1      3.09   142 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 32 deg off, X-D..A 142 deg)
+O02   O  GLU219.OE2      1      3.09   162 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 52 deg off, X-D..A 162 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C03, C04, C15, C18, C21, C27, C34, C36, C40
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CLA608*, MET100, LEU177, GLU219, PRO217, PRO176, ASP175, ALA202, CLA611*, MET206, PHE179, PHE174, HIS209, ALA104, GLY178, ASN195, LEU198, ALA199, ALA103, LEU101, ILE107
+    4.5 - 6.0 A                                          GLY205, GLY216, ILE201, LEU218, ILE203, CLA604*, GLU192, GLY196, ARG97, CLA609*
+    6.0 - 8.0 A                                          ALA99, GLY105, SER180, GLY204, LYS194, ALA102, LYS181, ILE207, MET200, LYS215, TYR210, CYS96, ARG197, GLY173, LEU188, CYS191, THR213, ASP110, ALA106, VAL98
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (42): a substitution or a relocation, not a change in size
+analogue SMILES: CC1=C[C@H](O)CC(C)(C)[C@H]1/C=C/C(C)=C/C=C/C(C)=C/C=C/C=C(C)/C=C/C=C(\C)C#CC1=C(C)C[C@@H](O)CC1(C)C
+*** STEREO -- A STEREOCENTRE IS INVERTED: C07 R->R
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C09, C11, C13, C21, C23 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C09    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C13    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C21    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C23    MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,40 @@
+PAIR P003201   target P61964   tanimoto 0.732
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)N(CCCCc1ncc(CO)[nH]1)Cc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  SER175.O        A      3.05     - | polar/apolar packing
+C03   C  PHE263.CZ       A      3.36     - | hydrophobic contact
+C04   C  PHE263.CZ       A      3.40     - | hydrophobic contact
+C06   C  CYS261.O        A      3.52     - | polar/apolar packing
+C07   C  SER49.O         A      3.40     - | polar/apolar packing
+C08   C  SER91.O         A      3.62     - | polar/apolar packing
+C09   C  SER49.CB        A      3.71     - | hydrophobic contact
+C10   C  ILE305.CG1      A      3.61     - | hydrophobic contact
+C12   C  PHE133.CZ       A      3.68     - | hydrophobic contact
+C14   C  TYR191.OH       A      2.97     - | polar/apolar packing
+C19   C  GLU322.OE2      A      3.14     - | polar/apolar packing
+C20   C  GLU322.OE2      A      2.64     - | polar/apolar packing [CLOSE 2.64/3.2 uncertain]
+C21   C  GLU322.OE2      A      3.62     - | polar/apolar packing
+C22   C  TYR260.CE1      A      3.71     - | hydrophobic contact
+N05   N  SER91.O         A      2.67     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+N23   N  CYS261.O        A      2.66   120 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 7 deg off, X-D..A 120 deg)
+O01   O  SER175.O        A      2.56    96 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 96 deg)
+O13   O  PHE133.CE1      A      3.50     - | polar/apolar packing
+O15   O  CYS261.N        A      2.89   117 | H-bond, good geometry (donor CYS261.N, FIXED-H, acceptor 10 deg off, X-D..A 117 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C16, C17, C18, N11
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER175, GLU322, CYS261, SER91, TYR191, PHE263, SER49, PHE133, TYR260, PHE219, ALA176, ILE305, CYS134, ALA47, LYS259, ASP92, SER218, LEU321
+    4.5 - 6.0 A                                          ALA65, ILE262, VAL177, PHE149, VAL48, SER50, ILE90
+    6.0 - 8.0 A                                          VAL220, CYS135, SER306, SER189, VAL174, LYS52, LEU234, SER63, VAL93, ASP107, ASN136, LYS46, ALA264, ALA105, VAL132, SER64, VAL303, GLU279, ASN257, ASP302, PRO173, GLY147, HIS178
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (23 -> 24)
+analogue SMILES: COC(=O)N(CCCCc1ncc(CO)[nH]1)Cc1ccc(=O)[nH]c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C22 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C20    ATTACHMENT POINT (new group added here)
+   C21    CHANGED
+   C22    ATTACHMENT POINT (new group added here)

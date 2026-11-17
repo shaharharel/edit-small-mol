@@ -1,0 +1,44 @@
+PAIR P002061   target Q92793   tanimoto 0.855
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-04-08, 3 days BEFORE the analogue (deposited 2022-04-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(N2C(=O)CCC[C@H]2c2nc3cc(-c4c(C)noc4C)ccc3n2[C@@H]2CCN(S(C)(=O)=O)C2)cc1F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  VAL1115.CG2     A      3.79     - | hydrophobic contact
+CAB   C  VAL1115.CG2     A      3.60     - | hydrophobic contact
+CAE   C  ASN1168.OD1     A      3.55     - | polar/apolar packing
+CAG   C  ASN1168.OD1     A      3.47     - | polar/apolar packing
+CAH   C  PRO1110.O       A      3.43     - | polar/apolar packing
+CAI   C  PRO1110.O       A      3.56     - | polar/apolar packing
+CAJ   C  PRO1110.CB      A      3.91     - | hydrophobic contact
+CAV   C  LEU1120.CD2     A      3.92     - | hydrophobic contact
+CBE   C  PRO1110.CG      A      3.71     - | hydrophobic contact
+CBF   C  PRO1110.CG      A      3.81     - | hydrophobic contact
+CBJ   C  PRO1106.O       A      3.33     - | polar/apolar packing
+FBH   F  VAL1174.N       A      3.51     - | polar/apolar packing
+NAC   N  ASN1168.ND2     A      3.38   131 | H-bond, good geometry (donor ASN1168.ND2, ROTATABLE-H, acceptor 11 deg off, X-D..A 131 deg)
+OAD   O  ASN1168.ND2     A      3.13   110 | H-bond, good geometry (donor ASN1168.ND2, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+OBI   O  PHE1177.CE2     A      3.28     - | polar/apolar packing
+         ARG1173.NH2            3.87     - | polar partner: polar/apolar packing
+OBM   O  GLN1113.CD      A      2.93     - | polar/apolar packing
+         GLN1113.OE1            2.97     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+OBN   O  LEU1119.CD1     A      3.70     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAF, CAK, CAL, CAM, CAO, CAQ, CAR, CAS, CAT, CAW, CAX, CAY, CAZ, CBB, CBC, CBD, CBG, CBO, NAN, NAP, NAU, NBA, OBK, SBL
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLN1113, ASN1168, PHE1177, PRO1106, PRO1110, VAL1174, ARG1173, TYR1125, VAL1115, ILE1122, LEU1119, TYR1167, PHE1111, LEU1109, LEU1120, ALA1164
+    4.5 - 6.0 A                                          ASP1116, GLU1107, ASN1163, PRO1114, TYR1175
+    6.0 - 8.0 A                                          SER1108, MET1160, VAL1129, SER1172, TRP1165, ARG1112, ASP1105, MET1133, CYS1178, LYS1176, ASP1134, PRO1117, PHE1161, LEU1166, GLN1104, ASP1124
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (41): a substitution or a relocation, not a change in size
+analogue SMILES: COc1ccc(N2C(=O)CCC[C@H]2c2nc3cc(-c4c(C)noc4C)ccc3n2[C@@H]2CCN(S(C)(=O)=O)C2)cc1Cl
+site_of_change -- which rows above the edit touches:
+   CBF    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   FBH    CHANGED

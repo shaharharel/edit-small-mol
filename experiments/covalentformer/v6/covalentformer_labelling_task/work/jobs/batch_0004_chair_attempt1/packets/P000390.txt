@@ -1,0 +1,32 @@
+PAIR P000390   target P01116   tanimoto 0.514
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#Cc1c(N)sc2c1CCCC2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  TYR64.CE1       A      3.83     - | hydrophobic contact
+C02   C  ASP69.OD1       A      3.48     - | polar/apolar packing
+C03   C  MET72.CG        A      3.90     - | hydrophobic contact
+C05   C  MET72.CG        A      3.64     - | hydrophobic contact
+C06   C  GLU63.O         A      3.29     - | polar/apolar packing
+C10   C  ILE100.CG1      A      3.84     - | hydrophobic contact
+C11   C  VAL9.CG1        A      3.66     - | hydrophobic contact
+C12   C  ILE100.CG1      A      3.56     - | hydrophobic contact
+N07   N  GLU63.N         A      2.95   109 | H-bond, good geometry (donor GLU63.N, FIXED-H, acceptor 10 deg off, X-D..A 109 deg)
+N08   N  ASP69.OD1       A      2.76   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 108 deg)
+S04   S  VAL103.CG2      A      3.42     - | polar/apolar packing
+         ASP69.OD1              3.48     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP69, GLU63, ARG68, TYR64, VAL103, GLY60, GLU62, ILE100, GLN61, MET72, VAL9, TYR96, GLN99, ARG102
+    4.5 - 6.0 A                                          SER65, PHE78, THR58, VAL7
+    6.0 - 8.0 A                                          GLY10, GLN70, MET67, GLU37, ARG73, ALA66, LYS101, ALA59, HIS95, VAL8, ARG97, GLU98, CYS80, TYR71, LYS104, MET111
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC1(C)CCCc2sc(N)c(C#N)c21
+EDIT: the analogue adds 2 heavy atoms to the input molecule (12 -> 14)
+site_of_change -- which rows above the edit touches:
+   C09    ATTACHMENT POINT (new group added here)

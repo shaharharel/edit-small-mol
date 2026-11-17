@@ -1,0 +1,38 @@
+PAIR P000511   target Q6XEC0   tanimoto 0.519
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-17, about 3 months BEFORE the analogue (deposited 2020-12-31).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=S(=O)(O)c1ccc2cc(S(=O)(=O)O)ccc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR211.CD2      A      3.78     - | hydrophobic contact
+C1    C  TYR211.CB       A      3.72     - | hydrophobic contact
+C2    C  TYR211.CB       A      3.85     - | hydrophobic contact
+C4    C  SER70.OG        A      3.66     - | polar/apolar packing
+C8    C  VAL120.CG2      A      3.73     - | hydrophobic contact
+C9    C  SER70.OG        A      3.50     - | polar/apolar packing
+O1    O  ARG214.NH2      A      3.04     - | SALT BRIDGE to ARG214.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3    O  SER118.OG       A      3.73     - | polar/apolar packing
+O31   O  ARG250.NH2      A      2.55     - | SALT BRIDGE to ARG250.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O32   O  SER118.OG       A      2.59   101 | H-bond, good geometry (donor SER118.OG, ROTATABLE-H, acceptor 9 deg off, X-D..A 101 deg)
+O61   O  THR213.OG1      A      2.85   158 | H-bond, good geometry (donor THR213.OG1, ROTATABLE-H, acceptor 49 deg off, X-D..A 158 deg)
+S3    S  SER118.OG       A      3.66     - | polar/apolar packing
+S6    S  THR213.OG1      A      3.97     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4A, C5, C7, C8A, O6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG250, SER118, THR213, ARG214, THR209, SER70, VAL120, TYR211, GLY210, LYS208, LEU158, LEU247, ILE102
+    4.5 - 6.0 A                                          TRP105, TYR117, ALA69, TRP221, NA304*
+    6.0 - 8.0 A                                          SER212, THR71, LYS116, SER244, MET115, TRP157, GLY220, GLN124, VAL119, GLN251, ASP101, ILE219, ASP159, ILE215, PRO121, SER155, ALA114
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (18 -> 21)
+analogue SMILES: O=S(=O)(O)c1ccc2c(c1)Cc1cc(S(=O)(=O)O)ccc1-2
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C4A, C5, C8A, C9 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C4A    ATTACHMENT POINT (new group added here)
+   C5     ATTACHMENT POINT (new group added here)
+   C8A    ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)

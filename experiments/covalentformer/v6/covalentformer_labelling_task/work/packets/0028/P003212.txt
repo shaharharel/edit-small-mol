@@ -1,0 +1,37 @@
+PAIR P003212   target P62623   tanimoto 0.562
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=CCCCOP(=O)(O)OP(=O)(O)O
+SUSPECT RESIDUES: SF4401 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  SF4401.FE1      A      2.70     - | near FE [CLOSE 2.70/3.7 uncertain]
+C27   C  SF4401.FE1      A      3.38     - | near FE [SUSPECT SF4401 x2]
+C28   C  VAL15.CG2       A      3.30     - | hydrophobic contact
+C30   C  SF4401.FE1      A      2.48     - | near FE [CLOSE 2.48/3.7 uncertain]
+O14   O  HIS41.N         A      2.59   114 | H-bond, good geometry (donor HIS41.N, FIXED-H, acceptor 11 deg off, X-D..A 114 deg)
+O15   O  SER225.OG       A      2.54   101 | H-bond, good geometry (donor SER225.OG, ROTATABLE-H, acceptor 9 deg off, X-D..A 101 deg)
+O16   O  HIS74.NE2       A      3.15    86 | H-bond, good geometry (donor HIS74.NE2, FIXED-H, acceptor 40 deg off, X-D..A 86 deg)
+O18   O  HIS124.NE2      A      2.75     - | SALT BRIDGE to HIS124.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O19   O  ASN227.ND2      A      2.75   118 | H-bond, good geometry (donor ASN227.ND2, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+O20   O  HIS124.NE2      A      3.04     - | SALT BRIDGE to HIS124.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O29   O  ASN227.ND2      A      3.16   159 | H-bond, good geometry (donor ASN227.ND2, ROTATABLE-H, acceptor 39 deg off, X-D..A 159 deg)
+O33   O  GLU126.OE2      A      3.07     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+P13   P  ASN227.ND2      A      3.69     - | polar/apolar packing
+P17   P  HIS124.NE2      A      3.56     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SF4401*, SER225, HIS41, HIS124, ASN227, SER269, SER226, HIS74, GLU126, VAL40, VAL15, THR168, ASN224, THR167, ALA73, VAL99
+    4.5 - 6.0 A                                          ALA268, SER228, GLN166, CYS12, ASN42, VAL39, CYS96, PRO125
+    6.0 - 8.0 A                                          GLU38, GLY75, GLY14, GLY267, ALA270, SER222, THR200, CYS197, ASN229, HIS37, SER72, VAL127, GLY221, LEU169, ALA18, LYS223, ARG230, LEU98, ASP16, THR95, ALA94, VAL46
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=P(O)(O)OP(=O)(O)OCCCC(O)O
+EDIT: the analogue adds 1 heavy atoms to the input molecule (14 -> 15)
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   O33    CHANGED

@@ -1,0 +1,53 @@
+PAIR P001951   target P48147   tanimoto 0.671
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-08-21, 1 day BEFORE the analogue (deposited 2025-08-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nn(CC2CCCCC2)c2ncc(C(=O)NCCC(=O)N3CCCC3)c(Cl)c12
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY254.O        A      3.21     - | polar/apolar packing
+C10   C  ARG252.NH2      A      3.67     - | polar/apolar packing [INDEP, CYS255 excl]
+C11   C  ARG252.NH1      A      4.51     - | no contact within 4.0 A (nearest protein atom is 4.51 A away) [INDEP, CYS255 excl]
+C12   C  ARG252.NH1      A      4.47     - | no contact within 4.0 A (nearest protein atom is 4.47 A away) [INDEP, CYS255 excl]
+C13   C  PHE476.CD1      A      4.42     - | no contact within 4.0 A (nearest protein atom is 4.42 A away) [INDEP, CYS255 excl]
+C15   C  TYR473.OH       A      3.66     - | polar/apolar packing
+C17   C  TRP595.NE1      A      3.35     - | polar/apolar packing
+C18   C  SER554.OG       A      3.39     - | polar/apolar packing
+C19   C  TYR599.OH       A      3.74     - | polar/apolar packing
+C2    C  GLY254.O        A      3.69     - | polar/apolar packing [INDEP, CYS255 excl]
+C20   C  PHE476.CE2      A      3.59     - | hydrophobic contact
+C21   C  CYS255.SG       A      1.78     - | COVALENT BOND to CYS255.SG
+C22   C  ARG252.NH1      A      4.00     - | polar/apolar packing [INDEP, CYS255 excl]
+C3    C  ARG252.NH2      A      3.45     - | polar/apolar packing
+C6    C  PHE173.O        A      3.80     - | polar/apolar packing
+C8    C  PHE173.CA       A      3.76     - | hydrophobic contact
+N1    N  ARG252.CG       A      3.68     - | polar/apolar packing
+         ARG252.NH2             3.94     - | polar partner: polar/apolar packing
+N2    N  ARG252.NH2      A      3.45    99 | H-bond, good geometry (donor ARG252.NH2, ROTATABLE-H, acceptor 21 deg off, X-D..A 99 deg)
+N3    N  ARG252.NH2      A      3.95     - | polar/apolar packing
+N4    N  CYS255.SG       A      3.94     - | polar/apolar packing
+N5    N  TRP595.NE1      A      3.79     - | polar/apolar packing
+O1    O  CYS255.CB       A      3.25     - | polar/apolar packing
+         CYS255.SG              3.46    68 | polar partner: H-bond, good geometry (donor CYS255.SG, ROTATABLE-H, acceptor 42 deg off, X-D..A 68 deg)
+O2    O  ARG643.NH1      A      2.88   144 | H-bond, good geometry (donor ARG643.NH1, ROTATABLE-H, acceptor 24 deg off, X-D..A 144 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C16, C4, C5, C7, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS255, ARG643, GLY254, TRP595, SER554, ARG252, PHE476, VAL644, TYR473, TYR599, PHE173, MET235, ASN555, ALA594, VAL580, SER174, ILE478, HIS680
+    4.5 - 6.0 A                                          CYS175, GLU253, ILE591, ASN188, ASP256
+    6.0 - 8.0 A                                          VAL578, LYS233, GLY237, LYS172, GLN208, ASN477, ASP598, HIS593, GLY475, GLY556, GLY553, THR597, GLY236, GLY579, SER250, MET176, ILE251, GLY592, LEU558, PHE586, TRP234, ASP149, PRO257, HIS515, VAL258, TYR190, ASP641, ALA238, MET583
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (30): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1nn(Cc2ccccn2)c2ncc(C(=O)NCCC(=O)N3CCCC3)c(Cl)c12
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C8 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C9     CHANGED

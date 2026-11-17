@@ -1,0 +1,45 @@
+PAIR P002482   target O94768   tanimoto 0.571
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-02-26, about 4 months BEFORE the analogue (deposited 2020-06-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CSc1ncnc2cc(-c3cc4ccccc4s3)sc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LYS62.NZ        A      3.57     - | polar/apolar packing
+C1    C  LEU110.CD1      A      3.88     - | hydrophobic contact
+C10   C  LEU39.O         A      3.31     - | polar/apolar packing
+C12   C  LYS37.NZ        A      3.61     - | polar/apolar packing
+C13   C  LYS37.CE        A      3.57     - | hydrophobic contact
+C14   C  GLY116.CA       A      3.93     - | hydrophobic contact
+C15   C  GLU111.O        A      3.15     - | polar/apolar packing
+C2    C  LEU165.CD1      A      3.40     - | hydrophobic contact
+C3    C  LEU165.CD1      A      3.30     - | hydrophobic contact
+C4    C  LEU165.CD1      A      3.54     - | hydrophobic contact
+C5    C  ALA113.O        A      3.22     - | polar/apolar packing
+C6    C  ALA113.O        A      3.89     - | polar/apolar packing
+C7    C  GLY116.CA       A      3.78     - | hydrophobic contact
+C8    C  LEU39.O         A      3.22     - | polar/apolar packing
+C9    C  LEU39.O         A      3.56     - | polar/apolar packing
+N     N  ALA113.N        A      3.05   117 | H-bond, good geometry (donor ALA113.N, FIXED-H, acceptor 1 deg off, X-D..A 117 deg)
+N1    N  LEU165.CD1      A      3.72     - | polar/apolar packing
+O     O  LYS62.NZ        A      2.91     - | SALT BRIDGE to LYS62.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O1    O  ARG41.NH1       A      3.44     - | SALT BRIDGE to ARG41.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S     S  ARG41.NE        A      3.57     - | polar contact, geometry unknown (no hydrogen direction available for either atom, so this cannot be called a hydrogen bond)
+S1    S  ALA113.O        A      3.40     - | polar contact [INCOMPAT: ligand acceptor vs ALA acceptor]
+S2    S  ARG41.CD        A      3.80     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS62, ALA113, GLU111, LEU39, LEU165, ALA60, ARG41, LYS37, ASP179, GLY116, ALA114, TYR112, LEU110, VAL47, ILE94, GLU38, VAL178
+    4.5 - 6.0 A                                          GLY115, GLY40, GLU117, ASN163, GLU80, PHE180, ALA45
+    6.0 - 8.0 A                                          TYR59, LEU166, GLN162, LEU108, LEU64, GLY42, LYS176, ALA61, SER120, ILE169, VAL46, GLY181, ASN95, GLN49, ILE177, LEU84, ARG48, ILE109
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (23): a substitution or a relocation, not a change in size
+analogue SMILES: O=C(O)CSc1ncnc2cc(-c3ccc(C4CC4)cc3)sc12
+site_of_change -- which rows above the edit touches:
+   C14    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C7     CHANGED
+   C8     CHANGED
+   S1     CHANGED

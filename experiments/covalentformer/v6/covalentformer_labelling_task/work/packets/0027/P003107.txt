@@ -1,0 +1,50 @@
+PAIR P003107   target C9JDF5   tanimoto 0.792
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-12-06, 15 days BEFORE the analogue (deposited 2022-12-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(COc1ccccc1P(=O)(O)O)NCC(F)(F)c1cccc(F)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASN124.OD1      B      3.23     - | polar/apolar packing
+C10   C  LYS49.NZ        A      3.97     - | polar/apolar packing
+C11   C  LEU222.CD1      A      3.99     - | hydrophobic contact
+C12   C  LEU174.CD2      A      3.89     - | hydrophobic contact
+C13   C  ILE219.CG1      A      3.85     - | hydrophobic contact
+C14   C  ILE219.CG1      A      3.63     - | hydrophobic contact
+C15   C  LEU222.CD1      A      3.73     - | hydrophobic contact
+C16   C  LEU222.CD1      A      3.82     - | hydrophobic contact
+C2    C  TRP127.CB       B      3.37     - | hydrophobic contact
+C3    C  ARG56.NH1       A      3.64     - | polar/apolar packing
+C4    C  TRP127.CD2      B      3.83     - | hydrophobic contact
+C6    C  LYS49.CG        A      3.58     - | hydrophobic contact
+C7    C  ARG56.NH1       A      3.20     - | polar/apolar packing
+C8    C  ARG56.NH1       A      3.20     - | polar/apolar packing
+C9    C  ASN124.OD1      B      3.32     - | polar/apolar packing
+F1    F  LYS49.NZ        A      2.77     - | polar/apolar packing
+F3    F  LEU218.CD2      A      3.19     - | hydrophobic contact
+N1    N  ASN124.OD1      B      3.15    83 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor the ligand atom, FIXED-H, acceptor 107 deg off, X-D..A 83 deg)
+O1    O  ASN124.CA       B      3.16     - | polar/apolar packing
+         ASN124.OD1             3.46     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+O2    O  ARG128.NH1      B      3.61     - | polar/apolar packing
+O3    O  TYR130.OH       A      2.61   123 | H-bond, good geometry (donor TYR130.OH, ROTATABLE-H, acceptor 14 deg off, X-D..A 123 deg)
+O4    O  ARG128.NH1      B      3.15     - | SALT BRIDGE to ARG128.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O5    O  ARG129.NH1      A      2.77     - | SALT BRIDGE to ARG129.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P1    P  ARG129.NH2      A      3.69     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5, F2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR130, LYS49, ARG129, ARG128(B), ARG56, ASN124(B), LEU218, TRP127(B), ILE219, ILE120(B), LEU222, LEU174, ASN175, ASN123(B), GLY53
+    4.5 - 6.0 A                                          ASP126, VAL178, GLU133, GLY171, ASN50, ALA125(B), GLU182, ASP215, VAL52
+    6.0 - 8.0 A                                          ARG60, LYS122, GLY54, ARG121(B), TYR151, LEU122(B), PRO167, ILE126(B), TYR48, LYS119(B), LEU170, ASN226, TYR127, ARG117(B), LEU172, VAL51, LYS214, MET220, ALA57, PHE179, SER45, VAL46, SER216
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (26 -> 25)
+analogue SMILES: O=C(COc1ccccc1P(=O)(O)O)NCC(F)(F)c1ccccc1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   F3     CHANGED

@@ -1,0 +1,35 @@
+PAIR P000135   target Q8N371   tanimoto 0.267
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccnc(C(=O)O)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  MN501.MN        A      3.04     - | near MN
+C21   C  MN501.MN        A      2.97     - | near MN [CLOSE 2.97/3.8 uncertain]
+C3    C  TRP310.CE2      A      3.60     - | hydrophobic contact
+C4    C  TRP310.CE3      A      3.57     - | hydrophobic contact
+C41   C  TYR272.OH       A      3.27     - | polar/apolar packing
+C5    C  SER318.OG       A      3.06     - | polar/apolar packing
+C6    C  HIS321.CE1      A      3.15     - | hydrophobic contact
+N1    N  MN501.MN        A      2.24     - | METAL COORDINATION to MN
+         HIS321.NE2             3.22    88 | polar partner: H-bond, good geometry (donor HIS321.NE2, FIXED-H, acceptor 40 deg off, X-D..A 88 deg)
+O21   O  MN501.MN        A      2.19     - | METAL COORDINATION to MN
+         ASN327.ND2             3.06   151 | polar partner: H-bond, good geometry (donor ASN327.ND2, ROTATABLE-H, acceptor 31 deg off, X-D..A 151 deg)
+O22   O  ASN327.ND2      A      2.81   136 | H-bond, good geometry (donor ASN327.ND2, ROTATABLE-H, acceptor 16 deg off, X-D..A 136 deg)
+O41   O  LYS336.NZ       A      2.65     - | SALT BRIDGE to LYS336.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O42   O  TYR272.OH       A      2.63   118 | H-bond, good geometry (donor TYR272.OH, ROTATABLE-H, acceptor 8 deg off, X-D..A 118 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN501*, TYR272, LYS336, ASN327, SER318, ASP323, TRP414, HIS321, SER412, HIS400, TRP310, LEU329, VAL402, SER410
+    4.5 - 6.0 A                                          ILE394, THR316, ILE317
+    6.0 - 8.0 A                                          PHE413, GLN275, PRO319, PHE328, ARG403, VAL411, GLN331, ALA274, ILE338, SER408, ALA404, ASN308, TYR401, VAL330, PHE311, ALA309, GLN322, GLN326, LEU392, PHE409, GLN325, LEU386, LEU273, TYR398, TYR337
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(Nc1c(C(=O)O)ccnc1C(=O)O)c1ccccc1
+EDIT: the analogue adds 9 heavy atoms to the input molecule (12 -> 21)
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)

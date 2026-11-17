@@ -1,0 +1,55 @@
+PAIR P000044   target C3W5S0   tanimoto 0.578
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-07-08, 1 day BEFORE the analogue (deposited 2017-07-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NCCS(=O)(=O)c1ccccc1)c1nc([C@@H]2CCCN2C(=O)CSc2ccccc2Cl)[nH]c(=O)c1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  LEU106.O        A      3.53     - | polar/apolar packing
+C2    C  MN202.MN        A      3.72     - | near MN
+C22   C  TYR24.CE2       A      3.87     - | hydrophobic contact
+C23   C  ALA20.CB        A      3.85     - | hydrophobic contact
+C24   C  ILE38.CD1       A      3.85     - | hydrophobic contact
+C25   C  LYS34.NZ        A      3.91     - | polar/apolar packing
+C3    C  MN201.MN        A      3.10     - | near MN
+C4    C  MN201.MN        A      2.96     - | near MN [CLOSE 2.96/3.8 uncertain]
+C5    C  MN202.MN        A      3.23     - | near MN
+C6    C  TYR24.OH        A      3.14     - | polar/apolar packing
+C7    C  TYR24.OH        A      3.33     - | polar/apolar packing
+C9    C  LEU106.O        A      3.13     - | polar/apolar packing
+CL1   Cl LYS34.NZ        A      3.38     - | polar/apolar packing
+N1    N  TYR130.OH       A      3.76     - | polar/apolar packing
+O1    O  MN201.MN        A      2.20     - | METAL COORDINATION to MN
+         GLU119.OE2             2.76     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O2    O  MN202.MN        A      2.16     - | METAL COORDINATION to MN
+         ASP108.OD1             3.03   174 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 54 deg off, X-D..A 174 deg)
+O3    O  MN202.MN        A      2.18     - | METAL COORDINATION to MN
+         GLU80.OE1              2.94     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O4    O  LYS34.NZ        A      3.25   126 | H-bond, good geometry (donor LYS34.NZ, ROTATABLE-H, acceptor 16 deg off, X-D..A 126 deg)
+O5    O  LEU106.N        A      3.30   106 | H-bond, good geometry (donor LEU106.N, FIXED-H, acceptor 22 deg off, X-D..A 106 deg)
+O6    O  TYR24.OH        A      3.68     - | polar/apolar packing
+S2    S  LYS34.NZ        A      3.90     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21, C8, N2, N3, N4, S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN202*, MN201*, GLU119, GLU80, ASP108, LEU106, TYR24, HIS41, ILE120, LYS34, GLU26, TYR130, ALA20, ILE38, PHE105, MET21
+    4.5 - 6.0 A                                          GLY121, TRP88, PRO107, VAL122, ALA17, LYS104
+    6.0 - 8.0 A                                          LYS137, GLY25, CYS45, LYS22, ILE138, LYS134, LYS19, GLY81, GLU23, LEU16, GLU31, ASP27, PHE35, ARG84, ILE147, GLU18, ILE118, ILE79, ALA37, HIS146, GLU133, ALA87, ARG82, LEU42
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (38 -> 34)
+analogue SMILES: O=C(NCCc1ccccc1)c1nc([C@@H]2CCCN2C(=O)c2c(Cl)cccc2Cl)[nH]c(=O)c1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 11 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C19    CHANGED
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O5     CHANGED
+   O6     CHANGED
+   S1     CHANGED
+   S2     CHANGED

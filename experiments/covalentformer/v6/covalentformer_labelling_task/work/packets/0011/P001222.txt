@@ -1,0 +1,48 @@
+PAIR P001222   target A0A7H0DNF0   tanimoto 0.840
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-04-17, 32 days BEFORE the analogue (deposited 2023-05-19).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@@H]2COP(=O)(O)O[C@@H]3[C@H](F)[C@@H](COP(=O)(O)O[C@H]2[C@H]1F)C[C@H]3n1cnc2c(=O)[nH]cnc21
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ASN128.O        A      3.52     - | polar/apolar packing
+C13   C  GLY127.O        A      3.77     - | polar/apolar packing
+C15   C  TYR138.CG       A      3.39     - | hydrophobic contact
+C17   C  TYR138.CE2      A      3.44     - | hydrophobic contact
+C18   C  TYR138.CE2      A      3.36     - | hydrophobic contact
+C20   C  TYR138.CE2      A      3.76     - | hydrophobic contact
+C22   C  TYR138.CZ       A      3.42     - | hydrophobic contact
+C36   C  ARG184.NH2      A      3.57     - | polar/apolar packing
+C9    C  ASN128.O        A      3.54     - | polar/apolar packing
+F1    F  ARG184.CD       A      3.65     - | hydrophobic contact
+F25   F  GLY127.O        A      3.74     - | polar/apolar packing
+N14   N  TYR138.CD2      A      3.34     - | polar/apolar packing
+N16   N  TYR138.CG       A      3.46     - | polar/apolar packing
+N19   N  TYR138.CE2      A      3.59     - | polar/apolar packing
+N21   N  TYR138.OH       A      3.51    88 | H-bond, good geometry (donor TYR138.OH, ROTATABLE-H, acceptor 21 deg off, X-D..A 88 deg)
+N23   N  TYR138.OH       A      3.70     - | polar/apolar packing
+N35   N  ARG184.CZ       A      3.65     - | polar/apolar packing
+         ARG184.NH2             3.68     - | polar partner: polar/apolar packing
+O12   O  TYR138.CD2      A      3.09     - | polar/apolar packing
+         GLY127.O               3.68     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C24, C28, C29, C3, C31, C33, C34, C38, C4, C40, C8, N30, N32, N37, O11, O26, O27, O39, O41, O43, O44, O5, O7, P42, P6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR138, ASN128, ARG184, GLY127, VAL167, ALA129, ARG182, GLN169
+    4.5 - 6.0 A                                          LYS186, VAL130, CYS166, THR126
+    6.0 - 8.0 A                                          SER139, CYS168, GLU137, HIS136, LYS142, GLU125, LEU124, ILE141, PHE185, TYR131
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (44): a substitution or a relocation, not a change in size
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@@H]2CO[P@@](=O)(S)O[C@@H]3[C@H](F)[C@@H](CO[P@@](=O)(S)O[C@H]2[C@H]1F)C[C@H]3n1cnc2c(=O)[nH]cnc21
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (8 -> 10).
+site_of_change -- which rows above the edit touches:
+   O26    CHANGED
+   O44    CHANGED
+   P42    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   P6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

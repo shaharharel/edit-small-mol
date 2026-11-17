@@ -1,0 +1,50 @@
+PAIR P003244   target P30405   tanimoto 0.506
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-05-06, about 4 months BEFORE the analogue (deposited 2021-09-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCN1Cc2cc(NC(=O)c3cnc4cc(=O)[nH]n4c3C)ccc2NCCC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  THR73.O         A      3.45     - | polar/apolar packing
+C10   C  GLN63.NE2       A      3.47     - | polar/apolar packing
+C11   C  GLY72.O         A      3.26     - | polar/apolar packing
+C12   C  ARG55.CD        A      3.68     - | hydrophobic contact
+C13   C  ARG55.CD        A      3.57     - | hydrophobic contact
+C14   C  ARG55.NH1       A      3.75     - | polar/apolar packing
+C15   C  ARG55.NH1       A      3.74     - | polar/apolar packing
+C16   C  ARG55.NE        A      3.47     - | polar/apolar packing
+C17   C  THR107.O        A      3.83     - | polar/apolar packing
+C18   C  THR107.O        A      2.73     - | polar/apolar packing [CLOSE 2.73/3.2 uncertain]
+C19   C  SER81.O         A      3.63     - | polar/apolar packing
+C2    C  THR73.O         A      3.42     - | polar/apolar packing
+C20   C  ARG82.NE        A      3.88     - | polar/apolar packing
+C3    C  GLY74.O         A      3.52     - | polar/apolar packing
+C4    C  GLN111.NE2      A      3.72     - | polar/apolar packing
+C5    C  GLY72.O         A      3.30     - | polar/apolar packing
+C6    C  GLN111.NE2      A      3.50     - | polar/apolar packing
+C7    C  ASN102.C        A      3.61     - | hydrophobic contact
+C8    C  ASN102.CA       A      3.55     - | hydrophobic contact
+C9    C  GLN63.NE2       A      3.55     - | polar/apolar packing
+N1    N  THR73.O         A      4.00     - | polar/apolar packing
+N2    N  GLY72.O         A      3.12   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 43 deg off, X-D..A 121 deg)
+N3    N  HIS54.NE2       A      2.97   121 | H-bond, good geometry (donor HIS54.NE2, FIXED-H, acceptor 5 deg off, X-D..A 121 deg)
+N4    N  ARG55.NH1       A      3.77     - | polar/apolar packing
+N5    N  ARG55.CZ        A      3.45     - | polar/apolar packing
+         ARG55.NE               3.45     - | polar partner: polar contact [INCOMPAT: ligand both vs ARG donor]
+N6    N  THR107.O        A      3.15   109 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor the ligand atom, FIXED-H, acceptor 102 deg off, X-D..A 109 deg)
+O1    O  ARG55.NE        A      3.77     - | polar/apolar packing
+O2    O  GLN63.NE2       A      3.31   132 | H-bond, good geometry (donor GLN63.NE2, ROTATABLE-H, acceptor 12 deg off, X-D..A 132 deg)
+O3    O  ARG82.NH2       A      2.98    98 | H-bond, good geometry (donor ARG82.NH2, ROTATABLE-H, acceptor 22 deg off, X-D..A 98 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR107, HIS54, ARG82, GLY72, GLN63, GLN111, ASN102, THR73, ARG55, GLY74, SER81, GLY109, ALA101, ASN108, SER149, ASN71, ALA103
+    4.5 - 6.0 A                                          SER110, GLY75, GLY150
+    6.0 - 8.0 A                                          HIS126, ILE57, LYS76, PHE83, MET100, ARG151, ASP66, ASN106, PHE112, GLY104, SER77, MET61, LYS148, PHE113, ASN69, VAL56, GLY80, ALA64, THR68, GLY65, HIS70
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+analogue SMILES: CCN1Cc2cc(CNC(=O)c3cnc4[n+](c3C)NC(=O)C4)ccc2NCCC1=O
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)
+   N2     ATTACHMENT POINT (new group added here)

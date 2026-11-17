@@ -1,0 +1,39 @@
+PAIR P003566   target P68400   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-08-17, 7 days BEFORE the analogue (deposited 2017-08-24).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCc1ccc(-c2ccccc2O)c(Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  VAL162.O        A      3.38     - | polar/apolar packing
+C1    C  VAL162.O        A      3.74     - | polar/apolar packing
+C10   C  MET137.CE       A      3.26     - | hydrophobic contact
+C11   C  MET137.CE       A      3.71     - | hydrophobic contact
+C12   C  MET225.CE       A      3.57     - | hydrophobic contact
+C2    C  VAL162.O        A      3.25     - | polar/apolar packing
+C3    C  ILE164.CD1      A      3.52     - | hydrophobic contact
+C4    C  ILE164.CD1      A      3.89     - | hydrophobic contact
+C5    C  PHE121.CD1      A      3.95     - | hydrophobic contact
+C6    C  LEU124.CD1      A      3.75     - | hydrophobic contact
+CL    Cl MET225.CE       A      3.03     - | hydrophobic contact
+N     N  VAL162.O        A      2.80   101 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 101 deg)
+O     O  PRO159.CG       A      3.42     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C7, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL162, PRO159, MET225, MET137, ASN118, ILE164, LEU128, THR119, MET221, LEU124, PHE121, TYR125, ILE133, TYR136, MET163
+    4.5 - 6.0 A                                          HIS160, ASP120, LEU222, ILE140, ASP132, LEU171, ASN161, LYS158
+    6.0 - 8.0 A                                          ARG134, GLN126, LYS122, LEU218, GLN123, SER224, ILE226, ARG228, GLU230, ALA223, TYR323, PHE135, PHE197, ADP403*, CYS220, ASP165, TYR138, ARG172, THR127, ILE174, THR129, GLY219
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (16): a substitution or a relocation, not a change in size
+analogue SMILES: NCc1ccc(-c2cccc(F)c2)c(Cl)c1
+site_of_change -- which rows above the edit touches:
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O      CHANGED

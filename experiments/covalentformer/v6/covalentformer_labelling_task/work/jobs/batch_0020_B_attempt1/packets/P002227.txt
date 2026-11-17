@@ -1,0 +1,49 @@
+PAIR P002227   target G0SFD1   tanimoto 0.662
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-06-22, about 15 months BEFORE the analogue (deposited 2022-09-21).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(NCc2cccc(CN3C[C@H](O)[C@@H](O)[C@H](O)[C@H]3CO)c2)cc(-c2ncccn2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP424.OD1      A      3.46     - | polar/apolar packing
+C15   C  PRO472.CG       A      3.67     - | hydrophobic contact
+C18   C  PHE417.CE1      A      4.00     - | hydrophobic contact
+C19   C  THR795.CG2      A      3.73     - | hydrophobic contact
+C2    C  GLY584.O        A      3.64     - | polar/apolar packing
+C20   C  THR795.CG2      A      3.65     - | hydrophobic contact
+C21   C  PHE416.CD1      A      3.51     - | hydrophobic contact
+C24   C  PHE417.CE1      A      3.78     - | hydrophobic contact
+C25   C  PHE417.CE1      A      3.47     - | hydrophobic contact
+C3    C  ASP586.OD1      A      3.86     - | polar/apolar packing
+C4    C  TYR725.OH       A      3.33     - | polar/apolar packing
+C6    C  ASP424.OD2      A      3.19     - | polar/apolar packing
+C7    C  PHE417.CE2      A      3.67     - | hydrophobic contact
+C8    C  PHE417.CZ       A      3.57     - | hydrophobic contact
+C9    C  TYR725.OH       A      3.49     - | polar/apolar packing
+O1    O  ASP424.OD1      A      2.47   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 122 deg)
+O2    O  GLY584.O        A      2.59   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 125 deg)
+O3    O  ASP586.OD1      A      2.85   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 125 deg)
+O4    O  ASP424.OD2      A      2.59   103 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C12, C13, C14, C16, C17, C22, C23, C5, N1, N2, N3, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP424, GLY584, ASP586, TRP423, TRP726, TYR725, PHE417, PHE416, PHE421, PRO412, PHE798, THR795, PRO472, TRP801, GLU783, PHE475, TRP731
+    4.5 - 6.0 A                                          ARG419, GLU460, LEU585, ARG459, ASN484, LEU581
+    6.0 - 8.0 A                                          VAL471, ASN733, SER583, ARG794, PRO415, LEU422, LYS470, HIS428, SER413, ASP587, GLY800, ILE411, GLU723, PRO485, GLN796, GLU425, GLY420, GLU474, THR582, GLN784, LYS473, CYS580, PHE427
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (33): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1cc(NCc2ccc(CN3C[C@H](O)[C@@H](O)[C@H](O)[C@H]3CO)cc2)cc(-c2cccnn2)c1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C19, N3, N4 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C10    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C18    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C19    MOVED (this atom is kept but its attachment point differs in the analogue)
+   N3     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N4     MOVED (this atom is kept but its attachment point differs in the analogue)

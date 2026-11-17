@@ -370,3 +370,106 @@ should improve after the relabel. Redo at n=5000 on `molecule_params_v3.csv`.
   (Bears on any per-protein or MAML plan.)
 - Generation panel (linker arm, small sample): validity 96.7%, uniqueness 94.0%,
   novelty 94.6%, QED 0.758, warhead retention 75%.
+
+---
+
+# NIGHT RUN 2026-09-18 — FINAL RESULTS
+
+## Verdict: 3 of 7 params carry the product claim, and all three are TOPOLOGICAL.
+
+The product claim is ALWAYS `steered vs the model's own unsteered control` (`*_vs_none`),
+NEVER `UP_vs_DOWN` (easier) and NEVER `*_vs_prior` (that measures the fine-tuning).
+
+| param | product claim | KS p | status |
+|---|---|---|---|
+| linker_atom_count s20260916 | UP +0.9645 / DOWN -0.2150 vs none | ~0 / 3e-48 | **STEERS** |
+| linker_atom_count s777 | UP +0.9220 / DOWN -0.2379 vs none | ~0 / 1e-53 | **REPLICATES** |
+| acyl_N_motif | CHANGED +0.0764 / SAME -0.3191 vs none | 4e-12 / 4e-206 | **STEERS, asymmetric** |
+| role (4 classes) | +1.55 / +1.62 / -1.41 / -2.34 vs none | 6e-74..8e-121 | **STEERS, all four** |
+| warhead_planarity | UP +0.9198 vs none | **0.30** | NULL on distribution |
+| buried_sasa, pocket_occupancy, theta_bd, d_cys_scaffold | — | — | UNSCOREABLE (see below) |
+
+## Panels (n=5000 anchors)
+| arm | validity | uniq | novelty | QED | warhead |
+|---|---|---|---|---|---|
+| acyl_N_motif | 0.934 | 0.956 | 0.998 | 0.655 | 0.996 |
+| linker_atom_count | 0.947 | 0.967 | 0.999 | 0.644 | 0.998 |
+| planarity instr | 0.927 | 0.948 | 1.000 | 0.645 | 0.998 |
+| planarity none | 0.939 | **0.485** | 1.000 | 0.643 | 0.995 |
+
+## JOINT MULTI-INSTRUCTION: NULL IN 5/5 CONFIGS
+mixed -0.0016 | factorised -0.0023 | balanced -0.0035 | alternating -0.0011 | curriculum -0.0020
+Mean -0.0021 against a ~0.002 noise floor, while GAP_flip runs +0.016..+0.026.
+The instruction is USED (scrambling it costs 8-10x the floor) and NOT USEFUL (a two-model
+contrast cannot clear zero). Representation (fused vs separate memory rows), sampling
+(natural vs param-equalised) and batch order (pooled/interleaved/curriculum) all change
+nothing. This is DEPENDENCE-without-BENEFIT, the pattern this project keeps rediscovering.
+
+## THREE THINGS THAT ARE NOT WHAT THEY LOOK LIKE
+
+1. POCKET PARAMS ARE STRUCTURALLY UNSCOREABLE AT COHORT LEVEL, not merely unimplemented.
+   They come from `parse_pdb(PDB_DIR/<pdb>.pdb)` and need a crystal POSE. A generated SMILES
+   has none. Scoring them would require docking every generation, which task #9 forbids.
+   Their evidence stays at the held-out-loss level (GAP/BENEFIT) and cannot reach generation.
+
+2. PLANARITY'S NULL IS REAL BUT ITS CONTROL IS DEGENERATE. `UP_vs_none` p=0.30 at n=5000 with
+   4,583-4,677 usable molecules per arm -- properly powered. BUT the `none` arm it is measured
+   against has uniqueness 0.485, i.e. 51.5% duplicates, while the steered arm has 0.948.
+   So the INSTRUCTION NEARLY DOUBLES COHORT DIVERSITY even though it does not move the
+   planarity distribution. "No difference from unsteered" is a weaker statement when the
+   unsteered model emits ~2,400 distinct molecules out of 5,000. Carry this as a separate,
+   smaller claim; do not file the param as simply dead.
+
+3. THE COVALENT FINE-TUNING MAKES MOLECULES LESS PLANAR, NOT MORE. `none` 35.56 deg mean
+   deviation vs prior 28.05 (p=5e-102). This CONTRADICTS the standing belief. And it is the
+   fine-tuning, not the instruction, that does all the work: UP_vs_prior +8.43 (p=4e-114)
+   against UP_vs_none +0.92 (p=0.30).
+
+## HARNESS BUGS FIXED TONIGHT (all were silently producing plausible wrong numbers)
+* `sample()` decoded ONE molecule at a time -- 635k GPU round-trips per arm. Now batched: a
+  n=200 probe went from >10 min to 17 s. Numbers reproduce in sign/rank/significance but are
+  a DIFFERENT DRAW (batching changes the shared generator's order), not bit-identical.
+* `param_value()` had NO branch for warhead_planarity -- fell through to `return None`, so
+  5000/5000 were logged "not computable" in every arm INCLUDING the untouched prior. The
+  repo's four-levels-up path trap bit the fix too (three dirnames lands on experiments/).
+* ETKDG costs 2.709 s/molecule on REAL molecules (mean MW 373), not the 0.092 s a toy
+  benchmark suggested -- a 29x gap, because cost scales with rotatable bonds. 20,000
+  molecules is 15 HOURS serial. `precompute()` now parallelises it across 7 workers. It was
+  wired into cohort_shift FIRST and generate_and_score SECOND -- the panel path sat on the
+  serial route for an hour looking "stalled".
+* acyl_N_motif's vocabulary is CHANGED/SAME, NOT UP/DOWN. Sampling UP fed it a token it had
+  never seen, in BOTH the contrast harness and the panel generator. That produced 4,171
+  "invalid SMILES" that looked like a model result, and a panel (validity 0.581, QED 0.383)
+  that looked like poor chemistry. Corrected: 0.934 / 0.655. Fixed in both places.
+* `summarise_eval` tested `(ks_p or 1) < 0.01`. A KS p of EXACTLY 0.0 is FALSY, so the
+  strongest possible evidence was replaced by 1 and printed as "no cohort shift" -- which is
+  what linker_atom_count (mean +0.96, p=0) originally reported.
+
+## PROCESS TRAPS RE-CONFIRMED
+* `pkill -f X` over ssh matches the SSH COMMAND'S OWN ARGV, exactly like `pgrep -f X`. It
+  silently kills nothing and returns nothing. Kill by PID.
+* An ssh CLIENT timeout does not kill the REMOTE process. A "timed out" verification probe
+  ran on for 51 minutes at 99% CPU, aimed at overwriting a verified artifact.
+* py-spy is the right tool for "is it stalled or slow" -- it showed the planarity job was
+  genuinely inside `_compute_2d_one`, which saved 61 minutes of real work from being binned.
+* Two panels each using a 7-worker pool must run SEQUENTIALLY, not concurrently.
+
+## CHECKPOINT/ARTIFACT HYGIENE
+`results/full_eval/_dupes/` holds quarantined files that were polluting the summary table:
+  * `linker_atom_count.VERIFIED.json` -- a backup copy, double-counted in the verdict list.
+  * `warhead_planarity_panel.V5_UNSTRAT.json` -- generated from ckpt_steer_v5 (UNstratified)
+    while the null it was being used to qualify came from ckpt_rungA (stratified). Citing it
+    against that null was a CHECKPOINT STRADDLE. Its 0.499 novelty is a property of the v5
+    model and says nothing about the stratified one, whose novelty is 1.000.
+Rule: a panel and the null it qualifies must come from the SAME checkpoint. Check `ckpt` in
+the JSON before quoting any panel beside any contrast.
+
+## OPEN / NEXT
+* Nothing is running. Both V100s idle. 11 result JSONs + 4 clean panels on disk.
+* Tonight's five harness fixes are UNCOMMITTED (`git status` shows M on cohort_shift.py,
+  generate_and_score.py, qa_sweep.py, summarise_eval.py, train_joint.py + new files).
+* qa_sweep is 6/6; check 6 (joint valid SAME < 55%) was added tonight after the joint pool
+  shipped at 83.9% SAME and collapsed GAP_flip onto GAP_perm.
+* If joint training is retried: the null is about the CHANNEL, not the schedule. Four
+  schedule/representation variants changed nothing. Make the instruction non-redundant given
+  the anchor first, or expect the same result.

@@ -1,0 +1,54 @@
+PAIR P001384   target P33981   tanimoto 0.681
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOc1cc(-c2nncn2C)ccc1Nc1ncc2cc(C)nc(NCC(C)(C)C)c2n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASN606.O        A      3.88     - | polar/apolar packing
+C1    C  ASN606.O        A      3.97     - | polar/apolar packing
+C10   C  ILE586.CD1      A      3.68     - | hydrophobic contact
+C12   C  VAL539.CG1      A      3.94     - | hydrophobic contact
+C15   C  ILE531.CG2      A      3.83     - | hydrophobic contact
+C16   C  PRO673.N        A      3.98     - | polar/apolar packing
+C17   C  ALA651.O        A      3.46     - | polar/apolar packing
+C18   C  ILE663.CG2      A      3.70     - | hydrophobic contact
+C19   C  ILE607.CG1      A      3.99     - | hydrophobic contact
+C2    C  ILE607.CA       A      3.95     - | hydrophobic contact
+C20   C  SER611.OG       A      3.34     - | polar/apolar packing
+C21   C  ASP608.OD1      A      3.51     - | polar/apolar packing
+C22   C  GLY605.O        A      3.30     - | polar/apolar packing
+C23   C  GLN541.NE2      A      3.40     - | polar/apolar packing
+C3    C  ASP608.OD1      A      3.35     - | polar/apolar packing
+C4    C  ASP608.N        A      3.60     - | polar/apolar packing
+C5    C  GLY605.O        A      3.88     - | polar/apolar packing
+C6    C  LEU654.CD1      A      3.58     - | hydrophobic contact
+C9    C  GLU603.O        A      3.53     - | polar/apolar packing
+N     N  GLY605.O        A      3.24   123 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 123 deg)
+N1    N  LEU654.CD1      A      3.84     - | polar/apolar packing
+N2    N  GLY605.N        A      2.96   110 | H-bond, good geometry (donor GLY605.N, FIXED-H, acceptor 8 deg off, X-D..A 110 deg)
+N3    N  VAL539.CG2      A      3.89     - | polar/apolar packing
+N4    N  ILE531.CG2      A      3.77     - | polar/apolar packing
+N5    N  SER611.OG       A      3.59   101 | H-bond, good geometry (donor SER611.OG, ROTATABLE-H, acceptor 8 deg off, X-D..A 101 deg)
+N6    N  ILE607.CD1      A      3.84     - | polar/apolar packing
+N7    N  ILE607.CG1      A      3.49     - | polar/apolar packing
+O     O  GLY605.O        A      3.40     - | polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C14, C7, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY605, ASN606, SER611, ASP608, GLN541, ALA651, ILE607, GLU603, LEU654, ALA551, ILE586, ILE663, CYS604, ILE531, MET602, PRO673, VAL539, GLN672, MET671
+    4.5 - 6.0 A                                          LYS553, GLY532, ILE549, ASN652, SER533, LYS529
+    6.0 - 8.0 A                                          PHE653, TRP612, VAL656, ILE655, ILE552, ASP664, TYR550, LEU609, PRO650, PHE540, MET600, GLN670, GLN530, LYS538, LEU575, ASN610, GLY534, LYS615, ARG587, LEU662, LEU528, VAL542
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCOc1cc(-c2nncn2C)ccc1Nc1ncc2cc(C)nc(N3CCCC3)c2n1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (33 -> 32)
+site_of_change -- which rows above the edit touches:
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    CHANGED
+   C14    CHANGED
+   C15    CHANGED
+   C16    CHANGED
+   C17    CHANGED
+   N4     CHANGED

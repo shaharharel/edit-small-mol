@@ -1,0 +1,34 @@
+PAIR P002873   target Q14562   tanimoto 0.765
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1cccnc1Oc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  THR662.OG1      A      3.50     - | polar/apolar packing
+C1    C  THR662.OG1      A      3.47     - | polar/apolar packing
+C10   C  PRO618.O        A      3.20     - | polar/apolar packing
+C11   C  THR662.CG2      A      3.84     - | hydrophobic contact
+C2    C  THR662.OG1      A      3.42     - | polar/apolar packing
+C3    C  GLY664.CA       A      3.61     - | hydrophobic contact
+C6    C  ARG647.CD       A      3.68     - | hydrophobic contact
+C7    C  ARG647.CD       A      3.56     - | hydrophobic contact
+C8    C  GLY664.C        A      3.59     - | hydrophobic contact
+C9    C  ASP663.OD1      A      3.46     - | polar/apolar packing
+N     N  GLY664.N        A      3.28    84 | H-bond, good geometry (donor GLY664.N, FIXED-H, acceptor 36 deg off, X-D..A 84 deg)
+O     O  THR662.OG1      A      2.76   114 | H-bond, good geometry (donor THR662.OG1, ROTATABLE-H, acceptor 5 deg off, X-D..A 114 deg)
+O1    O  THR662.OG1      A      3.34   111 | H-bond, good geometry (donor THR662.OG1, ROTATABLE-H, acceptor 1 deg off, X-D..A 111 deg)
+O2    O  ARG620.NH1      A      2.83     - | SALT BRIDGE to ARG620.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4, C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR662, ARG647, ARG620, PRO618, GLY664, ASP663, ILE646, HIS693, MET665, ARG668, PRO984
+    4.5 - 6.0 A                                          ARG619, THR645, GLN617, LEU985
+    6.0 - 8.0 A                                          PHE648, SER927, LEU666, MET661, THR691, GLU986, PHE983, LEU667, GLU649, ALA623, VAL621, SER931, SER814
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)c1cccnc1Oc1ccc(Cl)cc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (16 -> 17)
+site_of_change -- which rows above the edit touches:
+   C6     ATTACHMENT POINT (new group added here)

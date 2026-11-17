@@ -1,0 +1,41 @@
+PAIR P001902   target P25321   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-13, 4 days BEFORE the analogue (deposited 2020-04-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNS(=O)(=O)c1cccc2cnccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLU170.O        A      3.19     - | polar/apolar packing
+C1    C  VAL57.CG1       A      3.75     - | hydrophobic contact
+C2    C  VAL57.CG2       A      3.82     - | hydrophobic contact
+C3    C  THR183.CB       A      3.70     - | hydrophobic contact
+C4    C  THR183.CG2      A      3.80     - | hydrophobic contact
+C5    C  LEU173.CD1      A      3.45     - | hydrophobic contact
+C6    C  LEU173.CD1      A      3.58     - | hydrophobic contact
+C7    C  LEU173.CD1      A      3.65     - | hydrophobic contact
+C8    C  LEU173.CD1      A      3.59     - | hydrophobic contact
+C9    C  GLU121.O        A      3.27     - | polar/apolar packing
+N     N  GLU127.OE2      A      3.24   128 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 59 deg off, X-D..A 128 deg)
+N1    N  VAL123.N        A      2.88   115 | H-bond, good geometry (donor VAL123.N, FIXED-H, acceptor 9 deg off, X-D..A 115 deg)
+O     O  VAL57.CG2       A      3.59     - | polar/apolar packing
+O1    O  LEU49.CB        A      3.30     - | polar/apolar packing
+         LEU49.O                3.53     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): S
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL123, GLU170, GLU127, GLU121, LEU49, ALA70, LEU173, VAL57, PHE327, GLY50, TYR122, THR183, MET120
+    4.5 - 6.0 A                                          VAL104, ASN171, ASP184, THR51, PRO124, LEU172, LYS72
+    6.0 - 8.0 A                                          MET58, THR48, TYR69, ARG56, GLY126, MET71, PRO169, TYR330, VAL182, GLY125, GLY52, GLN181, ARG18(B), LEU59, MET118, LYS105, LEU95, VAL119, MET128, GLU91, ILE174, PHE185, GLY55, LYS47, LYS168, PHE129
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (15 -> 20)
+analogue SMILES: CCCN(CC[NH3+])S(=O)(=O)c1cccc2cnccc12
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)
+   N      ATTACHMENT POINT (new group added here)

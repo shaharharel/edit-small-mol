@@ -1,0 +1,55 @@
+PAIR P003643   target Q13546   tanimoto 0.522
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-09-17, 1 day BEFORE the analogue (deposited 2024-09-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N1CC[C@H](CN(C)S(=O)(=O)c2ccc(-c3ccc4cccnc4c3)cc2)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ASP24.OD2       A      3.92     - | polar/apolar packing
+C13   C  ASP24.OD2       A      3.55     - | polar/apolar packing
+C14   C  HIS102.NE2      A      3.75     - | polar/apolar packing
+C16   C  LEU23.CD1       A      3.84     - | hydrophobic contact
+C17   C  ASP24.O         A      3.92     - | polar/apolar packing
+C18   C  GLY98.CA        A      3.93     - | hydrophobic contact
+C19   C  MET95.O         A      3.31     - | polar/apolar packing
+C20   C  GLU96.O         A      3.02     - | polar/apolar packing
+C22   C  MET95.O         A      3.21     - | polar/apolar packing
+C23   C  LEU145.CD1      A      3.71     - | hydrophobic contact
+C25   C  GLU93.O         A      3.08     - | polar/apolar packing
+C26   C  LEU145.CD1      A      3.30     - | hydrophobic contact
+C27   C  LEU145.CD1      A      3.51     - | hydrophobic contact
+C28   C  LEU145.CD1      A      3.72     - | hydrophobic contact
+C5    C  HIS102.CD2      A      3.32     - | hydrophobic contact
+C6    C  HIS102.CE1      A      3.36     - | hydrophobic contact
+C9    C  ASP24.OD2       A      2.90     - | polar/apolar packing
+N24   N  MET95.N         A      3.12   114 | H-bond, good geometry (donor MET95.N, FIXED-H, acceptor 32 deg off, X-D..A 114 deg)
+N8    N  ASP24.OD2       A      3.96     - | polar/apolar packing
+O3    O  LEU23.CD2       A      3.85     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C15, C21, C29, C30, C7, N4, O12, O2, S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP24, GLU96, GLU93, MET95, LEU145, HIS102, GLY98, LEU157, ILE43, TYR94, LEU23, LYS97, MET92, VAL31
+    4.5 - 6.0 A                                          SER25, VAL76, ALA155, ASN99
+    6.0 - 8.0 A                                          VAL146, GLY26, VAL103, GLU142, MET42, MET44, LEU33, SER32, PHE28, LYS45, LYS153, ASP156, LYS77, GLY29, ASN143
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (30 -> 28)
+analogue SMILES: CS(=O)(=O)CC1CN(S(=O)(=O)c2ccc(-c3ccc4cccnc4c3)cc2)C1
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C17, C19 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C11    CHANGED
+   C13    CHANGED
+   C14    CHANGED
+   C5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C9     CHANGED
+   N4     CHANGED
+   O12    CHANGED

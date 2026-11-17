@@ -1,0 +1,47 @@
+PAIR P002092   target P29475   tanimoto 0.717
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-07-02, 1 day BEFORE the analogue (deposited 2019-07-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOc1ccc(-c2ccc3c(C)cc(N)nc3c2)cc1CN
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLU597.OE2      A      3.48     - | polar/apolar packing
+C03   C  HEM801.NB       A      3.22     - | contact with cofactor HEM
+C04   C  HEM801.NB       A      3.57     - | contact with cofactor HEM
+C06   C  VAL572.CG2      A      3.49     - | hydrophobic contact
+C07   C  VAL572.CG2      A      3.09     - | hydrophobic contact
+C08   C  VAL572.CG2      A      3.67     - | hydrophobic contact
+C09   C  GLU597.OE1      A      3.36     - | polar/apolar packing
+C10   C  GLU597.OE1      A      3.41     - | polar/apolar packing
+C11   C  HEM801.C1C      A      3.15     - | contact with cofactor HEM
+C21   C  HEM801.CBD      A      3.81     - | contact with cofactor HEM
+C22   C  HEM801.O2A      A      2.85     - | contact with cofactor HEM
+C23   C  HEM801.O2A      A      2.91     - | contact with cofactor HEM
+C24   C  HEM801.O2D      A      3.23     - | contact with cofactor HEM
+C25   C  HEM801.O2D      A      2.80     - | contact with cofactor HEM
+C26   C  HEM801.O2D      A      3.29     - | contact with cofactor HEM
+C27   C  HEM801.O2D      A      2.89     - | contact with cofactor HEM
+C31   C  TRP683.CH2      A      3.75     - | hydrophobic contact
+N01   N  GLU597.OE1      A      2.65     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N02   N  TRP592.O        A      2.61   136 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 136 deg)
+N28   N  ASN574.OD1      A      3.82     - | polar/apolar packing
+O29   O  HEM801.O2D      A      3.66     - | contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C30
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP592, GLU597, HEM801*, VAL572, TYR593, PHE589, PRO570, TYR711, TRP683, ASN574, GLY591, MET341, MET594, SER590, MET575
+    4.5 - 6.0 A                                          ARG601, ALA571, SER482, GLN483
+    6.0 - 8.0 A                                          CYS420, HIS342, TRP414, ARG486, ARG419, VAL654, ARG608, ALA463, SER573, VAL421, LEU569, SER462, TRP311(B), GLY422, GLY595, GLU710, GLY568, ASP605, ASP602, PRO588, ILE598
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (23 -> 27)
+analogue SMILES: Cc1cc(N)nc2cc(-c3ccc(OCc4cocn4)c(CN)c3)ccc12
+site_of_change -- which rows above the edit touches:
+   C30    ATTACHMENT POINT (new group added here)
+   C31    CHANGED

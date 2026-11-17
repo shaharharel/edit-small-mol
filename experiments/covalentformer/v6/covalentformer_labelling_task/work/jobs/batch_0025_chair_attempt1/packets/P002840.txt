@@ -1,0 +1,56 @@
+PAIR P002840   target Q9EY50   tanimoto 0.647
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-10, 1 day BEFORE the analogue (deposited 2022-03-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1cn([C@@H]2[C@H](O)[C@@H](COP(=O)(O)O)O[C@H]2n2cnc3c(N)ncnc32)nn1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C3'   C  TYR254.OH       A      3.73     - | polar/apolar packing
+C4'   C  MET202.CE       A      3.74     - | hydrophobic contact
+C4T   C  LYS305.NZ       A      3.70     - | polar/apolar packing [INDEP, CYS5 excl]
+C5'   C  MET202.CG       A      3.70     - | hydrophobic contact
+C5T   C  CYS5.SG         C      3.92     - | polar/apolar packing
+C6T   C  LYS305.NZ       A      3.97     - | polar/apolar packing [INDEP, CYS5 excl]
+C7T   C  CYS5.SG         C      1.77     - | COVALENT BOND to CYS5.SG
+C8    C  LEU301.CD2      A      3.98     - | hydrophobic contact
+N1T   N  LEU301.CD2      A      3.69     - | polar/apolar packing
+N2T   N  LEU301.CD2      A      3.31     - | polar/apolar packing
+         LYS305.NZ              3.49    82 | polar partner: H-bond, good geometry (donor LYS305.NZ, ROTATABLE-H, acceptor 28 deg off, X-D..A 82 deg)
+N3    N  ILE208.CD1      A      3.96     - | polar/apolar packing
+N3T   N  LYS305.NZ       A      2.67   101 | H-bond, good geometry (donor LYS305.NZ, ROTATABLE-H, acceptor 8 deg off, X-D..A 101 deg)
+N6    N  LEU301.CD1      A      3.89     - | polar/apolar packing
+N7    N  LEU301.CD2      A      3.91     - | polar/apolar packing
+O3'   O  ALA257.N        A      3.57   129 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 129 deg)
+O4'   O  MET202.SD       A      3.69     - | polar/apolar packing
+O5'   O  HIS206.NE2      A      3.92     - | polar/apolar packing
+OP1   O  HIS206.NE2      A      2.84     - | SALT BRIDGE to HIS206.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OP2   O  SER259.OG       A      2.94   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 110 deg)
+P     P  SER259.OG       A      3.77     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C2', C4, C5, C6, N1, N9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS5(C), LYS305(A), HIS206(A), SER259(A), ARG205(A), LEU301(A), GLY291(A), ALA257(A), MET202(A), TYR254(A), ILE208(A), MET138(A), PRO144(A), TYR256(A)
+    4.5 - 6.0 A                                          PRO268(A), LEU289(A), GLY258(A), SER300(A), HIS139(A), ILE292(A), GLY290(A), MET255(A), ASP299(A), SER241(A), PHE304(A)
+    6.0 - 8.0 A                                          GLU293(A), THR264(A), TYR199(A), MET260(A), THR242(A), ALA3(C), THR198(A), ASN147(A), ALA203(A), TRP253(A), LEU240(A), LEU146(A), THR209(A), PHE195(A), THR201(A), GLY243(A), GLN143(A), TYR302(A), ALA267(A), GLN272(A)
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 6 heavy atoms from the input molecule (29 -> 23)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1F
+*** STEREO -- stereochemistry at C2' cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C2'    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C4T    CHANGED
+   C5T    CHANGED
+   C6T    CHANGED
+   C7T    CHANGED
+   N1T    CHANGED
+   N2T    CHANGED
+   N3T    CHANGED

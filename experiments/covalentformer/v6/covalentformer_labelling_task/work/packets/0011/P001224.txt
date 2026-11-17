@@ -1,0 +1,43 @@
+PAIR P001224   target F6KZJ2   tanimoto 0.702
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-10-09, about 2 months BEFORE the analogue (deposited 2024-12-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NCCONC(=O)[C@@H]1CC[C@@H](NOS(=O)(=O)O)CN1C=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER70.OG        A      1.38     - | COVALENT BOND to SER70.OG
+C2    C  TYR211.O        A      3.33     - | polar/apolar packing [INDEP, SER70 excl]
+C22   C  TYR211.O        A      2.92     - | polar/apolar packing
+C23   C  THR213.CG2      A      3.64     - | hydrophobic contact
+C4    C  TYR211.O        A      3.89     - | polar/apolar packing
+C6    C  SER118.OG       A      3.42     - | polar/apolar packing
+C7    C  SER118.OG       A      3.27     - | polar/apolar packing [INDEP, SER70 excl]
+N14   N  VAL120.CG2      A      4.04     - | no contact within 4.0 A (nearest protein atom is 4.04 A away) [INDEP, SER70 excl]
+N16   N  SER118.OG       A      2.95    88 | H-bond, good geometry (donor SER118.OG, ROTATABLE-H, acceptor 21 deg off, X-D..A 88 deg)
+N21   N  TYR211.CD2      A      3.27     - | polar/apolar packing
+         TYR211.O               3.93     - | polar partner: polar/apolar packing
+O11   O  THR209.OG1      A      3.14   111 | H-bond, good geometry (donor THR209.OG1, ROTATABLE-H, acceptor 1 deg off, X-D..A 111 deg)
+O12   O  ARG246.NH1      A      2.50     - | SALT BRIDGE to ARG246.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O13   O  THR209.OG1      A      2.45   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 108 deg)
+O8    O  TYR211.N        A      2.94   113 | H-bond, good geometry (donor TYR211.N, FIXED-H, acceptor 10 deg off, X-D..A 113 deg) [INDEP, SER70 excl]
+O9    O  VAL120.CG2      A      3.21     - | polar/apolar packing
+S17   S  THR209.OG1      A      3.25     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, C5, N15, O10, O24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER70, THR209, ARG246, TYR211, SER118, LYS208, VAL120, ALA69, GLY210, THR213, ASP212, TRP105, LYS73, LEU158, ILE102
+    4.5 - 6.0 A                                          THR71, LEU243, TYR117, PRO68, TRP217, VAL119, GLN247
+    6.0 - 8.0 A                                          TRP157, LYS214, MET115, GLY216, LYS116, SER240, PHE72, ILE215, PRO121, TRP218, GLN124, LEU67, GLY244, ALA114, ASP159, MET237
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (21 -> 17)
+analogue SMILES: NCCONC(=O)[C@@H]1CC[C@@H](NO)CN1C=O
+site_of_change -- which rows above the edit touches:
+   O11    CHANGED
+   O12    CHANGED
+   O13    CHANGED
+   S17    CHANGED

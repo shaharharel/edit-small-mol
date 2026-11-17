@@ -1,0 +1,51 @@
+PAIR P003355   target P0AEY0   tanimoto 0.697
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-03-07, 2 days BEFORE the analogue (deposited 2019-03-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCc1sc2ncnc(N[C@H](C)C(=O)O)c2c1-c1ccc2[nH]ccc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  VAL249.CG1      A      3.65     - | hydrophobic contact
+C10   C  HIS224.CE1      A      3.86     - | hydrophobic contact
+C11   C  ARG263.NH2      A      3.58     - | polar/apolar packing
+C18   C  PHE228.CD1      A      3.79     - | hydrophobic contact
+C19   C  PHE228.CE1      A      3.83     - | hydrophobic contact
+C2    C  PHE270.CD2      A      3.70     - | hydrophobic contact
+C3    C  VAL253.CG1      A      3.78     - | hydrophobic contact
+C4    C  VAL253.CG1      A      3.72     - | hydrophobic contact
+C5    C  VAL253.CG1      A      3.73     - | hydrophobic contact
+C6    C  VAL253.CG1      A      3.80     - | hydrophobic contact
+C7    C  ARG263.NH2      A      3.42     - | polar/apolar packing
+C8    C  THR266.CG2      A      3.52     - | hydrophobic contact
+C9    C  THR266.CG2      A      3.80     - | hydrophobic contact
+N1    N  LEU267.CA       A      3.72     - | polar/apolar packing
+         LEU267.N               3.86     - | polar partner: polar/apolar packing
+N2    N  ARG263.NH2      A      3.42   110 | H-bond, good geometry (donor ARG263.NH2, ROTATABLE-H, acceptor 10 deg off, X-D..A 110 deg)
+N3    N  THR266.CG2      A      3.51     - | polar/apolar packing
+N4    N  ALA227.CB       A      3.87     - | polar/apolar packing
+O1    O  ARG263.NE       A      3.02     - | SALT BRIDGE to ARG263.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  ARG263.NH2      A      2.92     - | SALT BRIDGE to ARG263.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S1    S  VAL253.CG1      A      3.89     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13, C14, C15, C16, C17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG263, THR266, VAL249, PHE270, VAL253, LEU267, PHE228, MET250, MET231, HIS224, ALA227, PHE254
+    4.5 - 6.0 A                                          LEU246, LEU235, ILE264
+    6.0 - 8.0 A                                          GLY257, ILE268, GLY262, ILE251, VAL265, LEU232, SER255, GLY230, GLN229, THR226, GLY271, VAL258, ASN260, HIS252, LYS234, ASP256, VAL274, ARG248, VAL220, SER269, VAL297, SER247
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (26): a substitution or a relocation, not a change in size
+analogue SMILES: CCc1sc2ncnc(O[C@H](C)C(=O)O)c2c1-c1ccc2[nH]ccc2c1
+*** STEREO -- stereochemistry at C9 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C8     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N3     CHANGED

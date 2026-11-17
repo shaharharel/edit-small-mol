@@ -1,0 +1,54 @@
+PAIR P002684   target Q92793   tanimoto 0.663
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-05-21, about 11 months BEFORE the analogue (deposited 2022-04-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)c1cc(C(=O)Nc2cc(CO)cc(-c3cnn(C4CC4)c3)c2F)c2cc(OC(=O)N(C)C)ccn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  LEU1120.CD1     A      3.59     - | hydrophobic contact
+CAC   C  ASN1168.OD1     A      3.46     - | polar/apolar packing
+CAD   C  ASN1168.OD1     A      3.12     - | polar/apolar packing
+CAF   C  LEU1120.CD1     A      3.62     - | hydrophobic contact
+CAG   C  VAL1174.CG1     A      3.74     - | hydrophobic contact
+CAH   C  PRO1110.O       A      3.56     - | polar/apolar packing
+CAI   C  LEU1120.CD1     A      3.85     - | hydrophobic contact
+CAJ   C  VAL1174.CG1     A      3.52     - | hydrophobic contact
+CAK   C  PRO1110.O       A      3.36     - | polar/apolar packing
+CAR   C  PRO1110.CA      A      3.46     - | hydrophobic contact
+CAS   C  PRO1110.CA      A      3.58     - | hydrophobic contact
+CAU   C  LEU1109.CB      A      3.91     - | hydrophobic contact
+CAV   C  LEU1109.O       A      3.56     - | polar/apolar packing
+CAW   C  GLN1113.NE2     A      3.22     - | polar/apolar packing
+CBC   C  LEU1109.CD1     A      3.71     - | hydrophobic contact
+CBD   C  ARG1173.NH1     A      3.29     - | polar/apolar packing
+CBE   C  ARG1173.NH1     A      3.74     - | polar/apolar packing
+CBG   C  GLN1113.OE1     A      3.65     - | polar/apolar packing
+CBL   C  LEU1120.O       A      3.61     - | polar/apolar packing
+FAY   F  PRO1110.CB      A      3.41     - | hydrophobic contact
+NAE   N  VAL1174.CG2     A      3.99     - | polar/apolar packing
+NAQ   N  PRO1110.CA      A      3.46     - | polar/apolar packing
+         PRO1110.O              3.91     - | polar partner: polar/apolar packing
+NBA   N  ARG1173.NH1     A      3.03   133 | H-bond, good geometry (donor ARG1173.NH1, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+NBB   N  ARG1173.NH1     A      3.56   154 | H-bond, good geometry (donor ARG1173.NH1, ROTATABLE-H, acceptor 34 deg off, X-D..A 154 deg)
+OAL   O  ASN1168.ND2     A      3.05   121 | H-bond, good geometry (donor ASN1168.ND2, ROTATABLE-H, acceptor 1 deg off, X-D..A 121 deg)
+OAM   O  ILE1122.CG2     A      3.86     - | polar/apolar packing
+OAP   O  LEU1120.CD2     A      3.81     - | polar/apolar packing
+OBH   O  GLN1113.OE1     A      3.32    92 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 17 deg off, X-D..A 92 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAB, CAN, CAO, CAT, CAX, CAZ, CBF, CBK, NBI, OBJ
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG1173, ASN1168, GLN1113, PRO1110, VAL1174, LEU1109, LEU1120, ILE1122, VAL1115, PHE1111, TYR1167, TYR1125, PHE1177
+    4.5 - 6.0 A                                          GLY1121, ALA1164, PRO1106, ASN1163
+    6.0 - 8.0 A                                          SER1172, MET1160, ARG1112, LEU1119, MET1133, ARG1169, TRP1165, VAL1129, ASP1116, SER1108, PRO1114, TYR1175, GLU1107, CYS1178, ASP1134, ASP1105, PRO1117, ASP1124, LEU1166, PRO1123, PHE1161
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (38 -> 35)
+analogue SMILES: COc1ccn2c(C(C)=O)cc(C(=O)Nc3cc([C@H](C)O)cc(-c4cnn(C5CC5)c4)c3F)c2c1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   CBG    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CBK    CHANGED
+   CBL    CHANGED
+   NBI    CHANGED
+   OBJ    CHANGED

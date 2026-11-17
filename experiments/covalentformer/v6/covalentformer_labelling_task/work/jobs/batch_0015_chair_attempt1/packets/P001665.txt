@@ -1,0 +1,33 @@
+PAIR P001665   target P06746   tanimoto 0.729
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-10-25, about 5 months BEFORE the analogue (deposited 2018-03-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccn([C@H]2C[C@H](O)[C@@H](COP(=O)(O)O)O2)c(=O)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  ILE174.CD1      A      3.50     - | hydrophobic contact
+C2'   C  TYR265.CD2      A      3.49     - | hydrophobic contact
+C3'   C  TYR266.OH       A      3.22     - | polar/apolar packing
+C4    C  ILE174.CG2      A      3.28     - | hydrophobic contact
+C5    C  TYR265.CE1      A      3.20     - | hydrophobic contact
+C6    C  TYR265.CZ       A      3.54     - | hydrophobic contact
+N1    N  ILE174.CD1      A      3.81     - | polar/apolar packing
+N3    N  THR196.OG1      A      2.75   118 | H-bond, good geometry (donor THR196.OG1, ROTATABLE-H, acceptor 9 deg off, X-D..A 118 deg)
+N4    N  THR176.OG1      A      2.88   109 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 109 deg)
+O2    O  LYS262.NZ       A      2.80   115 | H-bond, good geometry (donor LYS262.NZ, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+O3'   O  TYR266.OH       A      3.83     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C4', C5', O4', O5', OP1, OP2, OP3, P
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR196, LYS262, THR176, ILE174, TYR265, TYR266, LEU194, ALA175
+    4.5 - 6.0 A                                          LEU195, ARG182
+    6.0 - 8.0 A                                          HIS197, ASP263, TYR173, ASP314, VAL269, GLU316, PRO261, ILE260, GLU172, VAL177, PRO198, CYS178, GLN264, ARG258, VAL193, SER315
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 10 heavy atoms to the input molecule (20 -> 30)
+analogue SMILES: Nc1ccn([C@H]2C[C@H](O)[C@H](COP(=O)(O)OP(=O)(O)C(Cl)(Cl)P(=O)(O)O)O2)c(=O)n1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C4' R->S
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: OP3 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   OP3    ATTACHMENT POINT (new group added here)

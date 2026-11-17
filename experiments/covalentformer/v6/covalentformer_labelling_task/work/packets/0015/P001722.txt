@@ -1,0 +1,41 @@
+PAIR P001722   target E9AI53   tanimoto 0.636
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-06-18, about 8 months BEFORE the analogue (deposited 2025-02-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C1NC(=O)C(Cc2ccccc2)C(=O)N1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  SER196.OG       A      3.26     - | polar/apolar packing
+C04   C  ASN133.OD1      A      3.21     - | polar/apolar packing [INDEP, CYS131 excl]
+C05   C  FMN401.C4A      A      3.78     - | contact with cofactor FMN [INDEP, CYS131 excl]
+C06   C  CYS131.SG       A      1.82     - | COVALENT BOND to CYS131.SG
+C14   C  FMN401.O4       A      3.99     - | contact with cofactor FMN [INDEP, CYS131 excl]
+C15   C  GLY71.C         A      3.55     - | hydrophobic contact [INDEP, CYS131 excl]
+C16   C  GLY71.C         A      3.33     - | hydrophobic contact
+C17   C  SER45.O         A      3.29     - | polar/apolar packing
+C18   C  SER45.O         A      3.24     - | polar/apolar packing
+C19   C  SER45.CB        A      3.57     - | hydrophobic contact [INDEP, CYS131 excl]
+C22   C  FMN401.C10      A      3.35     - | contact with cofactor FMN [INDEP, CYS131 excl]
+N03   N  ASN133.OD1      A      2.76   129 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 44 deg off, X-D..A 129 deg)
+N21   N  ASN195.OD1      A      2.74   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 118 deg)
+O01   O  SER196.OG       A      2.27     - | short polar [SHORT 2.27 uncertain]
+O20   O  ASN133.OD1      A      3.00     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+O23   O  FMN401.C2       A      2.80     - | contact with cofactor FMN
+         FMN401.N3              2.93     - | polar partner: contact with cofactor FMN
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS131, SER196, ASN195, ASN133, ASN68, FMN401*, ASN128, SER45, GLY71, PRO132, PRO73, MET70, SER100, LYS44, ASN74, GLY220
+    4.5 - 6.0 A                                          SER69, CYS46, THR47, SER130, VAL134, LYS165, LEU221, ALA20, PHE102
+    6.0 - 8.0 A                                          ILE99, ILE197, GLY219, SER98, GLY101, GLY21, GLY198, GLY222, ARG58, ILE67, LEU129, ASN199, ILE194, SER66
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (16 -> 17)
+analogue SMILES: O=C1NC(=O)C(Cc2cccc(O)c2)C(=O)N1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)

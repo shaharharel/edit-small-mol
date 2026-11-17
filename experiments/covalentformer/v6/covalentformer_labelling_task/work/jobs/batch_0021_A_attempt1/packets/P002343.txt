@@ -1,0 +1,55 @@
+PAIR P002343   target P9WPQ5   tanimoto 0.523
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-03-28, 12 days BEFORE the analogue (deposited 2018-04-09).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccn([C@@H]2O[C@H](CO[P@@](=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]2O)c(=O)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2    C  ALA200.N        A      3.51     - | polar/apolar packing
+C2'   C  VAL17.CG2       A      3.81     - | hydrophobic contact
+C4    C  GLY169.O        A      3.44     - | polar/apolar packing
+C5    C  GLY169.O        A      3.20     - | polar/apolar packing
+C6    C  VAL17.CG2       A      3.68     - | hydrophobic contact
+N1    N  VAL17.CG2       A      3.80     - | polar/apolar packing
+N3    N  ALA200.N        A      2.82   115 | H-bond, good geometry (donor ALA200.N, FIXED-H, acceptor 32 deg off, X-D..A 115 deg)
+N4    N  GLY169.O        A      2.81   103 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 103 deg)
+O1A   O  THR16.N         A      2.86   127 | H-bond, good geometry (donor THR16.N, FIXED-H, acceptor 41 deg off, X-D..A 127 deg)
+O1B   O  MG302.MG        A      2.19     - | METAL COORDINATION to MG
+         THR16.OG1              2.95   114 | polar partner: H-bond, good geometry (donor THR16.OG1, ROTATABLE-H, acceptor 5 deg off, X-D..A 114 deg)
+O2    O  ALA201.N        A      3.03   107 | H-bond, good geometry (donor ALA201.N, FIXED-H, acceptor 13 deg off, X-D..A 107 deg)
+O2'   O  ALA201.CB       A      3.09     - | polar/apolar packing
+O2A   O  THR16.OG1       A      3.87     - | polar/apolar packing
+O2B   O  LYS15.NZ        A      2.56     - | SALT BRIDGE to LYS15.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O3A   O  GLY14.N         A      2.81    93 | H-bond, good geometry (donor GLY14.N, FIXED-H, acceptor 26 deg off, X-D..A 93 deg)
+O3B   O  GLY12.N         A      2.74   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+O5'   O  GLY14.CA        A      3.40     - | polar/apolar packing
+         GLY14.N                3.59   138 | polar partner: polar contact, geometry poor (donor GLY14.N, FIXED-H, acceptor 65 deg off, X-D..A 138 deg)
+PA    P  GLY14.CA        A      3.46     - | hydrophobic contact
+PB    P  MG302.MG        A      3.38     - | near MG
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C3', C4', C5', O3', O4'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG302*, LYS15, GLY12, GLY14, GLY169, ALA200, THR16, PRO197, ALA201, VAL13, VAL17, GLY199, GLU108, LEU196, THR11, SER170, ALA198, GLY10, ASP49
+    4.5 - 6.0 A                                          SER202, GLU52, TRP171, VAL18, VAL138, ILE168, LYS37, GLY111, GLY8
+    6.0 - 8.0 A                                          LEU56, ARG55, GLY109, ALA195, MET211, PHE208, THR7, CYS19, LEU203, ALA110, THR9, GLY112, VAL6, ALA21, ALA20, VAL167, LEU143(B), VAL53
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (25 -> 31)
+analogue SMILES: O=P(O)(O)O[P@@](=O)(O)O[P@@](=O)(O)OC[C@H]1O[C@@H](n2cnc3c(O)ncnc32)[C@H](O)[C@@H]1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (5 -> 6).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O3B is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C1'    ATTACHMENT POINT (new group added here)
+   C4     ATTACHMENT POINT (new group added here)
+   C5     ATTACHMENT POINT (new group added here)
+   C6     ATTACHMENT POINT (new group added here)
+   N1     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N4     CHANGED
+   O2     CHANGED
+   O3B    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,54 @@
+PAIR P002861   target Q6P988   tanimoto 0.566
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-11-30, 3 days BEFORE the analogue (deposited 2020-12-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 3 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]nc2ccc(Sc3cccc(OC(F)(F)F)c3)nn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  PHE320.CZ       A      3.91     - | hydrophobic contact
+C06   C  ILE291.CG1      A      3.89     - | hydrophobic contact
+C07   C  PHE319.O        A      3.81     - | polar/apolar packing
+C08   C  PHE319.O        A      3.26     - | polar/apolar packing
+C09   C  THR236.OG1      A      3.45     - | polar/apolar packing
+C11   C  ILE291.CD1      A      3.88     - | hydrophobic contact
+C13   C  TRP128.CE3      A      3.66     - | hydrophobic contact
+C16   C  SER232.CB       A      3.24     - | hydrophobic contact
+C20   C  TRP128.CZ2      A      3.40     - | hydrophobic contact
+C21   C  TRP128.CH2      A      3.20     - | hydrophobic contact
+C22   C  TRP128.CZ3      A      3.33     - | hydrophobic contact
+F01   F  PHE268.CB       A      3.28     - | hydrophobic contact
+F03   F  PHE320.CZ       A      3.65     - | hydrophobic contact
+F04   F  VAL346.CG1      A      3.53     - | hydrophobic contact
+N14   N  ALA233.N        A      3.55   118 | polar contact, geometry poor (donor ALA233.N, FIXED-H, acceptor 65 deg off, X-D..A 118 deg)
+N15   N  TRP128.CD2      A      3.63     - | polar/apolar packing
+         ALA233.N               3.71     - | polar partner: polar/apolar packing
+N18   N  SER232.CB       A      3.32     - | polar/apolar packing
+         TRP128.NE1             3.51     - | polar partner: polar contact [INCOMPAT: ligand both vs TRP donor]
+N19   N  ALA342.CB       A      3.30     - | polar/apolar packing
+         TRP128.NE1             3.59   114 | polar partner: polar contact, geometry poor (donor TRP128.NE1, FIXED-H, acceptor 83 deg off, X-D..A 114 deg)
+O05   O  PHE320.CZ       A      3.70     - | polar/apolar packing
+O17   O  TRP128.N        A      2.74   114 | H-bond, good geometry (donor TRP128.N, FIXED-H, acceptor 10 deg off, X-D..A 114 deg)
+S12   S  TYR129.CD2      A      3.74     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP128, GLY127, ALA233, SER232, PHE319, PHE268, ALA342, PHE320, THR236, VAL346, TYR129, ILE291, GLY126, VAL187, PRO287, THR288
+    4.5 - 6.0 A                                          LEU269, GLY266, SER231, GLN343, SER265, GLY234, ASP270, ASP340, TYR182
+    6.0 - 8.0 A                                          TRP316, GLY321, GLU125, TRP267, GLU341, ASN271, HIS389, GLU289, GLY237, CYS318, LEU240, TRP298, ASP347, ALA290, ILE391, ARG139, GLY235, ASP186, THR345, LEU146, GLN273, LEU239, ARG292, ASN317
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (22 -> 19)
+analogue SMILES: O=c1[nH]nc2ccc(Sc3ccc(Cl)c(Cl)c3)nn12
+site_of_change -- which rows above the edit touches:
+   C02    CHANGED
+   C06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C07    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F01    CHANGED
+   F03    CHANGED
+   F04    CHANGED
+   O05    CHANGED

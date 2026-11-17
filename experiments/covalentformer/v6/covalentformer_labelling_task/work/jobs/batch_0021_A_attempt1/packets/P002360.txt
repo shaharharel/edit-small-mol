@@ -1,0 +1,49 @@
+PAIR P002360   target O14936   tanimoto 0.789
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NCCCN1CCOC1=O)c1cnc(NCc2cc(Cl)ccc2Cl)nc1NC1CCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  GLY162.N        A      3.71     - | polar/apolar packing
+C1    C  LEU148.CD1      A      3.80     - | hydrophobic contact
+C10   C  GLY19.CA        A      3.80     - | hydrophobic contact
+C11   C  ILE18.CD1       A      3.45     - | hydrophobic contact
+C12   C  ILE18.CD1       A      3.72     - | hydrophobic contact
+C13   C  GLY96.O         A      3.30     - | polar/apolar packing
+C16   C  ALA97.N         A      3.87     - | polar/apolar packing
+C17   C  ASP95.OD1       A      3.54     - | polar/apolar packing
+C18   C  ASP95.OD1       A      3.10     - | polar/apolar packing
+C19   C  MET94.O         A      3.08     - | polar/apolar packing
+C21   C  GLY162.N        A      3.78     - | polar/apolar packing
+C22   C  GLY162.N        A      3.16     - | polar/apolar packing
+C3    C  PHE91.CB        A      3.83     - | hydrophobic contact
+C4    C  ALA39.CB        A      3.40     - | hydrophobic contact
+C5    C  ILE18.CD1       A      3.59     - | hydrophobic contact
+C7    C  LEU148.CD1      A      3.78     - | hydrophobic contact
+CL    Cl CYS146.O        A      3.05     - | polar/apolar packing
+CL1   Cl PHE91.CD2       A      3.97     - | hydrophobic contact
+N     N  GLU92.O         A      3.03   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 22 deg off, X-D..A 115 deg)
+N1    N  LEU148.CD1      A      3.92     - | polar/apolar packing
+N2    N  ILE18.CD1       A      3.70     - | polar/apolar packing
+N3    N  MET94.O         A      3.13   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 13 deg off, X-D..A 115 deg)
+N5    N  MET94.N         A      2.91   111 | H-bond, good geometry (donor MET94.N, FIXED-H, acceptor 6 deg off, X-D..A 111 deg)
+O     O  LYS105.NZ       A      3.50   154 | H-bond, good geometry (donor LYS105.NZ, ROTATABLE-H, acceptor 44 deg off, X-D..A 154 deg)
+O1    O  ALA97.N         A      3.69     - | polar/apolar packing
+O2    O  ILE18.CB        A      3.55     - | polar/apolar packing
+         ILE18.O                3.70     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C15, C2, C20, C6, C8, C9, N4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET94, GLU92, CYS146, ASP95, GLY162, GLY96, ALA39, GLY161, ILE18, LYS105, LEU148, ALA97, LYS152, PHE93, GLY19, PHE91, VAL26, VAL75, GLU102, LYS41, HIS145, VAL147, LEU160
+    4.5 - 6.0 A                                          LYS159, LYS20, PHE163, VAL40
+    6.0 - 8.0 A                                          MET89, PHE38, GLU16, ASP98, LEU149, ARG28, GLU76, PRO144, ARG27, VAL17, PHE101, GLY21, SER151, VAL90, VAL25, SER24, GLU62, HIS139, ILE42, LYS143, GLY164, ARG106, ALA150, ILE74
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(NCCCN1CCCC1=O)c1cnc(NCc2cc(Cl)ccc2Cl)nc1NC1CCCC1
+EDIT: same heavy-atom count as the input molecule (34): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O      CHANGED

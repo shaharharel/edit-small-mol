@@ -1,0 +1,53 @@
+PAIR P001452   target Q13191   tanimoto 0.671
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1CC(c2cccc(-c3cc4c(C(F)(F)F)cn(C)c4[nH]c3=O)c2)(c2nncn2C)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  THR219.O        A      3.48     - | polar/apolar packing
+C1    C  PHE263.CE2      A      3.91     - | hydrophobic contact
+C10   C  MET366.CB       A      4.00     - | hydrophobic contact
+C11   C  LEU148.CD1      A      3.59     - | hydrophobic contact
+C12   C  LEU148.CD1      A      3.72     - | hydrophobic contact
+C14   C  PHE263.O        A      3.88     - | polar/apolar packing
+C15   C  MET366.SD       A      3.67     - | polar/apolar packing
+C16   C  PHE263.O        A      3.41     - | polar/apolar packing
+C17   C  THR144.CG2      A      3.82     - | hydrophobic contact
+C18   C  THR144.CG2      A      3.75     - | hydrophobic contact
+C19   C  ARG141.NH1      A      3.59     - | polar/apolar packing
+C2    C  TYR260.OH       A      3.40     - | polar/apolar packing
+C20   C  TYR363.OH       A      3.83     - | polar/apolar packing
+C21   C  TYR363.O        A      3.05     - | polar/apolar packing
+C22   C  TYR363.O        A      3.28     - | polar/apolar packing
+C4    C  SER218.O        A      3.18     - | polar/apolar packing
+C6    C  SER218.O        A      3.82     - | polar/apolar packing
+C7    C  MET366.O        A      3.68     - | polar/apolar packing
+C8    C  MET366.O        A      3.32     - | polar/apolar packing
+C9    C  MET366.CB       A      3.78     - | hydrophobic contact
+F     F  ARG141.CZ       A      2.94     - | hydrophobic contact
+F1    F  LYS145.CG       A      3.08     - | hydrophobic contact
+F2    F  ARG141.NH1      A      3.22     - | polar/apolar packing
+N     N  PHE263.O        A      3.05   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 118 deg)
+N2    N  TYR260.OH       A      2.85   117 | H-bond, good geometry (donor TYR260.OH, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+N3    N  TYR363.CE2      A      3.32     - | polar/apolar packing
+         TYR260.OH              3.69     - | polar partner: polar/apolar packing
+N4    N  TYR363.O        A      3.54     - | polar contact [INCOMPAT: ligand acceptor vs TYR acceptor]
+O     O  PHE263.N        A      2.79   108 | H-bond, good geometry (donor PHE263.N, FIXED-H, acceptor 14 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C3, C5, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PHE263, TYR260, ARG141, TYR363, LYS145, SER218, ALA262, MET366, THR144, THR219, GLY367, LEU148, LEU222, LEU264, LEU287
+    4.5 - 6.0 A                                          GLU268, CYS364, GLU365, MET261, ASN142, ARG140, LEU239, SER368, ILE220, ALA254, ALA215, CYS224, LEU362, PHE240
+    6.0 - 8.0 A                                          LEU143, LEU146, HIS152, ASP221, GLN138, THR265, ILE149, PHE236, TRP250, ILE235, LYS217, LEU216, VAL255, SER137, GLU135, MET214, THR369, TRP295, TYR360, PRO72, SER147, LEU292, PRO71, PHE426
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cn1cnnc1[C@]1(c2cccc(-c3cc(C(F)(F)F)c[nH]c3=O)c2)C[C@H](C)C1
+EDIT: the analogue removes 4 heavy atoms from the input molecule (32 -> 28)
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 2).
+site_of_change -- which rows above the edit touches:
+   C16    CHANGED
+   C17    CHANGED
+   C18    CHANGED
+   N1     CHANGED

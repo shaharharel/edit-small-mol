@@ -1,0 +1,42 @@
+PAIR P001150   target P05093   tanimoto 0.540
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-29, 8 days BEFORE the analogue (deposited 2020-05-07).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@]12CC[C@H](O)CC1=CC[C@@H]1[C@@H]2CC[C@]2(C)C(c3cccnc3)=CC[C@@H]12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLU305.CG       A      3.93     - | hydrophobic contact
+C12   C  VAL483.CG2      A      3.93     - | hydrophobic contact
+C14   C  ALA302.CB       A      3.88     - | hydrophobic contact
+C15   C  ALA113.CB       A      3.62     - | hydrophobic contact
+C16   C  ALA113.CB       A      3.70     - | hydrophobic contact
+C17   C  ALA302.CB       A      3.98     - | hydrophobic contact
+C18   C  VAL482.CG2      A      3.69     - | hydrophobic contact
+C2    C  ASN202.OD1      A      3.85     - | polar/apolar packing
+C21   C  HEM600.ND       A      3.22     - | contact with cofactor HEM
+C23   C  HEM600.FE       A      3.18     - | near FE
+C24   C  VAL366.CG1      A      3.91     - | hydrophobic contact
+C3    C  ASN202.OD1      A      3.48     - | polar/apolar packing
+C6    C  GLY297.O        A      3.68     - | polar/apolar packing
+C7    C  ASP298.OD1      A      3.78     - | polar/apolar packing
+N22   N  HEM600.FE       A      2.37     - | METAL COORDINATION to FE in HEM600
+         HEM600.NA              3.07     - | polar partner: contact with cofactor HEM
+O3    O  ASN202.OD1      A      2.75   111 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 111 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C11, C13, C19, C20, C25, C4, C5, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HEM600*, ASN202, ILE205, THR306, TYR201, ALA113, GLY297, VAL482, PHE114, ASP298, ALA302, VAL366, GLU305, VAL483, ILE206, GLY301, ARG239, LEU209, ALA367
+    4.5 - 6.0 A                                          ILE371, CYS442, ILE198, ILE299, GLU203, ALA105, PHE300
+    6.0 - 8.0 A                                          LEU370, HIS235, GLY303, VAL236, THR294, PRO434, ILE112, LYS211, PHE435, GLY204, PHE484, ILE443, GLY444, LEU102, ILE296, VAL304, GLN199, ASN200, ASP207, THR295, SER106, LEU232, ARG96, PRO368, THR307, LEU243, SER441, LYS481, VAL197, PRO365
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (26): a substitution or a relocation, not a change in size
+analogue SMILES: C[C@]12CCC(=O)C[C@@H]1CC[C@@H]1[C@@H]2CC[C@]2(C)C(c3cccnc3)=CC[C@@H]12
+*** STEREO -- A STEREOCENTRE COULD NOT BE COMPARED ACROSS THE EDIT: C3
+site_of_change -- which rows above the edit touches:
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue)
+   C6     MOVED (this atom is kept but its attachment point differs in the analogue)
+   O3     CHANGED

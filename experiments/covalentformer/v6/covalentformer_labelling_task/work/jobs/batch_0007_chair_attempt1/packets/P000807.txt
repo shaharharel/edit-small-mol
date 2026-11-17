@@ -1,0 +1,68 @@
+PAIR P000807   target P05637   tanimoto 0.716
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-13, 1 day BEFORE the analogue (deposited 2025-05-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)CP(=O)(O)OP(=O)(O)OCC2O[C@@H](n3cnc4c(N)ncnc43)[C@@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): O9 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are ARG184 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming ARG184 with caution.
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): C11, C12, C14, C15, C16, C17, C18, C20, C22, C24, N5, N6, N7, N8, N9, O11, O12, O13
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG184.NH2      A      3.66     - | polar/apolar packing
+C10   C  HIS66.NE2       A      2.97     - | polar/apolar packing
+C3    C  TRP249.CZ2      A      3.43     - | hydrophobic contact
+C4    C  TRP249.CZ2      A      3.65     - | hydrophobic contact
+C5    C  TRP249.NE1      A      3.61     - | polar/apolar packing
+C6    C  SER230.CA       A      3.81     - | hydrophobic contact
+C7    C  SER230.CB       A      3.86     - | hydrophobic contact
+C8    C  SER230.CB       A      3.58     - | hydrophobic contact
+C9    C  SER230.CA       A      3.68     - | hydrophobic contact
+N1    N  ALA229.CB       A      3.86     - | polar/apolar packing
+N2    N  SER230.CB       A      3.59     - | polar/apolar packing
+N3    N  SER230.CA       A      3.80     - | polar/apolar packing
+N4    N  GLU232.OE2      A      3.27   133 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+O     O  TRP249.NE1      A      2.86   125 | H-bond, good geometry (donor TRP249.NE1, FIXED-H, acceptor 8 deg off, X-D..A 125 deg)
+O1    O  TRP249.CZ2      A      3.80     - | polar/apolar packing
+         TRP249.NE1             3.93     - | polar partner: polar/apolar packing
+O10   O  LYS197.NZ       A      3.35    92 | H-bond, good geometry (donor LYS197.NZ, ROTATABLE-H, acceptor 17 deg off, X-D..A 92 deg)
+O14   O  HIS227.CE1      A      2.84     - | polar/apolar packing
+         HIS227.NE2             3.13     - | polar partner: SALT BRIDGE to HIS227.NE2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O15   O  LYS197.NZ       A      2.55     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O16   O  ARG41.NH1       A      2.40     - | SALT BRIDGE to ARG41.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O17   O  ALA229.N        A      3.08   103 | H-bond, good geometry (donor ALA229.N, FIXED-H, acceptor 24 deg off, X-D..A 103 deg)
+O4    O  TRP249.CH2      A      3.64     - | polar/apolar packing
+O5    O  ARG184.NH2      A      2.87   175 | H-bond, good geometry (donor ARG184.NH2, ROTATABLE-H, acceptor 55 deg off, X-D..A 175 deg)
+O6    O  MN304.MN        A      2.50     - | METAL COORDINATION to MN
+         ASN65.ND2              2.82    98 | polar partner: H-bond, good geometry (donor ASN65.ND2, ROTATABLE-H, acceptor 22 deg off, X-D..A 98 deg)
+O7    O  LYS197.NZ       A      2.36     - | SALT BRIDGE to LYS197.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O8    O  ARG184.NH2      A      3.32   107 | H-bond, good geometry (donor ARG184.NH2, ROTATABLE-H, acceptor 13 deg off, X-D..A 107 deg)
+P     P  ARG184.NH2      A      3.55     - | polar/apolar packing
+P1    P  HIS66.NE2       A      3.23     - | polar/apolar packing
+P2    P  LYS197.NZ       A      2.93     - | polar/apolar packing
+P3    P  ARG184.NH1      A      3.20     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C2, N, O2, O3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG184, LYS197, ARG41, MN304*, MN302*, MG303*, ASN65, HIS227, TRP249, HIS66, ALA229, ARG182, HIS10, GLU232, ASP37, SER230, THR181, TRP228, ASP244
+    4.5 - 6.0 A                                          HIS120, ASP8, MET183, MET194, CYS248, SER199, GLY246, LEU231, SER196, GLU198
+    6.0 - 8.0 A                                          TYR195, ASN178, THR245, ALA121, GLY64, ASP193, VAL39, GLY251, ASP158, GLY226, ALA40, GLU202, GLY250, THR177, LYS234, LYS197(B), CYS247, ASP84, PHE180, LYS81, GLY233
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (53 -> 51)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)OP(=O)(O)OC[C@H]2O[C@@H](n3ccc(=O)[nH]c3=O)[C@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 9 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- A STEREOCENTRE IS INVERTED: C15 S->R
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C5     CHANGED
+   C8     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N      CHANGED
+   N1     CHANGED
+   N4     CHANGED
+   P2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

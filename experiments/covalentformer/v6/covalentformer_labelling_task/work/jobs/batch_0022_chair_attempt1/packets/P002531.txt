@@ -1,0 +1,53 @@
+PAIR P002531   target Q8IL11   tanimoto 0.630
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-09-17, 1 day BEFORE the analogue (deposited 2025-09-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)CC(=O)N[C@H](C(=O)NO)c1ccc2scnc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ZN701.ZN        G      3.05     - | near ZN
+C05   C  LEU487.O        G      3.78     - | polar/apolar packing
+C07   C  GLY489.N        G      3.75     - | polar/apolar packing
+C10   C  ALA460.CB       G      3.61     - | hydrophobic contact
+C11   C  ASN457.ND2      G      3.33     - | polar/apolar packing
+C14   C  GLY489.N        G      3.36     - | polar/apolar packing
+C15   C  LEU487.O        G      3.45     - | polar/apolar packing
+C16   C  ALA577.CB       G      3.81     - | hydrophobic contact
+C17   C  GLY489.CA       G      3.88     - | hydrophobic contact
+C19   C  MET392.CE       G      3.36     - | hydrophobic contact
+C21   C  GLY489.CA       G      3.57     - | hydrophobic contact
+C22   C  GLY489.CA       G      3.53     - | hydrophobic contact
+N03   N  LEU487.O        G      2.38     - | short polar [SHORT 2.38 uncertain]
+N06   N  GLY489.N        G      3.02     - | polar contact [INCOMPAT: ligand both vs GLY donor]
+O01   O  ZN701.ZN        G      2.25     - | METAL COORDINATION to ZN
+         ASP459.O               2.80     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O04   O  ZN702.ZN        G      2.21     - | METAL COORDINATION to ZN
+         LYS374.NZ              3.07   119 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 119 deg)
+O13   O  THR488.CA       G      3.71     - | polar/apolar packing
+         GLY489.N               3.74     - | polar partner: polar/apolar packing
+S18   S  PHE398.CZ       G      3.56     - | polar/apolar packing
+         ALA577.O               3.75     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C09, C12, N20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN702*, ZN701*, LEU487, ASP459, GLY489, LYS374, LYS386, ASN457, MET392, THR488, ASP379, PHE398, ALA460, GLU461, ALA577, LEU492, THR486, SER554, MET396, ARG463, GLY462, SER391
+    4.5 - 6.0 A                                          ASP399, ALA490, GLY390, ILE547, PHE583, GLY578
+    6.0 - 8.0 A                                          GLY381, SER555, ASN384, ILE376, ASP575, THR458, LYS552(L), ASN432, GLN546, ILE576, MET491, SER548, LEU395, ALA558, LYS552, SER380, ILE393, TRP581, ALA553, ALA485, TYR493, GLY456, VAL551, VAL579, SER580
+    (X) = on chain X, not the ligand's own chain G   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (22 -> 23)
+analogue SMILES: CC(C)(C)CC(=O)N[C@@H](C(=O)NO)c1ccc2cccnc2c1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C05 S->R
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C19    ATTACHMENT POINT (new group added here)
+   S18    CHANGED

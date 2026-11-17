@@ -1,0 +1,50 @@
+PAIR P003488   target P06756   tanimoto 0.816
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)[C@H](c1ccccc1C1CC1)N1CC[C@@H](OCCCCc2ccc3c(n2)NCCC3)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  MG2001.MG       B      3.36     - | near MG
+C04   C  ASN218.O        B      3.19     - | polar/apolar packing
+C05   C  ALA126.CB       B      3.69     - | hydrophobic contact
+C06   C  ALA126.CB       B      3.58     - | hydrophobic contact
+C07   C  ALA126.CB       B      3.43     - | hydrophobic contact
+C08   C  ALA126.CB       B      3.41     - | hydrophobic contact
+C09   C  ALA126.CB       B      3.53     - | hydrophobic contact
+C10   C  ALA126.CB       B      3.67     - | hydrophobic contact
+C11   C  ASN218.O        B      3.71     - | polar/apolar packing
+C15   C  ILE219.O        B      3.46     - | polar/apolar packing
+C16   C  ILE219.O        B      2.78     - | polar/apolar packing
+C17   C  ILE219.O        B      3.20     - | polar/apolar packing
+C19   C  THR221.OG1      B      3.53     - | polar/apolar packing
+C21   C  ASP218.OD2      A      3.73     - | polar/apolar packing
+C22   C  ASP218.OD2      A      3.70     - | polar/apolar packing
+C23   C  ASP218.OD2      A      3.65     - | polar/apolar packing
+C25   C  TYR178.CD2      A      3.50     - | hydrophobic contact
+C26   C  TYR178.CD2      A      3.74     - | hydrophobic contact
+C29   C  ASP150.CB       A      3.95     - | hydrophobic contact
+C30   C  ASP150.O        A      3.68     - | polar/apolar packing
+C31   C  GLN180.NE2      A      3.41     - | polar/apolar packing
+N14   N  ASN218.O        B      3.85     - | polar/apolar packing
+N24   N  ASP218.OD2      A      2.75     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N32   N  ASP218.OD1      A      2.85   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 121 deg)
+O01   O  MG2001.MG       B      2.13     - | METAL COORDINATION to MG
+         GLU223.OE2             3.21   130 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 130 deg)
+O03   O  ASN218.N        B      2.93   103 | H-bond, good geometry (donor ASN218.N, FIXED-H, acceptor 27 deg off, X-D..A 103 deg)
+O18   O  THR221.OG1      B      3.96     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13, C20, C27, C28, C33
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG2001*, ASP218(A), ILE219, ASN218, ALA217, GLU223, SER125, GLN180(A), ALA126, TYR178(A), THR221, ASP220, ASP150(A), SER127, THR212(A), PHE177(A), ALA215(A), ALA213(A), PRO179, ILE183, SER216
+    4.5 - 6.0 A                                          CYS180, SER182, GLN214(A), VAL161, CA2002*, ALA149(A), GLY151(A), ASP123
+    6.0 - 8.0 A                                          PRO222, ASN54(D), ASP254, MET128, LEU124, ASP219(A), TRP179(A), ILE216(A), CYS187, GLU175, SER176(A), ALA255, PHE217(A), SER181, ILE215, SER55(D), THR190, PHE168, LYS170, GLU162, TYR185, ASN178, ASP129
+    (X) = on chain X, not the ligand's own chain B   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)[C@H](c1cc(F)ccc1C1CC1)N1CC[C@@H](OCCCCc2ccc3c(n2)NCCC3)C1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (33 -> 34)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C07    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,61 @@
+PAIR P000085   target P08684   tanimoto 0.560
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-10-11, 1 day BEFORE the analogue (deposited 2019-10-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)OC(=O)N[C@@H](CSC[C@@H](Nc1ccccc1)C(=O)NCc1cccnc1)Cc1c[nH]c2ccccc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  GLU374.OE1      A      3.21     - | polar/apolar packing
+C03   C  PHE215.CZ       A      3.55     - | hydrophobic contact
+C04   C  PHE215.CZ       A      3.45     - | hydrophobic contact
+C10   C  PHE108.CE2      A      3.52     - | hydrophobic contact
+C12   C  SER119.OG       A      3.18     - | polar/apolar packing
+C13   C  SER119.OG       A      3.51     - | polar/apolar packing
+C15   C  PHE304.CD2      A      3.64     - | hydrophobic contact
+C16   C  PHE241.CE2      A      3.64     - | hydrophobic contact
+C17   C  PHE241.CE2      A      3.28     - | hydrophobic contact
+C18   C  PHE304.CG       A      3.51     - | hydrophobic contact
+C19   C  PHE213.CE1      A      3.49     - | hydrophobic contact
+C20   C  PHE304.CD2      A      3.50     - | hydrophobic contact
+C21   C  SER119.OG       A      3.37     - | polar/apolar packing
+C24   C  ALA305.CB       A      3.45     - | hydrophobic contact
+C25   C  ALA305.CA       A      3.79     - | hydrophobic contact
+C26   C  HEM601.FE       A      2.99     - | near FE [CLOSE 2.99/3.7 uncertain]
+C28   C  HEM601.NB       A      3.19     - | contact with cofactor HEM
+C29   C  THR309.CG2      A      3.83     - | hydrophobic contact
+C30   C  PHE304.CE2      A      3.47     - | hydrophobic contact
+C38   C  ARG105.NH1      A      3.13     - | polar/apolar packing
+C39   C  HEM601.CHA      A      3.06     - | contact with cofactor HEM
+C40   C  HEM601.C1A      A      3.28     - | contact with cofactor HEM
+N23   N  PHE304.CD2      A      3.29     - | polar/apolar packing
+N27   N  HEM601.FE       A      2.34     - | METAL COORDINATION to FE in HEM601
+         HEM601.NA              2.81     - | polar partner: contact with cofactor HEM
+O22   O  SER119.OG       A      2.68    90 | H-bond, good geometry (donor SER119.OG, ROTATABLE-H, acceptor 19 deg off, X-D..A 90 deg)
+S11   S  ILE120.CG1      A      3.61     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C06, C09, C31, C32, C33, C35, C36, C37, N08, N14, N34, O05, O07
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HEM601*, SER119, ARG105, GLU374, PHE241, PHE304, ARG106, PHE215, ALA305, PHE213, PHE108, ILE120, ILE301, THR309, ILE369
+    4.5 - 6.0 A                                          ILE300, ALA370, CYS442, PRO107, MET114, GLY306, ARG440, VAL111
+    6.0 - 8.0 A                                          PHE302, ARG372, PHE220, ALA117, GLY109, LEU373, VAL240, ILE118, LYS209, ASP76, VAL393, ILE303, PRO434, ASN441, PHE435, PHE57, ILE443, ARG375, MET371, GLY444, GLU308, ALA121, THR224, PRO242, ALA297, ILE223, TYR307, ALA448, THR310, MET445, ARG130, GLY481, GLY436, VAL376
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (40 -> 44)
+analogue SMILES: CC(C)(C)OC(=O)N[C@@H](CS[C@@H](Cc1cccc2ccccc12)C(=O)NCc1cccnc1)Cc1cccc2ccccc12
+*** STEREO -- stereochemistry at C13 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C12    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C15    ATTACHMENT POINT (new group added here)
+   C32    ATTACHMENT POINT (new group added here)
+   C33    CHANGED
+   C35    ATTACHMENT POINT (new group added here)
+   C36    ATTACHMENT POINT (new group added here)
+   N14    CHANGED
+   N34    CHANGED
+   S11    MOVED (this atom is kept but its attachment point differs in the analogue)

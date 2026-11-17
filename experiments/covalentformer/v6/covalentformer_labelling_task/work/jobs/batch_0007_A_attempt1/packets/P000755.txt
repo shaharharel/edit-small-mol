@@ -1,0 +1,36 @@
+PAIR P000755   target Q6ZQW0   tanimoto 0.675
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-16, about 7 months BEFORE the analogue (deposited 2025-12-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ARG592.NH1      A      3.09     - | polar/apolar packing
+CA    C  THR739.OG1      A      3.36     - | polar/apolar packing
+CB    C  THR739.OG1      A      3.51     - | polar/apolar packing
+CD1   C  SER624.CA       A      3.42     - | hydrophobic contact
+CD2   C  PHE524.CE2      A      3.99     - | hydrophobic contact
+CE2   C  ALA625.N        A      3.76     - | polar/apolar packing
+CE3   C  HEM807.C4B      A      3.51     - | contact with cofactor HEM
+CG    C  LEU595.CD1      A      3.70     - | hydrophobic contact
+CH2   C  THR528.OG1      A      3.28     - | polar/apolar packing
+CZ2   C  ALA625.CB       A      3.66     - | hydrophobic contact
+CZ3   C  HEM807.CHC      A      3.21     - | contact with cofactor HEM
+N     N  THR739.OG1      A      2.57   110 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+NE1   N  ALA625.N        A      3.38     - | polar contact [INCOMPAT: ligand both vs ALA donor]
+O     O  ARG592.NH1      A      2.65     - | SALT BRIDGE to ARG592.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+OXT   O  ARG592.NH1      A      2.77     - | SALT BRIDGE to ARG592.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR739, ARG592, HEM807*, THR528, ALA625, SER624, GLY623, GLY738, LEU490, LEU595, PHE587, PHE524, LEU712
+    4.5 - 6.0 A                                          MET578, GLY740, ARG737, HIS487, VAL491, VAL744
+    6.0 - 8.0 A                                          ALA626, TYR711, ILE525, GLY622, HIS704, LEU485, GLN627, VAL708, THR742, GLY741, MET707, TYR588, VAL527, VAL486, LYS735, ILE591, LEU575, ILE593, SER596, ALA529, PHE649, VAL582, SER628, LEU526
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (15 -> 16)
+analogue SMILES: N[C@@H](Cc1c[nH]c2ccc(O)cc12)C(=O)O
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   CZ3    ATTACHMENT POINT (new group added here)

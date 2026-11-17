@@ -1,0 +1,55 @@
+PAIR P001419   target P17752   tanimoto 0.753
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1c(=O)[nH]c(=O)c2c1nc(Sc1nc3cc(NC(=O)CC[C@H](N)C(=O)O)ccc3[nH]1)n2Cc1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  THR265.O        A      3.66     - | polar/apolar packing
+C2    C  TYR235.CE1      A      3.54     - | hydrophobic contact
+C4    C  PHE241.CD2      A      3.73     - | hydrophobic contact
+C5    C  PHE241.CG       A      3.55     - | hydrophobic contact
+C6    C  LEU236.O        A      3.54     - | polar/apolar packing
+C8    C  PHE241.CZ       A      3.49     - | hydrophobic contact
+CA    C  THR265.O        A      3.10     - | polar/apolar packing
+CAH   C  PRO268.CG       A      3.50     - | hydrophobic contact
+CAI   C  PRO268.CG       A      3.69     - | hydrophobic contact
+CAJ   C  PRO268.CG       A      3.54     - | hydrophobic contact
+CAK   C  PRO268.CG       A      3.92     - | hydrophobic contact
+CAL   C  PRO268.CG       A      3.77     - | hydrophobic contact
+CAO   C  GLU317.OE1      A      3.40     - | polar/apolar packing
+CAR   C  PHE241.CE1      A      3.42     - | hydrophobic contact
+CBA   C  PRO268.CG       A      3.96     - | hydrophobic contact
+CBC   C  FE501.FE        A      3.05     - | near FE
+CBG   C  FE501.FE        A      3.18     - | near FE
+CG    C  GLY333.O        A      3.82     - | polar/apolar packing
+N     N  THR265.O        A      3.65     - | polar/apolar packing
+N1    N  LEU236.O        A      2.66   119 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 2 deg off, X-D..A 119 deg)
+N7    N  PHE241.CE1      A      3.42     - | polar/apolar packing
+N9    N  PHE241.CE2      A      3.69     - | polar/apolar packing
+NAS   N  FE501.FE        A      2.15     - | METAL COORDINATION to FE
+         GLU317.OE1             2.92     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O     O  THR265.N        A      3.15   106 | H-bond, good geometry (donor THR265.N, FIXED-H, acceptor 15 deg off, X-D..A 106 deg)
+O2    O  PRO238.CA       A      2.98     - | polar/apolar packing
+         PRO238.N               3.11     - | polar partner: polar contact, geometry unknown (no hydrogen direction available for either atom, so this cannot be called a hydrogen bond)
+O6    O  LEU236.N        A      2.87   113 | H-bond, good geometry (donor LEU236.N, FIXED-H, acceptor 9 deg off, X-D..A 113 deg)
+OE1   O  HIS272.ND1      A      3.33    99 | polar contact, geometry poor (donor HIS272.ND1, FIXED-H, acceptor 86 deg off, X-D..A 99 deg)
+OXT   O  SER337.CB       A      3.56     - | polar/apolar packing
+         SER336.O               3.72     - | polar partner: polar/apolar packing
+SAX   S  GLU317.OE2      A      3.11     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAA, CAM, CAN, CB, CBB, CBH, CD, N3, NAV, NE2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not FE501*, LEU236, GLU317, PRO238, THR265, TYR235, HIS272, TYR264, PHE241, PRO268, SER337, PHE263, SER237, SER336, GLY234, GLY333, TYR312, THR253, PHE318, HIS277, ILE366, ARG257, VAL232, ALA309
+    4.5 - 6.0 A                                          PHE313, PHE250, TYR255, HIS251, GLU267, GLU340, ALA332, GLU273, PRO266, ARG239, ILE338, LEU365, ALA233, LEU334, LEU242, SER339
+    6.0 - 8.0 A                                          THR368, GLN306, ASP269, THR367, MET124, CYS252, PRO262, GLN370, ASP240, THR310, LEU123, PHE369, GLY126, VAL305, VAL316, ASP261, ARG145, CYS364, VAL177, LEU181, LEU335, LEU308, TYR125, VAL122, CYS271
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cn1c(=O)[nH]c(=O)c2c1nc(Cc1nc3cc(NC(=O)CC[C@H](N)C(=O)O)ccc3[nH]1)n2Cc1ccccc1
+EDIT: same heavy-atom count as the input molecule (39): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C8     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CBC    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   SAX    CHANGED

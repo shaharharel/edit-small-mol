@@ -1,0 +1,62 @@
+PAIR P001552   target Q14145   tanimoto 0.875
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-11-11, 1 day BEFORE the analogue (deposited 2021-11-12).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)N1CCC[C@H]1C(=O)N[C@@H]1COC(=O)c2cccc(-c3cccc(C(=O)O)c3)c2CSC[C@H](C(=O)N(C)C)NC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR572.OH       A      3.79     - | polar/apolar packing
+C10   C  ARG415.NH1      A      3.47     - | polar/apolar packing
+C11   C  ALA556.CB       A      3.57     - | hydrophobic contact
+C12   C  ALA556.CB       A      3.56     - | hydrophobic contact
+C13   C  ALA556.CB       A      3.68     - | hydrophobic contact
+C14   C  ARG415.CG       A      3.54     - | hydrophobic contact
+C15   C  ARG415.CG       A      3.54     - | hydrophobic contact
+C16   C  ALA556.CB       A      3.68     - | hydrophobic contact
+C18   C  GLY509.CA       A      3.76     - | hydrophobic contact
+C19   C  SER508.O        A      3.30     - | polar/apolar packing
+C20   C  SER508.O        A      3.46     - | polar/apolar packing
+C21   C  SER508.OG       A      3.45     - | polar/apolar packing
+C22   C  ARG415.NE       A      3.54     - | polar/apolar packing
+C23   C  SER508.OG       A      2.99     - | polar/apolar packing
+C26   C  GLY603.CA       A      3.97     - | hydrophobic contact
+C29   C  TYR334.CG       A      3.68     - | hydrophobic contact
+C3    C  PHE577.CZ       A      3.51     - | hydrophobic contact
+C30   C  TYR334.CG       A      3.57     - | hydrophobic contact
+C37   C  ASN382.OD1      A      3.42     - | polar/apolar packing
+C4    C  TYR572.CE2      A      3.76     - | hydrophobic contact
+C43   C  ASN387.CB       B      3.83     - | hydrophobic contact
+C44   C  SER602.OG       A      3.92     - | polar/apolar packing
+C6    C  TYR572.CE2      A      3.69     - | hydrophobic contact
+C8    C  TYR572.CD2      A      3.69     - | hydrophobic contact
+N2    N  TYR572.OH       A      3.62     - | polar/apolar packing
+O24   O  ARG483.NH1      A      2.82     - | SALT BRIDGE to ARG483.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O25   O  ILE461.CG1      A      3.42     - | polar/apolar packing
+         SER508.OG              3.49   144 | polar partner: H-bond, good geometry (donor SER508.OG, ROTATABLE-H, acceptor 34 deg off, X-D..A 144 deg)
+O27   O  GLY364.N        A      3.11   108 | polar contact, geometry poor (donor GLY364.N, FIXED-H, acceptor 64 deg off, X-D..A 108 deg)
+O28   O  SER602.OG       A      3.85     - | polar/apolar packing
+O34   O  TYR334.CZ       A      3.50     - | polar/apolar packing
+         TYR334.OH              3.53    78 | polar partner: H-bond, good geometry (donor TYR334.OH, ROTATABLE-H, acceptor 32 deg off, X-D..A 78 deg)
+O42   O  ARG415.NH1      A      3.64     - | polar/apolar packing
+O45   O  SER602.OG       A      2.83   136 | H-bond, good geometry (donor SER602.OG, ROTATABLE-H, acceptor 26 deg off, X-D..A 136 deg)
+S9    S  ALA556.CB       A      3.76     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C33, C35, C38, C39, C41, N32, N40, N46, O5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG483, SER602, SER508, GLY364, PHE577, ASN382, ILE461, ARG415, TYR334, SER363, GLY603, ALA556, TYR572, TYR525, GLY509, PHE478, SER555, GLY386(B), ASN387(B), PRO384(B), ASP385(B), GLY462, SER383(B)
+    4.5 - 6.0 A                                          ASN382(B), ARG380, ASN387, ASN414, GLY524, GLN530, GLY477, LEU365, ARG380(B), VAL604, GLY333, ILE416, ALA510
+    6.0 - 8.0 A                                          LEU557, SER338, PHE335, VAL463, ARG362, ARG507, GLY574, GLY571, HIS575, ARG601, ARG336, HIS436, ASP526, SER431, THR388(B), ASN482, GLY527, GLY379, GLN337, SER383, ARG554, ARG460, ASP479, THR576, LEU484, ASN381, GLY480, ASP573, ARG415(B), ASP529, ASP389(B), GLY523
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (43): a substitution or a relocation, not a change in size
+analogue SMILES: CC(=O)N1CCC[C@H]1C(=O)N[C@@H]1COC(=O)c2cccc(-c3ccc(C(=O)O)cc3)c2CSC[C@H](C(=O)N(C)C)NC1=O
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C16    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C17    MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,54 @@
+PAIR P000232   target P19793   tanimoto 0.688
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-12-12, 2 days BEFORE the analogue (deposited 2020-12-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)CCc1nc(-c2ccccc2)c(-c2cc(Cl)cc(Cl)c2)o1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE313.CB       A      3.75     - | hydrophobic contact
+C1    C  PHE313.CD2      A      3.61     - | hydrophobic contact
+C10   C  CYS432.CB       A      3.57     - | hydrophobic contact
+C11   C  ILE268.CG2      A      3.38     - | hydrophobic contact
+C12   C  ILE268.CG2      A      3.40     - | hydrophobic contact
+C13   C  ILE268.CG2      A      3.62     - | hydrophobic contact
+C14   C  CYS432.SG       A      3.71     - | polar/apolar packing
+C15   C  CYS432.SG       A      3.89     - | polar/apolar packing
+C16   C  ILE268.CD1      A      3.97     - | hydrophobic contact
+C17   C  PHE313.CZ       A      3.60     - | hydrophobic contact
+C2    C  PHE313.CD2      A      3.40     - | hydrophobic contact
+C3    C  PHE313.CE2      A      3.30     - | hydrophobic contact
+C4    C  PHE313.CE2      A      3.68     - | hydrophobic contact
+C6    C  ALA272.CB       A      3.82     - | hydrophobic contact
+C7    C  TRP305.CZ3      A      2.95     - | hydrophobic contact
+C8    C  LEU436.CD1      A      3.35     - | hydrophobic contact
+C9    C  CYS432.CB       A      3.30     - | hydrophobic contact
+CL    Cl HIS435.CB       A      3.52     - | hydrophobic contact
+CL1   Cl PHE346.CD2      A      3.39     - | hydrophobic contact
+N     N  PHE313.CE2      A      3.58     - | polar/apolar packing
+O     O  ALA327.N        A      3.19   112 | H-bond, good geometry (donor ALA327.N, FIXED-H, acceptor 11 deg off, X-D..A 112 deg)
+O1    O  ILE268.CG2      A      3.25     - | polar/apolar packing
+O2    O  ARG316.NH2      A      3.12     - | SALT BRIDGE to ARG316.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP305, ARG316, ALA327, ILE268, PHE313, CYS432, LEU436, ASN306, PHE346, ALA271, GLN275, HIS435, LEU326, ALA272, LEU309, PHE439, ILE310, ILE345, VAL349, ILE324
+    4.5 - 6.0 A                                          LEU433, GLY429, LEU325, SER312, LEU451, THR328, VAL342, LYS431, GLU307, CYS269, ILE428
+    6.0 - 8.0 A                                          ALA337, ASP273, ASN267, ASP347, VAL265, LEU276, LEU455, SER314, GLU434, VAL332, LEU430, LEU330, GLN270, LEU308, LYS274, GLY343, GLY329, LEU350, MET454, PRO264, ALA311, PRO244, ARG348, PHE437, ALA344, ARG371, GLY304, SER317
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (24 -> 30)
+analogue SMILES: O=C(O)CCc1nc(-c2ccccc2)c(-c2cc(C(F)(F)F)cc(C(F)(F)F)c2)o1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13, C14, C16, C17 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)
+   C16    ATTACHMENT POINT (new group added here)
+   CL     CHANGED
+   CL1    CHANGED

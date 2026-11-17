@@ -1,0 +1,46 @@
+PAIR P002204   target P11362   tanimoto 0.679
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOc1cccc(-c2ccc3c(NC(=O)c4ccccc4)n[nH]c3c2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  VAL561.CG2      AAA    3.70     - | hydrophobic contact
+C10   C  PHE489.CG       AAA    3.42     - | hydrophobic contact
+C12   C  VAL561.CG2      AAA    3.72     - | hydrophobic contact
+C14   C  ALA564.O        AAA    3.84     - | polar/apolar packing
+C15   C  GLY567.CA       AAA    3.89     - | hydrophobic contact
+C16   C  GLY567.CA       AAA    3.90     - | hydrophobic contact
+C17   C  GLY567.CA       AAA    3.88     - | hydrophobic contact
+C18   C  ALA564.O        AAA    3.81     - | polar/apolar packing
+C19   C  ALA564.O        AAA    3.15     - | polar/apolar packing
+C2    C  LEU630.CD1      AAA    4.00     - | hydrophobic contact
+C20   C  SER565.O        AAA    3.30     - | polar/apolar packing
+C21   C  GLU531.CD       AAA    3.34     - | hydrophobic contact
+C22   C  VAL559.CG1      AAA    3.34     - | hydrophobic contact
+C3    C  PHE489.CD2      AAA    3.69     - | hydrophobic contact
+C4    C  LEU630.CD1      AAA    3.63     - | hydrophobic contact
+C5    C  ALA564.O        AAA    3.79     - | polar/apolar packing
+C6    C  LEU630.CD1      AAA    3.39     - | hydrophobic contact
+C7    C  LEU630.CD1      AAA    3.48     - | hydrophobic contact
+C8    C  GLU531.OE2      AAA    3.42     - | polar/apolar packing
+C9    C  PHE489.CB       AAA    3.59     - | hydrophobic contact
+N1    N  ALA564.N        AAA    2.75   116 | H-bond, good geometry (donor ALA564.N, FIXED-H, acceptor 6 deg off, X-D..A 116 deg)
+N2    N  GLU562.O        AAA    2.76   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 5 deg off, X-D..A 122 deg)
+N3    N  ALA564.O        AAA    3.08   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 27 deg off, X-D..A 115 deg)
+O1    O  LEU484.CB       AAA    3.67     - | polar/apolar packing
+         GLY485.N               3.87     - | polar partner: polar/apolar packing
+O2    O  LYS514.CD       AAA    3.75     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA564, GLU562, SER565, GLU531, VAL559, LEU630, TYR563, PHE489, ALA512, LYS514, LEU484, GLY567, VAL561, GLY485, MET535, VAL492, ASP641, GLU571, ILE545, LEU528, ALA640, LYS566
+    4.5 - 6.0 A                                          MET532, ASN568, LEU547
+    6.0 - 8.0 A                                          ILE560, GLU486, VAL511, VAL631, PHE642, VAL513, GLY490, LEU494, GLY643, PRO483, ALA488, ASN628, ASP527, VAL493, MET515, TYR558, LYS638, LEU644, GLU533, ILE529, GLY549, THR632, ASN546, SER530, ILE639, GLN491, ARG627, LYS510
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCOc1cccc(-c2ccc3c(NCc4ccccc4)n[nH]c3c2)c1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (27 -> 26)
+site_of_change -- which rows above the edit touches:
+   O1     CHANGED

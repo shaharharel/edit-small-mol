@@ -1,0 +1,35 @@
+PAIR P002245   target Q2IU02   tanimoto 0.567
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccc(-c2ccccc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER244.OG       A      3.35     - | polar/apolar packing
+C10   C  HEM502.NA       A      3.52     - | contact with cofactor HEM
+C11   C  PHE182.CE1      A      3.76     - | hydrophobic contact
+C12   C  HEM502.C4A      A      3.29     - | contact with cofactor HEM
+C13   C  VAL295.CG1      A      3.39     - | hydrophobic contact
+C2    C  LEU98.CD2       A      3.68     - | hydrophobic contact
+C3    C  LEU98.CD2       A      3.62     - | hydrophobic contact
+C4    C  LEU98.CD2       A      3.61     - | hydrophobic contact
+C5    C  LEU98.CB        A      3.62     - | hydrophobic contact
+C6    C  LEU98.CD1       A      3.47     - | hydrophobic contact
+C7    C  LEU98.CD2       A      3.66     - | hydrophobic contact
+C8    C  PHE182.CE1      A      3.61     - | hydrophobic contact
+C9    C  PHE182.CE1      A      3.65     - | hydrophobic contact
+O1    O  ARG92.NH2       A      3.00     - | SALT BRIDGE to ARG92.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  SER244.OG       A      2.57   103 | H-bond, good geometry (donor SER244.OG, ROTATABLE-H, acceptor 7 deg off, X-D..A 103 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER244, SER95, ARG92, HEM502*, VAL295, SER247, LEU98, PHE182, ILE97, PHE185, ALA248, PHE298, VAL181, ARG243
+    4.5 - 6.0 A                                          THR252, VAL80, THR297, LEU96, LEU245, LEU240, THR395, GLU99
+    6.0 - 8.0 A                                          LEU323, LEU112, LEU241, LEU396, TYR177, GLY350, CYS358, LEU246, GLN296, PRO94, PHE351, GLY249, ARG300, HIS356, PRO93, VAL359, VAL242, GLY352, PHE299, PRO294, ALA178, TRP91, GLY81
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (15 -> 17)
+analogue SMILES: COc1cccc(-c2ccc(C(=O)O)cc2)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)

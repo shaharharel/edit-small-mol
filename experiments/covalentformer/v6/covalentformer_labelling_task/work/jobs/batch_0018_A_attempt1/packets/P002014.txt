@@ -1,0 +1,40 @@
+PAIR P002014   target Q9H999   tanimoto 0.704
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-21, 1 day BEFORE the analogue (deposited 2022-03-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(Cc1ccc(C2CC2)cc1)N1CCN(c2ccc(Cl)nn2)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLY210.O        A      3.82     - | polar/apolar packing
+C04   C  ARG207.NH2      A      3.65     - | polar/apolar packing
+C05   C  ARG207.NH2      A      3.52     - | polar/apolar packing
+C06   C  VAL194.O        A      3.34     - | polar/apolar packing
+C07   C  ARG207.NH2      A      3.55     - | polar/apolar packing
+C09   C  ARG207.NH2      A      3.83     - | polar/apolar packing
+C22   C  SER195.OG       A      3.95     - | polar/apolar packing
+C23   C  GLU138.OE2      A      3.87     - | polar/apolar packing
+C25   C  ARG207.NH2      A      3.68     - | polar/apolar packing
+C26   C  ARG207.NH2      A      3.74     - | polar/apolar packing
+O24   O  ARG207.NH2      A      2.80   102 | H-bond, good geometry (donor ARG207.NH2, ROTATABLE-H, acceptor 18 deg off, X-D..A 102 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C08, C11, C12, C14, C17, C20, C21, C24, CL11, N10, N13, N15, N16
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG207, VAL194, GLY210, THR211, GLU138, SER195, THR209, ANP501*, GLY193, SER212
+    6.0 - 8.0 A                                          SER192, LEU139, ASN189, GLY116, LEU213, MG502*, GLY20, ILE196, GLY191, VAL208, GLY115, GLY214, GLY19
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (25 -> 26)
+analogue SMILES: C[C@@H]1CN(c2ccc(Cl)nn2)CCN1C(=O)Cc1ccc(C2CC2)cc1
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C01 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C01    ATTACHMENT POINT (new group added here)

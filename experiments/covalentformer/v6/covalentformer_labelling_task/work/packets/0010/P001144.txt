@@ -1,0 +1,49 @@
+PAIR P001144   target A0A0B2E3F3   tanimoto 0.807
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-10-01, 22 days BEFORE the analogue (deposited 2024-10-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)c1cccc(NS(=O)(=O)c2cccnc2Nc2ccc(Cl)cc2Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  LEU325.CD1      A      3.48     - | hydrophobic contact
+C03   C  LEU101.CD1      A      3.47     - | hydrophobic contact
+C09   C  FMN402.N10      A      3.80     - | contact with cofactor FMN
+C10   C  PHE339.CD2      A      3.74     - | hydrophobic contact
+C11   C  ARG280.O        A      3.53     - | polar/apolar packing
+C12   C  ARG280.N        A      3.63     - | polar/apolar packing
+C14   C  FMN402.O4'      A      3.86     - | contact with cofactor FMN
+C16   C  FMN402.O5'      A      3.58     - | contact with cofactor FMN
+C18   C  FMN402.C1'      A      3.76     - | contact with cofactor FMN
+C21   C  PRO278.O        A      3.37     - | polar/apolar packing
+C22   C  PRO278.O        A      3.12     - | polar/apolar packing
+C23   C  SER273.OG       A      3.27     - | polar/apolar packing
+C25   C  ILE321.CD1      A      3.46     - | hydrophobic contact
+C26   C  ILE321.CG2      A      3.76     - | hydrophobic contact
+C27   C  VAL49.CG1       A      3.69     - | hydrophobic contact
+C29   C  LEU325.CD1      A      3.31     - | hydrophobic contact
+CL01  Cl FMN402.O4       A      3.27     - | contact with cofactor FMN
+CL28  Cl VAL49.CG1       A      3.26     - | hydrophobic contact
+N04   N  LEU101.CD1      A      3.79     - | polar/apolar packing
+N08   N  FMN402.N10      A      3.74     - | contact with cofactor FMN
+N24   N  ILE321.CD1      A      3.44     - | polar/apolar packing
+O15   O  FMN402.O4'      A      3.49     - | contact with cofactor FMN
+O17   O  ARG280.NH1      A      3.10   133 | H-bond, good geometry (donor ARG280.NH1, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+O19   O  LEU101.CD2      A      3.24     - | polar/apolar packing
+         FMN402.N1              3.38     - | polar partner: contact with cofactor FMN
+O20   O  FMN402.C4A      A      3.01     - | contact with cofactor FMN
+         FMN402.N5              3.08     - | polar partner: contact with cofactor FMN
+S07   S  FMN402.C10      A      3.76     - | contact with cofactor FMN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C06, C13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not FMN402*, ARG280, PRO278, LEU101, VAL49, SER273, TYR277, LEU325, GLY25, ILE321, GLY341, PHE74, GLU175, THR340, VAL275, PHE339, ALA279, CYS304, VAL305, VAL26, ALA342, ALA322, GLY220, TYR75
+    4.5 - 6.0 A                                          GLY221, MET24, GLY50, ALA126, GLY176, ALA281, SER47, ILE104, TYR319, GLY276
+    6.0 - 8.0 A                                          PRO274, THR243, GLY23, ALA219, SF4403*, ASN99, ILE271, LEU270, GLY125, LYS272, ASP323, ILE28, ASN343, ILE147, ALA103, TYR338, PRO177, ALA242, LEU337, GLY326, ILE268, GLY27, CYS320, LEU269, SER302, ASN303, ILE222, TYR53, ILE100
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (29 -> 28)
+analogue SMILES: O=C(O)c1cccc(NS(=O)(=O)c2cccnc2Nc2ccc(Cl)cc2Cl)c1
+site_of_change -- which rows above the edit touches:
+   C16    CHANGED

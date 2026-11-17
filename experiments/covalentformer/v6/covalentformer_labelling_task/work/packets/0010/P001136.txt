@@ -1,0 +1,55 @@
+PAIR P001136   target Q15596   tanimoto 0.556
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-10-01, 1 day BEFORE the analogue (deposited 2024-10-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=C1/C(=C\C=C2/CCC[C@]3(C)[C@@H]([C@H](C)CC#C[SiH](C)C)CC[C@@H]23)C[C@@H](O)C[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU258.CD2      A      3.87     - | hydrophobic contact
+C10   C  SER303.CB       A      3.29     - | hydrophobic contact
+C11   C  SER303.CB       A      3.50     - | hydrophobic contact
+C12   C  SER303.CB       A      3.75     - | hydrophobic contact
+C13   C  CYS316.SG       A      3.52     - | polar/apolar packing
+C14   C  TYR175.OH       A      3.57     - | polar/apolar packing
+C15   C  ARG302.NH1      A      3.87     - | polar/apolar packing
+C16   C  SER265.OG       A      3.68     - | polar/apolar packing
+C17   C  SER265.OG       A      3.79     - | polar/apolar packing
+C18   C  SER265.OG       A      3.21     - | polar/apolar packing
+C2    C  TRP314.CD2      A      3.51     - | hydrophobic contact
+C21   C  VAL262.CG2      A      3.84     - | hydrophobic contact
+C23   C  LEU337.CD2      A      3.68     - | hydrophobic contact
+C24   C  ILE296.CD1      A      3.86     - | hydrophobic contact
+C25   C  HIS423.NE2      A      3.61     - | polar/apolar packing
+C26   C  HIS423.NE2      A      3.51     - | polar/apolar packing
+C28   C  HIS333.NE2      A      3.13     - | polar/apolar packing
+C29   C  LEU255.CD1      A      3.69     - | hydrophobic contact
+C3    C  TRP314.CE2      A      3.74     - | hydrophobic contact
+C6    C  VAL328.CG2      A      3.74     - | hydrophobic contact
+C8    C  LEU341.CD2      A      3.77     - | hydrophobic contact
+C9    C  LEU341.CD2      A      3.94     - | hydrophobic contact
+O19   O  SER265.OG       A      2.83   116 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 116 deg)
+O20   O  TYR175.OH       A      2.84   108 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 108 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C22, C4, C5, C7, SI27
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER265, TYR175, SER306, ARG302, HIS333, SER303, TYR427, TRP314, HIS423, CYS316, VAL262, LEU430, LEU337, LEU255, LEU261, ILE299, VAL328, LEU341, ILE296, LEU258, MET300, TYR179, TYR323, PHE182, ALA331
+    4.5 - 6.0 A                                          ALA259, LEU338, PHE448, LEU440, GLN305, ASN304, GLN345, VAL444, PHE307, ILE298
+    6.0 - 8.0 A                                          GLN426, VAL269, CYS324, TYR264, MET254, ILE266, GLY332, LYS268, SER315, LEU301, ASP327, PHE321, ASP260, ARG428, SER313, PRO256, HIS257, ASP176, SER263, SER431, THR174, LYS322, LEU419, PHE185, SER424, LYS330, ILE325, THR334, THR329, ALA295, GLU297
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+analogue SMILES: C=C1/C(=C\C=C2/CCC[C@]3(C)[C@@H](C#CC#C[Si](C)(C)C)CC[C@@H]23)C[C@@H](O)C[C@@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (6 -> 5).
+site_of_change -- which rows above the edit touches:
+   C22    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C23    CHANGED
+   C24    MOVED (this atom is kept but its attachment point differs in the analogue)
+   SI27   SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,44 @@
+PAIR P001993   target P03372   tanimoto 0.808
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-08-05, 21 days BEFORE the analogue (deposited 2022-08-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(Oc1ccc(Cl)cc1)C(=O)N1CCC(CCCNC(=O)CCl)CC1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS38.SG        A      2.00     - | COVALENT BOND to CYS38.SG
+C02   C  ILE168.CD1      A      3.82     - | hydrophobic contact [INDEP, CYS38 excl]
+C05   C  CYS38.O         A      3.60     - | polar/apolar packing
+C06   C  PHE119.CE2      A      3.70     - | hydrophobic contact
+C07   C  ILE168.CG1      A      3.96     - | hydrophobic contact
+C09   C  PRO167.CB       A      4.00     - | hydrophobic contact
+C15   C  VAL595.CG1      B      3.97     - | hydrophobic contact
+C18   C  VAL595.CB       B      3.87     - | hydrophobic contact
+C19   C  VAL595.CG2      B      3.80     - | hydrophobic contact
+C20   C  PRO167.O        A      3.42     - | polar/apolar packing
+C21   C  VAL595.CG2      B      3.98     - | hydrophobic contact
+C23   C  PHE119.CE2      A      3.88     - | hydrophobic contact
+C24   C  VAL595.OXT      B      3.45     - | polar/apolar packing
+C25   C  ASN42.OD1       A      3.85     - | polar/apolar packing
+C26   C  ASN42.OD1       A      3.78     - | polar/apolar packing
+CL22  Cl LYS122.CD       A      3.28     - | hydrophobic contact
+N04   N  ILE168.CD1      A      3.89     - | polar/apolar packing [INDEP, CYS38 excl]
+O03   O  ARG41.NE        A      2.79   105 | H-bond, good geometry (donor ARG41.NE, FIXED-H, acceptor 14 deg off, X-D..A 105 deg) [INDEP, CYS38 excl]
+O13   O  ILE219.CD1      A      3.59     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C10, C12, C14, C16, N11, O17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS38, ARG41, LYS122, GLU115, PRO167, VAL595(B)~, ILE219, ILE168, PHE119, ASN42, GLY171, LEU218, LEU172
+    4.5 - 6.0 A                                          SER116, ASP215, SER45, GLU39, SER37, LEU222, ARG169, LEU170
+    6.0 - 8.0 A                                          VAL118, LYS49, ASN175, SER216, VAL46, LEU43, LEU36, ASP126, GLU40, ASN166, ARG117, TYR120, ALA114, MET123, MET162, LEU174, ALA173, LYS214, ASP113
+    (X) = on chain X, not the ligand's own chain A   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (27 -> 25)
+analogue SMILES: CC(C)(Oc1ccc(Cl)cc1)C(=O)N1CCC(CNC(=O)CCl)CC1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** CHAIN TERMINUS CONTACT -- contacts a protein CHAIN TERMINUS (VAL595, via its terminal carboxylate OXT)
+site_of_change -- which rows above the edit touches:
+   C06    CHANGED
+   C07    CHANGED

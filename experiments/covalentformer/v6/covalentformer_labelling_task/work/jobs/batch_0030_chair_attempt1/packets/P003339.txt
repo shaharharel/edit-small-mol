@@ -1,0 +1,35 @@
+PAIR P003339   target B1MDI3   tanimoto 0.659
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(OCc1ccccc1)c1cn[nH]c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  PRO85.CD        A      3.48     - | hydrophobic contact
+C03   C  PRO85.N         A      3.67     - | polar/apolar packing
+C04   C  THR84.C         A      3.66     - | hydrophobic contact
+C07   C  TYR136.O        A      3.04     - | polar/apolar packing
+C09   C  GLY140.C        A      3.33     - | hydrophobic contact
+C10   C  PRO85.CD        A      3.60     - | hydrophobic contact
+C11   C  PRO85.CD        A      3.57     - | hydrophobic contact
+C12   C  PRO85.CD        A      3.71     - | hydrophobic contact
+C13   C  GLU112.C        A      3.66     - | hydrophobic contact
+C14   C  THR84.OG1       A      3.77     - | polar/apolar packing
+C15   C  PRO83.O         A      3.45     - | polar/apolar packing
+N05   N  ILE133.N        A      2.90   113 | H-bond, good geometry (donor ILE133.N, FIXED-H, acceptor 15 deg off, X-D..A 113 deg)
+N06   N  GLY134.O        A      3.03   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 116 deg)
+O01   O  LEU138.N        A      2.85   102 | H-bond, good geometry (donor LEU138.N, FIXED-H, acceptor 20 deg off, X-D..A 102 deg)
+O08   O  PRO85.CD        A      3.75     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU138, ILE133, GLY134, TYR136, SER132, GLY140, PRO83, PRO85, GLY141, THR84, GLU112, GLY113, TYR111, VAL137, ALA144, GLY109, VAL131
+    4.5 - 6.0 A                                          ARG110, ASN139, ASP135, ILE114, GLU142
+    6.0 - 8.0 A                                          ALA86, CYS108, VAL82, GLY87, GLU150(B), ALA107, VAL147(B), ILE148, ALA145, ILE133(B), ARG154(B), ALA143, TYR136(B), SER183(B), TYR88, PHE90, GLN92(B), GLU180(B), MET59, MET61, ALA151(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(OCc1ccc([N+](=O)[O-])cc1)c1cn[nH]c1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (15 -> 18)
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)

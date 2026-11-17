@@ -1,0 +1,35 @@
+PAIR P001178   target G3XD46   tanimoto 0.531
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccc2c(c1)B(O)OC2
+SUSPECT RESIDUES: SER349 -- see brief
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+B     B  SER294.OG       A      1.46     - | COVALENT BOND to SER294.OG
+C     C  SER349.OG       A      3.48     - | polar/apolar packing [INDEP, SER294 excl] [SUSPECT SER349 x2]
+C1    C  SER349.OG       A      3.56     - | polar/apolar packing [INDEP, SER294 excl] [SUSPECT SER349 x2]
+C3    C  VAL333.CB       A      3.84     - | hydrophobic contact
+C4    C  VAL333.CB       A      3.72     - | hydrophobic contact
+C5    C  VAL333.CB       A      3.77     - | hydrophobic contact
+C6    C  SER349.OG       A      3.56     - | polar/apolar packing [INDEP, SER294 excl] [SUSPECT SER349 x2]
+C7    C  SER349.OG       A      2.65     - | polar/apolar packing [CLOSE 2.65/3.2 uncertain] [INDEP, SER294 excl]
+O2    O  SER349.OG       A      2.34     - | short polar [SHORT 2.34 uncertain] [INDEP, SER294 excl]
+O3    O  VAL333.CB       A      3.87     - | polar/apolar packing
+O4    O  ASN351.ND2      A      2.83   128 | H-bond, good geometry (donor ASN351.ND2, ROTATABLE-H, acceptor 8 deg off, X-D..A 128 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER294, SER349, LYS484, ASN351, SER485, LYS297, VAL333, THR487, GLY486, ARG331
+    4.5 - 6.0 A                                          TYR409, ASP332, LYS348, GLY293, LEU346, THR295, SER350, LEU536
+    6.0 - 8.0 A                                          TYR407, ILE347, SER334, ILE345, LEU506, PRO292, VAL471, ALA488, ARG335, ILE330, VAL296, VAL464, VAL352
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COC(=O)[C@H](NC(=O)c1ccc2c(c1)B(O)OC2)c1ccccc1
+EDIT: the analogue adds 11 heavy atoms to the input molecule (13 -> 24)
+*** STEREO -- the edit changes the NUMBER of stereocentres (0 -> 1).
+site_of_change -- which rows above the edit touches:
+   C5     ATTACHMENT POINT (new group added here)
+   O3     CHANGED

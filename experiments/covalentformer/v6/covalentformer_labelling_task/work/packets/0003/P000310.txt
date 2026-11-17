@@ -1,0 +1,62 @@
+PAIR P000310   target Q16552   tanimoto 0.570
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-09-23, 1 day BEFORE the analogue (deposited 2025-09-24).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nonc1C(=O)N[C@H](c1nc(Cc2n[nH]c(=O)c3ccccc23)n[nH]1)C1CCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  GLN117.NE2      D      3.66     - | polar/apolar packing
+C11   C  TRP90.O         C      3.49     - | polar/apolar packing
+C12   C  VAL140.CG1      C      3.53     - | hydrophobic contact
+C13   C  GLN117.CD       D      3.47     - | hydrophobic contact
+C14   C  GLN117.NE2      D      3.53     - | polar/apolar packing
+C15   C  GLN117.NE2      D      3.55     - | polar/apolar packing
+C16   C  GLU118.O        C      3.50     - | polar/apolar packing
+C17   C  ILE119.CG2      D      3.58     - | hydrophobic contact
+C20   C  ILE119.CG2      D      3.28     - | hydrophobic contact
+C21   C  LEU120.O        D      3.75     - | polar/apolar packing
+C23   C  LEU120.O        C      3.08     - | polar/apolar packing
+C24   C  LEU120.O        D      3.39     - | polar/apolar packing
+C25   C  LEU120.O        D      3.68     - | polar/apolar packing
+C26   C  LEU122.CG       D      4.00     - | hydrophobic contact
+C27   C  LEU122.CG       C      3.96     - | hydrophobic contact
+C29   C  LEU120.O        C      3.54     - | polar/apolar packing
+C30   C  LEU120.O        C      3.30     - | polar/apolar packing
+C4    C  GLU118.O        D      3.44     - | polar/apolar packing
+C5    C  GLU118.O        D      3.89     - | polar/apolar packing
+C8    C  TRP90.N         C      3.85     - | polar/apolar packing
+N18   N  ILE89.CG1       D      3.75     - | polar/apolar packing
+N19   N  LEU120.O        D      3.23     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+N22   N  LEU120.O        D      2.77   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 112 deg)
+N31   N  LEU120.N        D      3.21   113 | H-bond, good geometry (donor LEU120.N, FIXED-H, acceptor 7 deg off, X-D..A 113 deg)
+N32   N  ILE119.CG2      C      3.53     - | polar/apolar packing
+N33   N  LEU120.O        C      2.80   101 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 26 deg off, X-D..A 101 deg)
+N6    N  PRO86.CG        C      3.85     - | polar/apolar packing
+N7    N  VAL88.O         C      3.60   129 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 40 deg off, X-D..A 129 deg)
+O1    O  PRO86.CD        D      3.36     - | polar/apolar packing
+O3    O  LEU120.N        C      2.91   115 | H-bond, good geometry (donor LEU120.N, FIXED-H, acceptor 4 deg off, X-D..A 115 deg)
+O9    O  TRP90.N         C      2.78   112 | H-bond, good geometry (donor TRP90.N, FIXED-H, acceptor 7 deg off, X-D..A 112 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C28
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU120, TRP90(C), LEU120(C), ILE119(C), ILE119, ILE89(C), PRO86, GLU118, ILE89, GLN117, GLU118(C), VAL140(C), GLN117(C), VAL88(C), VAL121, PRO86(C), LEU122(C), LEU122, LEU135, TYR85(C), VAL142(C), VAL121(C)
+    4.5 - 6.0 A                                          LEU135(C), TYR85, VAL88, SER141(C), VAL140, ILE138, GLU91(C), ARG84
+    6.0 - 8.0 A                                          LEU49(C), TRP90, VAL47(C), VAL47, ILE138(C), LYS137, VAL142, GLU136, ASN79(C), SER87, HIS77(C), GLU136(C), LEU49, SER87(C), LEU76(C), ALA92(C), ARG84(C), ARG78(C), LEU139(C), LYS137(C), GLY143(C), GLN116, ARG134
+    (X) = on chain X, not the ligand's own chain D
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (33 -> 36)
+analogue SMILES: Cc1nonc1C(=O)N[C@H](c1nc(Cn2c(=O)n(C)c(=O)c3ccc(Br)cc32)n[nH]1)C1CCCCC1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   C15    ATTACHMENT POINT (new group added here)
+   C4     ATTACHMENT POINT (new group added here)
+   C5     CHANGED
+   N6     CHANGED
+   N7     ATTACHMENT POINT (new group added here)

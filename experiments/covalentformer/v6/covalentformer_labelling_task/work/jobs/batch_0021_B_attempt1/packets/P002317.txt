@@ -1,0 +1,52 @@
+PAIR P002317   target Q460N5   tanimoto 0.807
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-01-05, 48 days BEFORE the analogue (deposited 2021-02-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1[nH]c(CSC2CCNCC2)nc2cc(NC3CCCC3)cc(F)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR1727.CZ      A      3.91     - | hydrophobic contact
+C12   C  TYR1714.CD2     A      3.73     - | hydrophobic contact
+C13   C  TYR1727.OH      A      3.22     - | polar/apolar packing
+C14   C  ALA1706.CB      A      3.77     - | hydrophobic contact
+C15   C  HIS1753.ND1     B      3.70     - | polar/apolar packing
+C16   C  LEU1782.CD2     A      3.81     - | hydrophobic contact
+C17   C  HIS1682.CE1     A      3.33     - | hydrophobic contact
+C2    C  TYR1721.CZ      A      3.80     - | hydrophobic contact
+C20   C  TYR1701.OH      A      3.39     - | polar/apolar packing
+C21   C  ASP1685.OD1     A      3.65     - | polar/apolar packing
+C24   C  TYR1727.O       A      3.63     - | polar/apolar packing
+C3    C  TYR1727.CD2     A      4.00     - | hydrophobic contact
+C4    C  TYR1727.CG      A      3.76     - | hydrophobic contact
+C5    C  TYR1727.CD1     A      3.61     - | hydrophobic contact
+C6    C  TYR1714.CB      A      3.65     - | hydrophobic contact
+C7    C  GLY1683.N       A      3.51     - | polar/apolar packing
+C9    C  GLY1683.O       A      3.44     - | polar/apolar packing
+F25   F  SER1722.OG      A      3.17     - | polar/apolar packing
+N10   N  TYR1727.CD1     A      3.62     - | polar/apolar packing
+N11   N  TYR1721.OH      A      3.37    94 | H-bond, good geometry (donor TYR1721.OH, ROTATABLE-H, acceptor 16 deg off, X-D..A 94 deg)
+N22   N  ASP1685.OD1     A      3.06     - | SALT BRIDGE to ASP1685.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N8    N  GLY1683.O       A      2.74   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 23 deg off, X-D..A 109 deg)
+O26   O  GLY1683.N       A      2.74   114 | H-bond, good geometry (donor GLY1683.N, FIXED-H, acceptor 18 deg off, X-D..A 114 deg)
+S18   S  TYR1727.CA      A      3.89     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C19, C23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY1683, SER1722, ASP1685, ALA1716, TYR1727, HIS1682, TYR1721, TYR1701, THR1684, TYR1714, THR1726, HIS1753(B), ASN1705, ALA1706, LEU1782, PHE1681, SER1688, TYR1709, LYS1704, ALA1708
+    4.5 - 6.0 A                                          PHE1715, VAL1707(B), ASN1718, SER1728, ALA1723, ARG1729
+    6.0 - 8.0 A                                          VAL1707, THR1713, VAL1738, VAL1717, SER1781, ALA1708(B), ALA1719, ALA1732(D), ASP1725, ASN1720, ASP1775, TYR1739, VAL1784, ASN1724, HIS1737, SER1754(B), PHE1783, ALA1686, GLY1687, PHE1697, LEU1680, GLY1703, GLY1712, VAL1692
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (26 -> 27)
+analogue SMILES: O=c1[nH]c(CSC2CCC(O)CC2)nc2cc(NC3CCCC3)cc(F)c12
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C21, C23 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C21    ATTACHMENT POINT (new group added here)
+   C23    ATTACHMENT POINT (new group added here)
+   N22    CHANGED

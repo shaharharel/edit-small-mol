@@ -1,0 +1,35 @@
+PAIR P003375   target Q6P988   tanimoto 0.574
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCc1cn(-c2ccc(Cl)c(C(F)(F)F)c2)nn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  PHE268.CD2      A      3.47     - | hydrophobic contact
+C1    C  PHE268.CD2      A      3.70     - | hydrophobic contact
+C3    C  TYR129.CE2      A      3.75     - | hydrophobic contact
+C4    C  PHE268.CE2      A      3.38     - | hydrophobic contact
+C5    C  SER232.OG       A      3.34     - | polar/apolar packing
+C6    C  TRP128.CE2      A      3.34     - | hydrophobic contact
+C7    C  PHE268.CZ       A      3.49     - | hydrophobic contact
+C8    C  PHE268.CE2      A      3.32     - | hydrophobic contact
+C9    C  THR236.OG1      A      3.46     - | polar/apolar packing
+CL    Cl PHE319.O        A      3.53     - | polar/apolar packing
+F     F  PHE268.CB       A      3.32     - | hydrophobic contact
+F1    F  VAL346.CG1      A      3.42     - | hydrophobic contact
+F2    F  PRO287.O        A      3.64     - | polar/apolar packing
+N     N  PHE268.CZ       A      3.76     - | polar/apolar packing
+N1    N  ALA233.N        A      3.55   116 | polar contact, geometry poor (donor ALA233.N, FIXED-H, acceptor 72 deg off, X-D..A 116 deg)
+N2    N  SER232.OG       A      2.91   143 | H-bond, good geometry (donor SER232.OG, ROTATABLE-H, acceptor 34 deg off, X-D..A 143 deg)
+O     O  SER232.OG       A      2.67   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 107 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER232, TRP128, PHE268, VAL346, ALA233, THR236, PHE319, HIS389, PHE320, PRO287, TYR129, ALA342, ILE291, GLY127, VAL187
+    4.5 - 6.0 A                                          LEU269, THR288, GLU390, GLY126, GLY266, GLN343, ALA290, SER265, ASP270
+    6.0 - 8.0 A                                          GLY234, ASP340, TYR182, TRP316, SER231, GLY321, TRP267, GLY237, GLU289, GLU341, ASP347, CYS318, GLY235, THR345, ASN271, LEU240, ASN317, ARG139, TRP298, ARG292, GLU125
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+analogue SMILES: OCc1cn(-c2ccc(Cl)c(C(F)(F)F)c2Cl)nn1
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)

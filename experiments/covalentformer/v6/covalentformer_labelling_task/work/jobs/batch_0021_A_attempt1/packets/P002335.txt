@@ -1,0 +1,35 @@
+PAIR P002335   target P02766   tanimoto 0.634
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@@H](CON=C1c2ccccc2-c2ccccc21)C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  SER117.OG       A      3.40     - | polar/apolar packing
+CAD   C  VAL121.CG2      A      3.83     - | hydrophobic contact
+CAE   C  LEU17.CD1       A      3.59     - | hydrophobic contact
+CAG   C  LYS15.CE        A      3.93     - | hydrophobic contact
+CAH   C  ALA108.CB       A      3.52     - | hydrophobic contact
+CAI   C  LEU17.CD1       A      3.04     - | hydrophobic contact
+CAJ   C  LYS15.CD        A      3.98     - | hydrophobic contact
+CAK   C  LYS15.CE        A      3.40     - | hydrophobic contact
+CAR   C  LEU17.CD1       A      3.62     - | hydrophobic contact
+CAS   C  LYS15.CD        A      3.79     - | hydrophobic contact
+CAT   C  LYS15.CE        A      3.68     - | hydrophobic contact
+CAU   C  LEU110.CD2      A      3.70     - | hydrophobic contact
+OAN   O  LEU17.CD1       A      3.94     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAF, CAL, CAO, CAP, CAQ, NAM, OAB, OAC
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU17, LYS15, SER117, ALA108, LEU110, VAL121, THR119, THR106
+    4.5 - 6.0 A                                          SER115(B), ALA109, THR118
+    6.0 - 8.0 A                                          GLU54, ILE107, ALA120, TYR116(B), SER117(B), TYR116, MET13, LEU111, SER52, VAL16, ALA19, PRO24, SER23, VAL14
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: C[C@@H](CON=C1c2ccccc2-c2ccccc21)C(=O)NS(C)(=O)=O
+EDIT: the analogue adds 4 heavy atoms to the input molecule (21 -> 25)
+site_of_change -- which rows above the edit touches:
+   CAO    ATTACHMENT POINT (new group added here)
+   OAB    CHANGED

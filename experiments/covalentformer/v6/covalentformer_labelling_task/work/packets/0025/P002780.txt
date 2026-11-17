@@ -1,0 +1,54 @@
+PAIR P002780   target Q06124   tanimoto 0.609
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-06-21, 2 days BEFORE the analogue (deposited 2023-06-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1(N)CCN(c2cnc3c(Sc4ccccc4Cl)n[nH]c3n2)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  GLU249.OE2      A      3.48     - | polar/apolar packing
+C02   C  PHE113.O        A      3.37     - | polar/apolar packing
+C04   C  PHE113.O        A      3.23     - | polar/apolar packing
+C05   C  THR218.OG1      A      3.34     - | polar/apolar packing
+C08   C  GLU249.OE2      A      3.36     - | polar/apolar packing
+C09   C  THR219.CG2      A      3.54     - | hydrophobic contact
+C10   C  THR219.CG2      A      3.38     - | hydrophobic contact
+C12   C  THR253.CG2      A      3.61     - | hydrophobic contact
+C13   C  LEU254.N        A      3.79     - | polar/apolar packing
+C15   C  ARG111.NE       A      3.27     - | polar/apolar packing
+C16   C  ARG111.NH2      A      3.54     - | polar/apolar packing
+C17   C  ARG111.NH2      A      3.32     - | polar/apolar packing
+C18   C  ARG111.NH2      A      3.35     - | polar/apolar packing
+C19   C  ARG111.CZ       A      3.60     - | hydrophobic contact
+C20   C  ARG111.NE       A      3.44     - | polar/apolar packing
+C24   C  THR253.CG2      A      2.92     - | hydrophobic contact [CLOSE 2.92/3.4 uncertain]
+CL21  Cl GLN495.CG       A      3.78     - | hydrophobic contact
+N03   N  PHE113.O        A      2.79   100 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 100 deg)
+N06   N  THR218.OG1      A      3.53   167 | H-bond, good geometry (donor THR218.OG1, ROTATABLE-H, acceptor 58 deg off, X-D..A 167 deg)
+N11   N  ARG111.NE       A      3.17   116 | H-bond, good geometry (donor ARG111.NE, FIXED-H, acceptor 2 deg off, X-D..A 116 deg)
+N22   N  LEU254.N        A      2.52    94 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor LEU254.N, FIXED-H, acceptor 90 deg off, X-D..A 94 deg)
+N23   N  GLU250.O        A      2.69   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 22 deg off, X-D..A 121 deg)
+N25   N  THR253.CG2      A      3.15     - | polar/apolar packing
+         THR253.OG1             3.85     - | polar partner: polar/apolar packing
+S14   S  ARG111.NE       A      3.58   123 | polar contact, geometry poor (donor ARG111.NE, FIXED-H, acceptor 60 deg off, X-D..A 123 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU254, GLU250, THR253, PHE113, GLU249, ARG111, THR218, THR219, LYS492, ASN217, ASP489, HIS114, GLN495, GLN257, GLU110, PRO491, THR108
+    4.5 - 6.0 A                                          PHE251, TRP112, GLN255, GLU252, LEU216, TYR511, SER109, GLY115, PRO107
+    6.0 - 8.0 A                                          ARG220, THR493, GLN256, GLY246, PRO215, VAL490, LEU233, MET496, LYS260, ARG229, TRP248, PHE247, HIS116, VAL137, ILE494, ARG498, LEU136, GLU258, LEU261
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (25): a substitution or a relocation, not a change in size
+analogue SMILES: CC1(N)CCN(c2cnc3c(-c4cccc(Cl)c4F)n[nH]c3n2)CC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C04, C08 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C19    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   S14    CHANGED

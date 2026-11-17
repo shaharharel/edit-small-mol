@@ -1,0 +1,55 @@
+PAIR P000030   target P42330   tanimoto 0.786
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-01-25, 1 day BEFORE the analogue (deposited 2022-01-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1noc(C)c1COc1ccccc1C(=O)Nc1cccc(Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE306.CD1      A      3.70     - | hydrophobic contact
+C10   C  TRP86.CH2       A      3.58     - | hydrophobic contact
+C11   C  PHE311.CZ       A      3.41     - | hydrophobic contact
+C12   C  PHE311.CZ       A      3.44     - | hydrophobic contact
+C13   C  PHE306.CE1      A      3.73     - | hydrophobic contact
+C14   C  TYR216.OH       A      2.94     - | polar/apolar packing
+C15   C  ASN167.OD1      A      3.27     - | polar/apolar packing
+C16   C  ASN167.ND2      A      3.39     - | polar/apolar packing
+C17   C  ASN167.OD1      A      3.16     - | polar/apolar packing
+C18   C  ASN167.OD1      A      3.33     - | polar/apolar packing
+C19   C  NAP401.O7N      A      3.62     - | contact with cofactor NAP
+C2    C  PHE306.CD1      A      3.59     - | hydrophobic contact
+C3    C  TYR216.OH       A      3.36     - | polar/apolar packing
+C4    C  NAP401.C5N      A      3.45     - | contact with cofactor NAP
+C5    C  NAP401.C5N      A      3.80     - | contact with cofactor NAP
+C7    C  PHE306.CD1      A      3.87     - | hydrophobic contact
+C8    C  PHE306.CE1      A      3.87     - | hydrophobic contact
+C9    C  TRP227.CH2      A      3.96     - | hydrophobic contact
+CL1   Cl TRP86.CZ2       A      3.73     - | hydrophobic contact
+N1    N  PHE306.CE1      A      3.38     - | polar/apolar packing
+N2    N  MET120.CE       A      3.32     - | polar/apolar packing
+         SER118.OG              3.71     - | polar partner: polar/apolar packing
+O1    O  PHE306.CD1      A      3.57     - | polar/apolar packing
+O2    O  TRP227.CE2      A      3.84     - | polar/apolar packing
+O3    O  SER118.CB       A      3.16     - | polar/apolar packing
+         SER118.OG              3.16    77 | polar partner: H-bond, good geometry (donor SER118.OG, ROTATABLE-H, acceptor 32 deg off, X-D..A 77 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR216, SER118, ASN167, MET120, PHE306, PHE311, TYR319, NAP401*, TRP86, PRO318, TRP227, HIS117, LEU54, SER217, PRO119
+    4.5 - 6.0 A                                          LEU122, LEU128, SER129, GLU192, TYR317, SER166, SER221, TYR305
+    6.0 - 8.0 A                                          SER87, TYR24, VAL228, SER308, HIS304, GLN222, PHE168, ASP224, VAL137, ASN307, ASN316, ARG199, TYR55, ARG223, GLN190, LYS84, SER310, VAL191, ILE116, ARG226, GLN172, PHE197
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (25 -> 26)
+analogue SMILES: COc1cccc(NC(=O)c2ccccc2OCc2c(C)noc2C)c1
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   CL1    CHANGED

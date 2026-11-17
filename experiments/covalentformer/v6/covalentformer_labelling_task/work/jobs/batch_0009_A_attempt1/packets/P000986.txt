@@ -1,0 +1,65 @@
+PAIR P000986   target Q86U44   tanimoto 0.530
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-05-03, 31 days BEFORE the analogue (deposited 2021-06-03).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1cc(N2CCC[C@@](O)(CNC(=O)c3ccc(CN4CCC(C)(C)CC4)cc3O)C2)ncn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  GLU481.OE2      A      3.63     - | polar/apolar packing
+C03   C  TRP431.CE3      A      3.72     - | hydrophobic contact
+C04   C  ASP395.OD1      A      3.48     - | polar/apolar packing
+C05   C  ASP395.OD1      A      3.28     - | polar/apolar packing
+C07   C  ASP395.OD1      A      3.53     - | polar/apolar packing
+C08   C  ASP395.OD1      A      3.77     - | polar/apolar packing
+C09   C  TYR406.CE2      A      3.75     - | hydrophobic contact
+C10   C  ARG536.NH2      A      3.71     - | polar/apolar packing
+C11   C  ASP395.O        A      3.27     - | polar/apolar packing
+C12   C  ASP395.O        A      3.32     - | polar/apolar packing
+C15   C  ARG536.NE       A      3.81     - | polar/apolar packing
+C17   C  ARG536.CG       A      3.50     - | hydrophobic contact
+C18   C  ASN549.OD1      A      3.57     - | polar/apolar packing
+C19   C  GLN550.NE2      A      3.81     - | polar/apolar packing
+C20   C  ASN549.OD1      A      3.47     - | polar/apolar packing
+C21   C  GLY407.O        A      3.46     - | polar/apolar packing
+C22   C  ASN549.OD1      A      3.87     - | polar/apolar packing
+C24   C  ASN549.CG       A      3.44     - | hydrophobic contact
+C26   C  CYS376.O        A      3.37     - | polar/apolar packing
+C28   C  ASN549.ND2      A      3.68     - | polar/apolar packing
+C30   C  LEU409.CD1      A      3.62     - | hydrophobic contact
+C31   C  ASN549.ND2      A      3.31     - | polar/apolar packing
+C34   C  SER511.O        A      3.28     - | polar/apolar packing
+C35   C  ASP395.OD2      A      3.16     - | polar/apolar packing
+N06   N  ASP395.OD1      A      2.83     - | SALT BRIDGE to ASP395.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N16   N  PHE534.O        A      3.12   133 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 41 deg off, X-D..A 133 deg)
+N23   N  ASN549.OD1      A      3.47     - | polar contact [INCOMPAT: ligand acceptor vs ASN acceptor]
+N25   N  ASN549.N        A      3.25   112 | H-bond, good geometry (donor ASN549.N, FIXED-H, acceptor 29 deg off, X-D..A 112 deg)
+N27   N  ILE378.N        A      2.97   117 | H-bond, good geometry (donor ILE378.N, FIXED-H, acceptor 5 deg off, X-D..A 117 deg)
+N29   N  ASP377.OD1      A      2.93   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 24 deg off, X-D..A 114 deg)
+O13   O  ASP395.O        A      2.52   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+O32   O  ASN549.OD1      A      2.51   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 21 deg off, X-D..A 130 deg)
+O33   O  ARG536.NE       A      3.32    86 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor ARG536.NE, FIXED-H, acceptor 101 deg off, X-D..A 86 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C14
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN549, ASP395, ASP377, ILE378, PHE534, SER511, ARG536, CYS376, GLY407, GLN550, LEU409, GLU481, TRP431, GLY548, TYR406, PRO396, ARG379, LYS513, GLY535, PRO397, TRP457, HIS512
+    4.5 - 6.0 A                                          THR408, PRO514, LEU547, THR433, VAL432, LEU533, LEU551, HIS482
+    6.0 - 8.0 A                                          TRP398, GLU413, LYS459, ASN539, TYR380, THR510, HIS538, ALA394, PRO405, PRO537, LEU404, CYS375, ILE374, ILE400, SER509, GLU532, LEU417, CYS483, LYS480, THR410, LEU381, LEU430
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 11 heavy atoms to the input molecule (35 -> 46)
+analogue SMILES: CC(C)[C@@H]1N(Cc2ccc(C(=O)NC[C@]3(O)CCCN(c4cc(NCc5cccc6sccc56)ncn4)C3)c(O)c2)CC12CCC2
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 17 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C04, C05, C34, C35 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C03    CHANGED
+   C04    ATTACHMENT POINT (new group added here)
+   C05    ATTACHMENT POINT (new group added here)
+   C30    ATTACHMENT POINT (new group added here)
+   C34    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C35    ATTACHMENT POINT (new group added here)

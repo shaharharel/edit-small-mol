@@ -1,0 +1,49 @@
+PAIR P002986   target A0A3Q0KSG2   tanimoto 0.511
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-02-05, 59 days BEFORE the analogue (deposited 2021-04-05).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1ccc(NC(=S)Nc2ccc(F)cc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C12   C  LEU230.CD2      A      3.48     - | hydrophobic contact
+C13   C  LEU230.CD2      A      3.63     - | hydrophobic contact
+C15   C  GLN115.NE2      A      3.67     - | polar/apolar packing
+C16   C  ILE158.CG2      A      3.01     - | hydrophobic contact
+C17   C  ILE158.CG2      A      3.35     - | hydrophobic contact
+C2    C  GLN115.OE1      A      3.43     - | polar/apolar packing
+C4    C  LEU230.CD2      A      3.87     - | hydrophobic contact
+C5    C  THR232.OG1      A      3.58     - | polar/apolar packing
+C6    C  THR232.OG1      A      3.29     - | polar/apolar packing
+C7    C  LEU230.CD2      A      3.60     - | hydrophobic contact
+F19   F  SER155.CB       A      3.54     - | hydrophobic contact
+N10   N  ZN402.ZN        A      2.01     - | METAL COORDINATION to ZN
+         THR231.OG1             2.82   111 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 111 deg)
+N14   N  ILE158.CD1      A      3.65     - | polar/apolar packing
+         GLN115.NE2             3.86     - | polar partner: polar/apolar packing
+N3    N  ILE158.CD1      A      3.92     - | polar/apolar packing
+         GLN115.OE1             3.95     - | polar partner: polar/apolar packing
+O11   O  THR231.N        A      2.79   111 | H-bond, good geometry (donor THR231.N, FIXED-H, acceptor 21 deg off, X-D..A 111 deg)
+O9    O  ZN402.ZN        A      2.72     - | METAL COORDINATION to ZN
+         HIS117.NE2             3.01    74 | polar partner: H-bond, good geometry (donor HIS117.NE2, FIXED-H, acceptor 53 deg off, X-D..A 74 deg)
+S1    S  GLN115.OE1      A      2.41     - | probable covalent bond to GLN115.OE1 [2.41 vs 1.60 ideal, NOT citable]
+S8    S  ZN402.ZN        A      2.93     - | near ZN [CLOSE 2.93/3.8 uncertain]
+         HIS117.NE2             3.44    84 | polar partner: H-bond, good geometry (donor HIS117.NE2, FIXED-H, acceptor 43 deg off, X-D..A 84 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C18, C20, C21
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN402*, GLN115, THR231, HIS117, ILE158, HIS142, THR232, LEU230, VAL144, SER155, HIS119, TRP241, VAL166, GLU129, PRO154, SER229
+    4.5 - 6.0 A                                          ILE114, LEU164, GLU91, VAL239, PRO233
+    6.0 - 8.0 A                                          TYR27, LYS93, ILE143, GLU156, SER51, PRO234, HIS88, SER153, LEU167, GLY141, ALA157, SER145, CYS235, GLY159, PHE118, HIS130, THR236, TRP25, PRO52, MET116, PHE146, GLU140, SER89, ALA165, ASN275, ARG277, ASN238, GLY168
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (21 -> 23)
+analogue SMILES: NS(=O)(=O)c1ccc(CCNC(=S)Nc2ccc(I)cc2)cc1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 6 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C13, C16, C21, C5, C6, O11, O9 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)
+   C4     ATTACHMENT POINT (new group added here)
+   F19    CHANGED
+   N3     ATTACHMENT POINT (new group added here)

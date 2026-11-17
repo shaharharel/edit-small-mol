@@ -1,0 +1,43 @@
+PAIR P001421   target Q15109   tanimoto 0.690
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-07-09, about 7 months BEFORE the analogue (deposited 2021-02-06).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cccc2c(-c3ccccc3)c(C(=O)O)[nH]c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LYS110.NZ       A      3.13     - | polar/apolar packing
+C03   C  LYS110.NZ       A      3.02     - | polar/apolar packing
+C04   C  LYS110.NZ       A      3.21     - | polar/apolar packing
+C05   C  ARG98.NH1       A      3.35     - | polar/apolar packing
+C06   C  LYS110.NZ       A      3.83     - | polar/apolar packing
+C07   C  LYS110.NZ       A      3.67     - | polar/apolar packing
+C08   C  ARG98.NH1       A      3.65     - | polar/apolar packing
+C11   C  ARG98.CB        A      3.57     - | hydrophobic contact
+C12   C  SER111.O        A      3.40     - | polar/apolar packing
+C13   C  ASN112.CB       A      3.74     - | hydrophobic contact
+C14   C  ARG98.NH2       A      3.86     - | polar/apolar packing
+C15   C  LYS52.NZ        A      3.38     - | polar/apolar packing
+C16   C  ARG98.CB        A      3.62     - | hydrophobic contact
+C17   C  GLU50.O         A      3.32     - | polar/apolar packing
+C18   C  LYS52.NZ        A      3.07     - | polar/apolar packing
+C19   C  LYS52.CE        A      3.32     - | hydrophobic contact
+N02   N  LYS110.NZ       A      3.34     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+O09   O  LYS110.NZ       A      3.75     - | SALT BRIDGE to LYS110.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O10   O  LYS52.NZ        A      3.26     - | SALT BRIDGE to LYS52.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS110, LYS52, GLN100, GLU50, ARG98, SER111, CYS99, ASN112, ALA21, TRP51
+    4.5 - 6.0 A                                          MET22, TRP61
+    6.0 - 8.0 A                                          LEU49, VAL63, PHE97, ALA101, TYR113, THR109, LEU53, GLY20, LEU64, ILE96, ALA23, GLU108, LYS62, CYS38
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (19 -> 18)
+analogue SMILES: Cc1cccc2c(-c3cn[nH]c3)c(C(=O)O)[nH]c12
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C15, C16 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C15    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C16    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED
+   C18    CHANGED
+   C19    CHANGED

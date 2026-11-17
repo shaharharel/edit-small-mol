@@ -1,0 +1,33 @@
+PAIR P001438   target not resolved   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN1Cc2cc(Br)ccc2NC1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR    Br TRP81.CZ3       A      3.61     - | hydrophobic contact
+CAA   C  LEU92.CD2       A      3.82     - | hydrophobic contact
+CAC   C  LEU94.CD1       A      3.93     - | hydrophobic contact
+CAD   C  LEU94.CD1       A      3.97     - | hydrophobic contact
+CAE   C  LEU92.CD1       A      3.88     - | hydrophobic contact
+CAF   C  LEU92.CD1       A      3.78     - | hydrophobic contact
+CAH   C  ILE146.CG1      A      3.60     - | hydrophobic contact
+CAJ   C  PRO82.O         A      3.54     - | polar/apolar packing
+CAL   C  PHE83.CE1       A      3.49     - | hydrophobic contact
+NAG   N  LEU94.CD1       A      3.79     - | polar/apolar packing
+NAI   N  ILE146.CG1      A      3.71     - | polar/apolar packing
+OAM   O  ASN140.ND2      A      3.03   139 | H-bond, good geometry (donor ASN140.ND2, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAB
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN140, PHE83, PRO82, ILE146, TRP81, LEU92, VAL87, LEU94, CYS136, TYR97, TYR139
+    4.5 - 6.0 A                                          ASN135
+    6.0 - 8.0 A                                          MET132, GLN85, ASP88, MET105, TYR137, PRO86, VAL147, MET149, ASP106, ILE101, GLN84, ALA150, PHE133, ASP145, LYS91, ALA80, ASN93, ASP144
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN1Cc2cc(S(=O)(=O)Nc3ccccc3)ccc2NC1=O
+EDIT: the analogue adds 9 heavy atoms to the input molecule (13 -> 22)
+site_of_change -- which rows above the edit touches:
+   BR     CHANGED
+   CAA    ATTACHMENT POINT (new group added here)

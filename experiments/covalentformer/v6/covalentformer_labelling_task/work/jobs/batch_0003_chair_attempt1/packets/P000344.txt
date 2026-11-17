@@ -1,0 +1,41 @@
+PAIR P000344   target P12497   tanimoto 0.549
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-12-01, 55 days BEFORE the analogue (deposited 2023-01-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(C2CC2)c(-c2ccc3c(c2)CCCO3)c1[C@H](OC(C)(C)C)C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C07   C  GLN95.CG        A      3.71     - | hydrophobic contact
+C08   C  GLN95.O         A      3.96     - | polar/apolar packing
+C12   C  THR125.CG2      A      3.76     - | hydrophobic contact
+C13   C  THR125.CG2      A      3.59     - | hydrophobic contact
+C17   C  ALA128.CB       A      3.77     - | hydrophobic contact
+C18   C  ALA128.CB       A      3.96     - | hydrophobic contact
+C19   C  THR124.CG2      A      3.44     - | hydrophobic contact
+C24   C  TRP132.CG       A      3.70     - | hydrophobic contact
+C25   C  TRP132.CG       A      3.64     - | hydrophobic contact
+C28   C  ALA129.N        A      3.59     - | polar/apolar packing
+C29   C  THR125.O        A      3.84     - | polar/apolar packing
+O26   O  LEU102.CD2      A      3.66     - | polar/apolar packing
+         ALA128.O               3.90     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C04, C06, C09, C10, C11, C14, C15, C16, C20, C21, C22, C23, C27, O01, O03, O05
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR124, THR125, ALA129, TRP132, LEU102, GLN95, ALA128, TYR99, ALA98
+    4.5 - 6.0 A                                          TRP131, GLY94, GLU96, VAL126
+    6.0 - 8.0 A                                          ALA133, LYS127, SER123, PHE100, THR97, THR93
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (29): a substitution or a relocation, not a change in size
+analogue SMILES: Cc1ccc(C2CC2)c(-c2ccc3c(c2C)CCCO3)c1[C@H](OC1CC1)C(=O)O
+site_of_change -- which rows above the edit touches:
+   C06    CHANGED
+   C07    CHANGED
+   C08    CHANGED
+   C09    CHANGED
+   C21    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O05    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

@@ -1,0 +1,46 @@
+PAIR P003115   target Q96MU7   tanimoto 0.544
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-08-03, 4 days BEFORE the analogue (deposited 2023-08-07).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1nc(Cl)nc2c1ncn2Cc1ccccc1C(F)F
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): F14 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are ARG404 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming ARG404 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASN367.ND2      B      3.44     - | polar/apolar packing
+C04   C  TRP377.CZ2      B      3.55     - | hydrophobic contact
+C06   C  TRP428.CD2      B      3.30     - | hydrophobic contact
+C07   C  TRP377.CZ2      B      3.84     - | hydrophobic contact
+C08   C  LYS361.O        B      3.77     - | polar/apolar packing
+C10   C  LYS361.O        B      3.17     - | polar/apolar packing
+C11   C  ASN363.OD1      B      3.90     - | polar/apolar packing
+C13   C  ARG404.NH2      B      3.52     - | polar/apolar packing
+C18   C  PRO431.CG       B      3.48     - | hydrophobic contact
+C19   C  PRO431.CG       B      3.77     - | hydrophobic contact
+C20   C  ASP476.OD2      B      3.18     - | polar/apolar packing
+CL01  Cl ASN364.ND2      B      3.00     - | polar/apolar packing
+F15   F  ASP476.OD2      B      2.91     - | polar/apolar packing
+N03   N  ASN367.ND2      B      2.89   124 | H-bond, good geometry (donor ASN367.ND2, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+N05   N  SER378.O        B      2.80   107 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 107 deg)
+N09   N  LYS361.O        B      3.29     - | polar contact [INCOMPAT: ligand acceptor vs LYS acceptor]
+N21   N  SER378.O        B      3.68     - | polar/apolar packing
+N22   N  ASN363.N        B      3.11   118 | H-bond, good geometry (donor ASN363.N, FIXED-H, acceptor 6 deg off, X-D..A 118 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C16, C17
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG404, SER378, ASN367, ASP476, ASN364, ASN363, LYS361, TRP428, TRP377, SER362, PRO431, LEU380, LEU439, THR379, VAL429
+    4.5 - 6.0 A                                          MET434, ASN383, ILE360, ALA432, LEU430
+    6.0 - 8.0 A                                          HIS365, ARG475, GLY433, VAL368, GLY477, GLU366, VAL376, ILE426, ALA371, PHE401, LEU370, VAL403, SER402, HIS427, GLY441, MET438, GLY474
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+analogue SMILES: CNc1nc(Cl)nc2c1ncn2Cc1ccc(C(=O)O)cc1
+site_of_change -- which rows above the edit touches:
+   C10    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   F15    CHANGED

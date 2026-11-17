@@ -1,0 +1,51 @@
+PAIR P002731   target C3W5S0   tanimoto 0.704
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2017-06-23, 13 days BEFORE the analogue (deposited 2017-07-06).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(NCCOc1ccccc1)c1nc([C@@H]2CCCN2C(=O)CSc2ccccc2Cl)[nH]c(=O)c1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  TYR24.CZ        A      3.48     - | hydrophobic contact
+C14   C  HIS41.CB        A      3.54     - | hydrophobic contact
+C15   C  HIS41.CG        A      3.27     - | hydrophobic contact
+C16   C  ILE38.CD1       A      3.61     - | hydrophobic contact
+C17   C  ILE38.CD1       A      3.68     - | hydrophobic contact
+C18   C  ALA37.CB        A      3.95     - | hydrophobic contact
+C19   C  ALA37.CB        A      3.78     - | hydrophobic contact
+C2    C  MN202.MN        A      3.59     - | near MN
+C20   C  GLU26.CG        A      3.77     - | hydrophobic contact
+C21   C  MET21.CA        A      3.74     - | hydrophobic contact
+C22   C  TYR24.CD2       A      3.85     - | hydrophobic contact
+C25   C  TYR24.CB        A      4.00     - | hydrophobic contact
+C3    C  MN201.MN        A      3.00     - | near MN
+C4    C  MN201.MN        A      2.89     - | near MN [CLOSE 2.89/3.8 uncertain]
+C5    C  MN202.MN        A      3.14     - | near MN
+CL1   Cl ILE38.CD1       A      3.33     - | hydrophobic contact
+N2    N  TYR130.OH       A      3.42    96 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 34 deg off, X-D..A 96 deg)
+O1    O  MN202.MN        A      2.04     - | METAL COORDINATION to MN [SHORT 2.04/2.05 uncertain]
+         ASP108.OD1             2.90   173 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 53 deg off, X-D..A 173 deg)
+O2    O  MN201.MN        A      2.12     - | METAL COORDINATION to MN
+         GLU119.OE2             2.89     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+O3    O  MN202.MN        A      2.12     - | METAL COORDINATION to MN
+         GLU80.OE1              3.08     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+S1    S  ILE38.CD1       A      3.53     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C10, C11, C12, C23, C24, C6, C7, C8, C9, N1, N3, N4, O4, O5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN202*, MN201*, GLU119, ASP108, GLU80, HIS41, ILE120, ILE38, TYR130, TYR24, MET21, GLU26, ALA37, ALA20, VAL122, LYS34, LEU106
+    4.5 - 6.0 A                                          GLY121, PRO107, ALA17, LYS22
+    6.0 - 8.0 A                                          GLY25, LEU42, CYS45, THR40, GLU23, THR123, GLU195, LYS19, ASN33, CYS39, PHE191, ALA36, PHE105, GLY81, GLU18, LYS137, ILE118, ILE147, LYS134, PHE35, HIS146, ASP27, ARG84, LEU16, ILE79, PHE150, GLU31, GLU133, ARG124
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (36 -> 37)
+analogue SMILES: O=C(NC[C@@H]1Cc2ccccc2O1)c1nc([C@@H]2CCCN2C(=O)CSc2ccccc2Cl)[nH]c(=O)c1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C24 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C12    ATTACHMENT POINT (new group added here)
+   C13    CHANGED
+   C23    ATTACHMENT POINT (new group added here)
+   C24    ATTACHMENT POINT (new group added here)
+   O5     CHANGED

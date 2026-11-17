@@ -1,0 +1,53 @@
+PAIR P001313   target A0PQG8   tanimoto 0.629
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-11-21, about 7 months BEFORE the analogue (deposited 2023-06-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc(N)c(OCCCOc2ccccc2CCC(=O)O)c(CCCCO)n1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP29.OD2       A      3.65     - | polar/apolar packing
+C10   C  PRO53.CG        A      3.62     - | hydrophobic contact
+C11   C  LEU30.CD1       A      3.76     - | hydrophobic contact
+C13   C  LEU30.CD1       A      3.48     - | hydrophobic contact
+C14   C  HIS56.ND1       A      2.94     - | polar/apolar packing
+C15   C  HIS56.ND1       A      3.41     - | polar/apolar packing
+C16   C  ASP29.OD2       A      3.52     - | polar/apolar packing
+C17   C  ASP29.OD2       A      3.40     - | polar/apolar packing
+C18   C  ASP29.OD2       A      3.65     - | polar/apolar packing
+C19   C  LEU30.CD1       A      3.96     - | hydrophobic contact
+C2    C  PHE33.CD1       A      3.27     - | hydrophobic contact
+C3    C  NAP201.O7N      A      3.55     - | contact with cofactor NAP
+C4    C  PHE33.CZ        A      3.42     - | hydrophobic contact
+C5    C  LEU52.CD2       A      3.96     - | hydrophobic contact
+C6    C  LEU52.CD2       A      3.62     - | hydrophobic contact
+C8    C  PRO53.CD        A      3.96     - | hydrophobic contact
+C9    C  PRO53.CD        A      3.50     - | hydrophobic contact
+N1    N  ASP29.OD1       A      3.05   114 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 114 deg)
+N2    N  PHE33.CD1       A      3.37     - | polar/apolar packing
+         ILE7.O                 3.45     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+N3    N  ILE100.O        A      3.07   139 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+N4    N  ASP29.OD2       A      2.70     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O1    O  NAP201.C4N      A      3.70     - | contact with cofactor NAP
+O2    O  LEU52.CD2       A      3.61     - | polar/apolar packing
+O3    O  HIS56.ND1       A      2.95     - | SALT BRIDGE to HIS56.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O4    O  ARG62.NH1       A      2.93     - | SALT BRIDGE to ARG62.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O5    O  LEU30.CD1       A      3.94     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C20, C7
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP29, ARG62, HIS56, ILE100, ILE7, PHE33, TRP8, LEU59, LEU30, PRO53, ALA9, LYS34, NAP201*, LEU52, ILE22, TYR106, THR119, THR48, PRO60
+    4.5 - 6.0 A                                          HIS32, LEU26, GLY101, GLU117, SER51, TRP24, VAL99, THR37, ARG25, VAL118, MET38
+    6.0 - 8.0 A                                          ALA55, PRO27, MET44, ALA31, GLN10, PRO58, LEU6, MET159, ARG35, GLY21, ARG57, TRP49, LEU36, TRP98, ILE16, VAL43, GLU28, VAL42, GLU120, GLY102, GLY61, ALA54, GLY20, PRO23, VAL121
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+analogue SMILES: Nc1nc(N)c(OCCCOc2ccccc2CCC(=O)O)c(C2CCCCC2)n1
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)
+   C17    CHANGED
+   C18    CHANGED
+   C19    CHANGED
+   C20    CHANGED
+   O5     CHANGED

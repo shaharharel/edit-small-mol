@@ -1,0 +1,45 @@
+PAIR P002356   target P48147   tanimoto 0.594
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-08-21, 1 day BEFORE the analogue (deposited 2025-08-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1nn(C)c2ncc(C(=O)NCc3cccnc3)c(Cl)c12
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): CL1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY254.O        A      2.98     - | polar/apolar packing
+C10   C  TRP595.NE1      A      3.37     - | polar/apolar packing
+C11   C  TRP595.CE2      A      3.45     - | hydrophobic contact
+C12   C  SER554.OG       A      3.16     - | polar/apolar packing
+C13   C  ARG643.NH1      A      3.87     - | polar/apolar packing
+C14   C  CYS255.SG       A      1.78     - | COVALENT BOND to CYS255.SG
+C15   C  GLY254.O        A      4.37     - | no contact within 4.0 A (nearest protein atom is 4.37 A away) [INDEP, CYS255 excl]
+C2    C  GLY254.O        A      3.72     - | polar/apolar packing [INDEP, CYS255 excl]
+C4    C  GLY254.O        A      5.41     - | no contact within 4.0 A (nearest protein atom is 5.41 A away) [INDEP, CYS255 excl]
+C5    C  PHE476.CB       A      6.25     - | no contact within 4.0 A (nearest protein atom is 6.25 A away) [INDEP, CYS255 excl]
+C6    C  PHE476.CD1      A      5.33     - | no contact within 4.0 A (nearest protein atom is 5.33 A away) [INDEP, CYS255 excl]
+C7    C  PHE476.CD1      A      4.17     - | no contact within 4.0 A (nearest protein atom is 4.17 A away) [INDEP, CYS255 excl]
+C8    C  PHE476.CD2      A      3.52     - | hydrophobic contact
+C9    C  TRP595.NE1      A      3.50     - | polar/apolar packing
+N4    N  CYS255.SG       A      3.15     - | polar contact [INCOMPAT: ligand both vs CYS donor]
+N5    N  ARG643.NH1      A      3.37   126 | H-bond, good geometry (donor ARG643.NH1, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+O1    O  PHE476.CB       A      3.42     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C3, N1, N2, N3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CYS255, GLY254, SER554, TRP595, ARG643, PHE476, VAL644, HIS680, ALA594, MET235, ARG252, TYR473, ILE478, VAL580
+    4.5 - 6.0 A                                          ASN555, TYR599, GLU253, ASP256, ILE591, PHE173
+    6.0 - 8.0 A                                          VAL578, GLY475, ASN477, LYS233, THR597, HIS593, ASP598, ASP149, GLY592, GLY553, ASP641, GLY556, GLY579, SER174, TRP234, HIS515, TYR190, VAL258, PHE586, PRO257, ILE251
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 8 heavy atoms to the input molecule (22 -> 30)
+analogue SMILES: Cc1nn(CCc2cccnc2)c2ncc(C(=O)NCC(=O)N3CCCC3)c(Cl)c12
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)
+   C8     ATTACHMENT POINT (new group added here)
+   C9     ATTACHMENT POINT (new group added here)

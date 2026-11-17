@@ -1,0 +1,41 @@
+PAIR P001583   target P00492   tanimoto 0.634
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2c(ncn2[C@@H]2C[C@@H](CO)N(C(=O)CCP(=O)(O)O)C2)c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  THR141.OG1      A      3.74     - | polar/apolar packing
+C06   C  THR141.OG1      A      3.78     - | polar/apolar packing
+C12   C  ASP137.OD2      A      3.39     - | polar/apolar packing
+C14   C  PHE186.CE1      A      3.65     - | hydrophobic contact
+C15   C  PHE186.CE1      A      3.62     - | hydrophobic contact
+C16   C  PHE186.CE1      A      3.69     - | hydrophobic contact
+C18   C  VAL187.O        A      3.30     - | polar/apolar packing
+N13   N  LYS165.NZ       A      3.50   117 | H-bond, good geometry (donor LYS165.NZ, ROTATABLE-H, acceptor 7 deg off, X-D..A 117 deg)
+N17   N  VAL187.O        A      2.63   105 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 105 deg)
+N19   N  ASP193.O        A      2.81   142 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 22 deg off, X-D..A 142 deg)
+N20   N  PHE186.CZ       A      3.56     - | polar/apolar packing
+O01   O  THR138.OG1      A      2.83   109 | H-bond, good geometry (donor THR138.OG1, ROTATABLE-H, acceptor 0 deg off, X-D..A 109 deg)
+O03   O  THR141.OG1      A      2.46   110 | H-bond, good geometry (donor THR141.OG1, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+O04   O  GLY139.N        A      2.62   130 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 21 deg off, X-D..A 130 deg)
+O21   O  LYS165.NZ       A      2.92    91 | H-bond, good geometry (donor LYS165.NZ, ROTATABLE-H, acceptor 18 deg off, X-D..A 91 deg)
+O26   O  ILE135.CG2      A      3.99     - | polar/apolar packing
+P02   P  THR138.OG1      A      3.58     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C07, C09, C10, C22, C23, C24, N08, N11, O25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR141, GLY139, VAL187, ASP193, THR138, LYS165, ASP137, PHE186, LYS185, LYS140, LEU192, ILE135, ILE136, VAL188, MG302*
+    4.5 - 6.0 A                                          TYR194, GLU133, ASP134, MET142, ARG169, ILE182
+    6.0 - 8.0 A                                          GLY189, GLY69, LEU163, ASP184, ALA191, ASN195, LYS68, ARG100, PHE198, PRO183, VAL171, ALA205, LYS212, TYR197, GLN143, ILE207, TYR173, THR167, SER170, THR144, VAL66, GLY70, VAL204, TYR190
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CCOC(=O)[C@H](Cc1ccccc1)NP(=O)(CCC(=O)N1C[C@H](n2cnc3c(=O)[nH]c(N)nc32)C[C@H]1CO)N[C@@H](Cc1ccccc1)C(=O)OCC
+EDIT: the analogue adds 26 heavy atoms to the input molecule (26 -> 52)
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 4).
+site_of_change -- which rows above the edit touches:
+   O03    CHANGED
+   O04    CHANGED
+   P02    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,51 @@
+PAIR P000526   target P03372   tanimoto 0.689
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-09-03, 13 days BEFORE the analogue (deposited 2019-09-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(F)CN1[C@@H]2CCC[C@@]1(c1c(F)cc(/C=C/C(=O)O)cc1F)c1[nH]c3ccccc3c1C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLY521.O        B      3.27     - | polar/apolar packing
+C10   C  LEU346.CD1      B      3.82     - | hydrophobic contact
+C13   C  PHE404.CE1      B      3.93     - | hydrophobic contact
+C14   C  PHE404.CE1      B      3.80     - | hydrophobic contact
+C15   C  LEU387.O        B      3.92     - | polar/apolar packing
+C16   C  ARG394.NH2      B      3.53     - | polar/apolar packing
+C17   C  GLU353.OE1      B      3.35     - | polar/apolar packing
+C18   C  ALA350.N        B      3.77     - | polar/apolar packing
+C19   C  LEU346.O        B      3.96     - | polar/apolar packing
+C24   C  THR347.OG1      B      3.34     - | polar/apolar packing
+C25   C  LEU525.CD2      B      3.99     - | hydrophobic contact
+C26   C  ALA350.CB       B      3.73     - | hydrophobic contact
+C27   C  ALA350.CB       B      3.85     - | hydrophobic contact
+C29   C  LEU525.CD2      B      3.95     - | hydrophobic contact
+C3    C  LEU525.CG       B      3.81     - | hydrophobic contact
+C30   C  THR347.CG2      B      3.37     - | hydrophobic contact
+C31   C  THR347.CG2      B      3.67     - | hydrophobic contact
+C4    C  MET421.CE       B      3.50     - | hydrophobic contact
+C9    C  PHE404.CE1      B      3.36     - | hydrophobic contact
+F28   F  LEU384.CD1      B      3.67     - | hydrophobic contact
+F34   F  MET343.CE       B      3.28     - | hydrophobic contact
+F35   F  GLY521.CA       B      3.36     - | hydrophobic contact
+N20   N  LEU346.O        B      3.29   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 17 deg off, X-D..A 109 deg)
+O32   O  THR347.CG2      B      3.77     - | polar/apolar packing
+O33   O  PRO535.CG       B      3.86     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12, C2, C21, C22, C23, C6, C8, N5
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY521, MET343, LEU346, THR347, GLU353, PHE404, MET421, ARG394, MET388, LEU384, ALA350, LEU525, LEU387, PRO535, LEU391, HIS524, LEU349, PHE425, ILE424, LEU428, TRP383, ASP351
+    4.5 - 6.0 A                                          MET522, MET517, LYS520, MET528, SER518
+    6.0 - 8.0 A                                          MET342, GLY390, LEU402, ASN348, LEU345, LEU403, GLU523, GLY344, ALA405, LEU410, ILE386, VAL392, ILE389, GLY420, LEU408, TYR526, LYS529, VAL418, ASN519, SER536, ARG352, LEU354
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (34 -> 33)
+analogue SMILES: C[C@@H]1Cc2c([nH]c3ccccc23)[C@@](C)(c2c(F)cc(/C=C/C(=O)O)cc2F)N1CC(C)(C)F
+*** STEREO -- stereochemistry at C6, C11 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C24, C26, F28, F34 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C10    CHANGED
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C8     CHANGED
+   C9     CHANGED

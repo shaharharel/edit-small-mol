@@ -1,0 +1,68 @@
+PAIR P001881   target I2N5E8   tanimoto 0.561
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-06-23, 52 days BEFORE the analogue (deposited 2021-08-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC[C@@]1(O)C[C@H](O[C@H]2C[C@H](N(C)C)[C@H](O)[C@H](C)O2)c2c(cc3c(c2O)C(=O)c2c(O)cccc2C3=O)[C@H]1C(=O)OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  LEU301.CD1      A      3.48     - | hydrophobic contact
+C11   C  MET305.CE       A      3.96     - | hydrophobic contact
+C12   C  MET305.CE       A      3.50     - | hydrophobic contact
+C13   C  MET305.CE       A      3.35     - | hydrophobic contact
+C14   C  PHE156.CE1      A      3.61     - | hydrophobic contact
+C15   C  TYR143.OH       A      3.49     - | polar/apolar packing
+C16   C  ASN257.ND2      A      3.69     - | polar/apolar packing
+C17   C  MET160.SD       A      3.59     - | polar/apolar packing
+C18   C  MET160.SD       A      3.40     - | polar/apolar packing
+C19   C  MET160.CE       A      3.68     - | hydrophobic contact
+C20   C  LEU301.CD1      A      3.89     - | hydrophobic contact
+C21   C  LEU301.CD1      A      3.76     - | hydrophobic contact
+C25   C  THR162.CG2      A      3.40     - | hydrophobic contact
+C26   C  THR162.CG2      A      2.43     - | hydrophobic contact [CLOSE 2.43/3.4 uncertain]
+C27   C  THR162.CG2      A      3.31     - | hydrophobic contact
+C28   C  MET160.O        A      3.87     - | polar/apolar packing
+C30   C  MET160.O        A      2.39     - | polar/apolar packing [CLOSE 2.39/3.2 uncertain]
+C6    C  LEU301.CD1      A      3.37     - | hydrophobic contact
+C7    C  LEU300.CG       A      3.03     - | hydrophobic contact
+C8    C  LEU301.CD1      A      3.52     - | hydrophobic contact
+C9    C  LEU301.CD1      A      3.29     - | hydrophobic contact
+N1    N  MET160.O        A      3.61     - | polar/apolar packing
+O10   O  THR162.CG2      A      3.11     - | polar/apolar packing
+         THR162.OG1             3.78     - | polar partner: polar/apolar packing
+O2    O  LEU301.CD1      A      2.96     - | polar/apolar packing
+O3    O  ARG304.NH1      A      3.30   140 | H-bond, good geometry (donor ARG304.NH1, ROTATABLE-H, acceptor 20 deg off, X-D..A 140 deg)
+O4    O  ARG304.CD       A      3.72     - | polar/apolar packing
+         ARG304.NH1             3.99     - | polar partner: polar/apolar packing
+O5    O  SAH400.SD       A      3.26     - | contact with cofactor SAH
+O6    O  MET160.SD       A      3.38     - | polar contact [INCOMPAT: ligand acceptor vs MET acceptor]
+O7    O  PHE253.CD2      A      3.23     - | polar/apolar packing
+O9    O  VAL342.CG2      A      3.51     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C2, C22, C23, C24, C29, C3, C4, C5, O1, O8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET160, THR162, SAH400*~, LEU301, LEU300, PHE253, ARG304, MET305, ASN257, TYR143, PHE156, VAL342, TRP106, PHE297, LEU309, ASP168, PHE308, PHE142, VAL113, PRO343, LEU256, ILE21(B), HIS283, ALA161
+    4.5 - 6.0 A                                          LEU159, ASN341, LEU344, VAL167, SER252, GLN103, SER346, ASP302, VAL254, SER298, ALA101, PRO340, SER339
+    6.0 - 8.0 A                                          THR299, PHE296, PHE193, LEU17(B), ALA116, PRO100, ASP117, LEU313, ALA102, PRO171, HIS27(B), ASP157, LEU146, ARG285, SER158, ASP345, LEU303, LEU255, GLY188, GLU284, ALA112, ALA114, SER25(B), PHE120, GLY187, GLY189, TRP258
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 10 heavy atoms from the input molecule (41 -> 31)
+analogue SMILES: CC[C@@]1(O)C[C@H](O)c2c(cc3c(c2O)C(=O)c2c(OC)cccc2C3=O)[C@H]1C(=O)OC
+*** STEREO -- the edit changes the NUMBER of stereocentres (7 -> 3).
+site_of_change -- which rows above the edit touches:
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C26    CHANGED
+   C27    CHANGED
+   C28    CHANGED
+   C29    CHANGED
+   C30    CHANGED
+   N1     CHANGED
+   O10    CHANGED
+   O5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O9     CHANGED

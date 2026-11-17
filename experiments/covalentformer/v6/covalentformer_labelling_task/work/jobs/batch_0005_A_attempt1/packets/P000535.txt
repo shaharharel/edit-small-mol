@@ -1,0 +1,54 @@
+PAIR P000535   target P40337   tanimoto 0.792
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ncsc1-c1ccc(CNC(=O)[C@@H]2C[C@@H](O)CN2C(=O)[C@@H](NC(=O)C2CC2)C(C)(C)C)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  HIS110.O        C      3.46     - | polar/apolar packing
+CA    C  HIS110.O        C      3.22     - | polar/apolar packing
+CAA   C  VAL181.CG2      L      3.97     - | hydrophobic contact
+CAB   C  TYR98.OH        C      3.68     - | polar/apolar packing
+CAI   C  HIS110.O        C      3.71     - | polar/apolar packing
+CAK   C  ILE109.CB       C      3.34     - | hydrophobic contact
+CAL   C  TYR98.CD2       C      3.95     - | hydrophobic contact
+CAM   C  PRO99.O         C      3.09     - | polar/apolar packing
+CAN   C  ASN67.OD1       C      3.69     - | polar/apolar packing
+CAO   C  TYR112.CE2      C      3.39     - | hydrophobic contact
+CAP   C  HIS110.O        C      3.78     - | polar/apolar packing
+CAX   C  TYR112.CE1      C      3.50     - | hydrophobic contact
+CAY   C  TYR112.CE1      C      3.71     - | hydrophobic contact
+CAZ   C  TYR98.CE2       C      3.89     - | hydrophobic contact
+CB    C  HIS110.O        C      3.43     - | polar/apolar packing
+CBA   C  ILE109.CG2      C      3.81     - | hydrophobic contact
+CBB   C  ILE109.CG2      C      3.70     - | hydrophobic contact
+CBC   C  ILE109.CG2      C      3.57     - | hydrophobic contact
+CBE   C  TYR112.CZ       C      3.70     - | hydrophobic contact
+CD2   C  TYR98.OH        C      3.45     - | polar/apolar packing
+CG    C  TRP117.CZ2      C      3.57     - | hydrophobic contact
+N     N  TYR98.OH        C      3.76     - | polar/apolar packing
+NAS   N  PRO99.O         C      3.85     - | polar/apolar packing
+NAT   N  HIS110.O        C      2.75   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 110 deg)
+NAU   N  TYR112.CE1      C      3.72     - | polar/apolar packing
+O     O  TYR98.OH        C      2.71   108 | H-bond, good geometry (donor TYR98.OH, ROTATABLE-H, acceptor 1 deg off, X-D..A 108 deg)
+OAF   O  HIS115.CE1      C      3.24     - | polar/apolar packing
+         HIS115.NE2             3.75     - | polar partner: polar/apolar packing
+OAG   O  TYR112.CE1      C      3.49     - | polar/apolar packing
+OD1   O  HIS115.ND1      C      2.60   122 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 13 deg off, X-D..A 122 deg)
+SAV   S  TYR98.CB        C      3.80     - | polar/apolar packing
+         PRO99.O                3.94     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAC, CAD, CAJ, CBG, CBI
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS115, SER111, TYR98, HIS110, PRO99, ILE109, TYR112, TRP117, TRP88, PHE91, ASN67, ARG69, PRO86, ARG107, PHE76, VAL181(L), LEU101
+    4.5 - 6.0 A                                          GLN96, THR100, GLU70, SER68, ARG108, SER183(L), ARG182(L)
+    6.0 - 8.0 A                                          SER65, PRO138, VAL66, LEU116, VAL84, SER72, PRO71, ASN90, ARG113, ASN108(K), PHE119, LEU89, PRO97, GLY106, LEU85, VAL87, GLU186(L), GLY114, VAL74, ILE180(L)
+    (X) = on chain X, not the ligand's own chain C
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1ncsc1-c1ccc(CNC(=O)[C@@H]2C[C@@H](O)CN2C(=O)[C@@H](NC(=O)C2(F)CC2)C(C)(C)C)cc1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (35 -> 36)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CBE    ATTACHMENT POINT (new group added here)

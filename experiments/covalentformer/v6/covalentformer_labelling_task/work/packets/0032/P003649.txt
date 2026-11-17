@@ -1,0 +1,44 @@
+PAIR P003649   target Q50940   tanimoto 0.590
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-07-19, 16 days BEFORE the analogue (deposited 2022-08-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1nnc(NC(=O)C2CCCCC2)s1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  HIS92.CE1       A      3.61     - | hydrophobic contact
+C08   C  LEU176.CD2      A      3.87     - | hydrophobic contact
+C11   C  GLN90.NE2       A      3.92     - | polar/apolar packing
+C16   C  VAL113.CG1      A      3.99     - | hydrophobic contact
+N04   N  ZN302.ZN        A      2.07     - | METAL COORDINATION to ZN
+         THR177.OG1             2.62   119 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 119 deg)
+N06   N  VAL113.CG2      A      3.21     - | polar/apolar packing
+N07   N  VAL113.CG2      A      3.59     - | polar/apolar packing
+         GLN90.NE2              3.63     - | polar partner: polar/apolar packing
+O02   O  THR177.N        A      3.04   111 | H-bond, good geometry (donor THR177.N, FIXED-H, acceptor 10 deg off, X-D..A 111 deg)
+O03   O  ZN302.ZN        A      2.66     - | METAL COORDINATION to ZN
+         HIS111.ND1             3.11   123 | polar partner: H-bond, good geometry (donor HIS111.ND1, FIXED-H, acceptor 55 deg off, X-D..A 123 deg)
+O13   O  GLN90.NE2       A      3.00   139 | H-bond, good geometry (donor GLN90.NE2, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+S01   S  ZN302.ZN        A      2.60     - | METAL COORDINATION to ZN
+         HIS92.NE2              3.53    85 | polar partner: H-bond, good geometry (donor HIS92.NE2, FIXED-H, acceptor 43 deg off, X-D..A 85 deg)
+S09   S  THR178.OG1      A      3.12   152 | H-bond, good geometry (donor THR178.OG1, ROTATABLE-H, acceptor 42 deg off, X-D..A 152 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C14, C15, C17, C18, N10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN302*, THR177, GLN90, HIS94, HIS111, THR178, HIS92, VAL113, LEU176, TRP187, GLU98, LYS89, VAL123, SER175
+    4.5 - 6.0 A                                          LEU115, GLN69, HIS114, TYR9, PRO121
+    6.0 - 8.0 A                                          VAL185, SER35, PHE112, ASN71, PRO179, THR67, ASN212, ALA110, PRO180, LYS119, PHE93, LEU124, PRO36, CYS181, THR182, THR87, TRP7, LEU122, ARG214, LEU88, PHE91, ALA125, GLU109, ASN64, ASN99, TRP18
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (18 -> 13)
+analogue SMILES: CC(=O)Nc1nnc(S(N)(=O)=O)s1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O02, O03 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C11    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C12    CHANGED
+   C14    CHANGED
+   C15    CHANGED
+   C16    CHANGED
+   C17    CHANGED
+   C18    CHANGED

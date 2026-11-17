@@ -1,0 +1,40 @@
+PAIR P002383   target Q13627   tanimoto 0.568
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-29, 2 days BEFORE the analogue (deposited 2020-10-01).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc2cc(-c3cc(N)nc(N)c3)ccc2o1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU241.O        A      3.37     - | polar/apolar packing
+C10   C  VAL306.CB       A      3.97     - | hydrophobic contact
+C11   C  VAL306.CB       A      3.66     - | hydrophobic contact
+C12   C  ASP307.N        A      3.40     - | polar/apolar packing
+C13   C  LYS188.NZ       A      3.57     - | polar/apolar packing
+C2    C  LEU294.CD2      A      3.76     - | hydrophobic contact
+C3    C  LEU294.CD2      A      3.50     - | hydrophobic contact
+C4    C  LEU294.CD2      A      3.66     - | hydrophobic contact
+C5    C  ALA186.CB       A      3.51     - | hydrophobic contact
+C6    C  GLU239.O        A      3.48     - | polar/apolar packing
+C7    C  PHE238.CB       A      3.85     - | hydrophobic contact
+N1    N  GLU203.OE2      A      2.86   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+N2    N  LYS188.NZ       A      3.02   104 | H-bond, good geometry (donor LYS188.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 104 deg)
+N3    N  ASP307.OD2      A      3.27   121 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 121 deg)
+O1    O  LEU241.N        A      3.16   104 | H-bond, good geometry (donor LEU241.N, FIXED-H, acceptor 18 deg off, X-D..A 104 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C8, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU203, LYS188, ASP307, LEU241, PHE238, GLU239, LEU294, ALA186, PHE170, SER242, VAL306, ILE165, MET240, VAL173, VAL222, PHE308
+    4.5 - 6.0 A                                          LEU207, TYR243, ASN292, LEU236
+    6.0 - 8.0 A                                          ILE305, GLY309, VAL185, LEU295, ILE187, GLY166, HIS223, LYS175, LEU224, GLY168, ASN244, GLN172, VAL237, VAL174, GLU291, HIS285, ILE190, CYS296, ILE221, LYS167, GLY171, ASP247
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+analogue SMILES: Cc1oc2ccc(-c3cc(N)nc(N)c3)cc2c1C
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C12, C13 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C3     ATTACHMENT POINT (new group added here)

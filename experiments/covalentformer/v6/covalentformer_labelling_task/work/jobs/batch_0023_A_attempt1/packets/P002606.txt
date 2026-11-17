@@ -1,0 +1,55 @@
+PAIR P002606   target O14757   tanimoto 0.506
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCOC(=O)c1cnc2[nH]nc(-c3cccc(C#N)c3)c2c1N1CCOC(CN)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  CYS87.O         A      3.51     - | polar/apolar packing
+C04   C  LEU15.CB        A      3.84     - | hydrophobic contact
+C06   C  LEU15.CD1       A      3.97     - | hydrophobic contact
+C07   C  CYS87.O         A      3.70     - | polar/apolar packing
+C09   C  LEU137.CD1      A      3.53     - | hydrophobic contact
+C12   C  LEU137.CD1      A      3.54     - | hydrophobic contact
+C13   C  SER147.OG       A      3.64     - | polar/apolar packing
+C16   C  ASP148.OD2      A      3.71     - | polar/apolar packing
+C17   C  SER147.OG       A      3.99     - | polar/apolar packing
+C18   C  LYS38.CD        A      3.48     - | hydrophobic contact
+C20   C  SER147.OG       A      3.62     - | polar/apolar packing
+C21   C  LEU137.CD1      A      3.36     - | hydrophobic contact
+C22   C  LEU137.CD1      A      3.81     - | hydrophobic contact
+C24   C  LEU15.CB        A      3.51     - | hydrophobic contact
+C25   C  GLY16.CA        A      3.19     - | hydrophobic contact
+C27   C  GLU91.OE2       A      3.23     - | polar/apolar packing
+C28   C  GLU91.OE2       A      3.38     - | polar/apolar packing
+C30   C  GLU91.OE2       A      3.95     - | polar/apolar packing
+N08   N  CYS87.N         A      3.18   117 | H-bond, good geometry (donor CYS87.N, FIXED-H, acceptor 2 deg off, X-D..A 117 deg)
+N10   N  GLU85.O         A      2.78   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 4 deg off, X-D..A 122 deg)
+N11   N  GLU85.O         A      3.79     - | polar/apolar packing
+N19   N  GLU55.OE2       A      2.87     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N29   N  GLU134.O        A      3.18   140 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 31 deg off, X-D..A 140 deg)
+O03   O  GLY90.CA        A      4.00     - | polar/apolar packing
+O05   O  LEU15.O         A      2.96     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+O26   O  GLY16.CA        A      3.28     - | polar/apolar packing
+         LEU15.O                3.39     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C14, C15, N23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU85, GLU55, LEU15, LYS38, CYS87, GLU134, GLY16, GLU91, LEU137, SER147, TYR86, ALA36, ASP148, VAL23, LEU84, SER88, GLY90, VAL68, GLU17
+    4.5 - 6.0 A                                          PHE149, ASN135, GLY89, TYR20, GLY150, LEU82
+    6.0 - 8.0 A                                          GLY21, ASN59, THR14, GLN13, LEU136, GLN24, LEU138, VAL35, PRO133, GLU22, GLY18, VAL37, LYS69, LEU25, PHE83, ASP94, ILE52, ILE146, LYS145, VAL40, ILE39, LEU92, ALA34, LYS132
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 5 heavy atoms from the input molecule (30 -> 25)
+analogue SMILES: N#Cc1cccc(-c2c[nH]c3ncnc(N4CCOC(CN)C4)c23)c1
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    CHANGED
+   C04    CHANGED
+   C06    CHANGED
+   C07    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C22    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N11    CHANGED
+   O03    CHANGED
+   O05    CHANGED

@@ -1,0 +1,35 @@
+PAIR P001604   target B1MDI3   tanimoto 0.375
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OB(O)c1ccc2cc[nH]c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+B02   B  LEU138.N        A      3.84     - | polar/apolar packing
+C03   C  PRO85.CD        A      3.49     - | hydrophobic contact
+C04   C  LEU138.O        A      3.46     - | polar/apolar packing
+C05   C  GLY140.CA       A      3.72     - | hydrophobic contact
+C06   C  GLY140.C        A      3.70     - | hydrophobic contact
+C07   C  PRO83.O         A      3.23     - | polar/apolar packing
+C08   C  THR84.CA        A      3.63     - | hydrophobic contact
+C09   C  GLY109.O        A      3.43     - | polar/apolar packing
+C10   C  TYR111.O        A      3.32     - | polar/apolar packing
+N11   N  ASN139.O        A      3.53   118 | polar contact, geometry poor (donor the ligand atom, FIXED-H, acceptor 72 deg off, X-D..A 118 deg)
+O01   O  LEU138.N        A      2.85   124 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 124 deg)
+O12   O  PRO85.N         A      3.77     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU138, TYR136, PRO83, TYR111, VAL137, GLY109, PRO85, ASN139, GLY141, THR84, GLY140, ARG110, GLY113
+    4.5 - 6.0 A                                          ILE133, ALA144, SER132, GLU112, VAL131, GLY134, CYS108
+    6.0 - 8.0 A                                          GLU142, ALA86, ILE114, VAL82, GLU150(B), ALA107, MET61, GLN92(B), ASP135, ARG154(B), GLY87, ALA151(B), ALA143, ALA145, MET59, VAL147(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1cc(-c2ccc3cc[nH]c3c2)[nH]n1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (12 -> 15)
+site_of_change -- which rows above the edit touches:
+   B02    CHANGED
+   C03    ATTACHMENT POINT (new group added here)
+   O01    CHANGED
+   O12    CHANGED

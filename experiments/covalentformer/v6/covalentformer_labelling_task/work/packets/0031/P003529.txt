@@ -1,0 +1,65 @@
+PAIR P003529   target Q8Y8D7   tanimoto 0.809
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-05-25, about 4 months BEFORE the analogue (deposited 2022-09-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CN2CC#Cc3nc4c(N)ncnc4n3[C@@H]3O[C@H](CNC(=O)NCCCNC(=O)C2)[C@@H](O)[C@H]3O)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  HIS223.ND1      A      3.24     - | polar/apolar packing
+C04   C  HIS223.NE2      A      3.55     - | polar/apolar packing
+C05   C  HIS223.NE2      A      3.66     - | polar/apolar packing
+C14   C  ASP45.OD2       A      3.97     - | polar/apolar packing
+C16   C  ASP45.CB        A      3.64     - | hydrophobic contact
+C17   C  ASP45.CB        A      3.55     - | hydrophobic contact
+C18   C  GLY46.N         A      3.88     - | polar/apolar packing
+C19   C  GLY46.CA        A      3.42     - | hydrophobic contact
+C21   C  HIS223.ND1      A      3.51     - | polar/apolar packing
+C22   C  HIS223.CB       A      3.62     - | hydrophobic contact
+C26   C  GLU123.OE2      A      3.28     - | polar/apolar packing
+C27   C  GLU123.OE2      A      3.20     - | polar/apolar packing
+C31   C  TYR163.CD2      A      3.87     - | hydrophobic contact
+C33   C  TYR163.CD1      A      3.61     - | hydrophobic contact
+C34   C  TYR163.CA       A      3.84     - | hydrophobic contact
+C36   C  SER166.OG       A      3.09     - | polar/apolar packing
+C38   C  TYR163.CD1      A      3.55     - | hydrophobic contact
+C41   C  ALA162.CB       A      3.55     - | hydrophobic contact
+C42   C  ASP45.OD2       A      3.66     - | polar/apolar packing
+C44   C  THR161.O        A      3.13     - | polar/apolar packing
+C46   C  THR161.OG1      A      3.54     - | polar/apolar packing
+C48   C  ASP45.OD2       A      3.41     - | polar/apolar packing
+N03   N  HIS223.NE2      A      3.53    89 | polar contact, geometry poor -- NOT a hydrogen bond: the acceptor sits behind the donor substituents, where no hydrogen points (donor HIS223.NE2, FIXED-H, acceptor 99 deg off, X-D..A 89 deg)
+N15   N  ASP45.OD2       A      3.50     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+N32   N  TYR163.CD2      A      3.78     - | polar/apolar packing
+N35   N  TYR163.N        A      3.43   100 | polar contact, geometry poor (donor TYR163.N, FIXED-H, acceptor 90 deg off, X-D..A 100 deg)
+N37   N  SER166.OG       A      3.06    93 | H-bond, good geometry (donor SER166.OG, ROTATABLE-H, acceptor 16 deg off, X-D..A 93 deg)
+N39   N  TYR163.CE1      A      3.51     - | polar/apolar packing
+N40   N  ASN122.ND2      A      3.02   122 | H-bond, good geometry (donor ASN122.ND2, ROTATABLE-H, acceptor 2 deg off, X-D..A 122 deg)
+N43   N  THR161.O        A      3.55     - | polar contact [INCOMPAT: ligand acceptor vs THR acceptor]
+N45   N  THR161.OG1      A      2.55   105 | H-bond, good geometry (donor THR161.OG1, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+N47   N  SER158.O        A      2.79   124 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 124 deg)
+O01   O  HIS223.CE1      A      3.11     - | polar/apolar packing
+         HIS223.ND1             3.27   119 | polar partner: polar contact, geometry poor (donor HIS223.ND1, FIXED-H, acceptor 82 deg off, X-D..A 119 deg)
+O28   O  GLU123.OE2      A      2.54   107 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 107 deg)
+O29   O  GLU123.OE1      A      2.59   115 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 115 deg)
+O51   O  ASP45.OD2       A      2.61   114 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 114 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C06, C08, C11, C12, C23, C25, C49, N07, N10, N20, N30, O09, O13, O24, O50
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU123, THR161, ASP45, SER158, ASN122, SER166, HIS223, TYR75, TYR163, ALA162, PHE74, GLY46, ASP222, LEU49, GLY159, PHE261, LEU72, GLY73
+    4.5 - 6.0 A                                          THR160, ASN164, SER260, THR47, LEU121, GLY44
+    6.0 - 8.0 A                                          VAL221, PRO157, LEU167, HIS71, LYS165, LYS127, THR156, CYS153, THR125, LEU224, PHE253, SER220, ARG256, SER155, SER124, PHE48, VAL257, MET184, TYR100, SER50, LEU171, ALA76
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (51 -> 50)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CN2CC#Cc3nc4c(N)ncnc4n3[C@@H]3O[C@H](CNS(=O)(=O)CCNC(=O)C2)[C@@H](O)[C@H]3O)[C@@H](O)[C@H]1O
+site_of_change -- which rows above the edit touches:
+   C05    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C06    CHANGED
+   C08    CHANGED
+   N07    CHANGED
+   N10    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O09    CHANGED

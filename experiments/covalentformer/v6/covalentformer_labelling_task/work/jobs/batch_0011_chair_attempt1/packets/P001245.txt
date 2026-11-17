@@ -1,0 +1,51 @@
+PAIR P001245   target P29476   tanimoto 0.569
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(N)nc(CCc2cncc(C(CN)Cc3cc(C)cc(N)n3)c2)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLU592.OE2      A      3.49     - | polar/apolar packing
+C03   C  HEM1717.NB      A      3.55     - | contact with cofactor HEM
+C05   C  VAL567.CG2      A      3.67     - | hydrophobic contact
+C06   C  GLU592.OE1      A      3.30     - | polar/apolar packing
+C07   C  HEM1717.C1C     A      3.67     - | contact with cofactor HEM
+C08   C  GLU592.OE1      A      3.19     - | polar/apolar packing
+C09   C  VAL567.CG2      A      3.51     - | hydrophobic contact
+C12   C  GLN478.OE1      A      3.12     - | polar/apolar packing
+C13   C  HEM1717.O2A     A      3.51     - | contact with cofactor HEM
+C14   C  HEM1717.O2A     A      3.10     - | contact with cofactor HEM
+C15   C  HEM1717.O2A     A      3.29     - | contact with cofactor HEM
+C16   C  HEM1717.O2A     A      3.84     - | contact with cofactor HEM
+C17   C  HEM1717.O1D     A      3.26     - | contact with cofactor HEM
+C18   C  HEM1717.O2A     A      3.81     - | contact with cofactor HEM
+C20   C  HEM1717.O1D     A      3.56     - | contact with cofactor HEM
+C22   C  HEM1717.O2D     A      3.58     - | contact with cofactor HEM
+C23   C  TYR706.CD2      A      3.76     - | hydrophobic contact
+C24   C  MET336.CE       A      3.82     - | hydrophobic contact
+C26   C  HEM1717.O1D     A      3.55     - | contact with cofactor HEM
+C27   C  TRP306.CH2      B      3.57     - | hydrophobic contact
+N01   N  GLU592.OE1      A      2.54     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor] [CLOSE 2.54/3.1 uncertain]
+N02   N  GLU592.OE2      A      2.74   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+N11   N  GLN478.OE1      A      3.35     - | polar contact [INCOMPAT: ligand acceptor vs GLN acceptor]
+N19   N  HEM1717.O2A     A      2.77     - | contact with cofactor HEM
+N21   N  HEM1717.O1D     A      2.72     - | contact with cofactor HEM
+N22   N  HEM1717.O2D     A      2.81     - | contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU592, HEM1717*, TRP587, GLN478, VAL567, TRP306(B), ARG414, PHE584, TYR706, LEU337, TYR588, MET336, PRO565, TRP678, GLY586, MET589, SER585, ARG481
+    4.5 - 6.0 A                                          ARG596, MET570, ALA566, ASP597, ARG603, ASN569, TYR562
+    6.0 - 8.0 A                                          CYS415, SER477, GLU705, TRP409, VAL416, VAL649, LYS304(B), ALA458, GLY417, GLN707, GLU694(B), LEU564, SER568, GLY590, SER457, TRP561, ALA497, ASP600, ILE480, PHE704, PHE691(B), PRO338, GLY563, ILE335, PRO583
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cc(N)nc(CCc2cccc(C(CN)Cc3cc(C)cc(N)n3)n2)c1
+EDIT: same heavy-atom count as the input molecule (28): a substitution or a relocation, not a change in size
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C09    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C13    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C15    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C17    MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,49 @@
+PAIR P002806   target P19491   tanimoto 0.714
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cccc(Oc2ccc3c(c2)S(=O)(=O)NCN3C2CC2)c1
+SUSPECT RESIDUES: SER108 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  SER108.OG       B      2.66     - | polar/apolar packing [CLOSE 2.66/3.2 uncertain]
+C10   C  LYS218.C        B      3.64     - | hydrophobic contact
+C11   C  LYS218.CA       B      3.75     - | hydrophobic contact
+C12   C  SER217.OG       B      3.59     - | polar/apolar packing
+C13   C  SER108.OG       A      3.33     - | polar/apolar packing [SUSPECT SER108 x2]
+C14   C  ASN242.ND2      A      3.08     - | polar/apolar packing
+C15   C  SER217.O        B      3.46     - | polar/apolar packing
+C16   C  PHE106.O        A      3.13     - | polar/apolar packing
+C17   C  PHE106.C        A      3.29     - | hydrophobic contact
+C2    C  SER108.OG       B      2.53     - | polar/apolar packing [CLOSE 2.53/3.2 uncertain]
+C3    C  SER108.OG       B      3.41     - | polar/apolar packing [SUSPECT SER108 x2]
+C4    C  LYS218.C        A      3.58     - | hydrophobic contact
+C5    C  LYS218.CA       A      3.82     - | hydrophobic contact
+C6    C  SER108.OG       B      3.59     - | polar/apolar packing [SUSPECT SER108 x2]
+C7    C  ASN242.OD1      B      3.39     - | polar/apolar packing
+C8    C  LYS218.O        B      3.32     - | polar/apolar packing
+C9    C  GLY219.N        B      3.28     - | polar/apolar packing
+N1    N  PRO105.O        A      3.05   123 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 56 deg off, X-D..A 123 deg)
+N2    N  PRO105.O        A      3.34     - | polar contact [INCOMPAT: ligand acceptor vs PRO acceptor]
+O1    O  SER108.OG       B      2.52   112 | H-bond, good geometry (donor SER108.OG, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg) [SUSPECT SER108 x2]
+O2    O  PHE106.C        B      3.46     - | polar/apolar packing
+         PHE106.O               3.52     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs PHE acceptor]
+O3    O  GLY219.N        B      3.37   119 | H-bond, good geometry (donor GLY219.N, FIXED-H, acceptor 43 deg off, X-D..A 119 deg)
+O4    O  PRO105.CD       A      3.16     - | polar/apolar packing
+         PRO105.N               3.91     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): S1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER108, PRO105(A), ASN242(A), PHE106(A), GLY219, LYS218, SER108(A), ASN242, MET107(A), PRO105, PHE106, SER217, MET107, LEU247(A), LYS218(A), LYS104(A), ILE92, SER217(A), LEU247, GLY219(A), LEU239(A)
+    4.5 - 6.0 A                                          LEU109, TYR220, VAL238(A), VAL238, THR93
+    6.0 - 8.0 A                                          ASP248(A), THR91, LEU109(A), LYS104, ASP248, SER103, TYR35(A), TYR220(A), ILE92(A), SER103(A), GLU243(A), TYR35, ASN235(A), ASP216, GLU243, GLU97, LEU239, LEU241(A), LEU241, GLY221, ASP216(A), PHE102, LEU94, LEU90
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (24 -> 22)
+analogue SMILES: COc1cccc(Oc2ccc3c(c2)S(=O)(=O)NCN3C)c1
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C15    CHANGED
+   C16    CHANGED
+   C17    CHANGED
+   N2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

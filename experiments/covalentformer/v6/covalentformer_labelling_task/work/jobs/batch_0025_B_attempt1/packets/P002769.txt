@@ -1,0 +1,51 @@
+PAIR P002769   target P42330   tanimoto 0.714
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-01-25, 1 day BEFORE the analogue (deposited 2022-01-26).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccccc1NC(=O)c1ccccc1OCc1c(C)noc1C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  PHE311.CZ       A      3.46     - | hydrophobic contact
+C11   C  TRP86.CZ2       A      3.50     - | hydrophobic contact
+C12   C  SER129.OG       A      3.69     - | polar/apolar packing
+C13   C  TRP227.CH2      A      3.73     - | hydrophobic contact
+C14   C  PHE306.CD1      A      3.48     - | hydrophobic contact
+C15   C  ASN167.ND2      A      3.49     - | polar/apolar packing
+C16   C  ASN167.ND2      A      3.28     - | polar/apolar packing
+C17   C  ASN167.CG       A      3.52     - | hydrophobic contact
+C18   C  PHE306.CD2      A      3.60     - | hydrophobic contact
+C19   C  ASN167.ND2      A      3.77     - | polar/apolar packing
+C2    C  PHE306.CD1      A      3.54     - | hydrophobic contact
+C20   C  MET120.CE       A      3.67     - | hydrophobic contact
+C3    C  NAP401.C4N      A      3.69     - | contact with cofactor NAP
+C4    C  NAP401.C5N      A      3.65     - | contact with cofactor NAP
+C8    C  TRP227.CH2      A      3.97     - | hydrophobic contact
+C9    C  TRP86.CH2       A      3.85     - | hydrophobic contact
+N2    N  MET120.CE       A      3.27     - | polar/apolar packing
+         ASN167.ND2             3.67     - | polar partner: polar/apolar packing
+O1    O  PHE306.CD1      A      3.39     - | polar/apolar packing
+O2    O  TRP227.CZ2      A      3.77     - | polar/apolar packing
+O3    O  SER118.OG       A      3.00    79 | H-bond, good geometry (donor SER118.OG, ROTATABLE-H, acceptor 30 deg off, X-D..A 79 deg)
+O4    O  PHE306.CE1      A      3.55     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C5, C6, C7, N1
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER118, MET120, ASN167, PHE306, PHE311, TRP86, SER129, TYR216, NAP401*, TRP227, TYR319, LEU54, HIS117, PRO318
+    4.5 - 6.0 A                                          SER217, LEU122, PRO119, LEU128, TYR24, GLU192, TYR317, SER87, SER166, TYR305, SER221
+    6.0 - 8.0 A                                          ARG226, ASP224, TYR55, VAL137, SER308, VAL228, ASN307, GLN222, ASN316, PHE168, HIS304, PRO130, ARG223, ARG199, GLN190, LYS84, VAL191, ILE116, HIS314
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (26): a substitution or a relocation, not a change in size
+analogue SMILES: COc1cccc(NC(=O)c2ccccc2OCc2c(C)noc2C)c1
+site_of_change -- which rows above the edit touches:
+   C9     MOVED (this atom is kept but its attachment point differs in the analogue)
+   O4     MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,37 @@
+PAIR P000396   target F6IAY7   tanimoto 0.680
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: FC(F)(F)c1nnc(S)n1/N=C/c1cccc(Br)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR1   Br HIS122.CB       A      3.97     - | hydrophobic contact
+C10   C  ASN220.ND2      A      3.69     - | polar/apolar packing
+C2    C  HIS250.CG       A      3.71     - | hydrophobic contact
+C3    C  HIS250.CD2      A      3.19     - | hydrophobic contact
+C4    C  HIS250.NE2      A      3.39     - | polar/apolar packing
+C7    C  MET67.SD        A      3.91     - | polar/apolar packing
+C8    C  TRP93.CZ3       A      3.86     - | hydrophobic contact
+C9    C  ASN220.ND2      A      3.74     - | polar/apolar packing
+F1    F  VAL73.CG1       A      3.32     - | hydrophobic contact
+N1    N  HIS250.CB       A      3.44     - | polar/apolar packing
+N2    N  LYS211.NZ       A      2.74   120 | H-bond, good geometry (donor LYS211.NZ, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+N3    N  HIS250.CD2      A      3.47     - | polar/apolar packing
+         HIS250.NE2             3.87     - | polar partner: polar/apolar packing
+N4    N  HIS250.NE2      A      3.97     - | polar/apolar packing
+S1    S  LYS211.NZ       A      3.18    78 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 32 deg off, X-D..A 78 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C5, C6, F2, F3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS211, HIS250, HIS189, VAL73, ASN220, GLY219, TRP93, MET67, HIS122, ASP124, ZN302*, GLN123, CYS208, LEU218
+    4.5 - 6.0 A                                          ALA74, ZN301*, LEU65, LEU221
+    6.0 - 8.0 A                                          SER251, SER217, ILE210, HIS120, PHE70, SER249, TYR229, LEU209, ALA72, LYS125, ALA121, MET154, SER75, GLU152, GLY207, ASP223, ALA215, ASP212, GLY71, GLY222, THR190, MET248
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: FC(F)(F)c1ccc(-c2nnc(S)n2/N=C/c2cccc(Br)c2)cc1
+EDIT: the analogue adds 6 heavy atoms to the input molecule (19 -> 25)
+site_of_change -- which rows above the edit touches:
+   C1     ATTACHMENT POINT (new group added here)
+   C2     ATTACHMENT POINT (new group added here)

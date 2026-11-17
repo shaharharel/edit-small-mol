@@ -1,0 +1,40 @@
+PAIR P003024   target P06746   tanimoto 0.507
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-03-16, 7 days BEFORE the analogue (deposited 2018-03-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 7 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccn([C@H]2CC[C@@H](COP(=O)(O)O)O2)c(=O)n1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C2'   C  TYR271.OH       A      3.97     - | polar/apolar packing
+C3'   C  NA405.NA        A      3.49     - | near NA
+C4'   C  ASP256.OD2      A      3.73     - | polar/apolar packing
+O2    O  TYR271.OH       A      3.93     - | polar/apolar packing
+O5'   O  ARG254.NH2      A      3.54   148 | H-bond, good geometry (donor ARG254.NH2, ROTATABLE-H, acceptor 28 deg off, X-D..A 148 deg)
+OP1   O  ARG254.NH2      A      2.75     - | SALT BRIDGE to ARG254.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+P     P  ARG254.NH2      A      3.61     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C4, C5, C5', C6, N1, N3, N4, O4', OP2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG254(A), NA405(A)*, ASP256(A), TYR271(A), ASP190(A)
+    4.5 - 6.0 A                                          PHE272(A), SER104(A), ASP192(A), LYS234(A), MET236(A), LYS27(A), LEU228(A)
+    6.0 - 8.0 A                                          ASP276(A), HIS135(A), TYR36(A), MG402(A)*, ARG258(A), ARG40(A), GLU295(A), PHE146(A), ILE255(A), GLY105(A), GLY237(A), ASN37(A), GLY189(A), ILE33(A), ARG283(A), NA403(A)*, PHE235(A), MET191(A), ASN279(A)
+    (X) = on chain X, not the ligand's own chain P   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 11 heavy atoms to the input molecule (19 -> 30)
+analogue SMILES: Nc1ccn([C@H]2C[C@H](O)[C@@H](COP(=O)(O)OP(=O)(O)C(F)(F)P(=O)(O)O)O2)c(=O)n1
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (2 -> 3).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: OP2 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C3'    ATTACHMENT POINT (new group added here)
+   OP2    ATTACHMENT POINT (new group added here)

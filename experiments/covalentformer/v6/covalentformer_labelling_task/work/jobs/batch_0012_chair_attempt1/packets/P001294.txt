@@ -1,0 +1,51 @@
+PAIR P001294   target C3W5S0   tanimoto 0.673
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-07-17, 8 days BEFORE the analogue (deposited 2018-07-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(-c2noc(=O)[nH]2)ccc1-c1cc(=O)c(O)c(C(=O)O)[nH]1
+SUSPECT RESIDUES: MN901, MN902 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAA   C  HIS41.CB        A      3.78     - | hydrophobic contact
+CAJ   C  MN901.MN        A      4.15     - | no contact within 4.0 A (nearest protein atom is 4.15 A away) [SUSPECT MN901 x2]
+CAO   C  MN902.MN        A      2.86     - | near MN [CLOSE 2.86/3.8 uncertain]
+CAS   C  LYS34.CE        A      3.85     - | hydrophobic contact
+CAT   C  MN901.MN        A      2.81     - | near MN [CLOSE 2.81/3.8 uncertain]
+CAV   C  MN902.MN        A      3.33     - | near MN [SUSPECT MN902 x2]
+CAW   C  MN901.MN        A      2.80     - | near MN [CLOSE 2.80/3.8 uncertain]
+CAX   C  ARG196.NH1      A      3.52     - | polar/apolar packing
+NAK   N  LYS34.CD        A      3.20     - | polar/apolar packing
+         LYS34.NZ               3.94     - | polar partner: polar/apolar packing
+NAM   N  ARG196.NH1      A      3.83     - | polar/apolar packing
+OAB   O  MN902.MN        A      1.92     - | METAL COORDINATION to MN [SHORT 1.92/2.05 uncertain]
+         GLU80.OE2              2.84     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+OAC   O  MN901.MN        A      2.19     - | METAL COORDINATION to MN [SUSPECT MN901 x2]
+         HIS41.NE2              2.84   110 | polar partner: polar contact, geometry poor (donor HIS41.NE2, FIXED-H, acceptor 71 deg off, X-D..A 110 deg)
+OAD   O  ARG124.NH2      A      3.34   132 | H-bond, good geometry (donor ARG124.NH2, ROTATABLE-H, acceptor 12 deg off, X-D..A 132 deg)
+OAE   O  MN902.MN        A      3.94     - | near MN [SUSPECT MN902 x2]
+         GLU80.OE2              3.97     - | polar partner: polar/apolar packing
+OAF   O  MN901.MN        A      2.12     - | METAL COORDINATION to MN [SUSPECT MN901 x2]
+         GLU119.OE2             2.91   120 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+OAN   O  LYS34.CD        A      3.43     - | polar/apolar packing
+         ARG196.NH1             3.72     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAG, CAH, CAI, CAP, CAQ, CAR, CAU, NAL
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN902*, MN901*, HIS41, GLU80, GLU119, ILE120, LYS134, ASP108, LYS34, ARG124, SER194, ARG196, ALA37, TYR130, ASN33, ILE38, LEU106
+    4.5 - 6.0 A                                          GLY121, GLU195, VAL122, PRO107, PHE191, PHE35
+    6.0 - 8.0 A                                          CYS45, GLU26, GLU31, LEU42, ARG84, CYS39, LYS137, THR40, THR32, GLY81, ALA36, PHE105, ILE118, MET21, ILE147, GLN193, HIS146, ILE79, SER190, LEU109
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (24 -> 23)
+analogue SMILES: Cc1cc(-c2nnn[nH]2)ccc1-c1cc(=O)c(O)c(C(=O)O)[nH]1
+site_of_change -- which rows above the edit touches:
+   CAX    CHANGED
+   NAK    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   NAM    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   OAD    CHANGED
+   OAN    CHANGED

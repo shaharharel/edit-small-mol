@@ -1,0 +1,47 @@
+PAIR P001612   target P11362   tanimoto 0.648
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-06-27, 1 day BEFORE the analogue (deposited 2021-06-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(Nc1n[nH]c2cc(-c3ccc(O)cc3)ccc12)c1ccccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  LEU630.CD1      AAA    3.51     - | hydrophobic contact
+C10   C  VAL561.CG2      AAA    3.69     - | hydrophobic contact
+C12   C  ASP641.OD1      AAA    3.57     - | polar/apolar packing
+C13   C  ASP641.OD1      AAA    2.75     - | polar/apolar packing [CLOSE 2.75/3.2 uncertain]
+C14   C  ALA564.O        AAA    3.94     - | polar/apolar packing
+C17   C  LEU484.O        AAA    3.99     - | polar/apolar packing
+C18   C  LEU484.CD2      AAA    3.92     - | hydrophobic contact
+C19   C  ALA564.O        AAA    3.43     - | polar/apolar packing
+C2    C  LEU630.CD1      AAA    3.86     - | hydrophobic contact
+C20   C  SER565.O        AAA    3.34     - | polar/apolar packing
+C4    C  LEU630.CD1      AAA    3.95     - | hydrophobic contact
+C5    C  ALA564.O        AAA    3.65     - | polar/apolar packing
+C6    C  LEU630.CD1      AAA    3.60     - | hydrophobic contact
+C7    C  LEU630.CD1      AAA    3.37     - | hydrophobic contact
+C8    C  ASP641.OD1      AAA    3.25     - | polar/apolar packing
+C9    C  GLU531.OE2      AAA    3.88     - | polar/apolar packing
+N1    N  ALA564.N        AAA    2.59   116 | H-bond, good geometry (donor ALA564.N, FIXED-H, acceptor 7 deg off, X-D..A 116 deg)
+N2    N  GLU562.O        AAA    3.05   117 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 15 deg off, X-D..A 117 deg)
+N3    N  ALA564.O        AAA    3.10   119 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 37 deg off, X-D..A 119 deg)
+O1    O  GLU531.OE2      AAA    2.41   138 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 18 deg off, X-D..A 138 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C15, C16, C3, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU531, ALA564, ASP641, LYS514, GLU562, SER565, LEU630, TYR563, VAL561, ALA512, GLY567, LEU484, VAL492, LEU644, ILE545
+    4.5 - 6.0 A                                          LYS566, GLU571, ALA640, GLY485, ASN568, MET535
+    6.0 - 8.0 A                                          VAL511, LYS482, VAL631, LEU528, PHE642, GLY643, VAL559, PRO483, LEU494, VAL513, ASN628, THR632, VAL493, LYS638, ILE560, GLN491, ASN546, GLY490, MET532, ARG627, ILE639
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (25 -> 27)
+analogue SMILES: CCOc1cccc(-c2ccc3c(NC(=O)c4ccccc4)n[nH]c3c2)c1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   O1     CHANGED

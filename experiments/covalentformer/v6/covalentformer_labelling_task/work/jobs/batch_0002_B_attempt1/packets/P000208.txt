@@ -1,0 +1,73 @@
+PAIR P000208   target P24941   tanimoto 0.571
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2024-03-18, 1 day BEFORE the analogue (deposited 2024-03-19).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCS(=O)(=O)N1CCC(NC(=O)c2n[nH]cc2NC(=O)c2c(F)ccc(C3CCN(C(=O)CC(=O)OC)CC3)c2F)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LEU83.O         A      3.41     - | polar/apolar packing
+C02   C  HIS84.O         A      3.50     - | polar/apolar packing
+C04   C  ASP86.OD2       A      3.58     - | polar/apolar packing
+C06   C  LEU83.O         A      3.59     - | polar/apolar packing
+C08   C  ILE10.CD1       A      3.67     - | hydrophobic contact
+C10   C  LEU134.CD1      A      3.55     - | hydrophobic contact
+C11   C  LEU134.CD1      A      3.43     - | hydrophobic contact
+C12   C  GLU81.O         A      3.34     - | polar/apolar packing
+C19   C  VAL18.CG2       A      3.79     - | hydrophobic contact
+C20   C  ASP145.OD1      A      3.36     - | polar/apolar packing
+C21   C  ASP145.OD2      A      3.36     - | polar/apolar packing
+C22   C  ASP145.CB       A      3.89     - | hydrophobic contact
+C26   C  GLN131.O        A      3.83     - | polar/apolar packing
+C27   C  ASN132.ND2      A      3.61     - | polar/apolar packing
+C28   C  ASN132.OD1      A      3.34     - | polar/apolar packing
+C30   C  GLN131.CB       A      3.72     - | hydrophobic contact
+C31   C  GLU12.O         A      3.85     - | polar/apolar packing
+C32   C  LYS129.CE       A      3.78     - | hydrophobic contact
+C34   C  TYR159.OH       A      3.11     - | polar/apolar packing
+C35   C  TYR159.OH       A      3.06     - | polar/apolar packing
+C38   C  GLN131.NE2      A      3.19     - | polar/apolar packing
+C41   C  LYS89.CD        A      3.66     - | hydrophobic contact
+F25   F  PHE80.CE2       A      3.32     - | hydrophobic contact
+N03   N  HIS84.O         A      3.59     - | polar contact [INCOMPAT: ligand acceptor vs HIS acceptor]
+N07   N  LEU83.O         A      2.89   108 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 108 deg)
+N13   N  GLU81.O         A      2.58   110 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 17 deg off, X-D..A 110 deg)
+N14   N  LEU83.N         A      3.02   116 | H-bond, good geometry (donor LEU83.N, FIXED-H, acceptor 6 deg off, X-D..A 116 deg)
+N15   N  LEU134.CD1      A      3.95     - | polar/apolar packing
+N29   N  GLN131.CB       A      3.88     - | polar/apolar packing
+O09   O  ILE10.CD1       A      3.45     - | polar/apolar packing
+O18   O  PHE80.CD2       A      3.70     - | polar/apolar packing
+O33   O  LYS129.NZ       A      2.86    80 | H-bond, good geometry (donor LYS129.NZ, ROTATABLE-H, acceptor 30 deg off, X-D..A 80 deg)
+O36   O  TYR159.CE1      A      3.48     - | polar/apolar packing
+         TYR159.OH              3.57    98 | polar partner: H-bond, good geometry (donor TYR159.OH, ROTATABLE-H, acceptor 11 deg off, X-D..A 98 deg)
+O37   O  TYR159.OH       A      3.28   133 | H-bond, good geometry (donor TYR159.OH, ROTATABLE-H, acceptor 24 deg off, X-D..A 133 deg)
+O42   O  LYS89.NZ        A      3.33   104 | H-bond, good geometry (donor LYS89.NZ, ROTATABLE-H, acceptor 6 deg off, X-D..A 104 deg)
+O43   O  ASP86.N         A      3.06   112 | H-bond, good geometry (donor ASP86.N, FIXED-H, acceptor 17 deg off, X-D..A 112 deg)
+S39   S  LYS89.CD        A      3.72     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C16, C17, C23, C40, F24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLU81, LYS129, LEU83, ASP86, TYR159, GLN131, PHE80, GLU12, LYS89, ASN132, LYS33, ASP145, ALA31, LEU134, ILE10, HIS84, VAL18, PHE82, GLN85, VAL164, GLY13, VAL64, HIS161, ALA144
+    4.5 - 6.0 A                                          THR165, LEU32, THR14, GLY11, LEU78, PHE90, ASP127, VAL30, GLY16, LEU87
+    6.0 - 8.0 A                                          GLU162, VAL17, TYR19, LYS88, PRO130, LEU133, LYS65, LYS34, TYR168, LEU143, LEU298~, LYS20, VAL163, THR160, ILE135, VAL79, GLU8, PHE146, ARG297, HIS125, TYR15, TRP167, LEU128, VAL29, ASP92, LYS9, LEU66, ILE35, LYS142, LEU166
+    ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 7 heavy atoms from the input molecule (43 -> 36)
+analogue SMILES: CCS(=O)(=O)N1CCC(NC(=O)c2[nH]ncc2NC(=O)c2c(F)ccc(C3CCOCC3)c2F)CC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C02, C04, C28, C30 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C28    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C30    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C32    CHANGED
+   C34    CHANGED
+   C35    CHANGED
+   C38    CHANGED
+   N29    CHANGED
+   O33    CHANGED
+   O36    CHANGED
+   O37    CHANGED

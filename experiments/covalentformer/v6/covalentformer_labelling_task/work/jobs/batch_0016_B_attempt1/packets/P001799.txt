@@ -1,0 +1,37 @@
+PAIR P001799   target Q6ZQW0   tanimoto 0.675
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-05-16, about 7 months BEFORE the analogue (deposited 2025-12-22).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N[C@H](Cc1c[nH]c2ccccc12)C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU595.O        A      3.19     - | polar/apolar packing
+CA    C  LEU595.O        A      3.11     - | polar/apolar packing
+CB    C  HEM801.O1A      A      3.72     - | contact with cofactor HEM
+CD1   C  HEM801.O2A      A      3.39     - | contact with cofactor HEM
+CE2   C  HEM801.CHB      A      3.82     - | contact with cofactor HEM
+CE3   C  ARG592.CB       A      3.96     - | hydrophobic contact
+CG    C  HEM801.O1A      A      3.97     - | contact with cofactor HEM
+CH2   C  HEM801.CMB      A      3.80     - | contact with cofactor HEM
+CZ2   C  HEM801.C2B      A      3.57     - | contact with cofactor HEM
+CZ3   C  ARG592.CB       A      3.58     - | hydrophobic contact
+N     N  GLY623.O        A      3.05   121 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 121 deg)
+NE1   N  HEM801.C4A      A      3.46     - | contact with cofactor HEM
+         SER624.OG              3.76     - | polar partner: polar/apolar packing
+O     O  LEU595.O        A      3.68     - | polar/apolar packing
+OXT   O  LEU595.O        A      3.46    67 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 53 deg off, X-D..A 67 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CD2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY623, LEU595, HEM801*, ARG592, GLY622, SER624, PHE587, SER596, LEU712, GLY597
+    4.5 - 6.0 A                                          PHE524, ALA625, ILE591, SER621, ASN601, ILE593
+    6.0 - 8.0 A                                          LYS599, ALA626, VAL744, TYR588, GLN627, TYR711, ASP600, HIS704, VAL708, PHE649, TRP598, TYR620, PHE594, MET653, LEU490, TRP453, MET449
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (15 -> 16)
+analogue SMILES: N[C@@H](Cc1c[nH]c2ccc(O)cc12)C(=O)O
+*** STEREO -- A STEREOCENTRE IS INVERTED: CA R->S
+site_of_change -- which rows above the edit touches:
+   CZ3    ATTACHMENT POINT (new group added here)

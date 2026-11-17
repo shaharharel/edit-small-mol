@@ -72,6 +72,23 @@ try:
 except Exception as e:
     chk('SAME-fraction check ran', False, str(e)[:60])
 
-print('\n%d/%d checks passed' % (5 - len(fails), 5))
+# 6. THE JOINT POOL. Check 5 globs data/steer_v*/ only, so data/joint/ was never inspected
+#    and shipped at 83.9% SAME -- past the 65% at which this project already watched
+#    GAP_flip collapse onto GAP_perm. mixed_instr duly returned the two equal to 3 decimals
+#    at all 4 epochs. Same bar, now applied to the joint valid the joint trainers actually read.
+try:
+    import glob as _g, csv as _c, collections as _co
+    worst, wf = 0.0, ''
+    for f in _g.glob('data/joint/*valid*.csv'):
+        rows = list(_c.DictReader(open(f)))
+        if not rows: continue
+        frac = _co.Counter(r.get('instr','') for r in rows)['SAME'] / len(rows)
+        if frac > worst: worst, wf = frac, f
+    chk('joint valid SAME < 55% (GAP_flip independence)', worst < 0.55,
+        '| worst %.0f%% %s' % (100*worst, os.path.basename(wf) if wf else 'NO JOINT FILES'))
+except Exception as e:
+    chk('joint SAME-fraction check ran', False, str(e)[:60])
+
+print('\n%d/%d checks passed' % (6 - len(fails), 6))
 if fails: print('FAILED: %s' % ', '.join(fails))
 sys.exit(1 if fails else 0)

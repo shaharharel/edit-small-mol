@@ -1,0 +1,50 @@
+PAIR P003096   target Q8IL11   tanimoto 0.630
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-09-17, 1 day BEFORE the analogue (deposited 2025-09-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)(C)CC(=O)N[C@@H](C(=O)NO)c1ccc2scnc2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ZN702.ZN        A      2.81     - | near ZN [CLOSE 2.81/3.7 uncertain]
+C05   C  LEU487.O        A      3.10     - | polar/apolar packing
+C07   C  GLY489.N        A      3.84     - | polar/apolar packing
+C11   C  SER554.OG       A      3.42     - | polar/apolar packing
+C14   C  GLY489.N        A      3.49     - | polar/apolar packing
+C15   C  THR486.O        A      3.46     - | polar/apolar packing
+C16   C  ALA577.CB       A      3.73     - | hydrophobic contact
+C17   C  GLY489.CA       A      3.86     - | hydrophobic contact
+C19   C  MET392.SD       A      3.94     - | polar/apolar packing
+C21   C  GLY489.CA       A      3.58     - | hydrophobic contact
+C22   C  GLY489.N        A      3.51     - | polar/apolar packing
+N03   N  ZN701.ZN        A      2.76     - | METAL COORDINATION to ZN
+         LEU487.O               2.96    98 | polar partner: H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 23 deg off, X-D..A 98 deg)
+N20   N  GLY489.CA       A      3.91     - | polar/apolar packing
+O01   O  ZN702.ZN        A      2.04     - | METAL COORDINATION to ZN
+         ASP379.OD2             2.81     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O04   O  ZN701.ZN        A      2.00     - | METAL COORDINATION to ZN
+         GLU461.OE2             2.57   167 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 58 deg off, X-D..A 167 deg)
+O13   O  GLY489.N        A      2.85   109 | H-bond, good geometry (donor GLY489.N, FIXED-H, acceptor 19 deg off, X-D..A 109 deg)
+S18   S  PHE398.CZ       A      3.84     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C08, C09, C10, C12, N06
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN701*, ZN702*, GLU461, ASP379, GLY489, LYS374, LEU487, ASP459, LYS386, THR488, SER554, THR486, GLY462, ALA577, PHE398, ASP399, MET392, ARG463, MET396, ASN457, ALA460, ALA490, SER391
+    4.5 - 6.0 A                                          LEU492, GLY390, ILE547, ILE376, PHE583
+    6.0 - 8.0 A                                          ASN432, GLY578, GLY381, THR458, ASP575, ALA558, LYS552(F), MET491, SER555, ASN384, ILE576, SER548, ILE393, SER380, LEU395, LYS552, ALA485, TYR493, LEU464, GLN546, VAL551, TYR493(F), THR465, TRP581, TYR439, VAL344, VAL557
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (22 -> 23)
+analogue SMILES: CC(C)(C)CC(=O)N[C@@H](C(=O)NO)c1ccc2cccnc2c1
+site_of_change -- which rows above the edit touches:
+   C17    ATTACHMENT POINT (new group added here)
+   C19    ATTACHMENT POINT (new group added here)
+   S18    CHANGED

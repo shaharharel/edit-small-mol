@@ -1,0 +1,35 @@
+PAIR P003098   target P18124   tanimoto 0.619
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2026-03-15, 1 day BEFORE the analogue (deposited 2026-03-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CO[C@@H]1[C@H](O)[C@@H](COP(=O)(O)O)O[C@H]1n1cnc2c(N)ncnc21
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CM'   C  ARG18.O         AJ     3.43     - | polar/apolar packing
+O2'   O  GLY19.CA        AJ     3.34     - | polar/apolar packing
+         ARG18.O                3.72     - | polar partner: polar/apolar packing
+O3'   O  SER20.N         AJ     3.29   113 | H-bond, good geometry (donor SER20.N, FIXED-H, acceptor 25 deg off, X-D..A 113 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C2', C3', C4, C4', C5, C5', C6, C8, N1, N3, N6, N7, N9, O4', O5', OP1, OP2, P
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER20(AJ), GLY19(AJ), ARG18(AJ), ASN97(AJ)
+    4.5 - 6.0 A                                          LEU22(AJ), MET94(AJ), ASN21(AJ)
+    6.0 - 8.0 A                                          SER17(AJ), ILE146(AJ), HIS145(AJ), HIS93(AJ), PHE90(AJ), ASN101(AJ), SER100(AJ)
+    (X) = on chain X, not the ligand's own chain DA
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (24 -> 25)
+analogue SMILES: CN(C)c1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)O)[C@@H](O)[C@H]1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+site_of_change -- which rows above the edit touches:
+   CM'    CHANGED
+   N6     ATTACHMENT POINT (new group added here)

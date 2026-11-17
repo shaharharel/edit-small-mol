@@ -1,0 +1,40 @@
+PAIR P001806   target P35247   tanimoto 0.543
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-04-12, 2 days BEFORE the analogue (deposited 2025-04-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OC[C@H](O)[C@H]1O[C@H](O)[C@@H](O)[C@@H](O)[C@@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASP325.OD1      B      3.78     - | polar/apolar packing
+C4    C  GLU321.OE2      B      3.69     - | polar/apolar packing
+C6    C  GLU321.OE2      B      3.39     - | polar/apolar packing
+C7    C  CA401.CA        B      3.38     - | near CA
+O2    O  ASN323.ND2      B      3.30   123 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 14 deg off, X-D..A 123 deg)
+O4    O  GLU321.OE2      B      3.49    86 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 23 deg off, X-D..A 86 deg)
+O5    O  ASN323.ND2      B      3.62     - | polar/apolar packing
+O6    O  CA401.CA        B      2.38     - | METAL COORDINATION to CA
+         GLU321.OE2             2.57   112 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+O7    O  CA401.CA        B      2.39     - | METAL COORDINATION to CA
+         GLU329.OE2             2.60   114 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 114 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C3, C5, O1, O3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CA401*, GLU321, GLU329, ASP342, ASN323, ASN341, ASP325, ARG343
+    4.5 - 6.0 A                                          GLU333
+    6.0 - 8.0 A                                          ALA344, PHE335, ASP324, PRO319, GLY320, PRO322, ALA318, GLY326, ARG349, TRP340, CYS331
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 4 heavy atoms to the input molecule (14 -> 18)
+analogue SMILES: O=P(O)(O)OC1C(O)C(O)C(O)OC1C(O)CO
+*** STEREO -- the edit changes the NUMBER of stereocentres (6 -> 0).
+site_of_change -- which rows above the edit touches:
+   O4     ATTACHMENT POINT (new group added here)

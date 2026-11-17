@@ -1,0 +1,45 @@
+PAIR P000098   target C6H0Y9   tanimoto 0.710
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-10, about 6 months BEFORE the analogue (deposited 2020-09-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc(CCNC(=O)c2[nH]c(-c3ccccc3C(F)(F)F)nc(=O)c2O)ccn1
+SUSPECT RESIDUES: MN201 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C06   C  TYR24.CE2       A      3.48     - | hydrophobic contact
+C07   C  TYR24.CZ        A      3.85     - | hydrophobic contact
+C09   C  MN202.MN        A      3.33     - | near MN
+C11   C  MN202.MN        A      3.63     - | near MN
+C12   C  MN201.MN        A      2.88     - | near MN [CLOSE 2.88/3.8 uncertain]
+C14   C  MN201.MN        A      2.63     - | near MN [CLOSE 2.63/3.8 uncertain]
+C29   C  TYR24.CD1       A      3.71     - | hydrophobic contact
+F26   F  HIS41.CB        A      3.83     - | hydrophobic contact
+F27   F  HIS41.CB        A      3.88     - | hydrophobic contact
+F28   F  ALA37.CB        A      3.04     - | hydrophobic contact
+N16   N  TYR130.OH       A      3.76     - | polar/apolar packing
+N31   N  GLU26.OE2       A      3.63     - | polar/apolar packing
+O10   O  MN202.MN        A      2.57     - | METAL COORDINATION to MN
+         GLU80.OE2              3.81     - | polar partner: polar/apolar packing
+O13   O  MN202.MN        A      1.98     - | METAL COORDINATION to MN [SHORT 1.98/2.05 uncertain]
+         ASP108.OD1             2.97   141 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 22 deg off, X-D..A 141 deg)
+O15   O  MN201.MN        A      1.83     - | METAL COORDINATION to MN [SHORT 1.83/2.05 uncertain]
+         ILE120.O               2.85     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs ILE acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C03, C04, C05, C17, C19, C20, C21, C22, C23, C24, C25, C30, N08, N18, O02
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN201*, MN202*, ILE120, GLU119, HIS41, ASP108, ALA37, TYR24, THR38, GLU26, TYR130, GLU80, GLY121, LYS34, LEU106, VAL122
+    4.5 - 6.0 A                                          MET21, ARG124, ALA20, PRO107, GLU195, ALA36, CYS39
+    6.0 - 8.0 A                                          ASN33, LYS134, LEU42, CYS45, THR40, THR123, PHE35, PHE191, PHE105, GLU23, ILE118, LYS22, ALA17, GLY25, SER194, HIS146, ARG84, LEU109, ILE147, GLY81
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (31 -> 29)
+analogue SMILES: COc1cc(CCNC(=O)c2[nH]c(-c3c(F)cccc3F)nc(=O)c2O)ccn1
+site_of_change -- which rows above the edit touches:
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C25    CHANGED
+   F26    CHANGED
+   F27    CHANGED
+   F28    CHANGED

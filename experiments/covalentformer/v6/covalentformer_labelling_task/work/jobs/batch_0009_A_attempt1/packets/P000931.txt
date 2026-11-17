@@ -1,0 +1,38 @@
+PAIR P000931   target Q9H611   tanimoto 0.730
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(=O)Nc1ccc(-c2csc(N)n2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  CYS467.N        A      3.41     - | polar/apolar packing
+C1    C  VAL258.CG1      A      3.38     - | hydrophobic contact
+C10   C  GLN547.CG       A      3.61     - | hydrophobic contact
+C2    C  LYS556.CD       A      3.16     - | hydrophobic contact
+C3    C  LYS556.CD       A      3.64     - | hydrophobic contact
+C4    C  LYS556.CB       A      3.92     - | hydrophobic contact
+C5    C  LYS556.CD       A      3.85     - | hydrophobic contact
+C6    C  LYS556.NZ       A      3.27     - | polar/apolar packing
+C7    C  LYS556.CD       A      3.01     - | hydrophobic contact
+C8    C  MET552.SD       A      3.84     - | polar/apolar packing
+C9    C  MET552.SD       A      3.37     - | polar/apolar packing
+N     N  VAL258.CG1      A      3.26     - | polar/apolar packing
+         PRO468.N               3.85     - | polar partner: polar/apolar packing
+N1    N  ALA551.O        A      2.93   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+N2    N  GLN547.CG       A      3.69     - | polar/apolar packing
+O     O  NA804.NA        A      2.76     - | METAL COORDINATION to NA
+         LYS556.NZ              2.89   111 | polar partner: H-bond, good geometry (donor LYS556.NZ, ROTATABLE-H, acceptor 2 deg off, X-D..A 111 deg)
+S     S  LEU548.O        A      3.58     - | polar contact [INCOMPAT: ligand acceptor vs LEU acceptor]
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not NA804*, LYS556, ALA551, LEU548, VAL258, CYS467, MET552, PRO468, ALA465, ASN436, GLN547, GLN466, GLY257, ASP464, MET482, VAL432, VAL484, ALA549, CYS261
+    4.5 - 6.0 A                                          MET560, SER553, VAL469, GLN429, THR423, SER557
+    6.0 - 8.0 A                                          ALA259, LEU463, ASN495, TRP550, THR256, HIS262, VAL481, LEU483, ARG498, ALA433, HIS555, LEU546, ALA260, SER470, LEU562, ARG424, GLY496, GLN558, VAL531, GLN480, THR267, LEU425, TRP529
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(=O)Nc1ccc(-c2csc(NC(C)=O)n2)cc1
+EDIT: the analogue adds 3 heavy atoms to the input molecule (16 -> 19)
+site_of_change -- which rows above the edit touches:
+   N1     ATTACHMENT POINT (new group added here)

@@ -1,0 +1,37 @@
+PAIR P001632   target Q9UBN7   tanimoto 0.630
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1c(CCC(=O)O)nc2ccccc2c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  TYR1189.OH      A      3.15     - | polar/apolar packing
+C1    C  TRP1182.NE1     A      3.58     - | polar/apolar packing
+C10   C  ARG1155.NE      A      3.52     - | polar/apolar packing
+C11   C  TRP1182.CZ2     A      3.35     - | hydrophobic contact
+C2    C  TRP1143.CZ2     A      3.42     - | hydrophobic contact
+C3    C  TYR1184.OH      A      3.30     - | polar/apolar packing
+C4    C  TYR1184.OH      A      3.33     - | polar/apolar packing
+C5    C  ARG1155.CD      A      3.43     - | hydrophobic contact
+C6    C  ARG1155.CD      A      3.77     - | hydrophobic contact
+C9    C  ARG1155.NH2     A      3.89     - | polar/apolar packing
+N     N  TRP1182.CE2     A      3.50     - | polar/apolar packing
+         ARG1155.NE             3.58    72 | polar partner: H-bond, good geometry (donor ARG1155.NE, ROTATABLE-H, acceptor 48 deg off, X-D..A 72 deg)
+N1    N  TRP1182.NE1     A      3.55    98 | polar contact, geometry poor (donor TRP1182.NE1, FIXED-H, acceptor 77 deg off, X-D..A 98 deg)
+O     O  ARG1155.N       A      2.94   119 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 1 deg off, X-D..A 119 deg)
+O1    O  TYR1184.OH      A      2.61   121 | H-bond, good geometry (donor TYR1184.OH, ROTATABLE-H, acceptor 11 deg off, X-D..A 121 deg)
+O2    O  ARG1155.CZ      A      3.39     - | polar/apolar packing
+         ARG1155.NH1            3.42   104 | polar partner: H-bond, good geometry (donor ARG1155.NH1, ROTATABLE-H, acceptor 16 deg off, X-D..A 104 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C7, C8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR1184, ARG1155, TYR1189, TRP1182, TRP1143, GLY1154, LEU1162, MET1161, VAL1173
+    4.5 - 6.0 A                                          CYS1153, TYR1156, GLN1187, GLY1159
+    6.0 - 8.0 A                                          GLU1141, HIS1160, GLN1163, TYR1152, SER1180, ALA1188, CYS1183, ILE1157, SER1175, HIS1165, ALA1181, LEU1174, ASN1142, ASN1158
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CNC(=O)Cn1c(CCC(=O)O)nc2ccccc2c1=O
+EDIT: the analogue adds 4 heavy atoms to the input molecule (17 -> 21)
+site_of_change -- which rows above the edit touches:
+   C      ATTACHMENT POINT (new group added here)

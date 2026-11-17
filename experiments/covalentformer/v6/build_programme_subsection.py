@@ -37,7 +37,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPORT = os.path.abspath(os.path.join(HERE, '..', 'covalentformer_report.html'))
-MARK = '<h3>ZAP70, mol1'
+# the block now sits AFTER the ZAP70 subsection (see reorder_generation_sample.py), so it is
+# anchored on the start of section 5 rather than on the ZAP70 heading it used to precede
+MARK = '<h2><span class="sn">5</span>'
 PROMPTS = {}
 
 
@@ -46,6 +48,18 @@ def main():
     ap.add_argument('--endorsed', default=os.path.join(HERE, 'programme_chemist_endorsed.json'))
     ap.add_argument('--classified', default=os.path.join(HERE, 'programme_hits_classified.json'))
     ap.add_argument('--report', default=REPORT)
+    ap.add_argument('--panel-passed', default=os.path.join(HERE, 'programme_panel_passed.json'),
+                    help='candidates the 978-candidate panel passed on BOTH edit_identified_correctly '
+                         'and would_make_it, the two criteria that together mean "the sentence says '
+                         'what the edit is and I would make the molecule". 100 of 978 cleared both, '
+                         'against 40 expected if the two were independent. These four are the ones '
+                         'whose edit description is correct without qualification. Only the '
+                         'DESCRIPTIVE clause is printed: each sentence continues "should <move X> '
+                         'toward <residue>", and that continuation recomputes false in all four -- '
+                         'PHE906 is a proline, the named LEU828 is already in contact, and two cite '
+                         'the 1.80 A covalent bond length as a pocket contact to retain. The panel '
+                         'scored reasoning_helpful 0 of 978 and ownership 61 of 978, so nothing here '
+                         'claims the rationale holds.')
     ap.add_argument('--only', nargs='*', default=None,
                     help='restrict to these chemist-endorsed ids. The block is cut to one row '
                          '(prog_003) after a final review: of its eight sentences, prog_003 is the '
@@ -107,7 +121,18 @@ def main():
                          'why': 'three external chemists would make it; edit described correctly'
                                 + (('; ' + ownstr) if ownstr else '')})
 
-    order = {'EXACT': 0, 'KNOWN': 1, 'SAR_MOVE': 2, 'NEAR': 3, 'CHEMIST': 4}
+    # panel-passed candidates, descriptive clause only
+    if a.panel_passed and os.path.exists(a.panel_passed):
+        for iid, c in sorted(json.load(open(a.panel_passed)).items()):
+            k = (c['pair'], c['prop'])
+            if k in seen:
+                continue
+            seen.add(k)
+            rows.append({'programme': c['programme'], 'inp': c['inp'], 'prop': c['prop'],
+                         'sent': c['sentence_desc'], 'kind': 'PANEL',
+                         'why': 'three external chemists: edit described correctly, would make it'})
+
+    order = {'EXACT': 0, 'KNOWN': 1, 'SAR_MOVE': 2, 'NEAR': 3, 'CHEMIST': 4, 'PANEL': 5}
     rows.sort(key=lambda r: (order[r['kind']], r['programme']))
     assert rows, 'no qualifying rows'
 

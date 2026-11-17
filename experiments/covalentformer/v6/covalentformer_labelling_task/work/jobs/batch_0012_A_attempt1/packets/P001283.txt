@@ -1,0 +1,63 @@
+PAIR P001283   target Q92793   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-04-07, 1 day BEFORE the analogue (deposited 2022-04-08).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC1CCC(n2c([C@@H]3CCCC(=O)N3c3ccc(F)c(F)c3)nc3cc(-c4c(C)noc4C)ccc32)CC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAB   C  VAL1115.CG2     A      3.77     - | hydrophobic contact
+CAE   C  ASN1168.ND2     A      3.70     - | polar/apolar packing
+CAF   C  PRO1110.O       A      3.46     - | polar/apolar packing
+CAG   C  ILE1122.CD1     A      3.49     - | hydrophobic contact
+CAI   C  VAL1174.CG2     A      3.62     - | hydrophobic contact
+CAJ   C  VAL1174.CG2     A      3.85     - | hydrophobic contact
+CAL   C  PRO1110.CB      A      3.90     - | hydrophobic contact
+CAM   C  PRO1110.O       A      3.63     - | polar/apolar packing
+CAQ   C  LEU1120.O       B      3.59     - | polar/apolar packing
+CAR   C  LEU1120.O       B      3.39     - | polar/apolar packing
+CAS   C  PRO1110.CA      A      3.89     - | hydrophobic contact
+CAV   C  LEU1119.O       B      3.59     - | polar/apolar packing
+CBA   C  ILE1122.CG2     B      3.70     - | hydrophobic contact
+CBC   C  LEU1120.CD2     B      3.99     - | hydrophobic contact
+CBD   C  LEU1120.CD2     B      3.93     - | hydrophobic contact
+CBE   C  ARG1173.NH1     A      3.56     - | polar/apolar packing
+CBF   C  ARG1173.NH1     A      3.62     - | polar/apolar packing
+CBG   C  PRO1110.CG      A      3.68     - | hydrophobic contact
+CBH   C  ARG1173.NH1     A      3.73     - | polar/apolar packing
+CBI   C  GLY1121.O       B      3.49     - | polar/apolar packing
+CBJ   C  GLY1121.O       B      3.35     - | polar/apolar packing
+FBK   F  PHE1177.CE2     A      3.35     - | hydrophobic contact
+FBL   F  PHE1177.CD2     A      3.38     - | hydrophobic contact
+NAC   N  ASN1168.ND2     A      3.26   135 | H-bond, good geometry (donor ASN1168.ND2, ROTATABLE-H, acceptor 15 deg off, X-D..A 135 deg)
+NAZ   N  LEU1120.O       B      3.85     - | polar/apolar packing
+OAD   O  ASN1168.ND2     A      3.04   115 | H-bond, good geometry (donor ASN1168.ND2, ROTATABLE-H, acceptor 5 deg off, X-D..A 115 deg)
+OAX   O  GLY1121.CA      B      3.87     - | polar/apolar packing
+OBM   O  ARG1173.NH1     A      2.85   129 | H-bond, good geometry (donor ARG1173.NH1, ROTATABLE-H, acceptor 9 deg off, X-D..A 129 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): CAA, CAH, CAK, CAO, CAT, CAU, CAW, CAY, CBB, NAN, NAP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG1173, ASN1168, PHE1177, GLY1121(B), LEU1120(B), VAL1174, PRO1110, ILE1122, PRO1106, TYR1125, LEU1119(B), TYR1167, ILE1122(B), VAL1115, PHE1111, LEU1120, LEU1109, ALA1164
+    4.5 - 6.0 A                                          GLN1118(B), LEU1119, ASN1163, GLU1107, TYR1167(B), ASN1168(B)
+    6.0 - 8.0 A                                          SER1108, GLN1113, ASP1116, VAL1129, PRO1123(B), MET1160, TYR1175, TRP1165, PRO1114, SER1172, PRO1117(B), MET1133, ARG1112, ARG1169(B), CYS1178, VAL1174(B), ASP1105, ASP1134, ASP1124(B), PRO1117, VAL1115(B), LYS1176, LEU1166, ASP1116(B), PHE1161, ASP1124, SER1172(B)
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (39 -> 41)
+analogue SMILES: COc1ccc(N2C(=O)CCC[C@H]2c2nc3cc(-c4c(C)noc4C)ccc3n2[C@@H]2CCN(S(C)(=O)=O)C2)cc1F
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 10 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 2).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: CAT, CAW are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   CAT    ATTACHMENT POINT (new group added here)
+   CAU    CHANGED
+   CAV    CHANGED
+   CAW    ATTACHMENT POINT (new group added here)
+   CAY    CHANGED
+   FBK    CHANGED
+   OAX    ATTACHMENT POINT (new group added here)

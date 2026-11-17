@@ -26,7 +26,18 @@ import secrets
 import socket
 import threading
 from datetime import datetime, timezone
+import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+# WHERE THE POSES LIVE DIFFERS BETWEEN LAPTOP AND SERVER. In the repo they are three levels up at
+# <repo>/data/complexes; on the deployed host only the cif files that the current item set needs
+# are shipped, and they sit beside the app as ./data/complexes. Prefer whichever actually exists,
+# so the same file works in both places without a flag someone has to remember.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_CANDIDATES = [_HERE, os.path.realpath(os.path.join(_HERE, '..', '..', '..'))]
+REPO_ROOT = next((os.path.realpath(c) for c in _CANDIDATES
+                  if os.path.isdir(os.path.join(c, 'data', 'complexes'))),
+                 os.path.realpath(_CANDIDATES[-1]))
 
 LOCK = threading.Lock()
 ARGS = None
@@ -120,6 +131,23 @@ class Handler(SimpleHTTPRequestHandler):
                         n += 1
                         last = line
             return self._json(200, {'n': n, 'last': json.loads(last) if last else None})
+        # THE POSES LIVE OUTSIDE THE APP DIRECTORY, deliberately: data/complexes is 3.5 GB and is
+        # not something to copy into a handed-out folder. They are served read-only through this
+        # one route, with the path confined to the repository -- a browser asking for
+        # /cif/../../.ssh/id_rsa must not be answered.
+        if self.path.startswith('/cif/'):
+            rel = urllib.parse.unquote(self.path[len('/cif/'):].split('?')[0])
+            full = os.path.realpath(os.path.join(REPO_ROOT, rel))
+            if not full.startswith(REPO_ROOT + os.sep) or not full.endswith('.cif') \
+                    or not os.path.exists(full):
+                return self._json(404, {'error': 'no such pose'})
+            body = open(full, 'rb').read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'chemical/x-cif')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -141,11 +169,22 @@ class Handler(SimpleHTTPRequestHandler):
             # ONE message for a wrong address and a wrong password alike: telling a caller which
             # half they got right turns the reviewer list into something enumerable.
             pw = str(rec.get('password') or '')
+            # OPEN MODE: any well-formed email with the shared password. Asked for deliberately so
+            # reviewers can be added without editing a file, and the email they type is the
+            # identity every verdict is filed under. Note what it costs: the allowlist was what
+            # made attribution a fact rather than a claim, so in this mode a verdict's author is
+            # self-asserted and the record is only as trustworthy as who has the password.
+            if getattr(ARGS, 'open_password', None):
+                if hmac.compare_digest(str(ARGS.open_password), pw):
+                    return self._json(200, {'ok': True, 'email': email,
+                                            'token': make_token(email)})
+                return self._json(403, {'error': 'email or password not recognised'})
             if email not in people or not hmac.compare_digest(people[email], sha(pw)):
                 return self._json(403, {'error': 'email or password not recognised'})
             return self._json(200, {'ok': True, 'email': email, 'token': make_token(email)})
 
-        if email not in people or not check_token(email, str(rec.get('token') or '')):
+        if not check_token(email, str(rec.get('token') or '')) or \
+                (not getattr(ARGS, 'open_password', None) and email not in people):
             # a token dies with the server, so this also catches a page left open across a
             # restart -- the reviewer signs in again rather than writing unattributable rows
             return self._json(401, {'error': 'session expired, sign in again'})
@@ -179,6 +218,11 @@ def main():
     ap.add_argument('--out', default='reviews.jsonl')
     ap.add_argument('--port', type=int, default=8765)
     ap.add_argument('--bind', default='127.0.0.1')
+    ap.add_argument('--open-password', dest='open_password', default=None,
+                    help='accept ANY well-formed email with this shared password, and file every '
+                         'verdict under the email typed. Replaces the allowlist, so attribution '
+                         'becomes self-asserted rather than verified -- use when adding reviewers '
+                         'quickly matters more than being certain who wrote a verdict.')
     ap.add_argument('--allow-file', dest='allow_file', default='reviewers.txt',
                     help='one reviewer email per line; absent or empty means nobody may submit')
     ARGS = ap.parse_args()

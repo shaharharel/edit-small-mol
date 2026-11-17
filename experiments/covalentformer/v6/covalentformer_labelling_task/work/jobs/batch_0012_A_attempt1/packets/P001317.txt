@@ -1,0 +1,56 @@
+PAIR P001317   target P49366   tanimoto 0.689
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-04-17, 1 day BEFORE the analogue (deposited 2020-04-18).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC[C@@H](c1ccccc1)N1CCc2c(-c3cccnc3)csc2C1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  ASP238.OD2      A      3.44     - | polar/apolar packing
+C12   C  ASP238.O        A      3.65     - | polar/apolar packing
+C13   C  ASP238.O        A      3.23     - | polar/apolar packing
+C15   C  ASP238.OD1      A      3.50     - | polar/apolar packing
+C16   C  PRO234.CD       B      3.45     - | hydrophobic contact
+C17   C  ASP262.CB       B      3.63     - | hydrophobic contact
+C18   C  ILE259.O        B      3.43     - | polar/apolar packing
+C2    C  ASP243.OD1      A      3.41     - | polar/apolar packing
+C20   C  ASP238.OD1      A      3.30     - | polar/apolar packing
+C22   C  VAL286.CG2      B      3.61     - | hydrophobic contact
+C24   C  PHE100.CE2      B      3.65     - | hydrophobic contact
+C25   C  ALA270.CB       B      3.42     - | hydrophobic contact
+C26   C  ASN267.OD1      B      3.21     - | polar/apolar packing
+C3    C  LYS287.O        B      3.62     - | polar/apolar packing
+C6    C  ASN267.OD1      B      3.63     - | polar/apolar packing
+C7    C  ILE266.CG2      B      3.72     - | hydrophobic contact
+C8    C  ASP238.CA       A      3.77     - | hydrophobic contact
+C9    C  ASP238.OD1      A      3.48     - | polar/apolar packing
+N1    N  ASP243.OD1      A      2.93     - | SALT BRIDGE to ASP243.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N19   N  THR237.OG1      A      3.07   155 | H-bond, good geometry (donor THR237.OG1, ROTATABLE-H, acceptor 46 deg off, X-D..A 155 deg)
+N5    N  ASP238.O        A      3.36     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O14   O  LYS287.N        B      2.90   116 | H-bond, good geometry (donor LYS287.N, FIXED-H, acceptor 3 deg off, X-D..A 116 deg)
+S11   S  VAL285.O        B      3.71     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C21, C23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS287(B), ASP243, ASP238, THR237, VAL286(B), ASN267(B), ALA270(B), ILE259(B), PRO234(B), LEU263(B), ASP262(B), PHE100(B), VAL285(B), ILE266(B), GLY239, PHE232(B), VAL129(B), MET278(B)
+    4.5 - 6.0 A                                          SER233(B), HIS288(B), SER240, VAL260(B), PRO203(B)
+    6.0 - 8.0 A                                          PRO234, HIS289(B), GLY242, GLU261(B), ARG264(B), ILE271(B), GLN269(B), ALA235, ASP258(B), THR130(B), THR268(B), THR276(B), LEU236, VAL127(B), ALA132, SER204(B), VAL231(B), ALA235(B), GLY284(B), ILE280(B), LEU265(B), LEU241, THR202(B), ASP316(B), GLY277(B), ALA300(B), LEU128(B), PHE246, MET244
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (25 -> 23)
+analogue SMILES: CC(C)C[C@H](CN)N1CCc2c(-c3cccnc3)csc2C1=O
+*** STEREO -- stereochemistry at C3 cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C21    CHANGED
+   C22    CHANGED
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C26    CHANGED
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

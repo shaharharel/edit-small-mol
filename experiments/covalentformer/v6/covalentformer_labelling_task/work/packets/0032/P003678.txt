@@ -1,0 +1,52 @@
+PAIR P003678   target B1MDI3   tanimoto 0.860
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#Cc1c(N)n[nH]c1-c1ccc2ccn(Cc3ccc(CN4CCCC4)cc3)c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  TYR136.O        A      3.49     - | polar/apolar packing
+C05   C  PRO85.CD        A      3.85     - | hydrophobic contact
+C06   C  PRO85.CD        A      3.47     - | hydrophobic contact
+C07   C  PRO85.CD        A      3.60     - | hydrophobic contact
+C08   C  GLY140.CA       A      3.47     - | hydrophobic contact
+C09   C  GLY140.CA       A      3.55     - | hydrophobic contact
+C10   C  PRO83.O         A      3.35     - | polar/apolar packing
+C11   C  THR84.CA        A      3.58     - | hydrophobic contact
+C12   C  GLY109.O        A      3.38     - | polar/apolar packing
+C13   C  TYR111.O        A      3.29     - | polar/apolar packing
+C15   C  LEU138.O        A      3.28     - | polar/apolar packing
+C16   C  TYR111.O        A      3.47     - | polar/apolar packing
+C17   C  TYR111.O        A      3.60     - | polar/apolar packing
+C18   C  GLU112.O        A      3.89     - | polar/apolar packing
+C19   C  GLU112.OE2      A      3.92     - | polar/apolar packing
+C20   C  GLU112.OE2      A      3.69     - | polar/apolar packing
+C22   C  GLU180.CG       B      3.43     - | hydrophobic contact
+C23   C  GLU180.CG       B      3.69     - | hydrophobic contact
+C26   C  VAL137.CG1      A      3.73     - | hydrophobic contact
+C27   C  LEU138.O        A      3.62     - | polar/apolar packing
+C28   C  PRO85.N         A      3.92     - | polar/apolar packing
+C29   C  THR84.N         A      3.77     - | polar/apolar packing
+N01   N  GLY134.O        A      3.00   135 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 15 deg off, X-D..A 135 deg)
+N03   N  TYR136.O        A      2.70     - | polar contact [INCOMPAT: ligand acceptor vs TYR acceptor]
+N04   N  LEU138.N        A      3.01     - | polar contact [INCOMPAT: ligand both vs LEU donor]
+N14   N  GLY140.CA       A      3.55     - | polar/apolar packing
+         ASN139.O               3.67     - | polar partner: polar/apolar packing
+N21   N  GLU180.CG       B      3.55     - | polar/apolar packing
+N30   N  VAL131.O        A      3.40     - | polar contact [INCOMPAT: ligand acceptor vs VAL acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C24, C25
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR136, GLY134, LEU138, SER132, TYR111, PRO83, GLY109, VAL131, ASN139, GLU180(B), THR84, PRO85, GLY140, ALA144, GLY141, ILE133, ARG110, VAL137, GLU112, ARG154(B), GLY113
+    4.5 - 6.0 A                                          ASP135, LEU178(B), CYS108, ILE148, ILE114, VAL82
+    6.0 - 8.0 A                                          GLU142, ALA86, LEU179(B), ALA107, ALA145, GLU150(B), MET61, GLY87, GLN92(B), VAL147(B), ALA143, PHE90, TYR88, TYR136(B), ILE133(B), GLU130, ALA151(B), PRO57, SER183(B), MET59, GLY181(B), SER177(B), ARG223(B), VAL81
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CN1CCN(Cc2ccc(Cn3ccc4ccc(-c5[nH]nc(N)c5C#N)cc43)cc2)CC1
+EDIT: the analogue adds 2 heavy atoms to the input molecule (30 -> 32)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C23    ATTACHMENT POINT (new group added here)
+   C24    ATTACHMENT POINT (new group added here)

@@ -1,0 +1,49 @@
+PAIR P002020   target P03366   tanimoto 0.781
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-25, 2 days BEFORE the analogue (deposited 2020-09-27).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 2 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C[C@H](Cn1cnc2c(N)ncnc21)OCP(=O)(O)N[C@H](CC(=O)O)C(=O)O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C04   C  LYS65.CE        A      3.98     - | hydrophobic contact
+C05   C  ARG72.NE        A      3.50     - | polar/apolar packing
+C08   C  ARG72.NH2       A      3.54     - | polar/apolar packing
+C09   C  ARG72.NH2       A      3.37     - | polar/apolar packing
+C12   C  ALA114.CB       A      3.66     - | hydrophobic contact
+C14   C  MET184.CE       A      3.73     - | hydrophobic contact
+C15   C  TYR115.CD2      A      3.53     - | hydrophobic contact
+C16   C  MET184.CE       A      3.75     - | hydrophobic contact
+N19   N  TYR115.CE2      A      3.95     - | polar/apolar packing
+N21   N  LEU74.CD2       A      3.63     - | polar/apolar packing
+N23   N  ARG72.NH1       A      3.09     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+O01   O  ASP113.N        A      3.74     - | polar/apolar packing
+O06   O  ARG72.NE        A      2.35     - | SALT BRIDGE to ARG72.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O07   O  GLN151.OE1      A      3.66     - | polar/apolar packing
+O10   O  ARG72.NH2       A      2.55     - | SALT BRIDGE to ARG72.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O27   O  MN601.MN        A      1.81     - | METAL COORDINATION to MN [SHORT 1.81/2.05 uncertain]
+         ASP185.OD2             2.88   137 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 27 deg off, X-D..A 137 deg)
+P02   P  MN601.MN        A      3.30     - | near MN
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C18, C20, C22, C24, C26, N03, N17, N25, O11, O13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MN601*, ARG72, ASP185, VAL111, ASP110, TYR115, LEU74, GLN151, ALA114, LYS65, MET184, ASP113, LYS66
+    4.5 - 6.0 A                                          GLY152, GLY112, LYS220, ILE63
+    6.0 - 8.0 A                                          LYS64, TRP71, PHE116, LYS73, PHE160, PRO150, PRO157, LYS70, TRP153, SER156, ASP186, ASP67, LEU149, SER68, VAL75, PHE61, GLN161, THR215
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (27): a substitution or a relocation, not a change in size
+analogue SMILES: CSCC[C@H](NP(=O)(O)CO[C@H](C)Cn1cnc2c(N)ncnc21)C(=O)O
+*** STEREO -- A STEREOCENTRE IS INVERTED: C04 R->S
+site_of_change -- which rows above the edit touches:
+   C09    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O10    CHANGED
+   O11    CHANGED

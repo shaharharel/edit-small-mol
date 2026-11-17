@@ -1,0 +1,63 @@
+PAIR P000553   target O60674   tanimoto 0.603
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-01-29, 13 days BEFORE the analogue (deposited 2020-02-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: N#CC[C@H](C1CCCC1)n1cc(-c2nc(Nc3ccc(C4CCNCC4)cc3)nc3[nH]ccc23)cn1
+SUSPECT RESIDUES: LEU932 -- see brief
+OMITTED AS CLASHES (present in the crystal but overlapping a protein atom, so their rows are unreliable and absent below): N18 -- these ligand atoms are present in the crystal but overlap a protein atom (<2.2 A, no bond), so their rows are omitted as unreliable. The residue(s) they overlap are LEU932 -- a residue that clashes with one ligand atom is suspect for its OTHER contacts in this pair too, so treat every row naming LEU932 with caution.
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ARG980.O        B      3.43     - | polar/apolar packing
+C03   C  ARG980.O        B      3.42     - | polar/apolar packing
+C04   C  ASP994.OD1      B      3.98     - | polar/apolar packing
+C06   C  VAL863.CG2      B      3.43     - | hydrophobic contact
+C07   C  GLY858.N        B      3.88     - | polar/apolar packing
+C08   C  ASP994.OD1      B      3.47     - | polar/apolar packing
+C12   C  LEU855.O        B      3.83     - | polar/apolar packing
+C13   C  LEU983.CD2      B      3.77     - | hydrophobic contact
+C14   C  LEU983.CD2      B      3.85     - | hydrophobic contact
+C15   C  LEU983.CD1      B      3.83     - | hydrophobic contact
+C17   C  LEU932.O        B      2.54     - | polar/apolar packing [CLOSE 2.54/3.2 uncertain]
+C19   C  LEU932.O        B      2.36     - | polar/apolar packing [CLOSE 2.36/3.2 uncertain]
+C20   C  LEU932.O        B      2.79     - | polar/apolar packing [SUSPECT LEU932 x2]
+C21   C  GLY935.N        B      3.77     - | polar/apolar packing
+C22   C  GLY935.CA       B      3.74     - | hydrophobic contact
+C27   C  GLN853.NE2      B      3.84     - | polar/apolar packing
+C29   C  GLY935.CA       B      3.52     - | hydrophobic contact
+C30   C  GLY935.CA       B      3.37     - | hydrophobic contact
+C32   C  LEU983.CD1      B      3.62     - | hydrophobic contact
+C33   C  LEU983.CD1      B      3.39     - | hydrophobic contact
+C34   C  LEU983.CD1      B      3.52     - | hydrophobic contact
+C35   C  MET929.CE       B      3.51     - | hydrophobic contact
+N01   N  GLY993.C        B      3.17     - | polar/apolar packing
+         GLY993.O               3.39     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs GLY acceptor]
+N11   N  GLY856.CA       B      3.49     - | polar/apolar packing
+         GLY856.N               3.91     - | polar partner: polar/apolar packing
+N16   N  LEU932.O        B      3.70     - | polar/apolar packing [SUSPECT LEU932 x2]
+N31   N  LEU932.N        B      2.76   106 | H-bond, good geometry (donor LEU932.N, FIXED-H, acceptor 19 deg off, X-D..A 106 deg) [SUSPECT LEU932 x2]
+N36   N  GLU930.O        B      2.71   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 9 deg off, X-D..A 121 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C09, C23, C24, C25, C28, N10, N26
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LEU932, GLU930, GLY993, LEU983, GLY935, ALA880, ARG980, VAL863, TYR931, ASN981, ASP994, GLY856, PRO933, MET929, LEU855, GLN853, GLY858, VAL911, TYR934, SER862, LYS882, GLY861, LYS857, ILE982
+    4.5 - 6.0 A                                          SER936, GLN854, ILE992, ASN859, VAL984, LYS991
+    6.0 - 8.0 A                                          VAL881, ASP939, MET865, VAL879, LYS883, PHE995, PHE860, THR979, LYS912, ALA978, GLU864, GLY996, ILE928, ASP976, LEU902, HIS974, LEU937, TYR940, GLU898, LEU927, GLU985, LYS943, VAL878
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 13 heavy atoms from the input molecule (36 -> 23)
+analogue SMILES: N#CC[C@@H](C1CCCC1)n1cc(-c2ncnc3[nH]ccc23)cn1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C04 R->S
+site_of_change -- which rows above the edit touches:
+   C19    CHANGED
+   C20    CHANGED
+   C21    CHANGED
+   C22    CHANGED
+   C23    CHANGED
+   C24    CHANGED
+   C25    CHANGED
+   C27    CHANGED
+   C28    CHANGED
+   C29    CHANGED
+   C30    CHANGED
+   N26    CHANGED

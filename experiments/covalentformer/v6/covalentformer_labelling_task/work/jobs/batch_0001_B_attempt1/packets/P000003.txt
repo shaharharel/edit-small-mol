@@ -1,0 +1,38 @@
+PAIR P000003   target P04637   tanimoto 0.729
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCOc1cc(C(=O)O)c(O)c(I)c1-n1cccc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PRO151.CD       A      3.84     - | hydrophobic contact
+C02   C  PRO151.CD       A      3.67     - | hydrophobic contact
+C04   C  VAL147.CG2      A      3.61     - | hydrophobic contact
+C05   C  PRO223.CD       A      3.33     - | hydrophobic contact
+C06   C  PRO223.CD       A      3.56     - | hydrophobic contact
+C07   C  THR150.OG1      A      3.53     - | polar/apolar packing
+C08   C  PRO222.N        A      3.91     - | polar/apolar packing
+C09   C  CYS220.O        A      3.49     - | polar/apolar packing
+C10   C  PRO152.O        A      3.39     - | polar/apolar packing
+C16   C  GLU221.O        A      3.15     - | polar/apolar packing
+C17   C  THR230.CG2      A      3.33     - | hydrophobic contact
+C18   C  CYS220.SG       A      3.59     - | polar/apolar packing
+I01   I  LEU145.O        A      2.95     - | polar/apolar packing [CLOSE 2.95/3.5 uncertain]
+N01   N  GLU221.O        A      3.96     - | polar/apolar packing
+O01   O  PRO223.CG       A      3.43     - | polar/apolar packing
+O02   O  PRO151.CD       A      3.69     - | polar/apolar packing
+O03   O  THR150.OG1      A      2.73   112 | H-bond, good geometry (donor THR150.OG1, ROTATABLE-H, acceptor 3 deg off, X-D..A 112 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C03, C19, O04
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not THR150, LEU145, GLU221, THR230, PRO223, PRO152, CYS220, VAL147, PRO151, VAL157, PRO222, THR155, LEU257, TRP146, ASP228, CYS229
+    4.5 - 6.0 A                                          PRO153, PHE109, GLY154, SER149, PRO219, ILE232
+    6.0 - 8.0 A                                          ARG156, ASP148, GLN144, SER227, THR231, ARG110, VAL218, TYR107, GLU258, THR256, GLU224
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)c1cc(OCCc2ccccc2)c(-n2cccc2)c(I)c1O
+EDIT: the analogue adds 5 heavy atoms to the input molecule (20 -> 25)
+site_of_change -- which rows above the edit touches:
+   C09    ATTACHMENT POINT (new group added here)
+   C10    CHANGED

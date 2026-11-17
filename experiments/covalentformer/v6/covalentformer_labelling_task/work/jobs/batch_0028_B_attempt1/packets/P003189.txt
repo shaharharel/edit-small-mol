@@ -1,0 +1,41 @@
+PAIR P003189   target Q6FWV7   tanimoto 0.739
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(-c2nnc(C)c(NCc3ccc(C)o3)n2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PRO151.O        A      3.67     - | polar/apolar packing
+C02   C  PRO151.CA       A      3.68     - | hydrophobic contact
+C03   C  VAL156.CG2      A      3.62     - | hydrophobic contact
+C04   C  ASN209.OD1      A      3.82     - | polar/apolar packing
+C05   C  PRO151.CB       A      3.43     - | hydrophobic contact
+C06   C  ASN209.ND2      A      3.84     - | polar/apolar packing
+C07   C  VAL156.CG2      A      3.42     - | hydrophobic contact
+C08   C  PRO151.CA       A      3.62     - | hydrophobic contact
+C09   C  PRO151.CB       A      3.57     - | hydrophobic contact
+C10   C  ILE163.CG2      A      3.85     - | hydrophobic contact
+C11   C  ASN209.OD1      A      2.92     - | polar/apolar packing
+C12   C  LEU161.CD1      A      3.95     - | hydrophobic contact
+C13   C  ASN209.OD1      A      3.47     - | polar/apolar packing
+C15   C  VAL156.CG2      A      3.36     - | hydrophobic contact
+C17   C  ILE163.CG2      A      3.85     - | hydrophobic contact
+N01   N  PRO151.O        A      2.94   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 109 deg)
+N03   N  ASN209.ND2      A      2.89   120 | H-bond, good geometry (donor ASN209.ND2, ROTATABLE-H, acceptor 0 deg off, X-D..A 120 deg)
+N04   N  ASN209.ND2      A      3.39   142 | H-bond, good geometry (donor ASN209.ND2, ROTATABLE-H, acceptor 22 deg off, X-D..A 142 deg)
+O01   O  PRO151.CA       A      3.63     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C16, N02
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN209, PRO151, VAL156, PHE208, ILE163, ILE215, LEU161, ARG150, PHE152, SER205, TYR166
+    4.5 - 6.0 A                                          GLN154, MET201, PRO155, ASP157
+    6.0 - 8.0 A                                          MET174, ASN204, ASN162, MET218, K304*, LEU153, THR216, ALA149, ASP175, ALA206, ILE170, LYS147, VAL202, ALA213, GLY219
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1cccc(-c2nnc(C)c(NCc3ccc(C)o3)n2)c1
+EDIT: same heavy-atom count as the input molecule (22): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C17    CHANGED

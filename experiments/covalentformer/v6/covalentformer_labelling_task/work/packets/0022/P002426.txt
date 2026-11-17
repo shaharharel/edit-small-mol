@@ -1,0 +1,61 @@
+PAIR P002426   target A0A222AI25   tanimoto 0.530
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-06-22, 1 day BEFORE the analogue (deposited 2022-06-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1=CCCC(C)(C)[C@H]1/C=C/C(C)=C/C=C\C(C)=C\C=C/C=C(C)\C=C/C=C(C)/C=C/C1=C(C)CCCC1(C)C
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C05   C  CLA601.CHD      4      3.65     - | contact with cofactor CLA
+C06   C  CLA601.CHD      4      3.65     - | contact with cofactor CLA
+C07   C  CLA610.C19      4      3.85     - | contact with cofactor CLA
+C08   C  CLA602.CBC      4      3.30     - | contact with cofactor CLA
+C09   C  PHE65.CZ        4      3.95     - | hydrophobic contact
+C13   C  ILE185.CD1      4      3.87     - | hydrophobic contact
+C15   C  ILE185.CD1      4      3.70     - | hydrophobic contact
+C16   C  CLA610.CMC      4      3.74     - | contact with cofactor CLA
+C17   C  CLA610.CMC      4      3.82     - | contact with cofactor CLA
+C18   C  CLA610.CBC      4      3.56     - | contact with cofactor CLA
+C19   C  GLY188.CA       4      3.45     - | hydrophobic contact
+C20   C  GLY188.CA       4      3.56     - | hydrophobic contact
+C21   C  GLY188.CA       4      3.61     - | hydrophobic contact
+C22   C  GLY188.CA       4      3.50     - | hydrophobic contact
+C23   C  CLA611.C2C      4      3.42     - | contact with cofactor CLA
+C24   C  CLA611.C3C      4      3.74     - | contact with cofactor CLA
+C25   C  CLA611.CAC      4      3.13     - | contact with cofactor CLA
+C26   C  CLA611.CAC      4      3.63     - | contact with cofactor CLA
+C27   C  CLA603.CMC      4      3.86     - | contact with cofactor CLA
+C28   C  CLA611.CAC      4      3.76     - | contact with cofactor CLA
+C33   C  CLA611.CMD      4      3.62     - | contact with cofactor CLA
+C34   C  CLA611.CMD      4      3.47     - | contact with cofactor CLA
+C36   C  LEU116.CD2      4      3.31     - | hydrophobic contact
+C39   C  CLA611.CMB      4      3.13     - | contact with cofactor CLA
+C40   C  CLA602.C14      4      3.82     - | contact with cofactor CLA
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C01, C02, C03, C04, C10, C11, C12, C14, C29, C30, C31, C32, C35, C37, C38
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not CLA611*, CLA602*, LEU116, GLY188, CLA610*, CLA601*, ILE185, HIS192, CLA204(F)*, CLA603*, ILE191, PHE65, LEU195
+    4.5 - 6.0 A                                          MET184, LEU187, GLY189, CYS90, TRP97
+    6.0 - 8.0 A                                          PRO67, THR120, ALA119, ALA183, GLY186, ILE46, SER194, TRP99(F), CLA606*, MET140(3), ALA45, MET190, LEU137(3), PRO115, LYS117, ARG181
+    (X) = on chain X, not the ligand's own chain 4   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (40 -> 41)
+analogue SMILES: CC1=C(C#C/C(C)=C/C=C/C(C)=C/C=C/C=C(C)/C=C/C=C(C)/C=C/C2=C(C)CCCC2(C)C)C(C)(C)C[C@H](O)C1
+*** STEREO -- A STEREOCENTRE COULD NOT BE COMPARED ACROSS THE EDIT: C30
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C28    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C29    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C30    ATTACHMENT POINT (new group added here)
+   C32    ATTACHMENT POINT (new group added here)
+   C34    ATTACHMENT POINT (new group added here)
+   C36    CHANGED
+   C37    CHANGED
+*** RESIDUE IDENTITY UNVERIFIED -- CLA204. This deposition's numbering for that residue could not be
+    confirmed, so a row above naming it may not be the residue it says it is. Do not anchor a
+    reasoning on it. Every other row in the table is unaffected.

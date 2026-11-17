@@ -1,0 +1,42 @@
+PAIR P002928   target Q12830   tanimoto 0.800
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-02-16, 1 day BEFORE the analogue (deposited 2021-02-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cn1ncc(N[C@H]2CCNC2)c(Cl)c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASN3007.OD1     A      3.31     - | polar/apolar packing
+C04   C  PHE3013.CZ      A      3.82     - | hydrophobic contact
+C05   C  VAL2956.CG2     A      3.87     - | hydrophobic contact
+C07   C  PRO2951.O       A      3.59     - | polar/apolar packing
+C08   C  PRO2951.O       A      3.25     - | polar/apolar packing
+C11   C  TRP2950.CZ3     A      3.91     - | hydrophobic contact
+C12   C  VAL2956.CG2     A      3.71     - | hydrophobic contact
+C14   C  PHE3013.CD2     A      3.71     - | hydrophobic contact
+CL13  Cl PRO2951.O       A      3.32     - | polar/apolar packing
+N02   N  PHE3013.CD2     A      3.59     - | polar/apolar packing
+N03   N  PHE3013.CE2     A      3.54     - | polar/apolar packing
+         ASP2960.O              3.99     - | polar partner: polar/apolar packing
+N06   N  PRO2951.O       A      2.84   106 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 17 deg off, X-D..A 106 deg)
+O15   O  ASN3007.ND2     A      2.92   133 | H-bond, good geometry (donor ASN3007.ND2, ROTATABLE-H, acceptor 13 deg off, X-D..A 133 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C09, N10
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not PRO2951, ASN3007, PHE3013, PHE2952, TYR3006, ALA2961, ASP2960, GLU2954, VAL2956, PRO2955, CYS3003, TRP2950, TYR2964
+    4.5 - 6.0 A                                          ASP2957, LEU2953, ASN3002
+    6.0 - 8.0 A                                          SER3011, TYR3014, ILE2999, ARG3004, PRO2962, MET2972, ASN2959, ASP2973, CYS3016, ALA3017, ALA2949, PRO3008, PRO2958, ILE2968, PRO3012, TYR2965
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (15 -> 14)
+analogue SMILES: Cn1ncc(NC2CNC2)c(Cl)c1=O
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+site_of_change -- which rows above the edit touches:
+   C08    CHANGED

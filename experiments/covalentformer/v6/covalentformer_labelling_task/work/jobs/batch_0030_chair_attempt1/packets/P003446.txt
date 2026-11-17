@@ -1,0 +1,51 @@
+PAIR P003446   target I2N5E8   tanimoto 0.833
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-08-13, 1 day BEFORE the analogue (deposited 2021-08-14).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC[C@@]1(O)C[C@H](O)c2c(cc3c(c2O)C(=O)c2c(O)cccc2C3=O)[C@H]1C(=O)OC
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  PHE308.CE2      A      3.32     - | hydrophobic contact
+C11   C  TRP106.CH2      A      3.51     - | hydrophobic contact
+C12   C  TRP106.CZ3      A      3.94     - | hydrophobic contact
+C13   C  LEU344.CD2      A      3.72     - | hydrophobic contact
+C14   C  ARG304.NH1      A      3.34     - | polar/apolar packing
+C15   C  ARG304.NH1      A      2.92     - | polar/apolar packing
+C16   C  MET305.CE       A      3.35     - | hydrophobic contact
+C17   C  LEU301.CD1      A      3.76     - | hydrophobic contact
+C18   C  LEU301.CD1      A      3.66     - | hydrophobic contact
+C2    C  PHE308.CD2      A      3.29     - | hydrophobic contact
+C21   C  MET305.CE       A      3.54     - | hydrophobic contact
+C22   C  LEU301.CB       A      2.94     - | hydrophobic contact [CLOSE 2.94/3.4 uncertain]
+C3    C  PHE156.CE1      A      3.45     - | hydrophobic contact
+C4    C  MET305.CE       A      3.47     - | hydrophobic contact
+C5    C  MET160.CE       A      3.42     - | hydrophobic contact
+C8    C  LEU301.CD2      A      3.82     - | hydrophobic contact
+O16   O  ARG304.NH1      A      2.34     - | short polar [SHORT 2.34 uncertain]
+O17   O  ARG304.NH1      A      3.54   158 | H-bond, good geometry (donor ARG304.NH1, ROTATABLE-H, acceptor 38 deg off, X-D..A 158 deg)
+O18   O  TRP106.CZ3      A      3.38     - | polar/apolar packing
+         ARG304.NH1             3.41    99 | polar partner: H-bond, good geometry (donor ARG304.NH1, ROTATABLE-H, acceptor 21 deg off, X-D..A 99 deg)
+O19   O  ASN257.ND2      A      2.98   118 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+O20   O  MET160.CE       A      3.07     - | polar/apolar packing
+O21   O  PHE253.CD1      A      2.81     - | polar/apolar packing
+O22   O  VAL342.CG1      A      3.85     - | polar/apolar packing
+O23   O  PRO343.CD       A      3.25     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C19, C20, C6, C7, C9
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG304, PHE253, LEU301, ASN257, MET160, PRO343, PHE308, MET305, TRP106, PHE156, LEU344, TYR143, PHE297, VAL113, LEU300, VAL342, SAH401*~, PHE142, LEU309, LEU256
+    4.5 - 6.0 A                                          ILE21(B), THR162, SER298, GLN103, ARG285, ASP302, ALA116
+    6.0 - 8.0 A                                          ASN341, LEU313, VAL254, ASP117, SER252, THR299, ALA112, ASP345, LEU159, SER346, HIS283, SER339, ALA114, PHE296, LEU17(B), GLU284, LEU303, LEU146, PHE120, TRP258, LEU255, HIS107, HIS27(B), TYR134, ASP294
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (30 -> 31)
+analogue SMILES: CC[C@@]1(O)C[C@H](O)c2c(cc3c(c2O)C(=O)c2c(OC)cccc2C3=O)[C@H]1C(=O)OC
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   O19    ATTACHMENT POINT (new group added here)

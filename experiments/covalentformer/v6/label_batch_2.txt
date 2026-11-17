@@ -1,0 +1,1282 @@
+LABELLING BATCH 2 — 10 pairs. One sentence per pair.
+
+====================================================================================================
+PAIR 7NR7 UON->V2N   target P31947   tanimoto 0.604   analogue crystal 7O59
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc2c(c1)nc(Cl)n2-c1ccc(C=O)cc1
+ATOM TABLE COVERAGE: 19 of 20 input heavy atoms have a row (1 not modelled, 0 omitted as clashes)
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): O1
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C02   C  LYS122.NZ       A      1.42     - |   0     - 5 apolar, 1 polar, net charge +1  0.31 partly enclosed | COVALENT BOND to LYS122.NZ
+C03   C  ILE46.CG2       P      3.81     - |   0     - 5 apolar, 1 polar, net charge +1  0.53 solvent-facing | hydrophobic contact [nearest INDEPENDENT contact; LYS122 is excluded as the residue its covalent link already describes]
+C04   C  ILE46.CG2       P      3.54     - |   0     - 1 apolar, 1 polar, net charge +1  0.59 solvent-facing | hydrophobic contact [nearest INDEPENDENT contact; LYS122 is excluded as the residue its covalent link already describes]
+C05   C  ILE46.CG2       P      4.05     - |   0     - 1 apolar, 0 polar, net charge +0  0.62 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.05 A away)
+C06   C  ILE46.CD1       P      4.38     - |   0     - 2 apolar, 0 polar, net charge +0  0.56 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.38 A away)
+C08   C  PRO167.CB       A      3.75     - |   0     - 2 apolar, 0 polar, net charge +0  0.72 solvent-facing | hydrophobic contact
+C09   C  PRO167.CB       A      3.49     - |   0     - 2 apolar, 0 polar, net charge +0  0.62 solvent-facing | hydrophobic contact
+C10   C  PRO167.CB       A      3.63     - |   1  3.41 2 apolar, 0 polar, net charge +0  0.66 solvent-facing | hydrophobic contact
+C11   C  ASP215.OD2      A      3.86     - |   0     - 3 apolar, 1 polar, net charge -1  0.72 solvent-facing | polar/apolar packing
+C13   C  ASP215.OD2      A      4.15     - |   1  3.36 0 apolar, 1 polar, net charge -1  0.84 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.15 A away)
+C14   C  ASP215.OD2      A      3.67     - |   0     - 4 apolar, 2 polar, net charge -1  0.56 solvent-facing | polar/apolar packing
+C15   C  PRO167.CB       A      4.10     - |   0     - 1 apolar, 0 polar, net charge +0  0.62 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.10 A away)
+C17   C  ILE219.CD1      A      3.86     - |   0     - 2 apolar, 0 polar, net charge +0  0.69 solvent-facing | hydrophobic contact
+C19   C  PRO167.O        A      3.27     - |   0     - 6 apolar, 3 polar, net charge +1  0.31 partly enclosed | polar/apolar packing
+C20   C  PRO167.O        A      3.46     - |   0     - 6 apolar, 3 polar, net charge +1  0.34 partly enclosed | polar/apolar packing [nearest INDEPENDENT contact; LYS122 is excluded as the residue its covalent link already describes]
+CL1   Cl ILE46.CD1       P      3.79     - |   0     - 4 apolar, 0 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+N07   N  ILE219.CD1      A      4.05     - |   0     - 2 apolar, 0 polar, net charge +0  0.69 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.05 A away)
+N16   N  ILE219.CD1      A      4.15     - |   0     - 1 apolar, 0 polar, net charge +0  0.62 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.15 A away)
+O12   O  ASP215.OD2      A      3.22   122 |   0     - 2 apolar, 1 polar, net charge -1  0.69 solvent-facing | polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs ASP acceptor): not a hydrogen bond
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+analogue SMILES: COc1ccc2nc(C)n(-c3ccc(C=O)cc3)c2c1
+*** THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS. The edited atoms form 2 separate groups, and the nearest atoms of two of them are 5 bonds apart in the molecule -- too far to be one contiguous change. One sentence cannot cover both: describe the change with the larger pocket consequence and say nothing about the other, or reject.
+
+
+
+
+
+
+*** THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN. 14 of 19 contacts are chain A; the rest come from chain(s) P (ILE46). The target annotation names ONE protein, so a minority chain may be a second copy in the lattice, the other half of a biological dimer, or a bound peptide from a different protein entirely -- the evidence cannot tell you which. Do not describe a residue from a minority chain as pocket wall or as a growth direction without saying it is on another chain.
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue) room 4.4   4.4 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.72), so a group grown here need not touch the protein at all lining PRO167,ILE168
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 5.0   5.0 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.69), so a group grown here need not touch the protein at all lining ILE46,PRO47
+   CL1    CHANGED                                                            room 5.6   5.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.50), so a group grown here need not touch the protein at all lining LEU218
+   O12    MOVED (this atom is kept but its attachment point differs in the analogue) room 6.2   6.2 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.69), so a group grown here need not touch the protein at all lining PRO167,ASN166
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 1 here.
+   input  analog both face       input -> analog   typing on each side
+   C02    C02    LYS122.NZ        1.42 ->  1.43   input: COVALENT BOND to LYS122.NZ
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  INCOMPLETE: only 19 of this analogue's 20 heavy atoms appear in the table, so an ABSENCE IS NOT EVIDENCE here. Do NOT write that the analogue loses, drops or no longer makes a contact; the atom may simply not be modelled. Gains that ARE listed, and the input side, remain usable.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C10    C  C10        conserved  LEU218.CD2      A      3.91     - hydrophobic contact
+   C12    C  C13        conserved  ILE46.CG1       P      3.69     - hydrophobic contact
+   C13    C  C11        MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) -               -      4.19     - no contact within 4.0 A (nearest protein atom is 4.19 A away)
+   C14    C  C14        conserved  ASP215.OD1      A      3.83     - polar/apolar packing
+   C15    C  C15        conserved  -               -      4.36     - no contact within 4.0 A (nearest protein atom is 4.36 A away)
+   C17    C  C17        conserved  PRO167.CB       A      3.73     - hydrophobic contact
+   C18    C  -          NEW        ILE168.CD1      A      3.55     - hydrophobic contact
+   C02    C  C02        conserved  LYS122.NZ       A      1.43     - COVALENT BOND to LYS122.NZ
+   C03    C  C03        conserved  ILE46.CD1       P      3.89     - hydrophobic contact [nearest INDEPENDENT contact; LYS122 is excluded as the residue its covalent link already describes]
+   C04    C  C20        conserved  -               -      4.20     - no contact within 4.0 A (nearest protein atom is 4.20 A away)
+   C05    C  C19        conserved  -               -      4.22     - no contact within 4.0 A (nearest protein atom is 4.22 A away)
+   C06    C  C06        conserved  ILE168.CD1      A      3.98     - hydrophobic contact
+   C08    C  C08        conserved  -               -      4.06     - no contact within 4.0 A (nearest protein atom is 4.06 A away)
+   C09    C  C09        conserved  ILE46.CD1       P      3.82     - hydrophobic contact
+   C19    C  C05        conserved  PRO167.O        A      3.24     - polar/apolar packing
+   C20    C  C04        conserved  PRO167.O        A      3.42     - polar/apolar packing [nearest INDEPENDENT contact; LYS122 is excluded as the residue its covalent link already describes]
+   N07    N  N07        conserved  -               -      4.08     - no contact within 4.0 A (nearest protein atom is 4.08 A away)
+   N16    N  N16        conserved  PRO167.CB       A      3.92     - polar/apolar packing
+   O11    O  O12        MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) LEU218.CD2      A      2.95     - polar/apolar packing
+
+====================================================================================================
+PAIR 6L0P E1U->E1R   target Q9YBL2   tanimoto 0.843   analogue crystal 6L0R
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ncc(COP(=O)(O)O)c(/C=N/[C@@H](COP(=O)(O)O)C(=O)O)c1O
+ATOM TABLE COVERAGE: 26 of 26 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C     C  SER153.OG       A      3.01     - |   0     - 6 apolar, 8 polar, net charge +0  0.22 partly enclosed | polar/apolar packing
+C2    C  SER341.OG       A      3.46     - |   0     - 5 apolar, 3 polar, net charge +0  0.16 buried         | polar/apolar packing
+C2A   C  ASN155.ND2      A      3.03     - |   0     - 6 apolar, 6 polar, net charge -1  0.16 buried         | polar/apolar packing
+C3    C  ASN155.ND2      A      3.41     - |   0     - 4 apolar, 2 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+C4    C  GLY295.O        A      3.60     - |   0     - 2 apolar, 1 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+C4A   C  GLY295.O        A      4.04     - |   0     - 0 apolar, 1 polar, net charge +0  0.41 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.04 A away)
+C5    C  GLY295.O        A      3.51     - |   0     - 3 apolar, 2 polar, net charge +1  0.25 partly enclosed | polar/apolar packing
+C5A   C  GLY261.N        A      3.55     - |   0     - 5 apolar, 5 polar, net charge +1  0.28 partly enclosed | polar/apolar packing
+C6    C  ILE296.CG2      A      3.20     - |   0     - 6 apolar, 3 polar, net charge +1  0.22 partly enclosed | hydrophobic contact
+CA    C  GLN224.OE1      A      3.50     - |   0     - 2 apolar, 5 polar, net charge +0  0.28 partly enclosed | polar/apolar packing
+CB    C  GLN224.OE1      A      3.37     - |   0     - 2 apolar, 3 polar, net charge +0  0.34 partly enclosed | polar/apolar packing
+N     N  SER153.OG       A      4.15     - |   0     - 0 apolar, 2 polar, net charge +0  0.38 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.15 A away)
+N1    N  SER341.OG       A      2.71   111 |   0     - 6 apolar, 3 polar, net charge +0  0.19 buried         | H-bond, good geometry
+O     O  THR152.OG1      A      2.54   101 |   0     - 8 apolar, 6 polar, net charge +0  0.16 buried         | H-bond, good geometry
+O1P   O  HIS265.ND1      A      2.88     - |   0     - 7 apolar, 6 polar, net charge +2  0.22 partly enclosed | SALT BRIDGE to HIS265.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2P   O  SER263.N        A      2.82   118 |   0     - 9 apolar, 8 polar, net charge +1  0.19 buried         | H-bond, good geometry
+O3    O  ASN155.ND2      A      2.40   129 |   1  2.84 3 apolar, 2 polar, net charge +0  0.31 partly enclosed | H-bond, good geometry
+O3P   O  THR262.OG1      A      2.80   106 |   0     - 6 apolar, 5 polar, net charge +0  0.38 partly enclosed | H-bond, good geometry
+O4P   O  HIS265.ND1      A      3.10   126 |   0     - 2 apolar, 3 polar, net charge +1  0.31 partly enclosed | H-bond, good geometry
+O5P   O  GLY261.C        A      2.73     - |   0     - 7 apolar, 5 polar, net charge +0  0.22 partly enclosed | polar/apolar packing -- unusually close (2.73 A vs 3.2 A vdW sum); treat the crystal model as uncertain
+      polar partner THR262.N         2.74 A  164   | H-bond, good geometry
+O6P   O  GLY295.O        A      3.24   106 |   0     - 5 apolar, 5 polar, net charge +0  0.19 buried         | polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs GLY acceptor): not a hydrogen bond
+O7P   O  TYR225.OH       A      2.39     - |   0     - 5 apolar, 4 polar, net charge +0  0.19 buried         | unusually short polar contact (2.39 A) -- treat the crystal model as uncertain
+OG    O  SER153.OG       A      3.33   122 |   0     - 1 apolar, 4 polar, net charge +0  0.19 buried         | H-bond, good geometry
+OXT   O  SER153.OG       A      2.82    86 |   1  2.76 11 apolar, 6 polar, net charge +0  0.22 partly enclosed | polar contact, geometry poor
+P     P  THR262.OG1      A      3.51     - |   0     - 4 apolar, 7 polar, net charge +1  0.28 partly enclosed | polar/apolar packing
+P2    P  TYR225.OH       A      3.60     - |   0     - 6 apolar, 6 polar, net charge +0  0.22 partly enclosed | polar/apolar packing
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (26 -> 25)
+analogue SMILES: CC(=O)OC[C@H](/N=C/c1c(COP(=O)(O)O)cnc(C)c1O)C(=O)O
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   O5P    CHANGED                                                            room 3.2   room available                     lining GLY261
+   O6P    CHANGED                                                            room 8.6   room available                     lining GLY295,ILE296,PRO294,SER292
+   O7P    CHANGED                                                            room 0.0   blocked by protein                 lining -
+   OG     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 0.0   blocked by protein                 lining -
+   P2     CHANGED                                                            room 8.6   room available                     lining THR203,ALA297,SER202
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 14 here.
+   input  analog both face       input -> analog   typing on each side
+   O1P    O3P    HIS265.ND1       2.88 ->  2.83   input: SALT BRIDGE to HIS265.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+   C5A    C5A    GLY261.N         3.55 ->  3.44   input: polar/apolar packing
+   C5     C5     GLY295.O         3.51 ->  3.38   input: polar/apolar packing
+   C6     C6     ILE296.CG2       3.20 ->  3.22   input: hydrophobic contact
+   N1     N1     SER341.OG        2.71 ->  2.73   input: H-bond, good geometry
+   C2     C2     SER341.OG        3.46 ->  3.44   input: polar/apolar packing
+   C2A    C2A    ASN155.ND2       3.03 ->  3.12   input: polar/apolar packing
+   C3     C3     ASN155.ND2       3.41 ->  3.58   input: polar/apolar packing
+   O3     O3     ASN155.ND2       2.40 ->  2.66   input: H-bond, good geometry
+   C4     C4     GLY295.O         3.60 ->  3.39   input: polar/apolar packing
+   CA     CA     GLN224.OE1       3.50 ->  3.62   input: polar/apolar packing
+   C      C      SER153.OG        3.01 ->  3.26   input: polar/apolar packing
+   O      O      THR152.OG1       2.54 ->  2.72   input: H-bond, good geometry
+   OG     OG     SER153.OG        3.33 ->  3.21   input: H-bond, good geometry
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  25 of 25 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   O2P    O  O3P        conserved  GLY261.N        A      2.85   121 H-bond, good geometry
+   P      P  P          conserved  HIS265.ND1      A      3.48     - polar/apolar packing
+   O3P    O  O1P        conserved  HIS265.ND1      A      2.83     - SALT BRIDGE to HIS265.ND1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+   O1P    O  O2P        conserved  THR262.OG1      A      2.93   103 H-bond, good geometry
+   O4P    O  O4P        conserved  HIS265.CE1      A      3.02     - polar/apolar packing
+   C5A    C  C5A        conserved  GLY261.N        A      3.44     - polar/apolar packing
+   C5     C  C5         conserved  GLY295.O        A      3.38     - polar/apolar packing
+   C6     C  C6         conserved  ILE296.CG2      A      3.22     - hydrophobic contact
+   N1     N  N1         conserved  SER341.OG       A      2.73   128 H-bond, good geometry
+   C2     C  C2         conserved  SER341.OG       A      3.44     - polar/apolar packing
+   C2A    C  C2A        conserved  ASN155.ND2      A      3.12     - polar/apolar packing
+   C3     C  C3         conserved  ASN155.ND2      A      3.58     - polar/apolar packing
+   O3     O  O3         conserved  ASN155.ND2      A      2.66   122 H-bond, good geometry
+   C4     C  C4         conserved  GLY295.O        A      3.39     - polar/apolar packing
+   C4A    C  C4A        conserved  GLY295.O        A      3.79     - polar/apolar packing
+   N      N  N          conserved  GLY295.O        A      3.66     - polar/apolar packing
+   CA     C  CA         conserved  GLN224.OE1      A      3.62     - polar/apolar packing
+   C      C  C          conserved  SER153.OG       A      3.26     - polar/apolar packing
+   OXT    O  OXT        conserved  ASN155.N        A      2.99   156 H-bond, good geometry
+   O      O  O          conserved  THR152.OG1      A      2.72   106 H-bond, good geometry
+   CB     C  CB         conserved  GLN224.NE2      A      3.57     - polar/apolar packing
+   OG     O  OG         conserved  SER153.OG       A      3.21   122 H-bond, good geometry
+   C1A    C  -          NEW        TYR225.OH       A      3.49     - polar/apolar packing
+   OAC    O  -          NEW        TYR225.OH       A      2.66   124 H-bond, good geometry
+   C3A    C  -          NEW        THR203.CG2      A      3.38     - hydrophobic contact
+
+====================================================================================================
+PAIR 9GPO A1INU->A1INS   target Q13451   tanimoto 0.723   analogue crystal 9GPU
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1cc2cc(c1OC)OC[C@H](C)Cn1cc(nn1)CCCOC(=O)[C@@H]1CCCCN1C(=O)[C@H]2C1CCCCC1
+ATOM TABLE COVERAGE: 41 of 41 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C1    C  TYR113.OH       A      3.46     - |   0     - 7 apolar, 4 polar, net charge +0  0.25 partly enclosed | polar/apolar packing
+C10   C  ASP68.OD1       A      4.38     - |   0     - 1 apolar, 2 polar, net charge +0  0.75 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.38 A away)
+C11   C  ARG73.NH1       A      3.52     - |   0     - 2 apolar, 4 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+C12   C  ARG73.NH2       A      4.01     - |   0     - 1 apolar, 3 polar, net charge +1  0.69 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.01 A away)
+C13   C  TYR57.OH        A      3.71     - |   0     - 1 apolar, 1 polar, net charge +0  0.56 solvent-facing | polar/apolar packing
+C14   C  PHE77.CE1       A      3.88     - |   0     - 2 apolar, 0 polar, net charge +0  0.78 solvent-facing | hydrophobic contact
+C15   C  PHE77.CZ        A      3.91     - |   0     - 2 apolar, 0 polar, net charge +0  0.66 solvent-facing | hydrophobic contact
+C16   C  SER115.OG       B      3.41     - |   0     - 0 apolar, 1 polar, net charge +0  0.66 solvent-facing | polar/apolar packing
+C17   C  TYR113.OH       A      3.71     - |   0     - 0 apolar, 2 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+C18   C  TYR113.OH       A      3.15     - |   0     - 5 apolar, 2 polar, net charge +0  0.41 partly enclosed | polar/apolar packing
+C19   C  TYR113.OH       A      3.69     - |   0     - 4 apolar, 1 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+C2    C  LYS121.CD       A      3.84     - |   0     - 2 apolar, 1 polar, net charge +1  0.56 solvent-facing | hydrophobic contact
+C20   C  TRP90.CE2       A      3.37     - |   0     - 13 apolar, 1 polar, net charge +0  0.19 buried         | hydrophobic contact
+C21   C  TRP90.CZ2       A      3.61     - |   0     - 9 apolar, 1 polar, net charge +0  0.25 partly enclosed | hydrophobic contact
+C22   C  TYR57.CZ        A      3.43     - |   0     - 11 apolar, 1 polar, net charge +0  0.28 partly enclosed | hydrophobic contact
+C23   C  TYR57.OH        A      3.69     - |   0     - 3 apolar, 2 polar, net charge -1  0.50 solvent-facing | polar/apolar packing
+C24   C  TYR113.OH       A      3.46     - |   0     - 3 apolar, 1 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+C25   C  ASP68.OD2       A      3.67     - |   0     - 0 apolar, 2 polar, net charge -1  0.56 solvent-facing | polar/apolar packing
+C26   C  ILE122.CD1      A      4.17     - |   0     - 1 apolar, 1 polar, net charge -1  0.47 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.17 A away)
+C27   C  PHE130.CZ       A      3.72     - |   0     - 5 apolar, 0 polar, net charge +0  0.25 partly enclosed | hydrophobic contact
+C28   C  LYS60.N         A      3.86     - |   0     - 6 apolar, 4 polar, net charge +1  0.16 buried         | polar/apolar packing
+C29   C  LYS66.O         A      3.80     - |   0     - 7 apolar, 4 polar, net charge +1  0.28 partly enclosed | polar/apolar packing
+C3    C  TYR113.OH       A      3.51     - |   0     - 2 apolar, 1 polar, net charge +1  0.50 solvent-facing | polar/apolar packing
+C30   C  ILE122.CD1      A      3.76     - |   0     - 5 apolar, 0 polar, net charge +1  0.34 partly enclosed | hydrophobic contact
+C31   C  ASP68.CB        A      3.87     - |   0     - 4 apolar, 1 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+C4    C  ASP68.OD2       A      3.92     - |   0     - 0 apolar, 2 polar, net charge -1  0.75 solvent-facing | polar/apolar packing
+C5    C  ASP68.OD2       A      3.27     - |   0     - 1 apolar, 1 polar, net charge -1  0.66 solvent-facing | polar/apolar packing
+C6    C  ASP68.OD2       A      4.29     - |   0     - 2 apolar, 1 polar, net charge +0  0.72 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.29 A away)
+C7    C  LYS121.CE       A      3.90     - |   0     - 2 apolar, 0 polar, net charge +1  0.72 solvent-facing | hydrophobic contact
+C8    C  SER115.OG       B      3.76     - |   3  3.36 1 apolar, 1 polar, net charge +0  0.72 solvent-facing | polar/apolar packing
+C9    C  ASP68.OD1       A      3.85     - |   1  3.23 1 apolar, 2 polar, net charge -1  0.69 solvent-facing | polar/apolar packing
+N1    N  TYR57.OH        A      4.32     - |   0     - 0 apolar, 1 polar, net charge +0  0.66 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.32 A away)
+N2    N  PHE77.CE1       A      4.59     - |   1  2.76 0 apolar, 0 polar, net charge +0  0.88 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.59 A away)
+N3    N  PHE77.CE1       A      5.01     - |   1  2.76 0 apolar, 0 polar, net charge +0  0.91 solvent-facing | no contact within 4.0 A (nearest protein atom is 5.01 A away)
+N4    N  PHE130.CZ       A      3.83     - |   0     - 2 apolar, 1 polar, net charge +0  0.50 solvent-facing | polar/apolar packing
+      polar partner TYR113.OH        3.93 A  -     | polar/apolar packing
+O1    O  LYS121.CD       A      3.94     - |   1  2.83 3 apolar, 3 polar, net charge +1  0.44 partly enclosed | polar/apolar packing
+O2    O  LYS121.CE       A      3.72     - |   2  2.81 2 apolar, 0 polar, net charge +1  0.72 solvent-facing | polar/apolar packing
+O3    O  ASP68.OD2       A      4.55     - |   1  2.76 0 apolar, 0 polar, net charge +0  0.69 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.55 A away)
+O4    O  TYR113.OH       A      3.16   100 |   0     - 0 apolar, 1 polar, net charge +0  0.56 solvent-facing | H-bond, good geometry
+O5    O  ILE87.N         A      2.96   155 |   0     - 9 apolar, 2 polar, net charge +0  0.28 partly enclosed | H-bond, good geometry
+O6    O  TYR113.OH       A      2.63   122 |   0     - 4 apolar, 1 polar, net charge +0  0.44 partly enclosed | H-bond, good geometry
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (41 -> 42)
+analogue SMILES: COc1cc2cc(c1OC)OCC[C@H](C)n1cc(nn1)CCCCOC(=O)[C@@H]1CCCCN1C(=O)[C@H]2C1CCCCC1
+*** THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS. The edited atoms form 2 separate groups, and the nearest atoms of two of them are 6 bonds apart in the molecule -- too far to be one contiguous change. One sentence cannot cover both: describe the change with the larger pocket consequence and say nothing about the other, or reject.
+
+*** A STEREOCENTRE COULD NOT BE COMPARED ACROSS THE EDIT: C10. The atom map does not connect it to a stereocentre in the analogue, so whether its configuration is retained, inverted or destroyed is UNKNOWN from this evidence. Do not state or imply either.
+
+
+*** SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C27, C28, C30, C31 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them. A row saying one of these moved to a different residue may be a relabelling rather than a change in pose -- two chemically identical rings can come back mapped crosswise, which reads as the rings swapping sub-pockets when nothing moved. Do not build a claim on which individual one of these atoms went where. THE MAPPING FOR C27, C28, C30, C31 IS A PERMUTATION WITHIN ITS SYMMETRY CLASS: those atoms face the same set of residues in both crystals but are assigned to them differently, which is relabelling, not motion. A conserved row on one of them is NOT a measurement of the same contact on both sides.
+
+
+
+*** THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN. 39 of 41 contacts are chain A; the rest come from chain(s) B (SER115). The target annotation names ONE protein, so a minority chain may be a second copy in the lattice, the other half of a biological dimer, or a bound peptide from a different protein entirely -- the evidence cannot tell you which. Do not describe a residue from a minority chain as pocket wall or as a growth direction without saying it is on another chain.
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C11    CHANGED                                                            room 0.0   not in a pocket - open to solvent  lining -
+   C12    ATTACHMENT POINT (new group added here)                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.69), so a group grown here need not touch the protein at all lining PHE77,VAL78
+   C17    ATTACHMENT POINT (new group added here)                            room 4.4   4.4 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.47), so a group grown here need not touch the protein at all lining SER115
+   O4     ATTACHMENT POINT (new group added here)                            room 2.6   2.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.56), so a group grown here need not touch the protein at all lining TYR113
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 21 here.
+   input  analog both face       input -> analog   typing on each side
+   C4     C4     ASP68.OD2        3.92 ->  3.94   input: polar/apolar packing
+   C5     C5     ASP68.OD2        3.27 ->  3.34   input: polar/apolar packing
+   C7     C7     LYS121.CE        3.90 ->  3.94   input: hydrophobic contact
+   C8     C8     SER115.OG        3.76 ->  3.50   input: polar/apolar packing
+   C3     C3     TYR113.OH        3.51 ->  3.55   input: polar/apolar packing
+   C1     C1     TYR113.OH        3.46 ->  3.46   input: polar/apolar packing
+   C2     C2     LYS121.CD        3.84 ->  3.96   input: hydrophobic contact
+   O2     O2     LYS121.CE        3.72 ->  3.94   input: polar/apolar packing
+   C16    C16    SER115.OG        3.41 ->  3.45   input: polar/apolar packing
+   O4     O4     TYR113.OH        3.16 ->  2.91   input: H-bond, good geometry
+                                                  analogue: polar contact, geometry poor
+        !! NOT THE SAME INTERACTION: the input side is H-bond and the analogue side is contact. The two atoms are in contact in both crystals, which is what "conserved" means -- it does NOT mean the interaction survived. Do not write that this H-bond is retained.
+   C18    C19    TYR113.OH        3.15 ->  3.15   input: polar/apolar packing
+   O5     O5     ILE87.N          2.96 ->  2.94   input: H-bond, good geometry
+   C19    C20    TYR113.OH        3.69 ->  3.65   input: polar/apolar packing
+   C20    C21    TRP90.CE2        3.37 ->  3.37   input: hydrophobic contact
+   C21    C22    TRP90.CZ2        3.61 ->  3.65   input: hydrophobic contact
+   C22    C23    TYR57.CZ         3.43 ->  3.50   input: hydrophobic contact
+   C23    C24    TYR57.OH         3.69 ->  3.73   input: polar/apolar packing
+   C24    C25    TYR113.OH        3.46 ->  3.42   input: polar/apolar packing
+   O6     O6     TYR113.OH        2.63 ->  2.67   input: H-bond, good geometry
+   C25    C26    ASP68.OD2        3.67 ->  3.60   input: polar/apolar packing
+   C29    C30    LYS66.O          3.80 ->  3.89   input: polar/apolar packing
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  42 of 42 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C4     C  C4         conserved  ASP68.OD2       A      3.94     - polar/apolar packing
+   C14    C  C14        conserved  -               -      4.24     - no contact within 4.0 A (nearest protein atom is 4.24 A away)
+   C5     C  C5         conserved  ASP68.OD2       A      3.34     - polar/apolar packing
+   C6     C  C6         conserved  -               -      4.40     - no contact within 4.0 A (nearest protein atom is 4.40 A away)
+   C11    C  C12        conserved  -               -      5.73     - no contact within 4.0 A (nearest protein atom is 5.73 A away)
+   C7     C  C7         conserved  LYS121.CE       A      3.94     - hydrophobic contact
+   C8     C  C8         conserved  SER115.OG       B      3.50     - polar/apolar packing
+   C9     C  C9         conserved  ASP68.OD2       A      3.96     - polar/apolar packing
+   C10    C  C10        conserved  -               -      4.25     - no contact within 4.0 A (nearest protein atom is 4.25 A away)
+   C12    C  -          NEW        -               -      6.21     - no contact within 4.0 A (nearest protein atom is 6.21 A away)
+   C13    C  C13        conserved  -               -      4.87     - no contact within 4.0 A (nearest protein atom is 4.87 A away)
+   N1     N  N1         conserved  -               -      5.30     - no contact within 4.0 A (nearest protein atom is 5.30 A away)
+   N2     N  N2         conserved  PHE77.CE1       A      3.69     - polar/apolar packing
+   C3     C  C3         conserved  TYR113.OH       A      3.55     - polar/apolar packing
+   N3     N  N3         conserved  -               -      4.45     - no contact within 4.0 A (nearest protein atom is 4.45 A away)
+   C1     C  C1         conserved  TYR113.OH       A      3.46     - polar/apolar packing
+   O1     O  O1         conserved  SER115.CB       B      3.84     - polar/apolar packing
+   C2     C  C2         conserved  LYS121.CD       A      3.96     - hydrophobic contact
+   O2     O  O2         conserved  LYS121.CE       A      3.94     - polar/apolar packing
+   O3     O  O3         conserved  -               -      4.68     - no contact within 4.0 A (nearest protein atom is 4.68 A away)
+   C15    C  C15        conserved  SER115.OG       B      4.00     - polar/apolar packing
+   C16    C  C16        conserved  SER115.OG       B      3.45     - polar/apolar packing
+   C17    C  C17        conserved  SER115.OG       B      3.37     - polar/apolar packing
+   C18    C  -          NEW        TYR113.OH       A      3.25     - polar/apolar packing
+   O4     O  O4         conserved  TYR113.OH       A      2.91    90 polar contact, geometry poor
+   C19    C  C18        conserved  TYR113.OH       A      3.15     - polar/apolar packing
+   O5     O  O5         conserved  ILE87.N         A      2.94   158 H-bond, good geometry
+   C20    C  C19        conserved  TYR113.OH       A      3.65     - polar/apolar packing
+   C21    C  C20        conserved  TRP90.CE2       A      3.37     - hydrophobic contact
+   C22    C  C21        conserved  TRP90.CZ2       A      3.65     - hydrophobic contact
+   C23    C  C22        conserved  TYR57.CZ        A      3.50     - hydrophobic contact
+   C24    C  C23        conserved  TYR57.OH        A      3.73     - polar/apolar packing
+   N4     N  N4         conserved  TYR113.OH       A      3.91     - polar/apolar packing
+   C25    C  C24        conserved  TYR113.OH       A      3.42     - polar/apolar packing
+   O6     O  O6         conserved  TYR113.OH       A      2.67   118 H-bond, good geometry
+   C26    C  C25        conserved  ASP68.OD2       A      3.60     - polar/apolar packing
+   C27    C  C26        conserved  -               -      4.17     - no contact within 4.0 A (nearest protein atom is 4.17 A away)
+   C28    C  C27        conserved  ASP68.CB        A      3.77     - hydrophobic contact
+   C29    C  C28        conserved  ILE122.CD1      A      3.72     - hydrophobic contact
+   C30    C  C29        conserved  LYS66.O         A      3.89     - polar/apolar packing
+   C31    C  C30        conserved  LYS60.N         A      3.89     - polar/apolar packing
+   C32    C  C31        conserved  PHE130.CZ       A      3.81     - hydrophobic contact
+
+====================================================================================================
+PAIR 8CCF UC0->UCF   target Q13451   tanimoto 0.872   analogue crystal 8CCE
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: C=CC[C@@H](C(=O)N1CCCC[C@H]1C(=O)O[C@H](CCc1ccc(OC)c(OC)c1)c1cccc(OCC(=O)O)c1)c1ccc(Cl)s1
+ATOM TABLE COVERAGE: 45 of 45 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C     C  TYR113.OH       A      3.79     - |   0     - 5 apolar, 2 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+CA    C  TYR113.OH       A      3.96     - |   0     - 3 apolar, 1 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+CAA   C  TYR113.OH       A      3.93     - |   0     - 0 apolar, 1 polar, net charge +0  0.59 solvent-facing | polar/apolar packing
+CAB   C  TYR113.OH       A      4.20     - |   0     - 2 apolar, 2 polar, net charge +0  0.66 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.20 A away)
+CAC   C  TYR113.OH       A      3.28     - |   0     - 3 apolar, 1 polar, net charge +0  0.56 solvent-facing | polar/apolar packing
+CAD   C  PHE130.CZ       A      4.00     - |   0     - 2 apolar, 0 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+CAG   C  ILE122.CD1      A      4.13     - |   0     - 4 apolar, 2 polar, net charge +1  0.28 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.13 A away)
+CAH   C  GLY59.C         A      3.62     - |   0     - 4 apolar, 4 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+CAI   C  ASP68.OD2       A      3.76     - |   0     - 5 apolar, 2 polar, net charge -1  0.34 partly enclosed | polar/apolar packing
+CAK   C  VAL86.O         A      3.69     - |   0     - 3 apolar, 3 polar, net charge +0  0.59 solvent-facing | polar/apolar packing
+CAL   C  ILE87.CG2       A      3.89     - |   0     - 2 apolar, 1 polar, net charge +0  0.59 solvent-facing | hydrophobic contact
+CAM   C  ILE87.CG2       A      4.10     - |   0     - 2 apolar, 0 polar, net charge +0  0.62 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.10 A away)
+CAN   C  GLN85.O         A      4.51     - |   0     - 0 apolar, 0 polar, net charge +0  0.72 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.51 A away)
+CAO   C  GLN85.O         A      3.33     - |   0     - 3 apolar, 4 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+CAP   C  VAL86.C         A      3.40     - |   0     - 4 apolar, 5 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+CAR   C  VAL86.O         A      3.18     - |   0     - 3 apolar, 2 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+CAT   C  TYR113.CD1      A      3.70     - |   0     - 5 apolar, 1 polar, net charge +0  0.66 solvent-facing | hydrophobic contact
+CAU   C  GLN85.O         A      4.89     - |   0     - 0 apolar, 0 polar, net charge +0  0.75 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.89 A away)
+CAV   C  TYR113.OH       A      3.60     - |   0     - 2 apolar, 1 polar, net charge +0  0.75 solvent-facing | polar/apolar packing
+CAW   C  TYR113.OH       A      3.99     - |   0     - 0 apolar, 1 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+CAX   C  GLN85.O         A      4.42     - |   0     - 0 apolar, 1 polar, net charge +0  0.66 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.42 A away)
+CAZ   C  GLN85.O         A      3.35     - |   0     - 4 apolar, 1 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+CB    C  TRP90.CE2       A      3.54     - |   0     - 11 apolar, 1 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+CBA   C  PHE77.CZ        A      3.59     - |   0     - 3 apolar, 1 polar, net charge +0  0.66 solvent-facing | hydrophobic contact
+CBB   C  PHE77.CE2       A      3.53     - |   0     - 2 apolar, 0 polar, net charge +0  0.75 solvent-facing | hydrophobic contact
+CBC   C  PHE77.CE2       A      4.05     - |   0     - 2 apolar, 0 polar, net charge +0  0.84 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.05 A away)
+CBD   C  PHE77.CE2       A      4.87     - |   0     - 0 apolar, 0 polar, net charge +0  0.81 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.87 A away)
+CBF   C  PHE77.CZ        A      3.78     - |   0     - 2 apolar, 1 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+CBG   C  VAL78.O         A      4.80     - |   0     - 0 apolar, 0 polar, net charge +0  0.69 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.80 A away)
+CBN   C  PHE77.CZ        A      3.62     - |   0     - 11 apolar, 1 polar, net charge +0  0.25 partly enclosed | hydrophobic contact
+CBO   C  TYR57.CZ        A      3.64     - |   0     - 11 apolar, 1 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+CBP   C  TYR57.OH        A      3.71     - |   0     - 4 apolar, 1 polar, net charge +0  0.53 solvent-facing | polar/apolar packing
+CBR   C  ASP68.OD2       A      4.31     - |   0     - 0 apolar, 1 polar, net charge -1  0.66 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.31 A away)
+CBS   C  ASP68.OD2       A      3.90     - |   0     - 1 apolar, 2 polar, net charge -1  0.81 solvent-facing | polar/apolar packing
+CLAJ  Cl LYS60.C         A      3.33     - |   0     - 8 apolar, 3 polar, net charge +1  0.28 partly enclosed | hydrophobic contact
+N     N  TYR113.OH       A      3.95     - |   0     - 2 apolar, 1 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+O     O  ILE87.N         A      2.90   150 |   0     - 8 apolar, 1 polar, net charge +0  0.38 partly enclosed | H-bond, good geometry
+OAE   O  TYR113.OH       A      2.57   114 |   0     - 5 apolar, 1 polar, net charge +0  0.44 partly enclosed | H-bond, good geometry
+OAQ   O  VAL86.O         A      3.49    88 |   0     - 2 apolar, 3 polar, net charge +0  0.69 solvent-facing | polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs VAL acceptor): not a hydrogen bond
+OAS   O  ILE87.CG2       A      3.97     - |   0     - 1 apolar, 1 polar, net charge +0  0.69 solvent-facing | polar/apolar packing
+OAY   O  TYR113.OH       A      3.09   110 |   0     - 2 apolar, 1 polar, net charge +0  0.53 solvent-facing | H-bond, good geometry
+OBE   O  GLN85.O         A      3.44    98 |   1  3.11 4 apolar, 1 polar, net charge +0  0.53 solvent-facing | polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs GLN acceptor): not a hydrogen bond
+OBH   O  GLN85.O         A      4.81     - |   1  2.79 0 apolar, 0 polar, net charge +0  0.94 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.81 A away)
+OBI   O  VAL78.O         A      4.66     - |   0     - 0 apolar, 0 polar, net charge +0  0.84 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.66 A away)
+SAF   S  ILE122.CD1      A      3.72     - |   0     - 3 apolar, 0 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (45 -> 44)
+analogue SMILES: CC[C@@H](C(=O)N1CCCC[C@H]1C(=O)O[C@H](CCc1ccc(OC)c(OC)c1)c1cccc(OCC(=O)O)c1)c1ccc(Cl)s1
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   CBS    CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.81), so a group grown here need not touch the protein at all lining ASP68,SER70
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 25 here.
+   input  analog both face       input -> analog   typing on each side
+   OAS    OAI    ILE87.CG2        3.97 ->  3.68   input: polar/apolar packing
+   CAL    CAB    ILE87.CG2        3.89 ->  3.81   input: hydrophobic contact
+   OAQ    OAH    VAL86.O          3.49 ->  3.57   input: polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs VAL acceptor): not a hydrogen bond
+   CAR    CAK    VAL86.O          3.18 ->  3.20   input: polar/apolar packing
+   CAP    CAF    VAL86.C          3.40 ->  3.46   input: hydrophobic contact
+   CAO    CAE    GLN85.O          3.33 ->  3.44   input: polar/apolar packing
+   CAV    CAL    TYR113.OH        3.60 ->  3.43   input: polar/apolar packing
+   CAW    CAM    TYR113.OH        3.99 ->  3.91   input: polar/apolar packing
+   CAZ    CAP    GLN85.O          3.35 ->  3.22   input: polar/apolar packing
+   CBA    CAQ    PHE77.CZ         3.59 ->  3.61   input: hydrophobic contact
+   OBE    OAU    GLN85.O          3.44 ->  3.34   input: polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs GLN acceptor): not a hydrogen bond
+   CBF    CAV    PHE77.CZ         3.78 ->  3.84   input: hydrophobic contact
+   OAY    OAN    TYR113.OH        3.09 ->  3.07   input: H-bond, good geometry
+   C      C      TYR113.OH        3.79 ->  3.72   input: polar/apolar packing
+   O      O      ILE87.N          2.90 ->  2.89   input: H-bond, good geometry
+   CA     CA     TYR113.OH        3.96 ->  3.94   input: polar/apolar packing
+   CB     CB     TRP90.CE2        3.54 ->  3.41   input: hydrophobic contact
+   CBO    CBE    TYR57.CZ         3.64 ->  3.46   input: hydrophobic contact
+   CBP    CBF    TYR57.OH         3.71 ->  3.52   input: polar/apolar packing
+   N      N      TYR113.OH        3.95 ->  3.89   input: polar/apolar packing
+   CAC    CBH    TYR113.OH        3.28 ->  3.25   input: polar/apolar packing
+   OAE    OBI    TYR113.OH        2.57 ->  2.59   input: H-bond, good geometry
+   CAA    CBL    TYR113.OH        3.93 ->  3.79   input: polar/apolar packing
+   CLAJ   CLBQ   LYS60.C          3.33 ->  3.16   input: hydrophobic contact
+   CAH    CBO    GLY59.C          3.62 ->  3.56   input: hydrophobic contact
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  44 of 44 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   CAJ    C  CAT        conserved  ALA112.O        A      3.72     - polar/apolar packing
+   OAI    O  OAS        conserved  ILE87.CG2       A      3.68     - polar/apolar packing
+   CAB    C  CAL        conserved  ILE87.CG2       A      3.81     - hydrophobic contact
+   CAC    C  CAM        conserved  -               -      4.01     - no contact within 4.0 A (nearest protein atom is 4.01 A away)
+   CAA    C  CAK        conserved  VAL86.C         A      3.68     - hydrophobic contact
+   OAH    O  OAQ        conserved  VAL86.O         A      3.57    85 polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs VAL acceptor): not a hydrogen bond
+   CAK    C  CAR        conserved  VAL86.O         A      3.20     - polar/apolar packing
+   CAF    C  CAP        conserved  VAL86.C         A      3.46     - hydrophobic contact
+   CAE    C  CAO        conserved  GLN85.O         A      3.44     - polar/apolar packing
+   CAD    C  CAN        conserved  -               -      4.58     - no contact within 4.0 A (nearest protein atom is 4.58 A away)
+   CAG    C  CAU        conserved  -               -      4.72     - no contact within 4.0 A (nearest protein atom is 4.72 A away)
+   CAL    C  CAV        conserved  TYR113.OH       A      3.43     - polar/apolar packing
+   CAM    C  CAW        conserved  TYR113.OH       A      3.91     - polar/apolar packing
+   CAO    C  CAX        conserved  -               -      4.30     - no contact within 4.0 A (nearest protein atom is 4.30 A away)
+   CAP    C  CAZ        conserved  GLN85.O         A      3.22     - polar/apolar packing
+   CAT    C  CBD        conserved  -               -      4.76     - no contact within 4.0 A (nearest protein atom is 4.76 A away)
+   CAS    C  CBC        conserved  -               -      4.01     - no contact within 4.0 A (nearest protein atom is 4.01 A away)
+   CAR    C  CBB        conserved  PHE77.CE1       A      3.51     - hydrophobic contact
+   CAQ    C  CBA        conserved  PHE77.CZ        A      3.61     - hydrophobic contact
+   OAU    O  OBE        conserved  GLN85.O         A      3.34    99 polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs GLN acceptor): not a hydrogen bond
+   CAV    C  CBF        conserved  PHE77.CZ        A      3.84     - hydrophobic contact
+   CAW    C  CBG        conserved  -               -      4.81     - no contact within 4.0 A (nearest protein atom is 4.81 A away)
+   OAY    O  OBH        conserved  -               -      4.70     - no contact within 4.0 A (nearest protein atom is 4.70 A away)
+   OAX    O  OBI        conserved  -               -      4.94     - no contact within 4.0 A (nearest protein atom is 4.94 A away)
+   OAN    O  OAY        conserved  TYR113.OH       A      3.07   108 H-bond, good geometry
+   C      C  C          conserved  TYR113.OH       A      3.72     - polar/apolar packing
+   O      O  O          conserved  ILE87.N         A      2.89   157 H-bond, good geometry
+   CA     C  CA         conserved  TYR113.OH       A      3.94     - polar/apolar packing
+   CB     C  CB         conserved  TRP90.CE2       A      3.41     - hydrophobic contact
+   CBD    C  CBN        conserved  TRP90.CZ2       A      3.63     - hydrophobic contact
+   CBE    C  CBO        conserved  TYR57.CZ        A      3.46     - hydrophobic contact
+   CBF    C  CBP        conserved  TYR57.OH        A      3.52     - polar/apolar packing
+   N      N  N          conserved  TYR113.OH       A      3.89     - polar/apolar packing
+   CBH    C  CAC        conserved  TYR113.OH       A      3.25     - polar/apolar packing
+   OBI    O  OAE        conserved  TYR113.OH       A      2.59   111 H-bond, good geometry
+   CBJ    C  CAB        conserved  -               -      4.16     - no contact within 4.0 A (nearest protein atom is 4.16 A away)
+   CBL    C  CAA        conserved  TYR113.OH       A      3.79     - polar/apolar packing
+   CBR    C  CBR        conserved  -               -      4.25     - no contact within 4.0 A (nearest protein atom is 4.25 A away)
+   CBK    C  CAD        conserved  PHE130.CE1      A      3.84     - hydrophobic contact
+   SBM    S  SAF        conserved  PHE130.CZ       A      3.89     - polar/apolar packing
+   CBN    C  CAG        conserved  -               -      4.05     - no contact within 4.0 A (nearest protein atom is 4.05 A away)
+   CLBQ   CL CLAJ       conserved  LYS60.C         A      3.16     - hydrophobic contact
+   CBO    C  CAH        conserved  GLY59.C         A      3.56     - hydrophobic contact
+   CBP    C  CAI        conserved  ASP68.CB        A      3.63     - hydrophobic contact
+
+====================================================================================================
+PAIR 9Q89 A1I4J->A1I4I   target Q86U44   tanimoto 0.500   analogue crystal 9Q8G
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: c1cc(C2(n3cc(-c4cncc(N5CCCC5)n4)nn3)COC2)ncc1N1CCC[C@@H](NCC2CC2)C1
+ATOM TABLE COVERAGE: 37 of 37 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C1    C  ASN549.OD1      A      3.60     - |   0     - 3 apolar, 2 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+C10   C  PRO397.CB       A      3.79     - |   0     - 4 apolar, 1 polar, net charge +1  0.50 solvent-facing | hydrophobic contact
+C11   C  ASP395.OD1      A      3.41     - |   0     - 3 apolar, 5 polar, net charge -1  0.34 partly enclosed | polar/apolar packing
+C12   C  ASP395.OD1      A      3.32     - |   1  3.38 3 apolar, 3 polar, net charge +0  0.53 solvent-facing | polar/apolar packing
+C13   C  HIS512.ND1      A      4.05     - |   0     - 2 apolar, 1 polar, net charge +1  0.66 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.05 A away)
+C14   C  HIS512.ND1      A      3.89     - |   0     - 4 apolar, 2 polar, net charge +1  0.50 solvent-facing | polar/apolar packing
+C15   C  TYR406.CZ       A      3.38     - |   0     - 5 apolar, 1 polar, net charge +0  0.47 solvent-facing | hydrophobic contact
+C16   C  ASP395.OD1      A      3.45     - |   0     - 2 apolar, 3 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+C17   C  ASP395.OD1      A      3.55     - |   0     - 4 apolar, 4 polar, net charge -1  0.25 partly enclosed | polar/apolar packing
+C18   C  HIS512.O        A      3.49     - |   0     - 11 apolar, 2 polar, net charge +1  0.22 partly enclosed | polar/apolar packing
+C19   C  ASP395.OD1      A      3.42     - |   0     - 10 apolar, 3 polar, net charge +1  0.12 buried         | polar/apolar packing
+C2    C  ASN549.OD1      A      3.35     - |   0     - 5 apolar, 3 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+C20   C  ASN549.ND2      A      3.34     - |   0     - 4 apolar, 3 polar, net charge +0  0.28 partly enclosed | polar/apolar packing
+C21   C  ASN549.CB       A      3.76     - |   0     - 9 apolar, 5 polar, net charge -1  0.22 partly enclosed | hydrophobic contact
+C22   C  ASP377.OD1      A      3.45     - |   0     - 5 apolar, 4 polar, net charge -1  0.22 partly enclosed | polar/apolar packing
+C23   C  ASN549.ND2      A      3.60     - |   0     - 2 apolar, 1 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+C24   C  GLY407.O        A      3.57     - |   0     - 5 apolar, 3 polar, net charge +0  0.41 partly enclosed | polar/apolar packing
+C25   C  THR408.O        A      3.64     - |   0     - 4 apolar, 3 polar, net charge +0  0.56 solvent-facing | polar/apolar packing
+C26   C  THR408.O        A      3.55     - |   0     - 3 apolar, 4 polar, net charge +1  0.31 partly enclosed | polar/apolar packing
+C27   C  LEU409.CD1      A      3.52     - |   0     - 5 apolar, 5 polar, net charge +0  0.31 partly enclosed | hydrophobic contact
+C3    C  PHE534.O        A      4.23     - |   0     - 0 apolar, 2 polar, net charge +1  0.41 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.23 A away)
+C4    C  ARG536.CG       A      3.31     - |   1  3.49 6 apolar, 4 polar, net charge +2  0.31 partly enclosed | hydrophobic contact
+C5    C  HIS512.NE2      A      3.88     - |   0     - 1 apolar, 2 polar, net charge +1  0.44 partly enclosed | polar/apolar packing
+C6    C  GLN550.OE1      A      3.61     - |   0     - 2 apolar, 4 polar, net charge +1  0.47 solvent-facing | polar/apolar packing
+C7    C  ASP395.O        A      3.55     - |   0     - 4 apolar, 4 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+C8    C  ASP395.O        A      3.11     - |   0     - 6 apolar, 6 polar, net charge +0  0.34 partly enclosed | polar/apolar packing
+C9    C  PRO397.CB       A      3.80     - |   0     - 4 apolar, 3 polar, net charge +0  0.41 partly enclosed | hydrophobic contact
+N1    N  ASN549.N        A      3.18   116 |   0     - 10 apolar, 3 polar, net charge +0  0.19 buried         | H-bond, good geometry
+N2    N  PHE534.CA       A      3.58     - |   1  3.15 7 apolar, 5 polar, net charge +0  0.25 partly enclosed | polar/apolar packing
+      polar partner ASN549.OD1       3.69 A  -     | polar/apolar packing
+N3    N  ASN549.OD1      A      3.79     - |   0     - 3 apolar, 2 polar, net charge +0  0.34 partly enclosed | polar/apolar packing
+N4    N  HIS512.NE2      A      3.87     - |   0     - 1 apolar, 1 polar, net charge +1  0.56 solvent-facing | polar/apolar packing
+N5    N  PRO397.CA       A      3.82     - |   0     - 4 apolar, 2 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+N6    N  ASP395.OD1      A      2.64     - |   1  2.67 2 apolar, 2 polar, net charge +0  0.53 solvent-facing | SALT BRIDGE to ASP395.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N7    N  ILE378.N        A      2.95   125 |   0     - 11 apolar, 4 polar, net charge -1  0.19 buried         | H-bond, good geometry
+N8    N  ASN549.ND2      A      3.21    96 |   0     - 5 apolar, 2 polar, net charge +0  0.31 partly enclosed | polar contact, geometry poor
+N9    N  LEU409.CD1      A      3.34     - |   0     - 1 apolar, 1 polar, net charge +0  0.22 partly enclosed | polar/apolar packing
+O1    O  ARG536.CG       A      3.40     - |   1  2.91 6 apolar, 3 polar, net charge +1  0.28 partly enclosed | polar/apolar packing
+      polar partner GLN550.NE2       3.55 A  92    | polar contact, geometry poor
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (37 -> 35)
+analogue SMILES: c1ncc(C2CC2)cc1-c1nnc(C2(c3ccc(N4CCC[C@@H](NCC5CC5)C4)cn3)COC2)s1
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C1     CHANGED                                                            room 6.2   room available                     lining ASN549,GLN550
+   C2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 5.6   room available                     lining ASN549,GLY407,TYR406
+   C20    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 0.0   blocked by protein                 lining -
+   C23    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 2.6   room available                     lining ASN549
+   C27    CHANGED                                                            room 5.6   room available                     lining ARG379
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 3.8   room available                     lining GLN550
+   N2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 0.0   blocked by protein                 lining -
+   N3     CHANGED                                                            room 5.6   room available                     lining ASN549,GLY407,TYR406
+   N8     CHANGED                                                            room 5.6   room available                     lining ASN549,GLY407
+   N9     CHANGED                                                            room 3.8   room available                     lining ASN549
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 15 here.
+   input  analog both face       input -> analog   typing on each side
+   C10    C13    PRO397.CB        3.79 ->  3.90   input: hydrophobic contact
+   C22    C5     ASP377.OD1       3.45 ->  3.42   input: polar/apolar packing
+   C8     C15    ASP395.O         3.11 ->  3.09   input: polar/apolar packing
+   C16    C22    ASP395.OD1       3.45 ->  3.61   input: polar/apolar packing
+   C17    C23    ASP395.OD1       3.55 ->  3.62   input: polar/apolar packing
+   N7     N1     ILE378.N         2.95 ->  2.86   input: H-bond, good geometry
+   C20    C7     ASN549.ND2       3.34 ->  3.33   input: polar/apolar packing
+   C2     C9     ASN549.OD1       3.35 ->  3.47   input: polar/apolar packing
+   N1     N3     ASN549.N         3.18 ->  3.15   input: H-bond, good geometry
+   N5     N5     PRO397.CA        3.82 ->  3.84   input: polar/apolar packing
+   C11    C17    ASP395.OD1       3.41 ->  3.34   input: polar/apolar packing
+   C12    C18    ASP395.OD1       3.32 ->  3.38   input: polar/apolar packing
+   N6     N6     ASP395.OD1       2.64 ->  2.75   input: SALT BRIDGE to ASP395.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+   C19    C25    ASP395.OD1       3.42 ->  3.49   input: polar/apolar packing
+   C6     C26    GLN550.OE1       3.61 ->  3.54   input: polar/apolar packing
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  35 of 35 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C13    C  C10        conserved  PRO397.CB       A      3.90     - hydrophobic contact
+   C1     C  C26        conserved  -               -      4.25     - no contact within 4.0 A (nearest protein atom is 4.25 A away)
+   C2     C  C24        conserved  LEU409.CD1      A      3.15     - hydrophobic contact
+   C3     C  C25        conserved  LEU409.CD1      A      3.50     - hydrophobic contact
+   C4     C  C23        conserved  LEU409.CD1      A      3.72     - hydrophobic contact
+   C5     C  C22        conserved  ASP377.OD1      A      3.42     - polar/apolar packing
+   C6     C  C21        conserved  ILE378.N        A      3.79     - polar/apolar packing
+   C14    C  C9         conserved  HIS512.CE1      A      3.97     - hydrophobic contact
+   C15    C  C8         conserved  ASP395.O        A      3.09     - polar/apolar packing
+   C16    C  C7         conserved  PHE534.O        A      3.35     - polar/apolar packing
+   C22    C  C16        conserved  ASP395.OD1      A      3.61     - polar/apolar packing
+   C23    C  C17        conserved  ASP395.OD1      A      3.62     - polar/apolar packing
+   C24    C  C18        conserved  GLU481.CG       A      3.80     - hydrophobic contact
+   C27    C  C4         conserved  PHE534.O        A      3.28     - polar/apolar packing
+   N1     N  N7         conserved  ILE378.N        A      2.86   125 H-bond, good geometry
+   C7     C  C20        conserved  ASN549.ND2      A      3.33     - polar/apolar packing
+   C8     C  -          NEW        ASN549.ND2      A      3.30     - polar/apolar packing
+   C9     C  C2         conserved  ASN549.OD1      A      3.47     - polar/apolar packing
+   S1     S  -          NEW        ASN549.OD1      A      3.87     - polar/apolar packing
+   C10    C  -          NEW        ASN549.OD1      A      3.79     - polar/apolar packing
+   N2     N  N2         conserved  ASN549.OD1      A      3.56    72 polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs ASN acceptor): not a hydrogen bond
+   N3     N  N1         conserved  ASN549.N        A      3.15   124 H-bond, good geometry
+   C11    C  C3         conserved  PHE534.O        A      4.00     - polar/apolar packing
+   C12    C  C5         conserved  HIS512.CE1      A      3.89     - hydrophobic contact
+   N4     N  N4         conserved  HIS512.CE1      A      3.86     - polar/apolar packing
+   N5     N  N5         conserved  PRO397.CA       A      3.84     - polar/apolar packing
+   C17    C  C11        conserved  ASP395.OD1      A      3.34     - polar/apolar packing
+   C18    C  C12        conserved  ASP395.OD1      A      3.38     - polar/apolar packing
+   C19    C  C13        conserved  -               -      4.20     - no contact within 4.0 A (nearest protein atom is 4.20 A away)
+   C20    C  C14        conserved  TYR406.OH       A      3.78     - polar/apolar packing
+   C21    C  C15        conserved  TYR406.OH       A      3.30     - polar/apolar packing
+   N6     N  N6         conserved  ASP395.OD1      A      2.75     - SALT BRIDGE to ASP395.OD1 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+   C25    C  C19        conserved  ASP395.OD1      A      3.49     - polar/apolar packing
+   C26    C  C6         conserved  GLN550.OE1      A      3.54     - polar/apolar packing
+   O1     O  O1         conserved  ARG536.NH1      A      3.31    90 polar contact, geometry poor
+
+====================================================================================================
+PAIR 7P5I 5X9->5RB   target Q9Z2X8   tanimoto 0.679   analogue crystal 7P5P
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)C(=O)c1cccc(-c2cccc(-n3ncc(C(=O)O)c3[C@@H]3C[C@H]3c3cn(C)nn3)c2)c1
+ATOM TABLE COVERAGE: 34 of 34 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C1    C  TYR572.CD2      A      3.77     - |   0     - 8 apolar, 0 polar, net charge +0  0.59 solvent-facing | hydrophobic contact
+C10   C  ALA556.CB       A      4.01     - |   0     - 2 apolar, 2 polar, net charge +1  0.44 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.01 A away)
+C11   C  ALA556.CB       A      3.73     - |   0     - 1 apolar, 2 polar, net charge +1  0.53 solvent-facing | hydrophobic contact
+C12   C  ALA556.CB       A      3.72     - |   0     - 4 apolar, 2 polar, net charge +1  0.44 partly enclosed | hydrophobic contact
+C13   C  ALA556.CB       A      3.65     - |   0     - 5 apolar, 0 polar, net charge +1  0.38 partly enclosed | hydrophobic contact
+C14   C  ARG415.CG       A      3.90     - |   0     - 5 apolar, 0 polar, net charge +1  0.28 partly enclosed | hydrophobic contact
+C15   C  ARG415.CG       A      3.69     - |   0     - 5 apolar, 0 polar, net charge +1  0.38 partly enclosed | hydrophobic contact
+C16   C  ARG415.CG       A      3.66     - |   0     - 5 apolar, 2 polar, net charge +1  0.41 partly enclosed | hydrophobic contact
+C17   C  ARG415.NE       A      3.32     - |   0     - 4 apolar, 3 polar, net charge +1  0.50 solvent-facing | polar/apolar packing
+C20   C  SER508.OG       A      3.11     - |   0     - 7 apolar, 5 polar, net charge +1  0.25 partly enclosed | polar/apolar packing
+C21   C  SER508.OG       A      3.41     - |   0     - 1 apolar, 2 polar, net charge +1  0.25 partly enclosed | polar/apolar packing
+C22   C  ARG483.NH2      A      3.40     - |   0     - 3 apolar, 4 polar, net charge +2  0.38 partly enclosed | polar/apolar packing
+C25   C  ARG415.NH1      A      3.37     - |   1  3.48 1 apolar, 2 polar, net charge +1  0.44 partly enclosed | polar/apolar packing
+C26   C  ARG415.NH1      A      3.95     - |   1  3.19 1 apolar, 1 polar, net charge +1  0.47 solvent-facing | polar/apolar packing
+C27   C  SER555.OG       A      3.65     - |   0     - 2 apolar, 2 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+C28   C  TYR525.CB       A      3.72     - |   0     - 4 apolar, 2 polar, net charge +0  0.47 solvent-facing | hydrophobic contact
+C29   C  TYR525.CG       A      3.54     - |   0     - 6 apolar, 1 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+C3    C  TYR334.CE2      A      4.59     - |   0     - 0 apolar, 0 polar, net charge +0  0.75 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.59 A away)
+C30   C  TYR525.CD2      A      3.46     - |   0     - 7 apolar, 0 polar, net charge +0  0.53 solvent-facing | hydrophobic contact
+C32   C  TYR525.CZ       A      3.46     - |   0     - 5 apolar, 2 polar, net charge +0  0.59 solvent-facing | hydrophobic contact
+C4    C  SER602.OG       A      3.40     - |   0     - 3 apolar, 1 polar, net charge +0  0.50 solvent-facing | polar/apolar packing
+C6    C  SER602.OG       A      3.44     - |   0     - 2 apolar, 1 polar, net charge +0  0.53 solvent-facing | polar/apolar packing
+C7    C  TYR334.CD2      A      3.53     - |   0     - 5 apolar, 1 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+C8    C  SER363.OG       A      3.77     - |   0     - 5 apolar, 2 polar, net charge +0  0.34 partly enclosed | polar/apolar packing
+C9    C  SER363.OG       A      4.24     - |   1  3.39 2 apolar, 4 polar, net charge +1  0.28 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.24 A away)
+N18   N  ARG415.NH1      A      3.39   103 |   0     - 5 apolar, 2 polar, net charge +1  0.38 partly enclosed | H-bond, good geometry
+N19   N  GLY462.CA       A      3.33     - |   0     - 8 apolar, 6 polar, net charge +1  0.31 partly enclosed | polar/apolar packing
+      polar partner ARG415.NH1       3.61 A  -     | polar/apolar packing
+N2    N  PHE577.CE2      A      4.36     - |   0     - 1 apolar, 0 polar, net charge +0  0.62 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.36 A away)
+N31   N  TYR525.CE1      A      3.66     - |   0     - 6 apolar, 2 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+      polar partner GLN530.NE2       3.90 A  -     | polar/apolar packing
+N33   N  GLN530.NE2      A      3.00   123 |   0     - 12 apolar, 2 polar, net charge +0  0.31 partly enclosed | H-bond, good geometry
+N34   N  SER555.OG       A      2.66   122 |   0     - 8 apolar, 2 polar, net charge +0  0.34 partly enclosed | H-bond, good geometry
+O23   O  ARG483.NH2      A      2.68     - |   1  2.75 3 apolar, 3 polar, net charge +2  0.44 partly enclosed | SALT BRIDGE to ARG483.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O24   O  SER508.OG       A      2.72   115 |   0     - 7 apolar, 3 polar, net charge +1  0.25 partly enclosed | H-bond, good geometry
+O5    O  SER602.OG       A      2.69   115 |   0     - 7 apolar, 1 polar, net charge +0  0.38 partly enclosed | H-bond, good geometry
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue adds 6 heavy atoms to the input molecule (34 -> 40)
+analogue SMILES: CCC[C@@H]1CCCCN1C(=O)c1cccc(-c2cccc(-n3ncc(C(=O)O)c3[C@@H]3C[C@H]3c3cn(C)nn3)c2)c1
+
+*** the edit changes the NUMBER of stereocentres (2 -> 3).
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C1     CHANGED                                                            room 4.4   4.4 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.59), so a group grown here need not touch the protein at all lining TYR572,ARG415
+   C3     CHANGED                                                            room 6.2   6.2 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.75), so a group grown here need not touch the protein at all lining TYR334,ASN382
+   C4     ATTACHMENT POINT (new group added here)                            room 5.0   5.0 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.50), so a group grown here need not touch the protein at all lining ARG415
+   N2     CHANGED                                                            room 6.8   6.8 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.62), so a group grown here need not touch the protein at all lining TYR334
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 26 here.
+   input  analog both face       input -> analog   typing on each side
+   C4     C10    SER602.OG        3.40 ->  3.43   input: polar/apolar packing
+   C6     C12    SER602.OG        3.44 ->  3.44   input: polar/apolar packing
+   C8     C14    SER363.OG        3.77 ->  3.70   input: polar/apolar packing
+   C13    C19    ALA556.CB        3.65 ->  3.59   input: hydrophobic contact
+   C15    C21    ARG415.CG        3.69 ->  3.70   input: hydrophobic contact
+   C17    C23    ARG415.NE        3.32 ->  3.43   input: polar/apolar packing
+   C20    C26    SER508.OG        3.11 ->  3.05   input: polar/apolar packing
+   C21    C27    SER508.OG        3.41 ->  3.42   input: polar/apolar packing
+   O23    O30    ARG483.NH2       2.68 ->  2.76   input: SALT BRIDGE to ARG483.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+   C25    C31    ARG415.NH1       3.37 ->  3.42   input: polar/apolar packing
+   C29    C35    TYR525.CG        3.54 ->  3.54   input: hydrophobic contact
+   C30    C36    TYR525.CD2       3.46 ->  3.51   input: hydrophobic contact
+   C32    C38    TYR525.CZ        3.46 ->  3.51   input: hydrophobic contact
+   O5     O11    SER602.OG        2.69 ->  2.66   input: H-bond, good geometry
+   C11    C17    ALA556.CB        3.73 ->  3.71   input: hydrophobic contact
+   C12    C18    ALA556.CB        3.72 ->  3.62   input: hydrophobic contact
+   C14    C20    ARG415.CG        3.90 ->  3.91   input: hydrophobic contact
+   N18    N24    ARG415.NH1       3.39 ->  3.47   input: H-bond, good geometry
+   N19    N25    GLY462.CA        3.33 ->  3.35   input: polar/apolar packing
+   O24    O29    SER508.OG        2.72 ->  2.74   input: H-bond, good geometry
+   C26    C32    ARG415.NH1       3.95 ->  3.94   input: polar/apolar packing
+   C27    C33    SER555.OG        3.65 ->  3.70   input: polar/apolar packing
+   C28    C34    TYR525.CB        3.72 ->  3.68   input: hydrophobic contact
+   N31    N37    TYR525.CE1       3.66 ->  3.61   input: polar/apolar packing
+   N33    N39    GLN530.NE2       3.00 ->  2.98   input: H-bond, good geometry
+   N34    N40    SER555.OG        2.66 ->  2.62   input: H-bond, good geometry
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  40 of 40 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C1     C  -          NEW        TYR334.CZ       A      3.98     - hydrophobic contact
+   C2     C  -          NEW        TYR334.CE2      A      3.82     - hydrophobic contact
+   C3     C  -          NEW        -               -      4.50     - no contact within 4.0 A (nearest protein atom is 4.50 A away)
+   C5     C  -          NEW        ARG415.NH2      A      3.69     - polar/apolar packing
+   C6     C  -          NEW        -               -      4.88     - no contact within 4.0 A (nearest protein atom is 4.88 A away)
+   C7     C  -          NEW        TYR572.CD2      A      3.50     - hydrophobic contact
+   C8     C  -          NEW        TYR572.CD2      A      3.86     - hydrophobic contact
+   C10    C  C4         conserved  SER602.OG       A      3.43     - polar/apolar packing
+   C12    C  C6         conserved  SER602.OG       A      3.44     - polar/apolar packing
+   C13    C  C7         conserved  SER602.OG       A      3.56     - polar/apolar packing
+   C14    C  C8         conserved  SER363.OG       A      3.70     - polar/apolar packing
+   C15    C  C9         conserved  -               -      4.23     - no contact within 4.0 A (nearest protein atom is 4.23 A away)
+   C16    C  C10        conserved  ALA556.CB       A      3.90     - hydrophobic contact
+   C19    C  C13        conserved  ALA556.CB       A      3.59     - hydrophobic contact
+   C21    C  C15        conserved  ARG415.CG       A      3.70     - hydrophobic contact
+   C22    C  C16        conserved  ARG415.CD       A      3.62     - hydrophobic contact
+   C23    C  C17        conserved  ARG415.NE       A      3.43     - polar/apolar packing
+   C26    C  C20        conserved  SER508.OG       A      3.05     - polar/apolar packing
+   C27    C  C21        conserved  SER508.OG       A      3.42     - polar/apolar packing
+   C28    C  C22        conserved  SER508.OG       A      3.47     - polar/apolar packing
+   O30    O  O23        conserved  ARG483.NH2      A      2.76     - SALT BRIDGE to ARG483.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+   C31    C  C25        conserved  ARG415.NH1      A      3.42     - polar/apolar packing
+   C35    C  C29        conserved  TYR525.CG       A      3.54     - hydrophobic contact
+   C36    C  C30        conserved  TYR525.CD2      A      3.51     - hydrophobic contact
+   C38    C  C32        conserved  TYR525.CZ       A      3.51     - hydrophobic contact
+   C4     C  -          NEW        ARG415.NH2      A      3.93     - polar/apolar packing
+   N9     N  -          NEW        -               -      4.54     - no contact within 4.0 A (nearest protein atom is 4.54 A away)
+   O11    O  O5         conserved  SER602.OG       A      2.66   119 H-bond, good geometry
+   C17    C  C11        conserved  ALA556.CB       A      3.71     - hydrophobic contact
+   C18    C  C12        conserved  ALA556.CB       A      3.62     - hydrophobic contact
+   C20    C  C14        conserved  ARG415.CG       A      3.91     - hydrophobic contact
+   N24    N  N18        conserved  ARG415.NH1      A      3.47   102 H-bond, good geometry
+   N25    N  N19        conserved  GLY462.CA       A      3.35     - polar/apolar packing
+   O29    O  O24        conserved  SER508.OG       A      2.74   116 H-bond, good geometry
+   C32    C  C26        conserved  ARG415.NH1      A      3.94     - polar/apolar packing
+   C33    C  C27        conserved  SER555.OG       A      3.70     - polar/apolar packing
+   C34    C  C28        conserved  TYR525.CB       A      3.68     - hydrophobic contact
+   N37    N  N31        conserved  TYR525.CE1      A      3.61     - polar/apolar packing
+   N39    N  N33        conserved  GLN530.NE2      A      2.98   118 H-bond, good geometry
+   N40    N  N34        conserved  SER555.OG       A      2.62   122 H-bond, good geometry
+
+====================================================================================================
+PAIR 5SFB IK0->IGO   target Q9Y233   tanimoto 0.541   analogue crystal 5SEQ
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNC(=O)c1cc(CCc2nc(N3CCCC3)nn2C)nn2c(C)c(C)nc12
+ATOM TABLE COVERAGE: 28 of 28 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C1    C  PHE729.CE1      A      3.35     - |   0     - 7 apolar, 0 polar, net charge +0  0.44 partly enclosed | hydrophobic contact
+C11   C  ILE692.CD1      A      3.62     - |   0     - 5 apolar, 0 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+C12   C  PHE729.CE2      A      3.69     - |   1  3.36 5 apolar, 0 polar, net charge +0  0.25 partly enclosed | hydrophobic contact
+C14   C  LEU675.O        A      3.73     - |   0     - 9 apolar, 3 polar, net charge +0  0.25 partly enclosed | polar/apolar packing
+C15   C  GLN726.OE1      A      3.45     - |   1  3.45 4 apolar, 2 polar, net charge +0  0.25 partly enclosed | polar/apolar packing
+C16   C  TYR693.OH       A      3.47     - |   0     - 4 apolar, 3 polar, net charge +0  0.28 partly enclosed | polar/apolar packing
+C17   C  TYR693.OH       A      3.35     - |   0     - 6 apolar, 4 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+C18   C  TYR693.OH       A      3.40     - |   0     - 5 apolar, 3 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+C2    C  PHE696.CE2      A      3.53     - |   0     - 6 apolar, 1 polar, net charge +0  0.41 partly enclosed | hydrophobic contact
+C21   C  GLY725.CA       A      3.40     - |   0     - 6 apolar, 3 polar, net charge +0  0.41 partly enclosed | hydrophobic contact
+C23   C  GLY725.O        A      3.98     - |   0     - 2 apolar, 2 polar, net charge +0  0.53 solvent-facing | polar/apolar packing
+C25   C  MET713.N        A      3.80     - |   1  3.29 4 apolar, 2 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+C26   C  PRO712.O        A      3.64     - |   0     - 6 apolar, 4 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+C27   C  LYS718.O        A      3.45     - |   0     - 7 apolar, 4 polar, net charge +0  0.19 buried         | polar/apolar packing
+C28   C  TYR693.OH       A      3.73     - |   0     - 6 apolar, 5 polar, net charge -1  0.16 buried         | polar/apolar packing
+C3    C  GLN726.NE2      A      3.77     - |   0     - 5 apolar, 3 polar, net charge +0  0.22 partly enclosed | polar/apolar packing
+C5    C  PHE729.CE1      A      3.51     - |   0     - 4 apolar, 0 polar, net charge +0  0.53 solvent-facing | hydrophobic contact
+C8    C  LEU635.CD2      A      3.82     - |   1  3.50 4 apolar, 0 polar, net charge +0  0.53 solvent-facing | hydrophobic contact
+C9    C  PHE729.CZ       A      3.29     - |   0     - 7 apolar, 0 polar, net charge +0  0.38 partly enclosed | hydrophobic contact
+N10   N  PHE729.CE2      A      3.66     - |   0     - 8 apolar, 1 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+N13   N  PHE729.CZ       A      3.34     - |   1  2.72 5 apolar, 0 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+N19   N  GLY725.O        A      3.62     - |   1  3.29 4 apolar, 2 polar, net charge +0  0.50 solvent-facing | polar/apolar packing
+N20   N  GLY725.CA       A      3.74     - |   1  2.49 5 apolar, 2 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+N22   N  TYR693.OH       A      2.64   116 |   0     - 7 apolar, 4 polar, net charge +0  0.38 partly enclosed | H-bond, good geometry
+N24   N  MET713.CA       A      3.61     - |   0     - 5 apolar, 3 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+N4    N  GLN726.NE2      A      3.10   111 |   0     - 6 apolar, 3 polar, net charge +0  0.31 partly enclosed | H-bond, good geometry
+N7    N  PHE729.CZ       A      3.84     - |   1  3.13 3 apolar, 0 polar, net charge +0  0.56 solvent-facing | polar/apolar packing
+O6    O  PHE696.CZ       A      3.88     - |   0     - 5 apolar, 1 polar, net charge +0  0.59 solvent-facing | polar/apolar packing
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue removes 3 heavy atoms from the input molecule (28 -> 25)
+analogue SMILES: Cc1nc(C)c2nc(CCc3nc(N4CCCC4)nn3C)nn2c1C
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C2     CHANGED                                                            room 3.2   room available                     lining MET713
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 7.4   room available                     lining PHE729,MET713,LEU635
+   C8     CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.53), so a group grown here need not touch the protein at all lining LEU635,SER571
+   C9     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 5.0   room available                     lining PHE696,HIS525
+   N13    MOVED (this atom is kept but its attachment point differs in the analogue) room 4.4   4.4 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.47), so a group grown here need not touch the protein at all lining ILE692,TYR524
+   N7     CHANGED                                                            room 8.0   8.0 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.56), so a group grown here need not touch the protein at all lining PHE696,SER571
+   O6     CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.59), so a group grown here need not touch the protein at all lining LEU635,SER571,ASN572
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 17 here.
+   input  analog both face       input -> analog   typing on each side
+   C28    C10    TYR693.OH        3.73 ->  3.65   input: polar/apolar packing
+   C17    C11    TYR693.OH        3.35 ->  3.47   input: polar/apolar packing
+   C16    C13    TYR693.OH        3.47 ->  3.44   input: polar/apolar packing
+   C9     C17    PHE729.CZ        3.29 ->  3.50   input: hydrophobic contact
+   C11    C19    ILE692.CD1       3.62 ->  3.46   input: hydrophobic contact
+   C15    C23    GLN726.OE1       3.45 ->  3.51   input: polar/apolar packing
+   C21    C1     GLY725.CA        3.40 ->  3.40   input: hydrophobic contact
+   N22    N2     TYR693.OH        2.64 ->  2.55   input: H-bond, good geometry
+   C18    C3     TYR693.OH        3.40 ->  3.35   input: polar/apolar packing
+   N19    N4     GLY725.O         3.62 ->  3.52   input: polar/apolar packing
+                                                  analogue: polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs GLY acceptor): not a hydrogen bond
+   N20    N5     GLY725.CA        3.74 ->  3.66   input: polar/apolar packing
+   C25    C7     MET713.N         3.80 ->  3.74   input: polar/apolar packing
+   C26    C8     PRO712.O         3.64 ->  3.67   input: polar/apolar packing
+   C23    C12    GLY725.O         3.98 ->  3.91   input: polar/apolar packing
+   N4     N15    GLN726.NE2       3.10 ->  3.20   input: H-bond, good geometry
+   N10    N18    PHE729.CE2       3.66 ->  3.76   input: polar/apolar packing
+   N13    N21    PHE729.CZ        3.34 ->  3.53   input: polar/apolar packing
+        !! THIS ATOM IS MOVED: it exists in both molecules but its bonds differ, so the contact is not a before/after comparison of the same chemical group. Do not call it retained.
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  25 of 25 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C10    C  C28        conserved  TYR693.OH       A      3.65     - polar/apolar packing
+   C11    C  C17        conserved  TYR693.OH       A      3.47     - polar/apolar packing
+   C13    C  C16        conserved  TYR693.OH       A      3.44     - polar/apolar packing
+   C17    C  C9         conserved  PHE729.CZ       A      3.50     - hydrophobic contact
+   C19    C  C11        conserved  ILE692.CD1      A      3.46     - hydrophobic contact
+   C20    C  C12        conserved  ILE692.CD1      A      3.57     - hydrophobic contact
+   C22    C  C1         conserved  PHE729.CZ       A      3.36     - hydrophobic contact
+   C23    C  C15        conserved  GLN726.OE1      A      3.51     - polar/apolar packing
+   C24    C  C14        conserved  SER677.OG       A      3.63     - polar/apolar packing
+   C25    C  C5         conserved  PHE729.CZ       A      3.92     - hydrophobic contact
+   C1     C  C21        conserved  GLY725.CA       A      3.40     - hydrophobic contact
+   N2     N  N22        conserved  TYR693.OH       A      2.55   116 H-bond, good geometry
+   C3     C  C18        conserved  TYR693.OH       A      3.35     - polar/apolar packing
+   N4     N  N19        conserved  GLY725.O        A      3.52   104 polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs GLY acceptor): not a hydrogen bond
+   N5     N  N20        conserved  GLY725.CA       A      3.66     - polar/apolar packing
+   N6     N  N24        conserved  GLY725.CA       A      3.68     - polar/apolar packing
+   C7     C  C25        conserved  MET713.N        A      3.74     - polar/apolar packing
+   C8     C  C26        conserved  PRO712.O        A      3.67     - polar/apolar packing
+   C9     C  C27        conserved  GLU721.O        A      3.40     - polar/apolar packing
+   C12    C  C23        conserved  GLY725.O        A      3.91     - polar/apolar packing
+   C14    C  C3         conserved  PHE696.CE2      A      3.82     - hydrophobic contact
+   N15    N  N4         conserved  GLN726.NE2      A      3.20   115 H-bond, good geometry
+   N16    N  -          NEW        PHE696.CE2      A      3.49     - polar/apolar packing
+   N18    N  N10        conserved  PHE729.CE2      A      3.76     - polar/apolar packing
+   N21    N  N13        MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) PHE729.CZ       A      3.53     - polar/apolar packing
+
+====================================================================================================
+PAIR 7I8A A1B0F->A1BZV   target P68400   tanimoto 0.506   analogue crystal 7I8P
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NC(=O)c1ccc2c(c1)nc(NCCOCCCCNCc1ccc(OC(F)(F)F)c(F)c1)c1ccncc12
+ATOM TABLE COVERAGE: 39 of 39 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C     C  ASP175.N        A      3.49     - |   0     - 8 apolar, 1 polar, net charge -1  0.28 partly enclosed | polar/apolar packing
+C1    C  ILE174.CB       A      3.85     - |   0     - 7 apolar, 1 polar, net charge -1  0.34 partly enclosed | hydrophobic contact
+C10   C  VAL116.O        A      3.27     - |   0     - 6 apolar, 5 polar, net charge +1  0.19 buried         | polar/apolar packing
+C11   C  VAL66.CG2       A      3.51     - |   0     - 7 apolar, 2 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+C12   C  VAL66.CG2       A      3.66     - |   0     - 4 apolar, 1 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+C13   C  MET163.CE       A      4.13     - |   0     - 2 apolar, 1 polar, net charge +0  0.50 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.13 A away)
+C14   C  MET163.CE       A      3.44     - |   1  3.24 1 apolar, 1 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+C15   C  MET163.CE       A      2.99     - |   0     - 6 apolar, 4 polar, net charge +1  0.50 solvent-facing | hydrophobic contact
+C16   C  MET163.CE       A      3.64     - |   0     - 1 apolar, 3 polar, net charge +1  0.53 solvent-facing | hydrophobic contact
+C17   C  PRO159.O        A      3.56     - |   0     - 4 apolar, 5 polar, net charge +1  0.41 partly enclosed | polar/apolar packing
+C18   C  VAL162.O        A      3.47     - |   1  3.38 0 apolar, 2 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+C19   C  VAL162.O        A      3.65     - |   0     - 0 apolar, 2 polar, net charge +0  0.44 partly enclosed | polar/apolar packing
+C2    C  PHE113.CG       A      3.56     - |   0     - 10 apolar, 0 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+C20   C  ILE164.CD1      A      3.92     - |   0     - 2 apolar, 2 polar, net charge +0  0.28 partly enclosed | hydrophobic contact
+C21   C  TYR125.N        A      3.77     - |   0     - 7 apolar, 1 polar, net charge +0  0.41 partly enclosed | polar/apolar packing
+C22   C  TYR125.CD1      A      3.34     - |   0     - 8 apolar, 1 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+C23   C  TYR125.CD1      A      3.38     - |   0     - 4 apolar, 1 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+C24   C  ILE164.CD1      A      3.82     - |   0     - 8 apolar, 2 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+C25   C  VAL162.O        A      3.38     - |   0     - 8 apolar, 2 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+C26   C  MET225.SD       A      3.47     - |   0     - 6 apolar, 1 polar, net charge +0  0.09 buried         | polar/apolar packing
+C3    C  ILE174.CG2      A      3.82     - |   0     - 9 apolar, 1 polar, net charge -1  0.28 partly enclosed | hydrophobic contact
+C4    C  VAL66.CG1       A      3.67     - |   0     - 4 apolar, 0 polar, net charge +0  0.31 partly enclosed | hydrophobic contact
+C5    C  VAL66.CG1       A      3.84     - |   0     - 3 apolar, 0 polar, net charge +0  0.44 partly enclosed | hydrophobic contact
+C6    C  ILE174.CD1      A      3.56     - |   1  3.42 5 apolar, 0 polar, net charge +0  0.41 partly enclosed | hydrophobic contact
+C7    C  MET163.CE       A      4.01     - |   0     - 3 apolar, 1 polar, net charge +0  0.44 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.01 A away)
+C8    C  MET163.SD       A      3.87     - |   0     - 6 apolar, 1 polar, net charge +0  0.38 partly enclosed | polar/apolar packing
+C9    C  ASN118.OD1      A      3.58     - |   0     - 3 apolar, 3 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+F     F  MET221.CE       A      3.24     - |   0     - 9 apolar, 1 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+F1    F  LEU128.CD1      A      3.14     - |   0     - 5 apolar, 1 polar, net charge +0  0.12 buried         | hydrophobic contact
+F2    F  MET225.SD       A      3.04     - |   0     - 6 apolar, 5 polar, net charge +0  0.12 buried         | polar/apolar packing
+F3    F  ILE164.CD1      A      3.43     - |   0     - 8 apolar, 0 polar, net charge +0  0.09 buried         | hydrophobic contact
+N     N  ASP175.N        A      2.97   101 |   1  2.71 12 apolar, 1 polar, net charge -1  0.25 partly enclosed | polar contact, donor/acceptor INCOMPATIBLE (ligand both vs ASP donor): not a hydrogen bond
+N1    N  ILE174.CD1      A      4.08     - |   1  3.09 6 apolar, 0 polar, net charge +0  0.47 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.08 A away)
+N2    N  VAL116.N        A      2.93   118 |   0     - 10 apolar, 3 polar, net charge +0  0.16 buried         | H-bond, good geometry
+N3    N  LEU45.CD1       A      3.93     - |   1  3.13 3 apolar, 1 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+N4    N  VAL162.O        A      2.79   104 |   1  3.24 2 apolar, 2 polar, net charge +0  0.59 solvent-facing | H-bond, good geometry
+O     O  ASP175.CA       A      3.70     - |   2  2.95 6 apolar, 1 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+      polar partner ASP175.N         3.81 A  -     | polar/apolar packing
+O1    O  HIS160.CE1      A      3.67     - |   0     - 2 apolar, 4 polar, net charge +1  0.47 solvent-facing | polar/apolar packing
+O2    O  MET225.SD       A      3.11   141 |   0     - 8 apolar, 1 polar, net charge +0  0.22 partly enclosed | polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs MET acceptor): not a hydrogen bond
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (39 -> 41)
+analogue SMILES: O=C(O)c1ccc2c(c1)nc(NCCCNCCCCNCc1ccc(-c3ccccc3)c(Cl)c1)c1ccncc12
+*** THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS. The edited atoms form 3 separate groups, and the nearest atoms of two of them are 17 bonds apart in the molecule -- too far to be one contiguous change. One sentence cannot cover both: describe the change with the larger pocket consequence and say nothing about the other, or reject.
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C      MOVED (this atom is kept but its attachment point differs in the analogue) room 8.6   room available                     lining ASP175,GLY48
+   C1     MOVED (this atom is kept but its attachment point differs in the analogue) room 8.6   room available                     lining ILE174,VAL53,HIS160
+   C23    ATTACHMENT POINT (new group added here)                            room 0.0   blocked by protein                 lining -
+   C24    ATTACHMENT POINT (new group added here)                            room 0.0   blocked by protein                 lining -
+   C26    ATTACHMENT POINT (new group added here)                            room 2.6   room available                     lining TYR136
+   F      CHANGED                                                            room 0.0   blocked by protein                 lining -
+   F1     CHANGED                                                            room 0.0   blocked by protein                 lining -
+   F2     CHANGED                                                            room 0.0   blocked by protein                 lining -
+   F3     CHANGED                                                            room 0.0   blocked by protein                 lining -
+   O      CHANGED                                                            room 7.4   room available                     lining ASP175,GLY48
+   O1     CHANGED                                                            room 6.8   6.8 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.47), so a group grown here need not touch the protein at all lining ASN118,LEU45
+   O2     MOVED (this atom is kept but its attachment point differs in the analogue) room 0.0   blocked by protein                 lining -
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 6 here.
+   input  analog both face       input -> analog   typing on each side
+   C1     C1     ILE174.CB        3.85 ->  3.94   input: hydrophobic contact
+        !! THIS ATOM IS MOVED: it exists in both molecules but its bonds differ, so the contact is not a before/after comparison of the same chemical group. Do not call it retained.
+   C6     C6     ILE174.CD1       3.56 ->  3.72   input: hydrophobic contact
+   N2     N1     VAL116.N         2.93 ->  2.87   input: H-bond, good geometry
+   N4     N4     VAL162.O         2.79 ->  2.74   input: H-bond, good geometry
+   C8     C8     MET163.SD        3.87 ->  3.78   input: polar/apolar packing
+   C10    C10    VAL116.O         3.27 ->  3.25   input: polar/apolar packing
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  41 of 41 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C1     C  C1         MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) ILE174.CB       A      3.94     - hydrophobic contact
+   C2     C  C2         conserved  PHE113.CD2      A      3.69     - hydrophobic contact
+   C3     C  C3         conserved  VAL66.CG2       A      3.78     - hydrophobic contact
+   C4     C  C4         conserved  VAL66.CG2       A      3.70     - hydrophobic contact
+   C5     C  C5         conserved  ILE174.CD1      A      3.84     - hydrophobic contact
+   C6     C  C6         conserved  ILE174.CD1      A      3.72     - hydrophobic contact
+   C12    C  C12        conserved  MET163.SD       A      3.55     - polar/apolar packing
+   C13    C  C13        conserved  LEU45.O         A      3.92     - polar/apolar packing
+   C14    C  C14        conserved  LEU45.O         A      3.95     - polar/apolar packing
+   C18    C  C17        conserved  VAL162.O        A      3.47     - polar/apolar packing
+   N1     N  N2         conserved  VAL116.N        A      2.87   119 H-bond, good geometry
+   C23    C  C22        conserved  ILE164.CD1      A      3.69     - hydrophobic contact
+   C9     C  C9         conserved  MET163.CE       A      3.61     - hydrophobic contact
+   N2     N  N3         conserved  VAL53.CG1       A      3.88     - polar/apolar packing
+   C7     C  C7         conserved  VAL53.CG1       A      3.73     - hydrophobic contact
+   CL     CL -          NEW        MET225.SD       A      3.23     - polar/apolar packing
+   C25    C  C24        conserved  -               -      4.10     - no contact within 4.0 A (nearest protein atom is 4.10 A away)
+   C24    C  C23        conserved  ILE164.CD1      A      3.89     - hydrophobic contact
+   C27    C  -          NEW        ILE164.CD1      A      3.92     - hydrophobic contact
+   C32    C  -          NEW        ILE140.CD1      A      3.73     - hydrophobic contact
+   C31    C  -          NEW        ILE140.CD1      A      3.54     - hydrophobic contact
+   C30    C  -          NEW        TYR136.CB       A      3.67     - hydrophobic contact
+   C29    C  -          NEW        LEU128.CD1      A      3.56     - hydrophobic contact
+   C28    C  -          NEW        LEU128.CD1      A      3.38     - hydrophobic contact
+   C22    C  C21        conserved  VAL162.O        A      3.17     - polar/apolar packing
+   C26    C  C25        conserved  PHE121.CD1      A      3.63     - hydrophobic contact
+   C21    C  C20        conserved  PRO159.O        A      3.83     - polar/apolar packing
+   C20    C  C19        conserved  PRO159.O        A      3.43     - polar/apolar packing
+   N4     N  N4         conserved  VAL162.O        A      2.74   118 H-bond, good geometry
+   C19    C  C18        conserved  PRO159.O        A      3.32     - polar/apolar packing
+   C17    C  C16        conserved  HIS160.O        A      3.62     - polar/apolar packing
+   C16    C  C15        conserved  HIS160.O        A      3.44     - polar/apolar packing
+   N3     N  N          conserved  -               -      4.39     - no contact within 4.0 A (nearest protein atom is 4.39 A away)
+   C15    C  C          MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) -               -      4.55     - no contact within 4.0 A (nearest protein atom is 4.55 A away)
+   C8     C  C8         conserved  MET163.SD       A      3.78     - polar/apolar packing
+   C11    C  C11        conserved  GLU114.O        A      3.59     - polar/apolar packing
+   C10    C  C10        conserved  VAL116.O        A      3.25     - polar/apolar packing
+   N      N  N1         conserved  VAL53.CG1       A      3.63     - polar/apolar packing
+   C      C  C26        conserved  ASP175.N        A      3.34     - polar/apolar packing
+   O1     O  -          NEW        LYS68.NZ        A      2.71     - SALT BRIDGE to LYS68.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+   O      O  O2         MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) ASP175.N        A      2.81   102 H-bond, good geometry
+
+====================================================================================================
+PAIR 6ZBQ QE2->QE5   target Q9UG07   tanimoto 0.646   analogue crystal 6ZBZ
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1cc(F)ccc1NS(=O)(=O)c1ccc2c(c1)CCCC2
+ATOM TABLE COVERAGE: 24 of 24 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+CAF   C  LEU319.CB       A      3.64     - |   0     - 6 apolar, 2 polar, net charge +1  0.47 solvent-facing | hydrophobic contact
+CAG   C  PHE259.CD1      A      5.66     - |   0     - 0 apolar, 0 polar, net charge +0  0.94 solvent-facing | no contact within 4.0 A (nearest protein atom is 5.66 A away)
+CAH   C  ILE262.O        A      5.50     - |   0     - 0 apolar, 0 polar, net charge +0  0.97 solvent-facing | no contact within 4.0 A (nearest protein atom is 5.50 A away)
+CAI   C  ARG320.N        A      3.53     - |   0     - 5 apolar, 3 polar, net charge +1  0.53 solvent-facing | polar/apolar packing
+CAJ   C  ILE262.O        A      3.33     - |   0     - 2 apolar, 1 polar, net charge +0  0.47 solvent-facing | polar/apolar packing
+CAK   C  PHE259.CD1      A      3.69     - |   0     - 4 apolar, 0 polar, net charge +0  0.66 solvent-facing | hydrophobic contact
+CAL   C  MET282.CE       A      3.84     - |   0     - 2 apolar, 0 polar, net charge +0  0.72 solvent-facing | hydrophobic contact
+CAM   C  MET282.CE       A      3.99     - |   0     - 4 apolar, 1 polar, net charge +0  0.53 solvent-facing | hydrophobic contact
+CAN   C  MET282.CE       A      4.18     - |   0     - 1 apolar, 0 polar, net charge +0  0.84 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.18 A away)
+CAO   C  PHE259.CB       A      3.91     - |   0     - 5 apolar, 1 polar, net charge +0  0.59 solvent-facing | hydrophobic contact
+CAQ   C  LEU260.N        A      3.58     - |   0     - 6 apolar, 4 polar, net charge +0  0.34 partly enclosed | polar/apolar packing
+CAR   C  ILE262.O        A      3.94     - |   1  3.36 2 apolar, 1 polar, net charge +0  0.41 partly enclosed | polar/apolar packing
+CAS   C  PHE259.CD1      A      4.38     - |   0     - 1 apolar, 0 polar, net charge +0  0.84 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.38 A away)
+CAT   C  ILE262.O        A      4.85     - |   0     - 0 apolar, 0 polar, net charge +0  0.78 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.85 A away)
+CAU   C  PHE259.CD1      A      4.51     - |   0     - 0 apolar, 0 polar, net charge +0  0.72 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.51 A away)
+CAV   C  VAL323.CG2      A      4.26     - |   0     - 3 apolar, 2 polar, net charge +1  0.47 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.26 A away)
+CAW   C  ILE262.O        A      4.28     - |   0     - 0 apolar, 1 polar, net charge +0  0.47 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.28 A away)
+FAE   F  LEU319.CD1      A      3.74     - |   1  3.17 5 apolar, 2 polar, net charge +0  0.31 partly enclosed | hydrophobic contact
+NAP   N  VAL323.CB       A      3.86     - |   0     - 4 apolar, 2 polar, net charge +1  0.47 solvent-facing | polar/apolar packing
+OAA   O  LEU260.N        A      2.90   112 |   0     - 12 apolar, 2 polar, net charge +0  0.28 partly enclosed | H-bond, good geometry
+OAB   O  PHE259.CD1      A      3.26     - |   1  3.16 3 apolar, 0 polar, net charge +0  0.53 solvent-facing | polar/apolar packing
+OAC   O  ARG320.CG       A      3.15     - |   1  3.29 3 apolar, 0 polar, net charge +1  0.62 solvent-facing | polar/apolar packing
+OAD   O  GLY261.N        A      2.75   129 |   0     - 10 apolar, 4 polar, net charge +0  0.38 partly enclosed | H-bond, good geometry
+SAX   S  PHE259.CD1      A      4.32     - |   0     - 3 apolar, 0 polar, net charge +1  0.62 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.32 A away)
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue removes 2 heavy atoms from the input molecule (24 -> 22)
+analogue SMILES: Cc1ccc(S(=O)(=O)Nc2ccc(F)cc2C(=O)O)cc1C
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   CAL    CHANGED                                                            room 5.6   5.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.72), so a group grown here need not touch the protein at all lining MET282,LYS283
+   CAM    CHANGED                                                            room 6.8   6.8 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.53), so a group grown here need not touch the protein at all lining MET282,PHE259,LYS283
+   CAN    CHANGED                                                            room 3.2   3.2 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.84), so a group grown here need not touch the protein at all lining MET282
+   CAO    CHANGED                                                            room 5.6   5.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.59), so a group grown here need not touch the protein at all lining PHE259,LYS283
+   CAT    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 4.4   4.4 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.78), so a group grown here need not touch the protein at all lining ILE262
+   CAU    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 2.6   2.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.72), so a group grown here need not touch the protein at all lining ILE262
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 6 here.
+   input  analog both face       input -> analog   typing on each side
+   OAC    OAE    ARG320.CG        3.15 ->  3.24   input: polar/apolar packing
+   CAI    CAJ    ARG320.N         3.53 ->  3.71   input: polar/apolar packing
+   CAF    CAI    LEU319.CB        3.64 ->  3.71   input: hydrophobic contact
+   CAR    CAR    ILE262.O         3.94 ->  3.90   input: polar/apolar packing
+   CAJ    CAM    ILE262.O         3.33 ->  3.32   input: polar/apolar packing
+   CAQ    CAO    LEU260.N         3.58 ->  3.49   input: polar/apolar packing
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  22 of 22 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   CAB    C  -          NEW        -               -      5.76     - no contact within 4.0 A (nearest protein atom is 5.76 A away)
+   CAQ    C  CAU        conserved  -               -      5.29     - no contact within 4.0 A (nearest protein atom is 5.29 A away)
+   CAL    C  CAK        conserved  -               -      5.57     - no contact within 4.0 A (nearest protein atom is 5.57 A away)
+   CAP    C  CAT        conserved  -               -      4.38     - no contact within 4.0 A (nearest protein atom is 4.38 A away)
+   CAA    C  -          NEW        -               -      4.54     - no contact within 4.0 A (nearest protein atom is 4.54 A away)
+   CAH    C  CAH        conserved  PHE259.CB       A      3.87     - hydrophobic contact
+   CAK    C  CAG        conserved  PHE259.CB       A      3.67     - hydrophobic contact
+   CAT    C  CAS        conserved  -               -      4.64     - no contact within 4.0 A (nearest protein atom is 4.64 A away)
+   SAV    S  SAX        conserved  -               -      4.02     - no contact within 4.0 A (nearest protein atom is 4.02 A away)
+   OAD    O  OAB        conserved  HIS324.NE2      A      2.98   124 H-bond, good geometry
+   OAE    O  OAC        conserved  ARG320.CG       A      3.24     - polar/apolar packing
+   NAN    N  NAP        conserved  VAL323.CG2      A      3.77     - polar/apolar packing
+   CAS    C  CAV        conserved  -               -      4.39     - no contact within 4.0 A (nearest protein atom is 4.39 A away)
+   CAJ    C  CAI        conserved  ARG320.N        A      3.71     - polar/apolar packing
+   CAI    C  CAF        conserved  LEU319.CB       A      3.71     - hydrophobic contact
+   CAR    C  CAR        conserved  ILE262.O        A      3.90     - polar/apolar packing
+   FAG    F  FAE        conserved  ILE262.O        A      3.59     - polar/apolar packing
+   CAM    C  CAJ        conserved  ILE262.O        A      3.32     - polar/apolar packing
+   CAU    C  CAW        conserved  -               -      4.37     - no contact within 4.0 A (nearest protein atom is 4.37 A away)
+   CAO    C  CAQ        conserved  LEU260.N        A      3.49     - polar/apolar packing
+   OAF    O  OAA        conserved  GLY261.N        A      2.80   134 H-bond, good geometry
+   OAC    O  OAD        conserved  LEU260.N        A      2.85   110 H-bond, good geometry
+
+====================================================================================================
+PAIR 5SFU IQ3->IH8   target Q9Y233   tanimoto 0.527   analogue crystal 5SET
+====================================================================================================
+
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(Nc1cnccc1C(=O)N1CCCC1)c1nc(C2CC2)ccc1Nc1cncnc1
+ATOM TABLE COVERAGE: 32 of 32 input heavy atoms have a row (0 not modelled, 0 omitted as clashes)
+
+atom  el faces           chain  dist   ang | H2O d_H2O lining                      open reading        | interaction (never truncated)
+C1    C  PHE729.CZ       A      3.69     - |   0     - 10 apolar, 0 polar, net charge +0  0.44 partly enclosed | hydrophobic contact
+C10   C  ILE692.CD1      A      3.91     - |   0     - 4 apolar, 0 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+C11   C  ILE692.CD1      A      4.59     - |   0     - 0 apolar, 0 polar, net charge +0  0.50 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.59 A away)
+C13   C  LEU635.CD2      A      3.49     - |   0     - 2 apolar, 0 polar, net charge +0  0.62 solvent-facing | hydrophobic contact
+C14   C  PHE696.CZ       A      3.97     - |   0     - 2 apolar, 0 polar, net charge +0  0.69 solvent-facing | hydrophobic contact
+C19   C  ILE692.CD1      A      3.82     - |   0     - 4 apolar, 1 polar, net charge +0  0.41 partly enclosed | hydrophobic contact
+C20   C  VAL678.CG1      A      3.83     - |   0     - 2 apolar, 1 polar, net charge +0  0.25 partly enclosed | hydrophobic contact
+C22   C  ILE692.CD1      A      3.72     - |   0     - 3 apolar, 1 polar, net charge +0  0.50 solvent-facing | hydrophobic contact
+C23   C  SER677.CB       A      3.43     - |   0     - 8 apolar, 4 polar, net charge +0  0.22 partly enclosed | hydrophobic contact
+C24   C  TYR693.OH       A      3.12     - |   0     - 5 apolar, 4 polar, net charge +0  0.25 partly enclosed | polar/apolar packing
+C25   C  MET713.CE       A      2.92     - |   0     - 3 apolar, 2 polar, net charge +0  0.44 partly enclosed | hydrophobic contact -- unusually close (2.92 A vs 3.4 A vdW sum); treat the crystal model as uncertain
+C26   C  TYR524.OH       A      4.05     - |   0     - 3 apolar, 1 polar, net charge +0  0.25 partly enclosed | no contact within 4.0 A (nearest protein atom is 4.05 A away)
+C27   C  GLN726.OE1      A      3.47     - |   1  2.52 5 apolar, 2 polar, net charge +0  0.22 partly enclosed | polar/apolar packing
+C28   C  VAL733.CG2      A      4.35     - |   0     - 2 apolar, 0 polar, net charge +0  0.59 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.35 A away)
+C29   C  PHE729.CD1      A      4.35     - |   0     - 3 apolar, 0 polar, net charge +0  0.59 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.35 A away)
+C3    C  MET713.CE       A      3.39     - |   0     - 3 apolar, 1 polar, net charge +0  0.66 solvent-facing | hydrophobic contact
+C30   C  MET713.CG       A      3.44     - |   0     - 5 apolar, 3 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+C31   C  VAL733.CG2      A      4.11     - |   0     - 2 apolar, 0 polar, net charge +0  0.59 solvent-facing | no contact within 4.0 A (nearest protein atom is 4.11 A away)
+C32   C  VAL733.CG2      A      3.88     - |   0     - 4 apolar, 0 polar, net charge +0  0.53 solvent-facing | hydrophobic contact
+C4    C  PHE729.CD1      A      3.72     - |   0     - 9 apolar, 1 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+C5    C  MET713.CE       A      3.22     - |   0     - 5 apolar, 1 polar, net charge +0  0.47 solvent-facing | hydrophobic contact
+C7    C  PHE729.CE2      A      3.74     - |   0     - 6 apolar, 0 polar, net charge +0  0.34 partly enclosed | hydrophobic contact
+C8    C  MET713.SD       A      3.76     - |   0     - 6 apolar, 1 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+N12   N  PHE729.CE2      A      3.89     - |   0     - 5 apolar, 2 polar, net charge +0  0.31 partly enclosed | polar/apolar packing
+N17   N  SER677.CB       A      3.12     - |   0     - 7 apolar, 4 polar, net charge +0  0.22 partly enclosed | polar/apolar packing
+N18   N  THR685.O        A      3.60   148 |   1  2.58 4 apolar, 5 polar, net charge +0  0.19 buried         | polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs THR acceptor): not a hydrogen bond
+N2    N  PHE729.CE1      A      3.69     - |   0     - 7 apolar, 0 polar, net charge +0  0.56 solvent-facing | polar/apolar packing
+N21   N  TYR693.OH       A      3.03    81 |   0     - 6 apolar, 5 polar, net charge +0  0.25 partly enclosed | polar contact, geometry poor
+N6    N  PHE729.CD1      A      3.37     - |   0     - 8 apolar, 1 polar, net charge +0  0.34 partly enclosed | polar/apolar packing
+N9    N  PHE729.CD1      A      3.87     - |   0     - 2 apolar, 0 polar, net charge +0  0.62 solvent-facing | polar/apolar packing
+O15   O  MET713.CE       A      3.68     - |   0     - 3 apolar, 1 polar, net charge +0  0.56 solvent-facing | polar/apolar packing
+      polar partner MET713.SD        3.86 A  -     | polar/apolar packing
+O16   O  GLN726.NE2      A      2.77   164 |   0     - 6 apolar, 3 polar, net charge +0  0.34 partly enclosed | H-bond, good geometry
+
+--- LABEL_ONLY: for writing the label; the model never sees any of this ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (32 -> 31)
+analogue SMILES: Cn1nc(-c2ccccn2)cc1NC(=O)c1nc(C2CC2)ccc1Nc1cncnc1
+
+
+
+
+
+
+
+
+
+
+numbering_consistent: True   room_contradicts_edit: False
+
+site_of_change -- which rows above the edit touches, and the room there:
+   C24    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 0.0   blocked by protein                 lining -
+   C28    CHANGED                                                            room 5.6   5.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.59), so a group grown here need not touch the protein at all lining LEU635
+   C29    CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.59), so a group grown here need not touch the protein at all lining MET713,GLY725,PRO712,GLU721
+   C3     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.66), so a group grown here need not touch the protein at all lining MET713,LEU635,SER571
+   C31    CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.59), so a group grown here need not touch the protein at all lining PHE639,LEU635,ALA636
+   C32    CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.53), so a group grown here need not touch the protein at all lining GLY728,GLY725,GLU721
+   C5     MOVED (this atom is kept but its attachment point differs in the analogue) room 0.0   not in a pocket - open to solvent  lining -
+   C8     MOVED (this atom is kept but its attachment point differs in the analogue) room 0.0   blocked by protein                 lining -
+   N6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue) room 0.0   blocked by protein                 lining -
+   N9     CHANGED                                                            room 3.8   3.8 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.62), so a group grown here need not touch the protein at all lining LEU635
+   O15    CHANGED                                                            room 8.6   8.6 A of OPEN SOLVENT, not pocket room - this atom is solvent-facing (open fraction 0.56), so a group grown here need not touch the protein at all lining MET713,SER571,SER573
+
+conserved_interactions -- contacts the edit did NOT disturb: the same input atom faces
+  the same protein atom in BOTH crystals. Measured on both sides, not inferred. You may
+  describe these as retained/held. 11 here.
+   input  analog both face       input -> analog   typing on each side
+   C14    C15    PHE696.CZ        3.97 ->  3.97   input: hydrophobic contact
+   C23    C24    SER677.CB        3.43 ->  3.41   input: hydrophobic contact
+   C27    C27    GLN726.OE1       3.47 ->  3.39   input: polar/apolar packing
+   N2     N7     PHE729.CE1       3.69 ->  3.37   input: polar/apolar packing
+   C4     C8     PHE729.CD1       3.72 ->  3.62   input: hydrophobic contact
+   N6     N9     PHE729.CD1       3.37 ->  3.41   input: polar/apolar packing
+   C13    C14    LEU635.CD2       3.49 ->  3.77   input: hydrophobic contact
+   O16    O17    GLN726.NE2       2.77 ->  2.70   input: H-bond, good geometry
+   N21    N18    TYR693.OH        3.03 ->  2.70   input: polar contact, geometry poor
+                                                  analogue: H-bond, good geometry
+        !! NOT THE SAME INTERACTION: the input side is contact and the analogue side is H-bond. The two atoms are in contact in both crystals, which is what "conserved" means -- it does NOT mean the interaction survived. Do not write that this contact is retained.
+   N18    N19    THR685.O         3.60 ->  3.67   input: polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs THR acceptor): not a hydrogen bond
+                                                  analogue: polar/apolar packing
+   N17    N20    SER677.CB        3.12 ->  3.27   input: polar/apolar packing
+
+analogue_contacts -- the ANALOGUE in its own crystal, same 4.0 A cutoff as above.
+  `input_atom` is the INPUT molecule's name for atoms the edit conserved, so gains and losses can be
+  read off directly. `NEW` atoms exist only in the analogue.
+  ** EACH ANALOGUE ROW SHOWS ONLY THE NEAREST PROTEIN ATOM, and this table has no polar_partner column. So a polar atom whose nearest neighbour is a carbon has its hydrogen-bond partner in NO field here. For an apolar contact an absence in a complete table is evidence; for a POLAR one it is not -- you cannot conclude from this table that a hydrogen bond was lost, only that it is not the nearest contact.
+  31 of 31 analogue heavy atoms appear in the table -- complete, so an absence IS evidence here.
+
+   atom   el input_atom status     faces           chain  dist   ang interaction
+   C10    C  C7         conserved  PHE729.CZ       A      3.79     - hydrophobic contact
+   C11    C  C10        conserved  PHE729.CE1      A      3.77     - hydrophobic contact
+   C15    C  C14        conserved  PHE696.CZ       A      3.97     - hydrophobic contact
+   C16    C  C24        conserved  MET713.CB       A      3.23     - hydrophobic contact
+   C21    C  C19        conserved  PHE729.CZ       A      3.88     - hydrophobic contact
+   C22    C  C20        conserved  -               -      4.03     - no contact within 4.0 A (nearest protein atom is 4.03 A away)
+   C23    C  C22        conserved  LEU675.CD2      A      3.80     - hydrophobic contact
+   C24    C  C23        conserved  SER677.CB       A      3.41     - hydrophobic contact
+   C25    C  C3         conserved  MET713.SD       A      3.59     - polar/apolar packing
+   C26    C  C26        conserved  ILE692.CG2      A      3.94     - hydrophobic contact
+   C27    C  C27        conserved  GLN726.OE1      A      3.39     - polar/apolar packing
+   C28    C  C30        conserved  TYR693.OH       A      3.50     - polar/apolar packing
+   C1     C  -          NEW        MET713.SD       A      3.17     - polar/apolar packing
+   C2     C  C1         conserved  PHE729.CE1      A      3.57     - hydrophobic contact
+   N3     N  -          NEW        MET713.SD       A      3.55    62 polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs MET acceptor): not a hydrogen bond
+   C4     C  -          NEW        TYR693.OH       A      3.12     - polar/apolar packing
+   C5     C  -          NEW        MET713.CB       A      3.23     - hydrophobic contact
+   N6     N  -          NEW        MET713.SD       A      3.14    96 polar contact, donor/acceptor INCOMPATIBLE (ligand acceptor vs MET acceptor): not a hydrogen bond
+   N7     N  N2         conserved  PHE729.CE1      A      3.37     - polar/apolar packing
+   C8     C  C4         conserved  PHE729.CD1      A      3.62     - hydrophobic contact
+   N9     N  N6         conserved  PHE729.CD1      A      3.41     - polar/apolar packing
+   C12    C  C11        conserved  -               -      4.36     - no contact within 4.0 A (nearest protein atom is 4.36 A away)
+   N13    N  N12        conserved  GLN726.OE1      A      3.96     - polar/apolar packing
+   C14    C  C13        conserved  LEU635.CD2      A      3.77     - hydrophobic contact
+   O17    O  O16        conserved  GLN726.NE2      A      2.70   164 H-bond, good geometry
+   N18    N  N21        conserved  TYR693.OH       A      2.70   115 H-bond, good geometry
+   N19    N  N18        conserved  THR685.O        A      3.67     - polar/apolar packing
+   N20    N  N17        conserved  SER677.CB       A      3.27     - polar/apolar packing
+   C29    C  C8         MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) MET713.CB       A      3.53     - hydrophobic contact
+   C30    C  C25        conserved  GLU721.O        A      3.64     - polar/apolar packing
+   C31    C  C5         MOVED (present in both molecules but its bonds differ, so there is no valid before/after comparison) GLY725.CA       A      3.91     - hydrophobic contact
+

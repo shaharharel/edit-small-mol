@@ -1,0 +1,55 @@
+PAIR P000386   target Q7Z6Z7   tanimoto 0.742
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-11-27, 10 days BEFORE the analogue (deposited 2023-12-07).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1F
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  TRP1619.CZ2     A      3.48     - | hydrophobic contact
+C11   C  ARG1676.NH2     A      3.86     - | polar/apolar packing
+C24   C  PHE1651.CE2     A      3.89     - | hydrophobic contact
+C27   C  TYR1658.OH      A      3.72     - | polar/apolar packing
+C29   C  TYR1658.OH      A      3.29     - | polar/apolar packing
+C30   C  TRP1619.CZ2     A      3.50     - | hydrophobic contact
+C31   C  TRP1619.CE2     A      3.31     - | hydrophobic contact
+C7    C  TRP1619.CH2     A      3.66     - | hydrophobic contact
+C8    C  TRP1619.CH2     A      3.78     - | hydrophobic contact
+F25   F  GLN1667.NE2     A      3.04     - | polar/apolar packing
+N14   N  ARG1676.NH2     A      3.76     - | polar/apolar packing
+N6    N  TRP1619.CZ2     A      3.67     - | polar/apolar packing
+N9    N  TRP1619.CZ2     A      3.69     - | polar/apolar packing
+O15   O  ASN1634.ND2     A      2.92   123 | H-bond, good geometry (donor ASN1634.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 123 deg)
+O17   O  SER1631.N       A      3.34   119 | H-bond, good geometry (donor SER1631.N, FIXED-H, acceptor 48 deg off, X-D..A 119 deg)
+O18   O  ALA1653.CB      A      3.65     - | polar/apolar packing
+O19   O  ASN1634.ND2     A      3.27   139 | H-bond, good geometry (donor ASN1634.ND2, ROTATABLE-H, acceptor 19 deg off, X-D..A 139 deg)
+O21   O  ALA1653.CB      A      3.81     - | polar/apolar packing
+         ASN1634.ND2            3.96     - | polar partner: polar/apolar packing
+O26   O  GLN1667.NE2     A      3.07   101 | H-bond, good geometry (donor GLN1667.NE2, ROTATABLE-H, acceptor 19 deg off, X-D..A 101 deg)
+O28   O  TYR1658.OH      A      3.19   106 | H-bond, good geometry (donor TYR1658.OH, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+O3    O  ALA1653.CA      A      3.21     - | polar/apolar packing
+         THR1652.O              3.46     - | polar partner: polar contact [INCOMPAT: ligand acceptor vs THR acceptor]
+O4    O  SER1631.OG      A      2.72   106 | H-bond, good geometry (donor SER1631.OG, ROTATABLE-H, acceptor 3 deg off, X-D..A 106 deg)
+P22   P  SER1631.N       A      3.58     - | polar/apolar packing
+P5    P  ASN1634.ND2     A      3.57     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, N1, N12, O16, O2, O23, P20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER1631, ASN1634, SER1633, GLN1667, TYR1658, ALA1653, TRP1619, TYR1630, THR1652, ARG1676, SER1629, PHE1651, GLY1654
+    4.5 - 6.0 A                                          ASP1621, ARG1656, ALA1632, ARG1623, ASN1635
+    6.0 - 8.0 A                                          CYS1628, ASN1669, ASN1674, VAL1678, ILE1638, PHE1620, ARG1618, VAL1660, PRO1677, ARG1655, VAL1668, SER1624, ASP1622, THR1637, ARG1657, ASN1615
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 5 heavy atoms to the input molecule (31 -> 36)
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]2O[C@H](O)[C@H](O)[C@@H]2O)[C@@H](O)[C@H]1O
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 8 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 8).
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O18 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C30    ATTACHMENT POINT (new group added here)
+   F25    CHANGED
+   O18    ATTACHMENT POINT (new group added here)
+   O2     CHANGED
+   O3     CHANGED
+   O4     CHANGED
+   P5     CHANGED

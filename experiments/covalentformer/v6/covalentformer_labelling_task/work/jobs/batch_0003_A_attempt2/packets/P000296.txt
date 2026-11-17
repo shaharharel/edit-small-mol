@@ -1,0 +1,44 @@
+PAIR P000296   target A0A0M3KKW9   tanimoto 0.836
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2019-04-22, 49 days BEFORE the analogue (deposited 2019-06-10).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CCCNC(=O)N1CCC[C@H](C(=O)Nc2ccc(Cl)c(F)c2)C1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  GLY472.O        A      3.48     - | polar/apolar packing
+C02   C  ASP474.N        A      3.17     - | polar/apolar packing
+C03   C  GLY473.CA       A      3.83     - | hydrophobic contact
+C07   C  GLY473.O        A      3.62     - | polar/apolar packing
+C08   C  TRP427.CA       A      3.67     - | hydrophobic contact
+C09   C  GLU370.CB       A      3.55     - | hydrophobic contact
+C12   C  TRP427.CB       A      3.58     - | hydrophobic contact
+C13   C  THR375.CG2      A      3.84     - | hydrophobic contact
+C14   C  THR375.CG2      A      3.38     - | hydrophobic contact
+C16   C  THR375.CG2      A      3.49     - | hydrophobic contact
+C18   C  PHE382.CE2      A      3.51     - | hydrophobic contact
+C19   C  TRP427.CD1      A      3.77     - | hydrophobic contact
+C20   C  GLU370.CB       A      3.48     - | hydrophobic contact
+C21   C  ASN425.CB       A      3.67     - | hydrophobic contact
+CL1   Cl PHE376.C        A      3.31     - | hydrophobic contact
+F15   F  THR375.O        A      3.06     - | polar/apolar packing
+N04   N  GLY473.CA       A      3.32     - | polar/apolar packing
+         GLY473.O               3.82     - | polar partner: polar/apolar packing
+N11   N  ASN425.O        A      3.03   114 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 12 deg off, X-D..A 114 deg)
+O10   O  GLU370.CB       A      3.63     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C22, N06, O23
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN425, THR375, ASP474, TRP427, PHE376, GLY473, SER256, GLU370, GLY472, PHE382, ASN377, VAL255, THR257, MET426, TRP112, ILE371, ILE424
+    4.5 - 6.0 A                                          ASP368, MET475, GLY429, TYR384, GLN428, PHE383, THR283
+    6.0 - 8.0 A                                          HIS374, GLU381, GLY471, GLY431, LEU369, ASN478, CYS378, ASP477, THR430, VAL254, TYR435, PHE210, MET373, GLN258, ALA281, LEU259, LEU116
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (23): a substitution or a relocation, not a change in size
+analogue SMILES: NCCNC(=O)N1CCC[C@H](C(=O)Nc2ccc(Cl)c(F)c2)C1
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C02    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

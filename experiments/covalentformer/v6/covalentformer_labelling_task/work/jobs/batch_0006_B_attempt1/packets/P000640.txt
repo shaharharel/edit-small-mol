@@ -1,0 +1,55 @@
+PAIR P000640   target Q04771   tanimoto 0.629
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1c2cc(-c3ccnc4ccccc34)ccc2ncn1-c1ccc(N2CCOCC2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASP293.OD2      A      3.94     - | polar/apolar packing
+C02   C  ASP293.CB       A      3.64     - | hydrophobic contact
+C08   C  TYR285.OH       A      3.47     - | polar/apolar packing
+C09   C  TYR285.OH       A      3.22     - | polar/apolar packing
+C10   C  VAL214.CG2      A      3.83     - | hydrophobic contact
+C11   C  GLY289.CA       A      3.56     - | hydrophobic contact
+C12   C  GLY289.CA       A      3.68     - | hydrophobic contact
+C14   C  HIS286.O        A      2.99     - | polar/apolar packing
+C16   C  ALA233.CB       A      3.69     - | hydrophobic contact
+C17   C  HIS284.O        A      3.17     - | polar/apolar packing
+C18   C  THR283.OG1      A      3.26     - | polar/apolar packing
+C19   C  ALA233.CB       A      4.00     - | hydrophobic contact
+C20   C  VAL222.CG1      A      3.69     - | hydrophobic contact
+C21   C  LEU343.CD1      A      3.70     - | hydrophobic contact
+C22   C  LEU343.CD1      A      4.00     - | hydrophobic contact
+C24   C  LEU263.CD2      A      3.87     - | hydrophobic contact
+C25   C  THR283.OG1      A      3.75     - | polar/apolar packing
+C26   C  LYS235.CB       A      3.81     - | hydrophobic contact
+C28   C  ALA353.CB       A      3.93     - | hydrophobic contact
+C29   C  ASP354.CB       A      3.66     - | hydrophobic contact
+C30   C  ASN341.OD1      A      3.08     - | polar/apolar packing
+C31   C  LYS340.O        A      3.50     - | polar/apolar packing
+C32   C  LEU343.CD2      A      3.78     - | hydrophobic contact
+C33   C  ALA353.CB       A      3.93     - | hydrophobic contact
+N15   N  HIS286.N        A      2.92   113 | H-bond, good geometry (donor HIS286.N, FIXED-H, acceptor 10 deg off, X-D..A 113 deg)
+N27   N  LYS235.CD       A      3.54     - | polar/apolar packing
+O03   O  MET288.O        A      3.77     - | polar/apolar packing
+O23   O  VAL214.CG2      A      3.70     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04, C05, C07, N06, N13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not HIS286, ASN341, HIS284, TYR285, THR283, ALA233, LYS340, LYS235, GLY289, LEU263, ASP293, ASP354, VAL222, VAL214, LEU343, MET288, ALA353, LEU297, GLU287, SER290, LEU281
+    4.5 - 6.0 A                                          GLU248, ILE342, GLY215, TYR294, VAL234, PHE237
+    6.0 - 8.0 A                                          ARG224, TYR219, VAL232, LEU355, ILE282, TRP223, TYR252, LYS338, CYS351, GLU212, VAL344, GLY264, ILE352, SER339, GLU221, ARG375, ILE236, CYS213, TYR292, HIS334, LYS216, ASP336, LEU291, GLY356
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=c1c2cc(-c3ccnc4ccccc34)ccc2ncn1CCCN1CCOCC1
+EDIT: the analogue removes 3 heavy atoms from the input molecule (33 -> 30)
+site_of_change -- which rows above the edit touches:
+   C07    CHANGED
+   C08    CHANGED
+   C09    CHANGED
+   C10    CHANGED
+   C11    CHANGED
+   C12    CHANGED
+   N06    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N13    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

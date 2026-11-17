@@ -1,0 +1,32 @@
+PAIR P003154   target Q9EY50   tanimoto 0.583
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-03-10, 1 day BEFORE the analogue (deposited 2022-03-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ccn([C@@H]2CO[C@H](COP(=O)(O)O)[C@@H](O)C2)c(=O)n1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): OP3
+atom  el faces           chain  dist   ang | interaction (never truncated)
+O3'   O  SER300.CB       A      3.88     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1', C2, C2', C3', C4, C4', C5, C5', C6, C6', N1, N3, N4, O2, O4', O5', OP1, OP2, P
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER300(A)
+    4.5 - 6.0 A                                          HIS206(A), TYR266(A), TYR269(A)
+    6.0 - 8.0 A                                          PHE304(A), VAL303(A), LEU301(A), GLY262(A), THR264(A), ASN263(A), ARG205(A), ASP299(A), ASP298(A), THR297(A)
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (21): a substitution or a relocation, not a change in size
+analogue SMILES: Nc1ccn([C@@H]2O[C@H](COP(=O)(O)O)[C@@H](O)[C@@H]2F)c(=O)n1
+*** STEREO -- the edit changes the NUMBER of stereocentres (3 -> 4).
+site_of_change -- which rows above the edit touches:
+   C2'    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C6'    CHANGED

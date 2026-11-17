@@ -1,0 +1,64 @@
+PAIR P002393   target P96884   tanimoto 0.711
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](CNS(=O)(=O)NC(=O)CCCC[C@@H]2SC[C@@H]3NC(=O)N[C@@H]32)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1'   C  ASP167.OD1      A      3.41     - | polar/apolar packing
+C2    C  ALA170.CB       A      3.35     - | hydrophobic contact
+C2'   C  ASP167.OD1      A      3.24     - | polar/apolar packing
+C2B   C  GLY156.N        A      3.67     - | polar/apolar packing
+C3'   C  GLY73.O         A      3.38     - | polar/apolar packing
+C3B   C  SER38.OG        A      3.44     - | polar/apolar packing
+C4    C  TRP74.CZ3       A      3.41     - | hydrophobic contact
+C4B   C  ARG67.O         A      3.98     - | polar/apolar packing
+C5    C  TRP74.CZ3       A      3.54     - | hydrophobic contact
+C5'   C  GLY73.O         A      3.64     - | polar/apolar packing
+C5B   C  THR39.OG1       A      3.33     - | polar/apolar packing
+C6    C  TRP74.CZ2       A      3.34     - | hydrophobic contact
+C6B   C  THR39.OG1       A      3.17     - | polar/apolar packing
+C7B   C  TRP74.CG        A      3.52     - | hydrophobic contact
+C8    C  ALA75.N         A      3.68     - | polar/apolar packing
+C8B   C  ARG67.O         A      3.42     - | polar/apolar packing
+C9B   C  TRP74.CE3       A      3.37     - | hydrophobic contact
+CAB   C  ILE142.O        A      3.45     - | polar/apolar packing
+CBB   C  ASN130.ND2      A      3.35     - | polar/apolar packing
+N1    N  ASN158.ND2      A      2.85   117 | H-bond, good geometry (donor ASN158.ND2, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+N1B   N  GLN63.OE1       A      3.08   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 56 deg off, X-D..A 116 deg)
+N2B   N  ARG67.O         A      2.90   118 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 6 deg off, X-D..A 118 deg)
+N3    N  TRP74.CZ3       A      3.61     - | polar/apolar packing
+N5'   N  LYS138.NZ       A      3.23     - | polar contact [INCOMPAT: ligand both vs LYS donor]
+N6    N  ALA75.O         A      2.93   132 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 12 deg off, X-D..A 132 deg)
+N7    N  ALA75.N         A      2.98   115 | H-bond, good geometry (donor ALA75.N, FIXED-H, acceptor 6 deg off, X-D..A 115 deg)
+N9    N  ASP167.CB       A      3.78     - | polar/apolar packing
+         ASP167.OD1             3.89     - | polar partner: polar/apolar packing
+NBB   N  ARG69.N         A      2.98     - | polar contact [INCOMPAT: ligand both vs ARG donor]
+O2'   O  ASP167.OD1      A      2.70    98 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 11 deg off, X-D..A 98 deg)
+O3'   O  ARG72.CD        A      3.70     - | polar/apolar packing
+O3B   O  SER38.OG        A      2.67   110 | H-bond, good geometry (donor SER38.OG, ROTATABLE-H, acceptor 1 deg off, X-D..A 110 deg)
+O4'   O  TRP74.CZ3       A      3.93     - | polar/apolar packing
+OCB   O  LYS138.NZ       A      2.69   105 | H-bond, good geometry (donor LYS138.NZ, ROTATABLE-H, acceptor 4 deg off, X-D..A 105 deg)
+OP1   O  ARG69.NE        A      2.98    98 | H-bond, good geometry (donor ARG69.NE, FIXED-H, acceptor 24 deg off, X-D..A 98 deg)
+OP2   O  ARG72.NE        A      2.79    98 | H-bond, good geometry (donor ARG72.NE, FIXED-H, acceptor 20 deg off, X-D..A 98 deg)
+S     S  LYS138.NZ       A      3.63     - | polar/apolar packing
+S1B   S  GLN63.NE2       A      3.50   117 | H-bond, good geometry (donor GLN63.NE2, ROTATABLE-H, acceptor 3 deg off, X-D..A 117 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C4'
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER38, LYS138, ASP167, ARG67, ARG72, ASN158, ALA75, ARG69, GLN63, ASN130, THR39, GLN81, TRP74, ALA170, GLY73, GLY68, ILE142, ILE83, GLY141, ASN40, GLY66, VAL155, VAL166, GLY156, LEU143, LEU84, SER85, GLY154, ASP131
+    4.5 - 6.0 A                                          ALA65, GLN161, GLY37, ALA76, ASP261, HIS70, THR171, ALA140, ALA41, ASP169, LEU139, ILE82
+    6.0 - 8.0 A                                          LEU157, GLU145, LEU153, PRO168, PRO129, GLY71, LEU58, ALA144, GLU165, THR77, ALA162, GLY137, VAL152, GLY260, ALA60, THR36, PRO163, ASP42, VAL132, SER172, VAL86, LYS127, THR64, TRP128, ILE59
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1ncnc2c1ncn2[C@@H]1O[C@H](COS(=O)(=O)NC(=O)CCCC[C@@H]2SC[C@@H]3NC(=O)N[C@@H]32)[C@@H](O)[C@@H]1F
+EDIT: same heavy-atom count as the input molecule (38): a substitution or a relocation, not a change in size
+*** TWO TRANSFORMATIONS -- THIS PAIR LOOKS LIKE TWO INDEPENDENT TRANSFORMATIONS
+*** STEREO -- stereochemistry at C2' cannot be compared: the edit changes the substituents on that centre, so its R/S label is not the same question on the two sides
+site_of_change -- which rows above the edit touches:
+   C2'    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C5'    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N5'    CHANGED
+   O2'    CHANGED
+   S      SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

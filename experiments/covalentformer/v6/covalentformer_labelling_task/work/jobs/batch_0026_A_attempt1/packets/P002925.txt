@@ -1,0 +1,34 @@
+PAIR P002925   target P0DTD1   tanimoto 0.690
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-28, 35 days BEFORE the analogue (deposited 2020-11-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CS(=O)(=O)Nc1ccc(C(=O)O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  GLY48.C         A      3.53     - | hydrophobic contact
+C12   C  ASP22.OD2       A      3.36     - | polar/apolar packing
+C2    C  ASP22.OD1       A      3.65     - | polar/apolar packing
+C3    C  ASP22.OD1       A      3.33     - | polar/apolar packing
+C4    C  PHE156.CB       A      3.56     - | hydrophobic contact
+C5    C  VAL49.CG2       A      3.72     - | hydrophobic contact
+C9    C  VAL49.N         A      3.67     - | polar/apolar packing
+N1    N  ASP22.OD1       A      3.06   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 59 deg off, X-D..A 109 deg)
+O13   O  ALA52.CB        A      3.73     - | polar/apolar packing
+O14   O  ASP22.OD2       A      3.33     - | polar contact [INCOMPAT: ligand acceptor vs ASP acceptor]
+O7    O  GLY130.CA       A      3.86     - | polar/apolar packing
+S11   S  ALA52.CB        A      3.60     - | polar/apolar packing
+         ASP22.OD2              3.70     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C6, O8
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP22, ALA52, PHE156, GLY48, VAL49, GLY130, VAL24, ILE23
+    4.5 - 6.0 A                                          ILE131, ALA129, ASP157, VAL155, LEU53, ALA21, PRO125, ALA154
+    6.0 - 8.0 A                                          GLY47, ALA50, LEU160, LEU126, GLY51, LYS55, GLU25, PHE132, ALA38, ALA56
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (14): a substitution or a relocation, not a change in size
+analogue SMILES: CS(=O)(=O)Nc1ccc(C(N)=O)cc1
+site_of_change -- which rows above the edit touches:
+   C6     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O8     CHANGED

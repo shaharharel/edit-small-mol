@@ -1,0 +1,49 @@
+PAIR P001654   target P34897   tanimoto 0.831
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2ccn(CCCCc3ccc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c(F)c3)c2c(=O)[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C13   C  TYR105.CE1      A      3.89     - | hydrophobic contact
+C14   C  LEU172.CD2      B      3.88     - | hydrophobic contact
+C15   C  TYR105.CE1      A      3.45     - | hydrophobic contact
+C16   C  LEU172.CD2      B      3.68     - | hydrophobic contact
+C17   C  TYR176.CE2      B      3.81     - | hydrophobic contact
+C2    C  SER226.CB       B      3.69     - | hydrophobic contact
+C20   C  ILE183.CD1      B      3.98     - | hydrophobic contact
+C26   C  ILE183.CD1      B      3.58     - | hydrophobic contact
+C29   C  GLU98.OE2       A      3.54     - | polar/apolar packing
+C30   C  GLU98.OE2       A      3.09     - | polar/apolar packing
+C31   C  LEU172.CD1      B      3.90     - | hydrophobic contact
+C32   C  PHE320.CZ       A      3.70     - | hydrophobic contact
+C33   C  TYR105.CE1      A      3.47     - | hydrophobic contact
+C4    C  GLY170.O        B      3.57     - | polar/apolar packing
+C5    C  ARG425.NH1      B      3.69     - | polar/apolar packing
+C6    C  TYR106.OH       A      3.22     - | polar/apolar packing
+F34   F  LEU166.CD2      B      3.77     - | hydrophobic contact
+N1    N  SER226.CB       B      3.86     - | polar/apolar packing
+N11   N  LEU166.O        B      3.03   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 113 deg)
+N3    N  GLY170.O        B      2.86   112 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 21 deg off, X-D..A 112 deg)
+O10   O  LEU172.N        B      3.13   128 | H-bond, good geometry (donor LEU172.N, FIXED-H, acceptor 41 deg off, X-D..A 128 deg)
+O18   O  TYR176.CE2      B      3.26     - | polar/apolar packing
+         TYR176.OH              3.29    96 | polar partner: H-bond, good geometry (donor TYR176.OH, ROTATABLE-H, acceptor 14 deg off, X-D..A 96 deg)
+O25   O  ALA418.CB       B      3.93     - | polar/apolar packing
+O27   O  ILE183.CD1      B      3.54     - | polar/apolar packing
+O28   O  ILE183.CD1      B      3.95     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C21, C22, C23, C8, C9, N19, N7, O24
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not GLY170, LEU166, GLU98(A), LEU172, TYR106(A), TYR176, HIS171, GLY169, TYR105(A), ALA227, ILE183, SER226, ARG425, PHE320(A), PRO321(A), ALA418, SER178, ASN410, PHE317(A), ASN408
+    4.5 - 6.0 A                                          LYS181, ASP168, PRO167, ILE419, ASP165, VAL180, THR173
+    6.0 - 8.0 A                                          SER76, LYS409, HIS254, ARG416, TYR228, THR411, GLY325(A), TYR96(A), THR225, SER417, GLY99(A), GLY326(A), ARG182, LEU164, ASP179, LEU383, GLN324(A), SER184, ILE74, HIS174, SER322(A), LYS103(A), SER144, MET177, PRO421, ARG104(A), THR420
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc2ccn(CCCCc3cc(F)c(C(=O)N[C@@H](CCC(=O)O)C(=O)O)c(F)c3)c2c(=O)[nH]1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (34 -> 35)
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+*** ROOM PROBE CONTRADICTS THE EDIT
+site_of_change -- which rows above the edit touches:
+   C14    ATTACHMENT POINT (new group added here)

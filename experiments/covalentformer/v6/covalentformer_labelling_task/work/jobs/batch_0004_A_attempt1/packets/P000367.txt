@@ -1,0 +1,38 @@
+PAIR P000367   target C3W5X6   tanimoto 0.617
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=c1cc(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  GLU80.OE2       A      3.42     - | polar/apolar packing
+C12   C  MN201.MN        A      2.99     - | near MN [CLOSE 2.99/3.8 uncertain]
+C13   C  MN201.MN        A      3.00     - | near MN
+C14   C  TYR130.OH       A      3.63     - | polar/apolar packing
+C2    C  GLU26.OE2       A      3.24     - | polar/apolar packing
+C3    C  GLU26.OE2       A      3.09     - | polar/apolar packing
+C4    C  ILE38.CD1       A      3.40     - | hydrophobic contact
+C5    C  ILE38.CD1       A      3.73     - | hydrophobic contact
+O1    O  GLU26.OE2       A      2.65   103 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 103 deg)
+O2    O  ALA20.C         A      3.02     - | polar/apolar packing
+         MET21.N                3.06   149 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 29 deg off, X-D..A 149 deg)
+O3    O  ALA20.CB        A      3.24     - | polar/apolar packing
+O5    O  MG202.MG        A      2.08     - | METAL COORDINATION to MG
+         ASP108.OD1             2.93   164 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 44 deg off, X-D..A 164 deg)
+O6    O  MN201.MN        A      2.24     - | METAL COORDINATION to MN
+         LYS134.NZ              2.49   118 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 118 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C1, C10, C15, C6, C7, C8, C9, O4
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MG202*, MN201*, LYS134, GLU26, ASP108, GLU80, HIS41, GLU119, ALA20, MET21, LYS34, ILE120, ILE38, TYR24, TYR130
+    4.5 - 6.0 A                                          GLY121, ALA17, VAL122, LYS22, LEU106, LYS19, CYS45
+    6.0 - 8.0 A                                          PRO107, LEU16, GLU31, GLU18, LEU42, GLU23, LYS137, ALA37, ILE147, ARG84, GLY81, GLY25, PHE35, ILE118, CYS39, HIS146
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=c1cc(-c2ccc(O)c(O)c2)oc2cc(-c3nn[nH]n3)cc(O)c12
+EDIT: the analogue adds 4 heavy atoms to the input molecule (21 -> 25)
+site_of_change -- which rows above the edit touches:
+   C2     ATTACHMENT POINT (new group added here)
+   O1     CHANGED

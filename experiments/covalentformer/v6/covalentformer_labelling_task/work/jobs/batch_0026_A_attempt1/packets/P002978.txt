@@ -1,0 +1,44 @@
+PAIR P002978   target Q12830   tanimoto 0.778
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2021-03-16, about 5 months BEFORE the analogue (deposited 2021-08-20).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CN(C)CCc1ccc(Nc2cnn(C)c(=O)c2Cl)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  ASP2960.OD1     A      3.22     - | polar/apolar packing
+C03   C  ASP2960.OD2     A      3.42     - | polar/apolar packing
+C04   C  ASP2960.OD2     A      3.94     - | polar/apolar packing
+C06   C  ASP2960.OD2     A      3.65     - | polar/apolar packing
+C07   C  ASP2960.OD2     A      3.45     - | polar/apolar packing
+C08   C  PHE3013.CE1     A      3.43     - | hydrophobic contact
+C09   C  PRO2951.O       A      3.73     - | polar/apolar packing
+C11   C  PHE3013.CE1     A      3.96     - | hydrophobic contact
+C12   C  PHE3013.CZ      A      3.79     - | hydrophobic contact
+C15   C  TYR3006.CD2     A      3.43     - | hydrophobic contact
+C16   C  ASN3007.ND2     A      3.82     - | polar/apolar packing
+C18   C  VAL2956.CG2     A      3.89     - | hydrophobic contact
+C20   C  PRO2951.O       A      3.62     - | polar/apolar packing
+CL19  Cl PRO2951.O       A      3.34     - | polar/apolar packing
+N02   N  ASP2960.OD2     A      2.90     - | SALT BRIDGE to ASP2960.OD2 (cationic ligand atom against anionic residue; charge pairing, so no angle criterion applies)
+N10   N  PRO2951.O       A      2.99   109 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 10 deg off, X-D..A 109 deg)
+N13   N  PHE3013.CE2     A      3.76     - | polar/apolar packing
+N14   N  PHE3013.CD2     A      3.89     - | polar/apolar packing
+O17   O  ASN3007.ND2     A      2.93   130 | H-bond, good geometry (donor ASN3007.ND2, ROTATABLE-H, acceptor 10 deg off, X-D..A 130 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C05, C21
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP2960, ASN3007, PRO2951, TYR3006, PHE3013, PHE2952, ASP2957, ALA2961, TRP2950, VAL2956, TYR2964, CYS3003
+    4.5 - 6.0 A                                          GLU2954, PRO2955, ASN3002
+    6.0 - 8.0 A                                          ILE2999, LEU2953, TYR3014, SER3011, ASN2959, ARG3004, MET2972, CYS3016, ALA2949, ALA3017, PRO2962, ILE2968, PRO3012, PRO2958, PRO3008
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (21 -> 20)
+analogue SMILES: CN(C)Cc1ccc(Nc2cnn(C)c(=O)c2Cl)cc1
+site_of_change -- which rows above the edit touches:
+   C01    CHANGED
+   C04    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C05    MOVED (this atom is kept but its attachment point differs in the analogue)

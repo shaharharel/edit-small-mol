@@ -1,0 +1,37 @@
+FROZEN POOL -- g_labeled_intent
+
+pool              3,135 pairs, 27 batches (15-120 per batch)
+ids               GI00001 .. GI03135, assigned AFTER the combined shuffle; the ONLY id on a page
+provenance        crystal 1,762, literature 1,373
+seed              7   (--per 120)
+fingerprint       714865179a8d   sha1 of the sorted GI-id -> source_key mapping, first 12 hex
+sources           crystal    data/pdb_mirror/intent_crystal/directed_forward_backward
+                  literature experiments/covalentformer/v6/intent_sarlit_packets
+exclusions        547 pairs dropped for benchmark leakage, by source_key
+                  drop list /private/tmp/claude-501/-Users-shaharharel-Documents-github-edit-small-mol/a64ce54a-c2cc-42bc-bc54-bfe1ad41d081/scratchpad/benchmark_leak_drop.json
+join              pair_join.json maps every GI id -> builder_pair_id, source_key, mined_key,
+                  join_key, join_file. THE JOIN KEY IS NEVER THE GI ID: a GI id is assigned over
+                  the whole pool and moves if either stream's count changes. join_key resolves
+                  1:1 -- crystal 1762/1762 on manifest_evidence.jsonl, literature 1373/1373 on
+                  manifest_heldout.jsonl.
+
+IF YOU ARE HOLDING SERIALS, CHECK THEM AGAINST THE FINGERPRINT ABOVE.
+Serials moved twice before this freeze (P#####-over-3682, then GI#####-over-3682, then
+GI#####-over-3135). Anything written against an earlier numbering is stale and must be
+re-joined by source_key, not by serial.
+
+verified at freeze  3135 ids unique and contiguous; every batch file's page ids equal its
+                    manifest entry, in order; 0 pairs from the drop list remain; no
+                    builder_pair_id / source_key / mined_key on any page; leakage gate clean on
+                    all 3,135 pages; packets.jsonl carries no B-side caveats; no source-pure batch.
+
+KNOWN DEFECT, NOT FIXED BY THIS FREEZE
+Sections 6 (THE PAPER) and 7 (AUDIT ONLY) are worded DIFFERENTLY on the two streams: the crystal
+pages use intent_packet_schema's constants, the literature pages were rendered by
+build_intent_sarlit_packets.py's own older renderer. Both wordings are truthful and neither leaks
+author prose, potency or B-side geometry -- but they are distinguishable, so a labeller who sees
+several batches can partition the corpus by provenance. That defeats the same property neutral ids
+and mixed batches exist to protect, by a different route. Fixing it means making those two
+paragraphs constants in intent_packet_schema, re-rendering the literature stream, and re-cutting --
+which moves every serial again. tools/make_batches.py now gates on this
+(--allow-provenance-tell to override).

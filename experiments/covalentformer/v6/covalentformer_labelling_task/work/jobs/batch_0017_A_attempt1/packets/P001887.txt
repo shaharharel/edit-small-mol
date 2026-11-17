@@ -1,0 +1,40 @@
+PAIR P001887   target Q460N3   tanimoto 0.610
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-02-10, 15 days BEFORE the analogue (deposited 2022-02-25).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(C)c1ccc2c(c1)sc1nncn12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  TYR604.OH       A      3.23     - | polar/apolar packing
+C10   C  TYR604.CD2      A      3.90     - | hydrophobic contact
+C11   C  TYR604.CG       A      3.69     - | hydrophobic contact
+C2    C  TYR604.OH       A      3.66     - | polar/apolar packing
+C3    C  TYR591.CE2      A      3.72     - | hydrophobic contact
+C4    C  TYR604.OH       A      3.09     - | polar/apolar packing
+C5    C  TYR604.OH       A      3.35     - | polar/apolar packing
+C6    C  TYR604.CE1      A      3.04     - | hydrophobic contact
+C7    C  TYR604.CE1      A      3.31     - | hydrophobic contact
+C8    C  TYR604.CZ       A      3.46     - | hydrophobic contact
+C9    C  TYR604.OH       A      3.23     - | polar/apolar packing
+N1    N  SER599.OG       A      3.03   109 | H-bond, good geometry (donor SER599.OG, ROTATABLE-H, acceptor 1 deg off, X-D..A 109 deg)
+N2    N  GLY560.N        A      3.16   116 | H-bond, good geometry (donor GLY560.N, FIXED-H, acceptor 15 deg off, X-D..A 116 deg)
+N3    N  TYR604.CD1      A      3.64     - | polar/apolar packing
+S1    S  TYR598.CG       A      3.76     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER599, TYR604, GLY560, TYR598, TYR591, HIS559, LEU659, ALA593, ALA583, PHE558, TYR586, SER585
+    4.5 - 6.0 A                                          PHE592, THR561, VAL584, LYS658
+    6.0 - 8.0 A                                          ALA600, SER605, ASP595, ASN652, VAL661, THR590, VAL594, LYS601, MET615, THR603, ALA596, PHE660, SER597, PHE574, HIS614, TYR616, GLY587, GLY589, LEU557
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (15 -> 14)
+analogue SMILES: COc1ccc2c(c1)sc1nncn12
+site_of_change -- which rows above the edit touches:
+   C1     CHANGED
+   C2     CHANGED
+   C3     CHANGED
+   C4     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

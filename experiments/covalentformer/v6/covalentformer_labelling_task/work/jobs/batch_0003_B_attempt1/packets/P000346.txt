@@ -1,0 +1,52 @@
+PAIR P000346   target O43570   tanimoto 0.544
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COC(=O)c1cc(S(N)(=O)=O)c(SCCc2ccccc2)cc1Cl
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  GLN89.NE2       A      3.17     - | polar/apolar packing
+C12   C  THR199.CG2      A      3.78     - | hydrophobic contact
+C15   C  TYR6.OH         A      2.92     - | polar/apolar packing
+C17   C  GLN89.NE2       A      3.51     - | polar/apolar packing
+C2    C  HIS91.CE1       A      3.59     - | hydrophobic contact
+C20   C  SER133.CB       A      3.98     - | hydrophobic contact
+C21   C  SER133.OG       A      3.97     - | polar/apolar packing
+C22   C  SER130.CA       A      3.57     - | hydrophobic contact
+C23   C  SER130.N        A      3.63     - | polar/apolar packing
+C24   C  ALA129.CB       A      3.87     - | hydrophobic contact
+C3    C  THR199.OG1      A      3.28     - | polar/apolar packing
+C4    C  HIS91.NE2       A      3.19     - | polar/apolar packing
+C5    C  HIS91.NE2       A      3.75     - | polar/apolar packing
+C6    C  GLN89.NE2       A      3.93     - | polar/apolar packing
+CL1   Cl ASN64.ND2       A      3.04     - | polar/apolar packing
+N10   N  ZN301.ZN        A      1.89     - | METAL COORDINATION to ZN
+         THR198.OG1             2.68   120 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+O13   O  HIS66.CB        A      3.43     - | polar/apolar packing
+         ASN64.ND2              3.66     - | polar partner: polar/apolar packing
+O14   O  HIS93.CE1       A      3.30     - | polar/apolar packing
+         TYR6.OH                3.76     - | polar partner: polar/apolar packing
+O8    O  ZN301.ZN        A      3.12     - | near ZN
+         HIS91.NE2              3.55    67 | polar partner: H-bond, good geometry (donor HIS91.NE2, FIXED-H, acceptor 59 deg off, X-D..A 67 deg)
+O9    O  THR198.N        A      2.90   106 | H-bond, good geometry (donor THR198.N, FIXED-H, acceptor 21 deg off, X-D..A 106 deg)
+S16   S  LEU197.CD2      A      3.41     - | polar/apolar packing
+         GLN89.NE2              3.58   158 | polar partner: H-bond, good geometry (donor GLN89.NE2, ROTATABLE-H, acceptor 38 deg off, X-D..A 158 deg)
+S7    S  ZN301.ZN        A      3.05     - | near ZN
+         HIS91.NE2              3.71     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C18, C19
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN301*, THR198, TYR6, ASN64, LEU197, GLN89, HIS93, HIS66, HIS91, THR199, HIS117, SER130, VAL119, SER67, ALA129, GLU104, SER133, ASN245, TRP4, LYS69, VAL141, LEU139
+    4.5 - 6.0 A                                          TRP208, THR88, LEU92, SER196, PRO201, VAL206, THR131, ASN203
+    6.0 - 8.0 A                                          VAL68, PHE246, PRO200, GLY65, ASP128, ILE118, CYS202, TYR121, MET242, HIS120, ALA132, ASN134, TRP94, TRP15, LEU142, SER28, LEU90, GLU115, ARG247, THR62, ALA140, LEU116, THR205, PRO29, ASN244
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COC(=O)c1cc(S(N)(=O)=O)c(SC2CCCCCCCCCCC2)cc1Cl
+EDIT: the analogue adds 4 heavy atoms to the input molecule (24 -> 28)
+site_of_change -- which rows above the edit touches:
+   C17    CHANGED
+   C18    CHANGED
+   C22    ATTACHMENT POINT (new group added here)
+   C23    ATTACHMENT POINT (new group added here)

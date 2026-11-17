@@ -1,0 +1,52 @@
+PAIR P001078   target P08581   tanimoto 0.677
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC(c1cccc(-c2cnc[nH]2)c1)n1cc(-c2cc(F)cc(F)c2)c(=O)[nH]c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LEU1140.O       A      3.43     - | polar/apolar packing
+C1    C  LEU1140.O       A      3.94     - | polar/apolar packing
+C10   C  ASP1222.OD2     A      3.31     - | polar/apolar packing
+C11   C  MET1131.SD      A      3.51     - | polar/apolar packing
+C12   C  VAL1155.CG1     A      3.84     - | hydrophobic contact
+C13   C  ASP1222.O       A      3.84     - | polar/apolar packing
+C14   C  ASP1222.O       A      3.54     - | polar/apolar packing
+C15   C  MET1131.SD      A      3.61     - | polar/apolar packing
+C16   C  MET1131.SD      A      3.49     - | polar/apolar packing
+C17   C  MET1131.SD      A      3.92     - | polar/apolar packing
+C18   C  PHE1124.O       A      3.37     - | polar/apolar packing
+C19   C  PHE1124.CD1     A      3.82     - | hydrophobic contact
+C2    C  ALA1221.CA      A      3.94     - | hydrophobic contact
+C3    C  VAL1220.O       A      3.34     - | polar/apolar packing
+C4    C  VAL1220.O       A      3.21     - | polar/apolar packing
+C5    C  PHE1200.CE2     A      3.99     - | hydrophobic contact
+C6    C  MET1131.CE      A      3.98     - | hydrophobic contact
+C7    C  MET1131.CE      A      3.75     - | hydrophobic contact
+C8    C  ASP1222.CB      A      3.71     - | hydrophobic contact
+C9    C  PHE1200.CE2     A      3.45     - | hydrophobic contact
+F     F  VAL1228.CG2     A      3.22     - | hydrophobic contact
+F1    F  GLY1128.CA      A      3.09     - | hydrophobic contact
+N     N  HIS1202.O       A      2.82     - | polar contact [INCOMPAT: ligand acceptor vs HIS acceptor]
+N1    N  ASP1222.CB      A      3.32     - | polar/apolar packing
+         ASP1222.OD2            3.61     - | polar partner: polar/apolar packing
+N2    N  LEU1157.CD2     A      3.83     - | polar/apolar packing
+N3    N  ASP1222.O       A      2.92   122 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 27 deg off, X-D..A 122 deg)
+O     O  LYS1110.NZ      A      2.78   109 | H-bond, good geometry (donor LYS1110.NZ, ROTATABLE-H, acceptor 0 deg off, X-D..A 109 deg)
+O1    O  ASP1222.N       A      2.99   111 | H-bond, good geometry (donor ASP1222.N, FIXED-H, acceptor 17 deg off, X-D..A 111 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C20
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS1110, HIS1202, ASP1222, GLY1128, ILE1145, VAL1220, VAL1228, PHE1124, ALA1221, MET1131, LEU1140, PHE1200, LEU1142, ARG1227, VAL1155, LEU1225, GLU1127, LEU1157, VAL1139, GLY1224, SER1141, ALA1226, LEU1195
+    4.5 - 6.0 A                                          MET1211, VAL1201, LEU1112, ARG1203, GLN1123, PHE1223, VAL1069, ASP1204, LEU1125, ILE1129, GLY1144, PHE1134
+    6.0 - 8.0 A                                          ASN1209, LEU1154, LEU1143, GLU1120, LYS1219, LYS1132, VAL1156, THR1126, ASN1138, PRO1158, MET1192, LEU1205, VAL1066, SER1111, MET1229, ILE1130, TYR1235, VAL1092, VAL1121, ASP1265, GLY1191, CYS1146, ILE1115, PHE1089
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: CC(c1cccc(-c2cnc[nH]2)c1)n1cc(-c2cccc3cn[nH]c23)c(=O)[nH]c1=O
+EDIT: the analogue adds 1 heavy atoms to the input molecule (29 -> 30)
+site_of_change -- which rows above the edit touches:
+   C16    ATTACHMENT POINT (new group added here)
+   C17    ATTACHMENT POINT (new group added here)
+   F      CHANGED
+   F1     CHANGED

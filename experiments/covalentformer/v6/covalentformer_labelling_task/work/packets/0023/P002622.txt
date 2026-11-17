@@ -1,0 +1,37 @@
+PAIR P002622   target P9WFK7   tanimoto 0.627
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-05-17, 11 days BEFORE the analogue (deposited 2020-05-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(CCCN1CCC(O)(c2ccc(Cl)cc2)CC1)c1ccc(F)cc1
+NOT MODELLED in this crystal (absent from the coordinates, so they appear in no row below): C20, C21, C22, C23, CL1, O25
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  PHE84.CE2       A      3.35     - | hydrophobic contact
+C02   C  ALA33.O         A      3.30     - | polar/apolar packing
+C03   C  ALA33.O         A      3.78     - | polar/apolar packing
+C04   C  TRP36.CB        A      3.85     - | hydrophobic contact
+C05   C  SER83.OG        A      3.65     - | polar/apolar packing
+C06   C  PHE84.CD2       A      3.57     - | hydrophobic contact
+C07   C  PHE84.CD2       A      3.94     - | hydrophobic contact
+C09   C  PHE402.O        A      3.35     - | polar/apolar packing
+C10   C  PHE402.O        A      3.56     - | polar/apolar packing
+C11   C  TRP36.CZ2       A      3.72     - | hydrophobic contact
+C16   C  GLU401.O        A      3.81     - | polar/apolar packing
+C17   C  GLU401.O        A      3.23     - | polar/apolar packing
+F26   F  ARG37.CG        A      3.18     - | hydrophobic contact
+O08   O  PHE84.CD2       A      3.67     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C13, C14, C15, C18, C19, N12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG37, GLU401, ALA33, PHE84, PHE402~, SER83, LEU63, TRP36, VAL40, TRP13, ILE28, MET65, NA503*, ASP26
+    4.5 - 6.0 A                                          PHE27, THR34, PHE17, SER32, GLU203, THR38, PHE24
+    6.0 - 8.0 A                                          PHE400, ALA35, GLY29, LEU39, TYR64, ALA20, MET16, GLY81, PRO30, LEU196, LEU82, ALA45, HIS119, VAL85, GLU199, MET61, ASP211
+    * = cofactor or ion, not an amino acid   ~ = chain terminus, so probably a crystal-packing neighbour rather than site
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (26 -> 27)
+analogue SMILES: O=C(CCCN1CCC(O)(Cc2ccc(F)cc2)CC1)c1ccc(F)cc1
+site_of_change -- which rows above the edit touches:
+   C15    ATTACHMENT POINT (new group added here)
+   C18    ATTACHMENT POINT (new group added here)

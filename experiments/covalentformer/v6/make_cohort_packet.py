@@ -15,6 +15,8 @@ showing it would anchor the cohort on the brief instead of on the molecules.
 import glob, json, os, random, sys
 
 SP = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SP)
+from sentence_budget import WORD_BUDGET_MAX
 EV = '/Users/shaharharel/Documents/github/edit-small-mol/data/pdb_mirror/v7_evidence.jsonl'
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 50
 
@@ -124,9 +126,9 @@ Known conventions, so you do not mark these as errors:
   * There is NO hit-to-lead claim. The two molecules are analogues from the same paper and the
     direction is an arbitrary coin flip, so the analogue is as often the smaller molecule.
   * No affinity or potency data is available, so a sentence must not claim improvement.
-  * The sentence is capped at 35 words, so it cannot describe everything; judge whether it picked
+  * The sentence is capped at %d words, so it cannot describe everything; judge whether it picked
     the RIGHT thing to say, not whether it said everything.
-""" % len(pick)
+""" % (len(pick), WORD_BUDGET_MAX)
 
 path = os.path.join(SP, 'cohort_packet.txt')
 with open(path, 'w') as f:

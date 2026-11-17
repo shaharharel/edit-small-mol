@@ -1,0 +1,50 @@
+PAIR P001919   target P16930   tanimoto 0.600
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-10-03, 1 day BEFORE the analogue (deposited 2025-10-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc(NS(=O)(=O)c2ccc(C(=O)O)cc2)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C10   C  TYR244.CE2      B      3.36     - | hydrophobic contact
+C11   C  TYR244.CE2      B      3.57     - | hydrophobic contact
+C12   C  TYR128.OH       B      3.22     - | polar/apolar packing
+C13   C  GLN240.NE2      B      3.79     - | polar/apolar packing
+C15   C  PHE141.CZ       B      3.77     - | hydrophobic contact
+C16   C  GLN240.CB       B      3.64     - | hydrophobic contact
+C17   C  ARG237.NH1      B      3.84     - | polar/apolar packing
+C18   C  ARG237.O        B      3.76     - | polar/apolar packing
+C19   C  LEU363.CD2      B      3.67     - | hydrophobic contact
+C4    C  ARG142.NH2      B      3.47     - | polar/apolar packing
+C7    C  PRO246.CG       A      3.72     - | hydrophobic contact
+C9    C  TYR128.OH       B      3.59     - | polar/apolar packing
+N2    N  GLN240.NE2      B      3.01     - | polar contact [INCOMPAT: ligand both vs GLN donor]
+O14   O  ARG142.NH2      B      2.98     - | SALT BRIDGE to ARG142.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O5    O  TYR244.CG       B      3.48     - | polar/apolar packing
+         GLN240.NE2             3.65     - | polar partner: polar/apolar packing
+O6    O  GLN240.NE2      B      3.36   141 | H-bond, good geometry (donor GLN240.NE2, ROTATABLE-H, acceptor 21 deg off, X-D..A 141 deg)
+O8    O  ARG142.NH1      B      2.74     - | SALT BRIDGE to ARG142.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S1    S  GLN240.NE2      B      3.51     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C20, C3
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ARG142, GLN240, TYR128, TYR244, VAL137, LEU247(A), LEU363, PHE141, PRO246(A), ARG237, LYS241, PRO249, GLY138
+    4.5 - 6.0 A                                          ALA147, MET149, ALA134, LYS253, LEU195, ASP238, TYR159, GLU199, GLY248, MET140
+    6.0 - 8.0 A                                          ALA236, LEU148, HIS133, TRP242, VAL245(A), ILE139, LYS368, GLU243, ILE239, VAL245, ASN146, PHE383, SER235, THR135, PHE250, CA506*, ASP197, TRP152, ASN136, SER361, ASP126, GLY252, GLY248(A)
+    (X) = on chain X, not the ligand's own chain B   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 3 heavy atoms to the input molecule (20 -> 23)
+analogue SMILES: O=C(O)c1ccc(S(=O)(=O)Nc2ccc(C(=O)O)c(O)c2)cc1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C18 is indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+*** MULTI-CHAIN POCKET -- THE LIGAND CONTACTS MORE THAN ONE PROTEIN CHAIN
+site_of_change -- which rows above the edit touches:
+   C18    ATTACHMENT POINT (new group added here)
+   C20    ATTACHMENT POINT (new group added here)

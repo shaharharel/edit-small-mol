@@ -1,0 +1,29 @@
+PAIR P001185   target P02766   tanimoto 0.564
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Oc1cc(O)cc(/C=C/c2ccc(O)cc2Cl)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C01   C  LYS15.CD        A      3.95     - | hydrophobic contact
+C05   C  LEU17.CD1       A      3.70     - | hydrophobic contact
+C11   C  SER117.OG       A      3.33     - | polar/apolar packing
+C12   C  SER117.OG       A      3.25     - | polar/apolar packing
+C13   C  LEU110.CD2      A      3.90     - | hydrophobic contact
+O01   O  LYS15.NZ        A      3.88     - | polar/apolar packing
+O02   O  SER117.OG       A      2.39     - | short polar [SHORT 2.39 uncertain]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02, C03, C04, C06, C07, C08, C09, C10, C14, CL1, O03
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER117, LEU17, LYS15, LEU110, THR119, ALA108
+    4.5 - 6.0 A                                          THR106, THR118, VAL121, ALA109
+    6.0 - 8.0 A                                          TYR116, GLU54, MET13, ILE107, LEU111, ALA120, SER52, VAL16
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: O=C(O)c1cccc(/C=C/c2ccc(O)cc2Cl)c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (18 -> 19)
+site_of_change -- which rows above the edit touches:
+   C02    ATTACHMENT POINT (new group added here)
+   O01    CHANGED
+   O03    CHANGED

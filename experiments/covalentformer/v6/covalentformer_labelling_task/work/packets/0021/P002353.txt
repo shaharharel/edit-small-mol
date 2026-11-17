@@ -1,0 +1,36 @@
+PAIR P002353   target P0DTD1   tanimoto 0.500
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2020-09-28, 4 days BEFORE the analogue (deposited 2020-10-02).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccc(O)cc1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  VAL49.CG2       A      3.81     - | hydrophobic contact
+C1'   C  VAL49.CG2       A      3.49     - | hydrophobic contact
+C2    C  PHE156.CD2      A      3.46     - | hydrophobic contact
+C3    C  PHE156.CD2      A      3.52     - | hydrophobic contact
+C4    C  ALA52.CB        A      3.84     - | hydrophobic contact
+C5    C  GLY48.C         A      3.51     - | hydrophobic contact
+C6    C  GLY48.C         A      3.67     - | hydrophobic contact
+O1'   O  VAL49.CG2       A      3.97     - | polar/apolar packing
+O2'   O  VAL49.CG2       A      3.49     - | polar/apolar packing
+O4    O  ALA52.CB        A      3.36     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ALA52, PHE156, VAL49, GLY48, GLY130, ASP22
+    4.5 - 6.0 A                                          ILE23, ILE131, PRO125, ALA154, ALA129, VAL155, VAL24, GLY47
+    6.0 - 8.0 A                                          GLY51, ASP157, ALA21, ALA50, LEU126, LEU53, ALA38, LEU160, PHE132, LYS55, ALA124
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (10 -> 11)
+analogue SMILES: COc1ccc(C(=O)O)cc1
+site_of_change -- which rows above the edit touches:
+   O4     ATTACHMENT POINT (new group added here)

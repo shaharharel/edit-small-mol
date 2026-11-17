@@ -1,0 +1,46 @@
+PAIR P002086   target Q96MU7   tanimoto 0.550
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2023-08-03, 1 day BEFORE the analogue (deposited 2023-08-04).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CNc1nc(Cl)nc2c1ncn2-c1cccc(C(=O)O)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  ASN367.ND2      A      3.25     - | polar/apolar packing
+C04   C  TRP377.CZ2      A      3.61     - | hydrophobic contact
+C06   C  SER378.O        A      3.25     - | polar/apolar packing
+C07   C  TRP377.CZ2      A      3.97     - | hydrophobic contact
+C08   C  LYS361.O        A      3.68     - | polar/apolar packing
+C10   C  LYS361.O        A      3.63     - | polar/apolar packing
+C11   C  MET434.CE       A      3.78     - | hydrophobic contact
+C16   C  ARG404.CD       A      3.53     - | hydrophobic contact
+C17   C  ARG404.CD       A      3.75     - | hydrophobic contact
+C18   C  LYS361.O        A      3.15     - | polar/apolar packing
+C19   C  ASP476.OD2      A      3.15     - | polar/apolar packing
+CL01  Cl ASN367.ND2      A      2.84     - | polar/apolar packing [CLOSE 2.84/3.3 uncertain]
+N03   N  ASN367.ND2      A      2.85   130 | H-bond, good geometry (donor ASN367.ND2, ROTATABLE-H, acceptor 10 deg off, X-D..A 130 deg)
+N05   N  SER378.O        A      2.59   103 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 18 deg off, X-D..A 103 deg)
+N09   N  LYS361.O        A      3.35     - | polar contact [INCOMPAT: ligand acceptor vs LYS acceptor]
+N20   N  SER378.O        A      3.83     - | polar/apolar packing
+N21   N  ASN363.N        A      3.13   120 | H-bond, good geometry (donor ASN363.N, FIXED-H, acceptor 7 deg off, X-D..A 120 deg)
+O14   O  PRO431.CG       A      3.76     - | polar/apolar packing
+O15   O  ASN363.OD1      A      3.84     - | polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C12, C13
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not SER378, ASN367, ASN364, ASN363, LYS361, ASP476, TRP377, TRP428, ARG404, SER362, LEU439, MET434, VAL429, PRO431, THR379, ALA432
+    4.5 - 6.0 A                                          LEU380, LEU430, ILE360, ASN383
+    6.0 - 8.0 A                                          HIS365, GLY433, ARG475, VAL368, GLU366, SER402, ILE426, VAL376, ALA371, GLY477, LEU370, GLY474, PHE401, MET438, GLY441, VAL403, HIS427
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (21 -> 23)
+analogue SMILES: CNC(=O)c1cccc(Cn2cnc3c(NC)nc(Cl)nc32)c1
+site_of_change -- which rows above the edit touches:
+   C10    ATTACHMENT POINT (new group added here)
+   C13    ATTACHMENT POINT (new group added here)
+   N09    ATTACHMENT POINT (new group added here)
+   O15    CHANGED

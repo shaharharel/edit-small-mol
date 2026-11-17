@@ -1,0 +1,46 @@
+PAIR P001821   target Q9NWZ3   tanimoto 0.786
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+A = the compound made first   ->   B = the analogue made from it.
+  The paper says so (explicit), so this is evidence and not a coin flip.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: CC1(C)Cc2cc(NC(=O)c3cnn4cccnc34)c(N3CCOCC3)cc2O1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ILE185.CG2      A      3.67     - | hydrophobic contact
+C12   C  GLY193.N        A      3.69     - | polar/apolar packing
+C13   C  VAL200.CG2      A      3.68     - | hydrophobic contact
+C15   C  LEU318.CD2      A      3.76     - | hydrophobic contact
+C16   C  LEU318.CD2      A      3.85     - | hydrophobic contact
+C18   C  ALA211.CB       A      3.65     - | hydrophobic contact
+C20   C  LEU318.CD1      A      3.48     - | hydrophobic contact
+C21   C  VAL263.O        A      3.22     - | polar/apolar packing
+C24   C  LEU318.CD1      A      3.21     - | hydrophobic contact
+C26   C  VAL200.CG2      A      3.86     - | hydrophobic contact
+C27   C  ASP329.OD1      A      3.87     - | polar/apolar packing
+C28   C  TYR262.CD2      A      3.52     - | hydrophobic contact
+C29   C  PRO266.O        A      3.34     - | polar/apolar packing
+C3    C  MET265.O        A      3.49     - | polar/apolar packing
+C4    C  MET265.O        A      3.45     - | polar/apolar packing
+C5    C  MET265.O        A      3.08     - | polar/apolar packing
+C7    C  GLY268.CA       A      3.96     - | hydrophobic contact
+C8    C  GLY268.CA       A      3.70     - | hydrophobic contact
+C9    C  GLY268.CA       A      3.50     - | hydrophobic contact
+N22   N  TYR262.CB       A      3.17     - | polar/apolar packing
+         VAL263.O               3.79     - | polar partner: polar/apolar packing
+N23   N  LEU318.CD1      A      3.36     - | polar/apolar packing
+N25   N  LEU318.CD1      A      3.59     - | polar/apolar packing
+O10   O  GLY268.CA       A      3.98     - | polar/apolar packing
+O19   O  MET265.N        A      2.98   112 | H-bond, good geometry (donor MET265.N, FIXED-H, acceptor 11 deg off, X-D..A 112 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C2, C6, N11, N17, O14
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET265, TYR262, LEU318, VAL263, PRO266, ALA211, GLY268, TYR264, MET192, ILE185, VAL200, GLY193, ASP329, ALA315, SER269, VAL246, GLU194, SER328, ARG273, ASN267, ASP272
+    4.5 - 6.0 A                                          LYS213, GLY195, GLU247, VAL210, LYS202
+    6.0 - 8.0 A                                          ASN316, GLU233, ASP278, LEU319, SER186, THR280, GLY198, VAL261, VAL199, LYS191, VAL212, ILE317, TYR201, LEU270, LEU260, SER314, ILE327, LEU277, ASN190, LYS326, LEU248, THR209, PHE330, GLY196, LEU271, GLY189, MET237, LEU245
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (29 -> 31)
+analogue SMILES: CC1(C)Cc2cc(NC(=O)c3cnn4cccnc34)c(N3CCC(CO)CC3)cc2O1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: C13, C15 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C13    ATTACHMENT POINT (new group added here)
+   C15    ATTACHMENT POINT (new group added here)
+   O14    CHANGED

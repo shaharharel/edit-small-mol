@@ -1,0 +1,38 @@
+PAIR P002689   target G4FEF4   tanimoto 0.654
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-06-20, 4 days BEFORE the analogue (deposited 2018-06-24).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 4 days APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCC1=C[C@H](O)[C@H](O)[C@@H](O)[C@H]1O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAF   C  ASP327.OD2      A      3.50     - | polar/apolar packing
+CAG   C  ASP221.OD2      A      3.53     - | polar/apolar packing
+CAH   C  ASP327.OD2      A      3.79     - | polar/apolar packing
+CAI   C  ASP327.OD2      A      3.42     - | polar/apolar packing
+CAJ   C  ASP220.OD1      A      3.46     - | polar/apolar packing
+CAK   C  ASP327.OD2      A      3.26     - | polar/apolar packing
+CAL   C  TYR191.OH       A      3.51     - | polar/apolar packing
+OAA   O  ASP221.OD2      A      2.68   113 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 113 deg)
+OAB   O  ASP387.OD2      A      2.67   127 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 17 deg off, X-D..A 127 deg)
+OAC   O  ASP220.OD1      A      2.77   106 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 4 deg off, X-D..A 106 deg)
+OAD   O  ASP387.OD1      A      2.61   120 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+OAE   O  TYR191.OH       A      2.72   112 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 2 deg off, X-D..A 112 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASP387, ASP221, TYR191, ASP220, LYS325, ARG383, TRP65, TRP257, ASP327, CYS368, PHE328, TRP190, TRP291
+    4.5 - 6.0 A                                          ASP427, ASN290, LEU195, GLY369, GLY385
+    6.0 - 8.0 A                                          CYS188, PRO386, GLN218, CYS428, PRO402, GLU224, ILE227, THR388, ALA222, TRP85, SER64, PHE194, THR258, ALA259, GLY400, MG605*, ASP425, GLY367, ILE219, LEU366
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (12): a substitution or a relocation, not a change in size
+analogue SMILES: OCC1=CC(O)[C@H](F)[C@@H](O)[C@H]1O
+*** STEREO -- the edit changes the NUMBER of stereocentres (4 -> 3).
+site_of_change -- which rows above the edit touches:
+   CAK    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   OAD    CHANGED

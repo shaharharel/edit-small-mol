@@ -30,6 +30,31 @@ the input catches the cases that defeated the author's own screening -- "diethyl
 2-(diethylamino)ethyl arm, "isobutyl" for an isopropyl.
 
 What is left for the chemists is what no rule covers: is this edit worth making.
+
+WHY THE GATES ARE NOW SPLIT (2026-10-29)
+----------------------------------------
+Everything above is about a SENTENCE. The script was then used to choose MOLECULES, and that is a
+category error. Replaying these rules against the three-chemist majority on the same 181 candidates
+(`validate_funnel.py`):
+
+    funnel KEPT     15   of which chemists would make   5   precision 0.333
+    funnel DROPPED 166   of which chemists would make  39   <- the loss
+    chemist-approved 44/181                                 RECALL 5/44 = 0.114
+
+37 of those 39 lost molecules died at the CAVEAT stage -- for quoting a length for the CYS346 bond.
+The rule is not wrong about the sentence: it agrees with the chemists' own `caveat_respected` axis on
+168/181 = 0.928. It is wrong about what it was asked to decide. A sound analogue described with a
+sloppy bond length is a sound analogue, and the sentence is rewritable; discarding the molecule
+throws away the part a chemist cannot redo.
+
+It also discards UNEVENLY, which silently biases an arm comparison: the caveat rule kills 76.3% of
+g3+g4's verifier survivors and 58.9% of g7's, so part of any "g7 proposes more usable candidates"
+gap is differential caveat survival rather than chemistry.
+
+So selection now blocks on MOLECULE gates only -- parses, is not the input, is one step, keeps a live
+warhead, plausible MW -- and every sentence-level verdict rides along as a flag on the kept row for
+the chemist to judge (and for a rewrite pass to fix). `--strict` restores the old single-funnel
+behaviour, because the published 44-vs-18 numbers were computed that way and must stay reproducible.
 """
 import argparse
 import collections
@@ -154,11 +179,84 @@ def edited_groups(inp, gen, rw):
     return {GROUP_OF.get(names[i]) for i in range(a.GetNumAtoms()) if i not in kept} - {None}
 
 
+def molecule_failures(inp, gen_smi, rw):
+    """Blocking gates. Every one is a property of the MOLECULE, checkable without reading a word
+    of the rationale -- so failing one means no chemist should be shown the page, and passing one
+    says nothing about whether the sentence is any good.
+
+    Deliberately NOT here: word budget, claim count, caveat wording, contact ownership. Those are
+    sentence defects, they are rewritable, and filtering molecules on them cost 89% of the recall
+    measured in the header.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import Descriptors
+    gen, a = rw.mol(gen_smi), rw.mol(inp)
+    if gen is None:
+        return ['does not parse']
+    bad = []
+    if a is not None and Chem.MolToSmiles(gen) == Chem.MolToSmiles(a):
+        bad.append('echoes the input')
+    if a is not None:
+        d = gen.GetNumHeavyAtoms() - a.GetNumHeavyAtoms()
+        if abs(d) > rw.SINGLE_STEP_MAX:
+            bad.append('not one step (%+d heavy atoms, max %d)' % (d, rw.SINGLE_STEP_MAX))
+    # the whole point of the series: an edit that removes or kills the electrophile is not a
+    # covalent analogue, whatever its rationale says
+    if a is not None and a.HasSubstructMatch(rw.ACRYLAMIDE) \
+            and not gen.HasSubstructMatch(rw.ACRYLAMIDE):
+        bad.append('warhead lost')
+    if gen.HasSubstructMatch(rw.METHACRYLAMIDE) and not (
+            a is not None and a.HasSubstructMatch(rw.METHACRYLAMIDE)):
+        bad.append('warhead deactivated (alpha-methyl acrylamide)')
+    mw = Descriptors.MolWt(gen)
+    if not 120.0 <= mw <= 900.0:
+        bad.append('MW %.0f outside 120-900' % mw)
+    return bad
+
+
+def sentence_flags(c, mi, inp, rw, owner):
+    """Every sentence-level defect, as an annotation rather than a verdict.
+
+    These are what the chemist is being asked about, and what a rewrite pass would repair. They are
+    returned in the order a reader cares about: can it be believed, then is it attributed, then is
+    it well formed.
+    """
+    sent = c['sentence']
+    out = []
+    if not sent:
+        out.append('no rationale at all')
+        return out
+    for v in caveat_violations(sent, mi, rw):
+        out.append('caveat: %s' % v)
+    eg = edited_groups(inp, c['smiles'], rw)
+    if eg:
+        c['edited_groups'] = sorted(eg)
+        edit_part, _ = split_clause(sent)
+        cited = [(x['res'], x['d']) for x in rw.parse_claims(edit_part) if x.get('d')]
+        owners = {owner.get(k) for k in cited} - {None}
+        c['cited_owners'] = sorted(owners)
+        stray = owners - eg
+        if stray:
+            out.append('ownership: the edit clause cites %s, the edit touches %s'
+                       % (sorted(stray), sorted(eg)))
+    else:
+        out.append('no group-level edit detectable by MCS')
+    if len([x for x in rw.parse_claims(sent) if x.get('d')]) < rw.MIN_CLAIMS_GATE:
+        out.append('cites no distance')
+    n = len(sent.split())
+    if n > rw.WORD_BUDGET_MAX:
+        out.append('%d words, over the %d budget' % (n, rw.WORD_BUDGET_MAX))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--gens', required=True, help='output of sample_programmes.py')
     ap.add_argument('--prompt', default=os.path.join(HERE, 'mol1_prompt_variants.jsonl'))
     ap.add_argument('--out', default=os.path.join(HERE, 'mol1_funnel.json'))
+    ap.add_argument('--strict', action='store_true',
+                    help='the pre-2026-10-29 funnel: sentence defects also discard the molecule. '
+                         'Reproduces the published 44-vs-18 counts; recall 0.114 (see header).')
     a = ap.parse_args()
     from rdkit import Chem, RDLogger
     RDLogger.DisableLog('rdApp.*')
@@ -184,8 +282,13 @@ def main():
             if key[0] is None or key in seen:
                 continue
             seen.add(key)
+            # the input, target and warhead travel WITH each candidate so a downstream task
+            # builder never has to re-derive them from a file name
             cand.append({'variant': r.get('variant', '?'), 'decode': g['decode'],
-                         'sentence': ' '.join(sent.split()), 'smiles': smi})
+                         'sentence': ' '.join(sent.split()), 'smiles': smi,
+                         'target': base.get('target'), 'input_code': 'mol1',
+                         'input_smiles': inp, 'input_warheads': ['acrylamide'],
+                         'site': base.get('site')})
 
     stage = collections.Counter()
     kept = []
@@ -193,42 +296,60 @@ def main():
         stage['unique_parsing'] += 1
         s = rw.score(mi, c['sentence'], c['smiles'], inp)
         c['reward'] = round(s['total'], 3)
-        if s['total'] == 0.0:
+
+        mf = molecule_failures(inp, c['smiles'], rw)
+        if mf:
+            c['fail'] = 'molecule: ' + '; '.join(mf)
             continue
-        stage['verifier_nonzero'] += 1
-        cv = caveat_violations(c['sentence'], mi, rw)
-        if cv:
-            c['fail'] = 'caveat: ' + '; '.join(cv)
-            continue
-        stage['caveat_ok'] += 1
-        eg = edited_groups(inp, c['smiles'], rw)
-        if not eg:
-            c['fail'] = 'no detectable edit'
-            continue
-        c['edited_groups'] = sorted(eg)
-        edit_part, ret_part = split_clause(c['sentence'])
-        cited = [(x['res'], x['d']) for x in rw.parse_claims(edit_part) if x.get('d')]
-        owners = {owner.get(k) for k in cited} - {None}
-        c['cited_owners'] = sorted(owners)
-        stray = owners - eg
-        if stray:
-            c['fail'] = 'ownership: the edit clause cites %s, the edit touches %s' % (
-                sorted(stray), sorted(eg))
-            continue
-        stage['ownership_ok'] += 1
+        stage['molecule_ok'] += 1
+
+        c['sentence_flags'] = sentence_flags(c, mi, inp, rw, owner)
+        if not c['sentence_flags']:
+            stage['sentence_clean_too'] += 1
+        for f in c['sentence_flags']:
+            stage['flag: ' + f.split(':')[0]] += 1
+
+        if a.strict:
+            # the old funnel, stage for stage, so the historical counts stay recoverable
+            if s['total'] == 0.0:
+                c['fail'] = 'strict: verifier 0 (%s)' % ','.join(s.get('blocked_by') or ['claims'])
+                continue
+            stage['verifier_nonzero'] += 1
+            if any(f.startswith('caveat') for f in c['sentence_flags']):
+                c['fail'] = 'strict: ' + '; '.join(c['sentence_flags'])
+                continue
+            stage['caveat_ok'] += 1
+            if any(f.startswith(('ownership', 'no group-level')) for f in c['sentence_flags']):
+                c['fail'] = 'strict: ' + '; '.join(c['sentence_flags'])
+                continue
+            stage['ownership_ok'] += 1
         kept.append(c)
 
-    kept.sort(key=lambda c: -c['reward'])
+    kept.sort(key=lambda c: (len(c['sentence_flags']), -c['reward']))
     print('candidates generated (unique, parsing) : %d' % stage['unique_parsing'])
-    print('  verifier score > 0                   : %d' % stage['verifier_nonzero'])
-    print('  does not quote the CYS346 length     : %d' % stage['caveat_ok'])
-    print('  every cited contact owned by the edit: %d' % stage['ownership_ok'])
-    json.dump({'stages': dict(stage), 'kept': kept,
+    print('  passes every MOLECULE gate           : %d   <- what is shown to a chemist'
+          % stage['molecule_ok'])
+    print('  ... and carries no sentence flag     : %d' % stage['sentence_clean_too'])
+    for k in sorted(k for k in stage if k.startswith('flag: ')):
+        print('      %-34s %d' % (k[6:], stage[k]))
+    if a.strict:
+        print('  STRICT, verifier > 0                 : %d' % stage['verifier_nonzero'])
+        print('  STRICT, no caveat violation          : %d' % stage['caveat_ok'])
+        print('  STRICT, contacts owned by the edit   : %d' % stage['ownership_ok'])
+    tbl = base['prompt'][base['prompt'].find('atom  el faces'):].split('### Response')[0].rstrip()
+    json.dump({'stages': dict(stage), 'strict': bool(a.strict),
+               'per_input': [{'input_code': 'mol1', 'target': base.get('target'),
+                              'input_smiles': inp, 'contact_table': tbl,
+                              'covalent_in_table': 'COVALENT BOND' in tbl,
+                              'input_warheads': ['acrylamide']}],
+               'kept': kept,
                'rejected': [c for c in cand if c.get('fail')][:400]},
               open(a.out, 'w'), indent=1)
     print('\nkept %d -> %s' % (len(kept), a.out))
     for c in kept[:10]:
-        print('  %.3f  %-11s %s' % (c['reward'], ','.join(c['edited_groups']), c['sentence'][:96]))
+        print('  %.3f  %-11s %-2d flags  %s'
+              % (c['reward'], ','.join(c.get('edited_groups') or []),
+                 len(c['sentence_flags']), c['sentence'][:80]))
     return 0
 
 

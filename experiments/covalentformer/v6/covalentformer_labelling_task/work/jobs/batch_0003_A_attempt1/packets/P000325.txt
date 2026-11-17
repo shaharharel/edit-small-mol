@@ -1,0 +1,70 @@
+PAIR P000325   target P68400   tanimoto 0.620
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-12, 36 days BEFORE the analogue (deposited 2025-04-17).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1ccc2c(c1)nc(N1CC[C@@H](OCCCNCc3ccc(OC(F)(F)F)c(Cl)c3)C1)c1ccncc12
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASP175.N        A      3.31     - | polar/apolar packing
+C1    C  ILE174.CB       A      3.84     - | hydrophobic contact
+C10   C  VAL116.O        A      3.14     - | polar/apolar packing
+C11   C  VAL66.CG2       A      3.52     - | hydrophobic contact
+C12   C  VAL66.CG2       A      3.79     - | hydrophobic contact
+C13   C  MET163.CE       A      3.59     - | hydrophobic contact
+C14   C  PHE121.CE2      A      3.61     - | hydrophobic contact
+C15   C  HIS160.CE1      A      3.63     - | hydrophobic contact
+C16   C  HIS160.NE2      A      3.65     - | polar/apolar packing
+C17   C  HIS160.ND1      A      3.51     - | polar/apolar packing
+C18   C  MET163.CE       A      3.05     - | hydrophobic contact
+C19   C  PRO159.O        A      3.32     - | polar/apolar packing
+C2    C  PHE113.CG       A      3.54     - | hydrophobic contact
+C20   C  PHE121.CB       A      3.46     - | hydrophobic contact
+C21   C  VAL162.O        A      3.43     - | polar/apolar packing
+C22   C  TYR125.N        A      3.96     - | polar/apolar packing
+C23   C  ILE164.CD1      A      3.46     - | hydrophobic contact
+C24   C  ILE164.CD1      A      3.57     - | hydrophobic contact
+C25   C  TYR125.CD1      A      3.72     - | hydrophobic contact
+C26   C  PRO159.O        A      3.12     - | polar/apolar packing
+C27   C  MET225.CE       A      3.63     - | hydrophobic contact
+C3    C  ILE95.CG1       A      3.75     - | hydrophobic contact
+C4    C  VAL66.CG1       A      3.83     - | hydrophobic contact
+C5    C  ILE174.CD1      A      3.66     - | hydrophobic contact
+C6    C  ILE174.CD1      A      3.56     - | hydrophobic contact
+C7    C  MET163.CE       A      3.96     - | hydrophobic contact
+C8    C  MET163.SD       A      3.65     - | polar/apolar packing
+C9    C  ASN118.OD1      A      3.45     - | polar/apolar packing
+CL    Cl MET221.CE       A      2.76     - | hydrophobic contact [CLOSE 2.76/3.5 uncertain]
+F     F  MET225.SD       A      3.23     - | polar/apolar packing
+F1    F  TYR136.CB       A      3.02     - | hydrophobic contact
+F2    F  ILE164.CD1      A      3.00     - | hydrophobic contact
+N     N  ILE174.CD1      A      3.75     - | polar/apolar packing
+N1    N  VAL116.N        A      2.85   113 | H-bond, good geometry (donor VAL116.N, FIXED-H, acceptor 8 deg off, X-D..A 113 deg)
+N2    N  MET163.CE       A      3.76     - | polar/apolar packing
+N3    N  VAL162.O        A      2.70   116 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 21 deg off, X-D..A 116 deg)
+O     O  ASP175.N        A      2.85    96 | H-bond, good geometry (donor ASP175.N, FIXED-H, acceptor 20 deg off, X-D..A 96 deg)
+O1    O  LYS68.NZ        A      2.77     - | SALT BRIDGE to LYS68.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O2    O  MET163.CE       A      2.74     - | polar/apolar packing [CLOSE 2.74/3.2 uncertain]
+O3    O  MET225.SD       A      3.73     - | polar/apolar packing
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not VAL162, MET163, MET221, LYS68, VAL116, ASP175, ILE164, TYR136, PRO159, MET225, HIS160, PHE113, ASN118, LEU128, PHE121, VAL66, GLU114, ILE174, HIS115, TYR125, ILE95, ILE140, LEU171, VAL53, LEU45, MET137, LEU124, TRP176
+    4.5 - 6.0 A                                          GLU81, ILE133, ASP132, ASN161, LYS158, ASN117, LYS122, LEU85, SER51, GLY46
+    6.0 - 8.0 A                                          LEU173, GLN126, VAL65, GLY177, PHE135, LEU111, ASP120, ARG134, LEU218, LEU222, GLN123, THR96, THR119, GLU55, ARG172, VAL112, VAL67, PHE54, GLU139, LEU70, ARG43, VAL157, TYR138, HIS154, ARG47, LYS64, HIS166, ASP165, THR127, LEU97, GLU52, LYS170, THR129, LYS44, PHE197
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 1 heavy atoms from the input molecule (40 -> 39)
+analogue SMILES: NC(=O)c1ccc2c(c1)nc(NCCOCCCCNCc1ccc(OC(F)(F)F)c(Cl)c1)c1ccncc12
+*** TWO TRANSFORMATIONS -- The edited atoms form 2 separate groups, and the nearest atoms of two of them are 7 bonds apart in the molecule -- too far to be one contiguous change. See rule 11.
+*** STEREO -- the edit changes the NUMBER of stereocentres (1 -> 0).
+site_of_change -- which rows above the edit touches:
+   C      SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C13    CHANGED
+   C14    CHANGED
+   C15    CHANGED
+   C16    CHANGED
+   C17    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   C7     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   N2     CHANGED
+   O      CHANGED
+   O2     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)

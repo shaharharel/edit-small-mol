@@ -1,0 +1,31 @@
+PAIR P001867   target O76290   tanimoto 0.533
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Nc1nc2ccc(Cl)cc2[nH]1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+CAC   C  NAP269.C4N      A      3.21     - | contact with cofactor NAP
+CAD   C  TYR174.OH       A      3.13     - | polar/apolar packing
+CAE   C  NAP269.C7N      A      3.36     - | contact with cofactor NAP
+CAH   C  NAP269.C7N      A      3.46     - | contact with cofactor NAP
+CAI   C  NAP269.O2D      A      3.09     - | contact with cofactor NAP
+CAJ   C  PHE97.CD1       A      3.48     - | hydrophobic contact
+CAK   C  TYR174.OH       A      3.39     - | polar/apolar packing
+CLA   Cl NAP269.O7N      A      3.22     - | contact with cofactor NAP
+NAA   N  SER95.OG        A      2.73   126 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 6 deg off, X-D..A 126 deg)
+NAF   N  NAP269.O2A      A      3.17     - | contact with cofactor NAP
+NAG   N  NAP269.O2D      A      2.68     - | contact with cofactor NAP
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not NAP269*, SER95, TYR174, PHE97, ASP161, PRO210, LEU209, LEU208
+    4.5 - 6.0 A                                          ALA96, VAL206, GLY205, ARG14, LYS178, SER207, ASN127, MET213, ASN93, ALA94
+    6.0 - 8.0 A                                          CYS168, CYS160, TRP221, PRO204, TYR98, PHE171, ILE15, THR126, MET163, LEU159, LEU123, ALA162, VAL211, GLU231
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Nc1nc2ccccc2[nH]1
+EDIT: the analogue removes 1 heavy atoms from the input molecule (11 -> 10)
+site_of_change -- which rows above the edit touches:
+   CLA    CHANGED

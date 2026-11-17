@@ -1,0 +1,39 @@
+PAIR P003516   target P0DTD1   tanimoto 0.469
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccc(NCc2c(O)ccc3ccccc23)cc1
+SUSPECT RESIDUES: CYS145 -- see brief
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C1    C  ASN142.CA       A      3.69     - | hydrophobic contact
+C10   C  GLU166.OE1      A      3.40     - | polar/apolar packing
+C11   C  ASN142.ND2      A      3.42     - | polar/apolar packing
+C12   C  ASN142.CB       A      3.22     - | hydrophobic contact
+C13   C  ASN142.N        A      3.25     - | polar/apolar packing
+C16   C  ASN142.CB       A      3.86     - | hydrophobic contact
+C17   C  ASN142.CB       A      3.39     - | hydrophobic contact
+C2    C  ASN142.ND2      A      3.71     - | polar/apolar packing
+C3    C  CYS145.SG       A      2.89     - | polar/apolar packing [CLOSE 2.89/3.5 uncertain]
+C4    C  CYS145.SG       A      2.90     - | polar/apolar packing [CLOSE 2.90/3.5 uncertain]
+C5    C  HIS163.NE2      A      3.80     - | polar/apolar packing
+C6    C  LEU141.O        A      3.84     - | polar/apolar packing
+C7    C  HIS163.NE2      A      2.85     - | polar/apolar packing
+C8    C  GLU166.CB       A      3.09     - | hydrophobic contact
+C9    C  PHE140.O        A      2.81     - | polar/apolar packing
+N1    N  ASN142.N        A      3.37     - | polar contact [INCOMPAT: ligand both vs ASN donor]
+O1    O  ASN142.ND2      A      2.76   125 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 5 deg off, X-D..A 125 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C14, C15, C18, O2
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ASN142, PHE140, HIS163, GLU166, CYS145, HIS172, LEU141, HIS164, MET165, SER144, GLY143
+    4.5 - 6.0 A                                          HIS41, VAL171
+    6.0 - 8.0 A                                          SER139, LEU167, GLY170, ALA173, GLY146, TYR118, THR26, LEU27, GLY138, THR25, MET49, TYR161, SER46
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: COc1ccc(N=Cc2c(O)ccc3ccccc23)cc1
+EDIT: same heavy-atom count as the input molecule (21): a substitution or a relocation, not a change in size
+site_of_change -- which rows above the edit touches:
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   N1     MOVED (this atom is kept but its attachment point differs in the analogue)

@@ -1,0 +1,41 @@
+PAIR P001955   target P01112   tanimoto 0.667
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1ccc2c(C[C@H](N)C(=O)NC3CCN(Cc4c[nH]c5ccc(Cl)cc45)CC3)c[nH]c2c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  LYS898.O        B      3.21     - | polar/apolar packing
+C1    C  LYS898.CB       B      3.85     - | hydrophobic contact
+C10   C  TYR884.OH       B      3.57     - | polar/apolar packing
+C12   C  PHE890.CG       B      3.78     - | hydrophobic contact
+C14   C  PHE890.CE2      B      3.50     - | hydrophobic contact
+C15   C  MET878.O        B      3.55     - | polar/apolar packing
+C16   C  ASN879.OD1      B      3.29     - | polar/apolar packing
+C17   C  ASN879.OD1      B      3.65     - | polar/apolar packing
+C22   C  ASP887.OD1      B      3.74     - | polar/apolar packing
+C23   C  LYS898.CE       B      3.98     - | hydrophobic contact
+C24   C  LYS898.CE       B      3.65     - | hydrophobic contact
+C25   C  LYS898.CG       B      3.52     - | hydrophobic contact
+CL    Cl GLU902.OE1      B      2.86     - | polar/apolar packing
+N3    N  MET878.O        B      2.77   113 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 14 deg off, X-D..A 113 deg)
+N4    N  LYS898.CE       B      3.30     - | polar/apolar packing
+         PHE890.O               3.69     - | polar partner: polar/apolar packing
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C13, C18, C19, C2, C20, C21, C3, C4, C5, C6, C7, C8, C9, N, N1, N2, O
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not MET878, GLU902, LYS898, ASN879, PHE890, TYR884, ASP887, HIS905, LEU901
+    4.5 - 6.0 A                                          GLU891, VAL883, VAL875, GLN897, LYS899, ARG885
+    6.0 - 8.0 A                                          ILE893, GLU903, LEU886, GLU906, ALA877, ILE856, SER880, ILE900, GLU909, GLN892, ARG73(C), VAL874, GLN70(C), ALA904, SER895, THR889, PRO894, SER876, HIS888, VAL852, ARG896
+    (X) = on chain X, not the ligand's own chain B
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1ccc2c(C[C@H](N)C(=O)N3CC4CN(Cc5c[nH]c6ccc(Cl)cc56)CC4C3)c[nH]c2c1
+EDIT: the analogue adds 1 heavy atoms to the input molecule (33 -> 34)
+site_of_change -- which rows above the edit touches:
+   C10    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C11    MOVED (this atom is kept but its attachment point differs in the analogue)
+   C22    ATTACHMENT POINT (new group added here)
+   C9     MOVED (this atom is kept but its attachment point differs in the analogue)
+   N1     ATTACHMENT POINT (new group added here)

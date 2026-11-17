@@ -1,0 +1,31 @@
+PAIR P000156   target O68252   tanimoto 0.350
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Oc1c(Br)cc(Br)cc1Br
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR2   Br TYR102.O        A      2.76     - | polar/apolar packing [CLOSE 2.76/3.4 uncertain]
+BR4   Br TRP56.CH2       A      3.17     - | hydrophobic contact
+BR6   Br THR242.CG2      A      3.41     - | hydrophobic contact
+C1    C  TYR246.OH       A      3.43     - | polar/apolar packing
+C2    C  PHE38.CZ        A      3.56     - | hydrophobic contact
+C3    C  TYR102.CB       A      3.15     - | hydrophobic contact
+C4    C  TRP96.CH2       A      3.77     - | hydrophobic contact
+C5    C  TYR382.CD1      A      3.35     - | hydrophobic contact
+C6    C  TRP376.CZ3      A      3.64     - | hydrophobic contact
+O1    O  TYR246.OH       A      2.41   129 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 9 deg off, X-D..A 129 deg)
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR246, TYR102, TRP56, TYR382, PHE38, TRP376, THR242, ASN272, TRP96, ARG305, GLY103
+    4.5 - 6.0 A                                          PHE57, ASN101, ILE105
+    6.0 - 8.0 A                                          GLY381, ASN104, GLU92, LYS64, ASP99, ALA243, TRP125(B), TYR61, CYS383, ALA60, CYS239, LEU124(B), LEU373, ILE100, ALA238, MET225, GLY384, MET249, MET230, THR36, THR39
+    (X) = on chain X, not the ligand's own chain A
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Oc1ccc(Br)cc1
+EDIT: the analogue removes 2 heavy atoms from the input molecule (10 -> 8)
+site_of_change -- which rows above the edit touches:
+   BR2    CHANGED
+   BR6    CHANGED

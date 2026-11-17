@@ -1,0 +1,38 @@
+PAIR P000427   target P29475   tanimoto 0.903
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2022-01-31, about 3 months BEFORE the analogue (deposited 2022-04-23).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+RE-ORIENTED: this pair was mined in the other order and the packet was REBUILT with
+  the roles swapped, so the atom table below is the EARLIER compound's own crystal
+  and site_of_change runs earlier -> later. Nothing here is a relabelling.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: Cc1cc(N)nc(CCCN(C)C)c1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C02   C  GLU597.OE2      A      3.42     - | polar/apolar packing
+C03   C  HEM801.NB       A      3.43     - | contact with cofactor HEM
+C05   C  VAL572.CG2      A      3.50     - | hydrophobic contact
+C06   C  GLU597.OE1      A      3.47     - | polar/apolar packing
+C07   C  PHE589.O        A      3.56     - | polar/apolar packing
+C08   C  GLU597.OE1      A      3.30     - | polar/apolar packing
+C09   C  VAL572.CG2      A      3.41     - | hydrophobic contact
+C10   C  GLN483.NE2      A      3.93     - | polar/apolar packing
+C12   C  HEM801.O2D      A      3.25     - | contact with cofactor HEM
+C13   C  HEM801.O2A      A      3.60     - | contact with cofactor HEM
+N01   N  GLU597.OE1      A      2.76     - | polar contact [INCOMPAT: ligand acceptor vs GLU acceptor]
+N02   N  TRP592.O        A      2.48   136 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 16 deg off, X-D..A 136 deg)
+N11   N  HEM801.O2A      A      3.05     - | contact with cofactor HEM
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C04
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TRP592, GLU597, HEM801*, VAL572, PHE589, GLY591, TYR593, SER590, GLN483, PRO570, MET594
+    4.5 - 6.0 A                                          ALA571, TRP683
+    6.0 - 8.0 A                                          ARG486, MET575, TYR711, ASN574, CYS420, VAL654, ARG608, SER482, ALA463, TYR567, ASP602, VAL421, GLY422, TRP414, LEU569, PRO588, SER573, GLY595, ARG601, SER462, GLY568, MET341, ARG419
+    * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 1 heavy atoms to the input molecule (14 -> 15)
+analogue SMILES: Cc1cc(N)nc(CCCCN(C)C)c1
+site_of_change -- which rows above the edit touches:
+   C10    MOVED (this atom is kept but its attachment point differs in the analogue)
+   N11    ATTACHMENT POINT (new group added here)

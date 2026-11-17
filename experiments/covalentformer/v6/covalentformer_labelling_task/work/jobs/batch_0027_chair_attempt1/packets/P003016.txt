@@ -1,0 +1,65 @@
+PAIR P003016   target Q16790   tanimoto 1.000
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2018-04-10, 1 day BEFORE the analogue (deposited 2018-04-11).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+  ** THE TWO ENTRIES ARE ONLY 1 day APART. Structures from one paper go into the
+     PDB in a batch and the order inside a batch is close to arbitrary, so on
+     this pair the direction is the weakest evidence in the corpus. Use it, but
+     do not hang a reasoning on which compound came first being certain.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: NS(=O)(=O)c1c(F)c(F)c(SCCc2ccc(C(=O)O)cc2)c(F)c1NC1CCCCCCCCCCC1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C11   C  THR200.CB       A      3.71     - | hydrophobic contact
+C12   C  ZN301.ZN        A      3.64     - | near ZN
+C18   C  GLN92.NE2       A      3.82     - | polar/apolar packing
+C19   C  GLN92.CD        A      3.10     - | hydrophobic contact
+C20   C  VAL121.CG1      A      3.60     - | hydrophobic contact
+C23   C  VAL131.CG1      A      3.59     - | hydrophobic contact
+C24   C  VAL131.CG1      A      3.35     - | hydrophobic contact
+C25   C  LEU198.CD1      A      3.46     - | hydrophobic contact
+C27   C  THR200.CG2      A      3.47     - | hydrophobic contact
+C28   C  THR200.CG2      A      3.72     - | hydrophobic contact
+C31   C  HIS64.CB        A      3.71     - | hydrophobic contact
+C32   C  THR200.OG1      A      3.84     - | polar/apolar packing
+C33   C  ASN62.ND2       A      3.72     - | polar/apolar packing
+C35   C  ASN62.CB        A      3.73     - | hydrophobic contact
+C36   C  ASN62.CB        A      3.59     - | hydrophobic contact
+C37   C  ASN62.ND2       A      3.36     - | polar/apolar packing
+C38   C  ASN62.ND2       A      3.35     - | polar/apolar packing
+C39   C  ASN62.CB        A      3.70     - | hydrophobic contact
+C7    C  HIS94.NE2       A      3.17     - | polar/apolar packing
+C8    C  HIS94.CE1       A      3.24     - | hydrophobic contact
+C9    C  HIS94.NE2       A      3.97     - | polar/apolar packing
+F13   F  THR199.OG1      A      2.51     - | polar/apolar packing [CLOSE 2.51/3.0 uncertain]
+F14   F  THR200.CB       A      3.76     - | hydrophobic contact
+F15   F  GLN92.NE2       A      3.55     - | polar/apolar packing
+N16   N  HIS94.CE1       A      3.16     - | polar/apolar packing
+         HIS94.ND1              3.66     - | polar partner: polar/apolar packing
+N40   N  ZN301.ZN        A      2.01     - | METAL COORDINATION to ZN
+         THR199.OG1             2.75   110 | polar partner: H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 0 deg off, X-D..A 110 deg)
+O38   O  HIS94.CE1       A      3.33     - | polar/apolar packing
+         HIS94.NE2              3.59   159 | polar partner: polar contact, geometry poor (donor HIS94.NE2, FIXED-H, acceptor 62 deg off, X-D..A 159 deg)
+O39   O  THR199.N        A      2.98   117 | H-bond, good geometry (donor THR199.N, FIXED-H, acceptor 14 deg off, X-D..A 117 deg)
+O40   O  ARG60.NE        A      3.33     - | SALT BRIDGE to ARG60.NE (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O41   O  ARG60.NH1       A      3.51     - | SALT BRIDGE to ARG60.NH1 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+S30   S  ASN62.ND2       A      3.35   102 | H-bond, good geometry (donor ASN62.ND2, ROTATABLE-H, acceptor 18 deg off, X-D..A 102 deg)
+S37   S  ZN301.ZN        A      3.16     - | near ZN
+         HIS94.NE2              3.52    90 | polar partner: H-bond, good geometry (donor HIS94.NE2, FIXED-H, acceptor 46 deg off, X-D..A 90 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C10, C21, C22, C26, C29, C34
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ZN301*, THR199, GLN92, HIS94, ARG60, ASN62, HIS96, VAL131, HIS119, LEU198, THR200, GLN67, VAL121, HIS64, SER65, GLU106, PRO201, TRP209, PRO202, LEU135, LEU91
+    4.5 - 6.0 A                                          ARG130(C), LEU141, VAL143, ASN244, SER197
+    6.0 - 8.0 A                                          GLY63, VAL66, CYS203, HIS122, LEU93, ASP132, ASN61, LEU95, GLY171, ARG246, GLU133(C), GLU173, ALA204, VAL120, VAL207, THR69, PHE245, GLU117, SER29, HIS107, LEU123, PRO30, LEU68, ASP132(C), LEU241, ALA142
+    (X) = on chain X, not the ligand's own chain A   * = cofactor or ion, not an amino acid
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue removes 4 heavy atoms from the input molecule (38 -> 34)
+analogue SMILES: NS(=O)(=O)c1c(F)c(F)c(SCCc2ccc(C(=O)O)cc2)c(F)c1NC1CCCCCCC1
+*** SYMMETRY -- SYMMETRY-EQUIVALENT ATOMS CARRY AN IDENTITY CLAIM HERE: O38, O39 are indistinguishable from other atoms of the same molecule by graph, so the mapping between the two molecules is arbitrary among them
+site_of_change -- which rows above the edit touches:
+   C26    CHANGED
+   C27    CHANGED
+   C28    CHANGED
+   C29    CHANGED

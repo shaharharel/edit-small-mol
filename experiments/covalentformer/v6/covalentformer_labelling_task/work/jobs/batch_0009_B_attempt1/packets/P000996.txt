@@ -1,0 +1,41 @@
+PAIR P000996   target Q06187   tanimoto 0.526
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-10-20, 8 days BEFORE the analogue (deposited 2025-10-28).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: O=C(O)c1coc2c1CC[C@@H](c1c(Cl)cccc1Br)C2
+atom  el faces           chain  dist   ang | interaction (never truncated)
+BR18  Br ARG13.NE        A      3.31     - | polar/apolar packing
+C10   C  ARG13.O         A      3.76     - | polar/apolar packing [INDEP, LYS12 excl]
+C14   C  TYR106.OH       A      3.65     - | polar/apolar packing
+C15   C  PRO110.O        A      3.82     - | polar/apolar packing
+C16   C  GLN16.NE2       A      3.91     - | polar/apolar packing
+C17   C  GLN16.NE2       A      3.92     - | polar/apolar packing
+C19   C  SER14.O         A      3.96     - | polar/apolar packing
+C2    C  LYS12.NZ        A      3.39     - | polar/apolar packing
+C3    C  SER14.O         A      3.47     - | polar/apolar packing [INDEP, LYS12 excl]
+C4    C  SER14.O         A      3.19     - | polar/apolar packing
+C6    C  SER14.O         A      3.33     - | polar/apolar packing [INDEP, LYS12 excl]
+C7    C  SER14.O         A      3.59     - | polar/apolar packing [INDEP, LYS12 excl]
+C8    C  LYS12.NZ        A      1.34     - | COVALENT BOND to LYS12.NZ
+C9    C  TYR39.OH        A      3.23     - | polar/apolar packing [INDEP, LYS12 excl]
+CL13  Cl TYR106.OH       A      3.30     - | polar/apolar packing
+O1    O  LYS12.NZ        A      2.73     - | SALT BRIDGE to LYS12.NZ (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O20   O  ARG28.NH2       A      2.90     - | SALT BRIDGE to ARG28.NH2 (anionic ligand atom against cationic residue; charge pairing, so no angle criterion applies)
+O5    O  SER14.O         A      3.11     - | polar contact [INCOMPAT: ligand acceptor vs SER acceptor]
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C11, C12
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not LYS12, ARG28, SER14, ARG13, TYR39, TYR106, LYS53, GLN15, PRO110, LYS160, LEU111, GLN16, GLU108
+    4.5 - 6.0 A                                          LYS26, GLY109, ASN24, ILE56, GLY54, TYR112
+    6.0 - 8.0 A                                          TYR40, LYS27, GLU41, PHE30, LYS17, SER55, LYS52, LYS19, SER51, VAL104, TRP147, VAL113, PHE25, LEU29, LEU11
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: same heavy-atom count as the input molecule (20): a substitution or a relocation, not a change in size
+analogue SMILES: COc1ccccc1[C@H]1CCc2c(C(=O)O)coc2C1
+*** STEREO -- A STEREOCENTRE IS INVERTED: C10 R->S
+site_of_change -- which rows above the edit touches:
+   BR18   CHANGED
+   C12    SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   CL13   CHANGED

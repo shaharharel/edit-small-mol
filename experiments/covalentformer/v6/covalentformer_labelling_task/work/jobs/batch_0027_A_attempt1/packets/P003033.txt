@@ -1,0 +1,40 @@
+PAIR P003033   target O68183   tanimoto 0.679
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: deposition_date
+the INPUT compound was deposited 2025-03-26, about 3 months BEFORE the analogue (deposited 2025-06-16).
+  Taken from the two entries' PDB deposition dates, so the edit runs input ->
+  analogue and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: OCCn1cc(-c2c(Cl)cnc3[nH]ccc23)nn1
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C03   C  ALA36.CB        B      3.71     - | hydrophobic contact
+C07   C  ILE216.CD1      B      3.62     - | hydrophobic contact
+C08   C  ILE216.CD1      B      3.90     - | hydrophobic contact
+C09   C  ILE44.CG1       B      3.74     - | hydrophobic contact
+C10   C  ILE44.CG1       B      3.60     - | hydrophobic contact
+C12   C  THR96.O         B      3.48     - | polar/apolar packing
+C14   C  ILE98.N         B      3.53     - | polar/apolar packing
+C15   C  ILE216.CD1      B      3.69     - | hydrophobic contact
+C16   C  ILE216.CD1      B      3.44     - | hydrophobic contact
+C17   C  LEU204.CD1      B      3.68     - | hydrophobic contact
+CL11  Cl ILE44.CG2       B      3.67     - | hydrophobic contact
+N04   N  ALA36.CB        B      3.96     - | polar/apolar packing
+N05   N  LYS46.CE        B      3.17     - | polar/apolar packing
+         LYS46.NZ               3.67     - | polar partner: polar/apolar packing
+N06   N  LYS46.CE        B      3.40     - | polar/apolar packing
+         LYS46.NZ               3.90     - | polar partner: polar/apolar packing
+N13   N  ILE98.N         B      2.64   117 | H-bond, good geometry (donor ILE98.N, FIXED-H, acceptor 14 deg off, X-D..A 117 deg)
+N18   N  ILE98.O         B      2.63   121 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 11 deg off, X-D..A 121 deg)
+O01   O  ASP217.OD2      B      3.40   147 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 37 deg off, X-D..A 147 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C02
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not ILE98, LYS46, LYS97, ASP217, ILE216, THR96, LEU204, ILE44, ALA36, PHE95, HIS202, PRO76, SER28
+    4.5 - 6.0 A                                          GLY29, GLU30, GLY100, LYS99, GLU60, ASP201
+    6.0 - 8.0 A                                          CYS34, ASP197, PHE45, PHE43, ILE35, LEU64, GLY31, ILE75, PHE218, GLY94, GLU77, ILE215, VAL101, PRO102, TYR37, ASP42, GLU38, ASP33, ALA93, GLY219, GLY214, ASN32, ARG41
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+EDIT: the analogue adds 2 heavy atoms to the input molecule (18 -> 20)
+analogue SMILES: COC(=O)Cn1cc(-c2c(Cl)cnc3[nH]ccc23)nn1
+site_of_change -- which rows above the edit touches:
+   C02    ATTACHMENT POINT (new group added here)
+   O01    ATTACHMENT POINT (new group added here)

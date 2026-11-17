@@ -1,0 +1,50 @@
+PAIR P002889   target Q9UBN7   tanimoto 0.794
+--- direction: WHICH COMPOUND CAME FIRST. This is EVIDENCE, not a coin flip ---
+direction_basis: explicit
+  The input molecule in this packet was made FIRST; the analogue was made FROM it.
+  Taken from the source that reported the pair, so the edit runs input -> analogue
+  and the analogue is the LATER compound. Rule 6: the direction is yours
+  to use freely -- it is what makes an intent sentence possible at all.
+--- MODEL_INPUT: everything the model gets at inference (input molecule + its own pocket) ---
+input SMILES: COc1ccccc1CNC(=O)Cn1c(CCC(=O)O)nc2c(Cl)cccc2c1=O
+atom  el faces           chain  dist   ang | interaction (never truncated)
+C     C  ASP1178.OD1     A      2.90     - | polar/apolar packing
+C1    C  TRP1143.CZ2     A      3.92     - | hydrophobic contact
+C10   C  TRP1182.CE2     A      3.65     - | hydrophobic contact
+C11   C  TRP1143.CZ2     A      3.43     - | hydrophobic contact
+C12   C  TYR1184.OH      A      3.26     - | polar/apolar packing
+C13   C  TYR1184.OH      A      3.42     - | polar/apolar packing
+C14   C  ARG1155.CD      A      3.47     - | hydrophobic contact
+C15   C  TRP1182.CZ2     A      3.29     - | hydrophobic contact
+C16   C  TRP1182.CZ2     A      3.61     - | hydrophobic contact
+C19   C  ARG1155.CD      A      3.69     - | hydrophobic contact
+C2    C  SER1175.OG      A      3.65     - | polar/apolar packing
+C20   C  TRP1182.CZ2     A      3.47     - | hydrophobic contact
+C3    C  GLU1141.OE1     A      3.72     - | polar/apolar packing
+C4    C  GLU1141.OE1     A      2.92     - | polar/apolar packing
+C5    C  GLU1141.OE1     A      3.81     - | polar/apolar packing
+C7    C  TYR1189.OH      A      3.54     - | polar/apolar packing
+C8    C  TYR1189.OH      A      3.52     - | polar/apolar packing
+C9    C  TYR1189.OH      A      3.45     - | polar/apolar packing
+CL    Cl TYR1184.CE1     A      3.68     - | hydrophobic contact
+N     N  TYR1189.OH      A      2.67   115 | H-bond, good geometry (donor the ligand atom, FIXED-H, acceptor 17 deg off, X-D..A 115 deg)
+N1    N  TRP1182.CD2     A      3.61     - | polar/apolar packing
+         ARG1155.NE             3.72     - | polar partner: polar/apolar packing
+N2    N  TRP1182.NE1     A      3.53    96 | polar contact, geometry poor (donor TRP1182.NE1, FIXED-H, acceptor 85 deg off, X-D..A 96 deg)
+O     O  TYR1189.OH      A      3.40   125 | H-bond, good geometry (donor TYR1189.OH, ROTATABLE-H, acceptor 15 deg off, X-D..A 125 deg)
+O1    O  TYR1184.OH      A      2.62   120 | H-bond, good geometry (donor TYR1184.OH, ROTATABLE-H, acceptor 10 deg off, X-D..A 120 deg)
+O2    O  ARG1155.N       A      2.89   127 | H-bond, good geometry (donor the ligand atom, ROTATABLE-H, acceptor 7 deg off, X-D..A 127 deg)
+O3    O  ARG1155.NH2     A      3.22   107 | H-bond, good geometry (donor ARG1155.NH2, ROTATABLE-H, acceptor 13 deg off, X-D..A 107 deg)
+O4    O  ARG1155.NE      A      2.88   109 | H-bond, good geometry (donor ARG1155.NE, FIXED-H, acceptor 9 deg off, X-D..A 109 deg)
+NOTHING WITHIN 4.0 A (listed, so the table is complete): C17, C18, C6
+pocket envelope (REACHABLE SPACE, NOT CONTACTS; a band is never a measured contact -- never cite one as a distance, rule 1b):
+    <= 4.5 A -- close enough to touch; SOME are in the atom table, some are not TYR1184, TYR1189, ARG1155, ASP1178, GLU1141, SER1180, TRP1182, TRP1143, GLY1154, SER1175, LEU1162, ILE1177, TYR1156, MET1161
+    4.5 - 6.0 A                                          VAL1173, CYS1153, GLY1159, GLN1187, LEU1179
+    6.0 - 8.0 A                                          ASN1142, HIS1160, GLN1163, TYR1176, ALA1181, TYR1152, ALA1188, ILE1157, CYS1183, HIS1165, GLN1140, LEU1174, ASN1158
+--- THE EDIT: compound B, and which of A's atoms it touches (the model never sees this) ---
+analogue SMILES: Cc1ccccc1CNC(=O)Cn1c(CCC(=O)O)nc2c(Cl)cccc2c1=O
+EDIT: the analogue removes 1 heavy atoms from the input molecule (30 -> 29)
+site_of_change -- which rows above the edit touches:
+   C      CHANGED
+   C5     SUBSTITUTION BOUNDARY (this atom is kept; its neighbour differs in the analogue)
+   O      CHANGED
