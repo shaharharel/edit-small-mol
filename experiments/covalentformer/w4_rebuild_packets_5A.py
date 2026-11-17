@@ -1,0 +1,272 @@
+#!/usr/bin/env python
+"""Rebuild the W4 labelling packets at a 5 A contact table, plus the residue block.
+
+WHY REBUILD RATHER THAN RE-DERIVE. The T2 and T3 packages already define exactly the scope we want
+to relabel -- 3,234 distinct pockets carrying 19,976 analogue tasks -- and every field in them
+except the pocket was produced by code that has since been patched twice (v12, v13) and validated
+against a reviewer panel. Re-deriving pairs, MCS maps and site_of_change from the CSVs would put
+all of that at risk to change one measurement. So each shipped packet is read, its POCKET fields
+are recomputed from the same cofold at 5 A, and every other byte is copied through.
+
+WHAT CHANGES, AND WHY EACH ONE HAS TO
+
+  pocket_contacts   recomputed at 5.0 A instead of 4.0. Measured on the literature rationales,
+                    22.1% of the residue mentions that are correct and within 5 A sit in the
+                    4-5 A band -- invisible at the old cutoff, and more than the per-residue
+                    block contributes uniquely.
+  pocket_residues   NEW. One row per residue within 5 A with its closest approach. This is the
+                    same content the model is given at inference as the POCKET RESIDUES block.
+                    It exists because the contact table lists one partner per LIGAND atom, so a
+                    residue that is never the closest partner to any single atom cannot appear in
+                    it at any cutoff -- 16.2% of correctly-cited residues are in that position.
+  site_of_change    its per-atom `faces` and `dist_A` are READ OFF the contact table, so they move
+                    with the cutoff and are recomputed from the same pass. Not recomputing them
+                    would leave an edit atom labelled "no contact within 4.0 A" beside a table
+                    that now shows its contact.
+  n_contact_residues  follows the new cutoff.
+
+WHY THE LABELLERS MUST SEE BOTH. 100% of the residue mentions in the 21k's existing labels are
+residues the 4 A table named -- 5,963 of 5,963. That is not a coincidence, it is the ceiling of
+what the labellers were shown, and it is why the model trained on those labels names a block-only
+residue 0% of the time even when the block is in its prompt. The supervision cannot reference what
+the labeller never saw. This package is what fixes that.
+
+    python experiments/covalentformer/w4_rebuild_packets_5A.py \
+        --src ~/Downloads/covalentformer_labelling_task/w4_hit2lead_intent_t3 \
+              ~/Downloads/covalentformer_labelling_task/w4_hit2lead_intent_t2 \
+        --out ~/Downloads/covalentformer_labelling_task/w4_hit2lead_intent_5A
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import glob
+import json
+import os
+import random
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, 'v6'))
+
+
+def pose_index():
+    out = {}
+    for p in glob.glob(os.path.join(ROOT, 'data/complexes/*/*/*/*/predictions/*/*_model_0.cif')):
+        out.setdefault(os.path.basename(p)[:-len('_model_0.cif')], p)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--src', nargs='+', required=True,
+                    help='shipped packages to take packets from, HIGHEST PRIORITY FIRST: a packet '
+                         'present in two rounds is taken from the first one named, so the newest '
+                         "contract's version of its tasks wins")
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--max-dist', dest='max_dist', type=float, default=5.0)
+    ap.add_argument('--block-dist', dest='block_dist', type=float, default=5.0)
+    ap.add_argument('--labellers', type=int, default=5)
+    ap.add_argument('--double-frac', dest='double_frac', type=float, default=0.15)
+    ap.add_argument('--seed', type=int, default=0)
+    a = ap.parse_args()
+
+    import numpy as np
+    import importlib.util
+
+    def load(path, name):
+        spec = importlib.util.spec_from_file_location(name, path)
+        m = importlib.util.module_from_spec(spec)
+        sys.modules[name] = m
+        spec.loader.exec_module(m)
+        return m
+
+    w3 = load(os.path.join(HERE, 'build_w3_pocket_prompts.py'), 'w3pp')
+    ev4 = load(os.path.join(HERE, 'v6', 'evidence_v4.py'), 'ev4')
+
+    poses = pose_index()
+    src_dirs = [os.path.expanduser(s) for s in a.src]
+
+    # one entry per packet id, taken from the first package that has it
+    chosen = {}
+    for d in src_dirs:
+        for f in sorted(glob.glob(os.path.join(d, 'packets', '*.json'))):
+            chosen.setdefault(os.path.basename(f)[:-5], f)
+    print('packets to rebuild: %d (from %s)'
+          % (len(chosen), ', '.join(os.path.basename(d) for d in src_dirs)))
+
+    out = os.path.expanduser(a.out)
+    os.makedirs(os.path.join(out, 'packets'), exist_ok=True)
+    os.makedirs(os.path.join(out, 'submissions'), exist_ok=True)
+
+    tally = collections.Counter()
+    rows, n_tasks = [], 0
+    for pid, path in sorted(chosen.items()):
+        d = json.load(open(path))
+        cif = poses.get(pid)
+        if not cif:
+            tally['NO COFOLD -- packet dropped'] += 1
+            continue
+        try:
+            prot, lig = w3.read_cofold(cif)
+        except Exception:
+            tally['cofold unreadable -- packet dropped'] += 1
+            continue
+        if not prot or not lig:
+            tally['empty cofold -- packet dropped'] += 1
+            continue
+
+        lxyz = np.asarray([L['xyz'] for L in lig])
+        # the block: one row per residue, closest approach, exactly the inference content
+        near = {}
+        for P in prot:
+            dd = float(np.min(np.linalg.norm(lxyz - np.asarray(P['xyz']), axis=1)))
+            if dd <= a.block_dist:
+                k = '%s%s' % (P['res'], P['rn'])
+                if k not in near or dd < near[k]:
+                    near[k] = round(dd, 2)
+
+        table, by_atom = [], {}
+        for L in lig:
+            best, bd = w3.nearest(L, prot)
+            if best is None or bd > a.max_dist:
+                row = {'atom': L['name'], 'el': L['el'], 'faces': None, 'chain': None,
+                       'dist_A': None, 'angle_deg': None,
+                       'interaction': 'no contact within %.1f A' % a.max_dist}
+            else:
+                typ, ang = ev4.type_contact(L['el'], best, bd)
+                row = {'atom': L['name'], 'el': L['el'],
+                       'faces': '%s%s.%s' % (best['res'], best['rn'], best['name']),
+                       'chain': best['chain'], 'dist_A': round(bd, 2),
+                       'angle_deg': ang, 'interaction': typ}
+            table.append(row)
+            by_atom[L['name']] = row
+
+        before = len(d.get('pocket_contacts') or [])
+        if len(table) != before:
+            # the ligand atom order is the packet's own; a different length means a different
+            # ligand and the packet must not be silently rewritten
+            tally['ATOM COUNT MISMATCH -- packet dropped'] += 1
+            continue
+
+        d['pocket_contacts'] = table
+        d['pocket_residues'] = [{'residue': k, 'closest_A': v}
+                                for k, v in sorted(near.items(), key=lambda kv: kv[1])]
+        d['n_contact_residues'] = len(near)
+        d['pocket_cutoff_A'] = a.max_dist
+        d['pocket_residues_cutoff_A'] = a.block_dist
+
+        # site_of_change reads off the table, so it moves with the cutoff
+        for t in d.get('tasks') or []:
+            soc = t.get('site_of_change') or {}
+            n_in = 0
+            for at in soc.get('atoms') or []:
+                row = by_atom.get(at.get('atom'))
+                if not row:
+                    continue
+                at['faces'] = row['faces']
+                at['dist_A'] = row['dist_A']
+                n_in += bool(row['faces'])
+            if 'atoms' in soc:
+                soc['n_site_rows'] = sum(1 for x in soc['atoms'] if x.get('faces'))
+                soc['edit_site_in_contact'] = n_in > 0
+            t.pop('word_budget', None)   # removed by the v13 patch; never reintroduce it
+
+        json.dump(d, open(os.path.join(out, 'packets', pid + '.json'), 'w'), indent=1)
+        tally['packets rebuilt'] += 1
+        n_tasks += len(d.get('tasks') or [])
+        gains = sorted(t.get('potency_gain_log') or 0 for t in (d.get('tasks') or []))
+        rows.append({'packet_id': pid, 'target': d.get('target_chembl_id'),
+                     'n_tasks': len(d.get('tasks') or []),
+                     'n_contact_residues': len(near),
+                     'median_gain': round(gains[len(gains) // 2], 2) if gains else 0,
+                     'pose_source': d.get('pose_source') or 'cofold'})
+
+    # ---- the assignment sheet, in the shape the previous rounds used
+    random.seed(a.seed)
+    rows.sort(key=lambda r: r['packet_id'])
+    k = int(round(a.double_frac * len(rows)))
+    dbl = set(random.sample([r['packet_id'] for r in rows], k)) if k else set()
+    import csv
+    cols = ['packet_id', 'target', 'n_tasks', 'n_contact_residues', 'median_gain',
+            'pose_source', 'double']
+    with open(os.path.join(out, 'ASSIGNMENTS.tsv'), 'w', newline='') as fh:
+        w = csv.DictWriter(fh, cols, delimiter='\t')
+        w.writeheader()
+        for r in rows:
+            r['double'] = 'true' if r['packet_id'] in dbl else 'false'
+            w.writerow(r)
+
+    # ---- the furniture, carried over from the newest shipped round so nothing about the job
+    # changes except the pocket
+    carry = ['check_my_submission.py', 'EXAMPLE_submission.json']
+    for f in carry:
+        s = os.path.join(src_dirs[0], f)
+        if os.path.exists(s):
+            shutil.copy(s, os.path.join(out, f))
+
+    # CONTRACT.md is carried over and AMENDED, never rewritten: the labellers have worked to this
+    # document for three rounds and the job has not changed. One row joins the table of what they
+    # are given, and one section explains the second projection -- because a reader who meets
+    # `pocket_residues` with no explanation will reasonably assume it is a different site.
+    src_c = os.path.join(src_dirs[0], 'CONTRACT.md')
+    if os.path.exists(src_c):
+        c = open(src_c).read()
+        row = ('| `pocket_contacts` | one row per heavy atom of the input: which protein atom is '
+               'nearest, how far, and what kind of contact it is |')
+        new_row = (row + '\n| `pocket_residues` | **NEW** — one row per RESIDUE within %.1f A of '
+                   'any atom of the input, with how close it comes. The same pocket as '
+                   '`pocket_contacts`, projected the other way |' % a.block_dist)
+        if row in c:
+            c = c.replace(row, new_row, 1)
+        c += ('\n\n---\n\n## NEW IN THIS ROUND — `pocket_residues`, and a wider contact table'
+              '\n\nTwo things about the pocket changed, and nothing else about the job did.'
+              '\n\n**The contact table now reaches %.1f A instead of 4.0 A.** Rows you have not '
+              'seen before will appear. They are real contacts; 4.0 A was simply a tighter cutoff '
+              'than the chemistry warranted, and the band between 4 and %.1f A turns out to carry '
+              'a fifth of the residues that published papers actually discuss.'
+              '\n\n**`pocket_residues` is new.** The contact table lists, for each atom of the '
+              'input, the ONE protein atom nearest to it. That means a residue which lines the '
+              'pocket but is never the closest thing to any single atom cannot appear in it at '
+              'any cutoff — about half the residues within %.1f A are in exactly that position. '
+              '`pocket_residues` lists every one of them with its closest approach.'
+              '\n\nThey are two views of ONE pocket, not two pockets. A residue in both is the '
+              'same residue. Use whichever supports the point you are making: the contact table '
+              'when the argument is about a specific atom-to-atom interaction, `pocket_residues` '
+              'when it is about what surrounds the edit.'
+              '\n\n**You may now cite a residue that appears only in `pocket_residues`.** Earlier '
+              'rounds could not, because it was not in the packet. Everything else the contract '
+              'says about residue claims still holds: cite what the packet supports, and do not '
+              'reason about what the analogue touches, since no analogue structure is shown.'
+              % (a.max_dist, a.max_dist, a.block_dist))
+        open(os.path.join(out, 'CONTRACT.md'), 'w').write(c)
+    ex = rows[0]['packet_id'] if rows else None
+    if ex:
+        shutil.copy(os.path.join(out, 'packets', ex + '.json'),
+                    os.path.join(out, 'EXAMPLE_packet.json'))
+
+    json.dump({'what': 'W4 hit-to-lead intent, relabelled at a 5 A contact table + residue block',
+               'contract_version': 14,
+               'packets_from': src_dirs,
+               'pocket_cutoff_A': a.max_dist, 'pocket_residues_cutoff_A': a.block_dist,
+               'n_packets': len(rows), 'n_tasks': n_tasks,
+               'n_labellers': a.labellers, 'double_frac': a.double_frac,
+               'n_double_packets': len(dbl), 'seed': a.seed,
+               'tally': dict(tally)},
+              open(os.path.join(out, 'BUILD.json'), 'w'), indent=1)
+
+    for kk, v in tally.most_common():
+        print('  %-40s %5d' % (kk, v))
+    print('packets %d | tasks %d | double-labelled packets %d (%.0f%%)'
+          % (len(rows), n_tasks, len(dbl), 100.0 * len(dbl) / max(1, len(rows))))
+    print('contact residues per packet: %.1f (was ~%.1f at 4.0 A)'
+          % (sum(r['n_contact_residues'] for r in rows) / max(1, len(rows)), 0.0))
+    print('wrote %s' % out)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

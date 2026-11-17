@@ -60,6 +60,75 @@ python experiments/covalentformer/build_residue_offsets.py
 
 ---
 
+## 2b. W4 — the labelling process, and the only one there is
+
+**W4 is our agent-driven labelling of ChEMBL matched pairs.** It is the process that produced the
+21k, it is still the process, and as of 2026-11-17 it shows labellers a **5 A contact table and the
+residue block** — the same pocket the model is given at inference. There is no other active
+labelling track.
+
+W-numbers and P-numbers are different axes and must not be confused:
+
+| | |
+|---|---|
+| **W4** | the labelling PROCESS — what an external labeller is shown and asked for |
+| **P0 … P3** | the pocket REPRESENTATION — what the model is shown in its prompt |
+
+They were independent until now. The current W4 round is the first time they are deliberately
+aligned, and that is its whole point: measured on the 21k, **100% of the residue mentions in the
+existing labels are residues the old 4 A table named — 5,963 of 5,963, zero from the block.** A
+labeller cannot cite what they were never shown, so the supervision could not reference the block,
+and a model trained on those labels names a block-only residue **0% of the time even when the block
+is in its prompt**. Widening what the labeller sees is the only thing that fixes that.
+
+**W5 is CANCELLED.** `w5_CONTRACT.md` and `w5_build_package.py` remain in the tree as a record of
+what was specified (`growth_opportunities`, `tight_contacts` — a growth-vector block) and are not
+to be built or shipped. Do not read W5 as "the next round"; the next round is W4 again, with a
+higher contract version.
+
+### W4 rounds, in order
+
+| round | packets | tasks | contract | pocket shown | where it went |
+|---|---|---|---|---|---|
+| T1 | 1,172 | 10,000 | v11 (residue citation REQUIRED) | 4 A table | relabelled as `t1relabel` under v12; **not in the 21k** |
+| T2 | 2,212 | 10,000 | v12 | 4 A table | 11,468 rows of the 21k |
+| T3 | 2,486 | 10,009 | v12 + the v13 patch | 4 A table | 11,509 rows of the 21k |
+| `t1relabel` | 1,172 | 10,000 | v12 | 4 A table | 1,348 submissions, **unused** — worth revisiting |
+| **5A (current)** | **3,234** | **13,350** | **v14** | **5 A table + residue block** | built 2026-11-17, ready to send |
+
+Plus `pocketpair_stereo_1.5k`, 1,404 rows, built by a different script
+(`pocketpair_stereo_task_package.py`) and still at the 4 A table.
+
+Constant across every round: **one packet is one cofolded pocket**, not one pair (426 inputs carry
+~11,500 pairs, a median of 24 analogues each, so a pair-per-file layout would show the same contact
+table 24 times); **5 labellers**; **15% of packets double-labelled**, with agreement recorded rather
+than used to drop rows; **no analogue structure is ever shown** (in v10 it was, and 24% of the first
+2,000 labels named a residue that existed only on that side — claims the model can only fabricate);
+and **the potency delta IS shown**, because it is how the labeller finds the reason, while the
+contract forbids the sentence from stating it.
+
+### The current round, v14
+
+`~/Downloads/covalentformer_labelling_task/w4_hit2lead_intent_5A` — built by
+`experiments/covalentformer/w4_rebuild_packets_5A.py`, which rebuilds the T2+T3 packets from their
+own cofolds rather than re-deriving them, so every field except the pocket is byte-identical to what
+was already validated. What changed:
+
+  pocket_contacts    recomputed at 5.0 A. 15.5% of contact rows now sit in the new 4-5 A band and
+                     95% of packets carry at least one row no previous round could show.
+  pocket_residues    NEW, 23.9 residues per packet. Verified identical -- residue set and
+                     distances -- to the block the model gets at inference.
+  site_of_change     recomputed, because its `faces` and `dist_A` are read off the table.
+  CONTRACT.md        amended, not rewritten: one row added to the table of what they are given,
+                     one section saying the two are ONE pocket projected two ways, and the
+                     operative sentence that a residue appearing only in `pocket_residues` may
+                     now be cited.
+
+**13,350 tasks, not 24k.** The 24,381-row corpus came from T2 and T3 labelling overlapping packet
+sets plus doubles; the distinct content is 3,234 pockets and 13,350 analogues, and this round covers
+each exactly once under one convention. Raising `--double-frac` is the lever if volume is wanted,
+and it buys agreement data rather than accidental repetition.
+
 ## 3. Datasets
 
 Two label sources. Everything else is a filter on one of them.
@@ -205,6 +274,10 @@ table, geometry and distances kept. The swap is the pocket's null.
 
 ## 5. Naming rules, going forward
 
+0. **W** is the labelling process, **P** is the prompt. W4 is the only active labelling track
+   (W5 is cancelled); a W round is identified by its contract version, so the current one is
+   "W4 v14". A model name never carries a W number -- what reaches the model is the P level and
+   the corpus.
 1. A corpus is named for its **trainable row count**, rounded down to the nearest thousand:
    `lit7k`, `lit3k`, `pp21k`. Never for a count taken earlier in the funnel.
 2. A run is `<base>_<corpus>_<level>[_<seed>]` — `chemdfm_pp21k_P2_s0`. The level is always present.
