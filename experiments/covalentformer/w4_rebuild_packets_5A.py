@@ -71,6 +71,14 @@ def main():
     ap.add_argument('--block-dist', dest='block_dist', type=float, default=5.0)
     ap.add_argument('--labellers', type=int, default=5)
     ap.add_argument('--double-frac', dest='double_frac', type=float, default=0.15)
+    ap.add_argument('--target-labels', dest='target_labels', type=int, default=0,
+                    help='pick the double-labelled set so that TASKS + RE-READS lands on this '
+                         'number, instead of double-labelling a blind fraction of packets. The '
+                         'distinct content is what it is -- 13,983 analogues over 3,293 pockets -- '
+                         'and the previous corpus reached 24,381 rows only because T2 and T3 '
+                         'labelled overlapping packet sets. Asking for a label count makes the '
+                         're-reads deliberate, and a re-read is worth having: it is agreement '
+                         'data, which the old overlap produced only by accident.')
     ap.add_argument('--seed', type=int, default=0)
     a = ap.parse_args()
 
@@ -188,8 +196,22 @@ def main():
     # ---- the assignment sheet, in the shape the previous rounds used
     random.seed(a.seed)
     rows.sort(key=lambda r: r['packet_id'])
-    k = int(round(a.double_frac * len(rows)))
-    dbl = set(random.sample([r['packet_id'] for r in rows], k)) if k else set()
+    if a.target_labels:
+        want = a.target_labels - n_tasks
+        order = [r['packet_id'] for r in rows]
+        random.shuffle(order)
+        size = {r['packet_id']: r['n_tasks'] for r in rows}
+        dbl, got = set(), 0
+        for pid in order:
+            if got >= want:
+                break
+            dbl.add(pid)
+            got += size[pid]
+        print('double set chosen for a %d-label target: %d packets, %d re-reads'
+              % (a.target_labels, len(dbl), got))
+    else:
+        k = int(round(a.double_frac * len(rows)))
+        dbl = set(random.sample([r['packet_id'] for r in rows], k)) if k else set()
     import csv
     cols = ['packet_id', 'target', 'n_tasks', 'n_contact_residues', 'median_gain',
             'pose_source', 'double']
@@ -202,8 +224,14 @@ def main():
 
     # ---- the furniture, carried over from the newest shipped round so nothing about the job
     # changes except the pocket
-    carry = ['check_my_submission.py', 'EXAMPLE_submission.json']
-    for f in carry:
+    # THE CHECKER COMES FROM THE REPO, not from the previous round. Inheriting T3's copy shipped a
+    # checker that validated residue citations against `pocket_contacts` ONLY, so a labeller citing
+    # a residue the new contract had just permitted failed rule 1 with "do not name a residue the
+    # model cannot see". The packet and the rules disagreed and the labeller could not tell which
+    # to believe -- the labellers found it before we did.
+    chk = os.path.join(HERE, 'w4_check_my_submission_v14.py')
+    shutil.copy(chk, os.path.join(out, 'check_my_submission.py'))
+    for f in ['EXAMPLE_submission.json']:
         s = os.path.join(src_dirs[0], f)
         if os.path.exists(s):
             shutil.copy(s, os.path.join(out, f))
@@ -255,6 +283,10 @@ def main():
                'n_packets': len(rows), 'n_tasks': n_tasks,
                'n_labellers': a.labellers, 'double_frac': a.double_frac,
                'n_double_packets': len(dbl), 'seed': a.seed,
+               'n_rereads': sum(r['n_tasks'] for r in rows if r['packet_id'] in dbl),
+               'n_labels_total': n_tasks + sum(r['n_tasks'] for r in rows
+                                               if r['packet_id'] in dbl),
+               'checker': 'w4_check_my_submission_v14.py (knows pocket_residues)',
                'tally': dict(tally)},
               open(os.path.join(out, 'BUILD.json'), 'w'), indent=1)
 
