@@ -151,14 +151,16 @@ everywhere from 2026-11-18: the literature corpora are built with `--table-radiu
 --residue-block-A 5.0`, and the W4 v14 packets show labellers `pocket_contacts` at 5 A plus
 `pocket_residues`. No arm is built at 4 A again.
 
-P3 IS APPLIED WHERE IT IS NEEDED, WHICH IS THE LITERATURE SIDE ONLY -- and that is not a policy
-choice, it is what the two label sources are. P3 translates a PAPER's residue numbering into the
+P3 IS IN THE PIPELINE FOR EVERY MODEL. It fixes a real defect and there is no argument for leaving
+it out. What differs is how much it finds to fix, and that is a property of the label source rather
+than a decision: P3 translates a PAPER's residue numbering into the
 structure's, and only the literature rationales have a foreign convention to translate: a
 serine-protease paper writes Ser195 where our folded sequence says 419. The W4 labels are written
 by someone reading OUR contact table, so their numbers are already the structure's numbers --
-measured, 100% of the 21k's 5,963 residue mentions are residues that table named. Running P3 on the
-machine-labelled side would rewrite nothing; running it on the literature side moves the share of
-cited residues the prompt can support from 28% to 66%.
+measured, 100% of the 21k's 5,963 residue mentions are residues that table named. So P3 on the machine-labelled side is a measured NO-OP: it will rewrite 0 rows. It is still run
+there, both so the two pipelines are identical and so the build log records a zero rather than
+leaving a future reader to wonder whether the step was skipped. On the literature side it moves the
+share of cited residues the prompt can support from 28% to 66%.
 
 Held fixed across both so the comparison is about the labels and nothing else:
   pocket representation   5 A contact table + 5 A residue block
@@ -168,18 +170,25 @@ Held fixed across both so the comparison is about the labels and nothing else:
   evaluation              the same 202-prompt common eval, the same pocket-swap null, the same
                           block-uptake and reason-to-molecule coupling checks
 
-The three literature models:
+### The four models, settled 2026-11-18
 
-| | corpus | triplets |
-|---|---|---|
-| **M1** | all single-protein | 15,630 |
-| **M2** | single-protein AND the analogue is more potent | 6,569 |
-| **M3** | M2 with the P3 numbering offsets applied | 6,569 |
+| | label source | corpus | depends on |
+|---|---|---|---|
+| **M1** | literature | all single-protein, 15,630 triplets | the round-2 folds |
+| **M2** | literature | single-protein AND more potent, 6,569 | the round-2 folds |
+| **M3** | machine | the W4 v14 round, 24,383 labels | **the labelling round coming back** |
+| **M4** | both, in sequence | M3's weights, then fine-tuned on M2's data | M3 |
 
-M3 is an ablation of the numbering fix, not a different dataset. Note the measured scope before
-reading anything into it: P3 rewrites 185 residue mentions across ~1.7% of trainable rows, so it
-CANNOT move a training curve, and its effect belongs in the grounding metrics -- the share of cited
-residues the prompt can support, which it takes from 28% to 66%.
+All four at the 5 A contact table + residue block, all four with P3 in the pipeline.
+
+M4 is the question neither M2 nor M3 can answer alone: whether an author's own reasoning transfers
+onto a model that already knows the task from uniform machine labels. M2 and M3 compete; M4 asks
+whether they compose.
+
+M1 and M2 are gated only on compute. M3 is gated on EXTERNAL WORK -- the v14 packets have to be
+labelled and returned, which is days, not hours. The existing 21k cannot stand in for M3: it was
+labelled at a 4 A table with no residue block, so using it would break the one thing being held
+fixed across the comparison. That is the whole reason the v14 relabelling round exists.
 
 ## 3. Datasets
 
