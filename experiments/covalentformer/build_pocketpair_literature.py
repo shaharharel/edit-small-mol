@@ -293,7 +293,10 @@ def main():
     # SPLIT BY PAPER, not by row. Several triplets of one paper share a reason verbatim, so a row
     # split would put the same sentence in train and val and read as generalisation.
     rng = random.Random(a.seed)
-    docs = sorted({b['doc_id'] for b in built})
+    # key=str, because a merged triplet file can carry doc_id as int from one round and str from
+    # another, and a bare sorted() over the mixed set raises TypeError -- AFTER the 45-minute
+    # prompt loop has already run and before anything is written.
+    docs = sorted({b['doc_id'] for b in built}, key=str)
     if a.val_docs:
         # doc_id is an int in the triplets and a string in a text file, and a set of strings
         # intersected with a set of ints is silently empty -- which pinned ZERO val papers and

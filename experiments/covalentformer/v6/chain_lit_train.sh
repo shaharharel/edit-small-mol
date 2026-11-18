@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Train one literature model to convergence, then score it the way every other arm is scored.
+#   $1  run name            e.g. M1_sp_all
+#   $2  corpus dir on this host, holding sft_pocket.jsonl already length-filtered
+#
+# SETTINGS, each one earned from the six-arm grid rather than chosen:
+#   --reason-weight inv_k   one extracted episode is attached to ~7.7 analogues, so the rationale
+#                           was weighted 7.7x against each molecule. This moved the peak from step
+#                           125 to beyond 775 and -3.8% on the rationale segment; lowering the LR,
+#                           cutting LoRA rank, fixing warmup and deleting duplicate rows were all
+#                           tested and are all minor next to it.
+#   --eval-every-steps 50   every literature run before the grid reported its best checkpoint at
+#                           its FIRST evaluation, which is a censored minimum, not a measurement.
+#   --warmup-steps 60       warmup_ratio is 3% of the CONFIGURED schedule, so lit9k's best
+#                           checkpoint was step 201 of a 242-step warmup. That corpus had never
+#                           been trained at a settled learning rate.
+#   --epochs 8 --patience 20  run to CONVERGENCE. inv_k had not turned by step 775 of 806, so an
+#                           epoch count picked in advance would again report a deadline as a floor.
+#   --save-total-limit 4    model-only saves: 140 MB a checkpoint against 800 MB with optimizer
+#                           state, and a 50-step grid writes a lot of checkpoints.
+set -u
+NAME=${1:?run name}
+DATA=${2:?corpus dir}
+cd ~/covf_v6 || exit 1
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate quris
+L=~/covf_v6/chain_${NAME}.log
+OUT=~/covf_v6/sft_runs/${NAME}
+say(){ echo "$(date '+%m-%d %H:%M:%S') $*" >> $L; }
+say "=== $NAME start on $DATA ==="
+python train_sft.py --model chemdfm --arm pocket --seed 0 --max-length 2560 \
+    --epochs 8 --eval-every-steps 50 --warmup-steps 60 --patience 20 \
+    --save-total-limit 4 --reason-weight inv_k --resume auto \
+    --data-dir "$DATA" --out $OUT > $OUT.train.log 2>&1 \
+  && say "trained" || { say "TRAINING FAILED -- see $OUT.train.log"; exit 1; }
+
+# Scored on GENERATED molecules, and on the same 202 prompts every other arm used, plus the
+# swapped-pocket null. Loss has already misled us on this corpus once.
+run(){
+  python gen_from_prompts.py --model chemdfm --adapter $OUT/adapter \
+      --prompts $2 --out ~/covf_v6/gens_${1}.jsonl --max-new 256 --resume >> $L 2>&1 \
+    && say "$1 generated" || { say "$1 GEN FAILED"; return; }
+  python score_lit_eval.py --gens ~/covf_v6/gens_${1}.jsonl --tag $1 --eval $2 \
+      --out ~/covf_v6/eval_scores_common.json >> $L 2>&1 && say "$1 scored" || say "$1 SCORING FAILED"
+  python score_block_uptake.py --gens ~/covf_v6/gens_${1}.jsonl --eval lit_common_eval_P2.jsonl \
+      --tag $1 --out ~/covf_v6/block_uptake.json >> $L 2>&1 && say "$1 uptake measured"
+}
+run ${NAME}      lit_common_eval_P2.jsonl
+run ${NAME}_swap lit_common_eval_swap_P2.jsonl
+say "=== $NAME done ==="
+touch ~/${NAME}.DONE
