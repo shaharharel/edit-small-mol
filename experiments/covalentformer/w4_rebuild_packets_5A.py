@@ -71,6 +71,13 @@ def main():
     ap.add_argument('--block-dist', dest='block_dist', type=float, default=5.0)
     ap.add_argument('--labellers', type=int, default=5)
     ap.add_argument('--double-frac', dest='double_frac', type=float, default=0.15)
+    ap.add_argument('--pilot-labels', dest='pilot_labels', type=int, default=0,
+                    help='build a PILOT of about this many labels instead of the full scope, and '
+                         'choose its pockets from those that already carry labels in --compare-to. '
+                         'Same tasks, two contracts: the only way to tell a contract change from a '
+                         'change of pocket.')
+    ap.add_argument('--compare-to', dest='compare_to', default='',
+                    help='a package whose submissions define the pilot pool')
     ap.add_argument('--target-labels', dest='target_labels', type=int, default=0,
                     help='pick the double-labelled set so that TASKS + RE-READS lands on this '
                          'number, instead of double-labelling a blind fraction of packets. The '
@@ -96,6 +103,9 @@ def main():
     ev4 = load(os.path.join(HERE, 'v6', 'evidence_v4.py'), 'ev4')
 
     poses = pose_index()
+    # The contract and checker are written FIRST from now on. They are the cheap part and the part
+    # most likely to be wrong, and discovering a formatting error in them after a 14-minute packet
+    # loop wastes the loop.
     src_dirs = [os.path.expanduser(s) for s in a.src]
 
     # one entry per packet id, taken from the first package that has it
@@ -103,6 +113,27 @@ def main():
     for d in src_dirs:
         for f in sorted(glob.glob(os.path.join(d, 'packets', '*.json'))):
             chosen.setdefault(os.path.basename(f)[:-5], f)
+
+    if a.pilot_labels:
+        pool = None
+        if a.compare_to:
+            cmp_dir = os.path.expanduser(a.compare_to)
+            pool = {'__'.join(os.path.basename(x).split('__')[:2])
+                    for x in glob.glob(os.path.join(cmp_dir, 'submissions', '*.json'))}
+            print('pilot pool: %d pockets already labelled in %s'
+                  % (len(pool), os.path.basename(cmp_dir)))
+        cand = sorted(k for k in chosen if pool is None or k in pool)
+        random.seed(a.seed)
+        random.shuffle(cand)
+        keep, got = [], 0
+        for k in cand:
+            if got >= a.pilot_labels:
+                break
+            n = len(json.load(open(chosen[k])).get('tasks') or [])
+            keep.append(k)
+            got += n
+        chosen = {k: chosen[k] for k in keep}
+        print('pilot: %d pockets carrying ~%d tasks' % (len(chosen), got))
     print('packets to rebuild: %d (from %s)'
           % (len(chosen), ', '.join(os.path.basename(d) for d in src_dirs)))
 
@@ -136,6 +167,24 @@ def main():
                 k = '%s%s' % (P['res'], P['rn'])
                 if k not in near or dd < near[k]:
                     near[k] = round(dd, 2)
+
+        # PER-ATOM SURROUNDINGS -- the v15 change that matters. In v14 the block sat in its own
+        # field and 0 of 31,256 residue citations came from it, because `site_of_change` (which the
+        # contract calls the field to read first) reports only each changed atom's single NEAREST
+        # partner, so explaining an edit through it always lands on a contact-table residue. Here
+        # every ligand atom also carries the residues within the cutoff OF THAT ATOM, so the
+        # surrounding pocket is on the main path instead of in an appendix.
+        surround = {}
+        for L in lig:
+            near_a = {}
+            for P in prot:
+                dd = float(np.linalg.norm(np.asarray(P['xyz']) - np.asarray(L['xyz'])))
+                if dd <= a.block_dist:
+                    k = '%s%s' % (P['res'], P['rn'])
+                    if k not in near_a or dd < near_a[k]:
+                        near_a[k] = round(dd, 2)
+            surround[L['name']] = [{'residue': k, 'dist_A': v}
+                                   for k, v in sorted(near_a.items(), key=lambda kv: kv[1])]
 
         table, by_atom = [], {}
         for L in lig:
@@ -177,6 +226,7 @@ def main():
                     continue
                 at['faces'] = row['faces']
                 at['dist_A'] = row['dist_A']
+                at['surrounding_residues'] = surround.get(at.get('atom'), [])
                 n_in += bool(row['faces'])
             if 'atoms' in soc:
                 soc['n_site_rows'] = sum(1 for x in soc['atoms'] if x.get('faces'))
@@ -243,6 +293,50 @@ def main():
     src_c = os.path.join(src_dirs[0], 'CONTRACT.md')
     if os.path.exists(src_c):
         c = open(src_c).read()
+        # v15 REWRITES THE RULE, it does not append to it. v14 added a section at the bottom
+        # saying a block residue may be cited, and left rule 1 reading "only name residues that
+        # appear in this packet's table" and `cited_residues` demanding "the atom and distance
+        # exactly as the table prints them". A block residue HAS no atom, so the permission was
+        # unreachable: 0 of 31,256 citations used it. The rule and the field spec are what a
+        # labeller works from, so those are what change here.
+        # EXACT TEXT, copied from the shipped contract including its line breaks and em-dash.
+        # A near-miss here replaces nothing and ships a contract that still forbids what the new
+        # round is testing -- which is precisely how v14 went out.
+        r1_old = ("**1. Only name residues that appear in this packet's table.** The model that "
+                  "learns from these\nlabels sees the same table you do. A residue it cannot see "
+                  "is a residue it will learn to invent. In\nan earlier round 24% of labels named "
+                  "a residue that was not on the input side.")
+        r1_new = ("**1. Only name residues this packet shows you -- in EITHER view.** "
+                  "`pocket_contacts` and `pocket_residues` are two projections of one pocket, and "
+                  "a residue in either is fair to name. The model that learns from these labels "
+                  "sees both, exactly as you do. A residue in NEITHER is one it will learn to "
+                  "invent.\n\nAbout half the residues lining the site appear only in "
+                  "`pocket_residues`, because the contact table lists one protein atom per LIGAND "
+                  "atom and a residue that is never the closest thing to any single atom cannot "
+                  "appear in it. Those residues are real and they are often the ones that explain "
+                  "an edit -- what the new group is growing INTO, rather than what one atom "
+                  "touches. In the previous round nobody cited one, because this rule said "
+                  "\"the table\". It does not any more.")
+        if r1_old in c:
+            c = c.replace(r1_old, r1_new, 1)
+        else:
+            raise SystemExit('REFUSING TO BUILD: rule 1 was not found in %s, so the contract would '
+                             'ship still saying "only name residues that appear in this packet\'s '
+                             'table" while the packets invite block citations. Fix the match string '
+                             'against the real text.' % src_c)
+        cr_old = ("**`cited_residues`** \u2014 every residue you named, with the atom and distance "
+                  "exactly as the table\nprints them. Empty list if you named none.")
+        cr_new = ("**`cited_residues`** -- every residue you named. For a residue from the contact "
+                  "table, give\n`atom` and `dist_A` exactly as the table prints them. For a "
+                  "residue that appears only in\n`pocket_residues` there IS no atom: leave "
+                  "`atom` null and give its closest approach as\n`dist_A`. Empty list if you "
+                  "named none.")
+        if cr_old in c:
+            c = c.replace(cr_old, cr_new, 1)
+        else:
+            raise SystemExit('REFUSING TO BUILD: the cited_residues spec was not found in %s. It '
+                             'demands an atom that a block residue does not have, so leaving it '
+                             'unchanged makes the permission unreachable.' % src_c)
         row = ('| `pocket_contacts` | one row per heavy atom of the input: which protein atom is '
                'nearest, how far, and what kind of contact it is |')
         new_row = (row + '\n| `pocket_residues` | **NEW** — one row per RESIDUE within %.1f A of '
@@ -250,26 +344,38 @@ def main():
                    '`pocket_contacts`, projected the other way |' % a.block_dist)
         if row in c:
             c = c.replace(row, new_row, 1)
-        c += ('\n\n---\n\n## NEW IN THIS ROUND — `pocket_residues`, and a wider contact table'
+        c += ('\n\n---\n\n## NEW IN THIS ROUND — the pocket around each edit, not just its nearest atom'
               '\n\nTwo things about the pocket changed, and nothing else about the job did.'
-              '\n\n**The contact table now reaches %.1f A instead of 4.0 A.** Rows you have not '
+              '\n\n**The contact table now reaches %(tbl).1f A instead of 4.0 A.** Rows you have not '
               'seen before will appear. They are real contacts; 4.0 A was simply a tighter cutoff '
-              'than the chemistry warranted, and the band between 4 and %.1f A turns out to carry '
+              'than the chemistry warranted, and the band between 4 and %(tbl).1f A turns out to carry '
               'a fifth of the residues that published papers actually discuss.'
               '\n\n**`pocket_residues` is new.** The contact table lists, for each atom of the '
               'input, the ONE protein atom nearest to it. That means a residue which lines the '
               'pocket but is never the closest thing to any single atom cannot appear in it at '
-              'any cutoff — about half the residues within %.1f A are in exactly that position. '
+              'any cutoff — about half the residues within %(blk).1f A are in exactly that position. '
               '`pocket_residues` lists every one of them with its closest approach.'
               '\n\nThey are two views of ONE pocket, not two pockets. A residue in both is the '
               'same residue. Use whichever supports the point you are making: the contact table '
               'when the argument is about a specific atom-to-atom interaction, `pocket_residues` '
               'when it is about what surrounds the edit.'
-              '\n\n**You may now cite a residue that appears only in `pocket_residues`.** Earlier '
-              'rounds could not, because it was not in the packet. Everything else the contract '
-              'says about residue claims still holds: cite what the packet supports, and do not '
-              'reason about what the analogue touches, since no analogue structure is shown.'
-              % (a.max_dist, a.max_dist, a.block_dist))
+              '\n\n**`site_of_change` now carries `surrounding_residues` for each changed atom** '
+              '-- every residue within %(blk).1f A of THAT ATOM, nearest first. This is the field to '
+              'read first, as before, and it now tells you what the edit is growing into and not '
+              'only what its nearest atom touches. Rule 1 and `cited_residues` were rewritten to '
+              'match: a residue from either view is citable, and a residue with no atom is cited '
+              'with `atom` null and its closest approach as `dist_A`.'
+              '\n\nWHY THIS CHANGED. The previous round offered the residue block and not one '
+              'label in 24,383 cited from it -- 0 of 31,256 residue mentions -- because rule 1 '
+              'still said "the table" and the submission format demanded an atom that a block '
+              'residue does not have. That was our defect, not yours.'
+              '\n\nEverything else still holds: cite what the packet supports, and do not reason '
+              'about what the analogue touches, since no analogue structure is shown.'
+              # DICT formatting on purpose: a mapping ignores keys the string does not use, so
+              # the placeholder COUNT stops being something to get right. Positional args were
+              # wrong in both directions here -- once too few, once too many -- and each time the
+              # error fired only after every packet had been written.
+              % {'tbl': a.max_dist, 'blk': a.block_dist})
         open(os.path.join(out, 'CONTRACT.md'), 'w').write(c)
     ex = rows[0]['packet_id'] if rows else None
     if ex:
@@ -277,7 +383,7 @@ def main():
                     os.path.join(out, 'EXAMPLE_packet.json'))
 
     json.dump({'what': 'W4 hit-to-lead intent, relabelled at a 5 A contact table + residue block',
-               'contract_version': 14,
+               'contract_version': 15,
                'packets_from': src_dirs,
                'pocket_cutoff_A': a.max_dist, 'pocket_residues_cutoff_A': a.block_dist,
                'n_packets': len(rows), 'n_tasks': n_tasks,
