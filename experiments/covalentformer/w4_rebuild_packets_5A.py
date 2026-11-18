@@ -78,6 +78,11 @@ def main():
                          'change of pocket.')
     ap.add_argument('--compare-to', dest='compare_to', default='',
                     help='a package whose submissions define the pilot pool')
+    ap.add_argument('--exclude-labelled', dest='exclude_labelled', default='',
+                    help='the INVERSE of --compare-to: drop every pocket that already carries a '
+                         'submission in this package. This is how the rest of a round goes out '
+                         'after a pilot without re-sending the pilot itself -- labellers are paid '
+                         'per task and a re-sent task is both a cost and a corrupted comparison.')
     ap.add_argument('--target-labels', dest='target_labels', type=int, default=0,
                     help='pick the double-labelled set so that TASKS + RE-READS lands on this '
                          'number, instead of double-labelling a blind fraction of packets. The '
@@ -113,6 +118,18 @@ def main():
     for d in src_dirs:
         for f in sorted(glob.glob(os.path.join(d, 'packets', '*.json'))):
             chosen.setdefault(os.path.basename(f)[:-5], f)
+
+    if a.exclude_labelled:
+        ex_dir = os.path.expanduser(a.exclude_labelled)
+        done = {'__'.join(os.path.basename(x).split('__')[:2])
+                for x in glob.glob(os.path.join(ex_dir, 'submissions', '*.json'))}
+        if not done:
+            raise SystemExit('--exclude-labelled %s has no submissions: refusing to build, because '
+                             'an empty exclusion silently re-sends the whole round' % ex_dir)
+        before = len(chosen)
+        chosen = {k: v for k, v in chosen.items() if k not in done}
+        print('excluding %d pockets already labelled in %s: %d -> %d packets'
+              % (len(done), os.path.basename(ex_dir), before, len(chosen)))
 
     if a.pilot_labels:
         pool = None
