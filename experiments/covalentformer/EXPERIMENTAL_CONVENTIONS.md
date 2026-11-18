@@ -129,6 +129,44 @@ sets plus doubles; the distinct content is 3,234 pockets and 13,350 analogues, a
 each exactly once under one convention. Raising `--double-frac` is the lever if volume is wanted,
 and it buys agreement data rather than accidental repetition.
 
+## 2c. The comparison the programme is actually about: who wrote the rationale
+
+Two label sources, trained SEPARATELY, competing on the same task. This is the axis; the pocket
+representation and the training recipe are held fixed across both so that the comparison means
+something.
+
+| | label source | corpus | model |
+|---|---|---|---|
+| **literature** | the paper authors' own stated reasons, extracted from 2,392 papers | 23,728 within-assay triplets, 15,630 single-protein | the M1/M2/M3 family |
+| **machine** | agent-driven W4 labelling of ChEMBL matched pairs | W4 v14, 3,293 pockets / 13,983 analogues / 24,383 labels | **chemdfm-21k-v2** |
+
+They are NOT variants of one corpus and must never be merged into one training set without saying
+so: the whole point is which kind of rationale produces the better model. The literature reasons are
+`design_reason` 64% of the time -- stated before the result was known -- which is the signal the
+machine labels structurally cannot contain. The machine labels are uniform, complete, and available
+at any volume, which the literature is not.
+
+Held fixed across both so the comparison is about the labels and nothing else:
+  pocket representation   5 A contact table + 5 A residue block
+  base model              ChemDFM-v2.0-14B, LoRA r=16 alpha=32
+  training recipe         --reason-weight inv_k, eval every 50 steps, warmup 60 absolute,
+                          run to convergence rather than to an epoch count
+  evaluation              the same 202-prompt common eval, the same pocket-swap null, the same
+                          block-uptake and reason-to-molecule coupling checks
+
+The three literature models:
+
+| | corpus | triplets |
+|---|---|---|
+| **M1** | all single-protein | 15,630 |
+| **M2** | single-protein AND the analogue is more potent | 6,569 |
+| **M3** | M2 with the P3 numbering offsets applied | 6,569 |
+
+M3 is an ablation of the numbering fix, not a different dataset. Note the measured scope before
+reading anything into it: P3 rewrites 185 residue mentions across ~1.7% of trainable rows, so it
+CANNOT move a training curve, and its effect belongs in the grounding metrics -- the share of cited
+residues the prompt can support, which it takes from 28% to 66%.
+
 ## 3. Datasets
 
 Two label sources. Everything else is a filter on one of them.
