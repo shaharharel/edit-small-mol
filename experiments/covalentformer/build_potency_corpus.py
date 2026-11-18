@@ -85,7 +85,7 @@ def render_prompt(target, model_input, pocket=True):
         return '\n'.join(L)
     L += ['',
           'MEASURED POCKET CONTACTS of the input ligand, one row per heavy atom '
-          '(nearest protein atom within 4.0 A):',
+          '(nearest protein atom within %.1f A):' % (model_input.get('cutoff_A') or 4.0),
           '%-5s %-2s %-15s %-5s %5s %5s | %s'
           % ('atom', 'el', 'faces', 'chain', 'dist', 'ang', 'interaction')]
     no_contact = []
@@ -101,8 +101,17 @@ def render_prompt(target, model_input, pocket=True):
                     ('%.2f' % d) if isinstance(d, (int, float)) else '-',
                     ('%.0f' % a['angle_deg']) if a.get('angle_deg') else '-', it))
     if no_contact:
-        L.append('NOTHING WITHIN 4.0 A (listed, so the table is complete): %s'
-                 % ', '.join(no_contact))
+        L.append('NOTHING WITHIN %.1f A (listed, so the table is complete): %s'
+                 % ((model_input.get('cutoff_A') or 4.0), ', '.join(no_contact)))
+    # The residue block, in the SAME wording and ordering the literature corpora use, so the two
+    # label sources are compared at one pocket representation and not two.
+    res = model_input.get('residues') or []
+    if res:
+        L += ['',
+              'POCKET RESIDUES WITHIN %.1f A of any ligand atom, with closest approach:'
+              % (model_input.get('cutoff_A') or 5.0),
+              ', '.join('%s %.1f' % (r.get('residue'), r.get('closest_A'))
+                        for r in res if r.get('closest_A') is not None)]
     return '\n'.join(L)
 
 
@@ -125,7 +134,15 @@ def model_input_from_packet(p):
             # w4 packets carry no polar_partner column; it is ABSENT, not blank, and the
             # manifest records that a w4 prompt lacks those rows.
         })
-    return {'input_smiles': p.get('input_smiles'), 'atoms': atoms}
+    # THE CUTOFF AND THE RESIDUE BLOCK TRAVEL WITH THE PACKET. This renderer hardcoded "within
+    # 4.0 A" in the prompt text and ignored `pocket_residues`, which was correct for T1-T3 and
+    # silently wrong for the v14 packets: the prompt would have CLAIMED 4.0 A over 5.0 A data and
+    # dropped the block entirely, so the machine-labelled arm would not have been the same pocket
+    # representation as the literature arms -- and the comparison between them is the programme.
+    # Old packages carry no `pocket_cutoff_A`, so they still render exactly as before.
+    return {'input_smiles': p.get('input_smiles'), 'atoms': atoms,
+            'cutoff_A': p.get('pocket_cutoff_A') or 4.0,
+            'residues': p.get('pocket_residues') or []}
 
 
 RES_RE = re.compile(r'\b(ALA|ARG|ASN|ASP|CYS|GLN|GLU|GLY|HIS|ILE|LEU|LYS|MET|PHE|PRO|SER|THR|'
