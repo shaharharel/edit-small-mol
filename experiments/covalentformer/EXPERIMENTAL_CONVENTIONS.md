@@ -146,6 +146,20 @@ so: the whole point is which kind of rationale produces the better model. The li
 machine labels structurally cannot contain. The machine labels are uniform, complete, and available
 at any volume, which the literature is not.
 
+BOTH SOURCES GET THE 5 A CONTACT TABLE AND THE RESIDUE BLOCK. That is settled and applies
+everywhere from 2026-11-18: the literature corpora are built with `--table-radius 5.0
+--residue-block-A 5.0`, and the W4 v14 packets show labellers `pocket_contacts` at 5 A plus
+`pocket_residues`. No arm is built at 4 A again.
+
+P3 IS APPLIED WHERE IT IS NEEDED, WHICH IS THE LITERATURE SIDE ONLY -- and that is not a policy
+choice, it is what the two label sources are. P3 translates a PAPER's residue numbering into the
+structure's, and only the literature rationales have a foreign convention to translate: a
+serine-protease paper writes Ser195 where our folded sequence says 419. The W4 labels are written
+by someone reading OUR contact table, so their numbers are already the structure's numbers --
+measured, 100% of the 21k's 5,963 residue mentions are residues that table named. Running P3 on the
+machine-labelled side would rewrite nothing; running it on the literature side moves the share of
+cited residues the prompt can support from 28% to 66%.
+
 Held fixed across both so the comparison is about the labels and nothing else:
   pocket representation   5 A contact table + 5 A residue block
   base model              ChemDFM-v2.0-14B, LoRA r=16 alpha=32
