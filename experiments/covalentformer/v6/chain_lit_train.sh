@@ -3,6 +3,8 @@
 #   $1  run name            e.g. M1_sp_all
 #   $2  corpus dir on this host, holding sft_pocket.jsonl already length-filtered
 #   $3  patience in EVALUATIONS, default 10 (was 20 for M1/M2)
+#   $4  OPTIONAL adapter to continue instead of a fresh LoRA. This is how M4 is built: M3's best
+#       checkpoint, fine-tuned on M2's corpus. Leave empty for a from-scratch arm.
 #
 # SETTINGS, each one earned from the six-arm grid rather than chosen:
 #   --reason-weight inv_k   one extracted episode is attached to ~7.7 analogues, so the rationale
@@ -30,6 +32,8 @@ set -u
 NAME=${1:?run name}
 DATA=${2:?corpus dir}
 PATIENCE=${3:-10}
+INIT=${4:-}
+[ -n "$INIT" ] && INIT_ARG="--init-adapter $INIT" || INIT_ARG=""
 cd ~/covf_v6 || exit 1
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate quris
@@ -39,7 +43,7 @@ say(){ echo "$(date '+%m-%d %H:%M:%S') $*" >> $L; }
 say "=== $NAME start on $DATA (patience $PATIENCE) ==="
 python train_sft.py --model chemdfm --arm pocket --seed 0 --max-length 2560 \
     --epochs 8 --eval-every-steps 50 --warmup-steps 60 --patience $PATIENCE \
-    --save-total-limit $((PATIENCE + 4)) --reason-weight inv_k --resume auto \
+    --save-total-limit $((PATIENCE + 4)) --reason-weight inv_k --resume auto $INIT_ARG \
     --data-dir "$DATA" --out $OUT > $OUT.train.log 2>&1 \
   && say "trained" || { say "TRAINING FAILED -- see $OUT.train.log"; exit 1; }
 
@@ -66,5 +70,19 @@ run(){
 }
 run ${NAME}      lit_common_eval_P2.jsonl
 run ${NAME}_swap lit_common_eval_swap_P2.jsonl
+
+# THE OTHER TWO BENCHMARKS, GENERATED HERE AND SCORED OFF-HOST. score_lit_eval.py reads the
+# 202-prompt literature eval; the 262-pair crystal benchmark and the held-out test papers are
+# different corpora and are scored with big_table.py, which takes the bench as an argument. Only
+# the generation needs the GPU, so it happens while the machine is up rather than after it is
+# stopped. Guarded on the file so an arm whose host lacks them still finishes its own chain.
+gen_only(){
+  [ -f $2 ] || { say "$2 absent -- skipping $1"; return; }
+  python gen_from_prompts.py --model chemdfm --adapter $OUT/adapter_best \
+      --prompts $2 --out ~/covf_v6/gens_${1}.jsonl --max-new 256 --resume >> $L 2>&1 \
+    && say "$1 generated ($(wc -l < ~/covf_v6/gens_${1}.jsonl) rows)" || say "$1 GEN FAILED"
+}
+gen_only ${NAME}_on262 eval262.jsonl
+gen_only ${NAME}_testM2 testset_M2.jsonl
 say "=== $NAME done ==="
 touch ~/${NAME}.DONE
