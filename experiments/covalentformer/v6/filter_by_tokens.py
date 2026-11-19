@@ -31,6 +31,15 @@ def main():
     ap.add_argument('--out', dest='dst', required=True)
     ap.add_argument('--model', default='chemdfm')
     ap.add_argument('--max-length', type=int, default=2560)
+    ap.add_argument('--val-cap', dest='val_cap', type=int, default=0,
+                    help='keep at most this many val rows, sampled ROUND-ROBIN over the held-out '
+                         'targets so every target survives. A val split is a yardstick, and an '
+                         'oversized one is paid for on every evaluation: 2,024 rows at 3.5 it/s is '
+                         '~10 min an eval against ~6 min of training between them, i.e. most of the '
+                         'GPU spent measuring. 600 rows carry a standard error near 0.017, already '
+                         'finer than the 0.0035 that separated M1\'s last four checkpoints -- the '
+                         'fix for THAT is a bigger val set than M1 had, which 600 is, not a bigger '
+                         'one than the signal needs.')
     a = ap.parse_args()
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +57,25 @@ def main():
         n = len(tok(r['prompt'] + r['completion'])['input_ids']) + 1
         lens.append(n)
         (keep if n <= a.max_length else dropped).append(r)
+
+    if a.val_cap:
+        val = [r for r in keep if r.get('split') == 'val']
+        if len(val) > a.val_cap:
+            by_t = collections.OrderedDict()
+            for r in sorted(val, key=lambda r: str(r.get('pair') or '')):
+                by_t.setdefault(str(r.get('target_chembl_id') or r.get('target') or '?'),
+                                []).append(r)
+            picked, keys = [], list(by_t)
+            i = 0
+            while len(picked) < a.val_cap and any(by_t[k] for k in keys):
+                b = by_t[keys[i % len(keys)]]
+                if b:
+                    picked.append(b.pop(0))
+                i += 1
+            drop = {id(r) for r in val} - {id(r) for r in picked}
+            keep = [r for r in keep if id(r) not in drop]
+            print('  val capped: %d -> %d rows over %d targets'
+                  % (len(val), len(picked), len({str(r.get('target_chembl_id')) for r in picked})))
 
     os.makedirs(os.path.dirname(os.path.abspath(a.dst)), exist_ok=True)
     with open(a.dst, 'w') as fh:

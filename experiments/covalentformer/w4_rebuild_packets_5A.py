@@ -385,7 +385,22 @@ def main():
     # are given, and one section explains the second projection -- because a reader who meets
     # `pocket_residues` with no explanation will reasonably assume it is a different site.
     src_c = os.path.join(src_dirs[0], 'CONTRACT.md')
-    if os.path.exists(src_c):
+    if a.second_reads and os.path.exists(src_c):
+        # A SECOND READ IS THE SAME JOB. The source round IS v15, so there is no v14 rule 1 left to
+        # rewrite and the amendment below would refuse to build -- correctly: it is guarding against
+        # shipping a contract that forbids what the packets invite. Here the contract already says
+        # the right thing, so it is copied byte for byte. Nothing about this round differs from the
+        # one that produced the first read, and that is the point: a re-read under a changed
+        # contract measures the contract, not agreement.
+        c = open(src_c).read()
+        if 'pocket_residues' not in c:
+            raise SystemExit('REFUSING TO BUILD: %s is not a v15 contract (no mention of '
+                             '`pocket_residues`), so these second reads would be taken under the '
+                             'rules that produced zero block citations.' % src_c)
+        open(os.path.join(out, 'CONTRACT.md'), 'w').write(c)
+        print('contract copied verbatim from %s (second reads: same job, same rules)'
+              % os.path.basename(src_dirs[0]))
+    elif os.path.exists(src_c):
         c = open(src_c).read()
         # v15 REWRITES THE RULE, it does not append to it. v14 added a section at the bottom
         # saying a block residue may be cited, and left rule 1 reading "only name residues that
