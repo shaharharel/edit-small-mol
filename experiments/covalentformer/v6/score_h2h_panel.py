@@ -69,17 +69,31 @@ def main():
 
     # reviewer -> case -> slot -> record
     got = collections.defaultdict(dict)
-    files = sorted(glob.glob(os.path.join(os.path.expanduser(a.scores), 'batch_*_rev*.json')))
+    # A REVIEW MAY BE KEYED BY CASE NUMBER OR BY PAIR ID. The human batches are keyed "case 7";
+    # a panel whose rubric asks for the case id back gets keys like "28IO A1JY9->A1JZT", and
+    # pulling the first digits out of that yields 28 -- a real case number in a long panel, so
+    # the judgement is silently filed against the WRONG case rather than dropped. Pair ids are
+    # resolved against the panel first, and only a key with no pair id is read as a number.
+    pair_case = {v: k for k, v in case_pair.items()}
+    files = sorted(glob.glob(os.path.join(os.path.expanduser(a.scores), 'batch_*_rev*.json'))
+                   or glob.glob(os.path.join(os.path.expanduser(a.scores), 'review_*.json')))
     for f in files:
-        rev = re.search(r'_rev([A-Z])', os.path.basename(f)).group(1)
+        m = re.search(r'_rev([A-Z])', os.path.basename(f)) or \
+            re.search(r'review_(\w+)', os.path.basename(f))
+        rev = m.group(1)
         try:
             d = json.load(open(f))
         except ValueError as e:
             print('  SKIP %s does not parse: %s' % (os.path.basename(f), e))
             continue
         for ck, rec in d.items():
-            mm = re.search(r'(\d+)', ck)
+            k = ck.strip()
+            if k in pair_case:
+                got[rev][pair_case[k]] = rec
+                continue
+            mm = re.search(r'(\d+)', k)
             if not mm:
+                print('  SKIP unresolvable case key %r in %s' % (ck, os.path.basename(f)))
                 continue
             got[rev][int(mm.group(1))] = rec
     print('reviewer files read: %d  (%s)' % (len(files), ', '.join(sorted(got))))
