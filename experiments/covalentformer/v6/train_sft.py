@@ -363,6 +363,13 @@ def main():
     ap.add_argument('--data-dir', default='sft_out')
     ap.add_argument('--out', required=True)
     ap.add_argument('--resume', default='auto', choices=['auto', 'no'])
+    ap.add_argument('--init-adapter', dest='init_adapter', default='',
+                    help='continue training an EXISTING LoRA adapter instead of creating a fresh '
+                         'one. This is what M4 is: M3, then fine-tuned on M2 data -- two training '
+                         'runs in sequence on one adapter, which is a different model from either '
+                         'corpus trained alone and cannot be had by concatenating the corpora. '
+                         'The adapter brings its own rank, alpha and target modules, so --lora-r '
+                         'does not apply and the loaded values are printed instead.')
     ap.add_argument('--epochs', type=int, default=None,
                     help='override CFG max_epochs. With --select keep_all this bounds the run '
                          'directly, since nothing stops it early: at 8,348 rows an epoch is ~2h, '
@@ -550,9 +557,23 @@ def main():
         CFG['lr'] = a.lr
     if a.lora_r:
         CFG['lora_r'], CFG['lora_alpha'] = a.lora_r, 2 * a.lora_r
-    model = get_peft_model(model, LoraConfig(
-        r=CFG['lora_r'], lora_alpha=CFG['lora_alpha'], lora_dropout=CFG['lora_dropout'],
-        bias='none', task_type='CAUSAL_LM', target_modules=CFG['target_modules']))
+    if a.init_adapter:
+        from peft import PeftModel
+        src = os.path.expanduser(a.init_adapter)
+        if not os.path.exists(os.path.join(src, 'adapter_model.safetensors')):
+            raise SystemExit('--init-adapter %s holds no adapter_model.safetensors' % src)
+        # is_trainable=True or the loaded weights come back frozen and the run trains nothing
+        # while reporting a falling loss from the base model alone.
+        model = PeftModel.from_pretrained(model, src, is_trainable=True)
+        pc = model.peft_config[model.active_adapter]
+        print('[init] continuing %s: r=%s alpha=%s dropout=%s modules=%s'
+              % (src, pc.r, pc.lora_alpha, pc.lora_dropout, sorted(pc.target_modules)))
+        if a.lora_r and a.lora_r != pc.r:
+            print('[init] --lora-r %d IGNORED: the adapter is rank %d' % (a.lora_r, pc.r))
+    else:
+        model = get_peft_model(model, LoraConfig(
+            r=CFG['lora_r'], lora_alpha=CFG['lora_alpha'], lora_dropout=CFG['lora_dropout'],
+            bias='none', task_type='CAUSAL_LM', target_modules=CFG['target_modules']))
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
     print('[%s] trainable %d / %d (%.3f%%)' % (tag, trainable, total, 100 * trainable / total))
