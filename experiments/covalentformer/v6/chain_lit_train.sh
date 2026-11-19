@@ -21,8 +21,11 @@
 #                           waiting 8,000 training samples past the best checkpoint, and both runs
 #                           peaked inside one epoch and then spent an hour proving it. 10 is still
 #                           4,000 samples of grace.
-#   --save-total-limit 4    model-only saves: 140 MB a checkpoint against 800 MB with optimizer
-#                           state, and a 50-step grid writes a lot of checkpoints.
+#   --save-total-limit      model-only saves: 140 MB a checkpoint against 800 MB with optimizer
+#                           state, and a 50-step grid writes a lot of checkpoints. It must exceed
+#                           the PATIENCE: at early stopping the best checkpoint is `patience`
+#                           evaluations back, and keeping 4 keeps only the last 4, so the one the
+#                           run was selected on gets deleted. Set to patience+4.
 set -u
 NAME=${1:?run name}
 DATA=${2:?corpus dir}
@@ -36,14 +39,24 @@ say(){ echo "$(date '+%m-%d %H:%M:%S') $*" >> $L; }
 say "=== $NAME start on $DATA (patience $PATIENCE) ==="
 python train_sft.py --model chemdfm --arm pocket --seed 0 --max-length 2560 \
     --epochs 8 --eval-every-steps 50 --warmup-steps 60 --patience $PATIENCE \
-    --save-total-limit 4 --reason-weight inv_k --resume auto \
+    --save-total-limit $((PATIENCE + 4)) --reason-weight inv_k --resume auto \
     --data-dir "$DATA" --out $OUT > $OUT.train.log 2>&1 \
   && say "trained" || { say "TRAINING FAILED -- see $OUT.train.log"; exit 1; }
 
-# Scored on GENERATED molecules, and on the same 202 prompts every other arm used, plus the
-# swapped-pocket null. Loss has already misled us on this corpus once.
+# THE BEST CHECKPOINT, NOT THE LAST. --save-total-limit makes train_sft.py set
+# load_best_model_at_end=False (reloading a checkpoint the retention policy may have deleted is a
+# crash), so $OUT/adapter holds the state at EARLY STOPPING -- patience evaluations past the best,
+# which at patience 10 is 4,000 samples of overfitting. M1 and M2 were scored on their best
+# checkpoints only because it was pinned by hand afterwards. Nothing in this chain did it.
+BEST=$(python pick_best_checkpoint.py --run $OUT) || { say "NO BEST CHECKPOINT -- not scoring"; exit 1; }
+rm -rf $OUT/adapter_best && cp -r "$BEST" $OUT/adapter_best
+for f in adapter_config.json tokenizer.json tokenizer_config.json special_tokens_map.json; do
+  [ -f $OUT/adapter/$f ] && [ ! -f $OUT/adapter_best/$f ] && cp $OUT/adapter/$f $OUT/adapter_best/
+done
+say "scoring $BEST (pinned to adapter_best), NOT the last checkpoint"
+
 run(){
-  python gen_from_prompts.py --model chemdfm --adapter $OUT/adapter \
+  python gen_from_prompts.py --model chemdfm --adapter $OUT/adapter_best \
       --prompts $2 --out ~/covf_v6/gens_${1}.jsonl --max-new 256 --resume >> $L 2>&1 \
     && say "$1 generated" || { say "$1 GEN FAILED"; return; }
   python score_lit_eval.py --gens ~/covf_v6/gens_${1}.jsonl --tag $1 --eval $2 \
