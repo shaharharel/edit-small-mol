@@ -43,6 +43,7 @@ import collections
 import glob
 import json
 import os
+import re
 import random
 import shutil
 import sys
@@ -51,6 +52,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'v6'))
+
+
+RESIDUE_RE = re.compile(r'\b(ALA|ARG|ASN|ASP|CYS|GLN|GLU|GLY|HIS|ILE|LEU|LYS|MET|PHE|PRO|SER|'
+                        r'THR|TRP|TYR|VAL)\s?-?\s?(\d{1,4})\b', re.I)
+
+
+def named_residues(text):
+    return {('%s%s' % (m.group(1), m.group(2))).upper() for m in RESIDUE_RE.finditer(text or '')}
 
 
 def pose_index():
@@ -98,6 +107,17 @@ def main():
                          'tasks with 16,011 labels; v14 reached 24,383 on the SAME 13,983 tasks '
                          'purely because T2 and T3 overlapped by accident. This flag makes that '
                          'redundancy deliberate and aimed.')
+    ap.add_argument('--second-read-filter', dest='second_read_filter', default='',
+                    choices=['', 'block_cited'],
+                    help='block_cited: re-read only the tasks whose ONE existing label cites a '
+                         'residue that appears solely in `pocket_residues`. Agreement overall is '
+                         'already measured to +-0.03 on 2,028 pairs and more of it buys decimal '
+                         'places. This does not: among the doubled tasks, when one labeller cites '
+                         'a block residue the other does so only 58% of the time, and 25.3% of the '
+                         'singly-labelled tasks rest their block citation on one person. Whether '
+                         "the v15 effect is a property of the task or a habit of the labeller is "
+                         'the headline result of the round, and it is answered by re-reading those '
+                         'specific tasks rather than a random sample of all of them.')
     ap.add_argument('--second-read-labels', dest='second_read_labels', type=int, default=0,
                     help='how many second reads to send. Default 0 = every singly-labelled task.')
     ap.add_argument('--seed', type=int, default=0)
@@ -149,6 +169,7 @@ def main():
     want_tasks, prior_by_pid = None, {}
     if a.second_reads:
         counts = collections.Counter()
+        one_label = {}
         who = collections.defaultdict(set)
         for d in [os.path.expanduser(x) for x in a.second_reads]:
             subs = glob.glob(os.path.join(d, 'submissions', '*.json'))
@@ -164,8 +185,27 @@ def main():
                     continue
                 for row in (L if isinstance(L, list) else [L]):
                     counts[(pid, row.get('task_id'))] += 1
+                    one_label[(pid, row.get('task_id'))] = row.get('reasoning') or ''
                     who[pid].add(lab)
         singles = sorted(k for k, v in counts.items() if v == 1)
+        if a.second_read_filter == 'block_cited':
+            # The block-only set is per PACKET, so it is read from the source packets once.
+            blk = {}
+            for d in src_dirs:
+                for f in glob.glob(os.path.join(d, 'packets', '*.json')):
+                    pid = os.path.basename(f)[:-5]
+                    if pid in blk:
+                        continue
+                    pp = json.load(open(f))
+                    tbl = {r['faces'].split('.')[0].upper()
+                           for r in (pp.get('pocket_contacts') or []) if r.get('faces')}
+                    blk[pid] = {b['residue'].upper()
+                                for b in (pp.get('pocket_residues') or [])} - tbl
+            before_f = len(singles)
+            singles = [k for k in singles
+                       if named_residues(one_label.get(k, '')) & blk.get(k[0], set())]
+            print('block_cited filter: %d -> %d singly-labelled tasks whose label cites a '
+                  'block-only residue' % (before_f, len(singles)))
         print('already labelled: %d tasks | exactly one label: %d | two or more: %d'
               % (len(counts), len(singles), sum(1 for v in counts.values() if v > 1)))
         if not singles:
