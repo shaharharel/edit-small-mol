@@ -203,13 +203,26 @@ def adjudicate(sentence, cited, table_residues):
 
 
 def table_residue_set(p):
-    """The residue labels that ARE rows of this packet's contact table."""
+    """Every residue THIS PACKET SHOWS -- the contact table AND the residue block.
+
+    THE NAME IS NOW A LIE AND THE BEHAVIOUR IS THE POINT. Under v15 the contract explicitly
+    invites a citation of a residue that appears only in `pocket_residues`, with `atom` null,
+    and 15.5% of the round's 20,065 residue mentions are exactly that. Allowing only the table
+    would have marked each of those labels `phantom_residue` and pushed roughly a quarter of the
+    corpus into the excluded rows -- the SAME mistake, in its third form: v14's rule 1 forbade
+    what the round was testing, v14's checker failed the citations it invited, and this function
+    would have rejected the labels that resulted. A residue in neither view is still phantom.
+    """
     out = set()
     for r in (p.get('pocket_contacts') or []):
         f = (r.get('faces') or '')
         m = RES_RE.search(f)
         if m:
             out.add((m.group(1) + m.group(2)).upper())
+    for b in (p.get('pocket_residues') or []):
+        nm = re.sub(r'[^A-Z0-9]', '', str(b.get('residue') or '').upper())
+        if nm:
+            out.add(nm)
     return out
 
 

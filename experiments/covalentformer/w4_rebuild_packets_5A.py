@@ -91,6 +91,15 @@ def main():
                          'labelled overlapping packet sets. Asking for a label count makes the '
                          're-reads deliberate, and a re-read is worth having: it is agreement '
                          'data, which the old overlap produced only by accident.')
+    ap.add_argument('--second-reads', dest='second_reads', nargs='+', default=[],
+                    help='packages whose submissions already exist. Build a round of SECOND READS: '
+                         'only the tasks that currently carry exactly ONE label, so the round adds '
+                         'agreement data instead of new content. The v15 round covered all 13,983 '
+                         'tasks with 16,011 labels; v14 reached 24,383 on the SAME 13,983 tasks '
+                         'purely because T2 and T3 overlapped by accident. This flag makes that '
+                         'redundancy deliberate and aimed.')
+    ap.add_argument('--second-read-labels', dest='second_read_labels', type=int, default=0,
+                    help='how many second reads to send. Default 0 = every singly-labelled task.')
     ap.add_argument('--seed', type=int, default=0)
     a = ap.parse_args()
 
@@ -130,6 +139,54 @@ def main():
         chosen = {k: v for k, v in chosen.items() if k not in done}
         print('excluding %d pockets already labelled in %s: %d -> %d packets'
               % (len(done), os.path.basename(ex_dir), before, len(chosen)))
+
+    # ---- SECOND READS. A task with two labels has its agreement datum already; a task with one
+    # does not. Selecting whole packets would re-send tasks that are already doubled, which the
+    # labellers are paid for and which buys nothing, so the packet's `tasks` list is FILTERED to
+    # the ones that need a read and the rest of the packet is byte-identical to the round it came
+    # from. The first read is never shown -- a labeller who sees it is agreeing with it, not
+    # labelling independently -- and the fact that this is a re-read lives in ASSIGNMENTS.tsv only.
+    want_tasks, prior_by_pid = None, {}
+    if a.second_reads:
+        counts = collections.Counter()
+        who = collections.defaultdict(set)
+        for d in [os.path.expanduser(x) for x in a.second_reads]:
+            subs = glob.glob(os.path.join(d, 'submissions', '*.json'))
+            if not subs:
+                raise SystemExit('--second-reads %s has no submissions: a round of second reads '
+                                 'over an unlabelled package is just the first round again' % d)
+            for f in subs:
+                pid = '__'.join(os.path.basename(f).split('__')[:2])
+                lab = os.path.basename(f)[:-5].split('__')[-1]
+                try:
+                    L = json.load(open(f))
+                except Exception:
+                    continue
+                for row in (L if isinstance(L, list) else [L]):
+                    counts[(pid, row.get('task_id'))] += 1
+                    who[pid].add(lab)
+        singles = sorted(k for k, v in counts.items() if v == 1)
+        print('already labelled: %d tasks | exactly one label: %d | two or more: %d'
+              % (len(counts), len(singles), sum(1 for v in counts.values() if v > 1)))
+        if not singles:
+            raise SystemExit('every labelled task already carries two labels -- nothing to re-read')
+        by_pid = collections.defaultdict(list)
+        for pid, tid in singles:
+            by_pid[pid].append(tid)
+        order = sorted(by_pid)
+        random.seed(a.seed)
+        random.shuffle(order)
+        want_tasks, got = {}, 0
+        for pid in order:
+            if a.second_read_labels and got >= a.second_read_labels:
+                break
+            if pid not in chosen:
+                continue
+            want_tasks[pid] = set(by_pid[pid])
+            got += len(by_pid[pid])
+        prior_by_pid = {pid: ','.join(sorted(who[pid])) for pid in want_tasks}
+        chosen = {k: chosen[k] for k in want_tasks}
+        print('second reads: %d packets carrying %d tasks' % (len(chosen), got))
 
     if a.pilot_labels:
         pool = None
@@ -250,6 +307,13 @@ def main():
                 soc['edit_site_in_contact'] = n_in > 0
             t.pop('word_budget', None)   # removed by the v13 patch; never reintroduce it
 
+        if want_tasks is not None:
+            keep_ids = want_tasks.get(pid) or set()
+            d['tasks'] = [t for t in (d.get('tasks') or []) if t.get('task_id') in keep_ids]
+            if not d['tasks']:
+                tally['no task needing a second read -- packet dropped'] += 1
+                continue
+
         json.dump(d, open(os.path.join(out, 'packets', pid + '.json'), 'w'), indent=1)
         tally['packets rebuilt'] += 1
         n_tasks += len(d.get('tasks') or [])
@@ -263,7 +327,9 @@ def main():
     # ---- the assignment sheet, in the shape the previous rounds used
     random.seed(a.seed)
     rows.sort(key=lambda r: r['packet_id'])
-    if a.target_labels:
+    if a.second_reads:
+        dbl = set()
+    elif a.target_labels:
         want = a.target_labels - n_tasks
         order = [r['packet_id'] for r in rows]
         random.shuffle(order)
@@ -282,6 +348,13 @@ def main():
     import csv
     cols = ['packet_id', 'target', 'n_tasks', 'n_contact_residues', 'median_gain',
             'pose_source', 'double']
+    if prior_by_pid:
+        # `double` is false for every row: this round IS the second read, so reading it twice more
+        # would make three. `do_not_assign_to` is the only thing that makes the datum worth having
+        # -- a second read by the labeller who wrote the first is not independent.
+        cols.append('do_not_assign_to')
+        for r in rows:
+            r['do_not_assign_to'] = prior_by_pid.get(r['packet_id'], '')
     with open(os.path.join(out, 'ASSIGNMENTS.tsv'), 'w', newline='') as fh:
         w = csv.DictWriter(fh, cols, delimiter='\t')
         w.writeheader()
@@ -296,7 +369,11 @@ def main():
     # a residue the new contract had just permitted failed rule 1 with "do not name a residue the
     # model cannot see". The packet and the rules disagreed and the labeller could not tell which
     # to believe -- the labellers found it before we did.
-    chk = os.path.join(HERE, 'w4_check_my_submission_v14.py')
+    # THE V15 CHECKER, NOT V14. v14's rule 2 built its allowed-distance set from `pocket_contacts`
+    # only, so a labeller citing "GLY190 at 3.23 A" -- a block residue, which the v15 contract
+    # explicitly invites -- failed as a fabricated number. The v15 round shipped the fixed file only
+    # because it was copied in by hand after this script ran; the line below was still naming v14.
+    chk = os.path.join(HERE, 'w4_check_my_submission_v15.py')
     shutil.copy(chk, os.path.join(out, 'check_my_submission.py'))
     for f in ['EXAMPLE_submission.json']:
         s = os.path.join(src_dirs[0], f)
@@ -399,7 +476,10 @@ def main():
         shutil.copy(os.path.join(out, 'packets', ex + '.json'),
                     os.path.join(out, 'EXAMPLE_packet.json'))
 
-    json.dump({'what': 'W4 hit-to-lead intent, relabelled at a 5 A contact table + residue block',
+    json.dump({'what': ('W4 hit-to-lead intent, SECOND READS of singly-labelled tasks'
+                        if a.second_reads else
+                        'W4 hit-to-lead intent, relabelled at a 5 A contact table + residue block'),
+               'second_reads_of': [os.path.expanduser(x) for x in a.second_reads],
                'contract_version': 15,
                'packets_from': src_dirs,
                'pocket_cutoff_A': a.max_dist, 'pocket_residues_cutoff_A': a.block_dist,
@@ -409,7 +489,7 @@ def main():
                'n_rereads': sum(r['n_tasks'] for r in rows if r['packet_id'] in dbl),
                'n_labels_total': n_tasks + sum(r['n_tasks'] for r in rows
                                                if r['packet_id'] in dbl),
-               'checker': 'w4_check_my_submission_v14.py (knows pocket_residues)',
+               'checker': 'w4_check_my_submission_v15.py (block residues citable with a null atom)',
                'tally': dict(tally)},
               open(os.path.join(out, 'BUILD.json'), 'w'), indent=1)
 

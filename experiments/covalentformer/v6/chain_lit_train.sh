@@ -2,6 +2,7 @@
 # Train one literature model to convergence, then score it the way every other arm is scored.
 #   $1  run name            e.g. M1_sp_all
 #   $2  corpus dir on this host, holding sft_pocket.jsonl already length-filtered
+#   $3  patience in EVALUATIONS, default 10 (was 20 for M1/M2)
 #
 # SETTINGS, each one earned from the six-arm grid rather than chosen:
 #   --reason-weight inv_k   one extracted episode is attached to ~7.7 analogues, so the rationale
@@ -14,22 +15,27 @@
 #   --warmup-steps 60       warmup_ratio is 3% of the CONFIGURED schedule, so lit9k's best
 #                           checkpoint was step 201 of a 242-step warmup. That corpus had never
 #                           been trained at a settled learning rate.
-#   --epochs 8 --patience 20  run to CONVERGENCE. inv_k had not turned by step 775 of 806, so an
+#   --epochs 8 --patience 10  run to CONVERGENCE. inv_k had not turned by step 775 of 806, so an
 #                           epoch count picked in advance would again report a deadline as a floor.
+#                           Patience came DOWN from 20 after M1 and M2: at 50-step evals, 20 means
+#                           waiting 8,000 training samples past the best checkpoint, and both runs
+#                           peaked inside one epoch and then spent an hour proving it. 10 is still
+#                           4,000 samples of grace.
 #   --save-total-limit 4    model-only saves: 140 MB a checkpoint against 800 MB with optimizer
 #                           state, and a 50-step grid writes a lot of checkpoints.
 set -u
 NAME=${1:?run name}
 DATA=${2:?corpus dir}
+PATIENCE=${3:-10}
 cd ~/covf_v6 || exit 1
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate quris
 L=~/covf_v6/chain_${NAME}.log
 OUT=~/covf_v6/sft_runs/${NAME}
 say(){ echo "$(date '+%m-%d %H:%M:%S') $*" >> $L; }
-say "=== $NAME start on $DATA ==="
+say "=== $NAME start on $DATA (patience $PATIENCE) ==="
 python train_sft.py --model chemdfm --arm pocket --seed 0 --max-length 2560 \
-    --epochs 8 --eval-every-steps 50 --warmup-steps 60 --patience 20 \
+    --epochs 8 --eval-every-steps 50 --warmup-steps 60 --patience $PATIENCE \
     --save-total-limit 4 --reason-weight inv_k --resume auto \
     --data-dir "$DATA" --out $OUT > $OUT.train.log 2>&1 \
   && say "trained" || { say "TRAINING FAILED -- see $OUT.train.log"; exit 1; }
