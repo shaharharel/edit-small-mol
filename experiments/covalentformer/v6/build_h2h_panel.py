@@ -48,6 +48,20 @@ DEFAULT_MODELS = {
 SLOTS = 'ABCDEF'
 
 
+def gen_sentence(r):
+    """The model's own prose, wherever the writer put it.
+
+    The older eval writer emits `gen_sentence`. gen_from_prompts.py, which produced the M1/M2
+    runs, writes the whole model output to `completion` (rationale, then a `SMILES:` line) and
+    keeps the PROMPT's intent sentence under `sentence` -- so reading `gen_sentence` alone made
+    every one of its rows ineligible and the panel silently came out empty.
+    """
+    t = r.get('gen_sentence')
+    if t is None and r.get('gen_smiles') is not None:
+        t = (r.get('completion') or '').split('SMILES:', 1)[0]
+    return (t or '').strip()
+
+
 def canon(s):
     m = Chem.MolFromSmiles(s or '')
     return Chem.MolToSmiles(m) if m else None
@@ -99,7 +113,7 @@ def main():
         for k in MODELS:
             r = gens[k][pid]
             g = canon(r.get('gen_smiles_canonical') or r.get('gen_smiles'))
-            if not g or not (r.get('gen_sentence') or '').strip():
+            if not g or not gen_sentence(r):
                 ok = False
         if ok:
             eligible.append(pid)
@@ -167,7 +181,7 @@ def main():
             cards.append("""  [{slot}] PROPOSED MOLECULE: {smi}
       RATIONALE: {sent}""".format(slot=slot,
                                   smi=canon(r.get('gen_smiles_canonical') or r.get('gen_smiles')),
-                                  sent=(r.get('gen_sentence') or '').strip()))
+                                  sent=gen_sentence(r)))
         blocks.append("""
 ================================================================================
 CASE {i} of {n}   id {pid}   target {tgt}
