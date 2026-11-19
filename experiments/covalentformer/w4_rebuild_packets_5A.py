@@ -63,9 +63,20 @@ def named_residues(text):
 
 
 def pose_index():
+    """Every cofolded pose on this machine, found by WALKING rather than by counting slashes.
+
+    This globbed data/complexes/*/*/*/*/predictions/*/ -- exactly four directories deep. The
+    cofold runs are not all four deep: w4_21k/stereo/pp_stereo3_out/chunk_008/boltz_results_*/
+    is five, and data/w4_cifs holds 3,920 more under a layout of its own. The pattern found
+    11,223 of 12,130 poses, so 907 pockets were reported as `NO COFOLD -- packet dropped` when
+    their structure was sitting on disk -- a build short of its task budget looks like an
+    exhausted pool rather than a path bug.
+    """
     out = {}
-    for p in glob.glob(os.path.join(ROOT, 'data/complexes/*/*/*/*/predictions/*/*_model_0.cif')):
-        out.setdefault(os.path.basename(p)[:-len('_model_0.cif')], p)
+    for root in ('data/complexes', 'data/w4_cifs'):
+        for p in glob.glob(os.path.join(ROOT, root, '**', 'predictions', '*', '*_model_0.cif'),
+                           recursive=True):
+            out.setdefault(os.path.basename(p)[:-len('_model_0.cif')], p)
     return out
 
 
@@ -100,6 +111,48 @@ def main():
                          'labelled overlapping packet sets. Asking for a label count makes the '
                          're-reads deliberate, and a re-read is worth having: it is agreement '
                          'data, which the old overlap produced only by accident.')
+    ap.add_argument('--fields-like', dest='fields_like', default='',
+                    help='drop every packet-level and task-level field that this reference '
+                         'package does not also carry. A round assembled from several sources '
+                         'inherits their extra fields: pulling tasks from w5_hit2lead_shell '
+                         'brought `growth_opportunities`, `tight_contacts`, `atoms_added_at` and '
+                         'four more into packets whose CONTRACT.md documents none of them. An '
+                         'undocumented field is not a bonus -- `growth_opportunities` lists '
+                         'protein atoms in the 4-5 A window, which is an invitation to assert an '
+                         'interaction the checker cannot test, and whatever a labeller reads '
+                         'there the MODEL never sees. Point this at the round whose labels the '
+                         'model was trained on and the task is the same task.')
+    ap.add_argument('--furniture-from', dest='furniture_from', default='',
+                    help='the package to take CONTRACT.md and EXAMPLE_submission.json from, when '
+                         'the FIRST --src has none. Both were read from src[0] alone, and '
+                         'w5_hit2lead_shell ships packets and an assignment sheet with no '
+                         'contract -- so naming it first produced a 10,006-task package with NO '
+                         'CONTRACT.md at all, silently. The contract must already be v15 '
+                         '(it is copied verbatim, never amended, when it names `pocket_residues`).')
+    ap.add_argument('--union-tasks', dest='union_tasks', action='store_true',
+                    help='a packet present in several --src packages keeps the FIRST package\'s '
+                         'body, and its task list becomes the union of all of them. Without this '
+                         'the later packages\' tasks are invisible: w5_hit2lead_shell carries all '
+                         '3,992 pockets, so naming it first shadowed 9,241 tasks that exist only '
+                         'in the two w4 rounds, and a round built to label 10,000 new analogues '
+                         'found 7,619. Tasks are deduped by task_id and the first package wins any '
+                         'collision, so this can only add content, never change a shipped task.')
+    ap.add_argument('--max-tasks', dest='max_tasks', type=int, default=0,
+                    help='stop adding packets once this many DISTINCT tasks are in hand, in sorted '
+                         'packet order. This is the budget to set for a round of new content; '
+                         '--target-labels counts TASKS + RE-READS and will meet a 10,000 target by '
+                         'double-labelling half the round, which buys agreement data, not labels.')
+    ap.add_argument('--exclude-task-ids', dest='exclude_task_ids', nargs='+', default=[],
+                    help='packages whose SUBMISSIONS name tasks that are already labelled: those '
+                         'tasks are dropped and the rest of their packet is kept. This is the '
+                         'task-level counterpart of --exclude-labelled, which drops the whole '
+                         'POCKET. Pocket-level exclusion is right after a pilot, when a pocket is '
+                         'either done or untouched; it is wrong for a NEW round, because a pocket '
+                         'carries a median of 5 analogues and the earlier rounds took the '
+                         'best-gain few from each -- 16,860 tasks across the shipped packages have '
+                         'never been labelled and 13,359 of them sit in pockets that already have '
+                         'a submission. Excluding by pocket would have thrown away 10,000 of the '
+                         '16,860 and then reported a short round as an exhausted pool.')
     ap.add_argument('--second-reads', dest='second_reads', nargs='+', default=[],
                     help='packages whose submissions already exist. Build a round of SECOND READS: '
                          'only the tasks that currently carry exactly ONE label, so the round adds '
@@ -144,9 +197,19 @@ def main():
 
     # one entry per packet id, taken from the first package that has it
     chosen = {}
-    for d in src_dirs:
+    extra_tasks = collections.defaultdict(dict)
+    for i, d in enumerate(src_dirs):
         for f in sorted(glob.glob(os.path.join(d, 'packets', '*.json'))):
-            chosen.setdefault(os.path.basename(f)[:-5], f)
+            pid = os.path.basename(f)[:-5]
+            if pid not in chosen:
+                chosen[pid] = f
+            elif a.union_tasks:
+                for t in (json.load(open(f)).get('tasks') or []):
+                    if t.get('task_id'):
+                        extra_tasks[pid].setdefault(t['task_id'], t)
+    if a.union_tasks:
+        print('union of task lists: %d packet(s) gained tasks from a lower-priority package'
+              % sum(1 for pid in extra_tasks if extra_tasks[pid]))
 
     if a.exclude_labelled:
         ex_dir = os.path.expanduser(a.exclude_labelled)
@@ -167,6 +230,36 @@ def main():
     # from. The first read is never shown -- a labeller who sees it is agreeing with it, not
     # labelling independently -- and the fact that this is a re-read lives in ASSIGNMENTS.tsv only.
     want_tasks, prior_by_pid = None, {}
+    if a.exclude_task_ids:
+        if a.second_reads:
+            raise SystemExit('--exclude-task-ids and --second-reads both filter the task list to '
+                             'opposite sets: one wants the tasks that ARE labelled, the other the '
+                             'ones that are not. Build them as two rounds.')
+        done = set()
+        for d in [os.path.expanduser(x) for x in a.exclude_task_ids]:
+            subs = glob.glob(os.path.join(d, 'submissions', '*.json'))
+            if not subs:
+                raise SystemExit('--exclude-task-ids %s has no submissions: refusing to build, '
+                                 'because an empty exclusion silently re-sends labelled work' % d)
+            for f in subs:
+                try:
+                    recs = json.load(open(f))
+                except ValueError:
+                    continue
+                for r in (recs if isinstance(recs, list) else [recs]):
+                    if isinstance(r, dict) and r.get('task_id'):
+                        done.add(r['task_id'])
+        want_tasks, kept = {}, 0
+        for pid, f in chosen.items():
+            ids = {t.get('task_id') for t in (json.load(open(f)).get('tasks') or [])}
+            ids |= set(extra_tasks.get(pid) or ())
+            fresh = {x for x in ids if x and x not in done}
+            if fresh:
+                want_tasks[pid] = fresh
+                kept += len(fresh)
+        chosen = {k: chosen[k] for k in want_tasks}
+        print('excluding %d already-labelled task(s): %d unlabelled task(s) across %d packet(s)'
+              % (len(done), kept, len(chosen)))
     if a.second_reads:
         counts = collections.Counter()
         one_label = {}
@@ -255,10 +348,31 @@ def main():
     os.makedirs(os.path.join(out, 'packets'), exist_ok=True)
     os.makedirs(os.path.join(out, 'submissions'), exist_ok=True)
 
+    pk_fields = tk_fields = None
+    if a.fields_like:
+        ref = os.path.expanduser(a.fields_like)
+        pk_fields, tk_fields = set(), set()
+        for f in sorted(glob.glob(os.path.join(ref, 'packets', '*.json')))[:400]:
+            d0 = json.load(open(f))
+            pk_fields |= set(d0.keys())
+            for t0 in (d0.get('tasks') or []):
+                tk_fields |= set(t0.keys())
+        if not pk_fields:
+            raise SystemExit('--fields-like %s has no packets to read a field set from' % ref)
+        print('field set from %s: %d packet fields, %d task fields'
+              % (os.path.basename(ref), len(pk_fields), len(tk_fields)))
+
     tally = collections.Counter()
     rows, n_tasks = [], 0
     for pid, path in sorted(chosen.items()):
+        if a.max_tasks and n_tasks >= a.max_tasks:
+            tally['task budget reached -- packet not built'] += 1
+            continue
         d = json.load(open(path))
+        if extra_tasks.get(pid):
+            have = {t.get('task_id') for t in (d.get('tasks') or [])}
+            d['tasks'] = (d.get('tasks') or []) + [t for tid, t in sorted(extra_tasks[pid].items())
+                                                   if tid not in have]
         cif = poses.get(pid)
         if not cif:
             tally['NO COFOLD -- packet dropped'] += 1
@@ -351,9 +465,17 @@ def main():
             keep_ids = want_tasks.get(pid) or set()
             d['tasks'] = [t for t in (d.get('tasks') or []) if t.get('task_id') in keep_ids]
             if not d['tasks']:
-                tally['no task needing a second read -- packet dropped'] += 1
+                tally['no task left after the task filter -- packet dropped'] += 1
                 continue
 
+        if pk_fields is not None:
+            for k in [k for k in d if k not in pk_fields]:
+                d.pop(k)
+                tally['packet field dropped: ' + k] += 1
+            for t in (d.get('tasks') or []):
+                for k in [k for k in t if k not in tk_fields]:
+                    t.pop(k)
+                    tally['task field dropped: ' + k] += 1
         json.dump(d, open(os.path.join(out, 'packets', pid + '.json'), 'w'), indent=1)
         tally['packets rebuilt'] += 1
         n_tasks += len(d.get('tasks') or [])
@@ -414,18 +536,33 @@ def main():
     # explicitly invites -- failed as a fabricated number. The v15 round shipped the fixed file only
     # because it was copied in by hand after this script ran; the line below was still naming v14.
     chk = os.path.join(HERE, 'w4_check_my_submission_v15.py')
+    # checked again at the very end, after the contract branch has had its chance to write it
+
     shutil.copy(chk, os.path.join(out, 'check_my_submission.py'))
+    furn = [src_dirs[0]] + ([os.path.expanduser(a.furniture_from)] if a.furniture_from else [])
     for f in ['EXAMPLE_submission.json']:
-        s = os.path.join(src_dirs[0], f)
-        if os.path.exists(s):
-            shutil.copy(s, os.path.join(out, f))
+        for d in furn:
+            s = os.path.join(d, f)
+            if os.path.exists(s):
+                shutil.copy(s, os.path.join(out, f))
+                break
 
     # CONTRACT.md is carried over and AMENDED, never rewritten: the labellers have worked to this
     # document for three rounds and the job has not changed. One row joins the table of what they
     # are given, and one section explains the second projection -- because a reader who meets
     # `pocket_residues` with no explanation will reasonably assume it is a different site.
-    src_c = os.path.join(src_dirs[0], 'CONTRACT.md')
-    if a.second_reads and os.path.exists(src_c):
+    src_c = ''
+    for d in furn:
+        if os.path.exists(os.path.join(d, 'CONTRACT.md')):
+            src_c = os.path.join(d, 'CONTRACT.md')
+            break
+    # A V15 CONTRACT IS COPIED, NOT AMENDED, whatever kind of round this is. The amendment below
+    # rewrites v14's rule 1, and it refuses to build when it cannot find that text -- correct for
+    # a v14 source, wrong for a v15 one, where the right action is to ship the document unchanged.
+    # This was gated on --second-reads, which made "is the source already v15" a property of the
+    # round type rather than of the file.
+    already_v15 = bool(src_c) and 'pocket_residues' in open(src_c).read()
+    if already_v15 and os.path.exists(src_c):
         # A SECOND READ IS THE SAME JOB. The source round IS v15, so there is no v14 rule 1 left to
         # rewrite and the amendment below would refuse to build -- correctly: it is guarding against
         # shipping a contract that forbids what the packets invite. Here the contract already says
@@ -438,8 +575,11 @@ def main():
                              '`pocket_residues`), so these second reads would be taken under the '
                              'rules that produced zero block citations.' % src_c)
         open(os.path.join(out, 'CONTRACT.md'), 'w').write(c)
-        print('contract copied verbatim from %s (second reads: same job, same rules)'
-              % os.path.basename(src_dirs[0]))
+        # NAME THE FILE IT ACTUALLY CAME FROM. This printed src_dirs[0] regardless, so a
+        # contract taken from --furniture-from was reported as coming from a package that has
+        # no contract at all -- the one line in the log a reader would use to check this.
+        print('contract copied verbatim from %s (already v15: same job, same rules)'
+              % os.path.dirname(src_c).split(os.sep)[-1])
     elif os.path.exists(src_c):
         c = open(src_c).read()
         # v15 REWRITES THE RULE, it does not append to it. v14 added a section at the bottom
@@ -554,6 +694,15 @@ def main():
           % (len(rows), n_tasks, len(dbl), 100.0 * len(dbl) / max(1, len(rows))))
     print('contact residues per packet: %.1f (was ~%.1f at 4.0 A)'
           % (sum(r['n_contact_residues'] for r in rows) / max(1, len(rows)), 0.0))
+    # A PACKAGE WITHOUT ITS CONTRACT IS NOT A PACKAGE. Both the contract branches are
+    # conditional, and when neither fired -- the first --src had no CONTRACT.md -- the build
+    # printed "wrote <dir>" over a package whose labellers had no rules at all. Checked here
+    # rather than in the branches so no future branch can reintroduce the same silence.
+    must = ['CONTRACT.md', 'check_my_submission.py', 'ASSIGNMENTS.tsv', 'BUILD.json']
+    missing = [f for f in must if not os.path.exists(os.path.join(out, f))]
+    if missing:
+        raise SystemExit('REFUSING TO SHIP %s: missing %s. Name a v15 package in '
+                         '--furniture-from.' % (out, ', '.join(missing)))
     print('wrote %s' % out)
     return 0
 
