@@ -47,8 +47,24 @@ def main():
         tag, path = spec.split('=', 1)
         for line in open(os.path.expanduser(path)):
             r = json.loads(line)
-            if r.get('arm') != a.arm or r.get('split') not in ('train', 'val'):
-                tally['%s: not this arm or not train/val' % tag] += 1
+            if r.get('arm') != a.arm:
+                tally['%s: other arm' % tag] += 1
+                continue
+            # THE REJECT ROWS TRAVEL WITH THE CORPUS. They carry split "excluded" and an empty
+            # completion, and load_rows_jsonl asserts `ex and all(...)` -- it requires at least
+            # one of them as proof that the file is a real arm export and not a hand-filtered
+            # subset. Dropping them made the first M5 launch die on that assertion after the
+            # model had loaded. They can never reach training: every consumer filters on `split`.
+            if r.get('split') == 'excluded':
+                if r.get('verdict') == 'REJECT' and not r.get('completion'):
+                    r['label_source'] = tag
+                    rows.append(r)
+                    tally['%s: excluded (REJECT) carried through' % tag] += 1
+                else:
+                    tally['%s: excluded but not a clean REJECT -- dropped' % tag] += 1
+                continue
+            if r.get('split') not in ('train', 'val'):
+                tally['%s: unknown split %r' % (tag, r.get('split'))] += 1
                 continue
             # A pair labelled by BOTH sources would otherwise appear twice with two rationales,
             # which is legitimate -- it is two opinions about one edit -- but an identical
@@ -68,9 +84,12 @@ def main():
     for k, v in sorted(tally.items()):
         print('  %-40s %6d' % (k, v))
     tr = [r for r in rows if r['split'] == 'train']
+    print('excluded (REJECT) rows carried: %d'
+          % sum(1 for r in rows if r['split'] == 'excluded'))
     mult = collections.Counter(r.get('sentence') for r in tr)
     k = sorted(mult.values())
-    print('pooled: %d train | %d val' % (len(tr), len(rows) - len(tr)))
+    va = [r for r in rows if r['split'] == 'val']
+    print('pooled: %d train | %d val' % (len(tr), len(va)))
     print('rationale multiplicity over the pooled train half: %d distinct, mean %.2f, max %d'
           % (len(mult), sum(k) / max(1, len(k)), k[-1] if k else 0))
     print('wrote %s' % dst)
