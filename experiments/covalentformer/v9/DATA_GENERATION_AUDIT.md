@@ -2039,3 +2039,118 @@ strategy is *detrimental* is NOT supported at n=6 and is withdrawn; the honest s
 strategy showed no informativeness gain over hypothesis here while showing nonzero leakage.
 Replication under the enforced harness (`reveal_harness.py`) on the 40-record joint sample is the
 priority experiment.
+
+## E28 — Blinded repair experiment: 72% -> 92% faithfulness, +15 net levels
+
+**Date:** 2026-12-19. **Method:** an independent agent repaired the 36-record faithfulness sample,
+blind to the validators' verdicts, scoped to CERTAINTY (preserve epistemic strength, scope and
+conditionality; add no new scientific claim; preserve positions, groups, mechanisms and numbers).
+Originals preserved byte-identical. Both arms were then shuffled, stripped of arm labels and scored
+by three validators, with BOTH arms of a record going to the SAME reader (round-1 reader effects
+could not be ruled out). Scripts: `aggregate_blind_repair.py`; artifacts `data/v9_repair/`.
+
+**Repair activity:** 24 of 75 levels changed, **0 nulled**. Types: hedge_restored 16,
+scope_narrowed 5, intention_reframed 2, causality_softened 1. 15 of 24 edits at `hypothesis`.
+
+| arm | levels | supported |
+|---|---:|---:|
+| original | 75 | **72.0%** |
+| repaired | 75 | **92.0%** |
+
+| level | original | repaired |
+|---|---:|---:|
+| objective | 87% | 97% |
+| **hypothesis** | **36%** | **86%** |
+| strategy | 83% | 100% |
+| constraints | 91% | **82%** (WORSE) |
+
+**TRANSITION MATRIX, blinded arms only** (corrected: an earlier version mixed round-1 non-blind
+verdicts into the "original" column and overstated the net gain as +21):
+
+| original (blind) | repaired supported | still defective |
+|---|---:|---:|
+| supported | 53 | 1 |
+| overstated | 16 | 2 |
+| **retrospective** | **0** | **3** |
+
+**16 corrected, 1 broken, NET +15** (54 -> 69 of 75).
+
+**NEGATIVE CONTROL:** on the 17 records whose two arms are byte-identical, scorers agreed on
+**31/31 level-judgements (100%)**. The +20 pp is therefore the text changing, not reader drift.
+
+**Interpretation and limits.** Repair's effective scope is overstatement ONLY: 16 of 18 = 89%.
+It fixed **0 of 3 retrospective** levels, consistent with the pre-registered overlap analysis
+showing it edited none of them; an earlier claim that it "generalised beyond its brief" was an
+artifact of the mixed baseline and is WITHDRAWN. Information was not lost -- three repairs ADDED
+quote-licensed substance the paraphrase had dropped (an 11-12 A separation, "more than 400 genes",
+a published-structure basis) -- so the v7 hedge-clause failure did not repeat. Constraints got
+WORSE (91% -> 82%), the one place repair may have rewritten what did not need rewriting.
+
+**ATTRIBUTION IS NOT MEASURABLE AS DEFINED.** bs1 scored 11 review-sourced records and failed 0;
+bs2 scored 8 and failed all 8. Comparable material, opposite verdicts: bs1 accepted the structured
+`source_remove: reported` field as attribution, bs2 required attribution in the reasoning TEXT. The
+contract never says which, so the 88% figure is an average of two incompatible rubrics and is
+withdrawn. Fix for v9.2: a three-way split (firsthand / reported / reviewer-interpretation) with
+explicit in-text attribution required for reported reasoning, and the provenance marker ("which the
+authors state") that distinguished an honest speculation record from one reading as a finding.
+
+## E29 — Molecular identity: 91% accuracy at 43% coverage, and the filter does NOT fix it
+
+**Date:** 2026-12-19. **Method:** 100 label->structure mappings, stratified 25 each over numbered /
+named_drug / stereochemical / table_scoped, four independent auditors reading the publication's own
+IUPAC names, formulas, R-group tables and stereochemical specifications. Coverage (checkable at
+all) reported separately from accuracy (of the checkable, how many are right), per the lead's
+instruction. 75 of 100 returned so far.
+
+| | total | verified | contradicted | unverifiable | accuracy | coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| before filtering | 75 | 29 | 3 | 43 | **91%** | **43%** |
+| after filtering | 36 | 19 | 3 | 14 | **86%** | 61% |
+| (excluded part) | 39 | 10 | 0 | 29 | 100% | 26% |
+
+**THE FILTER IS NOT AN ACCURACY INTERVENTION.** It removes 0 of 3 confirmed contradictions while
+removing 10 verified-correct records, so accuracy FALLS 91% -> 86%. It raises coverage by deleting
+unauditable records. Framing it as an identity-risk control was wrong: unverifiability and
+inaccuracy are different failures and the filter addresses only the first.
+
+**Three confirmed contradictions, all surviving the filter:**
+1. `doc_127553` **24b** -- series offset: ChEMBL's 24b is the paper's 24a (4-bromophenyl where
+   4-methylphenyl belongs).
+2. `doc_50305` **33** -- ChEMBL's own curation error. Verified against the ChEMBL 36 database: doc
+   50305 IS the right paper (DOI 10.1021/jm9007399) and ChEMBL itself records key "33" as a
+   dichloroanilide; the paper's 33 is a brominated oxazole intermediate. NOT a pipeline defect.
+3. `doc_109135` **(-)-21** -- ChEMBL REGISTRATION error: 4,5-dihydrothiazole stored for the
+   aromatic thiazole (C18H20 vs the stated HRMS C18H19F6N2O3S2, and an NMR with no ring CH
+   protons). Corrected SMILES supplied by the auditor. Two of the three stereocentres RDKit finds
+   exist only because of the erroneous saturated ring, so the stereo defect resolves once the
+   constitution is fixed -- fix constitution first.
+
+**Per stratum:** numbered 89% acc / 50% cov; named_drug 88% / 44%; stereochemical 92% / 71%;
+table_scoped **100% / 14%** -- the last is NOT evidence of reliability, it is evidence of
+unauditability, and must not be read as an accuracy result.
+
+**Stereochemistry under the corrected three-way rule** (unspecified-vs-specified = representation;
+explicit R-vs-S = contradicted; racemate-vs-enantiomer = its own class): 41 not_applicable,
+15 match, 14 representation, 5 racemate_vs_enantiomer, **0 explicit configuration contradictions**.
+Two auditors confirmed computationally that no verdict changed under the corrected rule. Where a
+paper states configuration, ChEMBL agreed every time, including discriminating cases.
+
+**Coverage diagnosis, the headline finding.** In one batch 11 of 25 labels are not labels any paper
+uses -- they are ChEMBL curator indices into figures, Markush tables and SI (`Table 1, Series 5,
+76`, `Fig 47, Cpd 11`, `G12`). For one paper the authors number only 1a-16a and never number a
+Table 1 structure, so "Series 5, row 76" has **no paper-side referent to be right or wrong about**.
+Those records are unauditable by anyone, human or model.
+
+**Correction to an earlier claim:** "ChEMBL introduces an irreducible error rate" was overstated.
+We cannot change ChEMBL, but a versioned correction layer (original structure, corrected structure,
+supporting experimental evidence, rationale, verification status) is feasible, and the thiazole case
+already has its corrected structure and NMR reasoning. The accurate statement is "not fixable in our
+mapping code".
+
+**Open escalations:** `doc_120143` M067/M074 possible generation swap between Okombo 2017 and
+Mayoka 2019; `doc_46926`'s two tables disagree by one above compound ~100 and assign different
+structures to "152"; M050/M068 sit one piece of SI evidence away from `contradicted`; and the
+eight sibling ChEMBL keys for one constitution (`10b-36-14(...)`) which the paper reports as
+chromatographically distinct substances with distinct Ki -- if they resolve to identical structures
+any pair set drawn from them carries same-structure pairs with different measured potencies, noise
+shaped exactly like SAR.
