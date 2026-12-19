@@ -189,11 +189,22 @@ def substitute(text: str, dois: dict[str, str]) -> str:
 
 
 def header(source_sha: str, source_name: str) -> str:
+    """The provenance header.
+
+    **No timestamp.** The edition's bytes must be a pure function of its source, because its hash has
+    two jobs that a per-second-varying hash cannot do: confirming that a contractor holds the document
+    we think they hold (two parties with byte-identical editions would compute different hashes, so the
+    check would always fail and would be ignored within a week), and detecting a hand-patched edition
+    (any mismatch would be indistinguishable from "regenerated a second later", which destroys the one
+    tamper-evidence property the design has). WHEN it was generated is metadata about the derivation,
+    not part of the document, and it lives in the provenance sidecar instead.
+    """
     return (
         '<!-- GENERATED FILE. Do not edit by hand.\n'
         f'     Derived from the rules document at sha256 {source_sha}\n'
-        f'     by {source_name}, {datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}.\n'
-        '     Regenerate after any change to the source; do not patch this file. -->\n\n'
+        f'     by {source_name}. Regenerate after any change to the source; do not patch this file.\n'
+        '     These bytes are a pure function of the source: regenerating from the same source must\n'
+        '     reproduce this file exactly. Generation time is recorded in the provenance sidecar. -->\n\n'
     )
 
 
@@ -233,7 +244,16 @@ def verify(out: str, src: str, dropped_headings: list[str], dois: dict[str, str]
     if not dropped_headings:
         problems.append('no change-log section was dropped -- DROP_SECTIONS may no longer match')
 
-    # 4. The substitutions must not have left visible scars in the prose. Measured as a DIFFERENCE
+    # 4. The artifact must be a pure function of its source: no timestamp, nothing else that varies
+    #    between runs. The authoritative check is the two-invocation determinism test that runs this
+    #    script twice as separate processes; this one is the cheap guard that stops a timestamp being
+    #    reintroduced into the hashed bytes.
+    stamps = re.findall(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z?', out)
+    if stamps:
+        problems.append(f'timestamp inside the hashed artifact: {stamps[:3]} -- the edition hash must '
+                        f'not change between runs on an unchanged source')
+
+    # 5. The substitutions must not have left visible scars in the prose. Measured as a DIFFERENCE
     #    against the source: the source's own ' ... ' quote-join convention legitimately puts a space
     #    before a full stop, so only an INCREASE is a scar this script made.
     for pat, what in ((r' [.,;:]', 'space before punctuation'),
@@ -253,9 +273,17 @@ def main() -> int:
         print('WARNING: no DOI table found; paper ids will be neutralised, not cited',
               file=sys.stderr)
 
-    stripped, dropped = drop_sections(src)
-    out_body = substitute(stripped, dois)
-    out = header(source_sha, os.path.basename(__file__)) + out_body.rstrip() + '\n'
+    def build() -> str:
+        stripped_, dropped_ = drop_sections(src)
+        return (header(source_sha, os.path.basename(__file__))
+                + substitute(stripped_, dois).rstrip() + '\n'), dropped_
+
+    out, dropped = build()
+    again, _ = build()
+    if again != out:
+        print('CANDIDATE EDITION NOT WRITTEN -- the transformation is not deterministic: two builds '
+              'from one source in one process differ.', file=sys.stderr)
+        return 1
 
     problems = verify(out, src, dropped, dois)
     if problems:

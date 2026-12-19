@@ -37,7 +37,8 @@ it, which would have bounced every record of that kind ever submitted.
 
 ## What a round must pin, and in what order
 
-1. **Before dispatch:** regenerate the candidate edition, build the manifest, confirm
+1. **Before dispatch:** regenerate the candidate edition, run `test_candidate_edition_determinism.py`
+   (the edition's hash is only an identity if regenerating reproduces it), build the manifest, confirm
    `candidate_edition_provenance.stale` is `false`, and quote the `rules_document_candidate_edition`,
    `rules_enum_block` and `checker` hashes in the dispatch itself. An extractor who later disputes a rejection must be able to
    show which of the three they held.

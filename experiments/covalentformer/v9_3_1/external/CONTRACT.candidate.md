@@ -1,7 +1,8 @@
 <!-- GENERATED FILE. Do not edit by hand.
      Derived from the rules document at sha256 2f557c36cefb5b91ae61d2ce2af7cd3f3aade704a5483ac384fc27f7563de537
-     by make_candidate_edition.py, 2026-12-19T23:05:13Z.
-     Regenerate after any change to the source; do not patch this file. -->
+     by make_candidate_edition.py. Regenerate after any change to the source; do not patch this file.
+     These bytes are a pure function of the source: regenerating from the same source must
+     reproduce this file exactly. Generation time is recorded in the provenance sidecar. -->
 
 # Extracting design reasoning from medicinal-chemistry papers
 
