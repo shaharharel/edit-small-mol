@@ -796,6 +796,60 @@ do not, and are damaged ranges. Record a signed-exponent value as the number it 
 six outcomes as `4.1e-4 → 6.2e-6` with units M, and reading those as `4.1` and `6.2` inverts every
 one of their directions.
 
+### 9c-octies. Ligatures and the words we match on (v9.3.1)
+
+This one is ours, not yours — but it is recorded here because it changes what the checker does with
+your prose, and because it is the reason to quote the author's sentence rather than paraphrase it.
+
+PDF extraction leaves typographic ligatures in the text: `aﬃnity`, `signiﬁcant`, `ﬂuorescence` are
+single characters, not the letter pairs they look like. **52 notes in the validation run carry
+one.** Every rule in the checker is written in plain letters, so an unfolded ligature makes a
+sentence invisible to it — in both directions. Three real outcomes were affected:
+
+- *"led to a substantial decrease in aﬃnity"* and *"a slight decrease in aﬃnity"* read as no
+  evidence at all, which would have raised a hard error on two correct records.
+- *"provided no signiﬁcant increase in binding to STAT6"* read as a plain statement rather than a
+  goal interpretation — so a hedge recorded as a direction, the exact fault rule 9c-quater exists
+  to catch, was **passing** because of a spelling accident.
+
+The checker now folds prose before matching, so you do not need to repair ligatures by hand. **Quote
+the sentence as it appears in your packet.** Do not retype it, and do not "clean it up": a verbatim
+quote with a ligature in it is now handled correctly, and a paraphrase loses the author's own words,
+which rule 5 and 9c-quater both depend on.
+
+The same fold repairs subscripted endpoint names, so `IC₅₀` and `Kᵢ` are read as `IC50` and `Ki`.
+It is deliberately **not** applied to `units` or to the value fields, because it would rewrite the
+superscripts a real compound unit depends on (`× 10⁻⁶ cm s⁻¹`).
+
+### 9c-septies. Two notations that are not scalars (v9.3.1)
+
+Both were found by sweeping the corpus for a shape after a single record was caught, and both were
+taking a HARD ERROR on a record that was right.
+
+**A count out of a total — `5/5`, `0/5`, `3/5`.** Record it as printed. It is a **proportion**, not
+a quotient: `5/5` and `4/4` are the same result (every animal cured), and `1/5 → 3/5` is a real
+rise. doc_14594 records long-term cures as `5/5 → 4/4` tumour-free mice and calls the outcome
+`unchanged`, which is correct; read as the scalars 5 and 4 it looks like a 1.25x fall. **Thirty such
+cells exist across the run.** Because a bounded count of animals has no meaningful ratio band and
+these cells carry no error bars, the "unchanged" tolerance in 9c-quater does **not** apply to them —
+but a count that contradicts a recorded sign is still an error, so `5/5 → 1/5` recorded as an
+`increase` is still wrong.
+
+If the numerator exceeds the total, it is **not** a count: `9/4` under units "nM, total/free" is
+ambiguous between a fold-ratio and two measurements printed together. Do not resolve it. Record it
+verbatim, set `value_suspect: true`, and note which reading you think it is.
+
+**A number with an adjacent parenthetical number — `6(1)`, `4.9(4)`, `3.5(2.7)`.** Record the value
+and the parenthetical exactly as printed. Do **not** silently drop the bracket: a value recorded as
+`6` when the page prints `6(1)` has lost the only statement of its precision. We cannot tell from
+the packet alone whether the bracket is a standard uncertainty, an SD, an SEM or a range half-width,
+so the checker keeps the point value, uses it for the **direction**, and suspends the **tolerance**
+on that outcome. If the paper says anywhere what the parenthetical means, put that in the note.
+
+Note the difference from a printed interval: `140.0 (98.9-198)` has a space and a dash and **is** a
+confidence interval — record it as one. `260 (2/6)` is a real percentage with a survivor count
+annotated beside it, so the value is `260`.
+
 ### 4d. When you can see the disagreement coming, record it
 
 If a reasonable second reader could make a different call, say so. Set `ambiguous: true` on the
@@ -1162,6 +1216,11 @@ built for, and rule 9b's unnamed quote field was the last instance of it.
 | 9c-sexies | NEW: one endpoint per outcome row | doc_45103/e1/p0 collapsed a rising Ki and a falling cellular column into one sign; the list form already works for 353 of 3,021 pairs (11.7%) |
 | 9c-bis | REWRITTEN: `units` holds the CORRECTED unit, `units_verbatim` the printed one, `unit_suspect` the flag; normalised numeric fields when the two values differ in scale | of 556 `unit_suspect` outcomes, 387 put a sentence in `units`, 94 the damaged unit, **0** a corrected machine-readable unit. In both confirmed 1,000x cases the prose diagnosis was right and the field was wrong |
 | 9c-ter | clarified: `e` is a damaged en dash only when the exponent is unsigned; `4.1e-4` is scientific notation | doc_9720 stores six outcomes as `4.1e-4 -> 6.2e-6` in M; dropping the exponent inverts every one of their directions |
+| 9c-quater | the comparative class swept for blind spots, not patched: motion verbs on an endpoint, a comparator several words after `comparable`/`similar`, plural property words, `better`/`worse` fold changes, `effective`, and an endpoint naming its verb up to six words later | an independent over-inclusive detector was run across every free-text field in the run and its disagreements triaged by hand. Six further gaps, all common forms -- "Affinity fell slightly", "comparable inhibitory effects to 13a-h", "similar potencies to 14", "around 2-fold better", "markedly more effective", "the potency of analogue 19 was reduced". An UNANCHORED motion verb was tried and removed: it matched "the repair detected and dropped the stray ') '", a note about character damage. Anchoring to a named endpoint is what separates a result from a remark |
+| 9c-septies | NEW: `n/m` is a proportion, not a quotient, and the unchanged tolerance does not apply to a bounded count | doc_14594's long-term cures `5/5 -> 4/4` are both 100% and were recorded correctly, yet read as the scalars 5 and 4 they took a HARD ERROR for a 1.25x change -- a rule firing on a correct record teaches the extractor that the workaround is to misreport the value. 30 count cells across the run; `9/4` under "nM, total/free" is refused rather than guessed |
+| 9c-septies | NEW: a number with an adjacent parenthetical number keeps its direction and loses its tolerance | 123 cells, ALL in doc_17246, whose own note prints `3.5(2.7) (N=28)` -- a decimal in the brackets rules out the standard-uncertainty convention and a separate N rules out a replicate count, so the statistic cannot be identified from the packet. Refusing the cells outright cost 44 of them their direction to avoid one uncertain error, and an integer-only first pattern read `4.9(4)` and `3.5(2.7)` by two different rules inside one table |
+| 9c-octies | NEW: prose is compatibility-folded before the hedge rules run | PDF ligatures made sentences invisible to ASCII patterns. 52 notes in the run carry one; 6 outcomes change verdict. BOTH directions: two honest records were hard-erroring, and doc_97455/e3/p0 -- the brief's own example, "provided no signi(fi)cant increase in binding to STAT6" -- was ESCAPING `goal_interpretation_as_direction` entirely because of U+FB01. It is now one of the 15 adjudicated faults that hard-block, taking the ruling's cost from 6 of 15 to 5 of 15 |
+| 9c-quater | the comparative class widened to the comparatives the literature actually writes | of the 27 outcome quotes in the run that sit on rows where the numbers do not decide the sign, **21 (78%) matched nothing** and each raised `direction_without_evidence`, a HARD ERROR, on an honest record -- "Compound 3 is slightly more potent than 2", "led to a reduction in cardioprotective potency", "is devoid of antiischemic activity". Goal interpretations are still tested first and still win; the two are separated by the comparator, not the verb |
 | 8c | the doc_17443 worked example **corrected**: the list does NOT balance, `order_counts` is [2, 11] | the contract said "the list looks balanced" and contradicted itself two clauses later; a03 and F-R37 both record 2-vs-11, and the count mismatch IS the lesson. What looks tidy is the parentheses, not the list |
 | 8c | NEW trigger: a balanced list with NO corroboration found carries `ambiguous: true` + `alternative` | imbalance was the only trigger, and the run's clearest ordered-mapping failure is BALANCED -- doc_57816 e12 (4-vs-4, wrong) against e14 (balanced, corroborated, correct) in the same paper. Six independent cases: balanced counts are necessary and nowhere near sufficient |
 | 8c | the trigger's predicate stated exactly: naming a checked source corroborates THIS pair even when the same field records what could NOT be checked | a first implementation read "mentions a gap" as "no corroboration" and raised 31 errors on the real cohort, including doc_53924/e1/p0, where Table 1's P20 column confirms the very member the pair concerns. 472 by-order pairs, 437 balanced, **0** with an absent or empty `order_corroboration`, only 4 stating nothing was available, 24 naming a source *and* a gap -- the 24 are the candid records, not the target |

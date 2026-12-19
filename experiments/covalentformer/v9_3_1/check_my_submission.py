@@ -62,7 +62,16 @@ OBS_DIR_BASIS = set(OSEM.OBSERVED_DIRECTION_BASIS)
 # numerical axis, and this file holds no copy and no override. It used to hold one, and that was
 # the same defect class this patch exists to fix -- two statements of one rule that can drift.
 # THE LEAD'S RULING, in full, so it is not re-litigated:
-#   * `direction_basis_missing` is a WARNING. 849 of its 918 rows have NOTHING TO QUOTE and the fix
+# EVERY COUNT BELOW NAMES ITS CORPUS. One rule carrying two numbers in two files reads as an
+# inconsistency to anyone auditing this, and the audit is the point: `endpoint_names_no_measured_
+# quantity` is 238 outcomes / 212 pairs on the 120-submission validation run
+# (data/v9_3_run/workspaces/*/out/*.json -- 5,822 outcomes / 3,461 pairs) and 217 / 194 on the
+# export source records (data/v9_3_run_export/v9_2_source_records.jsonl -- 5,081 outcomes). Both
+# are right; they are different slices. The `n/m` sweep showed why an unlabelled figure misleads:
+# the same rule hit 1 cell in one slice and 27 in another of the same run.
+#   * `direction_basis_missing` is a WARNING. On B's 100-paper export cohort 849 of its 918 rows
+#     have NOTHING TO QUOTE (independently 1,046 of 1,128 on the 120-submission validation run,
+#     data/v9_3_run/workspaces/*/out/*.json), and the fix
 #     needs the PDF, so the only available responses are inventing a quote or deleting the
 #     direction. A rule whose only responses are inventing content or deleting content will be
 #     satisfied by deleting content -- a previous tightening passed its own overreach check
@@ -262,7 +271,8 @@ MEASURED_IN_QUOTE = re.compile(r'(?i)\b(?:IC\s?50|EC\s?50|GI\s?50|K\s?[id]|Kd|pI
 # rule that MANUFACTURES FAKE CORROBORATION, and corroboration is the only mechanism that has ever
 # caught an order error -- poisoning it would be far worse than the hole it closes.
 #
-# CALIBRATED ON THE CORPUS, NOT ON INTUITION. The run's 472 ordered pairs carry 228 distinct
+# CALIBRATED ON THE CORPUS, NOT ON INTUITION. On the 120-submission validation run
+# (data/v9_3_run/workspaces/*/out/*.json) the 472 ordered pairs carry 228 distinct
 # corroboration texts, and the commonest legitimate form is not a citation at all: the extractor
 # QUOTES THE CLAUSE and shows the mapping follows from its own structure -- "'Scaffolds S-1
 # (compound 15) and S-5 (compound 16)' maps two scaffolds onto two compounds in printed order;
@@ -806,38 +816,76 @@ def main():
                 # already says that "there was nothing to check it against" is a finding and not a
                 # failure, so a non-empty answer is always available and this costs no correct
                 # record anything.
+                # WORKSTREAM B'S CORRECTED PREDICATE, and the correction mattered. My first
+                # version read any corroboration sentence that mentioned something it could NOT
+                # check as "nothing was available", which bounced the best records in the class.
+                # x02/doc_53924 e1/p0 disproves it outright: "Table 1 gives 17c and 15c the same
+                # P20 group (3,4-OCH2O-), so the third member of '17a-c' maps to the third member
+                # of '(2, 3, and 15c)'. The P20 groups of 2 and 3 are not given anywhere in this
+                # paper's text or tables ... so the first two elements of the mapping could not be
+                # checked." That extractor CORROBORATED the member this pair concerns and then said
+                # precisely what remains open -- and we were about to reject it.
+                #
+                # A RULE THAT TREATS CANDOUR AS ABSENCE TEACHES EXTRACTORS TO DELETE THE CAVEAT.
+                # That is the same self-poisoning shape as inventing corroboration, and it costs us
+                # the more useful half of the record. So:
+                #   * corroboration IS established when the field names a source that was checked
+                #     FOR THE MEMBER THIS PAIR CONCERNS, and it stays established when the same
+                #     field also records what could not be checked;
+                #   * it is NOT established when the field is absent or empty, or says nothing was
+                #     available for this pair.
+                # Measured on the 120-submission validation run (data/v9_3_run/workspaces/*/out):
+                # of 472 pairs with assignment_by_order=true, 437 balance, ZERO have an absent or
+                # empty order_corroboration -- so v9.3's "required, not advised" already landed in
+                # full -- only 4 state nothing was available, and 24 name a source AND record a gap.
+                # Those 24 are the candid records, and they are not the target.
                 _corr = str(p.get('order_corroboration') or '').strip()
-                _nothing = bool(NOTHING_TO_CHECK.search(_corr))
+                _established = _corroboration_is_checkable(_corr)
+                _gap = bool(NOTHING_TO_CHECK.search(_corr))
+                _balanced = bool(ok and oc[0] == oc[1])
                 if not _corr:
+                    # STRUCTURAL and unambiguous, so it errors -- and it costs a correct record
+                    # nothing, because no pair in the cohort is in this state.
                     E.append('%s: assignment_by_order=true needs order_corroboration -- name where '
                              'you checked the mapping (Experimental-section IUPAC names, a ring '
                              'name in the prose, a surviving substituent column, a scheme '
                              'caption), or say in so many words that there was nothing to check it '
                              'against. The latter is a finding, not a failure (rule 8c).' % w)
-                elif not (_nothing or _corroboration_is_checkable(_corr)):
-                    E.append('%s: order_corroboration %r names no place a reader can go and look. '
-                             'Give the SOURCE you checked against -- an Experimental-section name, '
-                             'a table and column, a scheme or figure, an NMR or MS assignment, a '
-                             'literature reference -- or say that there was nothing to check it '
-                             'against, which is a complete answer and raises an ambiguity flag '
-                             'instead. Do not write something here to clear the flag: inventing '
-                             'corroboration is a rule 5 violation and strictly worse than a '
-                             'flagged pair (rule 8c).' % (w, _corr[:60]))
-                # BALANCED-BUT-UNCORROBORATED. An unbalanced list is the obvious trap; a BALANCED
-                # one with nothing to check it against is the quiet one. doc_57816 carries both in
-                # one paper: e12 is 4-against-4 and WRONG, e14 is balanced and right, and nothing
-                # in the counts tells them apart. So when the counts differ OR there was nothing to
-                # corroborate the mapping with, the pair must carry the flag.
-                _balanced = bool(ok and oc[0] == oc[1])
-                if _balanced and (_nothing or not _corr) and p_amb is not True:
-                    E.append('%s: assignment_by_order=true, the two sides balance, and nothing was '
-                             'available to check the order against -- so the mapping rests on the '
-                             'printed order alone and is not established. Set ambiguous=true with '
-                             '`alternative` naming the other reading, or do not record the pair. '
-                             'A flagged pair is USABLE and is NOT a penalty, and this flag is not '
-                             'meant to be cleared by writing something into order_corroboration: '
-                             'inventing corroboration is a rule 5 violation and strictly worse '
-                             'than a flagged pair (rule 8c).' % w)
+                elif not _established:
+                    # WARNING, not an error. Whether a sentence amounts to "nothing was available"
+                    # is a reading of free text no checker can settle, and a pattern match gets
+                    # doc_53924 wrong. 65 balanced pairs in the run carry corroboration prose that
+                    # names no source this checker recognises, and at least one of them -- x12/
+                    # doc_72897 e2/p2, "nothing in the packet fixes which label is the 2-pyridyl and
+                    # which the 3-pyridyl" -- is a genuine nothing-available that the pattern
+                    # missed. The judgement half of this rule belongs at warning. What must NOT
+                    # happen is corroboration invented to clear a flag: that is a rule 5 violation
+                    # and strictly worse than a flagged pair, because it removes the one signal that
+                    # has ever caught this error.
+                    W.append('%s: VERIFY -- order_corroboration %r names no source this checker '
+                             'recognises. If you did check it, name the place a reader can go and '
+                             'look: the table and column, the Experimental-section name, a scheme '
+                             'or figure, an NMR or MS assignment, a literature reference. If '
+                             'nothing was available for THIS pair, say so and set ambiguous=true '
+                             'with `alternative` -- that is a complete and fully acceptable record. '
+                             'Do not write something here to clear a flag (rule 8c).'
+                             % (w, _corr[:60]))
+                elif _gap and _balanced and p_amb is not True:
+                    # The candid record: a source WAS checked for this pair and a gap is recorded
+                    # alongside it. Nothing here is wrong; the flag is worth considering and that
+                    # is all this says.
+                    W.append('%s: order_corroboration names a source AND records what could not be '
+                             'checked, which is the best form of this record. If the part that '
+                             'could not be checked touches THIS pair\'s mapping, ambiguous=true '
+                             'with `alternative` carries that honestly; a flagged pair is usable '
+                             'and is not a penalty (rule 8c).' % w)
+                if _balanced and not _corr and p_amb is not True:
+                    W.append('%s: assignment_by_order=true, the two sides balance and no '
+                             'corroboration is recorded, so the mapping rests on the printed order '
+                             'alone. doc_57816 carries both cases in one paper -- e12 is four '
+                             'against four and WRONG, e14 is balanced, corroborated and right -- so '
+                             'the counts do not tell them apart. Set ambiguous=true with '
+                             '`alternative` naming the other reading (rule 8c).' % w)
                 # A DECLARED REVERSAL is a correct record, not a defect: in doc_76255/e3/p7 the
                 # extractor rejected the paper's printed order and said so, and an auditor's
                 # verdict was "if a checker flags it, the checker is wrong". It is recordable, so

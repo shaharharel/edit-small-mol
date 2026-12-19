@@ -70,6 +70,7 @@ proves rather than assumes.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 # --------------------------------------------------------------------------------------------
 # Vocabulary. The checker's ENUMS and CONTRACT.md Appendix A both take these from here.
@@ -118,7 +119,7 @@ def endpoint_scale(endpoint, units=None):
     Default `ratio`: concentrations, times, rates, clearances, solubilities, percentages and
     dimensionless ratios all behave multiplicatively, and they are the overwhelming majority.
     """
-    text = '%s %s' % (endpoint or '', units or '')
+    text = _unligature('%s %s' % (endpoint or '', units or ''))
     return 'log' if LOG_SCALE.search(text) else 'ratio'
 
 # --------------------------------------------------------------------------------------------
@@ -148,7 +149,7 @@ _AT_A_DOSE = re.compile(r'(?i)\bat\s+\d+\.?\d*\s*(?:nM|[uµμ]M|mM|pM|mg/kg|µg/
 def units_field_names_two_units(units):
     """True when one `units` field names two different units, so the two values are on different
     scales and their bare numbers cannot be compared."""
-    text = _AT_A_DOSE.sub(' ', str(units or ''))
+    text = _AT_A_DOSE.sub(' ', _unligature(str(units or '')))
     toks = {_canonical_unit(m.group(0)) for m in _UNIT_TOKEN.finditer(text)}
     return len(toks) > 1
 
@@ -180,6 +181,30 @@ _NOT_A_NUMBER = ('na', 'n/a', 'nd', 'n.d.', 'none', '-', '--', 'ne', 'nt')
 #: -- a real T/C percentage with a survivor count annotated beside it -- parsing as 260.
 _COUNT_FRACTION = re.compile(r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\)?\s*[*\u2020\u2021a-d]?\s*$')
 #: SECOND INSTANCE OF THE SAME CLASS, found by sweeping for it rather than for the one record.
+#: A number with an ADJACENT parenthetical number -- `6(1)`, `4.9(4)`, `7.5(10)`, `3.5(2.7)`.
+#:
+#: WHAT IT IS: unresolved. All 123 corpus occurrences are in ONE paper (doc_17246), and that paper's
+#: own note prints `3.5(2.7) (N=28)`, which rules out the standard-uncertainty convention (that puts
+#: integer digits on the last decimal place and would never write `(2.7)`), and rules out a
+#: replicate count (N is given separately). It is a dispersion statistic -- an SD, an SEM, a range
+#: half-width or a second central tendency -- and which one cannot be settled without the PDF.
+#:
+#: WHAT WE DO: keep the point value, which is unambiguous (4.9, 6, 7.5), and suspend the TOLERANCE,
+#: because we cannot know whether a difference falls inside the stated dispersion. The sign still
+#: works. An earlier draft of this fix refused the whole cell as incommensurable; that cost 44 cells
+#: their direction to avoid one uncertain hard error, which is the wrong trade in the other
+#: direction, and because that draft required an INTEGER in the parentheses it matched only 44 of
+#: the 123, reading `4.9(4)` and `3.5(2.7)` by two different rules inside a single table. This is the same treatment counts get, for the same reason:
+#: a tolerance has no meaning on a quantity whose spread we cannot read.
+_DISPERSION_IN_PARENS = re.compile(r'^\s*(?P<v>\d*\.?\d+)\((?P<d>\d*\.?\d+)\)\s*$')
+_NOT_A_NUMBER = ('na', 'n/a', 'nd', 'n.d.', 'none', '-', '--', 'ne', 'nt')
+#: A cell that is ENTIRELY `n/m` -- a count out of a total, not a quotient. Long-term cures,
+#: responders, tumour-free animals, crystallographic occupancy. Reading `5/5` as the scalar 5 is
+#: wrong in every direction: it reads `4/4` as 4 and then calls 100% cures -> 100% cures a 1.25x
+#: DECREASE. The trailing group allows a footnote marker; the anchors are what keep `260 (2/6)`
+#: -- a real T/C percentage with a survivor count annotated beside it -- parsing as 260.
+_COUNT_FRACTION = re.compile(r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\)?\s*[*\u2020\u2021a-d]?\s*$')
+#: SECOND INSTANCE OF THE SAME CLASS, found by sweeping for it rather than for the one record.
 #: `6(1)` (doc_17246/e2/p1/o3, ug/mL, note "n=10") is read as the bare scalar 6, and 4.9 -> 6 is
 #: 1.22x -- just outside the tolerance, so it took a hard error. But `6(1)` is ambiguous between
 #: the standard-uncertainty convention (6 +- 1, which would make `unchanged` correct), a footnote
@@ -193,10 +218,10 @@ class Measurement(object):
     """One parsed `value_before` / `value_after` cell."""
 
     __slots__ = ('raw', 'point', 'censor', 'interval', 'inline_unit', 'different_quantity',
-                 'count')
+                 'count', 'tolerance_na')
 
     def __init__(self, raw, point=None, censor=None, interval=None, inline_unit=None,
-                 different_quantity=False, count=None):
+                 different_quantity=False, count=None, tolerance_na=False):
         self.raw = raw
         self.point = point
         self.censor = censor
@@ -205,6 +230,9 @@ class Measurement(object):
         self.different_quantity = different_quantity
         #: (n, m) when the cell is a count out of a total; `point` is then the proportion n/m.
         self.count = count
+        #: True when a ratio/log tolerance has no meaning on this cell -- a bounded count, or a
+        #: value whose stated dispersion we cannot read. The SIGN is still comparable.
+        self.tolerance_na = tolerance_na or bool(count)
 
     @property
     def present(self):
@@ -238,9 +266,9 @@ def parse_value(raw):
     if not s or s.lower() in _NOT_A_NUMBER:
         return Measurement(raw)
 
-    cu = _CONCISE_UNCERTAINTY.match(s)
+    cu = _DISPERSION_IN_PARENS.match(s)
     if cu:
-        return Measurement(raw, point=float(cu.group('v')), different_quantity=True)
+        return Measurement(raw, point=float(cu.group('v')), tolerance_na=True)
 
     cf = _COUNT_FRACTION.match(s)
     if cf:
@@ -351,8 +379,8 @@ def numeric_direction(before, after, units=None, endpoint=None,
     #: long-term cures, both 100%) takes a HARD ERROR on a record the extractor got right, which
     #: is the one thing a severity rule must never do: it teaches an extractor that a correct
     #: record is rejected, and the available workaround is to misreport the value.
-    if b.count or a.count:
-        scale = 'count'
+    if b.tolerance_na or a.tolerance_na:
+        scale = 'count' if (b.count or a.count) else 'no_tolerance'
     if tolerance is None:
         tolerance = UNCHANGED_LOG_TOLERANCE if scale == 'log' else UNCHANGED_RATIO_TOLERANCE
 
@@ -384,11 +412,11 @@ def numeric_direction(before, after, units=None, endpoint=None,
         return 'unchanged', {'reason': 'identical', 'ratio': 1.0, 'scale': scale}
     if intervals_overlap(b.interval, a.interval):
         return 'unchanged', {'reason': 'intervals_overlap', 'ratio': ratio, 'scale': scale}
-    if scale == 'count':
+    if scale in ('count', 'no_tolerance'):
         # The sign, but never `outside_tolerance`: `unchanged_outside_tolerance` keys on that
-        # reason, so a count can contradict a recorded sign and can never fail the tolerance.
+        # reason, so these can contradict a recorded sign and can never fail the tolerance.
         return ('increase' if a.point > b.point else 'decrease',
-                {'reason': 'count_sign', 'ratio': ratio, 'scale': 'count',
+                {'reason': 'sign_only', 'ratio': ratio, 'scale': scale,
                  'counts': (b.count, a.count)})
     if scale == 'log':
         if abs(a.point - b.point) <= tolerance:
@@ -459,18 +487,18 @@ _MULTI_EXEMPT = re.compile(r'(?i)\bratio\b|\bselectivity\s+(?:ratio|index)\b|\(.
 
 def endpoint_names_measured_quantity(endpoint):
     """True when the endpoint names something that HAS a number, so a sign is unambiguous."""
-    return bool(MEASURED_QUANTITY.search(endpoint or ''))
+    return bool(MEASURED_QUANTITY.search(_fold(endpoint or '')))
 
 
 def endpoint_is_quality_word_only(endpoint):
     """True when the endpoint names a quality (potency, activity, ...) and no measured quantity."""
-    e = endpoint or ''
+    e = _fold(endpoint or '')
     return bool(QUALITY_WORD.search(e)) and not endpoint_names_measured_quantity(e)
 
 
 def endpoint_collapses_endpoints(endpoint):
     """True when one endpoint string names two assays whose numbers may move opposite ways."""
-    e = endpoint or ''
+    e = _fold(endpoint or '')
     if _MULTI_EXEMPT.search(e):
         return False
     return bool(_MULTI_ENDPOINT.search(e) or _MULTI_SLASH.search(e))
@@ -489,8 +517,8 @@ def endpoint_collapses_endpoints(endpoint):
 GOAL_INTERPRETATION = re.compile(
     r'(?i)\b(?:no\s+(?:further\s+)?(?:significant\s+|marked\s+|appreciable\s+|substantial\s+|'
     r'additional\s+)?(?:benefit|improvement|increase|gain|advantage)'
-    r'|(?:while\s+)?retain(?:ing|ed|s)?\s+(?:good|moderate|reasonable|acceptable|useful|'
-    r'significant|potent)'
+    r'|(?:while\s+)?(?:retain|maintain|preserv)(?:ing|ed|es|s)?\s+(?:good|moderate|reasonable|'
+    r'acceptable|useful|significant|potent|adequate)'
     r'|without\s+(?:a\s+)?loss\s+of'
     r'|(?:did|does)\s+not\s+(?:improve|further\s+improve|translate)'
     r'|failed\s+to\s+(?:improve|increase|enhance)'
@@ -503,23 +531,131 @@ GOAL_INTERPRETATION = re.compile(
 #: A statement about the ENDPOINT's value relative to the comparator. This is admissible evidence
 #: for `author_qualitative` when no numbers survived the packet -- doc_16342/e3/p15's "possessed
 #: potency in the same range as amide 7" is the shape the lead's brief requires be PRESERVED.
+#: A measured property, named. Used by the comparative patterns below so that "less potent" counts
+#: and "less soluble in the mother liquor" does not.
+_ENDPOINT_WORD = (r'(?:potenc(?:y|ies)|potent|activit(?:y|ies)|active|affinit(?:y|ies)|'
+                  r'inhibition|inhibitory|selectivit(?:y|ies)|solubilit(?:y|ies)|soluble|'
+                  r'permeabilit(?:y|ies)|stabilit(?:y|ies)|stable|clearance|half[- ]?life|'
+                  r'exposure|bioavailab\w*|efficac(?:y|ies)|efficacious|effective(?:ness)?|'
+                  r'fluorescence|binding|inhibitor\w*|antagonis\w*|agonis\w*|cytotoxic\w*|'
+                  r'IC\s?50|EC\s?50|GI\s?50|CC\s?50|LD\s?50|DC\s?50|K\s?[id]\b|Ki\b|MIC|'
+                  r't\s?1/2|AUC|CL\b)')
+
+#: A statement about the ENDPOINT's value relative to the comparator. This is admissible evidence
+#: for `author_qualitative` when no numbers survived the packet -- doc_16342/e3/p15's "possessed
+#: potency in the same range as amide 7" is the shape the lead's brief requires be PRESERVED.
+#:
+#: WIDENED after workstream D measured the first draft against every outcome-level quote in the
+#: 120-submission run: of the 27 quotes sitting on rows where the numbers do not decide the sign,
+#: **21 (78%) classified as None**, and 12 of the 21 state a comparison in plain words. Each of
+#: those raised `direction_without_evidence` -- a hard ERROR -- on an honest record, and they are
+#: precisely the rows the narrowed `observed_direction_basis` predicate routes to
+#: `author_qualitative`. The first draft recognised only fold-changes and equivalence phrasings
+#: ("10-fold more active", "in the same range as"), which is not how the literature writes. Real
+#: examples it rejected: "Compound 3 is slightly more potent than 2", "H1k showed much stronger
+#: fluorescence than H1l", "led to a reduction in cardioprotective potency", "is devoid of
+#: antiischemic activity", "shows diminished potency relative to the parent ester 6".
+#:
+#: This is the same defect class as the `5/5` parse and the 8c corroboration predicate: a check
+#: that fires on correct records teaches the extractor that candour is punished. The class is
+#: widened rather than the code downgraded, because `direction_without_evidence` is a genuine
+#: content check when it fires correctly -- a quote that names a table, repeats a synthesis step or
+#: cross-references another pair really is not evidence of a direction.
+#:
+#: GOAL_INTERPRETATION is still tested FIRST and still wins, so "no further improvement in the
+#: antiischemic potency of 6" stays a goal claim. The two are separated by the comparator, not by
+#: the verb: "retains the potency of 6" compares an endpoint, "retaining good activity" judges a
+#: quality -- which is why the quality adjectives live in GOAL and the endpoint words live here.
 COMPARATIVE_STATEMENT = re.compile(
-    r'(?i)\b(?:in\s+the\s+same\s+range\s+as'
-    r'|equipotent|equally\s+potent|as\s+potent\s+as|comparable\s+(?:to|with)'
-    r'|similar\s+(?:to|activity|potency|affinity)'
-    r'|essentially\s+(?:the\s+same|identical|unchanged)'
-    r'|(?:\d+|\w+)[- ]fold\s+(?:more|less|higher|lower)'
-    r'|(?:more|less|higher|lower|greater|weaker|stronger|increased|decreased|improved|reduced)\s+'
-    r'(?:than|compared\s+(?:to|with)|relative\s+to)'
-    r'|(?:compared|relative)\s+(?:to|with)\s+\S+\s*,?\s*(?:the\s+)?'
-    r'(?:IC50|EC50|Ki|Kd|MIC|potency|activity|affinity|solubility|clearance)'
-    r')\b')
+    r'(?i)(?:'
+    # equivalence, the original class
+    r'\bin\s+the\s+same\s+range\s+as\b'
+    r'|\bequipotent\b|\bequally\s+potent\b|\bas\s+potent\s+as\b'
+    # "comparable inhibitory effects to 13a-h" and "similar potencies to 14": the comparator can
+    # sit several words after the adjective, and the property word can be plural. The first draft
+    # required them adjacent and singular.
+    r'|\b(?:comparable|similar|equivalent|equipotent)\b(?:\s+\w+){0,4}?\s+(?:to|with|as)\b'
+    r'|\b(?:comparable|similar|equivalent)\s+(?:\w+\s+){0,2}?' + _ENDPOINT_WORD +
+    r'|\bessentially\s+(?:the\s+same|identical|unchanged)\b'
+    # a fold-change
+    r'|(?:\d+|\w+)[- ]fold\s+(?:more|less|higher|lower|greater|weaker|stronger|better|worse|'
+    r'improv\w*|reduc\w*|increas\w*|decreas\w*)'
+    # an explicit comparison to a comparator
+    r'|\b(?:more|less|higher|lower|greater|weaker|stronger|better|poorer|improved|increased|'
+    r'decreased|reduced|diminished|enhanced)\s+(?:\w+\s+){0,3}?'
+    r'(?:than|compared\s+(?:to|with)|relative\s+to|versus|vs\.?)\b'
+    # a comparative adjective ON a named endpoint, comparator implied by the pair
+    r'|\b(?:more|less|higher|lower|greater|weaker|stronger|better|poorer|slightly|much|'
+    r'substantially|markedly|modestly|significantly)\s+(?:\w+\s+){0,2}?' + _ENDPOINT_WORD +
+    r'|\b(?:improved|increased|decreased|reduced|diminished|enhanced|attenuated|lower|higher)\s+'
+    r'(?:\w+\s+){0,3}?' + _ENDPOINT_WORD + r'' +
+    # a stated change IN a named endpoint
+    # STEMS, not whole verbs: "reduce" + "tion" is not "reduction", and that suffix bug left four
+    # real corpus quotes unclassified -- "led to a reduction in cardioprotective potency" (x3) and
+    # "causes attenuation of antiischemic potency".
+    r'|\b(?:improv|increas|decreas|reduc|diminish|enhanc|attenuat|abolish|lowering|loss|lose|'
+    r'drop|weaken|strengthen)\w*\s*(?:\w+\s+){0,4}?' + _ENDPOINT_WORD +
+    r'|' + _ENDPOINT_WORD + r'\s+(?:\w+\s+){0,6}?'
+    r'(?:improv|increas|decreas|reduc|diminish|enhanc|attenuat|abolish|fell|fall|rose|rise|'
+    r'drop|dropped|climb\w*|worsen\w*|suffer\w*)\w*\b'
+    # "Affinity fell slightly" is caught by the clause above, which ANCHORS the motion verb to an
+    # endpoint word. An unanchored `fell|rose|dropped` was tried and removed: it matched "the
+    # repair detected and dropped the stray ') '", a note about character damage with no claim
+    # about any endpoint in it. Anchoring is what separates a result from a remark.
+    # the endpoint went to zero
+    r'|\bdevoid\s+of\b|\binactive\b|\bloss\s+of\s+(?:\w+\s+){0,2}?' + _ENDPOINT_WORD +
+    # retention stated against the endpoint itself (quality adjectives are GOAL's, tested first)
+    r'|\b(?:retain|maintain|preserv)(?:s|ed|es|ing)?\s+(?:\w+\s+){0,3}?' + _ENDPOINT_WORD +
+    r')')
+
+
+#: PDF extraction leaves typographic ligatures in the prose: `aﬃnity` (U+FB03), `signiﬁcant`
+#: (U+FB01), `ﬂuorescence` (U+FB02). Every pattern in this module is written in ASCII, so an
+#: unfolded ligature makes a sentence invisible to it. Measured on the 120-submission run: **52
+#: notes carry a real ligature**, and folding changes `classify_hedge`'s verdict on **6 outcomes**
+#: -- in BOTH directions, which is why this matters more than it looks:
+#:
+#:   doc_97455/e3/p2/o0  None -> comparative         "led to a substantial decrease in aﬃnity"
+#:   doc_97455/e8/p2/o0  None -> comparative         "a slight decrease in aﬃnity"
+#:   doc_97455/e3/p0/o0  None -> goal_interpretation "provided no signiﬁcant increase in binding"
+#:
+#: The first kind was a hard error on an honest record. The second kind is worse: a goal hedge
+#: recorded as a direction was PASSING, because the ligature hid it from the check built to catch
+#: it -- and "no significant increase in binding to STAT6" is one of the brief's own examples of
+#: the fault. A spelling accident was silently disabling the rule.
+_LIGATURES = {'\ufb00': 'ff', '\ufb01': 'fi', '\ufb02': 'fl', '\ufb03': 'ffi',
+              '\ufb04': 'ffl', '\ufb05': 'st', '\ufb06': 'st'}
+
+
+def _unligature(text):
+    """Expand typographic ligatures ONLY. Safe for structured fields: it cannot touch digits,
+    superscripts, dashes or the micro sign, so it cannot change how a value or a unit parses."""
+    if not isinstance(text, str):
+        return text
+    for lig, plain in _LIGATURES.items():
+        if lig in text:
+            text = text.replace(lig, plain)
+    return text
+
+
+def _fold(text):
+    """Full compatibility fold, for PROSE and for ENDPOINT NAMES -- text that is read for the words
+    in it and never parsed as a number. It also repairs subscripts, so `IC\u2085\u2080` and `K\u1d62` read as
+    `IC50` and `Ki`; 0 of the 5,822 corpus endpoints use those forms today, so that half is
+    prophylactic and is NOT claimed as a measured gain.
+
+    NOT for `units` or `value_*`: NFKC rewrites superscript digits, so `\u00d7 10\u207b\u2076 cm s\u207b\u00b9` would turn
+    into something a unit matcher reads differently. Those get `_unligature`, which touches
+    nothing but the ligature block."""
+    if not isinstance(text, str):
+        return text
+    return unicodedata.normalize('NFKC', text)
 
 
 def classify_hedge(text):
     """'goal_interpretation' | 'comparative' | None. Goal interpretation wins: a sentence that
     says both ("retaining good activity, comparable to 7") is still a goal claim first."""
-    t = text or ''
+    t = _fold(text or '')
     if GOAL_INTERPRETATION.search(t):
         return 'goal_interpretation'
     if COMPARATIVE_STATEMENT.search(t):
@@ -547,12 +683,12 @@ _DAMAGED_UNIT = re.compile(r'^(?:[uµμ]|[nmp])$|^Mg/m[lL]$|^MM$|^NM$')
 
 
 def units_field_is_prose(units):
-    u = (units or '').strip()
+    u = _unligature((units or '').strip())
     return bool(u) and bool(_UNITS_PROSE.search(u))
 
 
 def unit_is_damaged(units):
-    return bool(_DAMAGED_UNIT.match((units or '').strip()))
+    return bool(_DAMAGED_UNIT.match(_unligature((units or '').strip())))
 
 
 # --------------------------------------------------------------------------------------------

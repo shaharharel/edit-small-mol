@@ -511,7 +511,9 @@ def test_order_corroboration_is_now_required():
     """
     code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
                                   order_corroboration=None))
-    assert code != 0 and 'needs order_corroboration' in out, out[-1200:]
+    hits = [l for l in out.splitlines()
+            if l.startswith('ERROR') and 'needs order_corroboration' in l]
+    assert code != 0 and hits, 'a missing corroboration must be an ERROR, not advice\n%s' % out[-1200:]
     # "there was nothing to check it against" SATISFIES the corroboration requirement -- the
     # contract calls it a complete answer -- and raises the ambiguity flag instead, which is the
     # whole point: the mapping then rests on the printed order alone.
@@ -539,43 +541,83 @@ def test_declared_order_reversal_is_legitimate_but_must_state_its_grounds():
     assert code != 0 and 'order_reversed must be true or false' in out, out[-1200:]
 
 
-def test_a_balanced_list_with_no_corroboration_must_carry_the_flag():
-    """MUTATION: balanced counts, nothing to check them against, no ambiguity flag.
-
-    doc_57816 carries both cases in ONE paper: e12 is four-against-four and WRONG, e14 is balanced,
-    corroborated and right. Nothing in the counts tells them apart, so imbalance alone was never
-    the whole trigger.
-    """
+def test_a_balanced_list_with_no_corroboration_is_flagged_but_not_rejected():
+    """doc_57816 carries both cases in ONE paper: e12 is four-against-four and WRONG, e14 is
+    balanced, corroborated and right. Nothing in the counts tells them apart, so imbalance alone was
+    never the whole trigger -- but whether a sentence amounts to "nothing was available" is a
+    reading of free text, so the judgement half WARNS and only the structural half errors."""
+    code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
+                                  order_corroboration=None))
+    hits = [l for l in out.splitlines()
+            if l.startswith('ERROR') and 'needs order_corroboration' in l]
+    assert code != 0 and hits, 'an absent corroboration is structural and must error\n%s' % out[-900:]
     code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
                                   order_corroboration='nothing was available to check it against'))
-    assert code != 0 and 'nothing was available to check the order against' in out, out[-1500:]
-    # and the corroborated path is the one that ends unflagged
+    assert not [l for l in out.splitlines() if l.startswith('ERROR') and 'rule 8c' in l], \
+        'a candid nothing-available record must not be rejected\n%s' % out[-1200:]
+    assert 'rule 8c' in out, 'it must still be raised for a human to read\n%s' % out[-900:]
     code, out = _run_tbl(_tbl_sub(
         assignment_by_order=True, order_counts=[2, 2],
         order_corroboration="the Experimental section's IUPAC names for 7f and 7g fix the order"))
     assert code == 0, 'balanced AND corroborated is the path we want\n%s' % out[-1500:]
 
 
-def test_the_flag_is_not_escapable_by_writing_something_vague():
-    """The flag must not be clearable by typing: that would MANUFACTURE corroboration.
+def test_candour_does_not_read_as_absence():
+    """WORKSTREAM B'S COUNTER-EXAMPLE, taken verbatim from the run (x02/doc_53924 e1/p0).
 
-    Corroboration is the only mechanism that has ever caught an order error, so a rule that can be
-    satisfied with "checked and it is fine" poisons the one signal we have. The field has to name a
-    place a reader can go and look.
+    The extractor corroborated the member THIS pair concerns against Table 1's P20 column and then
+    said precisely what remained open. An earlier version of this rule read the second half as
+    "nothing was available" and raised a hard error on it. A rule that treats candour as absence
+    teaches extractors to DELETE THE CAVEAT -- the same self-poisoning shape as inventing
+    corroboration, and it costs us the more useful half of the record.
+    """
+    candid = ("Table 1 gives 17c and 15c the same P20 group (3,4-OCH2O-), so the third member of "
+              "'17a-c' maps to the third member of '(2, 3, and 15c)'. The P20 groups of 2 and 3 "
+              "are not given anywhere in this paper's text or tables, so the first two elements of "
+              "the mapping could not be checked.")
+    code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[3, 3],
+                                  order_corroboration=candid))
+    assert not [l for l in out.splitlines() if l.startswith('ERROR') and 'rule 8c' in l], \
+        'the best record in the class was rejected\n%s' % out[-1500:]
+    # it is still SURFACED, because the gap may touch this pair's own mapping -- the record is
+    # right, and the flag is worth a human's judgement. Losing that notice loses the signal.
+    assert [l for l in out.splitlines()
+            if l.startswith('WARN') and 'records what could not be checked' in l], \
+        'a source-plus-gap record raised nothing at all\n%s' % out[-1500:]
+    # and the real submission it came from carries no rule-8c error either
+    for ws, doc, sub in _cohort_submissions():
+        if doc == 'doc_53924':
+            code, txt = run(sub, _task_for(ws, doc))
+            assert not [l for l in txt.splitlines()
+                        if l.startswith('ERROR') and 'rule 8c' in l], txt[-1500:]
+            break
+    else:
+        raise AssertionError('doc_53924 is no longer in the cohort')
+
+
+def test_invented_corroboration_is_surfaced_but_never_gates():
+    """The flag must not be clearable by typing -- corroboration is the only mechanism that has ever
+    caught an order error, so a rule satisfied by "checked and it is fine" poisons the one signal we
+    have. But "does this name a source?" is a reading of free text: 65 balanced pairs in the run
+    carry corroboration prose this checker recognises no source in, at least one of which
+    (x12/doc_72897 e2/p2) is a genuine nothing-available the pattern missed. So it WARNS.
     """
     for vague in ('checked and it is fine', 'I verified it', 'confirmed', 'looks right', 'yes'):
         code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
                                       order_corroboration=vague))
-        assert code != 0 and 'names no place a reader can go and look' in out, \
-            'vague corroboration %r cleared the flag\n%s' % (vague, out[-1200:])
+        lines = [l for l in out.splitlines() if 'names no source this checker recognises' in l]
+        assert lines, 'vague corroboration %r was not surfaced at all\n%s' % (vague, out[-1200:])
+        assert all(l.startswith('WARN') for l in lines), \
+            'a reading of free text must not gate: %r' % lines[0][:140]
+        assert code == 0, 'vague corroboration must not reject the submission\n%s' % out[-1200:]
     for real in ("the Experimental section's IUPAC names for 7f and 7g fix the order",
                  "Table 1's substituent column survives the edit",
                  'the HRMS of 39 and 40 distinguish the acetyl from the formyl',
-                 'Scheme 3 draws both products',
-                 'ref 26 assigns the same series'):
+                 'Scheme 3 draws both products', 'ref 26 assigns the same series'):
         code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
                                       order_corroboration=real))
-        assert code == 0, 'a real reference was rejected: %r\n%s' % (real, out[-1500:])
+        assert code == 0 and 'names no source' not in out, \
+            'a real reference was questioned: %r\n%s' % (real, out[-1200:])
 
 
 def test_one_order_defect_raises_one_error():
@@ -586,6 +628,18 @@ def test_one_order_defect_raises_one_error():
     hits = [l for l in out.splitlines() if l.startswith('ERROR') and 'rule 8c' in l]
     assert len(hits) == 1, 'one defect, %d errors:\n%s' % (len(hits), '\n'.join(hits))
     assert 'do not balance' in hits[0], hits[0]
+
+
+def test_rule_8c_raises_no_error_anywhere_in_the_run():
+    """MEASURED, not assumed: of 472 pairs with assignment_by_order=true in the validation run
+    (data/v9_3_run/workspaces/*/out), 437 balance and ZERO have an absent or empty
+    order_corroboration -- v9.3's "required, not advised" already landed in full. So the corrected
+    rule costs a correct record nothing, and anything it has to say it says as a warning."""
+    bad = []
+    for ws, doc, code, errs in _run_cohort():
+        bad += ['%s/%s: %s' % (ws, doc, e[:110]) for e in errs if 'rule 8c' in e]
+    assert not bad, '%d rule-8c errors on real submissions:\n  %s' % (len(bad),
+                                                                      '\n  '.join(bad[:8]))
 
 
 def test_every_real_corroboration_in_the_run_is_accepted():
@@ -873,6 +927,13 @@ def test_a_measured_row_may_omit_the_basis():
 
 
 # ===================================================================== 9. regression on the run
+def _task_for(ws, doc):
+    """The packet a submission was written against; duplicate-arm packets are named dup__*."""
+    indir = os.path.join(RUN_WS, ws, 'in')
+    task = os.path.join(indir, doc + '.json')
+    return task if os.path.exists(task) else os.path.join(indir, 'dup__' + doc + '.json')
+
+
 def _cohort_submissions():
     """The validation run's submissions, parsed, without running the checker."""
     out = []
@@ -920,11 +981,6 @@ def test_the_120_real_submissions_do_not_regress():
     """
     allowed = (
         'change_quote_kind is required',          # rule 4b, new required field
-        # rule 8c's new balanced-but-uncorroborated trigger. NOT a migration artifact: `ambiguous`
-        # and `alternative` both already existed, so these 31 pairs across 9 papers are genuinely
-        # unflagged mappings that rest on printed order alone -- the defect the rule exists for.
-        'nothing was available to check the order against',
-        'names no place a reader can go and look',
         'observed_direction_basis',               # OSEM, new required field
         'unit_suspect',                           # OSEM, new corrected-unit convention
         'units field',                            # OSEM, units_verbatim / prose-in-units

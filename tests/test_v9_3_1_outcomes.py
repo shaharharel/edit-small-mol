@@ -30,6 +30,7 @@ import copy
 import csv
 import importlib.util
 import json
+import glob
 import re
 import os
 import sys
@@ -228,8 +229,8 @@ def test_mutation_a_direction_with_no_evidence_at_all_is_caught():
     """doc_121876/e2/p0: two `unchanged` rows, no values, no comparative quote -- Table 1 arrived
     as an image. The honest value is not_determined; the current record claims a sign.
 
-    THE LEAD'S SEVERITY RULING applies here and nowhere else: this one WARNS. It fires on 918
-    outcomes / 745 pairs, all of them failing only because the field is new, and 849 of the 918
+    THE LEAD'S SEVERITY RULING applies here and nowhere else: this one WARNS. It fires on 911
+    outcomes / 741 pairs, all of them failing only because the field is new, and 849 of the 911
     have nothing to quote -- so an error would be satisfied by inventing a quote or by mass
     downgrade to `not_determined`. The reasoning is in `outcome_semantics.SEVERITY`; the cost is
     measured in `test_corpus_the_known_direction_faults_this_round_would_have_caught`."""
@@ -610,20 +611,6 @@ def test_a_fraction_whose_numerator_exceeds_its_total_is_refused_not_guessed():
     assert OS_.numeric_direction('12/4', '9/4')[1]['reason'] == 'incommensurable'
 
 
-def test_concise_uncertainty_notation_is_refused_rather_than_read_as_a_scalar():
-    """SECOND INSTANCE OF THE SAME CLASS, found by sweeping for the class. doc_17246/e2/p1/o3 is
-    `4.9 -> 6(1)` ug/mL recorded `unchanged`; read as the bare scalar 6 that is 1.22x and took a
-    hard error. `6(1)` is ambiguous between 6 +- 1 (which makes `unchanged` correct), a footnote
-    marker and a replicate count, so it is refused rather than resolved by guess."""
-    rows = dict(_outcomes_of(_FRACTION_CORPORA['export_v92_repr100']))
-    o = rows['doc_17246/e2/p1/o3']
-    assert o['value_after'] == '6(1)', o
-    assert OS_.parse_value('6(1)').different_quantity is True
-    assert 'unchanged_outside_tolerance' not in errors(OS_.check_outcome(o))
-    # `140.0 (98.9-198)` has a space and a dash and must keep its interval.
-    assert OS_.parse_value('140.0 (98.9-198)').interval == (98.9, 198.0)
-
-
 def test_corpus_the_n_over_m_class_swept_across_every_export():
     """THE SWEEP THE LEAD ASKED FOR: how many outcomes carry an `n/m` value corpus-wide, and do any
     of them reach a direction judgement today. Reported as counts, per corpus, because the class is
@@ -661,6 +648,187 @@ def test_corpus_the_n_over_m_class_swept_across_every_export():
     assert sum(1 for _, o in v93
                if OS_.parse_value(o.get('value_before')).count
                or OS_.parse_value(o.get('value_after')).count) == 0
+
+
+def test_a_parenthetical_dispersion_keeps_its_sign_and_loses_its_tolerance():
+    """THE REAL RECORDS: all 123 corpus occurrences of `number(number)` are in doc_17246, and that
+    paper's own note prints `3.5(2.7) (N=28)` -- a decimal in the parentheses, which rules out the
+    standard-uncertainty convention, and N given separately, which rules out a replicate count. It
+    is a dispersion statistic we cannot identify without the PDF.
+
+    So we keep the point value, which is unambiguous, and suspend the TOLERANCE. An earlier draft
+    refused the whole cell: that cost 44 cells their direction to avoid one uncertain hard error,
+    and this test pins the count so the trade cannot be made silently again."""
+    rows = dict(_outcomes_of(_FRACTION_CORPORA['export_v92_repr100']))
+    o = rows['doc_17246/e2/p1/o3']
+    assert (o['value_before'], o['value_after']) == ('4.9', '6(1)'), o
+    assert OS_.parse_value('6(1)').point == 6.0
+    assert OS_.parse_value('6(1)').tolerance_na is True
+    assert OS_.parse_value('6(1)').different_quantity is False
+    # The sign survives; the tolerance does not, so a marginal 1.22x cannot hard-error.
+    d, detail = OS_.numeric_direction('4.9', '6(1)')
+    assert d == 'increase' and detail['scale'] == 'no_tolerance', (d, detail)
+    assert 'unchanged_outside_tolerance' not in errors(OS_.check_outcome(o))
+    # The decimal form from the paper's own note parses the same way.
+    assert OS_.parse_value('3.5(2.7)').point == 3.5
+    assert OS_.parse_value('3.5(2.7)').tolerance_na is True
+    # A real interval keeps its interval: space and dash separate the two notations.
+    assert OS_.parse_value('140.0 (98.9-198)').interval == (98.9, 198.0)
+    assert OS_.parse_value('140.0 (98.9-198)').tolerance_na is False
+
+    corpus = _outcomes_of(_FRACTION_CORPORA['v9_3_run_export'])
+    hit = [(u, k) for u, oc in corpus for k in ('value_before', 'value_after')
+           if OS_._DISPERSION_IN_PARENS.match(str(oc.get(k) or '').strip())]
+    n, papers = len(hit), {u.split('/')[0] for u, _k in hit}
+    print('parenthetical-dispersion cells: %d, in papers %s' % (n, sorted(papers)))
+    # 123 cells, all in ONE paper. The first draft of the pattern required an INTEGER in the
+    # parentheses and so matched only 44 of them -- it was reading `4.9(4)` and `3.5(2.7)` by two
+    # different rules inside a single table, which is its own defect and is why the count is
+    # pinned here.
+    assert n == 123 and papers == {'doc_17246'}, (n, papers)
+
+
+def test_an_ordinary_comparative_is_evidence_and_a_goal_hedge_is_still_not():
+    """Workstream D measured the first draft of `classify_hedge` against every outcome-level quote
+    in the 120-submission run: of the 27 sitting on rows where the numbers do not decide the sign,
+    21 (78%) classified as None and each raised `direction_without_evidence`, a HARD ERROR, on an
+    honest record. The class recognised fold-changes and equivalence phrasings only, which is not
+    how the literature writes. Same defect class as the `5/5` parse: a check firing on correct
+    records teaches the extractor that candour is punished.
+
+    The widening must not swallow goal interpretations, which is the distinction the whole axis
+    rests on, so both directions are pinned here."""
+    comparative = [
+        'Compound 3 is slightly more potent than 2 as a cardioprotectant.',
+        'However, H1k showed much stronger fluorescence than H1l',
+        'Replacement of the ester with an amide led to a reduction in cardioprotective potency.',
+        'causes attenuation of antiischemic potency',
+        'isoxazole analog 29 shows diminished potency relative to the parent ester 6.',
+        'the homologous sulfone 21 is less potent than 6.',
+        'The carboxylic acid analog 9 is devoid of antiischemic activity.',
+        'Both the oxazole (27) and imidazole (28) analogs retain the cardioprotective potency of 6.',
+        'possessed potency in the same range as amide 7',
+        '12 was 10-fold more active than 7',
+        'showed improved potency relative to 7',
+    ]
+    for q in comparative:
+        assert OS_.classify_hedge(q) == 'comparative', (q, OS_.classify_hedge(q))
+
+    # GOAL_INTERPRETATION is tested first and still wins. The two classes are separated by the
+    # COMPARATOR, not the verb: "retains the potency of 6" compares an endpoint against a named
+    # compound; "retaining good activity" judges a quality against the programme's goal.
+    goal = [
+        'no further benefit in p-ERK inhibition capability was observed',
+        'provided no significant increase in binding to STAT6',
+        'while retaining good or moderate inhibition against DDR1',
+        'Chain-extended esters 10 and 11 offer no further improvement in the potency of 6.',
+        'maintains significant antiischemic activity',
+        'did not improve the cellular potency',
+    ]
+    for q in goal:
+        assert OS_.classify_hedge(q) == 'goal_interpretation', (q, OS_.classify_hedge(q))
+
+    # MUTATION / the check keeps its force: a quote that is not a statement about the endpoint is
+    # still not evidence, which is what makes `direction_without_evidence` worth having.
+    for q in ('see the note on 60', 'Same list as the 39 pair',
+              'Table 1, compd/R columns: 43, R = H',
+              'prepared according to the method outlined in Scheme 4',
+              'improves the interaction with the aspartate dyad residues Asp32 and Asp228'):
+        assert OS_.classify_hedge(q) is None, (q, OS_.classify_hedge(q))
+    o = dict(CLEAN_QUALITATIVE, direction_quote='see the note on 60')
+    assert 'direction_without_evidence' in errors(OS_.check_outcome(o))
+
+
+def test_corpus_outcome_quotes_are_no_longer_rejected_wholesale():
+    """The measurement that justified the widening, recomputed on the run rather than quoted."""
+    rows = []
+    for path in sorted(glob.glob(os.path.join(ROOT, 'data/v9_3_run/workspaces/*/out/*.json'))):
+        if path.endswith('.meta.json'):
+            continue
+        with open(path, encoding='utf-8') as fh:
+            d = json.load(fh)
+        for ep in (d.get('episodes') or []):
+            for p in (ep.get('pair_changes') or []):
+                rows.extend(p.get('outcomes') or [])
+    quoted = [o for o in rows if (o.get('quote') or '').strip()]
+    undecided = [o for o in quoted
+                 if OS_.numeric_direction(o.get('value_before'), o.get('value_after'),
+                                          units=o.get('units'),
+                                          endpoint=o.get('endpoint'))[0] is None]
+    kinds = collections.Counter(OS_.classify_hedge(o.get('quote')) for o in undecided)
+    print('%d outcomes, %d with a quote, %d of those undecided by the numbers -> %r'
+          % (len(rows), len(quoted), len(undecided), dict(kinds)))
+    assert len(rows) == 5822, len(rows)
+    assert len(undecided) == 27, len(undecided)
+    # Was 21 of 27 unclassified and hard-erroring; now at most one, and that one is a mechanism
+    # claim about residue contacts rather than a statement about a measured endpoint.
+    assert kinds[None] <= 1, dict(kinds)
+    assert kinds['comparative'] >= 20, dict(kinds)
+
+
+def test_ligatures_from_the_pdf_do_not_silently_disable_the_hedge_rules():
+    """THE WORST SHAPE IN THIS FAMILY, because it fails SILENTLY IN BOTH DIRECTIONS.
+
+    PDF extraction leaves typographic ligatures in the prose, and every pattern in the module is
+    ASCII, so an unfolded ligature makes a sentence invisible. 52 notes in the 120-submission run
+    carry one. Folding changes `classify_hedge` on 6 outcomes:
+
+      - `None -> comparative` is a hard error on an honest record (the family we already know).
+      - `None -> goal_interpretation` is WORSE: a goal hedge recorded as a direction was PASSING,
+        because a spelling accident hid it from the rule built to catch it. And the sentence it hid
+        is one of the brief's own examples -- doc_97455's "provided no significant increase in
+        binding to STAT6", printed with U+FB01.
+    """
+    assert OS_.classify_hedge('led to a substantial decrease in aﬃnity') == 'comparative'
+    assert OS_.classify_hedge('a slight decrease in aﬃnity') == 'comparative'
+    assert OS_.classify_hedge(
+        'provided no signiﬁcant increase in binding to STAT6') == 'goal_interpretation'
+    # MUTATION: without the fold these are exactly the silent failures described above.
+    assert OS_.GOAL_INTERPRETATION.search('provided no signiﬁcant increase in binding') is None
+    assert OS_.COMPARATIVE_STATEMENT.search('a slight decrease in aﬃnity') is None
+
+    # Endpoint names are read for their words and never parsed as numbers, so they take the full
+    # fold: `IC50` and `Ki` survive subscripting. 0 corpus endpoints use those forms today, so this
+    # half is prophylactic and is not claimed as a measured gain.
+    assert OS_.endpoint_names_measured_quantity('aﬃnity (Ki)') is True
+    assert OS_.endpoint_names_measured_quantity('IC₅₀') is True
+    # `units` and `value_*` must NOT be NFKC-folded: it rewrites superscript digits, and a real
+    # compound unit depends on them.
+    assert OS_._unligature('× 10−6 cm s−1') == '× 10−6 cm s−1'
+    assert OS_.units_field_is_prose('× 10−6 cm s−1') is False
+
+    corpus = _outcomes_of(_FRACTION_CORPORA['v9_3_run_export'])
+    lig = sum(1 for _u, o in corpus for k in ('quote', 'note')
+              if any(ch in str(o.get(k) or '') for ch in OS_._LIGATURES))
+    print('outcomes whose quote or note carries a ligature: %d' % lig)
+    assert lig >= 40, lig
+
+
+def test_the_comparative_class_was_swept_for_blind_spots_not_just_patched():
+    """THE SWEEP THE LEAD ASKED FOR, as a regression. An independent over-inclusive detector was
+    run over every free-text field in the run and its disagreements with the production pattern
+    triaged by hand. It found six real gaps beyond the reported ones, all of them forms the
+    literature uses constantly:"""
+    for q in ('Affinity fell slightly',                                  # motion verb
+              'displayed comparable inhibitory effects to 13a-h',        # words before `to`
+              'demonstrated similar potencies to 14',                    # plural property
+              'around 2-fold better',                                    # better/worse fold
+              'markedly more effective',                                 # `effective`
+              'the potency of analogue 19 was reduced',                  # endpoint before verb
+              'The solubility of all compounds was substantially improved'):
+        assert OS_.classify_hedge(q) == 'comparative', (q, OS_.classify_hedge(q))
+
+    # THE OTHER SIDE OF THE SWEEP, which is what keeps the widening honest. These are real corpus
+    # notes that contain a direction WORD and state no result; they must stay unclassified, or
+    # `direction_without_evidence` stops meaning anything. An unanchored `fell|rose|dropped` was
+    # tried and removed because it matched the first of them.
+    for q in ("the repair detected and dropped the stray ') '",
+              'its first numeric column lost its header',
+              'INCOMPLETE, and recorded only so the gap is visible',
+              'higher concentrations could not be tested for precipitation in the culture medium',
+              'maximally tolerated doses of 80 and 100 mg/kg respectively',
+              'Table 1 records no degradation value for the inhibitor 4'):
+        assert OS_.classify_hedge(q) is None, (q, OS_.classify_hedge(q))
 
 
 def test_every_finding_code_is_declared():
@@ -739,7 +907,7 @@ def test_corpus_direction_findings():
     # Floors, from the measured corpus. A regression that stops detecting one of these fails here.
     assert counts['both_values_censored_same_bound'] == 49, counts
     assert counts['direction_contradicts_values'] == 7, counts
-    assert counts['goal_interpretation_as_direction'] >= 8, counts
+    assert counts['goal_interpretation_as_direction'] >= 15, counts
     assert counts['endpoint_names_no_measured_quantity'] >= 215, counts
     assert counts['units_field_carries_prose'] >= 395, counts
     assert counts['units_field_is_damaged'] >= 94, counts
@@ -804,14 +972,21 @@ def test_corpus_unchanged_rows_split_into_three_evidentiary_classes():
     # RECONCILIATION WITH THE BRIEF, which gave 193 / 129 / 69. 193 is the count of rows with both
     # value STRINGS present (reproduced here as `both_strings`); only 102 of those strings are
     # commensurable, uncensored numbers, so 'has both values' and 'the values decide a direction'
-    # are different questions and the second is the one the contract can act on. 129 counted any
-    # note mentioning a comparison; this suite's classifier requires a COMPARATIVE form and finds
-    # 39, which is the number the rule can actually act on. The brief's conclusion is unchanged:
-    # most `unchanged` rows are not fabricated, and the fix must relabel, not delete.
+    # are different questions and the second is the one the contract can act on.
+    #
+    # The qualitative class was 39 while `classify_hedge` recognised only fold-changes and
+    # equivalence phrasings. Widening it to the comparatives the literature actually writes
+    # ("slightly more potent than 2", "led to a reduction in potency", "retains the potency of 6")
+    # moves 76 rows out of `neither` and into it: **115 qualitative, 174 neither**. That is the
+    # measurement that matters most for fix 2, because it is the direct count of how much of the
+    # `unchanged` population the first draft would have condemned for want of a pattern rather
+    # than for want of evidence -- 76 rows, every one of them carrying a stated comparison.
+    # The brief's conclusion is strengthened, not changed: most `unchanged` rows are not
+    # fabricated, and the fix must relabel, not delete.
     assert len(both_strings) == 193, len(both_strings)
     assert len(numeric) == 102, len(numeric)
-    assert len(qualitative) == 39, len(qualitative)
-    assert len(neither) == 250, len(neither)
+    assert len(qualitative) == 115, len(qualitative)
+    assert len(neither) == 174, len(neither)
 
 
 def test_corpus_the_known_direction_faults_this_round_would_have_caught():
@@ -846,17 +1021,24 @@ def test_corpus_the_known_direction_faults_this_round_would_have_caught():
     for uid in missed:
         print('   MISSED  %s' % uid)
     # THE MEASURED COST OF THE LEAD'S SEVERITY RULING, asserted so it cannot drift unnoticed.
-    # All 15 are detected. Making `direction_basis_missing` a warning moves 6 of them from
-    # blocking to flagging: doc_121876/e2/p0, doc_13917/e5/p1, doc_16342/e3/p15, doc_60171/e4/p6,
-    # doc_72701/e2/p9 and doc_97455/e3/p0 are each caught by that rule alone. That is the trade --
-    # 918 migration-artifact errors avoided against 6 of 15 faults no longer hard-blocked -- and
-    # it is to be revisited on the confirmation cohort, not quietly.
+    # All 15 are detected. Making `direction_basis_missing` a warning moves 5 of them from
+    # blocking to flagging: doc_121876/e2/p0, doc_13917/e5/p1, doc_16342/e3/p15, doc_60171/e4/p6
+    # and doc_72701/e2/p9 are each caught by that rule alone. That is the trade -- 911
+    # migration-artifact errors avoided against 5 of 15 faults no longer hard-blocked -- and it is
+    # to be revisited on the confirmation cohort, not quietly.
+    #
+    # IT WAS 6 OF 15 UNTIL THE LIGATURE FOLD LANDED. doc_97455/e3/p0 is the brief's own example of
+    # a hedge recorded as a direction -- "provided no significant increase in binding to STAT6" --
+    # and it reached only a warning because the packet prints `significant` with U+FB01, which hid
+    # it from `goal_interpretation_as_direction`. Folding the prose promotes it to a hard block. A
+    # known fault was escaping the rule written to catch it over a spelling accident: the strongest
+    # argument in this round for sweeping a class rather than patching the reported instance.
     assert len(caught) + len(flagged_only) == 15, (caught, flagged_only, missed)
     assert len(missed) == 0, missed
-    assert len(caught) == 9, sorted(caught)
+    assert len(caught) == 10, sorted(caught)
+    assert 'doc_97455/e3/p0' in caught, sorted(caught)
     assert sorted(flagged_only) == ['doc_121876/e2/p0', 'doc_13917/e5/p1', 'doc_16342/e3/p15',
-                                    'doc_60171/e4/p6', 'doc_72701/e2/p9',
-                                    'doc_97455/e3/p0'], sorted(flagged_only)
+                                    'doc_60171/e4/p6', 'doc_72701/e2/p9'], sorted(flagged_only)
     # The direction-specific codes must do the work; a unit finding on the same row is not a
     # direction fix and must not be allowed to count.
     DIRECTION_CODES = {'direction_contradicts_values', 'unchanged_outside_tolerance',
