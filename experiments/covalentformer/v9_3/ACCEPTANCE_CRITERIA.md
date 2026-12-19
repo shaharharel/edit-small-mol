@@ -91,3 +91,66 @@ performance for the fresh 50, reported independently and never pooled with the p
 - Rationale applicability below 40% per parent-episode -- at which point the reasoning cannot be
   attached to individual edits and the primary learning task is not supported by this corpus,
   whatever the yield.
+
+---
+
+# AMENDMENT 1 — 2026-12-19, recorded BEFORE any applicability verdict was read
+
+The original criteria above are preserved verbatim in `ACCEPTANCE_CRITERIA.v1.frozen.md`
+(sha256 prefix `42ef3cc83e12cefb`). This amendment was written while the applicability audit was
+still running and **before any of its verdicts were inspected**, so it cannot have been tuned to the
+result. Three corrections, all raised by the external reviewer, all accepted.
+
+## A1.1 — the 9.4/paper baseline is PROVISIONAL, not a comparator
+
+The v9.2 figure of 9.4 validated reasoning-bearing pairs/paper (25.34 x 37.0%) was computed under
+eligibility criteria that **did not include a pair-level rationale applicability test**, because no
+such test existed. v9.3's eligibility will include one. Comparing them directly would compare two
+different definitions and would flatter v9.2.
+
+**Correction:** both versions are recomputed under the SAME final eligibility definition, including
+applicability, once that definition is fixed. The v9.2 applicability rate is measurable
+retrospectively on the frozen cohort -- the audit now running does exactly that -- so a like-for-like
+baseline is obtainable and will be computed before any PASS/FAIL judgement.
+
+**The PASS threshold of 11.0/paper is therefore SUSPENDED until the common definition exists.** It
+will be restated as a ratio against the recomputed v9.2 baseline (>= +17%), not as an absolute count,
+because the absolute count depends on a definition that is still being fixed.
+
+**A lower yield at substantially higher quality is a SUCCESSFUL outcome**, and the primary metric
+must not be read in a way that punishes it. If applicability filtering cuts yield while raising the
+share of pairs whose rationale genuinely explains the edit, that is the instrument working.
+
+## A1.2 — the automatic <40% termination rule is WITHDRAWN
+
+The original criteria said applicability below 40% per parent-episode would end the project. That
+was wrong, for a reason I should have seen: **low aggregate applicability is most likely an artifact
+of systematic enumeration, which is a SELECTION problem with a straightforward fix, not a property of
+the literature.** If explicitly discussed pairs show high applicability and systematically enumerated
+pairs show low applicability, the corpus supports the learning task and the remedy is to filter or
+down-weight enumerated pairs -- not to abandon it.
+
+**Correction:** applicability is reported SEPARATELY for `explicitly_discussed` and
+`systematically_enumerated` pairs, and separately per pair and per parent-episode, before any
+go/no-go reading. No aggregate applicability number triggers termination. The audit sample was
+already stratified on exactly this axis (34 explicitly discussed, 91 enumerated across 9 strata), so
+the split is available without re-sampling.
+
+A no-go remains possible, but only on the DISAGGREGATED result: if applicability is low even among
+explicitly discussed pairs, the reasoning cannot be attached to individual edits by selection, and
+that would be decisive. The aggregate alone is not.
+
+## A1.3 — leakage reported both ways, with the yield cost
+
+Criterion 5 originally specified assessment only after excluding degree-of-freedom-collapse pairs
+(homologous series, stereo-inversion sets). Reporting only the filtered number hides how much data
+the filter costs.
+
+**Correction:** leakage is reported BOTH before and after the exclusion, **with the number and share
+of pairs the exclusion removes**, plus the full sensitivity band. The <= 10% threshold is preserved
+and applies to the open-ended subset, as originally written.
+
+## A1.4 — what did NOT change
+The primary metric itself (independently validated, reasoning-bearing, usable examples per paper),
+the 50/50 cohort design, the 20 duplicates, fresh blind extractors, no mid-run instruction changes,
+paper-clustered confidence intervals, and secondary criteria 1-4 and 6-11 are unchanged.
