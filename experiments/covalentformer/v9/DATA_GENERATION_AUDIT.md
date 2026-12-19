@@ -2523,3 +2523,40 @@ what does not get a compound_record. The loss therefore falls preferentially on 
 the paper's own stated reasoning -- the opposite of random. Recorded as the mechanism behind the
 selection effect noted earlier: what survives extraction is systematically less design-like than
 what the paper argues.
+
+### E35-bis — the missing design parent costs the paper's MOST INFORMATIVE pair, including its failures
+
+Duplicate reader d01, unprompted, on 5 papers: "in 3 of 5 papers the single most informative pair was
+lost to a missing design parent, not to packet text damage."
+
+The sharpest case: doc_46752. Compound **7** is absent from `compound_labels`, so the pair 7->8
+cannot be recorded -- and **8 is the paper's ONE clear failure**, the only compound that did not
+inhibit the effector caspases. *The most valuable negative pair in the paper is unrecordable for want
+of one label.*
+
+This sharpens E35. The loss is not merely non-random (falling on design parents); it falls hardest on
+**stated failures and stated comparisons**, which are the scarcest and most valuable records in the
+corpus -- a design model needs to learn what did not work, and those are precisely the compounds a
+paper does not carry forward and therefore ChEMBL may not register.
+
+d01's recommendation, which matches E35's diagnosis: **widen the label set to the compounds the prose
+names as parents**, not only the assayed set.
+
+### D47 — regioisomer MIXTURES can never be pairs under rule 6, and organofluorine papers are full of them
+
+doc_46752 assays 10+11, 13+14, 16+17, 21+22, 31+32, 34+35 as inseparable mixtures. Rule 6 excludes
+them correctly (a mixture is not a molecule), but that cost 5 further named conversions in one paper,
+and e00 reported the same shape earlier in the run. Recurring and structural, not incidental. No
+action proposed: the rule is right. Recorded so the yield loss is attributed to chemistry rather
+than to a defect.
+
+### E36 — quote verification against the checker's `_norm` is pure overhead, and it is the SECOND biggest cost sink
+
+d01: "Quote verification against the checker's _norm (line-break hyphens, non-overlapping re.sub,
+page footers splitting sentences) was the second biggest sink and is pure overhead -- a packet that
+preserved sentence boundaries would remove most of it."
+
+Combines with D42 (two `_norm` defects) and D44 (ASCII transliteration in quote fields). Three
+independent cost reports now point at the same place: **the quote-checking layer, not the science.**
+A v9.3 packet that preserved sentence boundaries plus the three `_norm` fixes would remove a
+measurable fraction of external extraction cost without touching the contract's semantics.
