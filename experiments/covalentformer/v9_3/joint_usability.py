@@ -22,8 +22,10 @@ def sc(v):
     if isinstance(v,(int,float)): return str(v)
     if isinstance(v,str): return v.strip().lower() or None
     if isinstance(v,dict):
-        for k in ('verdict','value','class','label','result'):
+        for k in ('verdict','value','class','label','result','overall','status'):
             if isinstance(v.get(k),str): return v[k].strip().lower()
+        if isinstance(v.get('correct'),bool):
+            return 'correct' if v['correct'] else 'incorrect'
     if isinstance(v,list) and v: return sc(v[0])
     return None
 

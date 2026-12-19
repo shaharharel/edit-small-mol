@@ -12,6 +12,8 @@ axis (a defect reported by any reader is a defect). Reader disagreement is prese
 the readings file and reported separately as agreement, never averaged away.
 """
 import collections, csv, glob, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_normalise import verdict as _verdict, numeric as _numeric
 
 AUDIT='data/v9_3_audit200'
 POP={'fresh__predicted_faulty':68,'fresh__predicted_clean':1326,
@@ -37,34 +39,11 @@ DEFECT={
 }
 
 def sc(v):
-    if isinstance(v,bool): return str(v).lower()
-    if isinstance(v,(int,float)): return str(v)
-    if isinstance(v,str): return v.strip().lower() or None
-    if isinstance(v,dict):
-        for k in ('verdict','value','class','label','result','overall'):
-            if isinstance(v.get(k),str): return v[k].strip().lower()
-        return None
-    if isinstance(v,list) and v: return sc(v[0])
-    return None
+    """Delegates to the strict shared normaliser: an unknown shape RAISES."""
+    return _verdict(v)
 
 def numeric_fields(r):
-    """Return (values, units, direction) each in {ok, bad, unknown} -- nested or flat."""
-    nc=r.get('numeric_check')
-    out={'values':'unknown','units':'unknown','direction':'unknown'}
-    if isinstance(nc,dict):
-        for k,v in nc.items():
-            kl=k.lower(); s=sc(v)
-            tgt=('values' if 'value' in kl else 'units' if 'unit' in kl
-                 else 'direction' if 'direction' in kl else None)
-            if not tgt: continue
-            if s in ('true','correct','ok'): out[tgt]='ok'
-            elif s in ('false','incorrect','wrong'): out[tgt]='bad'
-            elif s in ('unverifiable','unknown','none',None): out[tgt]='unknown'
-    elif nc is not None:
-        s=sc(nc)
-        v='ok' if s in ('true','correct','ok') else 'bad' if s in ('false','incorrect','wrong') else 'unknown'
-        out={'values':v,'units':v,'direction':v}
-    return out
+    return _numeric(r)
 
 def main():
     readings=[]
