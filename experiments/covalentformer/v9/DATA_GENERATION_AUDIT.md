@@ -3566,3 +3566,61 @@ not "systematic" (not most papers) and not "rare" (not two cases): it affects **
 costs those papers their design parents specifically -- the highest-value pairs. Label recovery
 therefore stays in v9.3, and the benchmark's missing-label recall of 0.00 understates the work done,
 because C3's 13-label ground truth covers only 2 papers while the real population is 94 labels in 15.
+
+### E56 — molecular identity correction layer: 6/7 faulty papers caught, and the formula channel is not usable alone
+
+`experiments/covalentformer/v9_3/correction_layer.py`, run over all 100 papers.
+
+**Recall against the 13 adjudicated contradictions (E39):**
+
+| | result |
+|---|---|
+| label directly flagged | 6/13 |
+| endpoint inside a flagged paper | **11/13** |
+| **papers holding a known fault** | **6/7** |
+
+**The sweep independently reproduced BOTH validators' paper-level findings by mechanical signal
+alone** -- doc_21491's compounds 36/37/38 all flagged with the SAME delta `{O:+1, H:-2}`, which is
+exactly a lost amide carbonyl, and doc_13145 caught by a printed-D/L-sequence vs CIP-multiset mirror
+test. That is the strongest evidence yet for the paper-level-sweep design over per-compound checks:
+the shared delta IS the signal, and no per-compound audit can see it.
+
+**The two misses are both honest and were not forced:**
+- **doc_15485** (Oic -> indoline, 6 H): the packet prints no formula for a label that is a peptide
+  SEQUENCE. Not mechanically detectable.
+- **doc_112668**: the fault is argued from the synthesis route ("hydrolysis cannot touch a remote
+  stereocentre"); no printed descriptor contradicts the mapping.
+
+**PRECISION, hand-checked on 17 findings -- the important negative result:**
+- **Duplicate-structure channel: 6/8 true positives.** The best channel, and again something
+  per-compound auditing cannot see: doc_8136 has four Table VI labels on one molregno; doc_17443 maps
+  "42 (isomer A)" and "43 (isomer B)" to the same record.
+- **Formula / shared-shape channel: 3 true, 5 false, 1 unresolved.** The failures are overwhelmingly
+  PDF text-layer artifacts, not ChEMBL faults -- a middot read as a digit
+  (`C22H23N3O2.1.25H2O` -> `O23`), formulas hyphenated across line breaks (`C21H24N4- OS`, which
+  actually MATCHES), `Cl` read as `CI`, and formulas belonging to intermediates in the same
+  paragraph. Even after adding OCR re-reading, counterion/adduct decomposition and bibliography
+  stripping (a `(20)` in a reference list was being read as compound 20), the residue is mostly
+  noise. **Consequence: formula-only papers are tiered `review` and NEVER auto-quarantined.**
+
+**28 of 100 papers flagged** (13 strong, 15 review) -- a reviewable load, not a dragnet, which was the
+stated bar.
+
+**wsB found and fixed a FALSE POSITIVE of its own, worth recording because of its size:** an earlier
+version compared SALT-STRIPPED parents and reported 15 duplicates in doc_16893. ChEMBL correctly
+stores `...cc1` and `...cc1.[Zn]` as different records; `FragmentParent` had removed the zinc. That
+single defect accounted for 30 flagged labels and ~35 spurious pair quarantines. The duplicate test
+now compares structures AS DEPOSITED, and counterion/metal-only collisions are reported separately
+and never quarantine. **This is the same class of error as my own stereo_class bug (E44): a
+normalisation applied before a comparison that the comparison should not have been normalised for.**
+
+**Quarantine, per the already-fixed decisions:** 244 of 2,534 pairs carry any record -- 189
+`quarantine_pair`, 21 `review_queue`, 16 `normalise_only`, 13 generation-training-only, **5
+`exclude_from_primary_training`** (both identities contradicted). 21 spurious tautomer edits
+normalised with originals preserved in their own fields. 2 pairs correctly blocked by the `7l`/`7L`
+case collision returning no structure rather than a guess. No label blacklists; nothing mutates the
+answer key or the frozen cohort. `verify_series_consistency.py` left untouched and unwired, per the
+standing decision that it ranks rather than classifies.
+
+**Could not verify:** whether the 9 new strong candidates are real beyond the 8 checked by hand;
+doc_17246's `{O:+2}` shape across 3 labels remains unresolved.
