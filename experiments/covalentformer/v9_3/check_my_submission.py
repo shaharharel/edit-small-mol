@@ -247,7 +247,15 @@ def main():
     # with an AttributeError when the checker was run without a task file -- which is exactly
     # how an extractor checks a draft before the packet is to hand.
     task = task if isinstance(task, dict) else {}
-    labels = set(task.get('compound_labels') or []) if task else None
+    # F1 (preflight 3, BLOCKING): packet_repair.py mines compounds that sit BELOW ChEMBL's label
+    # floor -- the prose-named design PARENTS that 15% of packets lack entirely (E55) -- and writes
+    # them to `compound_labels_mined`. Reading only `compound_labels` made the checker hard-ERROR on
+    # the very labels the repair had just rescued ("before='1' is not in compound_labels"), so an
+    # extractor could not use the repaired packet at all. Mined labels are accepted as valid, and
+    # flagged in a warning so their weaker provenance (paper text, not ChEMBL) stays visible.
+    _chembl_labels = set(task.get('compound_labels') or []) if task else None
+    _mined_labels = set(task.get('compound_labels_mined') or []) if task else set()
+    labels = (_chembl_labels | _mined_labels) if _chembl_labels is not None else None
     amb = set(task.get('ambiguous_labels') or []) if task else set()
     text = (task.get('paper_text') or '') if task else None
     tbl_rows = (task.get('tables') or []) if task else []
@@ -414,6 +422,10 @@ def main():
                              % (w, side, lab))
                 if not lab:
                     E.append('%s: %s is empty (rule 6).' % (w, side))
+                elif _mined_labels and lab in _mined_labels and lab not in (_chembl_labels or set()):
+                    W.append('%s: %s=%r comes from compound_labels_mined (recovered from the paper '
+                             'text below ChEMBL\'s label floor), not from ChEMBL. Accepted; its '
+                             'structure may be unresolvable downstream (rule 6).' % (w, side, lab))
                 elif labels is not None and lab in labels:
                     pass  # the task itself supplies labels like '112, 4-Cl' and '193; Table S1
                           # R98C3-8'. Rejecting those as a range or plural makes the contract

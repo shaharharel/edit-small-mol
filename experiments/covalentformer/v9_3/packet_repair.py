@@ -1400,6 +1400,51 @@ def main():
             'min_coverage': min([d['coverage_by_repair'] for d in dropped], default=None),
             'detail': sorted(dropped, key=lambda d: d['coverage_by_repair']),
         },
+        # WHAT THE GUARD COST. The rebuild alone leaves 0 watermark-bearing tables; a kept
+        # original whose watermark cleanup would demote it out of `usable` is kept dirty rather
+        # than lost, so that count is not 0 any more. Named, counted, and not rounded away.
+        'traded_away': {
+            'watermark_bearing_shipped': report['tables']['watermark_bearing_merged'],
+            'watermark_bearing_rebuilt_alone': report['tables']['watermark_bearing_new'],
+            'packets': [{'task_id': p['task_id'],
+                         'n_watermark_bearing': p['tables']['watermark_tables_merged'],
+                         'n_cleaning_reverted': p['tables']['cleaning_reverted']}
+                        for p in per if p['tables']['watermark_tables_merged']],
+            'note': ('a watermark-bearing table kept usable is better evidence than a stub with '
+                     'the banner removed; both are reachable, the v9.2 form in tables_original'),
+        },
+        # MEASURED, 2026-12-19, over all 100 packets, scored with packet_benchmark.py. Recorded
+        # so the choice of keep policy is auditable and so re-deciding it does not need the runs
+        # again. Reproduce with:
+        #   python experiments/covalentformer/v9_3/packet_repair.py --keep-original <policy> \
+        #       --out <dir> --report <f> --guard-report <f>
+        'policy_comparison': {
+            'none (rebuild alone)': {'usable_shipped': 219, 'packets_losing_usable': 5,
+                                     'note': 'guard FAILS, exit 2; 5 not 12 because reinstating '
+                                             'split_side_by_side already fixed 7 of the 12'},
+            'usable (shipped)': {'usable_shipped': 297, 'packets_losing_usable': 0,
+                                 'existence_recall': 0.14, 'table_recall': '14/27',
+                                 'row_recall': '122/222', 'value_column_recall': '14/14',
+                                 'object_precision': 0.3922, 'objects': 102,
+                                 'watermark_objects': 1},
+            'usable+lost': {'usable_shipped': 298, 'packets_losing_usable': 0,
+                            'existence_recall': 0.14, 'table_recall': '14/27',
+                            'row_recall': '122/222', 'value_column_recall': '14/14',
+                            'object_precision': 0.3846, 'objects': 104,
+                            'watermark_objects': 2},
+            'any': {'usable_shipped': 298, 'packets_losing_usable': 0,
+                    'existence_recall': 0.14, 'table_recall': '14/27',
+                    'row_recall': '122/222', 'value_column_recall': '14/14',
+                    'object_precision': 0.3846, 'objects': 104, 'watermark_objects': 2},
+            'verdict': ('usable wins: the two wider policies buy no extra recall at all and cost '
+                        'object precision (0.3922 -> 0.3846) and one more watermark-bearing '
+                        'object, because what they add are stubs the cohort definition already '
+                        'calls unreadable. They stay reachable in tables_original.'),
+            'also_measured': ('coverage over CELLS instead of labelled rows kept 104 of the 134 '
+                              'v9.2 usable tables as unique content against 76 for rows -- about '
+                              'one redundant copy per packet, nearly all of them artefacts of '
+                              'the rebuild re-cutting column gutters. Rows are the unit used.'),
+        },
         'per_packet': [
             {'task_id': p['task_id'],
              'usable_original': p['tables']['usable_old'],
@@ -1428,6 +1473,12 @@ def main():
                 'v92_floor': {'existence_recall': 0.04, 'table_recall': '4/27',
                               'row_recall': '39/222', 'value_column_recall': '3/4',
                               'object_precision': '6/48'},
+                'prior_repaired_build': {'note': ('the repair before this guard: 12 packets '
+                                                  'below their starting usable-table count'),
+                                         'existence_recall': 0.13, 'table_recall': '13/27',
+                                         'row_recall': '104/222',
+                                         'value_column_recall': '13/13',
+                                         'object_precision': 0.3838, 'objects': 99},
                 'shipped': {
                     'existence_recall': b['existence_recall'],
                     'table_recall': '%d/%d' % (round(b['table_recall']

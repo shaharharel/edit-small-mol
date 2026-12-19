@@ -127,6 +127,7 @@ PAIR_COLS = ['paper_id', 'doi', 'title', 'year', 'journal', 'episode_id', 'pair_
              'objective_text', 'objective_quote', 'hypothesis_text', 'hypothesis_quote',
              'strategy_text', 'strategy_quote', 'constraints_text', 'constraints_quote',
              'n_levels_populated',
+             'pair_basis', 'naming_convention',
              'parent_basis', 'direction_basis', 'intent_pair_link', 'intent_pair_link_quote',
              'enumeration_class', 'change_quote', 'mechanism_quote', 'pair_evidence',
              'pair_source', 'table_ref', 'figure_scope',
@@ -180,6 +181,11 @@ def export_pairs(records, meta, keyidx, out_csv):
                     'parent_smiles': bs, 'product_smiles': as_,
                     'parent_smiles_resolved': bool(bs), 'product_smiles_resolved': bool(as_),
                     'n_levels_populated': sum(1 for L in LEVELS if lvl_text(ep.get(L))),
+                    # F6 (preflight 3): pair_basis is the ONE field v9.3 adds (rule 4e). It was
+                    # absent from PAIR_COLS and from the row builder, and DictWriter uses
+                    # extrasaction='ignore', so it was dropped silently and never reached a reviewer.
+                    'pair_basis': p.get('pair_basis'),
+                    'naming_convention': p.get('naming_convention'),
                     'parent_basis': p.get('parent_basis') or ep.get('parent_basis'),
                     'direction_basis': p.get('direction_basis') or ep.get('direction_basis'),
                     'intent_pair_link': p.get('intent_pair_link'),

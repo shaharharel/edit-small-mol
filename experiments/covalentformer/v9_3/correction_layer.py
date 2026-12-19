@@ -939,10 +939,25 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
         if any((paper, lab) in ambiguous for lab in (pl, cl)):
             reasons.append("identity_materially_ambiguous__source_conflict")
             scope = scope or "quarantine_pair"
+        # F4 (preflight 3): this used to lowercase the pair's labels and test membership of the
+        # case-colliding GROUP, so BOTH `7l` and `7L` matched and both pairs were quarantined --
+        # under a reason whose own name asserts no structure was returned. But the label index
+        # resolves each of them EXACTLY to its own distinct structure, and the export carries both.
+        # The quarantine must fire only when the lookup actually FAILED to resolve, which is the
+        # condition the reason names. Resolved-despite-collision pairs are flagged, not discarded.
         grp = collide.get(paper) or set()
-        if pl.lower() in grp or cl.lower() in grp:
-            reasons.append("label_case_collision__no_structure_returned")
-            scope = scope or "quarantine_pair"
+        _collides = pl.lower() in grp or cl.lower() in grp
+        if _collides:
+            # "did the lookup resolve" is answered by the exported row itself: the export's
+            # smiles_for() returns None on an ambiguous collision and refuses to guess, so an
+            # empty SMILES cell IS the unresolved case.
+            _unresolved = [c for c in ("parent_smiles", "product_smiles")
+                           if not str(r.get(c) or "").strip()]
+            if _unresolved:
+                reasons.append("label_case_collision__no_structure_returned")
+                scope = scope or "quarantine_pair"
+            else:
+                reasons.append("label_case_collision__resolved_exactly__no_action")
         tier_lab = swept.get(paper)
         if tier_lab and (pl in tier_lab[1] or cl in tier_lab[1]):
             reasons.append("sweep_flagged_identity__tier_%s" % tier_lab[0])

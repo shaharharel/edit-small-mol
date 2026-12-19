@@ -350,3 +350,53 @@ reported.
 
 **Standing rule, extending Amendment 3's:** no criterion is pre-registered unless it can be FAILED by
 a plausible result. Three of mine could not be.
+
+---
+
+# AMENDMENT 5 — 2026-12-19: paired-comparison and target-reporting corrections
+
+## A5.1 — a baseline of 0% or 100% does NOT make a paper uninformative. My claim was wrong
+Amendment 4 said "papers where both versions yield 0, or both yield 100%, contribute nothing to a
+paired comparison, and 53 of 60 papers sit at one extreme or the other." **The parenthetical was
+right and the headline inference was wrong, and I stated it in the misleading order.** What makes a
+paper uninformative is that its v9.2 and v9.3 values are EQUAL -- not that its v9.2 value is extreme.
+A paper at 0% under v9.2 that reaches 50% under v9.3 is the single most informative kind of
+observation we can get, and under my framing it would have been dismissed before being measured.
+
+**Restated: compute the actual within-paper difference for every one of the 50 existing papers.**
+No paper is excluded, screened out, or down-weighted on the basis of its v9.2 value. The
+discordant-paper count is an OUTPUT of the comparison -- reported after the fact to characterise the
+effective sample size -- never a filter applied before it.
+
+## A5.2 — the original scientific targets are preserved and reported against explicitly
+Amendments 3 and 4 progressively loosened criteria to the point where little could fail. Targets are
+restored as targets. For EACH original criterion the report states:
+
+1. the point estimate,
+2. its paper-clustered confidence interval,
+3. and a verdict in exactly one of three words: **MET** (the interval lies wholly on the good side of
+   the target), **MISSED** (wholly on the bad side), or **UNCERTAIN** (the interval spans it).
+
+`UNCERTAIN` is a real, reportable outcome and is not to be presented as a pass, a fail, or a reason
+to move the target. v9.2 reference: leakage 12.8% [5.1-19.8%] against a <=10% target is
+**UNCERTAIN** -- which is the honest verdict I should have given instead of first "FAILS" (E43) and
+then a near-unfailable restatement (Amendment 3).
+
+## A5.3 — v9.2 and v9.3 must BOTH be independently audited, under identical definitions
+**Audited v9.3 quality must never be compared against an unaudited v9.2 proxy.** Every v9.2 quality
+figure in this campaign comes from the 100-pair validation sample, independently scored on five axes;
+the applicability figure comes from the separate 125-item audit (E47/E47-bis). The v9.3 side must be
+audited the same way, on the same axes, with the same rubric, before any paired number is reported.
+
+Concretely, and checkable before launch:
+- The 200-pair joint audit samples from BOTH cohorts, scoring every axis on the same records.
+- For the 50 existing papers the audit must cover **both** their v9.2 records and their v9.3 records,
+  so the paired delta is audited-vs-audited. A v9.2 figure carried over from the earlier sample is
+  usable only where the SAME pairs are re-audited under the v9.3 rubric.
+- v9.2 applicability must be joined to the v9.2 cohort before eligibility is recomputed, or the two
+  sides use different eligibility definitions -- which is the error Amendment 1 was written to stop.
+- Both sides go through `score_all.py`, whose test already asserts reconciliation with E46 to 0.1pp.
+
+**If a v9.2 counterpart for a given pair was never independently audited, that pair is reported as
+unpaired and excluded from the paired statistic, with the count stated.** It is not back-filled with
+a proxy.
