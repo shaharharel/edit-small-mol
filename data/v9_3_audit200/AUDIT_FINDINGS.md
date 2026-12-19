@@ -625,3 +625,55 @@ carried forward. The 98%-applicable / 79%-firm band stays UNAVAILABLE, not corre
 exists on 0 of 2,534 v9.2 pairs.
 
 **Workstreams A (audit reconciliation) and E (export integrity) are ACCEPTED and CLOSED.**
+
+## A-38 — CORRECTION to A-14 and to a03's warning: whole-span quote checking produces ZERO false fabrication calls
+a03 warned that *"automated quote checking will produce false fabrication calls"* because packet
+linearisation splices page furniture and whole table dumps into the middle of real sentences, and
+recommended checking sentence by sentence, never whole-span. I relayed that into workstream C's brief
+as a requirement.
+
+**Workstream C measured it and the warning is wrong.** Whole-span containment produces **0 false
+fabrication calls across all 756 audited spans.** The contamination a03 correctly observed does not
+break containment, because the spliced furniture sits *inside* a span that still contains its source
+text.
+
+**The real defect is the opposite shape**, and C built the right check for it: `quote_contamination()`
+catches the **20 spans (2.6%) that PASS containment while being unusable** -- doc_13344's ~2,500-character
+`change_quote` of table dump, ISSN line, copyright and running head wrapped around two genuine sentences
+is the exemplar. A span can be fully verbatim and still be garbage.
+
+So both sentence-level and whole-span are now reported side by side, and the operational fix is a
+contamination measure rather than a containment measure. a03's observation was right; its inference
+about what would go wrong was not, and mine was wrong for repeating it without measuring.
+
+## A-39 — table loss accounts for EVERY direction fault it could: 13 of 15, with 2 true negatives
+Workstream C, measuring each record's source table from that auditor's own `numeric_check.paper_prints`:
+
+**13 of the 15 adjudicated wrong directions sit on a paper whose source table the detector flags** --
+seven vector, six raster: doc_121876/e2/p0, doc_122084/e3/p3, doc_124288/e3/p1, doc_129493/e3/p4 and
+/e3/p5, doc_13917/e3/p3 and /e5/p1, doc_16342/e3/p15, doc_45103/e1/p0, doc_57816/e15/p0,
+doc_60171/e4/p6, doc_72701/e2/p9, doc_97455/e3/p0.
+
+**The 2 unflagged are TRUE NEGATIVES, not misses.** doc_13344's Table 1 is in the text layer (889
+in-region words, 85 numeric, 40 shipped rows), and a08's and a03's own notes place both faults in
+`strategy_text` -- an amino-versus-carboxyl error -- not in a lost table. **So A-14's causal claim is
+confirmed and sharpened: table loss accounts for every direction fault it could account for.** The
+earlier "9 of 15" I put in C's brief is superseded upward.
+
+Corpus-wide: **107 tables lost -- 71 raster, 36 vector -- across 45 of 100 papers.** A further 49 sit in
+an `inconclusive` bucket that raises no directive and is explicitly NOT a loss claim.
+
+**Detection is a CONJUNCTION, and that is the finding.** Neither signal works alone: image fraction
+alone false-positives (doc_97455 T4 at 0.299, doc_113700 T4 at 0.395), drawing count alone
+false-positives (doc_126343 T3 with 251 objects over 51 usable rows, doc_13344 T5 with 308,
+doc_122084 T1 with 373). A table is claimed lost only when its body is **absent from the packet** AND
+the geometry explains why -- which is why 45% matches the auditors' own per-paper prevalence without
+having been fitted to it.
+
+**Body-absence is a DATA-ROW test, not the parser's own `classification`.** doc_121876 ships a 15-row
+object marked "usable" whose cells are the ACS watermark (`article-pdf/13/2/188/...`, `by`,
+`BAR-ILAN`, `14`). Trusting the classification would have inflated the recovery figure.
+
+Render cost, measured on CPU over 100 papers: **304 ms/paper cold** (228 ms diagnose + 76 ms render),
+0 ms render warm. **Extrapolated to 3,000 papers: ~15 min CPU, ~1.4 GB at 200 dpi.** This fills the
+`f_render` input workstream H left open in the production cost model.
