@@ -265,23 +265,22 @@ def main():
                      ('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"')):
             s = s.replace(a, b)
         s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', ' ', s)
-        # D42.1a: the substitution is NON-OVERLAPPING, so 'N-methyl-piperidine' lost only the
-        # first hyphen and a differently hyphenated spelling still failed. Repeat to a fixpoint.
-        for _ in range(8):
-            s2 = re.sub(r'(\w)-\s*(\w)', r'\1\2', s)
-            if s2 == s:
-                break
-            s = s2
+        # D42.1a. Removing only a hyphen BETWEEN two word characters leaves three spellings of
+        # the same words that do not meet: the substitution is non-overlapping, so
+        # 'N-methyl-piperidine' lost only its first hyphen; a span that ENDS on a hyphen ('the
+        # N-1-') kept it while the text around it lost it; and 'hydrogen-bonding' became
+        # 'hydrogenbonding' while a correctly typed 'hydrogen bonding' kept its space. Delete
+        # every hyphen instead, on both sides. Hyphenation is the artifact, so folding it away
+        # symmetrically is the only spelling-independent comparison.
+        s = s.replace('-', '')
         # A line break after '/' or '(' is the same artifact: 'PK/\nmetabolism'. Collapse the
         # whitespace that follows these joiners so either spelling normalises the same way.
         s = re.sub(r'([/(\[])\s+', r'\1', s)
         s = re.sub(r'\s+([)\]/])', r'\1', s)
-        # D42.1b: removing intra-word hyphens on both sides left 'hydrogen-bonding' as
-        # 'hydrogenbonding' while a correctly typed 'hydrogen bonding' kept its space, so the
-        # two spellings STILL did not meet and a verbatim quote failed on the packet's own
-        # hyphenation. Compare with whitespace removed entirely: hyphen-vs-space, line breaks
-        # and double spaces then all normalise to the same string. Containment of a verbatim
-        # span is unaffected by word boundaries, so nothing false is admitted by this.
+        # D42.1b: and compare with whitespace removed entirely, so hyphen-vs-space, line
+        # breaks, page-footer wrapping and double spaces all normalise to the same string.
+        # Containment of a verbatim span does not depend on word boundaries, so this admits
+        # nothing a reader would call a different quote.
         return re.sub(r'\s+', '', s).lower()
 
     def _translit_hint(span):

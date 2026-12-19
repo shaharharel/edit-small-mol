@@ -285,30 +285,30 @@ def split_fused_number(tok):
     for i in range(1, len(tok)):
         if tok[i] != '.':
             continue
-        # the split puts the '.' at the head of the right-hand number's integer part, i.e. the
-        # right number begins at the last digit run before this dot
-        j = i - 1
-        while j > 0 and tok[j - 1].isdigit():
-            j -= 1
-        left, right = tok[:j], tok[j:]
-        if not left or not right or left.endswith('.') or '.' not in right:
-            continue
-        try:
-            lv, rv = float(left), float(right)
-        except ValueError:
-            continue
-        ldp = len(left.split('.')[-1]) if '.' in left else 0
-        rdp = len(right.split('.')[-1]) if '.' in right else 0
-        conf, why = 'weak', []
-        if ldp == rdp and 0 < lv < rv:
-            conf = 'strong'
-            why.append('equal decimal precision and ascending')
-        elif 0 < lv < rv:
-            conf = 'medium'
-            why.append('ascending')
-        else:
-            why.append('not ascending')
-        cands.append({'left': left, 'right': right, 'confidence': conf, 'why': '; '.join(why)})
+        # The right-hand number's integer part is some SUFFIX of the digit run before this dot,
+        # and nothing in the string says how long: `0.020.17` splits as 0.02|0.17, 0.0|20.17 or
+        # 0.|020.17. Enumerating every suffix is what makes the uniqueness test meaningful --
+        # taking only the whole run found no candidate at all on the cohort's 95 fused numerics.
+        run = i - 1
+        while run > 0 and tok[run - 1].isdigit():
+            run -= 1
+        for j in range(i - 1, run - 1, -1):
+            left, right = tok[:j], tok[j:]
+            if not left or not right or left.endswith('.') or '.' not in right:
+                continue
+            try:
+                lv, rv = float(left), float(right)
+            except ValueError:
+                continue
+            ldp = len(left.split('.')[-1]) if '.' in left else 0
+            rdp = len(right.split('.')[-1]) if '.' in right else 0
+            if ldp == rdp and 0 < lv < rv:
+                conf, why = 'strong', 'equal decimal precision and ascending'
+            elif 0 < lv < rv:
+                conf, why = 'medium', 'ascending but the two sides differ in precision'
+            else:
+                conf, why = 'weak', 'not ascending'
+            cands.append({'left': left, 'right': right, 'confidence': conf, 'why': why})
     best = [c for c in cands if c['confidence'] == 'strong']
     if len(best) == 1:
         best[0]['unique_strong'] = True
@@ -568,6 +568,28 @@ def grid_score(tab):
     return s
 
 
+PROSE_CELL = re.compile(r'^(?=(?:\S+\s+){4,}\S)(?=[^\d]*$).{25,}$')
+
+
+def grid_quality(tab):
+    """Selection score: table-shaped rows, less a penalty for rows that are really prose.
+
+    The penalty is what stops a full-width read from winning by sheer size when what it added was
+    the neighbouring column's paragraphs. A prose cell is >=5 words, >=25 chars and carries no
+    digit -- a SAR cell almost always carries one.
+    """
+    prose = sum(1 for r in tab if any(c and PROSE_CELL.match(c.strip()) for c in r))
+    return grid_score(tab) - 0.5 * prose
+
+
+# The width-selection score. Switchable only so the two candidates could be MEASURED against
+# each other on the 100-packet cohort rather than argued about. MEASURED over the 100 packets:
+# plain label-row counting ('score') gives 212 usable tables and 173 stubs; subtracting a prose
+# penalty ('quality') gives 175 and 188, because the penalty also fires on a real table's header
+# and footnote rows. 'score' wins, so prose contamination is REPORTED instead of penalised.
+SELECT = grid_score
+
+
 def build_grid(rws, xa, xb):
     """Try several gutter thresholds and keep the grid that reads most like a table."""
     best, best_s = None, -1
@@ -685,20 +707,34 @@ def recover_tables(path):
                 # widen first, then let the words decide
                 wide = [w for w in words if cy1 - 1 <= w[1] and w[3] <= ylim]
                 wide = drop_watermark_words(wide)
-                rws_wide = merge_continuations(rows_from_words(wide))
-                # THE WORDS DECIDE, not the caption box. A wide caption block is not evidence
-                # of a wide table: one packet's Table 3 is a narrow right-column grid under a
-                # caption whose bbox spans the page, and trusting the box merged the left
-                # column's prose into the grid.
-                full = straddles_mid(rws_wide, page)
-                if full:
-                    xa, xb, reg = R.x0, R.x1, wide
-                else:
-                    xa, xb = (R.x0, mid) if cap_mid < mid else (mid, R.x1)
-                    reg = [w for w in wide if w[0] >= xa - 2 and w[2] <= xb + 2]
-                kept, cut = truncate_at_gap(merge_continuations(rows_from_words(reg)))
-                if cut:
-                    reg = [w for r in kept for w in r]
+                # THE GRID DECIDES. Both widths are built and the one that reads more like a
+                # table is kept. Every geometric shortcut tried here was wrong on real pages: the
+                # caption's bbox is wide even above a narrow table; rows are grouped by baseline
+                # across the page, so on a two-column page every row holds words left and right
+                # of the mid; and left-column prose reaches into the mid gutter. Scoring the
+                # OUTCOME -- rows carrying a compound label and at least two further cells --
+                # needs no such guess and is the same number the report measures.
+                cands = []
+                for is_full in (False, True):
+                    if is_full:
+                        xa_, xb_ = R.x0, R.x1
+                        reg_ = wide
+                    else:
+                        xa_, xb_ = (R.x0, mid) if cap_mid < mid else (mid, R.x1)
+                        reg_ = [w for w in wide if w[0] >= xa_ - 2 and w[2] <= xb_ + 2]
+                    kept, cut = truncate_at_gap(merge_continuations(rows_from_words(reg_)))
+                    if cut:
+                        reg_ = [w for r in kept for w in r]
+                    if len(reg_) < 12:
+                        cands.append((-1, is_full, xa_, xb_, reg_))
+                        continue
+                    rws_ = merge_continuations(rows_from_words(reg_))
+                    cands.append((SELECT(build_grid(rws_, xa_, xb_)),
+                                  is_full, xa_, xb_, reg_))
+                # ties go to the narrow read: merging two columns invents rows, clipping only
+                # loses the half a continuation caption usually brings back anyway
+                best = max(cands, key=lambda c: c[0])
+                _score, full, xa, xb, reg = best
                 if len(reg) < 12:
                     overl = [b for b in image_boxes(page)
                              if b[3] > cy1 and b[1] < ylim and (b[2] - b[0]) > 0.25 * R.width]
@@ -783,6 +819,12 @@ def table_label_rows(rows):
     return sum(1 for r in rows if any(c and LABEL_CELL.match(c.strip()) for c in r))
 
 
+def table_prose_rows(rows):
+    """Rows that are really body prose caught inside the grid: the failure mode of a full-width
+    read. Reported, not penalised -- penalising it in selection cost 37 usable tables."""
+    return sum(1 for r in rows if any(c and PROSE_CELL.match(c.strip()) for c in r))
+
+
 # ---------------------------------------------------------------------------------------------
 # 6. COMPOUND-LABEL COVERAGE
 # ---------------------------------------------------------------------------------------------
@@ -858,11 +900,15 @@ def repair_one(task, pdf_path, apply_ranges=False):
     txt, applied, flags = restore_unicode(txt)
     tables, tabstats = recover_tables(pdf_path)
     n_cell_fix, cell_rules = repair_cells(tables)
-    ranges = find_fused_ranges(txt, task.get('compound_labels') or [])
+    # Labels first: a fused plural range is resolved by asking whether BOTH endpoints are labels
+    # this paper uses, and the ChEMBL list alone is missing exactly the low-numbered parents that
+    # a range like `compounds 13` tends to start at.
+    labs = mine_labels(txt, tables, task.get('compound_labels') or [])
+    known = list(task.get('compound_labels') or []) + [m['label'] for m in labs['mined_labels']]
+    ranges = find_fused_ranges(txt, known)
     if apply_ranges:
         txt, more = apply_unique_ranges(txt, ranges)
         applied += more
-    labs = mine_labels(txt, tables, task.get('compound_labels') or [])
 
     old_rows = [t['rows'] for t in (task.get('tables') or [])]
     new_rows = [t['rows'] for t in tables]
@@ -900,6 +946,10 @@ def repair_one(task, pdf_path, apply_ranges=False):
             'watermark_tables_new': sum(1 for r in new_rows if table_has_watermark(r)),
             'label_rows_old': sum(table_label_rows(r) for r in old_rows),
             'label_rows_new': sum(table_label_rows(r) for r in new_rows),
+            'prose_rows_old': sum(table_prose_rows(r) for r in old_rows),
+            'prose_rows_new': sum(table_prose_rows(r) for r in new_rows),
+            'prose_contaminated_old': sum(1 for r in old_rows if table_prose_rows(r) >= 2),
+            'prose_contaminated_new': sum(1 for r in new_rows if table_prose_rows(r) >= 2),
             'cell_substitutions': n_cell_fix,
             'cell_substitutions_by_rule': cell_rules,
             **{k: v for k, v in tabstats.items() if k != 'image_only_tables'},
@@ -935,12 +985,17 @@ def main():
     ap.add_argument('--out', default='data/v9_3_packets_repaired/tasks')
     ap.add_argument('--report', default='data/v9_3_applicability/packet_repair_report.json')
     ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--select', choices=('score', 'quality'), default='score',
+                    help='width-selection score: label rows less a prose penalty, or label rows')
     ap.add_argument('--apply-ranges', action='store_true',
                     help='rewrite the unique-split fused ranges in the text (default: flag only)')
     a = ap.parse_args()
 
     if os.path.abspath(a.out).rstrip('/').endswith('v9_repr100/tasks'):
         sys.exit('refusing to write into the frozen v9.2 cohort')
+
+    global SELECT
+    SELECT = grid_quality if a.select == 'quality' else grid_score
 
     idx = index_pdfs(a.pdf_root)
     files = sorted(f for f in os.listdir(a.tasks) if f.endswith('.json'))
@@ -1008,6 +1063,10 @@ def main():
             'watermark_bearing_new': sum(p['tables']['watermark_tables_new'] for p in per),
             'label_rows_old': sum(p['tables']['label_rows_old'] for p in per),
             'label_rows_new': sum(p['tables']['label_rows_new'] for p in per),
+            'prose_rows_old': sum(p['tables']['prose_rows_old'] for p in per),
+            'prose_rows_new': sum(p['tables']['prose_rows_new'] for p in per),
+            'prose_contaminated_old': sum(p['tables']['prose_contaminated_old'] for p in per),
+            'prose_contaminated_new': sum(p['tables']['prose_contaminated_new'] for p in per),
             'roman_numeral_tables_recovered': sum(
                 p['tables']['roman_numeral_tables_recovered'] for p in per),
             'cell_substitutions': sum(p['tables']['cell_substitutions'] for p in per),
@@ -1062,6 +1121,9 @@ def main():
              len(t['packets_rescued_from_zero'])))
     print('  watermark-bearing  %4d -> %4d' % (t['watermark_bearing_old'],
                                                t['watermark_bearing_new']))
+    print('  prose-contaminated %4d -> %4d  (prose rows %d -> %d)'
+          % (t['prose_contaminated_old'], t['prose_contaminated_new'],
+             t['prose_rows_old'], t['prose_rows_new']))
     print('  cell-level mojibake substitutions %d' % t['cell_substitutions'])
     print('  roman-numeral tables recovered %d | image-only tables %d in %d papers'
           % (t['roman_numeral_tables_recovered'], t['image_only_tables'],

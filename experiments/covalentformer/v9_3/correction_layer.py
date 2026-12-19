@@ -205,7 +205,48 @@ ADDENDA = {
     "oxalate": parse_formula("C2H2O4"),
     "Et2O": parse_formula("C4H10O"),
     "NaCl": parse_formula("NaCl"),
+    "tosylate": parse_formula("C7H8O3S"),
+    "mesylate": parse_formula("CH4O3S"),
+    "sulfate": parse_formula("H2SO4"),
+    "phosphate": parse_formula("H3PO4"),
+    "succinate": parse_formula("C4H6O4"),
+    "tartrate": parse_formula("C4H6O6"),
+    "citrate": parse_formula("C6H8O7"),
+    "benzoate": parse_formula("C7H6O2"),
+    "DMSO": parse_formula("C2H6OS"),
+    "DMF": parse_formula("C3H7NO"),
+    "iPrOH": parse_formula("C3H8O"),
+    "EtOAc": parse_formula("C4H8O2"),
 }
+
+# The PDF text layer confuses glyphs inside formulas in exactly two ways, and both produce
+# "mismatches" that are nothing but bad reads: "C18H19N5O2" comes out as "C18H19N502" (which parses
+# as 502 nitrogens) and "C21H16ClNO3S" as "C21H16CINO3S". Any stated formula is therefore tried in
+# every plausible re-reading before a disagreement is claimed.
+_OCR_SWAPS = ((r"(?<=[A-Za-z])0", "O"), (r"CI", "Cl"), (r"C1", "Cl"),
+              (r"(?<=[A-Za-z])1(?=[A-Z0-9]|$)", "l"), (r"S0", "SO"), (r"N0", "NO"), (r"P0", "PO"))
+
+
+def formula_readings(token: str) -> List[str]:
+    """Every plausible reading of a formula token under PDF glyph confusion."""
+    out = {token}
+    for pat, rep in _OCR_SWAPS:
+        for t in list(out):
+            alt = re.sub(pat, rep, t)
+            if alt != t:
+                out.add(alt)
+    # one more pass so two independent confusions in one token both resolve
+    for pat, rep in _OCR_SWAPS:
+        for t in list(out):
+            alt = re.sub(pat, rep, t)
+            if alt != t:
+                out.add(alt)
+    return sorted(out)
+
+
+def implausible(counts: collections.Counter) -> bool:
+    """A parsed count of 502 nitrogens is a misread, not a molecule."""
+    return any(v > 200 for v in counts.values()) or counts.get("C", 0) == 0
 
 
 def mention_forms(label) -> List[str]:
@@ -228,9 +269,12 @@ def label_mention_offsets(text: str, label: str) -> List[int]:
             continue
         lab = re.escape(form)
         # "(38)" and "38." heading forms are the strong ones; a bare mention is weaker but kept
-        for pat in (r"\(\s*%s\s*\)" % lab, r"(?<![\w-])%s\s*[.:]" % lab):
-            for m in re.finditer(pat, text):
-                offs.append(m.start())
+        # ONLY the parenthesised heading form. In an experimental section a compound's own
+        # characterisation follows "...-4-(dimethylamino)-2-butenamide (38)."; a bare "38." or a
+        # table reference sits next to formulas belonging to intermediates, and attributing those
+        # produced most of this layer's early false positives.
+        for m in re.finditer(r"\(\s*%s\s*\)" % lab, text):
+            offs.append(m.start())
     return sorted(set(offs))
 
 
@@ -260,7 +304,7 @@ def classify_formula_delta(stated: collections.Counter, mapped: collections.Coun
 
 
 def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
-                  window: int = 900) -> List[dict]:
+                  window: int = 1600) -> List[dict]:
     """Attribute each stated formula to the nearest PRECEDING mention of a label we mapped.
 
     PRECISION RULES, learned the hard way on doc_21491 and doc_13760, where the first version
@@ -292,15 +336,29 @@ def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
         off, lab = mentions[i]
         if pos - off > window:
             continue
-        stated = parse_formula(m.group(1))
         mapped = mapped_by_label[lab]
-        # truncation guard: a C/H-only token against a heteroatom-bearing structure is a bad read
-        if set(stated) <= {"C", "H"} and (set(mapped) - {"C", "H"}):
+        # try every PDF re-reading of the token; the most favourable verdict wins, because a
+        # disagreement is only evidence if NO legitimate reading of the printed string agrees
+        best = None
+        for token in formula_readings(m.group(1)):
+            stated = parse_formula(token)
+            if implausible(stated):
+                continue
+            # truncation guard: a C/H-only token against a heteroatom-bearing structure is a bad read
+            if set(stated) <= {"C", "H"} and (set(mapped) - {"C", "H"}):
+                continue
+            v, d = classify_formula_delta(stated, mapped)
+            rank = {"match": 0, "adduct": 1, "salt_or_solvate": 2, "mismatch": 3}[v]
+            if best is None or rank < best[0]:
+                best = (rank, v, d, token)
+        if best is None:
             continue
-        verdict, delta = classify_formula_delta(stated, mapped)
+        _, verdict, delta, token = best
+        stated = parse_formula(token)
         findings.append({
             "label": lab,
-            "stated": m.group(1),
+            "stated": token,
+            "stated_raw": m.group(1),
             "mapped_formula": "".join("%s%s" % (e, mapped[e] if mapped[e] > 1 else "")
                                       for e in sorted(mapped)),
             "verdict": verdict,
@@ -546,13 +604,19 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
     # deposition fault in that paper, not several independent slips. doc_21189's own note --
     # "every 6432xx ChEMBL record for this paper is 86-255 Da lighter than the tabulated MW" --
     # is exactly this shape.
+    # TIERING. "strong" is reserved for PAPER-SHAPED evidence -- the thing the per-compound audit
+    # cannot see: several labels failing the same way, two labels on one structure, one label on
+    # two structures, or a systematic stereo inversion. A count of isolated formula mismatches is
+    # NOT paper-shaped: measured by hand (see the report's precision_hand_check), the formula
+    # channel's single findings are mostly bad reads and intermediates, so they go to a review
+    # queue and never to an automatic quarantine.
     n_signals = sum(bool(x) for x in (fo_bad, mw, st, multi, dup))
-    if shared or multi or dup or st or len(mw) >= 2 or len(fo_bad) >= 2:
+    if shared or multi or dup or st or len(mw) >= 2:
         tier = "strong"
     elif n_signals >= 2:
         tier = "strong"
     elif fo_bad or mw:
-        tier = "weak"
+        tier = "review"
     else:
         tier = "clean"
 
@@ -677,7 +741,7 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
     # sweep-flagged labels, by tier
     swept = {}
     for p in papers.values():
-        if p["tier"] in ("strong", "weak"):
+        if p["tier"] in ("strong", "review"):
             swept[p["doc"]] = (p["tier"], set(p["flagged_labels"]))
 
     null_gen = set(nulls["pair_uids"]["as_supplied"]) | set(nulls["pair_uids"]["after_largest_fragment"])
@@ -710,7 +774,7 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
             if tier_lab[0] == "strong":
                 scope = scope or "quarantine_pair"
             else:
-                scope = scope or "review_queue"
+                scope = scope or "review_queue"   # single-channel formula evidence only
 
         gen_block = uid in null_gen
         if gen_block:
@@ -764,7 +828,7 @@ def score_recall(papers: Dict[str, dict], verdicts: dict) -> dict:
         p = papers.get(k["paper"])
         lab_hit = bool(p) and k["label"] in set(p["flagged_labels"])
         rows.append({**k,
-                     "paper_flagged": bool(p) and p["tier"] in ("strong", "weak"),
+                     "paper_flagged": bool(p) and p["tier"] in ("strong", "review"),
                      "paper_tier": p["tier"] if p else "paper_not_swept",
                      "label_flagged": lab_hit})
     return {

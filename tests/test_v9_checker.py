@@ -280,10 +280,6 @@ def main():
     return 1 if fails else 0
 
 
-if __name__ == '__main__':
-    sys.exit(main())
-
-
 # --- v9.2 rules -------------------------------------------------------------
 # Rule 9g added a third source_remove value. A frozen checker that rejects it would
 # bounce every valid review submission, so guard the value set in both directions.
@@ -314,3 +310,185 @@ def test_contract_and_checker_agree_on_source_remove_values():
             'checker accepts %r but the contract never mentions it' % v)
     for v in ('firsthand', 'reported', 'reviewer_interpretation'):
         assert v in values, 'contract documents %r but the checker rejects it' % v
+
+
+# --- v9.3: the new `pair_basis` field (rule 4e) -----------------------------
+# Rule 4e is the single largest source of per-paper variance in the whole campaign: three papers
+# diverged 30x, 3.4x and 2x between two readers purely on how much of a table establishes a
+# parent-derivative mapping (E42/E43). `pair_basis` makes that judgement explicit per pair instead
+# of silent, so a checker that does not enforce it leaves the field optional in practice -- which
+# is the state rule 4e was already in. These tests run against the v9.3 checker, which is a
+# separate file from the frozen v9 one.
+
+CHECKER_V93 = os.path.join(ROOT, 'experiments/covalentformer/v9_3/check_my_submission.py')
+CONTRACT_V93 = os.path.join(ROOT, 'experiments/covalentformer/v9_3/CONTRACT.md')
+
+
+def run93(sub: dict, task_path: str = GOLDEN_TASK):
+    """Run the v9.3 checker; return (exit_code, combined_output)."""
+    fh = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
+    json.dump(sub, fh)
+    fh.close()
+    try:
+        p = subprocess.run([sys.executable, CHECKER_V93, fh.name, task_path],
+                           capture_output=True, text=True)
+        return p.returncode, p.stdout + p.stderr
+    finally:
+        os.unlink(fh.name)
+
+
+def golden93(basis='explicit', **pair_fields):
+    """The golden submission brought up to the v9.3 schema: every pair carries `pair_basis`.
+
+    The v9 fixture predates the field, so it cannot be used unmodified -- and a fixture that
+    simply omitted it would make every test below pass for the wrong reason.
+    """
+    s = golden()
+    for e in s.get('episodes') or []:
+        for p in e.get('pair_changes') or []:
+            p['pair_basis'] = basis
+            p.update(pair_fields)
+    return s
+
+
+def assert93_rejected(sub, why, needle=None):
+    code, out = run93(sub)
+    assert 'Traceback' not in out, '%s: v9.3 checker CRASHED\n%s' % (why, out[-800:])
+    assert code != 0, '%s: expected rejection, got a clean pass' % why
+    if needle:
+        assert needle.lower() in out.lower(), \
+            '%s: rejected for the wrong reason (%r missing)\n%s' % (why, needle, out[-600:])
+
+
+def assert93_accepted(sub, why):
+    code, out = run93(sub)
+    assert 'Traceback' not in out, '%s: v9.3 checker CRASHED\n%s' % (why, out[-800:])
+    assert code == 0, '%s: expected a clean pass, got errors\n%s' % (why, out[-1200:])
+
+
+def test_v93_golden_with_pair_basis_passes():
+    """Guards over-tightening: real output plus the one new field must validate."""
+    assert93_accepted(golden93(), 'golden submission with pair_basis=explicit')
+
+
+def test_v93_pair_basis_is_required():
+    s = golden93()
+    del s['episodes'][first_pair_episode(s)]['pair_changes'][0]['pair_basis']
+    assert93_rejected(s, 'rule 4e: pair_basis omitted', 'pair_basis')
+
+
+def test_v93_pair_basis_value_constrained():
+    s = golden93(basis='looks_similar')
+    assert93_rejected(s, 'rule 4e: pair_basis outside the enum', 'pair_basis')
+
+
+def test_v93_explicit_and_stated_series_need_no_extra_evidence():
+    """Only `systematic` carries the table_ref/naming_convention obligation."""
+    for basis in ('explicit', 'stated_series'):
+        assert93_accepted(golden93(basis=basis), 'rule 4e: pair_basis=%s' % basis)
+
+
+def test_v93_systematic_requires_table_ref_or_naming_convention():
+    """A shared scaffold with no identified parent is NOT a mapping -- the fourth row of rule 4e,
+    and the exact judgement on which doc_30775 went 30 pairs vs 0."""
+    s = golden93(basis='systematic')
+    for e in s['episodes']:
+        for p in e.get('pair_changes') or []:
+            p.pop('table_ref', None)
+            p.pop('naming_convention', None)
+    assert93_rejected(s, 'rule 4e: systematic with no evidence of a mapping',
+                      'table_ref or naming_convention')
+
+
+def test_v93_systematic_accepted_with_table_ref():
+    s = golden93(basis='systematic', table_ref='Table III, parent column')
+    assert93_accepted(s, 'rule 4e: systematic with table_ref')
+
+
+# A verbatim sentence from data/v9_pilot100/tasks/doc_10402.json, so a minimal submission can
+# satisfy rules 4 and 5 without borrowing the golden fixture's table pairs.
+_Q10402 = ('Factors that significantly enhance the potency\nof benzoxazinones I are Rs alkyl '
+           'groups and electron withdrawal by R2.')
+
+
+def minimal93(**pair_fields):
+    """One episode, one pair, every unrelated rule satisfied.
+
+    Needed because every golden pair is `pair_source='table'`, which independently requires
+    `table_ref` under rule 4 and verifies `change_quote` against the reconstructed table. Testing
+    the naming-convention branch on those pairs measures rule 4, not rule 4e.
+    """
+    pair = {'before': '100', 'after': '101', 'change_quote': _Q10402,
+            'pair_source': 'prose', 'pair_evidence': 'table_row',
+            'intent_pair_link': 'series_context'}
+    pair.update(pair_fields)
+    return {'doc_id': '10402', 'paper_kind': 'primary', 'episodes': [{
+        'episode_id': 'doc_10402__ep0', 'source_remove': 'firsthand', 'ambiguous': False,
+        'intent_class': 'author_stated_intent', 'basis': 'sar_only',
+        'objective': {'text': 'improve potency', 'quote': _Q10402},
+        'pair_changes': [pair]}]}
+
+
+def test_v93_minimal_fixture_is_itself_valid():
+    """If the minimal fixture does not pass on its own, the two tests below prove nothing."""
+    assert93_accepted(minimal93(pair_basis='explicit'), 'minimal v9.3 fixture')
+
+
+def test_v93_systematic_accepted_with_naming_convention():
+    """A naming convention is the other admissible mapping evidence and must satisfy 4e alone."""
+    assert93_accepted(
+        minimal93(pair_basis='systematic',
+                  naming_convention='analogues are numbered 100a-100k from parent 100'),
+        'rule 4e: systematic with naming_convention and no table_ref')
+
+
+def test_v93_systematic_alone_is_rejected_on_the_minimal_fixture():
+    """Same fixture, evidence removed: only the 4e error may fire, so the error is attributable."""
+    code, out = run93(minimal93(pair_basis='systematic'))
+    assert code != 0, 'systematic with neither table_ref nor naming_convention passed'
+    errs = [x for x in out.splitlines() if x.startswith('ERROR')]
+    assert len(errs) == 1 and 'table_ref or naming_convention' in errs[0], errs
+
+
+def test_v93_blank_table_ref_does_not_satisfy_systematic():
+    """An empty string is not evidence. Whitespace must not pass either."""
+    s = golden93(basis='systematic', table_ref='   ', naming_convention='')
+    assert93_rejected(s, 'rule 4e: systematic with a blank table_ref',
+                      'table_ref or naming_convention')
+
+
+def test_v93_contract_and_checker_agree_on_pair_basis_values():
+    """A contract value the checker rejects is a rule extractors cannot satisfy; a checker value
+    the contract never mentions is a rule they cannot know about."""
+    src = open(CHECKER_V93).read()
+    m = _re.search(r"PAIR_BASIS\s*=\s*\{([^}]*)\}", src)
+    assert m, 'v9.3 checker no longer defines PAIR_BASIS'
+    values = set(_re.findall(r"'([a-z_]+)'", m.group(1)))
+    assert values == {'explicit', 'stated_series', 'systematic'}, values
+    contract = open(CONTRACT_V93).read()
+    for v in values:
+        assert '`%s`' % v in contract, \
+            'checker accepts pair_basis=%r but the v9.3 contract never names it' % v
+
+
+def test_v93_inherited_rules_still_execute():
+    """The v9.3 checker is a FORK. A rule that stopped running in the fork would be invisible --
+    exactly the D29 failure mode. Spot-check one inherited rule per family."""
+    s = golden93(); i = first_pair_episode(s)
+    s['episodes'][i]['source_remove'] = 'secondhand'
+    assert93_rejected(s, 'inherited rule 9e still enforced in the fork', 'source_remove')
+    s = golden93(); i = first_pair_episode(s)
+    s['episodes'][i]['pair_changes'][0]['intent_pair_link'] = 'vibes'
+    assert93_rejected(s, 'inherited rule 3 still enforced in the fork', 'intent_pair_link')
+    s = golden93(); i = first_pair_episode(s)
+    s['episodes'][i]['pair_changes'][0]['before'] = 'ZZ-not-a-real-label-999'
+    assert93_rejected(s, 'inherited rule 5 still enforced in the fork')
+
+
+# ---------------------------------------------------------------- runner
+# This block MUST stay last. It was previously placed above the v9.2 tests, so `main()` ran before
+# those functions were defined and the script runner silently reported 16 of 19 tests. pytest
+# collected all of them, so the two runners disagreed -- a measurement defect in the test harness
+# itself, which is the thing this file exists to prevent.
+if __name__ == '__main__':
+    sys.exit(main())

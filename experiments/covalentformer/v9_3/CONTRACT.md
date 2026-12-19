@@ -28,7 +28,7 @@ This is the heart of the task. A design decision is often stated at several leve
 | `objective` | what property or outcome should improve? | "Improve metabolic stability in human microsomes" |
 | `hypothesis` | what molecular or physicochemical characteristic should change? | "Prevent oxidation at the electron-rich ring" |
 | `strategy` | what general structural approach accomplishes that? | "Block the identified soft spot" |
-| `constraints` | what had to be preserved meanwhile? | "retain potency", "keep selectivity over wild-type" |
+| `constraints` | what had to be preserved meanwhile? (**optional in v9.3**) | "retain potency", "keep selectivity over wild-type" |
 
 **Record only the levels the authors actually state.** Any level you cannot find is `null`, and
 `null` is a finding, not a gap in your work — we are measuring how much of this the literature
@@ -41,9 +41,16 @@ Two cautions:
 - **If the strategy only restates the hypothesis in other words, leave `strategy` null.** Repeating
   a level in different words is not a second level, and marking it as one corrupts the measurement.
 
-`constraints` deserves particular attention: real design is multi-objective. "Improve solubility
-while maintaining potency" is two pieces of information, and compressing it to "improve solubility"
-loses the actual problem the authors faced.
+`constraints` is **optional in v9.3, and it is no longer part of the default model input.** Three
+independent v9.2 measurements agree: constraints narrowed the answer space by nothing (mean
+confidence gain +0.00, 0 upgrades in 24 items, the third such confirmation), they carried 8 of the
+12 faithfulness defects (28% defective against <=5% for every other level), and they cost effort to
+populate. They are **preserved when the authors explicitly state them**, because a stated
+multi-objective problem is real evidence about design -- "improve solubility while maintaining
+potency" is two pieces of information and compressing it to "improve solubility" loses the problem
+the authors faced. But do not go hunting for one, and never manufacture one to fill the field. If
+the authors state no constraint, omit it; an empty list is the normal case, and rule 1c says what
+to do with the two shapes that defects came in.
 
 ## What you are given
 
@@ -84,6 +91,8 @@ name the table and column.
        "change_quote": "replacement of the 4-methoxy of 12 ... with trifluoromethyl",
        "mechanism_quote": "consistent with the lipophilic shelf near Phe435",
        "pair_evidence": "prose_names_pair",
+       "pair_source": "prose",
+       "pair_basis": "explicit",
        "intent_pair_link": "explicit",
        "intent_pair_link_quote": "to address this liability we prepared 15",
        "before_inferred": false,
@@ -124,6 +133,54 @@ this rule — but prefer the level of description the authors themselves used, a
 validation pass to grade how tightly each level constrains the product. That pass sees the parent
 structure; you do not, which is why it is not your judgement to make here.
 
+### 1b. The reasoning must not hand over the product (parent-conditioned leakage)
+
+Rule 1 is about the words; this is about what those words determine. We will give the model the
+parent structure and your reasoning, and ask it to propose the product. If the reasoning *plus the
+parent* already names the answer, the record teaches transcription rather than design.
+
+Measured on v9.2: **14.6% of records were product-revealing** once the parent structure was in the
+reader's hands (defensible band 2.4%-23.2%; the parent changed or sharpened 89% of judgements, in
+both directions, so the label-only number was not merely conservative).
+
+**What this rule asks of you, concretely:** do not write reasoning that **names the group installed
+or pins the single position at which the only available change is determinate**. "Cap the aniline
+nitrogen with a small acyl group" names the group. "Lengthen the chain" is open from a label but
+determinate the moment the parent shows one chain.
+
+**What this rule does NOT ask of you.** You cannot see the structure, so you cannot count how many
+products your sentence admits, and you must not try. Four of the twelve revealing items in v9.2 leak
+by **degree-of-freedom collapse** -- a homologous series in which only chain length varies, a
+stereo-inversion set with one stereocentre -- where the parent itself leaves exactly one thing to
+change and **no wording can fix it**. Those are removed by downstream filtering, not by you, and
+distorting the paper to dodge them would cost us the record and the reason both.
+
+So: write at the level of description the authors themselves used, keep the installed group in
+`change_quote`, and leave the answer-space arithmetic to the pass that can see the molecule.
+
+### 1c. A result is not a requirement, and a purpose clause is not a quote
+
+Eight of twelve faithfulness defects in v9.2 sat in `constraints`, in exactly two shapes. Both are
+easy to produce honestly and both are rejected:
+
+**Shape (a) -- a measured RESULT re-presented as a design requirement.** The paper reports that
+compound 21b *was* as active as its parent; the record says "PKC potency had to be held". The paper
+concludes "indicating the need for an R1 substituent" from compound 5's data; the record says "keep
+a substituent at R1". In both, a conclusion drawn *from* the data is written as a condition set
+*before* it. That is the leading rule of this contract, applied to constraints: do not convert a
+retrospective finding into an intention. If the requirement was never stated as one, there is no
+constraint -- the observation belongs in `outcomes`.
+
+**Shape (b) -- a verbatim fact with an invented purpose clause bolted on.** "The second ring was
+held fixed" is in the paper; "**so that** the second ring's effect could be read on its own" is
+your explanation of why. Record the part the authors stated and stop. If they gave the purpose,
+quote it; if they did not, the purpose is not a finding of theirs.
+
+Both shapes were recorded CLEANLY by other extractors on the same material, so this is a discipline
+problem rather than a gap in the schema. The checker warns when a constraint's `text` carries a
+purpose connective its `quote` does not, and when a requirement in `text` rests on a quote that
+reports a result. Those warnings are the two shapes above, and they are usually right.
+
 ### 2. Every pair needs its own evidence
 
 A pair's `change_quote` must name at least one of that pair's two compounds, or be a table row you
@@ -134,6 +191,24 @@ identify. Do not reuse one episode's quote across pairs it never mentions.
 | `prose_names_pair` | the text names these compounds and the change between them |
 | `table_row` | the pair and its change are clear from a table or scheme |
 | `series_member` | the paper groups it under this decision without discussing it individually |
+
+**Worked example -- the only describing sentence names a RANGE.** In
+
+> "the ester intermediates 13-19 afforded the target acids 4-10"
+
+no member is a standalone token, and four fully determined pairs were rejected in v9.2 for exactly
+this. A range that provably contains your compound **is** the paper naming it. Quote the sentence,
+keep `pair_evidence: prose_names_pair`, and declare the rest: which member maps to which rests on
+order, so set `assignment_by_order: true` and count both sides under rule 8c. Where you can, add
+the compound's own IUPAC name from the Experimental section as a second span joined by ` ... ` --
+that is the corroboration rule 8c asks for, and it is the fix that was not obvious in v9.2. **Never
+retype a range as a label**: `before: "13-19"` is rejected under rule 6.
+
+**A sentence that carries a damaged value still describes a change.** `IC50 = 0.3e1.95` is the
+**range 0.3-1.95** (rule 9c-ter: the en dash printed as the letter `e`), not a measurement -- but
+the sentence around it is still ordinary prose and still legitimate pair evidence. Quote it, record
+no single value, set `value_suspect: true`, and say so in the note. Do not discard a real pair
+because its sentence contains a number you cannot use.
 
 ### 3. The link between the reasoning and the pair must itself be evidenced
 
@@ -165,11 +240,38 @@ Every `quote` field must appear in `paper_text`. If the useful words are split, 
 with ` ... ` — both halves must be real. Do not paraphrase into a quote field; the `text` fields are
 where your own words belong.
 
+**Quote the packet's own characters. Never repair a quote.** Eight of one v9.2 extractor's eleven
+errors were ASCII transliterations inside `quote` fields -- `micro` for µ, `beta` for β, `deg` for
+°, `angstrom` for Å, `+/-` for ± -- each costing a round-trip. Transliterate in your own prose if
+you like; inside a quote, copy what is printed.
+
+**This holds when the packet's text is corrupted and you can see what it should say.** If the
+sentence reads `IC50 = 0.3e1.95`, or `20 mM` where the micro sign was plainly dropped, or
+`compounds 4aee`, then:
+
+1. **Quote it verbatim, corruption included.** The quote must match the packet, because that is the
+   only thing a checker -- or a later reader -- can verify it against.
+2. **State the true reading separately**, in the pair's or episode's `note`, and set the flag the
+   defect has (`unit_suspect`, `value_suspect`).
+
+A silently corrected quote is indistinguishable from an invented one. We would rather hold a
+verbatim corrupted quote plus your reading of it than a clean sentence no one can check.
+
 ### 6. Pairs use the labels you were given
 
 `before` and `after` must each be a single entry from `compound_labels`. Never a range (`5a-5f`),
 never a plural (`15 and 16`). If the compound is not in the list we do not hold it and the pair
 cannot be used — note it in `no_change_reason`.
+
+**A mixture is not a molecule, and regioisomer mixtures are the case that keeps arising.** Papers
+assay inseparable regioisomers together and label them that way: `10+11`, `13+14`, `16+17`,
+`21+22`, `31+32`, `34+35` in one organofluorine paper alone, which cost five further named
+conversions there. Such a label cannot be either side of a pair, **even when it appears in
+`compound_labels`** -- our holding one record for two compounds does not make them one compound, and
+a measurement on a mixture cannot be attributed to either member. Do not split it, do not pick the
+likely major isomer, and do not fall back to the mixture's partner. Record the episode and its
+reasoning, and say in `no_change_reason` how many conversions were lost this way. This is a real
+property of the chemistry, not a defect in the packet, and we want the loss visible and attributed.
 
 ### 7. Flag ambiguous labels
 
@@ -180,6 +282,49 @@ scope the pair is dropped.
 
 Parent implied rather than named → `"before_inferred": true`. Compounds mapped to substituents by
 listing order → `"assignment_by_order": true`. Both are legitimate; a silent guess is not.
+
+`assignment_by_order` now carries obligations of its own: **rule 8c** requires the count of both
+sides and the corroboration you used.
+
+### 8c. "Respectively" lists: count both sides
+
+Named by extractors as the single most dangerous construct in this corpus, and the commonest --
+seven lists in one batch of five papers.
+
+> "the ester intermediates 13-19 afforded the target acids 4-10"
+> "at the 3, 4, or 5 positions ... quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c"
+
+You are being asked to map two ordered sets onto each other with nothing but order. **A list that
+does not balance looks identical to one that does until you count.** Measured cases: nine compounds
+named against ten substituents, four amino acids against three residues, a 46-48 list whose order
+does not follow the compound numbers. In the nine-against-ten case the list only closed by R-group
+if one compound was dropped -- which no reader notices without counting.
+
+So, whenever the mapping rests on order, on every pair it produced:
+
+```json
+"assignment_by_order": true,
+"order_counts": [9, 10],                      // left side : right side, as printed
+"order_corroboration": "Experimental section IUPAC names for 7f and 7g confirm the ring order",
+"ambiguous": true,                            // REQUIRED when the counts differ
+"alternative": "If 7e rather than 7c is the naphthyridine, this pair is 12->7e."
+```
+
+- **`order_counts` is required** when `assignment_by_order` is true: the two counts **as the paper
+  prints them**, left side first. Counting is the check; recording the count is how we know you did
+  it.
+- **If the counts differ, the mapping is not determined by order.** Set `ambiguous: true` with an
+  `alternative`, and say in the note which member you dropped and on what grounds -- or do not
+  record the pair. An unbalanced list silently closed by dropping a member is the worst outcome
+  available here.
+- **Name your corroboration** in `order_corroboration`: the Experimental section's IUPAC names, a
+  ring name carried in the prose, a surviving substituent column, a scheme caption. Where extractors
+  checked, they found both outcomes -- one checked five lists and all five held; another found a
+  three-way conflict between the chemistry paragraph, the Experimental section and Table 1. If
+  nothing was available to check against, say that; it is a finding, not a failure.
+
+`assignment_by_order: true` on its own records the risk and demands no check, which is why v9.3
+asks for the count and the corroboration as well.
 
 ### 9. Outcomes: separate what was measured from what it means
 
@@ -219,6 +364,11 @@ these do not collapse into one another.
 "direction_basis": "explicit_design_progression | contextual_progression |
                     undirected_comparison | unknown"
 ```
+
+**These five values are now validated.** They were documented but never checked in v9.2, and one
+extractor wrote `parent_basis: "explicit_comparator"` -- a blend of `explicit_reference` and
+`sar_comparator` that is in neither vocabulary -- on 14 pairs, silently. The fields stay optional; a
+value outside the list is an error. Appendix A holds every enumerated field in one place.
 
 `hypothesis_role` needs its own quote. `prior_knowledge_applied` is a legitimate design motivation —
 a hypothesis taken from earlier literature still motivated this decision; its novelty and its role
@@ -345,6 +495,7 @@ Every episode carries `source_remove`:
 |---|---|
 | `firsthand` | the authors of THIS paper describe a decision they made |
 | `reported` | this paper describes a decision made by someone else (a review, a perspective, a patent survey) |
+| `reviewer_interpretation` | the review's own authors glossing earlier work -- their reading, not the original workers' stated aim (rule 9g) |
 
 A review that states another group's aim is `reported`, even when it quotes them. This is not a
 judgement about quality -- reported reasoning is kept -- but a reader writing years later with the
@@ -396,6 +547,21 @@ in the episode `note` how many compounds were present and why no pair was direct
 
 **`pair_basis` is REQUIRED on every pair record.** It is the field downstream training uses to weight
 and to filter, and it is how a reader's judgement is made inspectable rather than silent.
+
+**`pair_basis` is also where the explicit-versus-enumerated distinction is recorded, and the only
+place it is recorded.** v9.2 left it to be inferred downstream from the shape of the record, which
+is how a stopping rule's artifacts got counted as properties of the literature (24% / 76% at the
+time of measurement). The mapping is fixed and total:
+
+| `pair_basis` | downstream class |
+|---|---|
+| `explicit` | `explicitly_discussed` |
+| `stated_series` | `systematically_enumerated` |
+| `systematic` | `systematically_enumerated` |
+
+Nothing downstream re-derives this from the text. If you record `explicit`, a sentence names both
+compounds and the change; if you record `stated_series` or `systematic`, it does not, and the
+evidence is the stated parent or the `table_ref` / `naming_convention` you give.
 
 There is **no cap** on how many pairs one decision may carry, and no arbitrary numerical limit. If a
 table genuinely establishes two hundred directed parent-derivative comparisons, record all two
@@ -493,3 +659,65 @@ chemical group name, so on rule 1 a clean run is not a pass.
 If a paper does not fit these rules, say so in the submission rather than bending them — an
 unexpected shape is information we want. Where a rule and a paper genuinely conflict, write what you
 did and why in `no_change_reason`.
+
+---
+
+## Appendix A — every enumerated field, in one place
+
+This block is the contract's half of a machine-readable agreement with the checker.
+`tests/test_v9_3_contract.py` reads it and the checker's `ENUMS` registry and **fails if they
+disagree in either direction**. That test exists because it has already happened: rule 9g added
+`reviewer_interpretation` to the contract while the checker still rejected it, which would have
+bounced every review record ever submitted.
+
+Edit this block and the checker's `ENUMS` in the same change, or the suite goes red.
+
+<!-- ENUMS:BEGIN -->
+```
+intent_class:        author_stated_intent | author_interpretation | unclear
+basis:               experimental_structure | model | sar_only | unclear
+pair_evidence:       prose_names_pair | table_row | series_member
+intent_pair_link:    explicit | paragraph_context | series_context | inferred | unsupported
+pair_basis:          explicit | stated_series | systematic
+pair_source:         prose | table
+source_remove:       firsthand | reported | reviewer_interpretation
+synthesis_status:    synthesized | proposed | unclear
+observed_direction:  increase | decrease | unchanged
+desired_direction:   increase | decrease | unchanged
+objective_met_basis: author_stated | annotator_judgement
+decision_type:       property_optimization | mechanistic_probe | exploratory_sar | synthetic_feasibility | other | unclear
+relationship_type:   design_analogue | sar_comparison | synthetic_relationship | isolation_or_resolution | representation_variant | unclear
+hypothesis_role:     design_motivation | prior_knowledge_applied | post_hoc_explanation | background_only | unclear
+parent_basis:        explicit_reference | stated_series_parent | sar_comparator | structural_inference | unknown
+direction_basis:     explicit_design_progression | contextual_progression | undirected_comparison | unknown
+```
+<!-- ENUMS:END -->
+
+Required, every pair: `before`, `after`, `change_quote`, `pair_evidence`, `intent_pair_link`,
+`pair_basis`. Conditionally required: `intent_pair_link_quote` (when the link is `explicit` or
+`paragraph_context`), `table_ref` or `naming_convention` (when `pair_basis` is `systematic`),
+`table_ref` (when `pair_source` is `table`), `figure_scope` (when a label is ambiguous),
+`order_counts` (when `assignment_by_order` is true), `alternative` (when `ambiguous` is true).
+Everything else is optional, and a null is a finding.
+
+## Appendix B — what changed in v9.3
+
+| rule | change | why |
+|---|---|---|
+| 4e | stopping rule replaced by cumulative, evidence-based inclusion; `pair_basis` required | the old rule gave 6x more pairs where the authors said LESS, and two readers 30 vs 0 on one paper |
+| 4e | `pair_basis` -> `explicitly_discussed` / `systematically_enumerated` mapping fixed and stated | downstream was inferring it, so a stopping-rule artifact read as a property of the literature |
+| 1b | new: parent-conditioned leakage, with the limits of what an extractor can judge | 14.6% product-revealing, 4 of 12 by degree-of-freedom collapse that no wording fixes |
+| 1c | new: result-as-requirement and purpose-clause-on-a-verbatim-fact | 8 of 12 faithfulness defects, both shapes, all in `constraints` |
+| constraints | now OPTIONAL and out of the default model input; preserved when explicitly stated | zero narrowing across three measurements, two-thirds of the defects, real extraction cost |
+| 2 | worked example: a range sentence names its members; a damaged value does not void the sentence | four determined pairs rejected for naming a range; the fix was not in the contract |
+| 5 | never transliterate inside a quote; quote corruption verbatim and note the true reading | 8 of one extractor's 11 errors, 3 of 5 papers sent back |
+| 6 | regioisomer mixtures are not molecules, even when `compound_labels` holds them | 6 mixtures in one paper, 5 further conversions lost; recurring and structural |
+| 8c | new: "respectively" lists must be counted on both sides, with corroboration named | the most dangerous construct in the corpus; unbalanced lists look balanced until counted |
+| 9b | the five axes are validated against their documented values | `explicit_comparator` reached 14 pairs through an unchecked field |
+| Appendix A | machine-readable enum block, tested against the checker | 9g once added a value the checker rejected |
+
+Unchanged on purpose: **9f** (epistemic strength) and **9g** (attribution). Both were validated in
+v9.2 -- faithfulness came in at 92.5% pre-repair with no repair pass -- and 9f's history is the
+reason it is left alone: an earlier hedging instruction stripped half-lives, dihedral angles and SAR
+rankings out of the records and had to be rolled back. The correction 9f asks for is to CERTAINTY,
+never to content.

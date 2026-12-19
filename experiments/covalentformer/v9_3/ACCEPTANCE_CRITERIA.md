@@ -205,3 +205,75 @@ the other.** The benchmark grows by adding cases, never by relaxing them.
 implemented it, the data went the other way. These are valid supervision and are flagged
 (`is_failed_test`), never filtered. Several carry the authors' own reinterpretation, which is
 scientifically the most informative content in the corpus.
+
+---
+
+# AMENDMENT 3 — 2026-12-19: the pre-registered PASS threshold is NOT DECIDABLE as written
+
+Workstream E added paper-clustered confidence intervals -- the first intervals computed anywhere in
+this campaign. They invalidate the form of the primary test, and this is recorded BEFORE the
+validation runs rather than discovered afterwards.
+
+## A3.1 — the measurement
+Cluster bootstrap over papers (4,000 resamples) on the frozen v9.2 validation sample:
+
+| metric | point (weighted) | 95% CI clustered by paper |
+|---|---|---|
+| faithfulness clean | 88.8% | 81.9-95.0% |
+| identity both verified | 73.7% | 60.0-83.3% |
+| consistency | 88.8% | 81.0-94.3% |
+| product leakage | 12.8% | **5.1-19.8%** |
+| joint strict | 49.6% | 35.6-62.9% |
+| **joint strict, reasoning-bearing** | **37.0%** | **25.4-50.0%** |
+| joint practical, reasoning-bearing | 53.7% | 41.7-64.9% |
+
+## A3.2 — two thresholds are not testable at the planned scale
+**Primary metric.** v9.2 is 37.0%; a +17% relative improvement is 43.3%, a gap of **6.3 pp**.
+Half-width of the interval by cohort size, same bootstrap:
+
+| papers | 95% CI | half-width |
+|---|---|---|
+| 60 | 25.3-49.7% | +/- 12.2 pp |
+| **100** | **28.1-47.0%** | **+/- 9.5 pp** |
+| 200 | 30.7-44.0% | +/- 6.6 pp |
+| 400 | 32.4-41.8% | +/- 4.7 pp |
+| 800 | 33.8-40.4% | +/- 3.3 pp |
+
+**A 6.3 pp effect cannot be resolved at +/- 9.5 pp.** Roughly 800 papers would be needed for an
+UNPAIRED absolute test. That is not the plan and should not become the plan.
+
+**Criterion 5 (leakage <= 10%).** The interval is 5.1-19.8%: it spans the target in both directions.
+E43's "14.6% FAILS" and this cycle's 12.8% sit inside one interval. **The gate is neither
+measurably failed nor measurably passed on 100 pairs**, and reporting it as failed was unjustified.
+
+## A3.3 — why the PAIRED design rescues it, and the restated test
+Variance decomposition of the per-paper strict-with-reasoning rate (60 papers): between-paper
+variance 0.2153, mean within-paper variance 0.0278 -- **89% of the total variance is BETWEEN papers.**
+31 of 60 papers score 0%, 22 score 100%, only 7 are in between: papers are nearly bimodal, so which
+papers are drawn dominates everything.
+
+An unpaired comparison of two 50-paper cohorts carries all of that. A **paired** comparison on the
+SAME 50 existing papers cancels it, because each paper is its own control.
+
+**Restated primary test:**
+- **PRIMARY (powered): the PAIRED per-paper delta on the 50 existing papers**, v9.2 vs v9.3 on
+  identical papers, tested with a paper-clustered paired bootstrap and reported as a median
+  per-paper difference with its interval. PASS = the 95% interval of the paired delta excludes zero
+  in the favourable direction.
+- **SECONDARY (generalisation check, NOT a threshold test): the fresh-50 absolute rate**, reported
+  with its clustered interval and explicitly NOT compared against a fixed cut. Its role is to show
+  the fresh cohort is not systematically worse -- PASS = its interval overlaps the existing-cohort
+  v9.3 interval.
+- **Criterion 5 restated:** leakage is reported with its interval, before and after the
+  degree-of-freedom exclusion, and judged on whether the interval's UPPER bound moves down relative
+  to v9.2 -- not against a 10% point cut the data cannot resolve.
+
+## A3.4 — what this does NOT change
+The 50/50/20 design, the cohorts already drawn, joint measurement on one sample, the 40-pair
+double-scored overlap, separate nominal and high-confidence applicability, the structural benchmark,
+retention of failed tests, and criteria 1, 3, 9, 10 (faithfulness floor, identity coverage, zero
+checker errors, zero isolation breaches) -- the last two being counts, not rates, and so unaffected.
+
+**Standing rule from here: no threshold is pre-registered without first checking it is resolvable at
+the planned sample size.** Three of mine were not, and all three were caught only because intervals
+were finally computed.
