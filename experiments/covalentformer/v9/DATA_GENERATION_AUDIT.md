@@ -2345,6 +2345,19 @@ restricted every quote to the correct page block and said so). It DOES mean:
 
 **Not fixed in v9.2.** Fixing the assembler mid-run would invalidate the frozen packets.
 
+**SECOND CONFIRMED CASE (2026-12-19, later the same day): doc_9720** (Yamamoto, benzothiazoline
+Ca2+ antagonists, J Med Chem 1988). Extractor e16b: "The packet contains two articles -- ~60 lines
+of an unrelated serotonin/NE-uptake paper precede the title, with its own compounds numbered 1-12."
+
+This **confirms the floor caveat rather than the 3/100 figure**: doc_9720, like doc_10342, is a
+pre-DOI scanned paper and scores 0 of 3 on the detector. Both confirmed cases were found by human
+reading, neither by the scan. Two of the two confirmed cases are invisible to the instrument, so
+the measured 3/100 says nothing about the pre-DOI era, which is where the problem lives.
+
+Aggravating factor in doc_9720: the foreign article's compounds are numbered **1-12** and the target
+paper's series includes labels such as 3-10, 3-11, 3-12. A quote mentioning "12" is ambiguous
+between two papers' compounds, and nothing in the packet marks the boundary.
+
 ### D42 — two checker normalisation defects (recorded 2026-12-19, NOT fixed; v9.2 is frozen)
 
 Found by extractor e06 during the representative-100 run. Both make the frozen checker reject
