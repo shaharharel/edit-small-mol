@@ -2354,6 +2354,19 @@ pre-DOI scanned paper and scores 0 of 3 on the detector. Both confirmed cases we
 reading, neither by the scan. Two of the two confirmed cases are invisible to the instrument, so
 the measured 3/100 says nothing about the pre-DOI era, which is where the problem lives.
 
+**THE DETECTOR ALSO HAS FALSE POSITIVES. doc_92947 was flagged (25 foreign DOIs) and is ONE ARTICLE.**
+Extractor e14b resolved it before extracting: the 25 foreign DOIs are the per-reference dx.doi.org
+links in refs [1]-[34], all appearing after the single `References` header at char 103,034. It
+verified single authorship positively -- one masthead/abstract/author block, the running head
+"E. Pesce et al. ... 99 (2015) 14e35" on every page break with page numbers 15->35 consecutive, no
+second author string, declared DOI matching, continuous compound numbering -- and took no quote from
+the reference list.
+
+**So the instrument is wrong in both directions**: 2 of 2 confirmed multi-article packets scored 0
+(false negatives, both pre-DOI), and at least 1 of its 3 flags is a false positive (reference-list
+DOIs). The 3/100 figure should not be quoted as a rate in either direction. What stands is the
+defect's existence and its mechanism, confirmed twice by human reading.
+
 Aggravating factor in doc_9720: the foreign article's compounds are numbered **1-12** and the target
 paper's series includes labels such as 3-10, 3-11, 3-12. A quote mentioning "12" is ambiguous
 between two papers' compounds, and nothing in the packet marks the boundary.
