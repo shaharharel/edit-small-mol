@@ -1269,6 +1269,47 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D26 | **the paper itself misnumbers its own compounds** | prose and table disagree; trusting prose yields *wrong* pairs | cross-check against the table (rule 4b) — this worked | doc_117574, 1 confirmed case | **open (source defect, not ours)** |
 | D25 | rules 1 vs 3b; series parents; joint parents | real decisions become unexplained comparisons | recorded, not resolved (schema frozen) | 3 independent extractor reports | **open** |
 
+### D33 addendum / correction C20 — label coverage DOES dominate, in reviews
+
+**Measured 2026-12-19 from the extractors' own `no_change_reason` fields**, which is a direct
+instrument: for every episode that yielded no pair, the extractor recorded why. This supersedes the
+regex-on-prose estimate recorded above.
+
+| why no pair | v9.1a re-run (133 pair-less episodes) | representative-20 (19) |
+|---|---:|---:|
+| label absent from `compound_labels` | **90 (67.7%)** | 3 (15.8%) |
+| paper ties the reasoning to no individual pair | 3 (2.3%) + much of "other" | **15 (78.9%)** |
+| table or figure lost | 11 (8.3%) | 1 (5.3%) |
+| other (proposed-not-made, programme-level target, library decision) | 29 (21.8%) | — |
+
+**C20: the earlier attribution was wrong, and the three extractors who raised it were right.** The
+regex measurement reported that label coverage explained only ~11% of this channel, with 79% of
+cases naming no compound at all. That test matched numeric labels only and was blind to named drugs
+-- amodiaquine, chloroquine, Pam2CSK4, MXD-42, RO-5126766, podophyllotoxin, Acadesine -- which is
+precisely the class reviews cite. The blind spot was flagged at the time and the 11% was recorded
+as a floor; it turns out to be a floor roughly six times below the truth for review-type papers.
+
+**But the mechanism splits by paper type, and that is the useful finding.**
+
+- In **reviews** (the re-run population, ~51% `reported`), missing labels are the dominant cause at
+  **67.7%**. r07's doc_125250 is the clearest case: 8 of 20 episodes carry `pairs: []`, and the
+  decisions lost are the paper's *best-reasoned* ones -- Sakata's pi-pi stacking triad, Capela's C5
+  metabolic block, Uno's hERG fix 261a->262a, Xing's BRD4 permeability round, the amodiaquine->FAQ
+  fluorination. This is recoverable: it is a `compound_key` coverage problem in the label builder,
+  not a property of the literature.
+- In **primary papers** (the representative population, 100% `firsthand`), label absence explains only
+  **15.8%**, and **78.9% is the paper genuinely attaching its reasoning to no individual pair** --
+  a programme-level objective, a library-composition decision, a proposal never made, or a
+  half-molecule series never paired with a named parent. This is *not* recoverable by any packet
+  repair.
+
+**Consequence.** Repairing label coverage would recover a large share of review pairs and little
+else -- and reviews carry only 0.98 pairs per episode against firsthand's 4.66 (E22). So the fix is
+worth making but should not be expected to move the headline yield much, because the papers whose
+pairs we actually depend on are limited by what the literature states, not by our labels. The
+earlier framing ("the label builder is where the loss is, not the contract") is correct for reviews
+and incorrect for the primary papers that supply 82% of the pairs.
+
 ### D37 — the "e" artifact has two different sources, and the contract names only one
 
 Reported by extractor r05 on `doc_11960` (J. Med. Chem. 1993). Rule 9c-ter tells extractors that
