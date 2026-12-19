@@ -2851,3 +2851,60 @@ New damage artifacts found by this cohort, for the v9.3 packet fix: **the reacti
 `f`** ("45 f 49"); prime prints as `0`; `+` prints as thorn (99x in one paper); **en dashes dropped
 entirely, fusing ranges** ("0.020.17 L/h/kg" = 0.02-0.17; "compounds 13" = 1-3) -- a silent
 corruption worse than a visible substitution, because the fused string parses as a plausible number.
+
+### E43 — the two numbers required before external production
+
+Both computed on existing artifacts at the user's request, 2026-12-19.
+
+**(a) STRICT joint usability restricted to reasoning-bearing pairs.** The 45.5% strict figure
+included pairs with no reasoning, which cannot support the primary learning task. Restricted:
+
+| | raw | weighted |
+|---|---|---|
+| strict joint (identity verified) | 45% | 45.5% |
+| **strict joint AND carries reasoning** | **33%** | **32.9%** |
+| practical joint | 63% | 63.7% |
+| practical joint AND carries reasoning | 49% | 49.6% |
+
+Of the 82 reasoning-bearing pairs in the sample, **40% are strictly usable and 60% practically
+usable.** Projection at mean 25.34 pairs/paper: **3,000 papers -> ~25,000 strictly usable
+reasoning-bearing pairs; 12,880 papers -> ~107,000.** (The user's table projected 34,589 strict for
+3,000; that figure did not restrict to reasoning-bearing. The corrected number is ~25,000.)
+
+**(b) EXACT PAIR-LEVEL AGREEMENT across the 20 duplicates. The user's challenge was correct and my
+aggregate-count statement was inadequate** -- equal counts can hide disjoint selections. Measured
+properly, by paper-local label pairs:
+
+| comparison | n | median Jaccard (unordered) | median Jaccard (directed) |
+|---|---|---|---|
+| v3-v3 | 12 | **0.84** | 0.80 |
+| cross-version | 8 | 0.79 | 0.79 |
+| ALL | 20 | **0.82** | 0.79 |
+
+Pooled: A 460 unique pairs, B 429, **shared 370. Pooled Jaccard 0.713.** 80.4% of A's pairs were also
+found by B; 86.2% of B's by A.
+
+**DIRECTION AGREEMENT IS 98.9%** -- only 4 direction disagreements among 370 shared pairs. Readers
+differ on WHICH comparisons to record, essentially never on which way round the edit runs. This
+matters because direction is the supervised signal.
+
+**Five papers reach Jaccard 1.00** (doc_13145 at 63/63 pairs identical, doc_14173, doc_6690,
+doc_8136, plus doc_11945 at 0.95). So the earlier "identical count" finding was not coincidence:
+where readers agree, they agree pair-for-pair.
+
+**The low tail is entirely rule 4e, confirming E42 from a different direction:** doc_30775 J=0.00
+(30 pairs vs 0 -- disjoint by construction), doc_14594 J=0.29, doc_13777 J=0.50, doc_16201 J=0.53.
+Remove the three rule-4e papers and the median rises above 0.84.
+
+**Corrected conclusion, superseding the "~6% reader variance" statement of 2026-12-19:** aggregate
+pair COUNTS agree to 5.6%, but pair IDENTITY agrees at Jaccard 0.71 pooled / 0.82 median. These are
+different quantities and only the second bears on reader reliability. The honest summary is: readers
+agree on ~80% of pairs, agree on direction 98.9% of the time, and disagree almost entirely through
+rule 4e's enumeration ambiguity.
+
+**Quality gates NOT passed, recorded explicitly** (correcting my "clears every quality gate"):
+- **product leakage 14.6% vs a 10% nominal target -- FAILS**, though the defensible band is
+  2.4%-23.2% and 4 of the 12 revealing items leak by degree-of-freedom collapse (homologous series,
+  stereo-inversion sets) rather than by naming a group.
+- **edit consistency 86.8% -- below target**, of which ~6% is corrupting (single-point rationale on a
+  multi-point delta) and ~9% representational (tautomer mismatch, normalisation-fixable).
