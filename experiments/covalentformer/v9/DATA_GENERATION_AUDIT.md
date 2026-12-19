@@ -2676,3 +2676,52 @@ cannot determine either. This is a property of the corpus, not of a rubric.
 random slices -- they are the deeper-curated subset -- so "strategy reveals more than objective"
 partly measures which papers got a strategy field at all. Only the within-item transition table is
 a clean comparison.
+
+### E39 — molecular identity on the representative-100 cohort: 92.3% accuracy at 84.5% coverage
+
+Validator vi1, 100 sampled pairs = 200 endpoints over 60 papers. Coverage and accuracy reported
+separately, as required.
+
+| | raw | weighted |
+|---|---|---|
+| **accuracy** = verified/(verified+contradicted) | **92.3%** (156/169) | 93.4% |
+| **coverage** = (verified+contradicted)/total | **84.5%** (169/200) | 85.3% |
+
+Endpoints: verified 156, contradicted 13, unverifiable 29, source_conflict 2.
+**Pairs with BOTH endpoints verified: 72/100** -- the number that matters for training.
+
+**Coverage is 84.5% here against 45% in the earlier audit.** Cause: these packets carry the full
+experimental section far more often. Evidence types: 64 endpoints from an IUPAC/systematic name, 45
+from an elemental-analysis/HRMS formula, 42 from a substituent-table row, 5 from prose. A strict
+re-score admitting only the first three gives 92.1% accuracy at 82.0% coverage (69 both-verified),
+so the headline is NOT sensitive to that convention. **This retires the standing worry that identity
+coverage is capped near 45% and that SI retrieval is required to lift it** -- the earlier 45% was a
+property of that sample's packets, not of the method.
+
+**ALL 13 CONTRADICTIONS ARE CHEMBL REGISTRATION ERRORS. ZERO confirmed label-matching errors.**
+The mapping picked the record ChEMBL files under the paper's own label; that record's structure is
+wrong. This is a different defect from ours and is correctable on our side via the versioned
+correction layer.
+
+They are concentrated, not spread -- 13 endpoints in 7 papers, and the largest is systematic:
+- **doc_13145, 5 endpoints**: compounds 1, 8, 15, 20, 64 are registered as the COMPLETE ENANTIOMERS
+  of the published cyclic pentapeptides. Verified independently: Table 3 gives 8 as
+  cyclo(-D-Trp-D-Asp-Pro-D-Val-Leu-) MH+ 611.3193, the mapped record carries the exact mirror, and
+  ChEMBL's *other* entry (pref_name "BQ-123") carries the correct configuration. Compound 5 is the
+  one correctly registered compound, so the 1->5 pair also encodes a DIFFERENT EDIT than the paper's.
+- **doc_15485, 2**: HOE140/icatibant position 9 is Oic (octahydroindole-2-carboxylic acid); the
+  mapped structures carry aromatic indoline-2-carboxylic acid, 6 H short. Connectivity, not
+  representation.
+- **doc_21189, 2**: Table 1's MW column (<1 Da on every clinical reference in the same table) gives
+  615 and 769; mapped structures are 480.6 and 557.6.
+- **doc_21491, 1**: the phenylurea registered as an aminal -- the same paper's systematic
+  carbonyl-loss fault found independently by the consistency validator (E37).
+- **doc_97607, 1**: diethyl bis-valinate registered as the dimethyl ester (HRMS and NMR both settle
+  it).
+- **doc_112668, 1**: stereocentre contradicted.
+- **doc_13760, 1**: label 20b resolves to TWO ChEMBL records; one matches the published name and
+  analysis, the other is actually the paper's 29b and is keyed under both '20b' and '6b'.
+
+**doc_21491 is now implicated by two independent validators** (identity and consistency) for the same
+paper-level carbonyl loss. That is the strongest evidence yet that the correction layer must work by
+PAPER-LEVEL SWEEP, not per compound.
