@@ -1219,7 +1219,54 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D26 | **the paper itself misnumbers its own compounds** | prose and table disagree; trusting prose yields *wrong* pairs | cross-check against the table (rule 4b) — this worked | doc_117574, 1 confirmed case | **open (source defect, not ours)** |
 | D25 | rules 1 vs 3b; series parents; joint parents | real decisions become unexplained comparisons | recorded, not resolved (schema frozen) | 3 independent extractor reports | **open** |
 
-### D33 — the stated-parent cases may be systematically the missing ones (OPEN, contested)
+### D33 — stated reasoning that yields no pair is the largest single loss channel (MEASURED)
+
+**Measured 2026-12-19, across the 97-paper pilot and the first 20 re-run papers.**
+
+| population | episodes | with a stated objective | of those, NO pair recordable |
+|---|---:|---:|---:|
+| v9 pilot (97 papers) | 769 | 498 | **198 (39.8%)** |
+| v9.1a re-run (20 papers, in flight) | 162 | 113 | **53 (46.9%)** |
+
+Episodes carrying *any* populated reasoning level but no pair: 222 of 769 (28.9%) in the pilot,
+61 of 162 (37.7%) so far in the re-run. **This is the largest identified loss channel in the
+dataset** -- larger than zero-pair papers, larger than any packet defect.
+
+**Attribution is only partly resolved, and the extractors' reading is narrower than it first
+appeared.** Of the 198 pilot cases:
+
+- **157 (79%) name no compound at all** in their own evidence. The authors state an objective and
+  never tie it to identifiable compounds. This is not a label-coverage failure and no packet fix
+  would recover it; the pair does not exist in the source in recordable form.
+- **22 (11%) name a numeric compound label that is absent from `compound_labels`** -- the
+  r02/r06 claim, confirmed. Examples: doc_112108 `3b`, doc_125341 `134`/`3b`/`10b`,
+  doc_125368 `11`, doc_125559 `3b`/`9d`.
+- **19 (10%)** name a label that *is* present, yet no pair was recorded -- cause unexamined.
+
+So label coverage is real but accounts for about **11% of this channel, not the majority**. Both
+extractors who raised it were reading *reviews*, where it genuinely dominates (r06: on doc_120426
+the parent of every hybrid -- podophyllotoxin, epipodophyllotoxin, etoposide, teniposide -- is
+absent, so not one parent->hybrid pair is recordable in a paper entirely about parent->hybrid
+design). Their observation is correct for their papers and over-general for the corpus.
+
+**11% is a FLOOR, not an estimate.** The test matches numeric labels only. An attempt to extend it
+to named drugs returned 24 of 24 "missing" and was discarded as an artifact: the suffix pattern
+cannot distinguish a drug name from a ring-system name, so it counted `imidazole`, `pyrrolidine`,
+`piperidine` and `carbazole` -- substructures that would never be in `compound_labels` -- alongside
+the two genuine cases (`podophyllotoxin`, `epipodophyllotoxin`). **The share attributable to named
+drugs is therefore unmeasured**, and it is exactly the class both extractors cited, so the true
+label-coverage share is above 11% by an unknown margin. This is the same blind spot that weakened
+the earlier E19 parent-bias test (8 of 44, 18.2%), which is why that test's apparent refutation of
+the parent-bias hypothesis should not be treated as settled either.
+
+**Consequence for production.** The 79% majority is a property of the literature, not of our
+pipeline: those papers state goals without naming implementing compounds. No contract change,
+packet repair or extractor instruction recovers them as *pairs* -- but they remain usable as
+reasoning-only records, which is an argument for retaining goal-level episodes with empty
+`pair_changes` rather than discarding them. The 11%+ label-coverage share IS recoverable, by
+resolving ChEMBL `compound_key` coverage against the compounds a paper actually discusses.
+
+
 
 Reported by extractor r02 on `doc_111463`, a 30-page review. The claim is sharper than "labels are
 incomplete": **the specific places where the source does everything we ask are the places we cannot
