@@ -37,6 +37,15 @@ THE RULES THIS FILE ENFORCES, each earned by a documented failure:
     validated yield. The fix is not a filter -- a filter replaces one unlabelled number with
     another. RAW, CORRECTED and QUARANTINED are reported side by side, by SCOPE (scopes are not
     interchangeable; see CORRECTION_SCOPES), with the exclusion cost beside every figure.
+  * OUTCOME RELIABILITY IS SCORED PER OUTCOME, AND ON ITS OWN LINE (Fix 2, v9.3.1). Extractors
+    record `unit_suspect` / `value_suspect` on an INDIVIDUAL OUTCOME. The export dropped
+    `unit_suspect` entirely (452 outcome rows / 315 pairs / 15 papers in the v9.2 cohort; 556 /
+    379 / 10 in the v9.3 run) and this file never read either flag, so the 1000x-unit hazard the
+    extractors faithfully recorded reached no metric. It is now scored, PER OUTCOME: a pair with
+    one unreliable measurement and three reliable ones keeps its three. A pair is refused OUTCOME
+    eligibility only when every outcome it has is flagged. The exclusion is its own reported line
+    (`outcome_reliability`, `outcome_exclusion_cost`) and is NOT folded into joint_strict, so the
+    frozen E46 figures stay reproducible and the new cost is readable beside them.
   * THE PRIMARY UNIT IS AUDITED USABLE PAIRS PER PAPER, paired WITHIN paper. A pair the quarantine
     removes and a pair a new version recovers both appear in a per-paper delta; neither appears in
     a matched-pair analysis, which is why matched pairs are supplementary here. No paper is
@@ -170,6 +179,19 @@ ABSENCE_POLICY = {
         'why': 'molecular consistency is a structural check that was either run or not. An absent '
                'verdict means the pair was never checked, which is not the same as checked and '
                'found consistent, and must not be counted as one.',
+    },
+    'outcome_reliability': {
+        'absent_counts_as': 'NOT A FAILURE, and NOT a pass either -- counted separately',
+        'why': 'FIX 2. `unit_suspect` / `value_suspect` are recorded by the extractor on an '
+               'INDIVIDUAL OUTCOME, not on the pair. A pair with one unreliable measurement and '
+               'three reliable ones keeps its three reliable ones, so the unit of exclusion is '
+               'the OUTCOME: `n_outcomes_clean` is what a consumer may use. A pair is refused '
+               'OUTCOME eligibility only when it has at least one outcome and EVERY outcome is '
+               'flagged, because then nothing reliable is left. A pair with ZERO outcomes is '
+               'neither clean nor suspect: rule 10b permits a molecular comparison with no '
+               'measurement, so it is reported as `outcomes_absent` and is never counted as a '
+               'suspect exclusion. A pair whose uid is not in the cohort at all is a JOIN '
+               'FAILURE and raises (Fix 3), never a silent clean.',
     },
     'leakage': {
         'absent_counts_as': 'PASS only when the pair carries no reasoning',
@@ -522,9 +544,120 @@ def cluster_bootstrap_ci(items, statfn, cluster_of, n_boot=2000, alpha=0.05, see
                           'independent draws.'}
 
 
+# --------------------------------------------------------------------------- outcome reliability
+# FIX 2. The extractor records the 1000x-unit hazard as `unit_suspect` on an individual outcome
+# inside `pair_changes[].outcomes[]`. The export had no column for it (DictWriter is built with
+# extrasaction='ignore', so the field vanished without a word) and this scorer never looked at it,
+# so the hazard reached neither a reviewer nor a metric. MEASURED before the fix:
+#   v9.2 repr100 cohort : unit_suspect 452 outcome rows / 315 pairs / 15 papers
+#                         value_suspect 156 outcome rows / 136 pairs / 35 papers
+#   v9.3 run cohort     : unit_suspect 556 / 379 / 10 ; value_suspect 51 / 49 / 16
+# The exclusion is reported on its OWN lines (`outcome_reliability` below and the
+# `outcome_exclusion_cost` block), never folded into joint_strict -- folding it in would replace
+# one unlabelled number with another, which is the F5 defect.
+
+SUSPECT_FLAGS = ('unit_suspect', 'value_suspect')
+
+
+def _flag_true(v):
+    return v is True or (isinstance(v, str) and v.strip().lower() == 'true')
+
+
+def outcome_reliability(outcomes):
+    """Per-OUTCOME reliability for one pair. The unit of exclusion is the outcome, not the pair.
+
+    Returns counts and a per-outcome index of which flags fired, so a consumer can keep the clean
+    measurements of a pair that also has a flagged one. `outcomes_absent` is a third state and is
+    not a failure: 171 of the 3,021 v9.3 pairs record no measurement at all and rule 10b permits
+    exactly that.
+    """
+    outs = list(outcomes or [])
+    per = []
+    for i, o in enumerate(outs):
+        fl = [f for f in SUSPECT_FLAGS if _flag_true((o or {}).get(f))]
+        per.append({'i': i, 'endpoint': (o or {}).get('endpoint'), 'flags': fl,
+                    'clean': not fl})
+    n_sus = sum(1 for x in per if x['flags'])
+    return {
+        'n_outcomes': len(outs),
+        'n_outcomes_unit_suspect': sum(1 for x in per if 'unit_suspect' in x['flags']),
+        'n_outcomes_value_suspect': sum(1 for x in per if 'value_suspect' in x['flags']),
+        'n_outcomes_suspect_any': n_sus,
+        'n_outcomes_clean': len(outs) - n_sus,
+        'outcomes_absent': not outs,
+        'per_outcome': per,
+        # A pair is refused OUTCOME eligibility only when every outcome it has is flagged.
+        'outcome_eligible': bool(outs) and (len(outs) - n_sus) > 0,
+        'all_outcomes_suspect': bool(outs) and n_sus == len(outs),
+        'mixed_suspect_and_clean': bool(n_sus and (len(outs) - n_sus)),
+    }
+
+
+def load_outcome_flags(cohort_glob):
+    """{pair_uid: outcome_reliability(...)} read from the extraction submissions themselves.
+
+    The submissions are the source of truth; the export CSV is a derived artifact. Both are read
+    in `tests/test_v9_3_1_flag_propagation.py` and asserted to agree token for token, which is how
+    the three propagation hops (JSON -> export -> scoring) are each proven with a count.
+    """
+    out = {}
+    for f in sorted(glob.glob(cohort_glob or '')):
+        pid = re.sub(r'__[ab]\.json$', '', os.path.basename(f))
+        d = json.load(open(f))
+        for ei, ep in enumerate(d.get('episodes') or []):
+            for pj, p in enumerate(pairs_of(ep)):
+                out['%s/e%d/p%d' % (pid, ei, pj)] = outcome_reliability(p.get('outcomes'))
+    return out
+
+
+def load_outcome_flags_from_csv(path):
+    """The same block, rebuilt from the EXPORT, to prove the export hop carries the flags.
+
+    Reads the per-outcome columns Fix 2 restored, splitting on the ' || ' the exporter joins with.
+    """
+    import csv as _csv
+    out = {}
+    with open(path, encoding='utf-8') as fh:
+        rd = _csv.DictReader(fh)
+        need = ['pair_uid', 'n_outcomes', 'endpoints', 'outcome_unit_suspect',
+                'outcome_value_suspect']
+        for row in rd:
+            if not out:
+                missing = [c for c in need if c not in row]
+                if missing:
+                    raise AssertionError(
+                        'INTEGRITY: export %s lacks the per-outcome reliability columns %s. '
+                        'This is the Fix 2 defect: the flags were detected and dropped.'
+                        % (path, missing))
+            n = int(row['n_outcomes'] or 0)
+            split = lambda c: ([t.strip() for t in row[c].split('||')] if n else [])
+            u, v, e = split('outcome_unit_suspect'), split('outcome_value_suspect'), split('endpoints')
+            per = []
+            for i in range(n):
+                fl = []
+                if i < len(u) and u[i].lower() == 'true':
+                    fl.append('unit_suspect')
+                if i < len(v) and v[i].lower() == 'true':
+                    fl.append('value_suspect')
+                per.append({'i': i, 'endpoint': (e[i] if i < len(e) else None), 'flags': fl,
+                            'clean': not fl})
+            n_sus = sum(1 for x in per if x['flags'])
+            out[row['pair_uid']] = {
+                'n_outcomes': n,
+                'n_outcomes_unit_suspect': sum(1 for x in per if 'unit_suspect' in x['flags']),
+                'n_outcomes_value_suspect': sum(1 for x in per if 'value_suspect' in x['flags']),
+                'n_outcomes_suspect_any': n_sus, 'n_outcomes_clean': n - n_sus,
+                'outcomes_absent': not n, 'per_outcome': per,
+                'outcome_eligible': bool(n) and (n - n_sus) > 0,
+                'all_outcomes_suspect': bool(n) and n_sus == n,
+                'mixed_suspect_and_clean': bool(n_sus and (n - n_sus)),
+            }
+    return out
+
+
 # --------------------------------------------------------------------------- joint eligibility
 
-def joint_eligibility(faith, ident, cons, leak):
+def joint_eligibility(faith, ident, cons, leak, outc=None):
     """Joint usability for one pair, recomputed from named fields with the definition inline.
 
     strict    = reasoning carries no defective level  (null levels pass VACUOUSLY, rule 10b)
@@ -538,6 +671,12 @@ def joint_eligibility(faith, ident, cons, leak):
     `carries_reasoning` is tracked separately because the primary learning task needs a rationale
     and a vacuous faithfulness pass does not supply one.
 
+    OUTCOME RELIABILITY (Fix 2) is a SEPARATE AXIS, deliberately. `joint_strict` and
+    `joint_practical` keep their published definitions so the frozen E46 figures remain
+    reproducible; `joint_strict_outcome_usable` is the enforced tier, and the difference between
+    the two IS the exclusion cost, reported on its own line. Folding the flags into joint_strict
+    would replace one unlabelled number with another.
+
     EVERY ABSENT OBSERVATION HAS A DECLARED DECISION. See ABSENCE_POLICY at the top of this file:
     faithfulness and leakage pass vacuously on a pair with no reasoning and ONLY there; identity
     and consistency fail when unmeasured; a reasoning-bearing pair whose leakage or coherence was
@@ -549,6 +688,11 @@ def joint_eligibility(faith, ident, cons, leak):
     """
     faith, ident, cons, leak = (faith or {}), (ident or {}), (cons or {}), (leak or {})
     levels = faithfulness_levels(faith)
+    # OUTCOME RELIABILITY, absent => NEITHER a pass nor a fail; counted on its own line.
+    # `outc is None` means the pair was not joined to the cohort at all. That is a join failure,
+    # not a clean pair, and `outcome_scored` records it so it can never read as a measured pass.
+    outc = outc if isinstance(outc, dict) else None
+    o_scored = outc is not None
     defective = [(n, v) for n, v in levels if v in BAD_FAITH]
     carries_reasoning = bool(levels)
 
@@ -592,6 +736,12 @@ def joint_eligibility(faith, ident, cons, leak):
 
     strict = bool(ok_faith and both_verified and ok_cons and ok_leak)
     practical = bool(ok_faith and eps and not any_contradicted and ok_cons and ok_leak)
+    # ENFORCED tier: the same eligibility, AND at least one outcome left that is not flagged.
+    # A pair that records no outcome at all cannot satisfy it -- there is no measurement to
+    # train on -- but it is reported as `outcomes_absent`, never as a suspect exclusion.
+    o_eligible = bool(outc and outc.get('outcome_eligible'))
+    o_all_suspect = bool(outc and outc.get('all_outcomes_suspect'))
+    o_absent = bool(outc and outc.get('outcomes_absent'))
     return {
         'levels_scored': len(levels),
         'n_defective_levels': len(defective),
@@ -618,6 +768,20 @@ def joint_eligibility(faith, ident, cons, leak):
         'joint_practical': practical,
         'joint_strict_with_reasoning': bool(strict and carries_reasoning),
         'joint_practical_with_reasoning': bool(practical and carries_reasoning),
+        # --- Fix 2: outcome reliability, per outcome, on its own axis ---
+        'outcome_scored': o_scored,
+        'n_outcomes': (outc or {}).get('n_outcomes'),
+        'n_outcomes_unit_suspect': (outc or {}).get('n_outcomes_unit_suspect'),
+        'n_outcomes_value_suspect': (outc or {}).get('n_outcomes_value_suspect'),
+        'n_outcomes_suspect_any': (outc or {}).get('n_outcomes_suspect_any'),
+        'n_outcomes_clean': (outc or {}).get('n_outcomes_clean'),
+        'outcomes_absent': o_absent,
+        'outcome_eligible': o_eligible,
+        'all_outcomes_suspect': o_all_suspect,
+        'mixed_suspect_and_clean': bool(outc and outc.get('mixed_suspect_and_clean')),
+        'joint_strict_outcome_usable': bool(strict and o_eligible),
+        'joint_practical_outcome_usable': bool(practical and o_eligible),
+        'excluded_by_outcome_flags': bool(strict and o_all_suspect),
     }
 
 
@@ -649,7 +813,8 @@ def cohort_yield(pattern):
     return per_paper_pairs, per_paper_eps
 
 
-def load_cohort_rows(validation_dir):
+def load_cohort_rows(validation_dir, cohort_glob=None, outcome_csv=None,
+                     max_unjoined_pairs=0):
     """The scored rows, and the verdict tables behind them, loaded ONCE.
 
     Split out of `score_cohort` so the SAME rows can be scored over a subset -- the corrected and
@@ -673,23 +838,42 @@ def load_cohort_rows(validation_dir):
                     lk[it['pair_uid']] = L[it['item_id']]
             break
 
+    # FIX 2 hop 3: outcome reliability, joined by pair_uid from the extraction submissions (the
+    # source of truth) or, with --outcome-csv, from the export, so the hop under test can be
+    # chosen explicitly. FIX 3: the join must be COMPLETE. A pair_uid the cohort cannot supply is
+    # an ERROR; before this, no outcome flag was read at all, so the join did not exist to fail.
+    O, o_src = {}, None
+    if outcome_csv:
+        O, o_src = load_outcome_flags_from_csv(outcome_csv), 'export:%s' % outcome_csv
+    elif cohort_glob:
+        O, o_src = load_outcome_flags(cohort_glob), 'cohort:%s' % cohort_glob
+    join = None
+    if O:
+        join = _require_join([s['pair_uid'] for s in sample['pairs']], O.keys(),
+                             'validation sample -> outcome flags',
+                             max_missing=max_unjoined_pairs)
+
     rows = []
     for s in sample['pairs']:
         uid = s['pair_uid']
         r = dict(s)
-        r.update(joint_eligibility(F.get(uid), I.get(uid), C.get(uid), lk.get(uid)))
+        r.update(joint_eligibility(F.get(uid), I.get(uid), C.get(uid), lk.get(uid), O.get(uid)))
         rows.append(r)
-    return rows, {'validation_dir': V, 'sample': sample, 'F': F, 'I': I, 'C': C, 'leak': lk}
+    _require_nonempty(rows, 'scored cohort rows')
+    return rows, {'validation_dir': V, 'sample': sample, 'F': F, 'I': I, 'C': C, 'leak': lk,
+                  'outcomes': O, 'outcome_source': o_src, 'outcome_join': join}
 
 
-def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False):
+def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False,
+                 outcome_csv=None):
     """Every metric for one cohort, each with one definition.
 
     This is the RAW view: every retained pair, with no correction-layer exclusion applied. It is
     the figure the audit froze (E46) and it is reported beside, never instead of, the corrected
     and quarantined views -- see `score_views()`.
     """
-    rows, ctx = load_cohort_rows(validation_dir)
+    rows, ctx = load_cohort_rows(validation_dir, cohort_glob=cohort_glob,
+                                 outcome_csv=outcome_csv)
     return score_rows(rows, ctx, cohort_glob=cohort_glob, n_boot=n_boot, unweighted=unweighted)
 
 
@@ -730,6 +914,7 @@ def score_rows(rows, ctx, cohort_glob=None, n_boot=2000, unweighted=False, view=
             'level_instances': _level_table(rows, F),
         },
         'absence': _absence_block(rows),
+        'outcome_reliability': _outcome_block(rows, ctx),
         'identity': _identity_block(rows, I, n_boot, unweighted=unweighted),
         'consistency': {
             'definition': 'verdict in %s on the recorded transformation.' % sorted(CONSISTENT),
@@ -756,6 +941,15 @@ def score_rows(rows, ctx, cohort_glob=None, n_boot=2000, unweighted=False, view=
             'practical_with_reasoning_ci': ci(lambda x: x['joint_practical_with_reasoning']),
             'strict_among_reasoning_bearing': r_and_w(lambda x: x['joint_strict'], reasoning),
             'practical_among_reasoning_bearing': r_and_w(lambda x: x['joint_practical'], reasoning),
+            # Fix 2: the ENFORCED tier, reported beside the published one, never replacing it.
+            'strict_outcome_usable': r_and_w(lambda x: x['joint_strict_outcome_usable']),
+            'strict_outcome_usable_ci': ci(lambda x: x['joint_strict_outcome_usable']),
+            'practical_outcome_usable': r_and_w(lambda x: x['joint_practical_outcome_usable']),
+            'practical_outcome_usable_ci': ci(lambda x: x['joint_practical_outcome_usable']),
+            'outcome_tier_definition':
+                'joint_strict_outcome_usable = joint_strict AND the pair retains at least one '
+                'outcome that no reliability flag touches. A pair with zero outcomes cannot '
+                'satisfy it and is reported as outcomes_absent, NOT as a suspect exclusion.',
         },
         'rows': rows,
     }
@@ -772,6 +966,104 @@ def score_rows(rows, ctx, cohort_glob=None, n_boot=2000, unweighted=False, view=
             'top_papers_by_pairs': sorted(pp.items(), key=lambda kv: -kv[1])[:5],
         }
     return out
+
+
+def _require_nonempty(obj, what, min_n=1):
+    """FIX 3. An empty or zero-row output FAILS. There is no legitimate run of this scorer that
+    scores nothing, so nothing means a broken input and must not be printed as a result."""
+    if len(obj) < min_n:
+        raise AssertionError('INTEGRITY: %s produced %d item(s), minimum %d. An empty output of '
+                             'this stage is a broken input, not a finding.'
+                             % (what, len(obj), min_n))
+    return obj
+
+
+def _require_join(left, right, what, max_missing=0):
+    """FIX 3. Join completeness, with the misses NAMED. A pair the cohort cannot supply is an
+    ERROR, not a silent default."""
+    L, R = set(left), set(right)
+    _require_nonempty(L, '%s: left side' % what)
+    missing = sorted(L - R)
+    if len(missing) > max_missing:
+        raise AssertionError(
+            'INTEGRITY: %s joined %d/%d keys; %d unjoined (budget %d). Examples: %s'
+            % (what, len(L & R), len(L), len(missing), max_missing, missing[:10]))
+    return {'n_left': len(L), 'n_right': len(R), 'n_joined': len(L & R), 'missing': missing}
+
+
+def _outcome_block(rows, ctx):
+    """FIX 2, ON ITS OWN LINE. The reliability exclusion, never folded into another number.
+
+    Every quantity here is per OUTCOME except where the name says pairs, because the unit of
+    exclusion is the outcome. `pairs_mixed_suspect_and_clean` is the count the requirement turns
+    on: those pairs keep their clean measurements and are NOT excluded.
+    """
+    scored = [x for x in rows if x.get('outcome_scored')]
+    if not scored:
+        return {'measured': False,
+                'why': 'no outcome flags were joined; pass --cohort (submissions) or '
+                       '--outcome-csv (export) so the hop is explicit. Absence is reported, '
+                       'never scored as clean.',
+                'policy': ABSENCE_POLICY['outcome_reliability']}
+    tot = lambda k: sum(x.get(k) or 0 for x in scored)
+    n = lambda pred: sum(1 for x in scored if pred(x))
+    return {
+        'measured': True,
+        'source': ctx.get('outcome_source'),
+        'join': ctx.get('outcome_join'),
+        'policy': ABSENCE_POLICY['outcome_reliability'],
+        'definition': 'unit_suspect / value_suspect as recorded by the extractor on an '
+                      'INDIVIDUAL OUTCOME. Flags are counted per outcome; a pair is refused '
+                      'outcome eligibility only when EVERY outcome it has is flagged.',
+        'n_pairs_scored': len(scored),
+        'outcome_rows': tot('n_outcomes'),
+        'outcome_rows_unit_suspect': tot('n_outcomes_unit_suspect'),
+        'outcome_rows_value_suspect': tot('n_outcomes_value_suspect'),
+        'outcome_rows_suspect_any': tot('n_outcomes_suspect_any'),
+        'outcome_rows_clean': tot('n_outcomes_clean'),
+        'pairs_with_a_unit_suspect_outcome': n(lambda x: x.get('n_outcomes_unit_suspect')),
+        'pairs_with_a_value_suspect_outcome': n(lambda x: x.get('n_outcomes_value_suspect')),
+        'pairs_with_any_suspect_outcome': n(lambda x: x.get('n_outcomes_suspect_any')),
+        'pairs_all_outcomes_suspect': n(lambda x: x.get('all_outcomes_suspect')),
+        'pairs_mixed_suspect_and_clean': n(lambda x: x.get('mixed_suspect_and_clean')),
+        'pairs_outcomes_absent': n(lambda x: x.get('outcomes_absent')),
+        'pairs_outcome_eligible': n(lambda x: x.get('outcome_eligible')),
+        'retained_measurements_on_mixed_pairs': sum(
+            x.get('n_outcomes_clean') or 0 for x in scored if x.get('mixed_suspect_and_clean')),
+        'note': 'retained_measurements_on_mixed_pairs is the requirement made countable: that '
+                'many reliable measurements sit on pairs that also carry a flagged one, and a '
+                'pair-level roll-up would have discarded all of them.',
+    }
+
+
+def _outcome_exclusion_cost(rows):
+    """The cost of ENFORCING the flags, as its own line: strict vs strict-and-outcome-usable."""
+    scored = [x for x in rows if x.get('outcome_scored')]
+    if not scored:
+        return {'measured': False, 'why': 'no outcome flags joined'}
+    s = sum(1 for x in scored if x['joint_strict'])
+    su = sum(1 for x in scored if x['joint_strict_outcome_usable'])
+    p = sum(1 for x in scored if x['joint_practical'])
+    pu = sum(1 for x in scored if x['joint_practical_outcome_usable'])
+    return {
+        'measured': True,
+        'definition': 'pairs that pass joint eligibility but retain no unflagged outcome, split '
+                      'from pairs that pass but record no outcome at all. The two are different '
+                      'and are never added together.',
+        'n_pairs_scored': len(scored),
+        'joint_strict': s,
+        'joint_strict_outcome_usable': su,
+        'strict_lost_to_all_outcomes_suspect': sum(
+            1 for x in scored if x['joint_strict'] and x['all_outcomes_suspect']),
+        'strict_lost_to_no_outcome_recorded': sum(
+            1 for x in scored if x['joint_strict'] and x['outcomes_absent']),
+        'joint_practical': p,
+        'joint_practical_outcome_usable': pu,
+        'practical_lost_to_all_outcomes_suspect': sum(
+            1 for x in scored if x['joint_practical'] and x['all_outcomes_suspect']),
+        'practical_lost_to_no_outcome_recorded': sum(
+            1 for x in scored if x['joint_practical'] and x['outcomes_absent']),
+    }
 
 
 def _absence_block(rows):
@@ -1379,13 +1671,14 @@ def cohort_quarantine_yield(corrections, cohort_glob=None):
 # --------------------------------------------------------------------------- the three views
 
 def score_views(validation_dir, cohort_glob=None, corrections_path=None, n_boot=2000,
-                unweighted=False, recovered=None, packets=None):
+                unweighted=False, recovered=None, packets=None, outcome_csv=None):
     """RAW, CORRECTED and QUARANTINED, on one loaded cohort, plus the exclusion cost.
 
     Never a silent filter. The three views are returned together and `report_views()` prints them
     together; there is no code path that returns a corrected figure on its own.
     """
-    rows, ctx = load_cohort_rows(validation_dir)
+    rows, ctx = load_cohort_rows(validation_dir, cohort_glob=cohort_glob,
+                                 outcome_csv=outcome_csv)
     corr = load_corrections(corrections_path)
     annotate_corrections(rows, corr)
     retained, removed = split_views(rows)
@@ -1406,6 +1699,9 @@ def score_views(validation_dir, cohort_glob=None, corrections_path=None, n_boot=
     return {
         'packet_provenance': packet_provenance(packets),
         'views': {'raw': raw, 'corrected': corrected, 'quarantined': quarantined},
+        # Fix 2: its OWN line, beside the identity exclusion cost, never summed with it.
+        'outcome_exclusion_cost': _outcome_exclusion_cost(rows),
+        'outcome_source': ctx.get('outcome_source'),
         'view_notes': VIEW_NOTES,
         'correction_scopes': CORRECTION_SCOPES,
         'corrections': {k: v for k, v in (corr or {}).items() if k != 'by_uid'} if corr else None,
@@ -1527,6 +1823,35 @@ def report_views(res):
                         cp['mean_pairs_lost_per_paper'], cp['papers_losing_any_pair']))
             o.append('  worst: %s' % ', '.join('%s -%d of %d' % w for w in cp['worst_papers']))
         o.append('  %s' % cp['status'])
+    # ---- Fix 2: outcome reliability, ITS OWN SECTION, not folded into the figures above ----
+    ob = (res['views']['raw'] or {}).get('outcome_reliability') or {}
+    oc = res.get('outcome_exclusion_cost') or {}
+    o.append('')
+    o.append('-- OUTCOME RELIABILITY FLAGS (Fix 2; per OUTCOME, its own exclusion line) ----')
+    if not ob.get('measured'):
+        o.append('  NOT MEASURED: %s' % ob.get('why', 'no outcome flags joined'))
+    else:
+        o.append('  source: %s' % ob.get('source'))
+        o.append('  outcome rows %d | unit_suspect %d | value_suspect %d | clean %d'
+                 % (ob['outcome_rows'], ob['outcome_rows_unit_suspect'],
+                    ob['outcome_rows_value_suspect'], ob['outcome_rows_clean']))
+        o.append('  pairs: any suspect %d | ALL suspect %d | MIXED (keep their clean ones) %d '
+                 '| no outcome recorded %d'
+                 % (ob['pairs_with_any_suspect_outcome'], ob['pairs_all_outcomes_suspect'],
+                    ob['pairs_mixed_suspect_and_clean'], ob['pairs_outcomes_absent']))
+        o.append('  %d reliable measurements sit on mixed pairs; a pair-level roll-up would '
+                 'have discarded every one' % ob['retained_measurements_on_mixed_pairs'])
+        if oc.get('measured'):
+            o.append('  ENFORCEMENT COST, strict: %d eligible -> %d outcome-usable '
+                     '(-%d all-outcomes-suspect, -%d no outcome recorded)'
+                     % (oc['joint_strict'], oc['joint_strict_outcome_usable'],
+                        oc['strict_lost_to_all_outcomes_suspect'],
+                        oc['strict_lost_to_no_outcome_recorded']))
+            o.append('  ENFORCEMENT COST, practical: %d -> %d (-%d all-suspect, -%d no outcome)'
+                     % (oc['joint_practical'], oc['joint_practical_outcome_usable'],
+                        oc['practical_lost_to_all_outcomes_suspect'],
+                        oc['practical_lost_to_no_outcome_recorded']))
+        o.append('  the two losses are DIFFERENT things and are never added together.')
     o.append('')
     o.append('GUARD: %s' % res['guard'])
     return '\n'.join(o)
@@ -1666,13 +1991,32 @@ def main(argv=None):
                          'output: data/v9_repr100/tasks (frozen v9.2) or '
                          'data/v9_3_packets_repaired/tasks (repaired v9.3). A figure does not '
                          'carry its provenance in its value.')
+    ap.add_argument('--outcome-csv', default=None,
+                    help='FIX 2: read the per-outcome reliability flags from an EXPORT CSV '
+                         'instead of from the submissions, so the export hop can be scored '
+                         'directly. Without it the flags come from --cohort, the source of '
+                         'truth. With neither, outcome reliability is reported NOT MEASURED and '
+                         'is never scored as clean.')
+    ap.add_argument('--expect-papers', type=int, default=None,
+                    help='FIX 3: assert the --cohort glob holds exactly this many papers.')
     ap.add_argument('--recovered', default=None,
                     help='optional JSON {paper: n_newly_recovered_usable_pairs} for the '
                          'per-paper delta. Absent, recovery is reported as UNMEASURED, not zero.')
     a = ap.parse_args(argv)
 
+    # FIX 3: expected paper count, asserted before anything is measured.
+    if a.expect_papers is not None:
+        found = {re.sub(r'__[ab]\.json$', '', os.path.basename(f))
+                 for f in glob.glob(a.cohort or '')}
+        if len(found) != a.expect_papers:
+            raise SystemExit('INTEGRITY: --cohort glob %r reaches %d papers, expected %d. A half '
+                             'cohort must not be scored silently.'
+                             % (a.cohort, len(found), a.expect_papers))
+        print('cohort paper count ASSERTED: %d' % len(found))
+
     if a.no_corrections or not a.corrections:
-        res = score_cohort(a.validation, a.cohort, n_boot=a.boot, unweighted=a.unweighted)
+        res = score_cohort(a.validation, a.cohort, n_boot=a.boot, unweighted=a.unweighted,
+                           outcome_csv=a.outcome_csv)
         print(report(res))
         print('\n!! UNCORRECTED VIEW ONLY (--no-corrections). The correction layer quarantines '
               'pairs whose molecular identity is contradicted; on this view they still count '
@@ -1681,7 +2025,8 @@ def main(argv=None):
         recovered = json.load(open(a.recovered)) if a.recovered else None
         views = score_views(a.validation, cohort_glob=a.cohort,
                             corrections_path=a.corrections, n_boot=a.boot,
-                            unweighted=a.unweighted, recovered=recovered, packets=a.packets)
+                            unweighted=a.unweighted, recovered=recovered, packets=a.packets,
+                            outcome_csv=a.outcome_csv)
         res = views['views']['raw']
         print(report_views(views))
         res = dict(res)
@@ -1693,6 +2038,8 @@ def main(argv=None):
         res['corrections'] = views['corrections']
         res['view_notes'] = views['view_notes']
         res['packet_provenance'] = views['packet_provenance']
+        res['outcome_exclusion_cost'] = views['outcome_exclusion_cost']
+        res['outcome_source'] = views['outcome_source']
     if a.json:
         dump = {k: v for k, v in res.items() if k != 'rows'}
         dump['rows'] = [{k: v for k, v in r.items() if k != 'defective'} for r in res['rows']]

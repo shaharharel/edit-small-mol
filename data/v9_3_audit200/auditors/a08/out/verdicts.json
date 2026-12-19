@@ -1,0 +1,602 @@
+[
+  {
+    "pair_uid": "doc_13344/e0/p4",
+    "applicability": "implements_or_tests",
+    "faithfulness": "unsupported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "representation"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "true || true",
+      "direction_correct": "false || true",
+      "paper_prints": "Table 1: spiroglumide 140.0 (98.9-198) / 122.3 (31.3-477); compound 5 (R1=H, R2=CH3, m=0, n=0, R3=H, conf RS, C24H31Cl2N3O5, i.e. the DL-alanine amide) 125.2 (108-145) / 99.4 (34.7-285).",
+      "note": "Values and units exact. Endpoint 1, 140.0 -> 125.2 (-11%), is recorded 'unchanged'; endpoint 2, 122.3 -> 99.4 (-19%), is recorded 'decrease'. Rule 9c anchors to the number: both decrease. Note this is the MIRROR IMAGE of the threshold applied in doc_13344/e0/p0 on the very same two columns, so the convention is not just undeclared, it is unstable."
+    },
+    "informativeness": "Yes - alanine vs glycine amide of the same parent acid, with both receptor readouts.",
+    "note": "Same wrong-functional-group defect in strategy_text as doc_13344/e0/p0 (amino vs carboxyl). Product 5 is correctly left undefined at the new alanine centre (Table 1 gives conf RS), but it also drops the parent's inherited (R) centre."
+  },
+  {
+    "pair_uid": "doc_46801/e2/p2",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true || true || true",
+      "units_correct": "true || true || true || true",
+      "direction_correct": "true || true || true || true",
+      "paper_prints": "jm900309j: compound 12 69 +/- 22, 821 +/- 205, 71, 112 nM; compound 33 112 +/- 18, 693 +/- 132, 54, 82 nM.",
+      "note": "All eight values, all units (nM) and all four directions exact against the PDF."
+    },
+    "informativeness": "Yes - 3-chloro on the benzyl ring, scored on four endpoints at once, including one that gets worse while three get better. That trade-off is exactly what a design model should see.",
+    "note": "Clean record. rule 9b defect: hypothesis_role is populated but hypothesis_role_quote is empty, which the contract forbids ('hypothesis_role needs its own quote'). The 3-Cl regiochemistry was checked by hand against the paper and is right."
+  },
+  {
+    "pair_uid": "doc_113700/e13/p0",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "product_revealing",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "unverifiable",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent_under_alternative",
+    "numeric_check": {
+      "values_correct": "unverifiable || true",
+      "units_correct": "unverifiable || true",
+      "direction_correct": "unverifiable || true",
+      "paper_prints": "acs.jmedchem.9b01411: 6q is named in the experimental as '3-((5-Bromo-2-hydroxyphenyl)sulfonamido)-5-(1-cyanocyclobutyl)-2-hydroxybenzoic Acid'. For 6-NC the main text says only that it 'contains a regioisomeric bromine ... moved around the phenyl ring' and is 'a direct regioisomer of 6q', with 'see Supplemental Figure S1'; it has no IUPAC name anywhere in the main PDF. The ONLY number printed is '6-NC has a minimal effect (delta-Tm = 0.42 degC)'.",
+      "note": "Endpoint 2 (delta-Tm) verified exactly. Endpoint 1 (FPA Kd) has no number for either compound in the main text - 6q's delta-Tm is only a bar in Figure 7A and 6-NC's affinity lives in Supplemental Figure S1 - so its recorded 'increase' rests on the authors' prose ('causing a significant decrease in potency'), not on a number. Rule 9c cannot be applied to it from this source; I record it unverifiable rather than letting the prose stand in for a value."
+    },
+    "informativeness": "Yes, and unusually: this is a deliberate NEGATIVE CONTROL, where the desired direction is loss of activity. A corpus of optimisation pairs needs these.",
+    "note": "identity_parent VERIFIED by exact match to the IUPAC name (I checked every ring position of both rings in the SMILES against the name). identity_product is UNVERIFIABLE: the record places the bromine at the 4-position of the 2-hydroxyphenyl ring, which is a plausible regioisomer, but the main PDF never states which position, and I will not mark it verified because it looks right. structural_consistency is consistent_under_alternative for the same reason: a regioisomeric bromine shift is exactly what the paper describes, but which shift is not recoverable from this source. Leakage is product_revealing: the hypothesis rung literally restates the edit ('Moving the atom that makes the key halogen bond to another position of the same ring, without changing the molecule in any other way')."
+  },
+  {
+    "pair_uid": "doc_76467/e1/p32",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true",
+      "units_correct": "true",
+      "direction_correct": "unverifiable",
+      "paper_prints": "jm401604x: compound 43 (R = H) IC50 > 20 microM; compound 44 (R = 2-Cl) IC50 > 20 microM.",
+      "note": "Both values are CENSORED at the same bound (>20 microM). 'unchanged' asserts an equality the data cannot support: two right-censored values are not comparable in either direction. The contract has no vocabulary for a censored-vs-censored outcome, so there is nothing the extractor could have recorded that would be strictly correct; this is a contract gap, not an extractor error."
+    },
+    "informativeness": "Marginally - it teaches that adding 2-Cl does not rescue an inactive compound, but with both values off-scale the pair carries almost no quantitative signal.",
+    "note": "PRODUCTION ISSUE: pairs in which BOTH endpoints are censored at the same bound should be flagged (or excluded) by the checker rather than forced into increase/decrease/unchanged. Scaffold confirmed by hand against the PDF (fixed 2-thioxoimidazolidin-4-one/thiophene core, pendant substituted phenyl)."
+  },
+  {
+    "pair_uid": "doc_8136/e3/p0",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "product_revealing",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "racemate_vs_enantiomer"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "racemate_vs_enantiomer"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "true || true",
+      "direction_correct": "true || true",
+      "paper_prints": "jm00378a014 Table I: VII-9 (N-ethyl) alpha-receptor 29, dopamine receptor 3.3 +/- 1, contralateral turning ED50 0.01 (0.006-0.018) mg/kg ip; VII-12 (N-n-propyl) 116 +/- 14, 19.6 +/- 6, 0.006 (0.003-0.01). Column identity was settled by word x-coordinates (x~300 alpha/clonidine, x~390 dopamine/apomorphine, x~470 turning ED50).",
+      "note": "Values, units and both directions exact. The column assignment in this record is NON-OBVIOUS and I confirmed it independently from the PDF's word geometry - the extractor got it right."
+    },
+    "informativeness": "Yes - N-ethyl to N-n-propyl on a fixed hexahydro-benzoxazine core, with a stated prior expectation about chain length. This is a textbook design decision.",
+    "note": "STEREO FAULT: the CAS registry entries in the PDF give '(+/-)-VII-9' and '(+/-)-VII-12' (racemates) and the series is the trans-3,4,4a,5,6,10b-hexahydro isomer with a distinct cis isomer (VII-18, ~600x weaker). The recorded SMILES define ONE centre as a single enantiomer and leave the ring-fusion (10b) centre unassigned, so both the racemic nature and the trans relative configuration are lost. METADATA FAULT: pair_uid is doc_8136/e3/p0 but episode_id is 'doc_8136__ep2' - the only episode/pair_uid mismatch among my 24 records. rule 9b defect: hypothesis_role populated with an empty hypothesis_role_quote. Leakage is product_revealing because the hypothesis enumerates the whole N-alkyl ladder and predicts the three-carbon chain as the optimum, which is exactly the product."
+  },
+  {
+    "pair_uid": "doc_13917/e3/p3",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true (values_before only; values_after is blank but IS printed in the PDF)",
+      "units_correct": "true",
+      "direction_correct": "false",
+      "paper_prints": "jm9605905 Table 2 (rendered from the PDF page image; it has no text layer): compound 6 EC25 = 2.2 (38%) microM; compound 11 (R2 = CH2(CH2)2COOEt) EC25 = 5.7 microM.",
+      "note": "CONFIRMED DIRECTION FAULT. observed_direction is recorded 'unchanged' with values_after empty, while the record's own outcome_note states that 'a loss of potency reads as increase (rule 9c)' - the field contradicts its own note. The PDF gives 2.2 -> 5.7 microM, a 2.6x LOSS, so the correct value is 'increase'. The missing value_after is fully recoverable: Table 2 is intact in the PDF as a vector/image table and only its caption and footnotes reached the packet."
+    },
+    "informativeness": "Yes - homologating PhNCH2COOEt to PhN(CH2)3COOEt at benzopyran C4, with a cardioprotective readout.",
+    "note": "This is one of the two fault classes the brief told me to hunt for (silently wrong direction), arrived at by a different route: not a reversal but an absent judgement that became 'unchanged'. The structures are right: parent 6 and product 11 differ only by the two inserted CH2 groups, and both keep the 3,4-trans benzopyranol stereochemistry."
+  },
+  {
+    "pair_uid": "doc_45103/e1/p0",
+    "applicability": "series_context_only",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "too_vague",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "unverifiable (no values recorded)",
+      "units_correct": "unverifiable (no units recorded)",
+      "direction_correct": "false",
+      "paper_prints": "jm801171j Table 2 (rendered from the PDF page image; absent from the packet): compound 11 PARP-1 Ki = 0.013 microM, cellular 0.12 microM; compound 12 Ki = 0.042 microM, cellular 0.018 microM.",
+      "note": "CONFIRMED DIRECTION FAULT. endpoints names 'PARP-1 enzyme potency' and observed_direction is 'decrease'; the record's own outcome_note says 'Direction is the direction of POTENCY'. Rule 9c says observed_direction is the direction of the NUMBER. The number printed for that endpoint is Ki, and it goes 0.013 -> 0.042 microM, i.e. INCREASE (3.2x worse). The likely source of the confusion is that the CELLULAR column moves the other way (0.12 -> 0.018 microM, 6.7x better), so this compound improves on one axis and worsens on the other - and the record collapses that to a single endpoint with a single, contract-violating sign."
+    },
+    "informativeness": "Yes in principle (2-(2-methylazetidin-2-yl) to its N-isopropyl analogue) but the record carries no numbers at all, so as it stands it teaches only a sign - and the sign is wrong.",
+    "note": "This is the clearest instance in my set of the 'silently reversed direction' fault. Structures were confirmed against the Table 2 drawings (11 = 2-(2-methylazetidin-2-yl); 12 = the N-isopropyl version). Both values and units are recoverable from the PDF."
+  },
+  {
+    "pair_uid": "doc_99275/e2/p4",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "extra_change",
+    "numeric_check": {
+      "values_correct": "unverifiable (no values recorded)",
+      "units_correct": "true (nM, matches the PDF)",
+      "direction_correct": "true",
+      "paper_prints": "acsmedchemlett.5b00455 Table 2 (rendered from the PDF; absent from the packet): hEP2 G-protein EC50 11c = 3.8 nM, 11d = 2.3 nM, 11e = 1.4 nM.",
+      "note": "Direction (decrease) confirmed against the PDF. No values recorded; both are printed and recoverable."
+    },
+    "informativeness": "Yes, but it would teach the wrong lesson as recorded: the gain is attributed to 'a shorter linker' when two things changed at once.",
+    "note": "CONFIRMED extra_change. change_quote says only 'shorter linker relative to 11c', but 11c (-CH=CH-CH2-OPh) -> 11e (-CH2CH2-OPh) ALSO removes the double bond. 11d is the true single-change intermediate and it is in the same table, so the correct one-change pair was available. The recorded strategy rung does name both variables ('vary the distance ... and separately test what the omega-chain double bond contributes'), which is why applicability is still implements_or_tests - the defect is in the pair, not the reasoning."
+  },
+  {
+    "pair_uid": "doc_105774/e6/p6",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "unverifiable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "unverifiable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "unverifiable (no values recorded)",
+      "units_correct": "unverifiable (no units recorded)",
+      "direction_correct": "true",
+      "paper_prints": "acs.jmedchem.7b01691 Table 2 (rendered from the PDF; absent from the packet): E. coli PPAT IC50 39 = 2.4 microM, 40 = 0.41 microM, 41 = 0.19 microM.",
+      "note": "Direction (decrease) and objective_met (True) confirmed against the PDF. Values and units are both absent from the record and both recoverable."
+    },
+    "informativeness": "Yes, and this is the best record in my set: four populated rungs, a mechanistic hypothesis (tautomer + structural water bridging N106/A75) and a computed, pre-registered selection criterion (electrostatic potential at two ring positions). That is a genuine design decision with its reasoning intact.",
+    "note": "identity stereo_class is unverifiable for BOTH endpoints, not a pass: the absolute configurations of 40 and 41 are given only in the Supporting Information, which I did not have, and the main PDF's drawings do not settle them. I will not mark a stereocentre verified on plausibility."
+  },
+  {
+    "pair_uid": "doc_47097/e3/p8",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "contradicted"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "contradicted"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "not_applicable (pIC50) || not_applicable",
+      "direction_correct": "true || true",
+      "paper_prints": "compound 13: 6.9 +/- 0.3 / 7.9 +/- 0.4; compound 42: 6.6 +/- 0.1 / 7.2 +/- 0.1.",
+      "note": "Values and directions exact."
+    },
+    "informativeness": "Yes - right-hand phenylacetamide variation under an explicit 'keep the left-hand 2-methylphenyl fixed' constraint; that constraint is itself the useful part.",
+    "note": "Same cyanoguanidine stereo over-specification as doc_47097/e2/p11. Constraints rung is well used and is the kind of statement a model could learn from."
+  },
+  {
+    "pair_uid": "doc_14086/e5/p15",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "product_revealing",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true || true",
+      "units_correct": "true || true || true",
+      "direction_correct": "true || true || true",
+      "paper_prints": "jm970131j Table 4: 15bs Ki 5.6 [6.6; 4.6] and 1.6 [1.6; 1.6] nmol/L, ID50 0.2 [0.1-0.7] mg/kg; 15as 15 [13.3; 15.6] and 20.9 [24.6; 17.2] nmol/L, ID50 0.8 [0.4-2.5] mg/kg.",
+      "note": "All six values, both unit systems (nmol/L, mg/kg) and all three directions exact. desired_direction is correctly OPPOSITE for endpoint 2 (mu-opioid Ki, where loss of affinity is the goal) - the record handles that correctly, which is a non-trivial thing to get right."
+    },
+    "informativeness": "Yes - moving the aromatic hydroxyl between adjacent ring positions on a fixed benzomorphan core, scored on an on-target, an off-target and an in-vivo endpoint.",
+    "note": "STEREO FULLY VERIFIED BY HAND: atom-2 = S matches 2''S, atom-18 = R matches 1R, and the apparent S->R flip RDKit reports at atom 8 is a CIP-priority artefact of moving the aryl OH, not a real change. The aromatic substitution pattern was derived independently and matches both SMILES exactly (2'-OH is para to the benzylic CH2 and meta to the quaternary carbon; 1'-OH is ortho to the quaternary carbon and meta to the CH2). SOURCE CONFLICT (paper-side, not record-side): the paper's prose says 'Shifting this group from the 2'-position to the 3'- or 4'-position', which is inconsistent with its own Table 4, where the positions tabulated are 1', 2', 3' and H. The record follows the table, which is right. Leakage is product_revealing because the strategy rung enumerates exactly the set the product is drawn from ('put the optimised side chain on the core at each hydroxy position, separate the diastereomers')."
+  },
+  {
+    "pair_uid": "doc_98319/e3/p7",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true",
+      "units_correct": "false",
+      "direction_correct": "true",
+      "paper_prints": "10.1016/j.ejmech.2015.12.001: the Table 4 header, read from the rendered PDF image, is 'IC50 (microM)', and the prose prints 'IC50 = 0.34 microM' and '1.41 microM'. The PDF's own TEXT LAYER renders the micro sign as 'm', which is how 'mM' reached the packet.",
+      "note": "CONFIRMED 1000x UNIT FAULT. The units field reads 'mM as printed; see the note'. The paper prints microM. Values (13a = 0.85, 13i = 2.27) and the direction (increase) are both correct. In fairness to the extractor: outcome_note DOES flag the problem correctly under rule 9c-bis, and outcome_value_suspect is the field the contract gives for it - but the units STRING itself still says mM, and that string is what a downstream consumer will read."
+    },
+    "informativeness": "Yes - terminal-aryl substituent enumeration on a fixed core with the 8-amino group held free.",
+    "note": "PRODUCTION ISSUE, and the most important one I found: rule 9c-bis asks the extractor to FLAG a dropped micro sign in a note while still recording the damaged unit verbatim. That leaves a 1000x error in the machine-readable field with the correction only in prose. The contract should require the units field to carry the corrected unit plus a unit_suspect flag, not the damaged one."
+  },
+  {
+    "pair_uid": "doc_17246/e0/p9",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "true || true",
+      "direction_correct": "true || true",
+      "paper_prints": "jm0301080: Table 1 row 11 = 3.9 (3) breast / NA ovary / 4.7 (1) colon; Table 6 compound 1 = 3.5 (2.7) breast ER+/PgR+ and 15.2 (6.1) colon; units microg/mL.",
+      "note": "Values, units and both directions exact AS RECORDED. The caveat is real and the record states it itself: compound 1's breast value is stratified in Table 6 (3.5 for ER+/PgR+ vs 12.6 for the other stratum) and the choice of stratum DETERMINES the sign of endpoint 1 (3.5 -> 3.9 is an increase; 12.6 -> 3.9 would be a decrease). The record picked a stratum and declared it, which is the right behaviour, but the pair is fragile."
+    },
+    "informativeness": "Yes - three populated rungs including a mechanistic hypothesis about an intramolecular hydrogen bond to the hydrazone NH, with the substituent placed to create/move/remove it.",
+    "note": "rule 9b defect: hypothesis_role populated with an empty hypothesis_role_quote. PRODUCTION ISSUE: when a paper reports an endpoint stratified into sub-populations, the contract needs a field for WHICH stratum was taken; here it survives only as free text in outcome_note, where no checker can see it."
+  },
+  {
+    "pair_uid": "doc_16893/e4/p13",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "incorrect",
+    "leakage": "product_revealing",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "contradicted",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true || true",
+      "units_correct": "true || true || true",
+      "direction_correct": "true || true || true",
+      "paper_prints": "jm0108202 Table 1: 5F2 hCA I 170 (21000), hCA II 8 (160), bCA IV 25 (2500) nM; Zn-5F2 36 / 7 / 16 nM.",
+      "note": "All six values, units (nM) and all three directions exact."
+    },
+    "informativeness": "Yes - making the zinc complex of a sulfonamide conjugate, with an explicit prior-art rationale for why the complex should be the stronger inhibitor.",
+    "note": "THREE defects. (1) ATTRIBUTION: source_remove is 'reported' but the decision to make the metal complexes is these authors' own; only the supporting precedent is borrowed, and hypothesis_role is already prior_knowledge_applied, which is the field for that. Should be 'firsthand'. (2) IDENTITY_PRODUCT CONTRADICTED: the product SMILES is '<ligand>.[Zn]' - a neutral, uncoordinated zinc ATOM as a separate component. The paper's species is a Zn(II) complex of the deprotonated carboxylate ligand. As written the structure is chemically wrong and, in a fingerprint, is the ligand plus a stray metal atom. (3) QUOTE HYGIENE: the objective quotes are verbatim to the packet but contain spliced page furniture - a running head and table fragments interpolated mid-sentence ('...although the parent sulfonamides from which the preparation of sulfonamides 1471 deltaIOP a (mmHg) inhibitor pH t=0 min...'). Rule 5 forbids repairing them, so the contract currently requires the extractor to carry garbage forward verbatim; the fix belongs upstream in the packet builder. Also rule 9b: hypothesis_role with an empty hypothesis_role_quote."
+  },
+  {
+    "pair_uid": "doc_60171/e4/p3",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true (values_after only; values_before is blank but IS printed in the PDF)",
+      "units_correct": "true",
+      "direction_correct": "true",
+      "paper_prints": "jm200386s Table 1 (rendered from the PDF; Tables 1-3 are absent from the packet): compound 7a PI3K-alpha Ki 2.1 +/- 0.4 nM, U-87 MG cellular IC50 = 377 nM. The prose gives 16d = 16 nM.",
+      "note": "The recorded value (16 nM) and unit are right and the direction is right. values_before is blank but is printed as 377 nM in the PDF, so the pair is fully recoverable."
+    },
+    "informativeness": "Yes - 'substitute at the ring position that reaches into the ribose pocket, and make the substituent polar enough to carry cellular potency' is a specific, transferable design rule, and the 24x cellular gain backs it.",
+    "note": "Prose quotes verbatim. The whole of Tables 1-3 is missing from the packet and present in the PDF as image/vector tables."
+  },
+  {
+    "pair_uid": "doc_13344/e1/p28",
+    "applicability": "series_context_only",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "representation"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "representation"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "true || true",
+      "direction_correct": "true || true",
+      "paper_prints": "Table 2 (p137): compound 10 (m=1, Ar=phenyl, conf RS; DL-phenylalanine amide) 21.9 (16.0-29.9) / 5.5 (4.0-7.5); compound 19 (R2=CH3, m=1, Ar=phenyl, conf RS) 79.9 (73.7-86.6) / 7.5 (3.5-16.2).",
+      "note": "All four values, both units and both directions exact."
+    },
+    "informativeness": "Yes, but weakly - alpha-methylation of a phenylalanine amide, with a clean two-endpoint readout. The recorded reasoning does not explain WHY the methyl was added.",
+    "note": "applicability is series_context_only, not implements_or_tests: the only populated rung is the objective 'Carry the same acylation onto aromatic amino acids', which describes how BOTH 10 and 19 were made and says nothing about what distinguishes them. The edit itself is an alpha-methylation, and the only sentence about it is the change_quote ('The same happens with the introduction of a methyl group in R2 (compound 19)') - a retrospective, result-shaped remark that is not recorded as a reasoning rung. Stereo: both structures drop spiroglumide's inherited (R) centre; leaving the amino-acid centre undefined is CORRECT here (Table 2 gives conf RS for both)."
+  },
+  {
+    "pair_uid": "doc_13344/e0/p0",
+    "applicability": "implements_or_tests",
+    "faithfulness": "unsupported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "representation"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "true || true",
+      "direction_correct": "true || false",
+      "paper_prints": "Table 1 (jm950372w, p136): spiroglumide 140.0 (98.9-198) / 122.3 (31.3-477); compound 1 (R1=H, R2=H, m=0, n=0, R3=H, i.e. the glycine amide, C23H29Cl2N3O5) 101.7 (92.0-113) / 104.3 (53.3-204). Column heads 'IC50, 10-8 mol'; footnote c 'IC50: 10-8 mol displacing concentration'.",
+      "note": "Values and units exact against the PDF; the record correctly flags '10-8' as damaged 10^-8 M. Endpoint 2 is recorded 'unchanged' for 122.3 -> 104.3 (-15%) while endpoint 1 is 'decrease' for 140.0 -> 101.7 (-27%). Rule 9c anchors observed_direction to the direction of the NUMBER; both are decreases. An undeclared significance threshold has been applied, and it is applied inconsistently inside the same record (see doc_13344/e0/p4, where the same 140.0 -> 125.2 / 122.3 -> 99.4 pattern is scored the other way round)."
+    },
+    "informativeness": "Yes - 'make the glycine amide of the parent's free acid and see whether affinity improves' is a real design decision, and the parent is the paper's own lead.",
+    "note": "strategy_text says 'Extend the parent at its free AMINO function with simple aliphatic amino acids'. This is chemically wrong and is contradicted by the paper and by the record's own SMILES: spiroglumide's amino group is already benzoylated (3,5-dichlorobenzamide), and the quoted mixed-anhydride procedure (spiroglumide + Et3N + ethyl chloroformate, then the amino acid) activates spiroglumide's free CARBOXYL. The recorded parent->product pair is the glutamate side-chain acid being amidated, not the amine. The quotes themselves are verbatim. Separately: the intent_pair_link_quote prints '35.5 x 10-8 and 5.1 x 10^-8 M' - the PDF prints both exponents identically ('10-8'), so one of the two has been repaired in the packet or the record (rule 5 forbids repair); I cannot tell which, since isolation bars me from the packet. Product SMILES drops the parent's (R) centre (RDKit confirms the recorded parent is R, matching Table 1 footnote a 'Rectus configuration'); compound 1 is glycine so no NEW centre exists, but the inherited one should be retained."
+  },
+  {
+    "pair_uid": "doc_47097/e3/p6",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "contradicted"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "contradicted"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "not_applicable (pIC50) || not_applicable",
+      "direction_correct": "true || true",
+      "paper_prints": "compound 13: 6.9 +/- 0.3 / 7.9 +/- 0.4; compound 46: 5.3 +/- 0.2 / 6.2 +/- 0.0.",
+      "note": "Values and directions exact. '6.2 +/- 0.0' is printed as such in the paper."
+    },
+    "informativeness": "Yes - a large, clean potency loss on the same axis as e3/p8, which is useful negative signal.",
+    "note": "Same cyanoguanidine stereo over-specification."
+  },
+  {
+    "pair_uid": "doc_73823/e0/p14",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "match"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "false || true",
+      "direction_correct": "true || true",
+      "paper_prints": "10.1016/j.ejmech.2013.03.012: Table 2 footnote b reads 'MIC (Minimum inhibitory concentrations) were measured in microM.' Table 2 S. aureus: curcumin = 80, 5e = >80. Table 5 (% inhibition after 3 h): curcumin = 12.9, 5e = 33.8. Scheme 2 shows the azo linkage at curcumin's central methine and the legend '5e, 6e, 7e: R = 4,6-dimethylpyrimidin-2-yl'.",
+      "note": "SECOND CONFIRMED 1000x UNIT FAULT, independent of doc_98319. units endpoint 1 reads 'mM'; the paper's own footnote says microM. Values (80, >80; 12.9, 33.8) and both directions are correct. The record also correctly diagnosed that Table 2's '-, Resistant' marker had been mangled to 'e' in the packet."
+    },
+    "informativeness": "Yes - a hybrid-molecule rationale ('bacteria have no resistance to a molecule that is new to them') carried onto a specific azo conjugate.",
+    "note": "identity_product VERIFIED from the rendered Scheme 2: 5a-e are the azo-coupled products at the central carbon of the curcumin enol, and 5e carries R = 4,6-dimethylpyrimidin-2-yl (sulfadimidine), which matches the record's product SMILES exactly, including the adjacent enol OH. Stereochemistry matches at both endpoints (both E,E-configured /C=C/ arms, as drawn). Separate, non-stereo representation point: the record draws the PARENT as the diketo tautomer while the paper (Scheme 2) draws the enol, and the record's own PRODUCT uses the enol form - same compound, inconsistent tautomer convention across the pair, which a fingerprint will see as an extra change. Paper-side inconsistency, not a record defect: the paper's reported MS for 5a is ~2 Da off the azo formula."
+  },
+  {
+    "pair_uid": "doc_10058/e2/p2",
+    "applicability": "implements_or_tests",
+    "faithfulness": "retrospective",
+    "attribution": "correct",
+    "leakage": "product_revealing",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "extra_change",
+    "numeric_check": {
+      "values_correct": "true (qualitative, as recorded)",
+      "units_correct": "unverifiable (units blank; the paper prints mg/kg)",
+      "direction_correct": "true",
+      "paper_prints": "jm00125a016 Table III (NOT Table II): 62 = C16H30N6SO3.2HCl (hydrate), CAR entry '40' with footnote i 'Active at single dose in shelf-jump CAR, ip'; 63 = C16H25ClN6SO3.2HCl (hemihydrate), CAR entry '32 (no CI)' with footnote j 'Active in discrete trials CAR, po'. Column head: 'inhibn of CAR [AB50, mg/kg (95% CI)]'.",
+      "note": "The qualitative reading (62 orally inactive, 63 orally active) is supported by the footnote markers, and the direction is right. Two recoverable gaps: 63's AB50 of 32 mg/kg is printed and was not recorded, and outcome_table_id says 'Table II' when 62 and 63 are in Table III (Table II is a different series - 2-substituted benzisothiazol-3-one 1,1-dioxides)."
+    },
+    "informativeness": "Yes, with a caveat: swapping 2-pyrimidinyl for 6-chloro-2-pyrazinyl on a piperazine to introduce oral activity is a real medicinal-chemistry move, but the record is explicitly a retrospective SAR reading, not a stated intention - which the extractor labels correctly.",
+    "note": "Neither compound has a stereocentre, so stereo_class is not_applicable on both endpoints; the defect below is constitutional and is scored under structural_consistency. SALT-FORM FAULT (structural, and it contaminates the edit). The paper prints BOTH compounds as 2HCl salts. The record writes 62 as a MONO-hydrochloride ('.Cl') and 63 as a TRI-hydrochloride ('.Cl.Cl.Cl'). Both stoichiometries are wrong, and they are wrong DIFFERENTLY on the two sides, so the recorded transformation silently includes '+2 HCl' on top of the heteroaryl swap. Free-base constitutions are right: 63's free base C16H25ClN6O3S matches the printed formula exactly, 62 is the des-chloro analogue (the paper's own 'C16H30' for 62 is internally inconsistent with its 63 entry and with compound 64 - a paper-side typo, not a record defect). The heteroaryl assignment is right: c3ncccn3 is 2-pyrimidinyl and c3cncc(Cl)n3 is 6-chloropyrazin-2-yl. structural_consistency is extra_change for the salt, not for the heteroaryl swap, which the quote describes as a single group replacement. Leakage is product_revealing: the hypothesis rung states the edit outright."
+  },
+  {
+    "pair_uid": "doc_47097/e2/p11",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "contradicted"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "contradicted"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true || true",
+      "units_correct": "not_applicable (pIC50) || not_applicable",
+      "direction_correct": "true || true",
+      "paper_prints": "Table 1/Table 2 (jm8015848): compound 13 hP2X7 pIC50 6.9 +/- 0.3, rP2X7 7.9 +/- 0.4; compound 19 7.0 +/- 0.2 and 7.7 +/- 0.1.",
+      "note": "Values exact, directions exact, pIC50 correctly carries no unit. Minor: outcome_table_id says 'Table 2' for both endpoints, but compound 13's values are printed in Table 1."
+    },
+    "informativeness": "Yes - left-hand aryl substitution against two species orthologues, which is the paper's own selectivity question.",
+    "note": "SECOND READING of a pair another auditor also holds; judged on its own. STEREO FAULT shared by all three doc_47097 records: the SMILES assert a defined cyanoguanidine C=N geometry (/C(=N/C#N)) although the paper states explicitly that 'the geometry of the double bond of the cyanoguanidine functionality was not established'. That is an assertion the source contradicts, so stereo_class is contradicted at BOTH endpoints even though the constitution is right."
+  },
+  {
+    "pair_uid": "doc_52754/e2/p3",
+    "applicability": "implements_or_tests",
+    "faithfulness": "retrospective",
+    "attribution": "correct",
+    "leakage": "too_vague",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true",
+      "units_correct": "true (pGI50 is unitless; units correctly blank)",
+      "direction_correct": "true",
+      "paper_prints": "jm1005447 Table 3, column 'exptl pGI50': 5d = 5.57, 8d = 6.08. The prose independently gives 'comparison of compounds 5a, 5c, and 5d shows declining pGI50 values 6.38, 6.35, and 5.57'.",
+      "note": "Values, units and direction all exact."
+    },
+    "informativeness": "Partly - the edit (C6-H to C6-OH) is clean and the paper's own conclusion rests on it, but the 'reason' is a CoMFA contour read after the fact, so it teaches post-hoc rationalisation rather than a design decision.",
+    "note": "SECOND READING; judged on its own. This is the best-handled AMBIGUITY in my 24: the three series (5a-e, 8a-e, 10a-e) are synthetic SIBLINGS from a common chloro intermediate, so neither member is the other's design parent, and the extractor sets pair_ambiguous and episode_ambiguous True, records the reversed alternative, and sets direction_basis to 'undirected_comparison' - which is exactly what rule 9b requires. Leakage is scored too_vague because the populated rungs (objective + constraints) are generic; note that the change_quote itself is fully product-revealing AND retrospective ('A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom'), but it is not a reasoning rung."
+  },
+  {
+    "pair_uid": "doc_16342/e3/p1",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "unverifiable (no values recorded)",
+      "units_correct": "unverifiable (no units recorded)",
+      "direction_correct": "true",
+      "paper_prints": "jm000452m: compound 7 is named in the experimental as 4-[(4-methylphenyl)thio]thieno[2,3-c]pyridine-2-carboxamide, Anal. (C15H12N2OS2), MS m/z 301 (M+H)+. Table 3 (rendered from the PDF page image; the packet has only its caption and footnote) gives 43 (R2 = CH2CH3): E-selectin IC50 1.8 +/- 0.2, ICAM-1 2.3 +/- 0, VCAM-1 2.3 +/- 0.3 microM, HUVEC toxicity 3.2 +/- 0.2 microM. The quoted sentence is verbatim: 'and the same was true of the 2-ethyl analogue 43.'",
+      "note": "Direction (increase in IC50, i.e. loss of activity) is correct and is supported both by the prose and by the table: 43's ELISA IC50 (1.8-2.3 microM) sits right at its toxicity IC50 (3.2 microM), which is precisely what 'not active below its toxic concentration' means. No values or units recorded; all are recoverable from the PDF."
+    },
+    "informativeness": "Yes - replacing the 2-carboxamide with 2-ethyl kills activity, and the authors draw the general rule from it ('simple amides were the preferred 2-position substituents').",
+    "note": "SECOND READING; judged on its own. identity_parent verified by EXACT formula match to the paper's elemental analysis (C15H12N2OS2); identity_product (C16H15NS2) matches the named 2-ethyl analogue and the Table 3 generic structure. The episode_note correctly refuses to record the two table-derived generalisations as hypotheses or constraints (they are conclusions drawn FROM the table), which is the leading rule applied properly."
+  },
+  {
+    "pair_uid": "doc_104130/e1/p1",
+    "applicability": "implements_or_tests",
+    "faithfulness": "supported",
+    "attribution": "correct",
+    "leakage": "informative_open",
+    "identity_parent": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "identity_product": {
+      "status": "verified",
+      "stereo_class": "not_applicable"
+    },
+    "structural_consistency": "consistent",
+    "numeric_check": {
+      "values_correct": "true",
+      "units_correct": "true",
+      "direction_correct": "true",
+      "paper_prints": "10.1016/j.bmcl.2017.01.006 Table 1: 4g (R1 = 6-OCH3, R2 = H) ALR2 IC50 = 6.825 (6.098-7.551) microM; 4j (R1 = 6-OH, R2 = H) = 4.287 (3.910-4.664) microM.",
+      "note": "Value, unit and direction all exact. (The paper's own description of this as 'an obvious enhancement' for a 1.6x change is the authors' overstatement, not the record's.)"
+    },
+    "informativeness": "Yes - demethylation of a core methoxyl with the ring position preserved, and the paper compares C6 against C7 directly.",
+    "note": "SECOND READING; judged on its own. This record SURVIVED an ordering trap that I expected it to fail. The source sentence is 'demethylation of the methoxyl group at the C6 or C7 position of quinoxalinone core in compounds 4a and 4g leading to 4i and 4j', whose two lists run in OPPOSITE orders: Table 1 shows 4a = 7-OCH3 and 4g = 6-OCH3, so 'C6 or C7' is crossed relative to '4a and 4g'. The extractor's mapping 4g (6-OMe) -> 4j (6-OH) is correct, and I verified both ring positions independently by numbering the quinoxalinone from each SMILES. PRODUCTION ISSUE: these flattened records carry assignment_by_order but NOT the rule 8c companion fields (order_counts / order corroboration), so an auditor or checker cannot see whether the balance check was actually done."
+  }
+]

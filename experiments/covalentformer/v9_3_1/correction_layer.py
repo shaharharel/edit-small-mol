@@ -102,6 +102,9 @@ from rdkit.Chem import Descriptors
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 from rdkit.Chem.MolStandardize import rdMolStandardize
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import integrity as IG            # noqa: E402  (Fix 3: deterministic integrity assertions)
+
 RDLogger.DisableLog("rdApp.*")
 
 LAYER_VERSION = "v9.3-correction-layer-2"
@@ -1470,6 +1473,25 @@ def main() -> int:
     ap.add_argument("--verdicts", default="data/v9_final_validation/identity_verdicts.json")
     ap.add_argument("--out", default="data/v9_3_applicability/correction_layer_report.json")
     ap.add_argument("--max-labels", type=int, default=400)
+    # FIX 3. The three defects this guards, all measured on 2026-12-19:
+    #   * --key defaulted to the v9.2 answer key while --tasks pointed at the v9.3 run packets.
+    #     The paper loop was `if not os.path.exists(tp): continue`, so 50 of the 100 cohort
+    #     papers were skipped in silence and the layer printed "papers swept: 50".
+    #   * The v9.3 run key spells its documents `doc_36854` and the v9.2 key `36854`, while the
+    #     loop built "doc_%s.json" % doc_num -- so passing the CORRECT key for the v9.3 cohort
+    #     produced `doc_doc_36854.json`, which exists for no paper, and swept 0/100, exit 0.
+    #   * An empty output was written and reported as a result.
+    # Coverage is now ASSERTED against the cohort, ids are normalised in ONE place, and an
+    # unreachable cohort paper is an ERROR.
+    ap.add_argument("--cohort", default=None,
+                    help="FIX 3: glob of the extraction submissions this layer is being run "
+                         "FOR. Every paper it reaches must be swept, or the run fails. Without "
+                         "it the sweep is bounded only by the key, which is how the half-corpus "
+                         "run happened; a warning says so.")
+    ap.add_argument("--expect-papers", type=int, default=None,
+                    help="FIX 3: assert exactly this many papers are swept.")
+    ap.add_argument("--max-papers-unreachable", type=int, default=0,
+                    help="FIX 3: declared budget for cohort papers with no packet. Default 0.")
     a = ap.parse_args()
 
     prov = packet_provenance(a.tasks)
@@ -1481,19 +1503,81 @@ def main() -> int:
     if prov["n_packets"] == 0:
         print("  NOTHING TO SWEEP: no packets at that path")
 
+    # FIX 3: no input file may be missing, and none may be empty.
+    for pth, what in ((a.key, "answer key"), (a.verdicts, "identity verdicts"),
+                      (a.pairs, "exported pairs CSV")):
+        IG.require_file(pth, what)
     key = json.load(open(a.key))
     verdicts = json.load(open(a.verdicts))
     df = pd.read_csv(a.pairs)
+    IG.require_nonempty(df, "exported pairs CSV rows")
+    IG.require_columns(list(df.columns),
+                       ["pair_uid", "paper_id", "parent_label", "product_label",
+                        "parent_smiles", "product_smiles"],
+                       "exported pairs CSV schema")
+
+    key_docs = {IG.norm_doc(d) for d, v in key.items() if d != "meta" and isinstance(v, dict)}
+    IG.require_nonempty(key_docs, "answer key documents")
+
+    cohort_docs = None
+    if a.cohort:
+        cohort_docs = IG.norm_docs(os.path.basename(f) for f in glob.glob(a.cohort))
+        IG.require_nonempty(cohort_docs, "cohort glob %s" % a.cohort)
+        # The check the half-corpus run would have failed: the v9.2 key and the v9.3 cohort
+        # intersect in exactly 50 of 100 papers.
+        kc = IG.require_key_covers_cohort(key_docs, cohort_docs, "answer key vs cohort")
+        print(IG.coverage_line("answer key covers cohort papers", kc))
+        # A cohort paper may be absent from the pairs CSV ONLY because it recorded no pair at
+        # all -- a real extraction outcome carrying a `no_change_reason`, not a dropped paper.
+        # The exemption is computed from the submissions (EVIDENCE), never granted as a budget:
+        # measured on the v9.3 run, doc_10342 / doc_36854 / doc_7409 record 0 pairs across 5
+        # episodes, each with a stated reason, and they are the only three absent from the CSV.
+        zero_pair = set()
+        for f in sorted(glob.glob(a.cohort)):
+            rec = json.load(open(f))
+            if not sum(len(e.get("pair_changes") or []) for e in (rec.get("episodes") or [])):
+                zero_pair.add(IG.norm_doc(os.path.basename(f)))
+        pc = IG.require_join(cohort_docs - zero_pair, IG.norm_docs(df["paper_id"]),
+                             "cohort papers WITH pairs -> exported pairs CSV")
+        print("  exported CSV covers %d/%d cohort papers that record a pair "
+              "(%d record none, each with a stated reason)"
+              % (pc["n_hits"], pc["n_left"], len(zero_pair)))
+        # and nothing in the CSV may come from a paper outside the cohort
+        stray = IG.norm_docs(df["paper_id"]) - cohort_docs
+        if stray:
+            IG._fail("exported pairs CSV carries %d paper(s) that are not in the cohort -- the "
+                     "export and the cohort are not the same corpus" % len(stray),
+                     stray=sorted(stray)[:10])
+    else:
+        print("  WARNING: no --cohort given; sweep coverage is bounded only by the answer key. "
+              "This is the configuration that swept 50 of 100 papers in silence.")
 
     papers: Dict[str, dict] = {}
+    unreachable = []
     for doc_num, labels in key.items():
         if doc_num == "meta" or not isinstance(labels, dict):
             continue
-        tp = os.path.join(a.tasks, "doc_%s.json" % doc_num)   # BARE number in the key, doc_ in tasks
+        # FIX 3: ONE spelling, normalised once. The key is `36854` (v9.2) or `doc_36854` (v9.3)
+        # and the packets are `doc_36854.json`; "doc_%s.json" % doc_num broke on the second.
+        doc = IG.norm_doc(doc_num)
+        tp = os.path.join(a.tasks, "doc_%s.json" % doc)
         if not os.path.exists(tp):
+            # An unreachable paper is recorded, and -- when it is IN the cohort -- an ERROR.
+            unreachable.append(doc)
             continue
-        rec = sweep_paper(doc_num, json.load(open(tp)), labels, a.max_labels)
+        rec = sweep_paper(doc, json.load(open(tp)), labels, a.max_labels)
         papers[rec["doc"]] = rec
+
+    IG.require_nonempty(papers, "papers swept")
+    if cohort_docs is not None:
+        cov = IG.require_coverage(cohort_docs, papers.keys(), "cohort papers swept",
+                                  max_missing=a.max_papers_unreachable)
+        print(IG.coverage_line("cohort papers actually swept", cov))
+    if a.expect_papers is not None:
+        IG.require_cardinality(len(papers), a.expect_papers, "papers swept")
+    if unreachable:
+        print("  %d key document(s) have no packet and were not swept: %s"
+              % (len(unreachable), unreachable[:10]))
 
     tiers = collections.Counter(p["tier"] for p in papers.values())
     nulls = null_edit_scan(df)
@@ -1508,6 +1592,16 @@ def main() -> int:
             "inputs": {"tasks": a.tasks, "key": a.key, "pairs": a.pairs, "verdicts": a.verdicts},
             "packet_provenance": prov,
             "n_papers_swept": len(papers),
+            "cohort_glob": a.cohort,
+            "n_cohort_papers": (None if cohort_docs is None else len(cohort_docs)),
+            "n_answer_key_documents": len(key_docs),
+            "key_documents_without_a_packet": unreachable,
+            "coverage_assertions": (
+                "FIX 3: with --cohort, the answer key must cover every cohort paper and every "
+                "cohort paper must be swept; both are asserted, not reported. Without --cohort "
+                "the sweep is bounded only by the key, which is the configuration that swept 50 "
+                "of 100 papers in silence, and a warning says so."
+            ),
             "mutates_nothing": True,
             "evidence_note": (
                 "Which packet directory a report was built from is recorded here with a content "
@@ -1570,7 +1664,10 @@ def main() -> int:
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     json.dump(report, open(a.out, "w"), indent=1, default=str)
 
-    print("papers swept: %d" % len(papers))
+    print("papers swept: %d of %s" % (
+        len(papers),
+        ("%d cohort papers" % len(cohort_docs)) if cohort_docs is not None
+        else ("%d answer-key documents (NO COHORT ASSERTED)" % len(key_docs))))
     print("paper tiers: %s" % dict(tiers))
     print("\n-- recall against the %d adjudicated contradictions --"
           % recall["n_known_contradicted_endpoints"])

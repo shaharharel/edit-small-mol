@@ -14,7 +14,10 @@ Strata serve two questions at once:
               200 would give too few predicted-faulty records to estimate
               precision at all)
 """
-import argparse, csv, collections, hashlib, json, os, random
+import argparse, csv, collections, hashlib, json, os, random, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import integrity as IG            # noqa: E402  (Fix 3: deterministic integrity assertions)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -42,11 +45,18 @@ def main():
     if not any(r['_uid'] in pred for r in rows):
         for r in rows:
             r['_uid'] = r.get('pair_uid') or r['_uid']
+    # FIX 3: join completeness is ASSERTED, not printed. `hit == 0 -> return 2` caught only the
+    # total failure; a join that lost most of its right side still drew a sample, because every
+    # unjoined row silently became `predicted_clean` and the stratum populations looked plausible.
     hit = sum(1 for r in rows if r['_uid'] in pred)
     print('pairs: %d | frozen predictions: %d | uid join hits: %d' % (len(rows), len(pred), hit))
-    if hit == 0:
-        print('  UID JOIN FAILED -- columns available:', list(rows[0].keys())[:12])
-        return 2
+    IG.require_nonempty(rows, 'pairs CSV rows')
+    IG.require_nonempty(pred, 'frozen quarantine predictions')
+    IG.require_columns(list(rows[0].keys()), ['pair_uid', 'paper_id'], 'pairs CSV schema')
+    # Every frozen PREDICTION must find its pair. The reverse does not hold: most pairs carry no
+    # prediction, which is the point of a ~5% base rate.
+    IG.require_join(pred.keys(), [r['_uid'] for r in rows],
+                    'frozen predictions -> pairs CSV')
 
     def stratum(r):
         p = pred.get(r['_uid'])

@@ -1,0 +1,310 @@
+{
+ "what": "v9.3.1 workstream fixA -- Fix 2 (outcome reliability flags preserved) and Fix 3 (hard-fail on incomplete processing). Every ORIGINAL number is kept beside the new one; nothing here overwrites a prior result.",
+ "generated": "2026-12-19",
+ "frozen_inputs_untouched": [
+  "experiments/covalentformer/v9_3/**",
+  "data/v9_3_run*/**",
+  "data/v9_repr100/**",
+  "data/v9_3_applicability/**"
+ ],
+ "code_changed": [
+  "experiments/covalentformer/v9_3_1/integrity.py  (NEW)",
+  "experiments/covalentformer/v9_3_1/export_review_package.py  (NEW: copied from experiments/covalentformer/v9/export_review_package.py, then fixed)",
+  "experiments/covalentformer/v9_3_1/score_all.py  (patched)",
+  "experiments/covalentformer/v9_3_1/correction_layer.py  (patched)",
+  "tests/test_v9_3_1_flag_propagation.py  (NEW, 20 tests)",
+  "tests/test_v9_3_1_integrity.py  (NEW, 16 tests)"
+ ],
+ "fix_2_propagation": {
+  "v9_3_run": {
+   "hop_1_submissions_GROUND_TRUTH": {
+    "pairs": 3021,
+    "outcome_rows": 5081,
+    "unit_suspect_rows": 556,
+    "unit_suspect_pairs": 379,
+    "unit_suspect_papers": 10,
+    "value_suspect_rows": 51,
+    "value_suspect_pairs": 49,
+    "value_suspect_papers": 16,
+    "pairs_all_outcomes_suspect": 368,
+    "pairs_mixed_suspect_and_clean": 60,
+    "pairs_no_outcome_recorded": 171,
+    "reliable_measurements_on_mixed_pairs": 98
+   },
+   "hop_2a_export_BEFORE": {
+    "n_rows": 3021,
+    "columns_present": {
+     "unit_suspect": false,
+     "outcome_unit_suspect": false,
+     "value_suspect": true,
+     "outcome_value_suspect": true,
+     "fold_change": true,
+     "outcome_fold_change": false
+    },
+    "counts": {
+     "unit_suspect": null,
+     "outcome_unit_suspect": null,
+     "value_suspect": {
+      "true_tokens": 0,
+      "pairs_with_a_true": 0
+     },
+     "outcome_value_suspect": {
+      "true_tokens": 51,
+      "pairs_with_a_true": 49
+     },
+     "fold_change": {
+      "true_tokens": 0,
+      "pairs_with_a_true": 0
+     },
+     "outcome_fold_change": {
+      "note": "no column existed; every one of these values was destroyed at export",
+      "non_empty_tokens": 0
+     }
+    },
+    "path": "data/v9_3_run_export/v9_2_all_pairs.csv",
+    "sha256_16": "4bf344aca1067be6"
+   },
+   "hop_2b_export_AFTER": {
+    "n_rows": 3021,
+    "columns_present": {
+     "unit_suspect": false,
+     "outcome_unit_suspect": true,
+     "value_suspect": true,
+     "outcome_value_suspect": true,
+     "fold_change": true,
+     "outcome_fold_change": true
+    },
+    "counts": {
+     "unit_suspect": null,
+     "outcome_unit_suspect": {
+      "true_tokens": 556,
+      "pairs_with_a_true": 379
+     },
+     "value_suspect": {
+      "true_tokens": 0,
+      "pairs_with_a_true": 0
+     },
+     "outcome_value_suspect": {
+      "true_tokens": 51,
+      "pairs_with_a_true": 49
+     },
+     "fold_change": {
+      "true_tokens": 0,
+      "pairs_with_a_true": 0
+     },
+     "outcome_fold_change": {
+      "note": "fold_change is a VALUE, not a boolean; counted as non-empty tokens",
+      "non_empty_tokens": 131
+     }
+    },
+    "path": "data/v9_3_1/export_v93_run/v9_2_all_pairs.csv",
+    "sha256_16": "b6e5781951d1cc98"
+   }
+  },
+  "v9_2_repr100": {
+   "hop_1_submissions_GROUND_TRUTH": {
+    "pairs": 2534,
+    "outcome_rows": 5038,
+    "unit_suspect_rows": 452,
+    "unit_suspect_pairs": 315,
+    "unit_suspect_papers": 15,
+    "value_suspect_rows": 156,
+    "value_suspect_pairs": 136,
+    "value_suspect_papers": 35,
+    "pairs_all_outcomes_suspect": 286,
+    "pairs_mixed_suspect_and_clean": 141,
+    "pairs_no_outcome_recorded": 41,
+    "reliable_measurements_on_mixed_pairs": 169
+   },
+   "hop_2a_export_BEFORE": {
+    "n_rows": 2534,
+    "columns_present": {
+     "unit_suspect": false,
+     "outcome_unit_suspect": false,
+     "value_suspect": true,
+     "outcome_value_suspect": true,
+     "fold_change": true,
+     "outcome_fold_change": false
+    },
+    "counts": {
+     "unit_suspect": null,
+     "outcome_unit_suspect": null,
+     "value_suspect": {
+      "true_tokens": 9,
+      "pairs_with_a_true": 9
+     },
+     "outcome_value_suspect": {
+      "true_tokens": 156,
+      "pairs_with_a_true": 136
+     },
+     "fold_change": {
+      "true_tokens": 0,
+      "pairs_with_a_true": 0
+     },
+     "outcome_fold_change": {
+      "note": "no column existed; every one of these values was destroyed at export",
+      "non_empty_tokens": 0
+     }
+    },
+    "path": "/Users/shaharharel/Downloads/res_pair/v9_2_all_pairs.csv",
+    "sha256_16": "cd2fc2255cc79542"
+   },
+   "hop_2b_export_AFTER": {
+    "n_rows": 2534,
+    "columns_present": {
+     "unit_suspect": false,
+     "outcome_unit_suspect": true,
+     "value_suspect": true,
+     "outcome_value_suspect": true,
+     "fold_change": true,
+     "outcome_fold_change": true
+    },
+    "counts": {
+     "unit_suspect": null,
+     "outcome_unit_suspect": {
+      "true_tokens": 452,
+      "pairs_with_a_true": 315
+     },
+     "value_suspect": {
+      "true_tokens": 9,
+      "pairs_with_a_true": 9
+     },
+     "outcome_value_suspect": {
+      "true_tokens": 156,
+      "pairs_with_a_true": 136
+     },
+     "fold_change": {
+      "true_tokens": 0,
+      "pairs_with_a_true": 0
+     },
+     "outcome_fold_change": {
+      "note": "fold_change is a VALUE, not a boolean; counted as non-empty tokens",
+      "non_empty_tokens": 130
+     }
+    },
+    "path": "data/v9_3_1/export_v92_repr100/v9_2_all_pairs.csv",
+    "sha256_16": "5a98d2cb0552bb69"
+   }
+  }
+ },
+ "fix_2_hop_3_eligibility_scoring": {
+  "cohort": "data/v9_final_validation (100-pair stratified sample of the v9.2 repr100 cohort, 2,534 retained pairs). This is the cohort score_all actually scores; the v9.3 run cohort has no validation verdicts yet, so its flags are proven at hops 1 and 2 only.",
+  "BEFORE": {
+   "outcome_reliability_block": {
+    "measured": false,
+    "why": "no outcome flags were joined; pass --cohort (submissions) or --outcome-csv (export) so the hop is explicit. Absence is reported, never scored as clean.",
+    "policy": {
+     "absent_counts_as": "NOT A FAILURE, and NOT a pass either -- counted separately",
+     "why": "FIX 2. `unit_suspect` / `value_suspect` are recorded by the extractor on an INDIVIDUAL OUTCOME, not on the pair. A pair with one unreliable measurement and three reliable ones keeps its three reliable ones, so the unit of exclusion is the OUTCOME: `n_outcomes_clean` is what a consumer may use. A pair is refused OUTCOME eligibility only when it has at least one outcome and EVERY outcome is flagged, because then nothing reliable is left. A pair with ZERO outcomes is neither clean nor suspect: rule 10b permits a molecular comparison with no measurement, so it is reported as `outcomes_absent` and is never counted as a suspect exclusion. A pair whose uid is not in the cohort at all is a JOIN FAILURE and raises (Fix 3), never a silent clean."
+    }
+   },
+   "reason": "the scorer had no reader for the flags at all; this is what the code did with them before Fix 2, reproduced by withholding the cohort glob."
+  },
+  "AFTER": {
+   "outcome_reliability_block": {
+    "measured": true,
+    "source": "cohort:data/v9_repr100/workspaces/*/out/*__a.json",
+    "join": {
+     "n_left": 100,
+     "n_right": 2534,
+     "n_joined": 100,
+     "missing": []
+    },
+    "policy": {
+     "absent_counts_as": "NOT A FAILURE, and NOT a pass either -- counted separately",
+     "why": "FIX 2. `unit_suspect` / `value_suspect` are recorded by the extractor on an INDIVIDUAL OUTCOME, not on the pair. A pair with one unreliable measurement and three reliable ones keeps its three reliable ones, so the unit of exclusion is the OUTCOME: `n_outcomes_clean` is what a consumer may use. A pair is refused OUTCOME eligibility only when it has at least one outcome and EVERY outcome is flagged, because then nothing reliable is left. A pair with ZERO outcomes is neither clean nor suspect: rule 10b permits a molecular comparison with no measurement, so it is reported as `outcomes_absent` and is never counted as a suspect exclusion. A pair whose uid is not in the cohort at all is a JOIN FAILURE and raises (Fix 3), never a silent clean."
+    },
+    "definition": "unit_suspect / value_suspect as recorded by the extractor on an INDIVIDUAL OUTCOME. Flags are counted per outcome; a pair is refused outcome eligibility only when EVERY outcome it has is flagged.",
+    "n_pairs_scored": 100,
+    "outcome_rows": 199,
+    "outcome_rows_unit_suspect": 17,
+    "outcome_rows_value_suspect": 8,
+    "outcome_rows_suspect_any": 25,
+    "outcome_rows_clean": 174,
+    "pairs_with_a_unit_suspect_outcome": 12,
+    "pairs_with_a_value_suspect_outcome": 6,
+    "pairs_with_any_suspect_outcome": 18,
+    "pairs_all_outcomes_suspect": 14,
+    "pairs_mixed_suspect_and_clean": 4,
+    "pairs_outcomes_absent": 2,
+    "pairs_outcome_eligible": 84,
+    "retained_measurements_on_mixed_pairs": 4,
+    "note": "retained_measurements_on_mixed_pairs is the requirement made countable: that many reliable measurements sit on pairs that also carry a flagged one, and a pair-level roll-up would have discarded all of them."
+   },
+   "outcome_exclusion_cost": {
+    "measured": true,
+    "definition": "pairs that pass joint eligibility but retain no unflagged outcome, split from pairs that pass but record no outcome at all. The two are different and are never added together.",
+    "n_pairs_scored": 100,
+    "joint_strict": 49,
+    "joint_strict_outcome_usable": 43,
+    "strict_lost_to_all_outcomes_suspect": 5,
+    "strict_lost_to_no_outcome_recorded": 1,
+    "joint_practical": 67,
+    "joint_practical_outcome_usable": 57,
+    "practical_lost_to_all_outcomes_suspect": 8,
+    "practical_lost_to_no_outcome_recorded": 2
+   }
+  },
+  "published_figures_PRESERVED_AND_UNCHANGED": {
+   "source": "data/v9_3_applicability/score_all_three_views.json (ORIGINAL, not overwritten)",
+   "joint_strict_raw_original": 0.49,
+   "joint_strict_raw_recomputed": 0.49,
+   "joint_practical_raw_original": 0.67,
+   "joint_practical_raw_recomputed": 0.67,
+   "note": "the reliability exclusion is reported on its own line and is NOT folded into joint_strict, so these figures are identical before and after. Folding it in would replace one unlabelled number with another, which is defect F5."
+  },
+  "NEW_enforced_tier": {
+   "joint_strict": 49,
+   "joint_strict_outcome_usable": 43,
+   "lost_to_all_outcomes_suspect": 5,
+   "lost_to_no_outcome_recorded": 1,
+   "joint_practical": 67,
+   "joint_practical_outcome_usable": 57,
+   "practical_lost_to_all_outcomes_suspect": 8,
+   "practical_lost_to_no_outcome_recorded": 2,
+   "note": "the two losses are different things and are never added together."
+  },
+  "requirement_made_countable": {
+   "pairs_mixed_suspect_and_clean": 4,
+   "reliable_measurements_kept_on_those_pairs": 4,
+   "cohort_wide_v9_2": "a pair-level roll-up would discard 169 reliable measurements on 141 mixed pairs across the 2,534-pair cohort",
+   "cohort_wide_v9_3": "a pair-level roll-up would discard 98 reliable measurements on 60 mixed pairs across the 3,021-pair cohort"
+  }
+ },
+ "fix_3_silent_partial_processing": {
+  "defect_1_half_corpus_sweep": {
+   "config": "--key data/v9_repr100/ANSWER_KEY_DO_NOT_SHIP.json (v9.2) with the v9.3 run packets",
+   "BEFORE": "papers swept: 50, printed as if 50 were the corpus. The loop was `if not os.path.exists(tp): continue`.",
+   "MEASURED_overlap_v92_key_vs_v93_cohort": 50,
+   "AFTER": "IntegrityError: \"answer key vs cohort reached 50/100 of the ids it was given; 50 unreachable. A paper in the cohort that a stage cannot reach is an ERROR, not a skip.\""
+  },
+  "defect_1b_never_noticed_zero_corpus_sweep": {
+   "config": "the CORRECT v9.3 key (documents spelled doc_36854) with the v9.3 run packets",
+   "cause": "the loop built \"doc_%s.json\" % doc_num -> doc_doc_36854.json, which exists for no paper",
+   "BEFORE_papers_found_by_the_old_expression": 0,
+   "AFTER_papers_found_with_norm_doc": 100,
+   "AFTER_actual_run": "papers swept: 100 of 100 cohort papers (data/v9_3_1/correction_layer_report_v93run.json)"
+  },
+  "defect_2_missing_answer_key_returned_empty_dict": {
+   "BEFORE": "answer_key() was `if not os.path.exists(path): return {}`, so the exporter printed \"both endpoints with a SMILES: 0/3021 (0.0%)\" as a result about the extraction",
+   "AFTER": "IG.require_file raises; a 0% resolution rate also raises as a broken input"
+  },
+  "defect_3_empty_output_written_as_a_result": {
+   "BEFORE": "a frozen predictions file was nearly written with 0 records",
+   "AFTER": "IG.require_nonempty / require_cardinality fail loudly on every stage output"
+  },
+  "new_real_finding_zero_pair_papers": {
+   "what": "the cohort->CSV join assertion initially failed at 97/100 for the v9.3 run",
+   "papers": [
+    "doc_10342",
+    "doc_36854",
+    "doc_7409"
+   ],
+   "verdict": "NOT a defect. All three record 0 pairs across 5 episodes, each with a stated no_change_reason. The assertion was tightened to exempt zero-pair papers by EVIDENCE computed from the submissions, never by a budget, and any other missing paper -- or any CSV paper outside the cohort -- still fails."
+  },
+  "correction_layer_regression": {
+   "comparison": "data/v9_3_applicability/correction_layer_report_repaired.json (ORIGINAL) vs data/v9_3_1/correction_layer_report_v92_FIX3.json (patched, same inputs)",
+   "result": "IDENTICAL: tier_counts, every rule_hit, every scope_count and the recall figures. Fix 3 adds gates, it moves no number."
+  }
+ }
+}
