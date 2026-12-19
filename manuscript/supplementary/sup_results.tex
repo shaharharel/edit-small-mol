@@ -1,0 +1,1000 @@
+\noindent
+Sections~\ref{sr:composition}--\ref{sr:waterfall} are descriptive statistics computed over every
+released record; they describe what the dataset contains and are not claims about its correctness.
+Sections~\ref{sr:repro}--\ref{sr:joint} report independent validation. The blinded audit of the
+released records (Section~\ref{sm:audit}) is in progress and its results appear in
+Section~\ref{sr:audit}, which is marked throughout as pending and contains no estimates.
+
+\section{Composition, coverage and diversity}
+\label{sr:composition}
+
+The release contains \num{3021} modification records organised into \num{625} design episodes drawn
+from \num{100} publications (Table~\ref{tab:composition}). Ninety-seven publications contribute at
+least one modification; three contribute none, in each case because the publication states design
+arguments but establishes no parent compound for any of them, which the inclusion rules
+(Table~\ref{tab:inclusion}) require to be recorded as an episode with no directed modification
+rather than as a manufactured pair. One hundred and fifty-six episodes carry no modification for the
+same reason.
+
+Both endpoint structures resolve for \num{2969} records (\num{98.3}\,\%); \num{35} records lack a
+parent structure and \num{27} lack a product structure, in every case because the compound label
+collides within the database or the publication's label has no database counterpart.
+
+\begin{table}[htbp]
+\centering
+\caption{Composition of the release. All figures are counts over the released records.}
+\label{tab:composition}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Publications & 100 \\
+\quad contributing at least one modification record & 97 \\
+\quad published 1981--2024, median year & 2011 \\
+Design episodes & 625 \\
+\quad carrying at least one modification record & 469 \\
+\quad carrying none (no parent established) & 156 \\
+Modification records & 3,021 \\
+\quad distinct parent--product label pairs & 3,014 \\
+\quad with both endpoint structures resolved & 2,969 \\
+Distinct resolved structures & 2,796 \\
+\quad distinct parent structures & 1,011 \\
+Recorded outcome measurements & 5,081 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Journals and period.}
+Seventy-seven publications are from \emph{Journal of Medicinal Chemistry}, 12 from \emph{ACS
+Medicinal Chemistry Letters}, 5 from \emph{European Journal of Medicinal Chemistry}, 3 from
+\emph{RSC Medicinal Chemistry}, 2 from \emph{Bioorganic \& Medicinal Chemistry Letters} and 1 from
+\emph{Bioorganic \& Medicinal Chemistry}. The period spans four decades: 7 publications from the
+1980s, 16 from the 1990s, 22 from the 2000s, 35 from the 2010s and 20 from the 2020s. The corpus is
+therefore dominated by one journal, and conclusions about how the literature states design reasoning
+are conclusions about that literature.
+
+\paragraph{Chemical diversity.}
+The 2,796 distinct structures span 873 Bemis--Murcko scaffolds, 566 of which have a single member;
+molecular weight has a median of 424 (interquartile range 352--532). The recorded modifications are
+small: the median absolute change in heavy-atom count is 2, 64.9\,\% of records change the
+heavy-atom count by three atoms or fewer and 77.3\,\% by six or fewer, and the median Morgan
+fingerprint Tanimoto similarity between endpoints is 0.71 (interquartile range 0.59--0.80), with
+84.7\,\% of records at or above 0.5. This is the size distribution of medicinal-chemistry analogue
+design rather than of scaffold hopping, and is a consequence of the inclusion rules, which admit a
+comparison only where the authors relate the two compounds.
+
+Two counts bear on structural edge cases. Thirteen records (0.4\,\%) have endpoints that resolve to
+identical stored structures; these are chiefly salt-form or metal-complex records in which the
+difference the publication describes is not expressible in the stored representation, and they are
+left in place and flagged rather than deleted, since deletion would hide a resolution limitation
+rather than fix it. A further 218 records have endpoints that are distinct as stored but identical
+under a connectivity fingerprint; these are correctly represented stereochemical and tautomeric
+modifications, and the figure is reported because an apparent ``null edit'' rate depends entirely on
+the normalisation applied and is meaningless without it.
+
+\section{Extraction yield}
+\label{sr:yield}
+
+Yield per publication is strongly right-skewed (Figure~\ref{fig:yield}a). The median publication
+contributes \num{24.5} modification records, the mean \num{30.2} and the 10\,\% trimmed mean
+\num{24.9}; the interquartile range is 10 to 40 and the maximum is 283. The gap between median and
+mean is the whole story of this distribution and is why all three are reported.
+
+Yield is concentrated. The ten highest-yielding publications contribute 33.4\,\% of all records, and
+the ten largest episodes contribute 18.2\,\% (Figure~\ref{fig:yield}b,c). The median episode carries
+4 modification records and the largest carries 138. This concentration is a direct and intended
+consequence of the uncapped inclusion rule: where a publication genuinely establishes two hundred
+directed parent--derivative comparisons under one stated decision, all two hundred are recorded, and
+the distribution that results is a property of the literature rather than of a truncation threshold.
+It does, however, mean that any training or evaluation procedure that samples records uniformly will
+be dominated by a small number of publications, and that episode-balanced or publication-balanced
+weighting is a decision the consumer must make explicitly.
+
+\paragraph{Yield is not extrapolable.}
+Publications were sampled for density of curated compounds (Section~\ref{sm:acquisition}), and the
+per-publication yield figures above are therefore properties of that sample and not estimates for the
+literature. No projection to a larger corpus is offered.
+
+\section{Availability of reasoning components}
+\label{sr:components}
+
+What the literature states, and what it leaves unstated, is the dataset's primary descriptive
+finding (Table~\ref{tab:components}, Figure~\ref{fig:components}).
+
+\begin{table}[htbp]
+\centering
+\caption{Availability of reasoning components, at the episode level (what the authors stated, once
+per decision) and at the record level (how many modifications inherit a stated component). Record
+level exceeds episode level for objectives because objective-bearing episodes carry more
+modifications than average.}
+\label{tab:components}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Episodes ($n=625$)} & \multicolumn{2}{c}{Records ($n=3{,}021$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Component & $n$ & \% & $n$ & \% \\
+\midrule
+Objective        & 455 & 72.8 & 2,485 & 82.3 \\
+Mechanistic hypothesis & 332 & 53.1 & 1,454 & 48.1 \\
+Strategy         & 210 & 33.6 & 1,331 & 44.1 \\
+Constraints      &  57 &  9.1 &   291 &  9.6 \\
+\midrule
+At least one of objective, hypothesis, strategy & 588 & 94.1 & 2,855 & 94.5 \\
+No component at all & 37 & 5.9 & 166 & 5.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations follow.
+
+First, \textbf{reasoning is routinely available but rarely complete}. Only 21 of 625 episodes
+(3.4\,\%) state all four components, 93 state three and 257 state exactly one
+(Figure~\ref{fig:components}b). A schema that required all four would therefore have had to
+manufacture more than nine tenths of its content. Treating each component as independently absent is
+not a convenience; it is the only representation consistent with how the material is written.
+
+Second, \textbf{the objective is the component authors state and the strategy is the one they
+usually do not}. Papers say what they wanted to improve far more often than they say what structural
+plan would achieve it. The practical consequence is that conditioning tasks of different strength
+are supported very unevenly by this literature, and that any evaluation which conditions on a stated
+strategy is evaluating on a minority of the corpus.
+
+Third, \textbf{reasoning is reused across modifications}. The 625 episodes carry 437 distinct
+objective statements and 331 distinct hypothesis statements, and the median episode attaches its
+reasoning to 4 modifications. Whether a shared rationale genuinely applies to each modification it
+covers is not answerable from these counts and is measured directly in Section~\ref{sr:applicable}.
+
+\paragraph{Contested readings.}
+Readers flagged 117 of the 374 episodes for which the flag was recorded (31.3\,\%), and 379 of 842
+such modification records (45.0\,\%), as cases where a second reader could legitimately differ. The
+flag has been tested for discriminative value in two separate rounds on earlier material and in
+neither did flagged records show a materially higher defect rate than unflagged ones. It is
+therefore published as a record of the reader's own uncertainty and should not be used as a quality
+filter until an independent measurement supports doing so.
+
+\section{Evidence and attribution}
+\label{sr:attribution}
+
+Table~\ref{tab:attribution} reports the evidence that supports each modification record and the
+evidence that ties it to its reasoning.
+
+\begin{table}[htbp]
+\centering
+\caption{Evidence and attribution fields over all 3,021 modification records.}
+\label{tab:attribution}
+\small
+\begin{tabular}{@{}p{0.235\linewidth}p{0.44\linewidth}rr@{}}
+\toprule
+Field & Value & $n$ & \% \\
+\midrule
+Basis for inclusion
+ & a sentence names both compounds and the change & 1,197 & 39.6 \\
+ & stated series with a stated parent & 883 & 29.2 \\
+ & parent--derivative mapping from a table or naming convention & 941 & 31.1 \\
+\midrule
+Evidence for the modification
+ & prose names the pair & 1,866 & 61.8 \\
+ & series member, not discussed individually & 593 & 19.6 \\
+ & table row & 562 & 18.6 \\
+\midrule
+Link from reasoning to modification
+ & the paper directly ties them & 1,091 & 36.1 \\
+ & same paragraph, tie implied & 690 & 22.8 \\
+ & grouped in a series presented under the reasoning & 1,162 & 38.5 \\
+ & the reader made the connection & 7 & 0.2 \\
+ & the paper gives no basis & 71 & 2.3 \\
+\midrule
+Basis for the parent
+ & stated series parent & 1,245 & 41.2 \\
+ & explicit reference & 1,012 & 33.5 \\
+ & structure--activity comparator & 672 & 22.2 \\
+ & unknown & 54 & 1.8 \\
+ & structural inference & 38 & 1.3 \\
+\midrule
+Basis for the direction
+ & explicit design progression & 1,698 & 56.2 \\
+ & contextual progression & 903 & 29.9 \\
+ & undirected comparison & 350 & 11.6 \\
+ & unknown & 70 & 2.3 \\
+\midrule
+Whose decision
+ & the publication's own authors & 2,941 & 97.4 \\
+ & another group, reported & 78 & 2.6 \\
+ & review authors' own gloss & 2 & 0.1 \\
+\midrule
+Attribution of intent
+ & authors attribute a design objective & 2,556 & 84.6 \\
+ & authors explain an observed result & 376 & 12.4 \\
+ & attribution cannot be established & 89 & 2.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three features of this table matter for use. The \textbf{link field is not dominated by any single
+value}: 58.9\,\% of records are tied to their reasoning by words on the page --- directly or within
+a paragraph --- while 38.5\,\% rest on series membership, and only 2.5\,\% are the reader's own
+connection or have no stated basis at all. The \textbf{direction basis is strong for 86.1\,\% of
+records}, which matters because direction is the supervised signal in any delta-prediction task and
+is also the field on which independent readers agree most closely (Section~\ref{sr:repro}).
+And \textbf{the reader's inferences are declared}: 288 records (9.5\,\%) state that the parent was
+implied rather than named, and 380 (12.6\,\%) that compounds were mapped to substituents by listing
+order, each of which carries the counts and corroboration that Section~\ref{sm:attribution}
+requires.
+
+Supporting evidence is attached rather than assumed: 2,388 records (79.0\,\%) carry a verbatim
+quotation establishing the link to the reasoning, 1,260 (41.7\,\%) carry an explicit table and row
+reference, and 180 carry a separate quotation of the mechanistic claim made about that specific
+modification.
+
+\section{Outcomes, including unsuccessful modifications}
+\label{sr:outcomes}
+
+Outcomes are recorded for 2,850 of the 3,021 modification records (94.3\,\%), with 5,081 individual
+endpoint measurements (Table~\ref{tab:outcomes}). Measured directions are close to balanced ---
+2,596 decreases, 2,094 increases and 391 unchanged --- which is what should be expected if the
+inclusion rules are admitting comparisons on the authors' evidence rather than selecting for
+successes.
+
+\begin{table}[htbp]
+\centering
+\caption{Recorded outcomes. ``Objective met'' is left unrecorded wherever the authors set a
+threshold that cannot be checked from the publication, which is the commonest case.}
+\label{tab:outcomes}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& $n$ & \% \\
+\midrule
+Endpoint measurements recorded & 5,081 & \\
+\quad observed direction: decrease & 2,596 & 51.1 \\
+\quad observed direction: increase & 2,094 & 41.2 \\
+\quad observed direction: unchanged & 391 & 7.7 \\
+\midrule
+\quad objective recorded as met & 1,678 & 33.0 \\
+\quad objective recorded as not met & 828 & 16.3 \\
+\quad not recorded & 2,575 & 50.7 \\
+\midrule
+Outcomes carrying an attribution & 2,518 & \\
+\quad judgement attributed to the authors & 1,037 & 41.2 \\
+\quad judgement attributed to the reader & 1,481 & 58.8 \\
+\midrule
+Modification records with at least one judged endpoint & 1,431 & 47.4 \\
+\quad with at least one endpoint recorded as not met & 629 & 20.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Unsuccessful modifications are present at scale}: 629 records (20.8\,\% of all records, and
+44.0\,\% of those with any judged endpoint) carry at least one endpoint on which the stated objective
+was not met. In an independent audit of 125 records, 18 (14.4\,\%) were judged to be genuine failed
+hypothesis tests --- predictions the experiment contradicted --- a rate on which the two auditors
+agreed exactly (nine each). Figure~\ref{fig:outcomes} shows one successful and one unsuccessful
+record with their structures and their reasoning.
+
+Half of all endpoint measurements carry no judgement of whether the objective was met. That is the
+protocol working as intended rather than a gap: a property can improve without reaching an intended
+threshold, and where the authors state a threshold the publication does not let a reader check, the
+judgement is withheld. Of the 2,518 outcomes that carry an attribution, 1,037 (41.2\,\%) are attributed to the authors'
+own statement and the remainder to the reader; the attribution travels with the record so that a
+consumer can use only the former.
+
+\section{Record eligibility under successive criteria}
+\label{sr:waterfall}
+
+Figure~\ref{fig:waterfall} applies candidate eligibility criteria in sequence, in a single unit
+(modification records) throughout. The two large losses are informative and are not interchangeable.
+
+\begin{itemize}
+  \item \textbf{Structure resolution costs almost nothing.} 2,962 of 3,014 distinct label pairs
+        resolve at both ends. Resolution is not the binding constraint on usable yield, and a
+        research programme aimed at improving it would be optimising the wrong stage.
+  \item \textbf{Requiring the reasoning to be tied to the modification by words on the page is the
+        single largest filter}, removing 1,016 records (2,474 to 1,458). This is the cost of
+        excluding series-level attribution, and it is the step at which a corpus for
+        design-reasoning supervision becomes substantially smaller than its raw record count
+        suggests.
+  \item \textbf{Requiring a mechanistic hypothesis halves what remains} (1,378 to 690). A
+        hypothesis-conditioned task is supported by roughly a fifth of the released records.
+\end{itemize}
+
+These are nested criteria, not a quality verdict: a record excluded at the fifth step is not
+erroneous, it is attributed at series level. The purpose of the figure is to let a consumer read off
+the size of the subset their task actually requires.
+
+\section{Reproducibility across independent extractions}
+\label{sr:repro}
+
+Twenty publications were extracted twice by readers working independently from the same material
+(Section~\ref{sm:repro}; Table~\ref{tab:repro}, Figure~\ref{fig:validation}b). One publication is
+excluded from every ratio: both readers recorded no modifications, which is agreement on an absence
+and leaves the ratio undefined.
+
+\begin{table}[htbp]
+\centering
+\caption{Agreement between two independent extractions of the same publication, ordered by
+agreement. $A$ and $B$ are the two readers' modification counts; shared is the number of
+modifications both recorded, matched on compound labels and ignoring direction. Jaccard is
+shared/union. Direction agreement is computed on the shared modifications.}
+\label{tab:repro}
+\small
+\begin{tabular}{@{}rrrrccr@{}}
+\toprule
+Publication & $|A|$ & $|B|$ & shared & Jaccard & Jaccard & direction \\
+ & & & & (undirected) & (directed) & agreement \\
+\midrule
+1 & 0 & 0 & 0 & undefined & undefined & 0/0 \\
+2 & 16 & 34 & 16 & 0.47 & 0.47 & 16/16 \\
+3 & 42 & 55 & 34 & 0.54 & 0.54 & 34/34 \\
+4 & 51 & 78 & 46 & 0.55 & 0.55 & 46/46 \\
+5 & 33 & 50 & 30 & 0.57 & 0.57 & 30/30 \\
+6 & 11 & 10 & 8 & 0.62 & 0.62 & 8/8 \\
+7 & 32 & 28 & 23 & 0.62 & 0.62 & 23/23 \\
+8 & 29 & 20 & 20 & 0.69 & 0.69 & 20/20 \\
+9 & 13 & 16 & 12 & 0.71 & 0.71 & 12/12 \\
+10 & 10 & 9 & 8 & 0.73 & 0.73 & 8/8 \\
+11 & 14 & 15 & 14 & 0.93 & 0.93 & 14/14 \\
+12 & 40 & 40 & 39 & 0.95 & 0.95 & 39/39 \\
+13 & 22 & 21 & 21 & 0.95 & 0.95 & 21/21 \\
+14 & 27 & 28 & 27 & 0.96 & 0.96 & 27/27 \\
+15 & 35 & 34 & 34 & 0.97 & 0.97 & 34/34 \\
+16 & 8 & 8 & 8 & 1.00 & 1.00 & 8/8 \\
+17 & 1 & 1 & 1 & 1.00 & 1.00 & 1/1 \\
+18 & 8 & 8 & 8 & 1.00 & 1.00 & 8/8 \\
+19 & 5 & 5 & 5 & 1.00 & 1.00 & 5/5 \\
+20 & 22 & 22 & 22 & 1.00 & 0.91 & 21/22 \\
+\midrule
+\multicolumn{4}{@{}l}{Median over the 19 defined ratios} & 0.93 & 0.91 & \\
+\multicolumn{4}{@{}l}{Pooled (376/525 and 375/526)} & 0.72 & 0.71 & 375/376 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Direction is reproducible; scope is not.}
+Readers who record the same modification essentially never disagree about which way round it runs:
+375 of 376 shared modifications (99.7\,\%) carry the same parent and product. This is the result that
+matters most for supervision, because direction is the label. What readers disagree about is
+\emph{which} comparisons a publication supports.
+
+\paragraph{The median and the pooled ratio diverge, and the divergence is the finding.}
+The median undirected Jaccard is 0.93 and the pooled ratio is 0.72. Both are correct and they
+measure different things: the pooled ratio weights by modification count, so it is dominated by
+high-yield publications, and high-yield publications are exactly where readers disagree. Five
+publications are reproduced exactly; seven fall below 0.70. Splitting on size makes the mechanism
+explicit: among the eleven publications where the more exhaustive reader recorded 20 or more
+modifications the median Jaccard is 0.69, among the eight smaller ones it is 0.97, and the rank
+correlation between a publication's size and its agreement is $\rho = -0.67$ ($p = 0.0016$, $n=19$).
+Disagreement is not distributed noise; it is a specific and locatable property of large enumeration
+tables, where the inclusion rules' third row (Table~\ref{tab:inclusion}) leaves genuine latitude
+about how far an unambiguous parent--derivative mapping extends.
+
+\paragraph{Aggregate counts agree far better than identities, and must not be substituted for them.}
+The two readers recorded 419 and 482 modifications in total, 13\,\% apart. That figure would support
+a much more favourable reading of reproducibility than the identity-matched comparison does, and it
+would be wrong: equal counts can conceal disjoint selections. Only the identity-matched quantity
+bears on reader reliability.
+
+\paragraph{Sensitivity.}
+Two of the twenty publications were re-read by a replacement reader after the original assignment
+failed to keep the two copies apart (Section~\ref{sm:repro}). Both re-reads agree closely with their
+counterpart (0.93 and 0.95). Excluding them lowers the median to 0.73 while moving the pooled ratio
+only from 0.72 to 0.70 --- a sensitivity of the median to two of nineteen observations that is
+expected at this sample size and that is the reason the pooled ratio is quoted alongside it.
+
+\paragraph{Scope of this result.}
+Both readers are automated. This measures how determinate the written protocol is, and it is not
+evidence about the agreement that human annotators would reach on the same material.
+
+\section{Reference-sample validation}
+\label{sr:reference}
+
+\noindent\emph{Scope.} Sections~\ref{sr:faithful}--\ref{sr:joint} report the five record-quality
+instruments of Section~\ref{sm:instruments} applied to stratified reference samples of 100 and 125
+modification records. Those records were produced by a precursor revision of the extraction protocol
+over a 100-publication cohort drawn from the same candidate pool, 50 of whose publications are also
+in this release. These measurements establish what each instrument measures, the size of each defect
+class and the relationships between them; \textbf{they are not measurements of the released
+records}. The corresponding measurement of the released corpus is the blinded audit of
+Section~\ref{sm:audit}, whose results are reported in Section~\ref{sr:audit}. Where a reference
+measurement bears on a protocol provision that was subsequently changed because of it, that is
+stated.
+
+\subsection{Faithfulness to the publications}
+\label{sr:faithful}
+
+One hundred records carrying 159 populated reasoning components were scored component by component
+against the source publications. One hundred and forty-seven components (92.5\,\%; design-weighted
+92.6\,\%) are supported by the publication at the strength recorded, and 89 of the 100 records carry
+no defective component at all. Agreement between the raw and design-weighted figures to within
+0.1 percentage points indicates that defects are not concentrated in over-sampled strata. Under a
+deliberately strict reading of the marginal cases the rate is approximately 88\,\%, and under a
+lenient reading approximately 95\,\%; 92.5\,\% is the middle reading and should be quoted with that
+band.
+
+\begin{table}[htbp]
+\centering
+\caption{Faithfulness by reasoning component, reference sample of 100 records (159 populated
+components).}
+\label{tab:faithful}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Component & supported & \% \\
+\midrule
+Objective   & 63/65 & 97 \\
+Hypothesis  & 42/44 & 95 \\
+Strategy    & 21/21 & 100 \\
+Constraints & 21/29 & 72 \\
+\midrule
+All components & 147/159 & 92.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two results from this measurement are structural rather than incidental.
+
+\textbf{The defect concentrates in one component.} Constraints carry 8 of the 12 defects --- a
+28\,\% defect rate against 5\,\% or less for every other component --- and in exactly two shapes: a
+measured result re-presented as a design requirement, and a verbatim fact with an invented purpose
+clause attached. Both shapes were recorded cleanly by other readers on identical material, so this
+is a discipline problem rather than a gap in the schema. Taken with the disclosure result
+(Section~\ref{sr:disclosure}), where constraints have never once narrowed a proposal, this is why
+constraints are preserved when explicitly stated but are no longer sought and are not part of the
+default conditioning input (Section~\ref{sm:reasoning}).
+
+\textbf{The failure mode is overstatement, not fabrication.} No fabricated quotation was found in
+188 scored items; every automated quote mismatch resolved to a reconstruction artefact (a broken
+hyphen, a page break, a ligature) on inspection. The defects that do occur are paraphrases that have
+dropped the source's hedges --- ``may not be favourable \emph{in vivo}'' becoming ``is what makes it
+unfavourable'' --- while the record's own quotation usually preserves them. Because the evidence
+survives in the record, this defect class is correctable without re-extraction, and a blinded
+experiment confirmed as much: an independent agent, scoped to certainty alone and blind to the
+validators' verdicts, raised supported components from 54 to 69 of 75 on an earlier sample, with 16
+corrected and 1 broken, and with the two arms of each record scored blind by the same reader. On 17
+records whose two arms were byte-identical the scorers agreed on 31 of 31 component judgements, so
+the improvement is the text changing rather than reader drift. That repair pass fixed none of the
+three retrospective components, and made constraints worse; its effective scope is overstatement
+only.
+
+\textbf{Declining to record is being followed.} The sample contains 18 records with no stated
+reasoning at all, 79 with no strategy, and exactly 2 mild omissions in 100 records. The protocol's
+hardest instruction --- decline to invent a rationale --- is being obeyed. Records with no stated
+reasoning pass the faithfulness criterion vacuously rather than failing it; the contrary convention
+inflates the apparent defect rate by a factor of nearly three and was corrected before any figure
+here was computed.
+
+\subsection{Preservation of scientific uncertainty}
+\label{sr:epistemic}
+
+The faithfulness instrument distinguishes a component that overstates its source from one that
+presents a retrospective finding as a prospective intention, and the two behave differently. In the
+reference sample the latter accounts for a small minority of defects but is the harder class: it
+survives a repair pass scoped to certainty, because what has to change is not the hedging but the
+direction of the claim. The former is the dominant class and is repairable.
+
+No level of the hierarchy is systematically more hedged than its source; zero components were scored
+unverifiable in the 100-record sample, and no component was undecidable because of damage to the
+source reconstruction, even though such damage is ubiquitous (Section~\ref{sr:limits}). Records
+disclose the damage they encountered and several quantify its cost in their notes.
+
+\subsection{Applicability of reasoning to individual modifications}
+\label{sr:applicable}
+
+Because one stated decision routinely covers many modifications (Section~\ref{sr:components}), the
+decisive question for supervision is not whether the reasoning is faithful to the publication but
+whether it applies to \emph{the particular edit} it is attached to. A stratified sample of 125
+records spanning nine strata of episode size and inclusion basis was scored by two independent
+auditors with the structures in hand.
+
+\begin{table}[htbp]
+\centering
+\caption{Pair-level applicability of the recorded reasoning, 125 records, two independent auditors.
+The high-confidence column counts only verdicts the auditor recorded at confidence 4 or 5.}
+\label{tab:applicable}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Verdict & $n$ & \% & high confidence \\
+\midrule
+Implements or tests the stated reasoning & 119 & 95.2 & 101 (80.8\,\%) \\
+Is a different modification from the one described & 4 & 3.2 & \\
+Is a series member only & 2 & 1.6 & \\
+Insufficient evidence & 0 & 0 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Both numbers must be quoted.} The nominal rate of 95.2\,\% (design-weighted 94.9\,\%) is a
+ceiling. Eighteen of the 119 applicable verdicts were recorded at middling confidence, in every case
+because the hypothesis names only a locus or a property goal and nothing that distinguishes one
+substituent from another at it --- ``affinity differences stem from the tail regions'' is satisfied
+by any tail substituent. The defensible figure is the high-confidence rate of 80.8\,\%
+(design-weighted 80.7\,\%).
+
+\textbf{The two rates rank the inclusion bases in opposite directions}, which is the substantive
+finding. Records admitted because a sentence names both compounds pass nominally at 30/34 (88\,\%)
+and at high confidence at 29/34 (85\,\%). Records admitted from a stated series or a table mapping
+pass nominally at 89/91 (98\,\%) but at high confidence at only 72/91 (79\,\%). Enumerated records
+are not \emph{mis}-attached; a large share of them are attached to reasoning too vague for a
+modification to be able to fail it, while prose-level reasoning makes sharp structural claims that a
+modification can contradict. Pass rate and evidential value therefore run in opposite directions
+here, and selection on the inclusion basis alone does not separate them --- what is needed is a
+specificity test on the hypothesis itself, which this work does not provide.
+
+\textbf{Limits, as recorded by the auditors.} One episode supplies 31 of the 125 items, and the
+figure excluding it is 93.2\,\%. The two auditors differed in strictness: one recorded 15 middling-
+confidence verdicts and 2 series-only verdicts, the other 3 and none, so the high-confidence rate is
+not uniform across the two halves and a third blinded re-score would be required to settle it. It
+was not run. Three defects in the sample were found by computing the structural change rather than
+by reading the text --- including one record whose product is a genuine series member but whose
+recorded parent comes from a different series, detectable only because the modification moves
+molecular weight and lipophilicity in the direction opposite to the stated hypothesis --- which is
+the strongest available argument for making structural checking part of eligibility rather than a
+downstream audit.
+
+\subsection{Informativeness and unintended disclosure}
+\label{sr:disclosure}
+
+Eighty-two records of the reference sample carry at least one populated reasoning component and were
+scored under progressive disclosure with the parent structure supplied and the product withheld. At
+the deepest populated component, 79.3\,\% of records are informative but open-ended, 14.6\,\%
+(12/82) are product-revealing and 6.1\,\% are too vague to guide a design.
+
+\textbf{The product-revealing figure has a wide defensible band, 2.4\,\% to 23.2\,\%}, and only 2 of
+the 12 flagged records are uncontested. It should be quoted as a range. Four of the twelve leak not
+through their wording but through \emph{degree-of-freedom collapse}: a homologous series in which
+only chain length varies, or a stereo-inversion set with a single stereocentre, leaves the parent
+with exactly one thing to change, and no form of words can prevent that. This is the result that
+most constrains how disclosure can be controlled: it cannot be controlled by a rule about wording,
+because what a sentence determines depends on what the parent offers.
+
+\textbf{Supplying the parent changed or sharpened 73 of 82 judgements (89\,\%), in both
+directions.} ``Lengthen the chain'' is unbounded from a label and pins a specific homologue from the
+structure; ``the intracyclic aromatic residue'' reads as unique until the parent is seen to contain
+three. A disclosure measurement made without the parent is not conservative; it is simply measuring
+something else.
+
+\textbf{The strongest evidence against pervasive disclosure is structural rather than judgemental.}
+Eighteen records in eight groups carry byte-identical reasoning; in four of those groups the
+identical text sits on the identical parent with two different products. Identical text on an
+identical parent cannot determine either product, and this is a property of the corpus rather than
+of a rubric.
+
+\paragraph{Which component carries the information.}
+Progressive disclosure separates the contribution of each component within the same record. The
+mechanistic hypothesis raises mean confidence by $+0.93$ and strategy by $+0.67$ to $+0.78$, while
+\textbf{constraints raise it by $+0.00$, with 0 upgrades in 24 items} --- the third independent
+confirmation, across two cohorts and two panels, that constraints narrow nothing. Of 24 upgrades
+produced by revealing an additional component, 22 land on informative-but-open-ended and only 2 on
+product-revealing; no record was ever downgraded. Adding reasoning therefore moves records out of
+vagueness far more often than into disclosure.
+
+A matched analysis on the 18 records carrying both an objective and a hypothesis makes the central
+claim testable within records: 6 of 18 (33\,\%; 95\,\% CI 16--56\,\%) are informative and open-ended
+on the objective alone, rising to 14 of 18 (78\,\%; 55--91\,\%) once the hypothesis is supplied,
+with 9 records rescued from vagueness, 1 worsened and 10 discordant pairs (exact McNemar
+$p = 0.0215$). This is direct evidence that mechanistic reasoning converts an underspecified
+objective into an actionable design problem. Its limits are equally clear: $n = 18$ supports the
+direction and not the magnitude, the records are not independent because several share a
+publication, and the objective-alone baseline is the least trustworthy figure in the comparison
+because the disclosure order in that round was not enforced by a serving harness, which would bias
+it optimistically. No claim is made that strategy is detrimental; on 6 records carrying both, it
+showed no informativeness gain over the hypothesis while showing non-zero disclosure.
+
+\subsection{Molecular identity and outcome accuracy}
+\label{sr:identity}
+
+One hundred records --- 200 endpoints over 60 publications --- were checked against the
+publications' own systematic names, elemental analyses, substituent tables and stereochemical
+specifications.
+
+\begin{table}[htbp]
+\centering
+\caption{Molecular identity, reference sample. Coverage and accuracy are reported separately; an
+unverifiable endpoint is an absence of evidence and is counted as neither a pass nor a failure.}
+\label{tab:identity}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& raw & design-weighted \\
+\midrule
+Endpoints verified & 156 & \\
+Endpoints contradicted & 13 & \\
+Endpoints unverifiable & 29 & \\
+Endpoints in conflict with the publication's own statements & 2 & \\
+\midrule
+Accuracy, verified/(verified + contradicted) & 92.3\,\% (156/169) & 93.4\,\% \\
+Coverage, checkable/total & 84.5\,\% (169/200) & 85.3\,\% \\
+Modifications with \emph{both} endpoints verified & 72/100 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The endpoint-level and modification-level figures must both be reported.} An accuracy of
+92.3\,\% per endpoint corresponds to 72 of 100 modifications with both endpoints positively
+verified. The endpoint figure alone materially overstates how many records are usable where positive
+proof of both structures is required.
+
+\textbf{All 13 contradictions are database registration errors; none is a label-matching error made
+by this pipeline.} In every case the mapping selected the record the database files under the
+publication's own label, and that record's stored structure disagrees with the publication's
+analytical data. They are concentrated rather than scattered --- 13 endpoints in 7 publications ---
+and the largest is systematic: five compounds in one publication are registered as the complete
+enantiomers of the published cyclic peptides, so that one recorded modification encodes a different
+edit from the one the paper describes. This concentration is why the correction layer operates by
+publication-level sweep rather than per compound (Section~\ref{sm:identity}), and it is also why
+the correctable artefact is a versioned overlay rather than a change to the mapping code: the defect
+is not in our mapping.
+
+\textbf{Coverage is a property of the source reconstruction, not a ceiling on the method.} An
+earlier sample drawn from packets that less often carried the full experimental section gave 45\,\%
+coverage; these packets give 84.5\,\%. Restricting the admissible evidence to systematic names,
+elemental analyses and substituent-table rows --- excluding prose --- gives 92.1\,\% accuracy at
+82.0\,\% coverage, so the headline is not sensitive to that convention. A substantial part of the
+residual unverifiable fraction is not auditable by anyone: some database labels are curator indices
+into figures and Markush tables rather than labels any publication prints, and have no paper-side
+referent to be right or wrong about.
+
+\paragraph{Structural consistency.}
+A separate validator judged, for 100 records with both structures resolved, whether the structural
+difference matches the described modification: 86 are consistent, 9 carry an extra change the
+description does not mention, 2 show no change, 2 are consistent under an alternative reading and 1
+is a different change (86.8\,\% consistent, design-weighted). The split that matters is between
+\emph{corrupting} and \emph{representational} failures. Roughly 6\,\% are corrupting --- a
+single-point rationale attached to a multi-point structural delta --- and teach the wrong
+attribution. Roughly 9\,\% are representational, chiefly tautomer mismatches between endpoints,
+which do not corrupt the mapping but do corrupt a fingerprint and are addressable by normalisation.
+
+\paragraph{Numerical accuracy of outcomes is not yet measured.}
+Recorded outcome values have been checked for provenance --- the table and column are named ---
+but not systematically for numerical correctness against the source publication beyond spot checks. A
+thousand-fold unit error arising from a lost micro sign and a silently reversed direction are the two
+faults most likely to be present. This check is part of the blinded audit (Section~\ref{sm:audit})
+and its results are pending (Section~\ref{sr:audit}). Until then, no accuracy figure for recorded
+values or units exists and none should be inferred from the identity results above, which concern
+structures rather than measurements.
+
+\subsection{Joint record quality}
+\label{sr:joint}
+
+Because all five instruments scored the \emph{same} 100 reference records, the joint distribution is
+computable, and it is the quantity that bears on use: a record is usable for design supervision only
+if it is simultaneously faithful, correctly attached, structurally consistent, identity-sound and
+not product-revealing.
+
+\begin{table}[htbp]
+\centering
+\caption{Joint record quality on the 100-record reference sample. The strict criterion requires
+positive verification of both endpoint structures; the practical criterion requires only that
+neither endpoint be contradicted.}
+\label{tab:joint}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& raw & design-weighted \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Marginals}} \\
+Faithfulness: no defective component & 89/100 & 88.8\,\% \\
+Identity: both endpoints verified & 72/100 & 73.7\,\% \\
+Identity: neither endpoint contradicted & 91/100 & 91.9\,\% \\
+Structural consistency: consistent & 88/100 & 88.8\,\% \\
+Disclosure: product-revealing & 12/82 & \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Joint}} \\
+Strict (identity verified) & & 49.6\,\% \\
+Strict, and carrying reasoning & & 37.0\,\% \\
+Practical (identity not contradicted) & & 67.8\,\% \\
+Practical, and carrying reasoning & & 53.7\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The gap between the strict and practical figures is entirely unverifiable endpoints} ---
+absence of evidence, not evidence of error. Which is the right figure depends on the use: a training
+corpus can reasonably accept records whose structures are not contradicted, while a benchmark that
+makes claims about specific molecules should demand positive proof of both.
+
+\textbf{Coherence between the reasoning and the modification is part of the joint criterion.} A
+record can be faithful to its publication and still be attached to a different transformation from
+the one it describes; such a record cannot train the task, and an external reviewer's identification
+of one such case is the reason coherence is required rather than assumed. Including it lowers the
+strict joint figure by one percentage point.
+
+Two aggregation errors found during this analysis are recorded because they bear on how such figures
+should be computed. Collecting verdicts by pattern-matching values rather than by reading named
+fields mis-scored 21 records whose stereochemical annotation was sound, understating the strict
+joint rate by five percentage points; and reading one validator's verdicts from a nested structure
+while that validator stored one component as a top-level list silently dropped all 29 constraint
+judgements, which --- since constraints carry most of the defects --- inflated the clean rate from
+89 to 96 of 100. Both were caught only because an independent count existed to contradict them.
+Joint eligibility is now recomputed from named fields with its definition stated inline, and is
+reconciled against each validator's own reported totals before being quoted.
+
+\section{Effect of the attribution rules on what is recovered}
+\label{sr:rules}
+
+Fifty publications in this release were extracted under both the final inclusion rules
+(Table~\ref{tab:inclusion}) and a precursor rule that stopped at the first level of evidence yielding
+any comparison. Because the material, the schema and the reading procedure are otherwise identical,
+the comparison isolates the effect of the attribution rule itself (Table~\ref{tab:rules}).
+
+\begin{table}[htbp]
+\centering
+\caption{The same 50 publications under two attribution rules. ``Parent--rationale combinations''
+counts distinct (parent compound, reasoning statement) pairs, which is the number of distinct design
+problems the corpus poses.}
+\label{tab:rules}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& first-level stopping rule & evidence-based cumulative rule \\
+\midrule
+Design episodes & 332 & 298 \\
+Episodes carrying reasoning & 276 & 278 \\
+Episodes carrying a hypothesis & 177 & 173 \\
+Distinct objective statements & 199 & 202 \\
+Modification records & 1,389 & 1,627 \\
+Records inside reasoning-bearing episodes & 1,190 & 1,507 \\
+Distinct parent--rationale combinations & 377 & 502 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rule changes how many author-supported comparisons are recovered and leaves how much reasoning
+is found essentially unchanged: reasoning-bearing episodes move from 276 to 278 and
+hypothesis-bearing episodes from 177 to 173, while modification records rise 17\,\% and distinct
+parent--rationale combinations rise 33\,\%. The additional records are not additional reasoning; they
+are additional evidence-supported applications of reasoning that was already being found, which is
+what the cumulative rule was intended to recover.
+
+The same latitude has a cost, and it is measured in Section~\ref{sr:repro}: the rule's third row
+leaves the extent of a table-derived mapping under-determined, and that under-determination is the
+dominant source of reader-to-reader variance, concentrated in exactly the high-yield publications
+that dominate the pooled agreement figure. Both statements are true simultaneously --- the rule
+recovers evidence the stopping rule discarded, and its boundary is unspecified --- and the indicated
+correction is a boundary condition on the third row, not a return to a stopping threshold.
+
+\section{Blinded audit of the released records}
+\label{sr:audit}
+
+\noindent
+\pending{Results pending.} The audit described in Section~\ref{sm:audit} is in progress at the time
+of writing. Its design, sample and reporting strata were fixed and frozen in advance and are
+reported here (Table~\ref{tab:auditdesign}); no result from it is available and none is estimated.
+Table~\ref{tab:auditslots} lists the quantities it will report, with the denominators already
+determined by the sampling design.
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen design of the blinded audit of the released records.}
+\label{tab:auditdesign}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Modification records sampled & 200 \\
+\quad publications spanned & 57 \\
+\quad records double-scored by a second independent auditor & 40 \\
+Auditors & 10 \\
+Readings per auditor & 24 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Stratification}} \\
+Cohort: publications also extracted under the precursor rule & 100 \\
+Cohort: the remaining publications & 100 \\
+Predicted faulty by the frozen detectors & 80 \\
+Predicted clean by the frozen detectors & 120 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Frozen quarantine predictions}} \\
+Records with a prediction & 231 \\
+\quad of which the prediction would remove the record & 147 \\
+\quad publications touched & 31 \\
+Predictions generated from detectors alone, with an empty verdict map & yes \\
+Predictions frozen with a cryptographic digest before adjudication & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Quantities the blinded audit will report. Denominators are fixed by the sampling design;
+numerators are \pending{pending} and are deliberately left empty rather than estimated.}
+\label{tab:auditslots}
+\footnotesize
+\begin{tabular}{@{}p{0.44\linewidth}p{0.30\linewidth}l@{}}
+\toprule
+Quantity & Denominator & Value \\
+\midrule
+Applicability of the reasoning to the modification & 200 records & \pending{pending} \\
+Faithfulness, per populated reasoning component & components in 200 records & \pending{pending} \\
+Attribution correctness & 200 records & \pending{pending} \\
+Disclosure at the deepest populated component & reasoning-bearing records & \pending{pending} \\
+Endpoint identity: coverage & 400 endpoints & \pending{pending} \\
+Endpoint identity: accuracy of covered endpoints & covered endpoints & \pending{pending} \\
+Modifications with both endpoints verified & 200 records & \pending{pending} \\
+Structural consistency, scored by hand & 200 records & \pending{pending} \\
+Outcome values correct against the publication & records with a recorded value & \pending{pending} \\
+Outcome units correct against the publication & records with a recorded unit & \pending{pending} \\
+Outcome direction correct against the publication & records with a recorded direction & \pending{pending} \\
+Quarantine precision: adjudicated faulty among predicted faulty & 80 predicted-faulty records & \pending{pending} \\
+Quarantine recall: predicted faulty among adjudicated faulty & adjudicated-faulty records & \pending{pending} \\
+Inter-auditor agreement & 40 double-scored records & \pending{pending} \\
+Final usable yield after adjudicated corrections & 200 records & \pending{pending} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two constraints on how these results may be read are fixed in advance. First, accuracy computed over
+records the automated quarantine \emph{retained} is not a measurement: the quarantine consumes
+identity verdicts, so every known contradiction has been removed by construction and a retained
+accuracy near 100\,\% would be a tautology. Only the precision and recall against the independent
+adjudication, which the frozen predictions make non-circular, bear on whether the automated layer
+works. Second, the auditors are automated, as the extractors are; the audit measures whether the
+records withstand an independent reading of the source publications, not what human reviewers would
+conclude.
+
+\section{Limitations}
+\label{sr:limits}
+
+\paragraph{Sampling.}
+Publications were selected for density of curated compounds and are drawn predominantly from a
+single journal. Per-publication yield, the proportion of publications contributing no modifications
+and the concentration of yield are properties of this sample and are not estimates for the
+medicinal-chemistry literature. Whether the availability of reasoning components is similarly
+sensitive to the sampling is not established.
+
+\paragraph{Source reconstruction is the binding practical constraint on yield.}
+Recovery of a publication's tables, not the availability of reasoning in its text, most often
+determines how much is recordable. Two independent within-reader comparisons make the magnitude
+concrete: a publication whose four structure--activity tables were lost in reconstruction yielded 3
+modification records while a comparable publication with intact tables yielded 64; and a
+90-compound publication with all eighteen tables absent yielded one fully quantified modification,
+less than a four-page letter from the same batch with its two tables intact. Documented
+reconstruction failures include tables arriving as captions and footnotes only, multi-column text
+interleaving a neighbouring article's content into the packet, lost micro signs that make
+micromolar concentrations read as millimolar, en dashes that print as a letter or vanish entirely
+and fuse the two ends of a range into a plausible-looking number, and Greek letters that print as
+Roman capitals --- which, in a stereochemistry paper, is indistinguishable from legitimate content
+by any rule. Records disclose these conditions and decline rather than reconstruct, so the effect is
+lost data rather than fabricated data, but the loss is substantial and unevenly distributed.
+
+\paragraph{Compound-label coverage.}
+The database's label set for a publication does not always contain the compound the publication's
+design argument turns on, and the omissions are not random: the missing labels are frequently the
+design parents, because reference compounds and lead molecules are curated less consistently than
+the analogue series around them. A publication can print a compound only inside a numeric range
+(``9a--l'') while the database holds each member individually, so that the intermediate members never
+occur in the text as a token and cannot satisfy the evidence requirement, even though their
+structures are present.
+
+\paragraph{The inclusion boundary is under-determined.}
+The extent of a table-derived parent--derivative mapping is the dominant source of
+reader-to-reader variance and is concentrated in high-yield publications
+(Section~\ref{sr:repro}). Two readers following the same rules can differ by a factor of two on
+such a publication, and the automated protocol check does not distinguish the readings.
+
+\paragraph{Vagueness, not misattribution, is the residual reasoning defect.}
+The applicability measurement (Section~\ref{sr:applicable}) shows that enumerated records are
+attached to reasoning that genuinely covers them, but that a substantial share of that reasoning is
+too unspecific for a modification to be capable of failing it. Selection on the inclusion basis does
+not separate the specific from the unfalsifiable; a specificity test on the hypothesis itself would
+be required, and none is provided here.
+
+\paragraph{Disclosure cannot be fully controlled by protocol.}
+A minority of records disclose their product not through their wording but because the parent
+structure leaves only one degree of freedom. No instruction to the reader can prevent this, and it
+has to be handled by structural filtering downstream.
+
+\paragraph{Automated readers throughout.}
+Extraction, repair and audit are all performed by language-model agents following written protocols.
+Every agreement figure in this document therefore measures the determinacy of those protocols. None
+of them is evidence about the agreement, the error rate or the failure modes of human annotators
+reading the same material, and they should not be cited as such.
+
+\clearpage
+\section*{Figures}
+\addcontentsline{toc}{section}{Figures}
+\vspace{-1em}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{fig_s1_schematic.pdf}
+\caption{\textbf{Construction of the dataset and its independent validation.}
+(\textbf{a}) Publications are selected from a candidate pool defined by the presence of curated
+compound records in a public bioactivity database, reconstructed into reading packets of full text,
+rebuilt tables and the database's own compound labels for that paper, and read by an extractor that
+is shown no chemical structures. Submitted records are checked mechanically against the protocol,
+the named compounds are resolved to database structures, and each endpoint's molecular identity is
+verified against the publication's own analytical evidence, with contradicted endpoints quarantined
+under a versioned record rather than rewritten. (\textbf{b}) Validation is independent of
+construction and has three parts: duplicate extraction of 20 publications, record-quality
+instruments applied to stratified samples scored against the source publications, and a blinded
+audit of 200 released records against predictions frozen before any adjudication existed.}
+\label{fig:schematic}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_s2_episode.pdf}
+\caption{\textbf{A design episode: one stated rationale, five modifications.}
+The objective and the mechanistic hypothesis are recorded once, each with the verbatim sentence that
+licenses it, and are attached to five modifications of a single parent, each by a sentence that
+names both compounds. Neither reasoning component names a group to install; the installed group
+appears only in the quotation evidencing each modification. Structures are drawn from the SMILES
+stored in the released records; products are depicted in the parent's orientation and atoms absent
+from the maximum common substructure are marked. The modifications form a graded series --- one
+amidine mono-methylated, then dimethylated, then replaced by an amide, then both amidines replaced
+--- and every one lowers affinity for the stated target while moving the calculated distribution
+coefficient in the predicted direction. The record retains the reasoning, the modifications and the
+adverse outcomes together. Quotations are reproduced exactly as recorded, including hyphenation
+introduced when the publication's text was reconstructed; recorded quotations are never repaired.
+Source: \textit{J.\ Med.\ Chem.} \texttt{10.1021/jm990456v}.}
+\label{fig:episode}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_s3_outcomes.pdf}
+\caption{\textbf{Successful and unsuccessful design decisions are recorded in the same form.}
+(\textbf{a}) A hypothesis about which kind of polar contact can be made without violating a stated
+permeability constraint, the single-atom modification it motivated, and four endpoints on all of
+which the authors state the objective was met.
+(\textbf{b}) A hypothesis about an additional hydrogen bond to a named residue, the aryl replacement
+it motivated, and the measurement that refutes it: target engagement moved in the direction opposite
+to the one the objective required. The reasoning, the modification and the refuting result are one
+record. Structures are drawn from the stored SMILES, with the product aligned to the parent and
+atoms outside the maximum common substructure marked. Sources:
+\texttt{10.1021/acs.jmedchem.7b01691} (a) and \texttt{10.1021/acsmedchemlett.8b00382} (b).}
+\label{fig:outcomes}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_s4_components.pdf}
+\caption{\textbf{What the literature states.}
+(\textbf{a}) Availability of each reasoning component, per design episode and per modification
+record. Objectives are stated far more often than strategies, and explicit constraints are rare.
+(\textbf{b}) Number of components stated per episode: 257 episodes state exactly one and only 21
+state all four, so a schema requiring all four would have to manufacture most of its content.
+(\textbf{c}) The evidence that ties a modification to its reasoning. Just under three fifths of
+records are tied by words on the page; 2.5\,\% are the reader's own connection or have no stated
+basis, and carry that fact in the record.}
+\label{fig:components}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_s5_yield.pdf}
+\caption{\textbf{Yield and its concentration.}
+(\textbf{a}) Modification records per publication: median 24.5, mean 30.2, maximum 283. The
+separation of median and mean is the reason both are reported.
+(\textbf{b}) Episode size. Most episodes carry few modifications, but episodes of 11 or more carry
+over half of all records.
+(\textbf{c}) Cumulative share of records by publication, ranked; the ten highest-yielding
+publications supply a third of the corpus. The diagonal is the uniform expectation.}
+\label{fig:yield}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_s6_waterfall.pdf}
+\caption{\textbf{Record eligibility under successive criteria}, in a single unit throughout.
+Structure resolution costs almost nothing. Requiring the reasoning to be tied to the modification by
+words on the page is the largest single filter, and requiring a mechanistic hypothesis halves what
+remains. The criteria are nested and are not a quality verdict: a record excluded at a later step is
+attributed at series level, not erroneous.}
+\label{fig:waterfall}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_s7_validation.pdf}
+\caption{\textbf{Validation results.}
+(\textbf{a}) Record-quality instruments applied to stratified reference samples, with the raw
+numerator and denominator beside each point and 95\,\% Wilson score intervals. Nominal and
+high-confidence applicability are shown separately because they rank the inclusion bases in opposite
+directions. Coverage of the molecular-identity check is reported separately from its accuracy.
+(\textbf{b}) Reproducibility: agreement on modification identity between two independent extractions
+of the same publication, for the 19 publications giving a defined ratio, coloured by the number of
+records the more exhaustive reader recorded. The median and the pooled ratio diverge because
+disagreement is concentrated in high-yield publications
+($\rho = -0.67$ between size and agreement, $p = 0.0016$).}
+\label{fig:validation}
+\end{figure}

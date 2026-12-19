@@ -1391,3 +1391,69 @@ Recording my own instance of the defect class this log is mostly about: **an abs
 number, and the number looked like a measurement.** The corrected freeze is 231 records across 31
 papers, 147 removing, sha `db0d25242aa7f0a1`. The freeze script now asserts the list is non-empty
 before writing.
+
+## F-R88 — `enumeration_class` in the export does NOT follow `pair_basis` (contract 4e says it is a fixed, total map)
+Found while assembling the supplementary-results numbers from `data/v9_3_run_export/v9_2_all_pairs.csv`.
+CONTRACT 4e fixes the mapping `explicit -> explicitly_discussed` and `stated_series|systematic ->
+systematically_enumerated`, and says "nothing downstream re-derives this from the text". The released
+export violates it on **1,604 of 3,021 rows (53.1%)**:
+
+| `pair_basis` | `enumeration_class` | n |
+|---|---|---|
+| systematic | systematically_enumerated | 858 |
+| stated_series | systematically_enumerated | 690 |
+| **explicit** | **systematically_enumerated** | **638** |
+| explicit | explicitly_discussed | 559 |
+| **stated_series** | **explicitly_discussed** | **193** |
+| **systematic** | **explicitly_discussed** | **83** |
+
+So 638 `explicit` rows are classed as enumerated and 276 non-`explicit` rows as explicitly discussed.
+Marginals: `pair_basis` explicit 1,197 / stated_series 883 / systematic 941; `enumeration_class`
+explicitly_discussed 835 / systematically_enumerated 2,186.
+
+**Why this matters beyond bookkeeping.** E-applicability's headline finding is that the two bases rank
+in *opposite* directions on nominal vs high-confidence applicability (explicitly_discussed 30/34 and
+29/34; enumerated 89/91 and 72/91). That finding is stratified on `enumeration_class`. If the derived
+field disagrees with `pair_basis` on half the corpus in the release, any downstream re-stratification
+on it is not the same stratification the instrument used.
+
+**Not yet diagnosed**: whether extractors wrote `enumeration_class` free-hand (the checker does not
+appear to enforce 4e's map), or whether the flattener derived it from something else. Both are
+one-line fixes once known, but the *direction* of the fix differs: enforce-from-`pair_basis` vs
+re-extract. Two further columns, `fold_change` and `value_suspect`, are **entirely empty** (0/3,021
+non-empty) in the same export, which points at the flattener.
+
+**Decision taken for the manuscript**: report `pair_basis` only; `enumeration_class` is not quoted
+anywhere in the supplementary. Reference-sample instrument results that were stratified on it are
+reported as measurements of the reference sample, not of the release.
+
+## F-R89 — AUDIT_200_SPEC's frozen-prediction numbers are stale relative to the artifact it describes
+`experiments/covalentformer/v9_3/AUDIT_200_SPEC.md` s2 cites "244 records, 194 removing, SHA256
+`c641d256c117a88c`". The run's actual frozen artifact and `data/v9_3_audit200/SAMPLE_MANIFEST.json`
+both carry **231 records / 147 removing / 31 papers / sha `db0d25242aa7f0a1`** (F-R87's corrected
+freeze). The manifest and the file agree; the spec does not. The spec text was not updated after the
+re-freeze. Harmless to the audit itself (the sampler read the file, not the spec), but the spec is the
+document an external reviewer would read first.
+
+## F-R90 — full recomputation of duplicate-extraction agreement over all 20 papers supersedes F-R54's partial figures
+F-R54 reported median unordered Jaccard 0.953, pooled directed 0.717, 7 papers at 1.00 and 6 below 0.70
+over **18** papers, and flagged itself as ad-hoc and mid-run. Recomputing from
+`data/v9_3_run/workspaces/*/out/*.json` joined through `ASSIGNMENT.json`, detecting duplicates as docs
+appearing in >=2 workspaces (the `dup__` filename prefix is used by only one submission, which is why
+the first pass found 2), gives all 20 papers:
+
+- 19 defined ratios (1 paper: both readers recorded 0 modifications -> undefined, agreement on absence)
+- median unordered Jaccard **0.933**, median directed **0.913**
+- pooled unordered **376/525 = 0.716**, pooled directed **375/526 = 0.713**
+- 5 papers at J=1.00, 7 below 0.70
+- direction agreement on shared modifications **375/376 = 99.7%**
+- aggregate counts 419 vs 482 (13% apart) -- counts agree far better than identities
+- size split: >=20 records median J **0.690** (n=11, pooled 0.698) vs <20 median **0.967** (n=8,
+  pooled 0.821); Spearman rho = **-0.672, p = 0.0016** between paper yield and agreement
+- excluding the 2 replacement-reader papers: 17 defined, median 0.727, pooled 0.699 -- the median is
+  unstable at this n, the pooled ratio is not, so both must be reported
+
+F-R54's numbers are not deleted; they are superseded by this full recomputation. The substantive
+reading is unchanged and now has a mechanism: **disagreement is not distributed noise, it is
+concentrated in large enumeration tables, i.e. in contract 4e's third row.** Rationale table written to
+`manuscript/tables/reproducibility.json`.

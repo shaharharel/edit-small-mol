@@ -1,0 +1,623 @@
+\section{Overview}
+\label{sm:overview}
+
+The dataset records \emph{design decisions} taken in published medicinal-chemistry programmes. A
+record states what the authors were trying to achieve, what they believed about the molecular basis
+of the problem, which compound pair implements the resulting modification, and what the experiment
+then showed. Its organising commitment is that these are four logically separate claims, and that a
+dataset useful for learning design must keep them separable: a measured improvement is not a stated
+intention, and a retrospective explanation of a result is not evidence that the result was intended.
+
+Construction has five stages (Figure~\ref{fig:schematic}): selection of publications; reconstruction
+of each publication into a reading packet; protocol-governed extraction by a reader who is shown no
+chemical structures; resolution of the named compounds to structures held in a public bioactivity
+database; and verification of molecular identity, with contradicted records quarantined rather than
+repaired. Validation is independent of all five and is described in Section~\ref{sm:validation}.
+
+\paragraph{Disclosure of automated extraction and validation.}
+Extraction was performed by large-language-model agents working one paper at a time from a written
+protocol, and the independent audits described in Section~\ref{sm:validation} were performed by
+further agents of the same family under separate written briefs, with no access to the extractors'
+working material, to each other's output, or to any answer key. No step of the pipeline is a human
+annotation, and none of the agreement statistics reported here is evidence about the behaviour of
+human annotators: agreement between automated readers measures the determinacy of the protocol, not
+the reproducibility of expert judgement. Where this document distinguishes \emph{automated} from
+\emph{independent} assessment, ``independent'' means an agent that did not produce the record it is
+judging, was given the source publication rather than the extraction packet, and was blinded to the
+pipeline's own quality predictions; it does not mean human. Points in the pipeline where a
+deterministic program rather than a reader makes a judgement are identified explicitly
+(Sections~\ref{sm:qc} and \ref{sm:identity}); everywhere else the judgement is a model's.
+
+\section{Literature acquisition, eligibility and sampling}
+\label{sm:acquisition}
+
+\paragraph{Candidate pool.}
+The candidate population is the set of medicinal-chemistry research publications for which a public
+bioactivity database holds curated compound records attributable to that publication. Linking on the
+digital object identifier gives, for each candidate, the number of distinct compounds the database
+curates from it and an upper bound on the number of structurally related compound pairs those
+compounds could form. Eligibility requires that the publication be a primary research article or
+review in the medicinal-chemistry literature, that its full text be obtainable as a PDF, and that
+the database hold at least two compound records under labels the publication itself uses.
+
+\paragraph{Sampling.}
+Papers were sampled for density of curated compounds rather than at random from the candidate pool.
+The 100 publications in this release carry between 73 and 362 curated compound labels
+(median 175); the candidate pool's median is an order of magnitude smaller. This is a deliberate
+choice and a material limitation: a paper with few curated compounds offers few recordable
+modifications regardless of how much design reasoning it states, so sampling for compound density
+raises the number of usable records per paper but makes per-paper yield unrepresentative of the
+literature as a whole. Yield figures in Section~\ref{sr:yield} must therefore not be extrapolated to
+a randomly drawn corpus; the reasoning-availability figures in Section~\ref{sr:components}, which
+are properties of how authors write rather than of how many compounds they report, are less exposed
+to this bias, but the point is not established and is treated as an open question
+(Section~\ref{sr:limits}).
+
+\paragraph{Document types.}
+Primary research articles and reviews are both eligible and are distinguished in the records rather
+than filtered. A review describes decisions taken by other investigators; the record carries that
+provenance in a dedicated field and in the reasoning text itself (Section~\ref{sm:prospective}).
+Computational re-analyses and methodological papers are eligible but are expected to yield no design
+episodes, and the protocol instructs that returning zero episodes for such a paper is a correct
+outcome rather than a failure.
+
+\section{Source-document reconstruction}
+\label{sm:packet}
+
+Each publication is converted into a reading packet containing three elements.
+
+\begin{enumerate}
+  \item \textbf{Full text}, extracted from the PDF with layout-aware geometry so that multi-column
+        pages are read in reading order rather than across columns.
+  \item \textbf{Tables}, rebuilt as page-located grids of cells with their captions and footnotes.
+        Numeric columns are deliberately left unlabelled: which column carries the assay a paper
+        argues about is a judgement the reader must make and record, not a property the
+        reconstruction can supply.
+  \item \textbf{Compound labels}, the set of labels under which that publication's compounds are
+        held in the bioactivity database. Labels the database reuses for more than one compound are
+        marked as ambiguous.
+\end{enumerate}
+
+Readers are instructed to treat the reconstructed tables as evidence rather than as authority, since
+a row may be mis-split or may carry fragments of a drawn structure, and to record in a free-text
+note any table that arrived as a caption only. Reconstruction fidelity is a measured limitation of
+the dataset rather than an assumption: Section~\ref{sr:limits} reports its observed failure modes
+and their cost.
+
+\paragraph{Structures are withheld from the reader.}
+No chemical structure is shown at any point during extraction. Compounds are identified only by the
+labels the publication prints, and where a reader must reason about constitution the publication's
+own systematic names in the experimental section are the available evidence. Withholding structures
+removes the most direct route by which a reader could reconstruct a design rationale from the
+difference between two molecules, which is the inference the protocol's leading instruction forbids
+(Section~\ref{sm:prospective}). It also means that judgements requiring a structure --- how tightly
+a rationale constrains the product, whether a recorded modification matches its description --- are
+made downstream by validators who do see structures, never by the extracting reader.
+
+\section{Molecular structure identification}
+\label{sm:structures}
+
+Compound labels recorded by the reader are resolved to structures by exact match against the
+database's own labels for that publication. Three rules govern the mapping.
+
+\begin{itemize}
+  \item \textbf{Matching is case-sensitive.} Publications distinguish compounds by letter case
+        (a lower-case and an upper-case suffix can denote different compounds with different structures), and
+        case-folded matching silently merges them.
+  \item \textbf{A collision resolves to nothing.} Where a label admits more than one database record
+        and the publication supplies no figure or table scope that disambiguates it, the endpoint is
+        left unresolved rather than assigned to the more likely candidate.
+  \item \textbf{A mixture is not a molecule.} Where a publication assays inseparable regioisomers
+        together and the database holds a single record under the joint label, that label cannot be
+        either endpoint of a pair, because a measurement made on a mixture cannot be attributed to
+        either component. The episode and its reasoning are retained and the lost conversions are
+        counted in the record's note.
+\end{itemize}
+
+Resolution is the point at which the dataset acquires structures; it is not the point at which those
+structures are believed. Verification of molecular identity is a separate operation described in
+Section~\ref{sm:identity}.
+
+\section{The design episode and its relation to individual modifications}
+\label{sm:episode}
+
+\paragraph{Definition.}
+An \emph{episode} is one design decision: a single argument the authors make about what should be
+changed and why. Two separate arguments stated in one paragraph are two episodes. An episode carries
+the reasoning (Section~\ref{sm:reasoning}), the classification of the decision, the provenance of
+the reasoning, and a list of the modifications that implement it. An episode is a complete and valid
+record with no modifications attached --- a stated objective for which the publication never
+identifies a parent compound is evidence about how the literature reasons, and manufacturing a
+parent to give it a pair would corrupt exactly the quantity the dataset exists to measure.
+
+\paragraph{Episodes are not a unit of yield.}
+Episode boundaries are a presentation choice: where one reader records a programme-level objective
+once and attaches each series to it, another records the same material as several episodes. Two
+independent readings of the same paper have produced 15 and 11 episodes while agreeing on all 63
+modifications. Episode counts are therefore reported descriptively and are never used as a yield or
+agreement statistic; the modification record is the unit on which both are computed.
+
+\paragraph{Order of work.}
+The protocol requires that decisions be located first, the compounds implementing each decision
+second, and the parent and direction last. The reverse order --- find similar molecules, then supply
+a reason --- is prohibited, because it generates a rationale from a structural difference, which is
+the central failure the dataset is designed to avoid.
+
+\paragraph{Which comparisons are in scope.}
+A single stated decision frequently covers many compounds, and the question of how far to enumerate
+them is the protocol's largest single source of reader-to-reader variance
+(Section~\ref{sr:repro}). The rule is evidence-based and cumulative rather than a stopping
+threshold: every row of the following table that the publication's evidence supports is applied, and
+each modification carries the provenance that admitted it.
+
+\begin{table}[htbp]
+\centering
+\caption{Inclusion rules for modification records. The rows are cumulative: a publication that names
+four comparisons in prose \emph{and} prints a table with an unambiguous parent column contributes
+both. A record admitted by more than one row takes the strongest basis available.}
+\label{tab:inclusion}
+\small
+\begin{tabular}{@{}p{0.38\linewidth}p{0.32\linewidth}p{0.18\linewidth}@{}}
+\toprule
+\textbf{What the publication provides} & \textbf{What is recorded} & \textbf{Recorded basis} \\
+\midrule
+A sentence names both compounds and the change between them &
+Always recorded & \emph{explicit} \\
+The authors identify a common parent and a design objective for a series &
+All qualifying analogues of that series & \emph{stated series} \\
+A table or naming convention establishes an unambiguous parent--derivative mapping without a
+sentence per pair &
+All qualifying pairs & \emph{systematic} \\
+A series objective with no parent established &
+The episode, with no directed modification & --- \\
+Structural similarity alone; the authors never relate the two compounds &
+Excluded & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The third row is the one that most often decides a paper's yield. A table whose rows share a
+scaffold but which designates no parent for any row does \emph{not} establish a mapping: varying
+substituents down a column is not a parent--derivative relationship. The basis field is required on
+every modification record and is the only place the distinction between a modification the authors
+discuss individually and one recovered from an enumeration is recorded; nothing downstream
+re-derives it from the shape of the record. No cap is imposed on how many modifications one decision may carry, so that the
+observed distribution is a property of the literature rather than of a truncation rule; any
+rebalancing is left to the consumer of the dataset.
+
+\section{Representation of reasoning}
+\label{sm:reasoning}
+
+Reasoning is recorded at up to four levels of abstraction, each as a short statement in the reader's
+words together with a verbatim quotation from the publication that licenses it.
+
+\begin{table}[htbp]
+\centering
+\caption{The reasoning components. Each is recorded only where the authors state it; an unstated
+component is recorded as absent, and absence is a finding rather than a gap.}
+\label{tab:levels}
+\small
+\begin{tabular}{@{}lp{0.40\linewidth}p{0.33\linewidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Question it answers} & \textbf{Example} \\
+\midrule
+objective & which property or outcome should improve? & improve metabolic stability in human microsomes \\
+hypothesis & which molecular or physicochemical characteristic should change? & prevent oxidation at the electron-rich ring \\
+strategy & which general structural approach accomplishes that? & block the identified soft spot \\
+constraints & what had to be preserved meanwhile? & retain cellular potency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three rules constrain what may be written in these fields.
+
+\begin{description}
+\item[The reasoning states goals, not products.] The group, ring, substituent or scaffold that was
+installed must not appear in any reasoning component; it belongs in the quotation that evidences the
+modification, and only there. A site (``at the para position of the aniline''), a property class
+(``a less lipophilic group'') and an objective are permitted; a named group to install is not. The
+purpose is that the conditioning signal a model receives should be a design argument, not an
+instruction to execute.
+\item[A restatement is not a second level.] Where the strategy only re-expresses the hypothesis in
+other words, strategy is recorded as absent. Recording a paraphrase as a distinct level inflates
+apparent reasoning depth and corrupts the measurement in Section~\ref{sr:components}.
+\item[Each statement must stand on its own.] A reasoning statement that refers to an earlier series,
+a compound number or a substitution pattern without stating the chemical rationale behind it is not
+independently interpretable; such a statement is either rewritten to state the chemistry or recorded
+as absent.
+\end{description}
+
+\paragraph{Constraints are preserved but not sought.}
+Constraints are recorded where the authors state one explicitly, because a stated multi-objective
+problem is genuine evidence about design --- ``improve solubility while maintaining potency'' is two
+pieces of information and compressing it to the first loses the problem the programme faced. They
+are not hunted for, are never manufactured to fill the field, and are not part of the default
+conditioning input. The reasons are empirical and are reported in Sections~\ref{sr:faithful} and
+\ref{sr:disclosure}: constraints are the component most often defective, and across repeated
+measurements they have never been observed to narrow a design proposal.
+
+\paragraph{Epistemic strength is preserved.}
+Reasoning is recorded at the certainty, scope and causal force the authors used. A possibility stays
+a possibility; an observed association does not become a causal explanation; a series-level
+observation does not become a general claim. This rule corrects certainty, never content: positions,
+groups, numeric targets, mechanisms and structural observations are retained in full, and an earlier
+formulation of the rule that encouraged hedging was found to delete half-lives, dihedral angles and
+structure--activity rankings from records and was withdrawn. An objective is not weakened because
+its hypothesis is speculative; authors routinely hold a definite goal and an uncertain mechanism,
+and each is recorded at its own strength.
+
+\paragraph{Quotations are verbatim.}
+Every reasoning component and every modification carries at least one quotation that must occur in
+the publication text as reconstructed. Where the useful words are split, two spans may be joined,
+and both halves must be real. Quotations are copied with whatever character damage the source
+reconstruction introduced: a silently corrected quotation is indistinguishable from an invented one,
+so the record holds the damaged span verbatim and states the true reading separately in a note, with
+the appropriate suspicion flag set on the affected value.
+
+\section{Prospective motivation versus retrospective interpretation}
+\label{sm:prospective}
+
+The protocol's leading instruction is that a design objective may never be inferred from the
+structural difference between two compounds or from their measured outcomes. Where authors describe
+what they made, or what happened, without stating why they pursued it, the objective is recorded as
+absent. A retrospective explanation is not converted into an intention.
+
+Three mechanisms implement this distinction in the record rather than relying on the instruction
+alone.
+
+\begin{itemize}
+  \item \textbf{Attribution class.} Each episode records whether the authors explicitly attribute a
+        design objective to the modification, whether they explain an observed result without
+        claiming it was the original intention, or whether attribution cannot be established. The
+        question is only whether the authors attribute an intention; when they actually formed the
+        hypothesis is not asked, because a published paper cannot answer it.
+  \item \textbf{Role of the hypothesis.} A separate field records whether the mechanistic hypothesis
+        motivated the design, was prior knowledge applied to it, is a post-hoc explanation of the
+        result, or is background. Prior knowledge applied is a legitimate design motivation; the
+        novelty of a hypothesis and its role are separate questions.
+  \item \textbf{Whose decision it is.} Each episode records whether the publication's own authors
+        describe a decision they made, whether they describe a decision made by others, or whether
+        review authors are glossing earlier work in their own words. Reported reasoning is retained,
+        but a writer with the outcome already in hand is a different kind of source from the people
+        who made the compound, and a consumer of the dataset must be able to tell them apart. For
+        anything other than first-hand reasoning the attribution must also appear in the reasoning
+        \emph{text}, so that a reader of the record alone cannot mistake it for the publication's
+        own view.
+\end{itemize}
+
+Two failure modes are singled out because they are easy to produce honestly and both are rejected.
+The first is a measured \emph{result} re-presented as a design requirement: a paper reporting that a
+compound \emph{was} as active as its parent does not thereby state that potency \emph{had to be}
+held. The second is a verbatim fact with an invented purpose clause attached: ``the second ring was
+held fixed'' may be in the paper while ``so that its effect could be read on its own'' is the
+reader's explanation of why. The recorded statement must stop where the authors' statement stops.
+
+\section{Attribution of reasoning to individual modifications}
+\label{sm:attribution}
+
+Accurate quotations do not establish a relationship \emph{between} quotations. An objective stated in
+an introduction and a substitution reported in a table may have nothing to do with each other, so
+every modification records, as a typed field with its own quotation where words establish it, how the
+publication ties that modification to that reasoning: the paper directly ties them; they appear in
+the same paragraph with the tie implied; the modification belongs to a series presented under the
+reasoning; the reader made the connection; or the paper gives no basis at all. The last two are
+legitimate values and are preferred to an unsupported assertion of the first.
+
+Three further fields make the reader's inferences inspectable rather than silent.
+
+\begin{itemize}
+  \item \textbf{Evidence for the modification itself}: whether prose names both compounds and the
+        change, whether a table row or scheme establishes it, or whether the compound is grouped
+        under the decision without being discussed individually. A quotation evidencing a
+        modification must name at least one of that modification's two compounds, or identify the
+        table row; one episode's quotation may not be reused for modifications it never mentions.
+  \item \textbf{Basis for the parent and for the direction}, each from a controlled vocabulary with
+        a hard prohibition: compound numbering, table order and structural similarity are never
+        evidence of design direction. Where that is all the reader has, the basis is recorded as
+        unknown. The design parent --- the molecule whose properties motivated the work --- is
+        distinguished from the synthetic precursor, which is merely what the compound was made from.
+  \item \textbf{Inference flags}: whether the parent was implied rather than named, and whether
+        compounds were mapped to substituents by listing order.
+\end{itemize}
+
+\paragraph{Ordered mappings.}
+Sentences that map two ordered lists onto each other (``the ester intermediates 13--19 afforded the
+target acids 4--10'') are the most error-prone construct in this corpus, and an unbalanced list is
+indistinguishable from a balanced one until the two sides are counted. Wherever a mapping rests on
+order, the record must carry both counts as the publication prints them, name the independent
+corroboration used (systematic names in the experimental section, a ring name carried in the prose,
+a surviving substituent column), and, where the counts differ, flag the mapping as contested and
+state the alternative reading. Balanced counts are necessary but not sufficient: cases exist in
+which four descriptors map onto four compounds, the counts balance, and the order reading is
+nonetheless refuted two sentences later by the publication itself. Corroboration, not balance, is
+what has caught these errors.
+
+\paragraph{Contested readings are recorded, not resolved.}
+Where a second reader could legitimately make a different call, the record carries a contested flag
+and one sentence naming the alternative reading. This converts silent disagreement into recorded
+disagreement at the point where it arises, and lets a consumer exclude contested records without a
+second extraction. The flag is not a confidence score. Its discriminative value has been tested and
+is reported in Section~\ref{sr:components}; it must not be used as a quality filter on the evidence
+currently available.
+
+\section{Extraction of outcomes, including unsuccessful attempts}
+\label{sm:outcomes}
+
+Outcomes are recorded per modification, and an increase is kept separate from an improvement.
+
+\begin{itemize}
+  \item \textbf{Observed direction} is the direction of the number for the named endpoint. An IC$_{50}$
+        falling from 100 to 20\,nM is a decrease, whatever it means biologically.
+  \item \textbf{Desired direction} comes only from the authors' stated goal. Raising an inhibition
+        constant against an off-target is a success, and only the stated goal says so.
+  \item \textbf{Whether the objective was met} is a separate judgement, recorded as unknown wherever
+        the authors set a threshold that cannot be checked, and attributed either to the authors or
+        to the reader. A property can improve without reaching the intended threshold, and a
+        compound can succeed on one endpoint while failing another, so unknown is common and
+        correct.
+\end{itemize}
+
+Values are recorded as printed, with their units, the table and column they came from, and a
+suspicion flag where the source reconstruction has damaged the unit or fused a range into an
+apparent number. Ratios and fold-changes are not computed; where a publication reports only a
+fold-change it is recorded verbatim with its reference compound and the absolute values are left
+absent rather than reconstructed. Outcome language is excluded from the quotation that evidences a
+modification, because at the moment of designing the result was not known.
+
+\paragraph{Unsuccessful modifications are first-class records.}
+A modification whose outcome went the wrong way is a design decision that was made, and is retained
+with its reasoning and its refuting result in one record (Figure~\ref{fig:outcomes}b). A
+hypothesis the experiment contradicted --- including cases where the authors supply their own
+post-hoc reinterpretation --- is among the most informative material the dataset contains, and the
+protocol states explicitly that an unsuccessful experiment is a valid test of a hypothesis rather
+than evidence of a mis-recorded one.
+
+\section{Evidence requirements, provenance and quality control}
+\label{sm:qc}
+
+Every submitted record is validated by a deterministic program before it enters the corpus. The
+program is not a judge of scientific content; it enforces the parts of the protocol that can be
+checked mechanically:
+
+\begin{itemize}
+  \item every quotation occurs in the publication text, under a normalisation that tolerates
+        hyphenation, ligatures and page breaks introduced by reconstruction but not paraphrase;
+  \item every endpoint label is a member of the supplied compound-label set, and is neither a range
+        nor a plural;
+  \item every controlled-vocabulary field holds a value from its vocabulary, and the vocabularies
+        are tested for agreement against the protocol document itself, so that a value the protocol
+        permits cannot be one the checker rejects;
+  \item conditionally required fields are present when their condition holds: a quotation for an
+        explicitly or contextually linked modification, a table reference for a table-derived one,
+        a figure scope for an ambiguous label, both counts for an order-based mapping, an
+        alternative reading for a contested record, and a stated reason for an episode with no
+        modifications.
+\end{itemize}
+
+The program raises warnings as well as errors where no rule can be mechanical --- no program
+recognises every chemical group name, so a clean run on the goals-not-products rule is not a pass.
+Warnings are for the reader to adjudicate and are not suppressed.
+
+\paragraph{Free-text notes.}
+Every episode, every modification and every submission may carry a note. Notes are where the reader
+records what the schema has no field for: a table that arrived as an image, a label the publication
+prints differently from the database, a unit that cannot be trusted, a compound the publication
+numbers twice, an inference made and wanted visible. A note is never a substitute for recording a
+component as absent. Notes are not machine-read; they exist so that a human reading one record can
+see what the reader saw.
+
+\section{Molecular identity verification and ambiguous records}
+\label{sm:identity}
+
+Structure resolution (Section~\ref{sm:structures}) returns the record the database files under the
+publication's own label. Whether that record's \emph{structure} is the compound the publication
+describes is a separate question, and the one defect that passes every other check in the pipeline:
+a mis-registered structure yields a perfectly sensible-looking modification between two
+perfectly sensible-looking molecules.
+
+\paragraph{Verification.}
+Each endpoint is checked against the publication's own evidence --- its systematic names, its
+elemental analyses and high-resolution mass determinations, its substituent tables and its
+stereochemical specifications --- and is classified as verified, contradicted, unverifiable, or in
+conflict with itself where the publication's own statements disagree. Coverage (how many endpoints
+can be checked at all) is reported separately from accuracy (of those checked, how many are right),
+because an unverifiable endpoint is an absence of evidence and must not be counted as either a pass
+or a failure. A modification is fully verified only when \emph{both} of its endpoints are, which is
+strictly harder than the endpoint average and is the figure that bears on usability.
+
+Stereochemistry is classified on its own three-way scale, since an unspecified centre in one source
+and a specified centre in the other is a difference of representation, an explicitly opposite
+configuration is a contradiction, and a racemate recorded against a single enantiomer is neither.
+
+\paragraph{Treatment of contradicted and ambiguous records.}
+Contradicted or self-conflicting endpoints are placed in a versioned quarantine that records the
+original structure, the corrected structure where the publication's evidence determines one, the
+supporting evidence, the rationale and the verification status. Nothing is rewritten in place and
+nothing is silently dropped. The design follows from two observations. First, identity errors cluster
+by publication rather than scattering across compounds: whole series are affected together, because
+the error is usually in how one paper's compounds were registered. Second, the error is frequently
+not ours to fix --- the database's record is wrong against the publication's own analytical data ---
+so the correctable artefact is an overlay with provenance, not a mutation of the source.
+
+\paragraph{Automated screening is triage, not detection.}
+Two automated screens support the verification queue: a per-compound comparison of the resolved
+structure's molecular formula against formulas the publication prints, and a series-level
+consistency screen that flags a member whose scaffold departs from its series' consensus. Both rank
+candidates for inspection and neither classifies. Their limits are structural rather than tunable: a
+label permutation within a series leaves no internal inconsistency to find, and a uniformly
+mis-registered series is internally consistent by construction. Flag counts from these screens are
+not error counts and are not reported as such.
+
+\section{Independent validation}
+\label{sm:validation}
+
+\subsection{What each instrument is allowed to see}
+
+Different validation questions require different information, and giving a validator more than its
+question needs is the single most common way to produce an uninterpretable result. The visibility
+matrix is fixed in advance (Table~\ref{tab:visibility}). In particular, a judgement about whether a
+rationale gives away the product must be made with the \emph{parent} structure in hand and the
+product withheld, because what a sentence determines depends on what the parent offers: ``lengthen
+the chain'' is open-ended from a label and determinate the moment the parent shows a single chain.
+
+\begin{table}[htbp]
+\centering
+\caption{Information visibility by validation task. A tick marks information the validator is given.}
+\label{tab:visibility}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Task} & \textbf{Publication} & \textbf{Parent} & \textbf{Product} & \textbf{Extracted record} \\
+\midrule
+Faithfulness to the source & \checkmark & --- & --- & \checkmark \\
+Applicability of the rationale to the edit & \checkmark & \checkmark & \checkmark & \checkmark \\
+Molecular identity & \checkmark & \checkmark & \checkmark & \checkmark \\
+Structural consistency & \checkmark & \checkmark & \checkmark & \checkmark \\
+Unintended disclosure & --- & \checkmark & --- & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility by duplicate extraction}
+\label{sm:repro}
+
+Twenty of the 100 publications were extracted a second time, by a different reader working from the
+same packet and the same protocol, with no access to the first reading. Agreement is computed on
+modification identity, using the paper's own compound labels normalised for whitespace and case.
+Identity is matched direction-agnostically first --- two readers who find the same chemical
+relationship but disagree about which compound is the parent agree on the modification and disagree
+on its direction --- and direction agreement is then computed on the modifications both readers
+found. Conflating the two quantities understates agreement on chemistry and overstates disagreement
+on supervision.
+
+Both a per-paper median and a pooled ratio are reported. They answer different questions: the median
+weights each publication equally, the pooled ratio weights each modification equally and is
+therefore dominated by high-yield publications. Where the two diverge, the divergence is the result
+and neither figure may be quoted alone.
+
+In two publications the same reader was initially assigned both copies. Those second readings were
+retired before any statistic was computed --- a reader cannot produce an independent second opinion
+on material it has already read, and manufacturing variation to make one look independent would
+corrupt the only quantity the duplicate arm exists to produce --- and a reader with no prior exposure
+read those two publications instead. The effect of including them is reported in
+Section~\ref{sr:repro}.
+
+\subsection{Record-quality instruments}
+\label{sm:instruments}
+
+Five instruments score sampled records against the source publications. Each is applied by a
+validator that did not produce the record, works from the PDF rather than the reconstruction packet,
+and is blinded to the pipeline's own quality predictions.
+
+\begin{description}
+\item[Faithfulness.] Each populated reasoning component is scored independently as supported by the
+publication, overstated relative to it, retrospective (a result presented as an intention),
+unsupported, or unverifiable. Scoring per component rather than per record is necessary because the
+defect rate differs sharply between components.
+\item[Applicability.] Whether the reasoning attached to a modification actually applies to \emph{that}
+modification: it implements or tests the stated reasoning; it is merely a member of a series
+presented under that reasoning; it is a different modification from the one the reasoning describes;
+or the evidence is insufficient. Validators are told explicitly that an unsuccessful experiment is a
+valid test of a hypothesis, and that constructing a plausible chemical link the publication does not
+state is the validator's reasoning rather than the authors'. A confidence is recorded with each
+verdict, and a nominal rate and a high-confidence rate are reported separately, because a hypothesis
+that names only a locus or a property goal is satisfied by any member of the series and passes for
+want of anything that could fail it.
+\item[Molecular identity.] As in Section~\ref{sm:identity}, scored per endpoint, with coverage and
+accuracy reported separately and the both-endpoints-verified rate reported at the modification level.
+\item[Structural consistency.] Whether the structural difference between the two resolved endpoints
+matches the described modification: consistent; consistent under an alternative reading; carrying an
+extra change the description does not mention; no change at all; or a different change. Scored by
+hand against the structures; no automated detector for this exists, and none is claimed.
+\item[Unintended disclosure.] Whether the reasoning, given the parent structure and with the product
+withheld, is product-revealing, informative but open-ended, or too vague to guide a design. Levels
+are revealed progressively --- objective, then hypothesis, then strategy, then constraints --- with a
+concrete proposal and a confidence committed at each level before the next is shown, so that the
+contribution of each component is measured within a record rather than across different records.
+Validators are required to name at least three distinct implementations a chemist would argue about,
+or to explain why fewer exist; a verdict of product-revealing that cannot survive that test is
+overturned.
+\end{description}
+
+Applying all instruments to the \emph{same} sampled records makes the joint distribution computable,
+which is the quantity that matters for use: the proportion of records that are simultaneously
+faithful, correctly attributed, structurally consistent, identity-verified and not
+product-revealing. Joint eligibility is recomputed from named fields with its definition stated
+inline, never by pattern-matching verdict strings, and is reconciled against each validator's own
+independently reported totals before being quoted.
+
+\subsection{Blinded audit of the released records}
+\label{sm:audit}
+
+The instruments above establish what each defect class is and how large it is. The audit described
+here is the measurement of the released corpus, and is designed so that its central result cannot be
+circular.
+
+\paragraph{The circularity it removes.}
+The automated quarantine (Section~\ref{sm:identity}) consumes identity verdicts. Any accuracy figure
+computed over records the quarantine retained therefore restates the quarantine's own input: by
+construction every known contradiction has been removed, and a retained-record accuracy of 100\,\%
+would be a tautology rather than a measurement. The precision and recall of the quarantine against
+an \emph{independent} adjudication is the quantity of interest, and it is only meaningful if the
+predictions exist before the adjudication does.
+
+\paragraph{Design.}
+Quarantine predictions were generated for all 3,021 modification records from the detectors alone,
+with an empty verdict map so that no identity verdict could enter them, and were frozen with a
+cryptographic digest before any independent adjudication of these publications existed. The frozen
+set contains 231 predictions over 31 publications, of which 147 would remove a record.
+
+Two hundred records were then sampled, stratified on two axes: the publication cohort (the 100 publications split
+into the 50 that were also extracted under the precursor inclusion rule used in the comparison of
+Section~\ref{sr:rules}, and the remaining 50), and whether the frozen detectors flag the record. Stratifying on the prediction is necessary because the flag rate is a few
+per cent, and an unstratified sample of 200 would contain too few flagged records to estimate
+precision at all. The sample spans 57 publications. It was drawn with a fixed seed from the released
+records and the stratum assignment was written only to an answer-side index.
+
+\paragraph{Blinding.}
+No auditor packet carries quarantine status, scope, reason strings, detector tier or flagged labels,
+and the sampler asserts their absence before writing. Adjudication is recorded independently and
+joined to the frozen predictions only at scoring time. Auditors are instructed to read only their own
+assigned records, the protocol and the source PDFs, to open the PDF rather than trust the
+reconstruction packet, and to declare it if they have seen any excluded material. Forty records are
+assigned to a second auditor as an independent second reading, with the second reading marked as
+such but not identified to its counterpart; ten auditors each receive 24 readings.
+
+\paragraph{What is recorded.}
+Every record is scored on applicability, faithfulness, attribution, disclosure, parent identity and
+product identity separately, structural consistency, and a numeric check of the recorded outcome
+values, units, stereochemistry and direction against the source publication. The numeric check is included because
+recorded outcome values have not previously been verified for numerical correctness beyond spot
+checks, and because a thousand-fold unit error and a silently reversed direction are the two faults
+most likely to be present. Where the publication cannot settle a question the verdict is unverifiable with a
+stated reason; an absent judgement must stay absent and must never become a pass.
+
+\paragraph{Reporting strata, fixed in advance.}
+Identity results are reported in four strata that are never merged: (i) accuracy and coverage over
+all retained records with no exclusions; (ii) what the automated quarantine alone delivers; (iii)
+the precision and recall of the automated quarantine against the independent adjudication, with
+publication-clustered intervals and raw counts, never as a bare rate; and (iv) the final usable yield
+after adjudicated corrections. Stratum (iii) is the point of the exercise and is meaningful only
+because the predictions were frozen first. Coverage and accuracy are reported at both the endpoint
+and the modification level.
+
+\subsection{Statistical analysis}
+\label{sm:stats}
+
+Proportions are reported with their raw numerator and denominator and with 95\,\% Wilson score
+intervals. Where records are sampled under a stratified design, a design-weighted estimate is
+reported alongside the raw rate and the two are compared; agreement between them indicates that
+defects are not concentrated in over-sampled strata. Intervals for the audit's precision and recall
+are clustered by publication, since records from one publication are not independent.
+
+Comparisons made within records --- the effect of revealing an additional reasoning component on the
+same record, for example --- are analysed as matched pairs with an exact McNemar test on the
+discordant records, and the number of discordant pairs is reported. Comparisons between different
+samples scored by different validators are reported as such and no causal claim is made from them.
+
+Three reporting rules are applied throughout. Any change in a rate states whether it arose from the
+numerator or the denominator, because a rate that improves because its denominator shrank is not an
+improvement. A ratio whose denominator is zero is reported as undefined and never as a value; this
+includes the case of two readers who both record no modifications for a publication, which is
+agreement on an absence. And a target is assessed as met, missed or uncertain, with uncertain never
+counted as a pass.

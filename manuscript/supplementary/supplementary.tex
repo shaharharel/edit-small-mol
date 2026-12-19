@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,justification=justified,singlelinecheck=false]{caption}
+
+\definecolor{amber}{RGB}{166,97,26}
+\input{../macros}
+
+\graphicspath{{../figures/}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\arraystretch}{1.12}
+
+% compact lists, without enumitem
+\makeatletter
+\renewcommand{\@listI}{%
+  \leftmargin\leftmargini \topsep 3\p@ \parsep \z@ \itemsep 2\p@}
+\let\@listi\@listI
+\makeatother
+
+% wider numbers in the table of contents
+\makeatletter
+\renewcommand*\l@section[2]{%
+  \ifnum \c@tocdepth >\z@
+    \addpenalty\@secpenalty
+    \addvspace{1.0em \@plus\p@}%
+    \setlength\@tempdima{3.0em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil
+      \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi}
+\renewcommand*\l@subsection{\@dottedtocline{2}{3.0em}{3.4em}}
+\makeatother
+
+\newcommand{\pending}[1]{\textcolor{amber}{\textsc{#1}}}
+\newcommand{\den}[2]{#1/#2}
+
+\title{\textbf{Supplementary Information}\\[2pt]
+\large A dataset of medicinal-chemistry design reasoning extracted from the primary literature}
+\date{}
+\author{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent
+This Supplementary Information describes how the dataset was constructed and what is known about
+its reliability. The Supplementary Methods specify the methodology; the Supplementary Results
+report what is currently known. Throughout, descriptive statistics computed over the released records are kept separate
+from findings established by independent validation, and every proportion is reported with the
+denominator it was computed over.
+
+\tableofcontents
+\clearpage
+
+\part*{Supplementary Methods}
+\label{sec:sm}
+\addcontentsline{toc}{part}{Supplementary Methods}
+\input{sup_methods}
+
+\clearpage
+\part*{Supplementary Results}
+\label{sec:sr}
+\addcontentsline{toc}{part}{Supplementary Results}
+\input{sup_results}
+
+\end{document}
