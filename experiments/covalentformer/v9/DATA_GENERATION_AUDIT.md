@@ -2465,3 +2465,61 @@ of the stopping rule rather than of the literature.
 **Not fixed; v9.2 is frozen and this is a contract-semantics decision, not a defect patch.** It is
 the first item for v9.3, and it must be resolved BEFORE any external extraction is priced per pair:
 a per-pair price under this rule pays least for the papers whose reasoning is most explicit.
+
+### E34 — the extraction bill is the DAMAGE AUDIT, not the pairs (2026-12-19)
+
+Three extractors converged on this independently, in their own words:
+- e18: "The expensive failure mode is not the pairs, it is proving what the packet lost... the pairs
+  are nearly free and the damage audit is the whole bill." (~1.3 min/recorded pair)
+- e15: "The cost is NOT in the pairs -- it is in establishing which values are real." The two
+  cheapest papers per pair were simply the two with the least damage.
+- e05: the expensive papers are not the complex ones but those whose damage is *recoverable with
+  effort* rather than plainly absent.
+
+**Consequence for pricing external extraction.** Per-pair cost tracks PACKET DAMAGE, not scientific
+value: e15 spent an hour on 5 pairs from the cleanest reasoning in its batch and 3h20 on 56 pairs
+from one stated decision plus bulk SAR. Combined with D43-bis (rule 4e yields 6x more pairs where
+the authors said less), a per-pair price pays LEAST for the papers we most want. Price per paper,
+or per paper-with-damage-tier; never per pair.
+
+### D45 — range-to-range mappings are the most dangerous construct in the corpus
+
+Named by e18 as the single most dangerous; corroborated by the "respectively" findings from e05,
+e09, e13, e15 and e17 (7 lists in one batch alone).
+
+Shape: "ester intermediates 13-19 afforded the target acids 4-10", or "at the 3, 4, or 5 positions
+... quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c". The reader must map two ordered sets
+onto each other with nothing but order.
+
+**Why it is worse than it looks:** a list that does NOT balance looks identical to one that does
+until you count. e18 found four amino acids against three residues (doc_97607); e14 found nine
+compounds against ten (doc_14594); e13 found a 46-48 list whose order does not match the compound
+numbers. Where corroboration exists (Experimental-section IUPAC names, ring names, surviving
+substituent columns) extractors who checked found both outcomes: e15 checked five lists in
+doc_21491 and ALL FIVE held; e09 found a three-way conflict between the chemistry paragraph, the
+experimental section and Table 1.
+
+**An external extractor will not corroborate unless the contract requires it.** v9.3 must (a) require
+counting both sides of a respectively-list and reporting imbalance, and (b) name the corroboration
+sources. Currently `assignment_by_order: true` records the risk but demands no check.
+
+### D46 — rule 2 rejects a pair whose only describing sentence covers a RANGE
+
+e18: four ester pairs were rejected because the only sentence describing the change names "13-19"
+and one member. The fix -- quoting the compound's own IUPAC name from the Experimental section --
+is not obvious and is not in the contract. Needs an explicit worked example in v9.3.
+
+### E35 — missing `compound_labels` entries are systematically the design PARENTS
+
+e18, across five papers: "the absent labels were almost all design PARENTS or synthons" -- 9 fully
+determined pairs lost. The same pattern in every batch this run: allopregnanolone and pregnanolone
+(doc_72175), the HTS lead compound 3 (doc_76467), LY289612 (doc_13375), delta-9-THC (doc_14173),
+JMV1116 (doc_15485), cholesterol (doc_53879), tamoxifen (doc_17246), compound 8 (doc_118816),
+29b -- the paper's most potent compound (doc_13760), the unsubstituted core 11 (doc_97607).
+
+**This is not incidental attrition.** ChEMBL curates what was ASSAYED in the paper; the design parent
+is frequently a reference drug, a prior-work compound or a synthetic intermediate, which is exactly
+what does not get a compound_record. The loss therefore falls preferentially on the pairs carrying
+the paper's own stated reasoning -- the opposite of random. Recorded as the mechanism behind the
+selection effect noted earlier: what survives extraction is systematically less design-like than
+what the paper argues.
