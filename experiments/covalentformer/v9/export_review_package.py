@@ -81,15 +81,28 @@ def answer_key(path):
                 sm = None
                 if isinstance(ents, list) and ents: sm = (ents[0] or {}).get('smiles')
                 elif isinstance(ents, dict): sm = ents.get('smiles')
-                if sm: d[str(lab).strip().lower()] = sm
+                if sm: d[str(lab).strip()] = sm   # exact label; see smiles_for()
         idx[str(doc)] = d
         idx['doc_' + str(doc)] = d
     return idx
 
 
 def smiles_for(keyidx, pid, label):
+    """EXACT label match first, case-folded only as a fallback.
+
+    Compound labels are CASE-SENSITIVE: doc_16893 prints both `7l` and `7L` as different compounds
+    with different structures. A case-folded lookup silently returned one structure for both, so
+    `7L` was exported carrying `7l`'s molecule. Case folding is kept only as a fallback for labels
+    that collide with nothing, which is where it genuinely helps (`5A` vs `5a` in papers that use
+    just one of them)."""
     d = keyidx.get(pid) or keyidx.get(pid.replace('doc_', '')) or {}
-    return d.get(str(label or '').strip().lower())
+    lab = str(label or '').strip()
+    if lab in d:
+        return d[lab]
+    folded = [k for k in d if k.strip().lower() == lab.lower()]
+    if len(folded) == 1:
+        return d[folded[0]]
+    return None   # ambiguous case-collision: refuse to guess
 
 
 def outcomes_flat(outs):

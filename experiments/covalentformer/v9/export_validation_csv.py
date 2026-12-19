@@ -125,7 +125,11 @@ def main(out_csv):
         r['leak_scored'] = bool(lv)
 
         # ---- joint eligibility, recomputed
-        ok_f = r['faith_clean']
+        # Coherence is part of eligibility, not a separate note. A pair whose reasoning is
+        # faithful to the paper but attached to a DIFFERENT transformation than the one it
+        # describes cannot train the task: doc_92947/e22/p3 was scored joint_strict=True while
+        # its own validator had recorded coherent=False. An external reviewer caught this.
+        ok_f = r['faith_clean'] and (str(f.get('coherent')).lower() != 'false')
         ok_c = bool(c.get('verdict')) and r['consistency_ok']
         ok_l = not r['leak_any_product_revealing']
         r['joint_strict'] = bool(ok_f and r['identity_both_verified'] and ok_c and ok_l)

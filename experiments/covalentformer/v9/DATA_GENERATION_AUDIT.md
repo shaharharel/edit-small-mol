@@ -2965,3 +2965,63 @@ four known defect classes including the E44 correction.
 **99.7% of pairs (2,527/2,534) carry a SMILES for both endpoints** -- a number worth recording,
 because structure RESOLUTION at 99.7% and identity VERIFICATION at 84.5% coverage / 92.3% accuracy
 are different quantities and have been confused before.
+
+### E46 — external review found three real defects; two were mine. Corrected rates
+
+An external reviewer inspected the exported CSVs, JSONL and structures independently and raised
+four concrete claims. **All four checked; three confirmed, one reattributed.**
+
+1. **CONFIRMED, my bug: coherence was absent from joint eligibility.** `doc_92947/e22/p3` was scored
+   `joint_strict=True` while its own faithfulness validator recorded `coherent=False`. A pair
+   faithful to the paper but attached to a DIFFERENT transformation than it describes cannot train
+   the task. Coherence is now required.
+
+| | before | **corrected** |
+|---|---|---|
+| strict joint | 50.6% | **49.6%** |
+| strict joint, reasoning-bearing | 38.1% | **37.0%** |
+| practical joint | 68.8% | **67.8%** |
+| practical joint, reasoning-bearing | 54.7% | **53.7%** |
+
+2. **CONFIRMED, my bug: case-folded label lookup collapsed two distinct compounds.** doc_16893
+   prints `7l` AND `7L` as different compounds with different structures; the export lower-cased
+   labels, so `7L` carried `7l`'s molecule. Now exact-match first, folding only where nothing
+   collides, and an ambiguous collision returns NO structure rather than a guess. **Corpus-wide
+   blast radius exactly 2 rows.** Worth noting the general lesson: compound labels are
+   CASE-SENSITIVE and the pipeline must treat them so.
+3. **CONFIRMED, not our bug: `5Q2`/`5R2` carry identical SMILES** as distinct keys in ChEMBL -- a
+   registration duplicate in the paper already implicated for metal-complex rows (E37).
+4. **CONFIRMED exactly: duplicate-structure counts.** Of 2,527 pairs with both structures, **6
+   identical as supplied, 19 after largest-fragment stripping, 96 after salt AND stereo stripping.**
+   13 of the 19 are doc_16893. The 96 is NOT a defect count -- correctly represented enantiomer and
+   diastereomer edits collapse under stereo stripping. This reconciles E37's "0 as stored, 2 after
+   salt strip" (which was the 100-pair SAMPLE) with the corpus figure: different denominators.
+
+**THE REVIEWER'S MOST IMPORTANT FINDING, now measured corpus-wide: an episode-level hypothesis need
+not explain every pair under it, and usually cannot.** Over the 265 episodes carrying a hypothesis
+and the 1,254 pairs they cover:
+
+| pairs sharing one hypothesis | episodes | pairs | % of hypothesis-bearing pairs |
+|---|---|---|---|
+| 1 | 75 | 75 | **6.0%** |
+| 2-3 | 87 | 204 | 16.3% |
+| 4-10 | 84 | 489 | 39.0% |
+| 11-30 | 18 | 286 | 22.8% |
+| 31+ | 1 | 200 | **15.9%** |
+
+**Only 6.0% of hypothesis-bearing pairs have a hypothesis of their own; 38.8% share one across 11+
+pairs.** The EN2771->19a case the reviewer raised (episode hypothesis reasons about chlorine; the
+recorded product installs a nitro group) sits in an episode serving 12 pairs.
+
+**This is not a tail defect. It is the dominant structure of the corpus under this contract, and
+episode-level faithfulness scoring CANNOT detect it** -- the hypothesis is a true statement about
+the series and a false explanation of the individual edit. Our 92.5% faithfulness figure is
+therefore measuring something narrower than we have been implying: faithfulness TO THE PAPER, not
+sufficiency FOR THE PAIR. Both matter; only the first is measured.
+
+**Consequence for v9.3: pair-level reasoning alignment becomes priority 1, above rule 4e.** Rule 4e
+determines how many pairs we get; alignment determines whether the reasoning attached to them can
+train the task at all. It also reframes the three-dataset split the reviewer proposed (design /
+mechanistic reasoning / SAR-outcomes) from a convenience into a necessity: 6.0% is the honest ceiling
+for a pair-specific mechanistic-reasoning set under the current contract, unless extraction is
+changed to record per-pair rationale explicitly.
