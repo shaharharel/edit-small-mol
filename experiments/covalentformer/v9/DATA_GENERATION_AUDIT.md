@@ -2438,3 +2438,30 @@ reader's discretion and stop treating the resulting spread as reader error.
 `quote` fields, costing a round-trip on 3 of 5 papers. One contract sentence ("quote fields must
 carry the paper's own characters; only your own prose may transliterate") removes the class. Queued
 for v9.3; NOT applied, v9.2 is frozen.
+
+### D43-bis — rule 4e is not merely under-determined, it is PERVERSE (2026-12-19)
+
+Extractor e17 found the decisive case, in doc_21666 (NHE-1 guanidines), within a single paper and a
+single table:
+
+- For the **mono-substituted** set, one sentence happens to name the parent, so rule 4e **step 1
+  fires and stops** -> 21 readable Table 1 rows are dropped, **4 pairs recorded**.
+- For the **di-substituted** set, no sentence names a parent, so **step 3 fires** -> all rows are
+  kept, **24 pairs recorded**.
+
+Same table, same data quality, same paper. **The contract yields SIX TIMES more pairs where the
+authors said LESS.** A paper that explains its own comparison is punished relative to one that does
+not; the better-documented chemistry produces the smaller dataset.
+
+This is strictly worse than D43 as previously recorded (three readers resolving one fork three
+ways). That was indecision. This is a rule whose output is inversely related to the thing we are
+trying to collect.
+
+**Scope at corpus level:** 24% of retained pairs are `explicitly_discussed`, 76%
+`systematically_enumerated` (n=1,942 retained pairs over 83 papers at the time of measurement). If
+step 1 systematically truncates the discussed cases, the enumerated majority is partly an artifact
+of the stopping rule rather than of the literature.
+
+**Not fixed; v9.2 is frozen and this is a contract-semantics decision, not a defect patch.** It is
+the first item for v9.3, and it must be resolved BEFORE any external extraction is priced per pair:
+a per-pair price under this rule pays least for the papers whose reasoning is most explicit.
