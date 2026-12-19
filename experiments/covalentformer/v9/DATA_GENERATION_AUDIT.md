@@ -3025,3 +3025,71 @@ train the task at all. It also reframes the three-dataset split the reviewer pro
 mechanistic reasoning / SAR-outcomes) from a convenience into a necessity: 6.0% is the honest ceiling
 for a pair-specific mechanistic-reasoning set under the current contract, unless extraction is
 changed to record per-pair rationale explicitly.
+
+### E47 — pair-level rationale APPLICABILITY: 95.2% weighted. The decisive v9.3 measurement
+
+Two independent auditors, 125-item stratified sample (9 strata: episode size x enumeration class),
+111 items complete at the time of this entry (A 48/62 still running, B 63/63 done). Pool: 774 pairs /
+149 episodes / 300 parent-episode combinations. Verdicts under the user's four-category scheme;
+auditors were told explicitly that an UNSUCCESSFUL experiment is a valid hypothesis test, and that
+constructing a plausible chemical link the paper does not state is the auditor's reasoning, not the
+paper's (-> `series_context_only`).
+
+| verdict | n | % |
+|---|---|---|
+| `implements_or_tests` | 106 | 95.5% |
+| `different_modification` | 3 | 2.7% |
+| `series_context_only` | 2 | 1.8% |
+| `insufficient_evidence` | 0 | 0% |
+
+**Weighted 95.2%; excluding the single 200-pair episode, 93.2%. Per parent-episode: 76/81 = 93.8%.**
+
+**THIS REFUTES MY 6.0% FRAMING COMPLETELY, and the user was right to reject it.** I had reported
+that only 6.0% of hypothesis-bearing pairs have a hypothesis of their own and called that a ceiling
+for pair-specific reasoning. That measured rationale UNIQUENESS. Applicability -- whether the shared
+hypothesis actually applies to each edit -- is **95.2%**. A hypothesis covering many designs is not a
+diluted hypothesis; in the clearest case it specifies every one of them.
+
+**THE EXPECTED DIRECTION IS INVERTED, and this is the substantive finding.** Applicability does NOT
+decay as an episode grows, and enumerated pairs are MORE applicable, not less:
+
+| | applicable |
+|---|---|
+| explicitly_discussed | **30/34 = 88%** |
+| systematically_enumerated | **76/77 = 99%** (45/46 = 98% excluding the 200-pair episode) |
+| episode size single / small / medium / large / xlarge | 12/12, 16/17, 24/27, 23/24, 31/31 |
+
+Both auditors found this independently. The mechanism is visible in the largest case: a 7 x 20
+combinatorial matrix (polyamino-polycarboxylate tails x sulfonamides) is precisely the situation
+where ONE hypothesis genuinely specifies every edit -- "attach tail n at a free
+amino/imino/hydrazino/hydroxy position" -- and the auditor verified the tail identity against the
+SMILES in all 31 sampled cases. **All four non-applicable explicitly-discussed items sit in
+small-to-medium episodes.** The intuition that systematic enumeration dilutes the rationale is
+wrong on this corpus; if anything prose-level reasoning is the looser attachment.
+
+**Consequence: the applicability filter is NOT the yield-destroying selection step I expected, and
+Amendment 1's worry about it is resolved in the favourable direction.** Applying it costs ~5-7% of
+hypothesis-bearing pairs, not the majority.
+
+**13.5% (15/111) are genuine FAILED hypothesis tests** -- predictions the experiment contradicted,
+several carrying the authors' own post-hoc reinterpretation (a predicted NH-Asn433 contact that
+proved water-mediated; predicted hydrophobic contacts replaced by a Glu223 salt bridge; a loss
+attributed to solvation entropy). These are valid supervision and among the most informative rows
+in the corpus.
+
+**Honest limits, flagged by the auditors themselves and not to be omitted when this is quoted:**
+- **One episode is 31 of 111 items (28%)** and is 15.9% of the hypothesis-bearing pool by itself.
+  Both the 95.2% and the 93.2% are reported for exactly this reason.
+- **Auditor B found ZERO `series_context_only` in 63 items** while A found 2 in 48. The category is
+  demonstrably live, but B's half may have been anchored by the worked example being a
+  `different_modification` case. A third blind re-score of a subsample would settle it; it is not
+  run, and the rate should be read as an upper bound on applicability.
+- **Several borderline items were scored `implements_or_tests` on the paper's stated INTENT while
+  the stated CHEMISTRY strains**: a nitro group described as "more hydrophobic", a nitrile as
+  "electron-rich", a methyl probing a "bulky substituent" idea. A reader applying the chemistry
+  rather than the intent would move all three. The auditors flagged them rather than burying them.
+- **A090 is a real parent-assignment error found by structure, not by text**: the hypothesis argues
+  replacing a phenyl with smaller groups to cut ClogP, but the recorded parent carries a free
+  secondary amine and the edit ADDS a propanamide (MW 396->452) -- lipophilicity and mass go the
+  wrong way. The product is a genuine series member; the recorded parent is from the wrong series.
+  This is the failure mode structural checking catches and quote verification cannot.
