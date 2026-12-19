@@ -574,3 +574,54 @@ exposure it could have hidden is exactly the behaviour the audit depends on.
 - **doc_129458 prints the SAME formula (C29H27N5O6) for five different compounds (10j-10n) with five
   different masses**, and the printed **masses match the recorded structures to +-0.01** while the
   formulas are simply wrong. Third confirmation that formula lines are unreliable and masses are not.
+
+## A-36 — CORRECTION: retrospective is 15/200 = 7.5%, and the split within it
+**Corrected by the lead, 2026-12-20.** I reported retrospective as 6.5%, which used 12/184 --
+a denominator from the pre-fix parser that dropped 56 readings. **The figure is 15 of 200 = 7.5%.**
+Third denominator error of the same family in this campaign: always state the denominator and
+check it is the one the sample actually has.
+
+The category is NOT a single thing, and the split decides whether excluding it is defensible:
+
+| case | n | meaning |
+|---|---:|---|
+| **misrepresented as prospective intent** | **10** | a faithfulness FAILURE |
+| **correctly identified as retrospective** | **3** | faithful; ineligible as prospective reasoning |
+| retrospective incidental | 2 | the auditor's primary fault is on another axis |
+
+**The 10 are one repeating move**, across 6 papers and 6 independent auditors: quote a RESULTS
+sentence -- *"the data of Table 1 show that..."*, *"further variations ... revealed that..."*,
+*"the results confirmed that..."* -- rewrite it as the prospective objective, and set
+`intent_class: author_stated_intent`.
+
+**The 3 do the opposite and do it well**, which is why blanket exclusion was never acceptable:
+`doc_16893/e3/p36` sets objective null, `intent_class: author_interpretation`,
+`hypothesis_role: post_hoc_explanation`, and an episode note saying in so many words that nothing
+in the paper claims the bis-conjugate was made to test whether two heads beat one. Also
+`doc_76255/e3/p7` and `doc_52754/e2/p3`. Excluding all retrospective verdicts would have
+discarded 3 of 15 records that are correct.
+
+**Detection is a WARNING, not a rejection** (lead's instruction, 2026-12-20). The signal is
+results-language in `objective_quote` or `hypothesis_quote` **while**
+`intent_class == author_stated_intent` -- the conjunction, not the language alone. The three
+correctly-handled records are the negative test cases: a rule that flags honest retrospective
+declaration punishes the behaviour the contract is trying to produce. Sent to workstream D with
+both the positive and negative case lists.
+
+Reporting rule that stands: retrospective is its own category, folded neither into supported nor
+into failed. Faithfulness is **86.5% supported**; the strict usable tier (40.88%) fails
+retrospective deliberately, and that is a stated choice, not a measurement.
+
+## A-37 — enumeration research is CLOSED
+Lead, 2026-12-20: *"The corrected enumeration results also remove any justification for further
+enumeration research."* Workstream E's restratification collapsed the applicability gap between
+`explicitly_discussed` and `systematically_enumerated` from **10.9 points to 0.6** on the
+contract's own classes -- the band difference was largely an artifact of the mis-derived field.
+With the exporter fixed and the mapping test-locked, there is no finding left to chase.
+
+No further enumeration analysis. Any prose asserting that explicitly-discussed pairs are more
+applicable than systematically-enumerated ones rests on the mis-derived field and must not be
+carried forward. The 98%-applicable / 79%-firm band stays UNAVAILABLE, not corrected: `pair_basis`
+exists on 0 of 2,534 v9.2 pairs.
+
+**Workstreams A (audit reconciliation) and E (export integrity) are ACCEPTED and CLOSED.**
