@@ -1156,8 +1156,17 @@ def repair_one(task, pdf_path, apply_ranges=False):
         'repair_log': applied,
         'flags': flags,
         'fused_ranges': ranges,
+        # A-20/A-24: the 1000x error on doc_98319 reached a consumer unflagged for one reason --
+        # the extractor diagnosed it correctly and there was nowhere downstream to put the
+        # warning. This block is that place. It is additive and classifies the flags already
+        # above it; it never changes a value and never suppresses a flag.
+        'unit_suspect': unit_suspect(flags, applied),
         'notes': ('repair_log inverts every applied substitution; flags and fused_ranges are '
-                  'NOT applied to the text and must be resolved by a reader, not by this script'),
+                  'NOT applied to the text and must be resolved by a reader, not by this script. '
+                  'unit_suspect classifies those flags into damage that yields a DIFFERENT REAL '
+                  'unit or number (dangerous: it parses cleanly and is wrong by a factor) and '
+                  'damage that yields a non-unit (benign: it fails loudly). An exporter must '
+                  'carry unit_suspect.unit_suspect and its per-site offsets to the consumer.'),
     }
     return out, per_packet
 
@@ -1422,10 +1431,19 @@ SPAN_FURNITURE = [
     ('watermark', re.compile(
         r'(Downloaded\s+(via|by|from)|pubs\.acs\.org/sharingguidelines|user on \d)', re.I)),
 ]
-# A table DUMP is not a cross-reference: it is a caption followed by cell content. The gate is
-# the content, because "as shown in Table 2" must not count.
-TABLE_CAPTION_IN_SPAN = re.compile(r'Table\s+(\d{1,2}|%s)\b[.:]?\s*(\(continued\s*\)?)?' % ROMAN,
-                                   re.I)
+# A table DUMP is not a cross-reference, and telling them apart is the whole difficulty: "the
+# data of Table 1 show that..." is how authors write, while "...when these reactions were per
+# Table 2. Solubility, Chloroform-Buffer Partition Coefficients, and in Vitro Corneal
+# Permeability of Some Sulfonamide CA Inhibitors... Table 3. IOP Lowering in Normotensive
+# Rabbits..." is four captions and two table bodies spliced into one sentence (doc_16893/e2).
+#
+# The discriminator is TYPESETTING, not prose: a journal CAPTION is "Table N." or "Table N:"
+# followed by a capital, or "Table N (Continued)". A cross-reference is followed by lowercase, a
+# bracket or a conjunction. Measured over the 756 audited quote spans this scores 9 spans and
+# every one is a genuine splice, while a content-density gate missed doc_16893/e2 entirely
+# (its captions are followed by more caption, and the cells come later in the span).
+TABLE_CAPTION_IN_SPAN = re.compile(
+    r'Table\s+(\d{1,2}|%s)\b\s*(?:\(\s*[Cc]ontinued\s*\)|[.:]\s+[A-Z(])' % ROMAN)
 
 
 def norm_quote(s):
@@ -1483,10 +1501,10 @@ def span_furniture(span, edge=10):
     for m in TABLE_CAPTION_IN_SPAN.finditer(span):
         if not (edge < m.start() < n - edge):
             continue
-        tail = span[m.end():m.end() + 400]
-        if _is_table_dump(tail):
-            hits.append({'kind': 'table_dump', 'offset': m.start(),
-                         'text': span[m.start():m.start() + 120]})
+        kind = ('table_dump' if _is_table_dump(span[m.end():m.end() + 400])
+                else 'table_caption')
+        hits.append({'kind': kind, 'offset': m.start(),
+                     'text': span[m.start():m.start() + 120]})
     hits.sort(key=lambda h: h['offset'])
     return hits
 

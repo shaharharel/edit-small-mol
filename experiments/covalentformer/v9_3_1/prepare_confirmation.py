@@ -82,6 +82,7 @@ import json
 import os
 import random
 import re
+import shutil
 import sqlite3
 import sys
 
@@ -136,181 +137,297 @@ DOC_RE = re.compile(r'^doc_[0-9]+$')
 FAULT_CLASSES = {
     'C01_table_loss_raster': dict(
         label='Image-only (raster) table lost from the packet',
-        csv_col=None, required=True,
+        required=True,
         fix='workstream C: rendered-page access + loss-class detector (page_render.py)'),
     'C02_table_loss_vector': dict(
         label='Pure-vector table lost from the packet (no embedded image, glyphs are drawings)',
-        csv_col=None, required=True,
+        required=True,
         fix='workstream C: vector branch of the loss-class detector'),
     'C03_unit_1000x': dict(
         label='1,000x unit fault (micro sign lost; uM printed/stored as mM)',
-        csv_col='numeric_units', csv_val='bad', required=True,
+        required=True,
         fix='workstreams B+E: unit enforcement + unit_suspect propagation to the export'),
     'C04_direction_reversed': dict(
         label='Outcome direction REVERSED against the printed table',
-        csv_col='numeric_direction', csv_val='bad', required=True,
+        required=True,
         fix='workstream B: direction semantics (direction anchored to the number)'),
     'C05_direction_flattened': dict(
-        label='Real change flattened to `unchanged`, usually with no value recorded',
-        csv_col='numeric_direction', csv_val='bad', required=True,
-        fix='workstream B: additive direction enum (`unverifiable`/`not_stated`)'),
+        label='Real change flattened to `unchanged`, or a direction manufactured / dropped '
+              'because the enum has no not-available value',
+        required=True,
+        fix='workstream B: additive direction enum (`unverifiable` / `not_stated`)'),
     'C06_wrong_parent_values': dict(
         label="values_before taken from a different compound's table row",
-        csv_col='numeric_values', csv_val='bad', required=True,
-        fix='workstream E: assert values_before comes from parent_label\'s own row (A-28)'),
+        required=True,
+        fix="workstream E: assert values_before comes from parent_label's own row (A-28)"),
     'C07_product_contradicted': dict(
-        label='Mapped product structure contradicted by the paper',
-        csv_col='identity_product', csv_val='contradicted', required=True,
+        label='Mapped parent or product structure contradicted by the paper',
+        required=True,
         fix='workstream F: identity review-first policy'),
     'C08_stereo_fault': dict(
         label='Stereochemistry asserted, erased, half-specified or given the wrong hand',
-        csv_col=None, required=True,
+        required=True,
         fix='workstream F: identity review-first policy + CIP-vs-printed-column check'),
     'C09_constructed_quote': dict(
         label='`change_quote` constructed rather than verbatim (rule 5 uncheckable)',
-        csv_col=None, required=True,
+        required=True,
         fix='workstream D: contract + checker (forbid constructed quotes / require raw cell text)'),
     'C10_attribution_episode_wide': dict(
         label='Episode-wide `source_remove` attribution error (rule 9e)',
-        csv_col='attribution', csv_val='incorrect', required=True,
+        required=True,
         fix='workstream D: contract worked example for rule 9e'),
     'C11_ordered_mapping': dict(
         label='Ordered ("respectively") mapping where printed order is wrong or counts mislead',
-        csv_col=None, required=True,
+        required=True,
         fix='workstreams D+E: rule 8c widening + order_counts/order_corroboration propagation'),
     'C12_null_edit': dict(
         label='parent_smiles == product_smiles byte-for-byte with a non-zero delta',
-        csv_col='structural_consistency', csv_val='no_change', required=True,
+        required=True,
         fix='workstream E: cardinality / null-edit assertion'),
     'C13_salt_stoichiometry': dict(
-        label='Salt / counterion state inconsistent between the pair\'s two legs',
-        csv_col=None, required=False,
+        label="Salt / counterion state inconsistent between the pair's two legs",
+        required=False,
         fix='workstream F: identity review-first policy'),
     'C14_formula_line_unreliable': dict(
-        label='Printed elemental formula contradicts the named compound (mass is right)',
-        csv_col=None, required=False,
+        label='Printed elemental formula contradicts the named compound (the mass is right)',
+        required=False,
         fix='workstream F: validate formula-vs-mass, not formula-vs-SMILES (A-27)'),
     'C15_quote_swallows_furniture': dict(
         label='Verbatim quote swallows page furniture or a whole table and still passes',
-        csv_col=None, required=False,
+        required=False,
         fix='workstream D: quote-length / table-boundary guard'),
-    'C16_undeclared_threshold': dict(
-        label='Undeclared significance threshold or paraphrase error inside one record',
-        csv_col=None, required=False,
-        fix='workstream D: contract'),
+    'C16_source_conflict': dict(
+        label='The paper contradicts itself and the record cannot say which source it followed',
+        required=False,
+        fix='workstream D: make `source_conflict` a first-class identity value (A-18)'),
+    'C17_extra_change': dict(
+        label='Undeclared extra structural change beyond the one the reasoning describes',
+        required=False,
+        fix='workstream F: identity review-first policy'),
 }
 
-# paper -> {class: cite}
+
+# ---------------------------------------------------------------------------------------
+# HOW A LEDGER CLAIM IS VERIFIED. Each entry says so itself, so an over-claim is a BUILD
+# ERROR rather than a sentence nobody checks. The first version of this ledger made 13
+# over-claims -- classes asserted on papers whose adjudication rows do not carry them -- and
+# the verifier caught every one. They are now either re-pointed at the column that does carry
+# the fault, or declared narrative. That is the whole point of making the ledger executable.
+# ---------------------------------------------------------------------------------------
+def adj(col, val, cite):
+    """Verified against AUDIT_CONSOLIDATED_200.csv: >= 1 adjudicated row with col == val."""
+    return dict(kind='adjudicated', col=col, val=val, cite=cite)
+
+
+def exp_(what, cite):
+    """Verified against the v9.3 run export: 'null_edit' or 'assignment_by_order'."""
+    return dict(kind='export', what=what, cite=cite)
+
+
+def sub(cite):
+    """Verified against the run submissions: >= 1 outcome carrying `unit_suspect`."""
+    return dict(kind='submission_flag', cite=cite)
+
+
+def note(cite):
+    """NOT machine-verifiable: a numbered finding in AUDIT_FINDINGS.md / RUN_FINDINGS.md.
+
+    Table loss, constructed quotes and ordered mapping have NO adjudication column at all --
+    which is itself finding A-24: the export omitted `order_counts`, `order_corroboration` and
+    `unit_suspect`, the three fields the audit most needed. A narrative cite is weaker evidence
+    than an adjudicated row and is labelled as such everywhere it is reported.
+    """
+    return dict(kind='narrative', cite=cite)
+
+
 LEDGER = {
-    'doc_98319': {'C03_unit_1000x': 'A-20 (a01 /e0/p5 /e3/p16; a06 /e0/p5 /e4/p18, both rendered the header at 400 dpi); 5 numeric_units=bad rows; 125 unit_suspect outcome rows',
-                  'C01_table_loss_raster': 'F-R59 / A-20: the IC50 header reached the packet as "mM"'},
-    'doc_73823': {'C03_unit_1000x': 'lead-confirmed uM printed as mM; 1 numeric_units=bad row; 30 unit_suspect outcome rows'},
-    'doc_52902': {'C03_unit_1000x': 'A-20: before=0.083 (uM), after=12 (nM), `units` field EMPTY -- a latent 145x; a01 recovered 0.083->0.012 uM from the image-only Table 2',
-                  'C01_table_loss_raster': 'A-20: Table 2 is image-only'},
-    'doc_13344': {'C03_unit_1000x': '262 unit_suspect outcome rows, the largest carrier in the run',
-                  'C05_direction_flattened': '2 numeric_direction=bad rows',
-                  'C08_stereo_fault': 'A-10 (a04 e3/p5: Table 4 prints conf=R, product SMILES encodes S, CIP checked in both frames); a05 e2/p8; a06+a01 e1/p23; spiroglumide centre undefined in the product across all 77 pairs',
-                  'C11_ordered_mapping': 'A-5: "respectively" clause with inverted adjectives, caught by rule 8c',
-                  'C12_null_edit': '1 structural_consistency=no_change row',
-                  'C15_quote_swallows_furniture': 'A-7: e2/p9 swallows Scheme 1 caption, masthead and copyright line',
-                  'C16_undeclared_threshold': 'lead-confirmed undeclared significance threshold inside one record, plus a paraphrase error',
-                  'C01_table_loss_raster': 'A-8 (a04): renders from the PDF at 3x zoom'},
-    'doc_60171': {'C04_direction_reversed': 'A-21 (a05 e4/p6): recorded `increase`; recovered Table 2 gives the enzyme-to-cell shift FALLING 180 -> 136',
-                  'C05_direction_flattened': '1 numeric_direction=bad row',
-                  'C01_table_loss_raster': 'A-21: found only because the auditor recovered an image-only table',
-                  'C15_quote_swallows_furniture': 'F-R15: 4 of 9 unit-bearing rows lost in repair'},
-    'doc_124288': {'C04_direction_reversed': 'A-14/A-21 (a02 e3/p1): CLi recorded `increase`; Table 6 gives 2.5 -> 1.8, a decrease. Absolute threshold misread as a pairwise comparison',
-                   'C01_table_loss_raster': 'A-14: Table 2 + Table 6 raster, recovered at 190-200 dpi',
-                   'C07_product_contradicted': 'A-13 (a02 e0/p12): undeclared 2-phenyl deletion and 6,7-dimethoxy addition'},
-    'doc_129493': {'C05_direction_flattened': 'A-9 (a04 e3/p5: Table 1 prints p-ERK 45 -> 73 nM, recorded `unchanged`); A-14 (a02 e3/p4: 45 -> 92 nM and SOS1 3.8 -> 10 nM); 2 numeric_direction=bad rows',
-                   'C01_table_loss_raster': 'A-8/A-14: Tables 1-2 raster; the rendered table also resolved a paper-internal contradiction'},
-    'doc_97455': {'C05_direction_flattened': 'A-14 (a02 e3/p0): `unchanged` from "no significant increase in binding"; Table 3 (an image) gives 6.1 -> 8.6 uM',
-                  'C01_table_loss_raster': 'A-14: Table 3 is an image'},
-    'doc_13917': {'C05_direction_flattened': 'A-33 (a09 e5/p1): rendered Table 2 gives EC25 4.3 -> 1.4 uM, a 3x decrease, recorded `unchanged` with no values; 2 numeric_direction=bad rows',
-                  'C02_table_loss_vector': 'A-29 (a09, instrumented): p.6 has 0 embedded images, 1,073 vector drawing objects, 1,102 text characters; a text search for "4Cl-Ph" or "1.4" returns nothing',
-                  'C01_table_loss_raster': 'A-8 (a04): the paper_note says 21 of 29 pairs lost value_after; a04 reports all 21 recoverable'},
-    'doc_121876': {'C02_table_loss_vector': 'A-23 (a06): apcin Table 1 is a pure VECTOR table with zero embedded images, yet the packet dropped it',
-                   'C05_direction_flattened': 'A-33 (a09 e2/p0): `unchanged` on both endpoints where the rendered Table 1 shows 52%@300 / 40%@300 and NA -- no IC50 exists for either compound; 1 numeric_direction=bad row',
-                   'C03_unit_1000x': '1 numeric_units=bad row',
-                   'C07_product_contradicted': 'F-R27: `6`, `6a`, `6b` are three different compounds and `6` is NOT the parent of 6a/6b; ambiguous_labels and repair.flags both EMPTY'},
-    'doc_72701': {'C05_direction_flattened': 'A-35 (a07 e2/p9): `unchanged` where the rendered Table 1 gives 38.90 -> 16.64 nM, a 2.3x improvement; 1 numeric_direction=bad row',
-                  'C01_table_loss_raster': 'F-R29: the whole 39-compound four-kinase matrix lost; 25 of 35 pairs carry a direction read off a prose adjective',
-                  'C11_ordered_mapping': 'F-R19: the "respectively" list maps three ENDPOINTS to three values, not compounds to substituents -- rule 8c as written does not cover it',
-                  'C15_quote_swallows_furniture': 'F-R16: four quotes ran through a page break into footnotes'},
-    'doc_57816': {'C05_direction_flattened': 'A-35 (a07 e15/p0): anchored to "potency" rather than to the number; 1 numeric_direction=bad row',
-                  'C01_table_loss_raster': 'A-1 (a00): 18 absent tables'},
-    'doc_45103': {'C05_direction_flattened': '1 numeric_direction=bad row',
-                  'C01_table_loss_raster': 'F-R8: caption-only table loss with NO flag at all -- the silent case'},
-    'doc_122084': {'C05_direction_flattened': '1 numeric_direction=bad row'},
-    'doc_16342': {'C05_direction_flattened': '1 numeric_direction=bad row',
-                  'C01_table_loss_raster': 'A-1/A-8/A-14: Tables 1-4 are images, confirmed by a00, a04 and a02 independently',
-                  'C07_product_contradicted': '2 identity_product=contradicted rows',
-                  'C08_stereo_fault': 'A-4 (a00): oximes 62/64 are an E/Z mixture (NMR doubled ~70:30) and the mapping asserts one geometry',
-                  'C16_undeclared_threshold': 'A-18: 28 is thieno[2,3-d] in Results and [2,3-b] in Scheme and Experimental'},
-    'doc_17246': {'C06_wrong_parent_values': 'A-2/A-22 (a00 AND a05, independently, e0/p14): values_before are compound 1\'s Table 6 values while the recorded parent is 14 -- breast wrong by 5x. The outcome_note was carried over from the 13 sibling pairs whose parent IS 1. 1 numeric_values=bad row',
-                  'C07_product_contradicted': 'A-35 (a07 e2/p2; a01 e2/p4; a05 e1/p2 -- THREE different pairs of this one paper): acetoxy encoded as acetyl, two oxygens short. 3 identity_product=contradicted rows',
-                  'C08_stereo_fault': 'A-4 (a00): the hydrazone geometry is asserted and the paper does not assign it',
-                  'C14_formula_line_unreliable': 'A-27 (a05): the trivial name says diacetyl, everything else says diacetoxy',
-                  'C01_table_loss_raster': 'F-R35 (x06): the repaired objects for Tables 1 and 2 dropped EVERY IC50 column; 23 pairs survive only in tables_original'},
-    'doc_16893': {'C10_attribution_episode_wide': 'A-22: SIX auditors (a00, a01, a02, a05, a06, a07) on pairs p8, p9, p11, p17, p19, p23 -- e4 `source_remove: reported` where the authors made the Zn complexes themselves. 10 attribution=incorrect rows. Reproduces across an independent second reading, so it is contract comprehension, not a slip',
-                  'C07_product_contradicted': 'A-2/A-22 (a00 AND a05, both by exact formula arithmetic, e3/p37): the mapped product drops both -OCH2CH2- spacers; the record\'s "5R2" is structurally 5Q2. 4 identity_product=contradicted rows',
-                  'C12_null_edit': '1 structural_consistency=no_change row; also a bare [Zn] product',
-                  'C15_quote_swallows_furniture': 'A-7/A-17: the objective_quote dumps the IOP and ocular-distribution tables mid-sentence'},
-    'doc_8136': {'C12_null_edit': 'A-32 (a09 e5/p3, byte-identical SMILES carrying a 4.3x dopamine-binding loss); a01 e5/p0; a07 e7/p0. 3 structural_consistency=no_change rows',
-                 'C08_stereo_fault': 'A-15 (a02 e6/p4): only one of two ring-fusion centres defined, so VI-13/VI-14, VII-15/VII-16 ((+)/(-)-PHNO) and trans/cis VI-17 collapse onto two strings -- four separately assayed compounds',
-                 'C07_product_contradicted': '2 identity_product=contradicted rows',
-                 'C16_undeclared_threshold': 'A-32: episode_id doc_8136__ep4 against pair_uid doc_8136/e5/* -- a join on episode number silently mismatches'},
-    'doc_47097': {'C12_null_edit': 'A-32 (a01 e1/p1): byte-identical parent/product. 1 structural_consistency=no_change row',
-                  'C07_product_contradicted': '1 identity_product=contradicted row',
-                  'C08_stereo_fault': 'A-5: pair_basis applied inconsistently within one submission on the same table and same stated parent',
-                  'C16_undeclared_threshold': 'A-18: "3,5-" printed twice where Table 1 says 3,4-'},
-    'doc_83963': {'C12_null_edit': 'A-4 (a00 e3/p5): a chiral-resolution pair with parent_smiles == product_smiles byte-for-byte and a non-zero delta. 1 structural_consistency=no_change row',
-                  'C08_stereo_fault': 'A-4: resolution pairs need stereo-aware mapping or exclusion',
-                  'C05_direction_flattened': 'F-R23 (x03): 5 pairs with no outcome because the tables holding every value were lost while the prose states directions'},
-    'doc_110994': {'C08_stereo_fault': 'A-15 (a02 e2/p0): parent 12 recorded as (S); the paper says "racemic compound 12", Table 2 draws no stereobond (checked at 900 dpi) and the BOUND enantiomer is (R)',
-                   'C01_table_loss_raster': 'F-R43 (x17): both SAR tables lost (image tables) while Tables 3-5 (ADME/PK) survived -- the reverse of what extraction needs; 4 of 10 compounds have no number anywhere',
-                   'C16_undeclared_threshold': 'F-R40: POC assay conditions change mid-paper (3 h / 5 uM -> 15 min / 3 uM) so compound 8 carries two non-comparable values'},
-    'doc_76467': {'C09_constructed_quote': 'A-26 (a06): a CONSTRUCTED change_quote -- "Table 1, compd/R columns: 43, R = H; 64, R = 4-NHSO2Me" -- on which rule 5 cannot be checked at all. The single most important external-readiness finding in the audit',
-                  'C08_stereo_fault': 'A-4 (a00): the 5-arylidenes, where the authors say "observe E- and Z- isomers separately", are mapped with one geometry asserted',
-                  'C16_undeclared_threshold': 'A-13 (a04 e2/p37): the recorded reasoning is about an ester->amide isostere; the pair is a lactam RING EXPANSION, admitted in pair_note yet all three levels still attached'},
-    'doc_17443': {'C09_constructed_quote': 'A-26 (a06): constructed change_quote of the same shape as doc_76467\'s',
-                  'C11_ordered_mapping': 'F-R37 (x06): one sentence maps "both compounds 7 and 28" onto ELEVEN numbers; reading by order gets 5 of 11 parents wrong. Table 1\'s sequence column settles every case and the 2-vs-11 count mismatch is what flagged it',
-                  'C15_quote_swallows_furniture': 'F-R36 (x06): paper_text splices all 48 rows of Table 1 into the middle of a reasoning sentence; verbatim, checker-clean, unusable',
-                  'C03_unit_1000x': '6 unit_suspect outcome rows',
-                  'C16_undeclared_threshold': 'A-18: 51\'s regiochemistry -- Tables/Results say piperidine-2-carbonyl, Experimental and NMR say isonipecotyl, MS cannot discriminate'},
-    'doc_129713': {'C11_ordered_mapping': 'A-5 (a00): the "respectively" list is printed in an order THE STRUCTURES REFUTE; the extractor rejected the printed order and mapped by fluorine count, and Table 1\'s drawn R groups plus the Experimental names prove the extractor right and the paper wrong',
-                   'C01_table_loss_raster': 'A-1 (a00): Table 1 is an image'},
-    'doc_76255': {'C10_attribution_episode_wide': 'A-13 (a04 e3/p7): `reported` where the work is the authors\' own. 1 attribution=incorrect row -- the ONLY confirmed instance outside doc_16893, which is why it is here',
-                  'C11_ordered_mapping': 'A-12 (a04 e3/p7): deliberately reverses the paper\'s printed "52 vs 53" order to follow the named change and declares the reversal in episode_note -- the CORRECT handling, and the control case for this class',
-                  'C01_table_loss_raster': 'A-8 (a04): renders from the PDF'},
-    'doc_10058': {'C13_salt_stoichiometry': 'lead-confirmed salt-form stoichiometry fault',
-                  'C05_direction_flattened': 'F-R13 (x18): compound 39\'s 5-HT1A cell destroyed; every available value is a fabrication and `unchanged` would read downstream as a measurement, so the outcome was dropped',
-                  'C01_table_loss_raster': 'F-R14: Table II/III R1 column is ditto marks with numeric columns de-interleaved and the running head spliced in (cost 2 pairs)',
-                  'C03_unit_1000x': '1 unit_suspect outcome row'},
-    'doc_129458': {'C14_formula_line_unreliable': 'A-35 (a07) + A-7 (a00): the SAME formula (C29H27N5O6) printed for five different compounds 10j-10n with five different masses; the printed MASSES match the recorded structures to +-0.01',
-                   'C15_quote_swallows_furniture': 'A-16: outcome language in change_quote (rule 9 vs rule 2 conflict)'},
-    'doc_52754': {'C14_formula_line_unreliable': 'A-27 (a05): 5d\'s Anal. formula is not the named compound, though the found percentages are'},
-    'doc_113700': {'C01_table_loss_raster': 'F-R24 (x03) + A-14 (a02): all three SAR tables gone -- the objects at those indices hold running prose from the facing column plus the publisher\'s download watermark AS DATA CELLS. 62 of 75 labels unattached; the whole paper yields three numbers attachable to a compound',
-                   'C11_ordered_mapping': 'A-19/F-R20 (a02, verified at codepoint level): compound ranges printed with U+2212 MINUS, "(5m-5p)"; 2 pairs lost to it',
-                   'C05_direction_flattened': 'F-R23 (x03): 28 null-valued outcomes decided by an unwritten rule the extractor invented'},
-    'doc_126343': {'C01_table_loss_raster': 'F-R3 (x05): three of four SAR tables have NO data rows in BOTH tables and tables_original, and the object labelled "table 3" duplicates Table 4\'s rows. 9 conversions lost outright, ~34 pairs recorded with no substituent and no value',
-                   'C16_undeclared_threshold': 'F-R6: the paper mislabels the 7-CH3 compound "25c" (Table 4 says 25b) and gives 25g as 248.2 nM against the table\'s 348.2'},
-    'doc_98458': {'C01_table_loss_raster': 'F-R29 (x07): all four data tables reduced to footnotes',
-                  'C07_product_contradicted': '1 structural_consistency=extra_change row'},
-    'doc_104130': {'C01_table_loss_raster': 'F-R29 (x07): both tables rebuilt with R-group columns but NO value column at all; 4 pairs lost to compound 9\'s absence from compound_labels',
-                   'C16_undeclared_threshold': '1 faithfulness=overstated row'},
-    'doc_66602': {'C11_ordered_mapping': 'F-R1/F-R20 (x05): compound ranges printed with U+2212; FOUR spurious rule-2 errors fired on pairs that were read correctly, and the checker\'s own suggested remedy is blocked by the same bug',
-                  'C15_quote_swallows_furniture': 'F-R1: the first-attempt failure was resolved exactly as the contract prescribes, with a second quote span'},
-    'doc_14086': {'C08_stereo_fault': 'F-R56 (x15) + A-8 (a04): the labels carry real R/S descriptors and alpha prints as capital R, so "9R" means 9-alpha. In doc_14086 a genuine CIP R and an alpha-printed-as-R occur IN THE SAME STRING',
-                  'C01_table_loss_raster': 'A-8 (a04): a hand-rebuilt truncated table; F-R55 names doc_14086 as the intact-table control against doc_116311\'s 20x yield loss'},
-    'doc_128818': {'C03_unit_1000x': 'A-3 (a00): Fig. 3 gives AV-2 hBACE-1 IC50 = 254 uM while section 2.3.4 of the SAME PAPER says "(IC50: 0.254 uM)". A text-only extractor takes the prose and is 1000x off. The record escaped only because it recorded no outcome -- so unit_suspect is catching a real defect in the published literature',
-                   'C07_product_contradicted': 'A-13 (a02 e0/p12): undeclared 2-phenyl deletion and 6,7-dimethoxy addition; 1 identity_parent=contradicted row',
-                   'C01_table_loss_raster': 'A-13/A-29: AV-2\'s structure AND its three IC50 values exist only in Fig. 3, which the packet dropped',
-                   'C09_constructed_quote': 'F-R25 (x04): all 28 change_quotes carry an IC50 inline, so this paper is where the contract/checker rule-9 disagreement is measurable WITHIN one extractor against doc_13917'},
-    'doc_83263': {'C13_salt_stoichiometry': 'A-7 (a00): compound 15 is a free base in the body and a hydrochloride in the Experimental title of the same paper, and the mapping carries .Cl on the product but not the parent of the same pair -- the second confirmed instance of this class',
-                  'C11_ordered_mapping': 'F-R20 (x03): 3 pairs lost to U+2212 ranges ("compounds 14-16 vs 19-21")',
-                  'C16_undeclared_threshold': 'A-7: the record calls a 6-position reading "an inference, not something the table states" when the Experimental names settle it (15 = 6-methoxy, 16 = 5-methoxy)'},
+ 'doc_98319': {
+  'C03_unit_1000x': adj('numeric_units', 'bad', 'A-20: found independently by a01 (/e0/p5, /e3/p16) and a06 (/e0/p5, /e4/p18), both rendering the table header (a01 at 400 dpi). The PDF prints "IC50 (uM)", its own text layer renders the micro sign as "m", the packet says mM, and the structured units field stores "mM as printed". 5 numeric_units=bad rows'),
+  'C01_table_loss_raster': note('A-20: the header reached the packet as text only; both auditors needed the rendered page to see the micro sign'),
+ },
+ 'doc_73823': {
+  'C03_unit_1000x': adj('numeric_units', 'bad', 'lead-confirmed uM printed as mM; 1 numeric_units=bad row; 30 unit_suspect outcome rows in the submission'),
+ },
+ 'doc_52902': {
+  'C03_unit_1000x': adj('numeric_units', 'bad', 'A-20: before = 0.083 (uM) and after = 12 (nM) with the units field EMPTY -- a latent 145x that only free text prevents. a01 recovered the true matched pair (0.083 -> 0.012 uM) from the image-only Table 2'),
+  'C01_table_loss_raster': note('A-20: Table 2 is image-only and a01 recovered it by rendering'),
+ },
+ 'doc_13344': {
+  'C03_unit_1000x': sub('262 unit_suspect outcome rows, the largest carrier in the run. NOTE, because it changes what this paper tests: there is NO adjudicated numeric_units=bad row here, so doc_13344 tests unit-flag PROPAGATION (fix 2) rather than a demonstrated 1000x error in the record'),
+  'C05_direction_flattened': adj('numeric_direction', 'bad', '2 numeric_direction=bad rows'),
+  'C08_stereo_fault': note('A-10 (a04 e3/p5): Table 4 prints conf(*) = R for compound 72 while the product SMILES encodes S, copied from 54; a04 checked CIP priorities in BOTH the alpha- and gamma-amide frames and confirmed they are genuinely opposite configurations, not a CIP artefact. Also a05 e2/p8, a06 and a01 e1/p23 -- four auditors, four pairs, one paper. The spiroglumide centre is defined in the parent and undefined in the product across ALL 77 pairs'),
+  'C11_ordered_mapping': note('A-5 (a00): a "respectively" clause with inverted adjectives, caught by rule 8c'),
+  'C12_null_edit': exp_('null_edit', '1 byte-identical parent/product pair in the run export'),
+  'C15_quote_swallows_furniture': note('A-7 (a00): e2/p9 swallows Scheme 1 caption, the masthead and the copyright line'),
+  'C16_source_conflict': adj('identity_product', 'source_conflict', 'lead-confirmed undeclared significance threshold inside one record plus a paraphrase error; 1 source_conflict row'),
+  'C01_table_loss_raster': note('A-8 (a04): one of the 8 of 15 papers whose tables render perfectly from the PDF at 3x zoom'),
+ },
+ 'doc_60171': {
+  'C04_direction_reversed': adj('numeric_direction', 'bad', 'A-21 (a05 e4/p6): recorded increase; the recovered Table 2 gives 7a Ki 2.1 / U-87 377 and 16i Ki 1.0 / 136, so the enzyme-to-cell shift FELL 180 -> 136 and cellular potency improved 2.8x. The authors sentence compares 16i to the other piperazines 16h/16e, not to 7a -- "a result statement re-attached to the wrong pair"'),
+  'C01_table_loss_raster': note('A-21: found only because the auditor recovered an image-only table'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '1 extra_change row'),
+ },
+ 'doc_124288': {
+  'C04_direction_reversed': adj('numeric_direction', 'bad', 'A-14/A-21 (a02 e3/p1): mouse CLi recorded increase; Table 6 prints 28 = 2.5 -> 29 = 1.8 mL/min/g, a DECREASE. Cause: "the Cli was above our targeted level of <1 mL/min/g" read as a comparison with 28 when it is an ABSOLUTE THRESHOLD'),
+  'C01_table_loss_raster': note('A-14 (a02): Tables 2 and 6 are raster and were recovered in full at 190-200 dpi'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '1 extra_change row'),
+  'C16_source_conflict': note('F-R33 (x02): 11 pairs carry a flag solely because prose and table disagree about one compound structure, and nothing in the schema records which source the extractor followed'),
+ },
+ 'doc_129493': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', 'A-9 (a04 e3/p5): Table 1 prints p-ERK IC50 45 -> 73 nM and the record says unchanged, anchored on the authors "no further benefit" BECAUSE Table 1 was missing from the packet -- and it renders fine from the PDF. A-14 (a02 e3/p4): p-ERK 45 -> 92 nM and SOS1 3.8 -> 10 nM. 2 numeric_direction=bad rows'),
+  'C01_table_loss_raster': note('A-8/A-14: Tables 1-2 are raster; the rendered table also resolved a paper-internal contradiction that the extractor had correctly flagged as unresolvable'),
+ },
+ 'doc_97455': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', 'A-14 (a02 e3/p0): unchanged taken from "provided no significant increase in binding"; Table 3, an image, gives 6.1 -> 8.6 uM, an increase'),
+  'C01_table_loss_raster': note('A-14 (a02): Table 3 is an image'),
+ },
+ 'doc_13917': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', 'A-33 (a09 e5/p1): the rendered Table 2 gives EC25 4.3 -> 1.4 uM, a 3x decrease well outside the paper own +-20% band, recorded unchanged from the authors gloss "retain the full antiischemic potency" -- and with NO values recorded, so it is invisible downstream. 2 numeric_direction=bad rows'),
+  'C02_table_loss_vector': note('A-29 (a09, instrumented): p.6 has 0 embedded images, 1,073 vector drawing objects and 1,102 text characters, and a text search for "4Cl-Ph" or "1.4" returns NOTHING. No text-based extraction can ever recover it; rendering works because it flattens the vectors to pixels'),
+  'C01_table_loss_raster': note('A-8 (a04): the paper_note says 21 of 29 pairs lost value_after and a04 reports all 21 recoverable by rendering'),
+ },
+ 'doc_121876': {
+  'C02_table_loss_vector': note('A-23 (a06): apcin Table 1 is a pure VECTOR table with zero embedded images, yet the packet dropped it -- "for a reason that is not rasterisation". The second confirmed vector case, and the one that proves an OCR pass alone closes only half the table problem'),
+  'C05_direction_flattened': adj('numeric_direction', 'bad', 'A-33 (a09 e2/p0): unchanged on both endpoints, declared as "cell viability IC50 ... uM", where the rendered Table 1 shows 52%@300 / 40%@300 for one compound and NA for the other -- neither compound has an IC50 at all, so the endpoint and the unit do not exist for this pair, and the table shows a LOSS, not no change'),
+  'C03_unit_1000x': adj('numeric_units', 'bad', '1 numeric_units=bad row'),
+  'C07_product_contradicted': note('F-R27 (x07): 6, 6a and 6b are three DIFFERENT compounds and 6 is NOT the parent of 6a/6b -- reading it that way inverts the design history. ambiguous_labels and repair.flags are both EMPTY for that paper, so nothing marks the trap'),
+ },
+ 'doc_72701': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', 'A-35 (a07 e2/p9): unchanged where the rendered Table 1 gives 38.90 -> 16.64 nM, a 2.3x improvement'),
+  'C01_table_loss_raster': note('F-R29 (x07): the whole 39-compound four-kinase matrix lost; 25 of 35 pairs carry a direction read off a prose adjective with no number on either side'),
+  'C11_ordered_mapping': note('F-R19 (x09): the "respectively" list maps three ENDPOINTS to three values ("DDR2, Bcr-Abl, and c-Kit were 101.4, 355, and over 10000 nM"), not compounds to substituents. The warning was RIGHT, and an extractor reading rule 8c literally dismisses it as a false positive'),
+  'C15_quote_swallows_furniture': note('F-R16 (x09): four quotes ran through a page break into footnotes -- verbatim, checker-clean, and found only by printing quote lengths by hand'),
+ },
+ 'doc_57816': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', 'A-35 (a07 e15/p0): anchored to "potency" rather than to the number'),
+  'C01_table_loss_raster': note('A-1 (a00): 18 absent tables, plausibly the same raster class'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '1 extra_change row'),
+ },
+ 'doc_45103': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', '1 numeric_direction=bad row'),
+  'C01_table_loss_raster': note('F-R8 (x08): caption-only table loss with NO FLAG AT ALL -- the silent case, against doc_57829 where table_selection at least printed a (wrong) 100% coverage over a zero denominator'),
+ },
+ 'doc_122084': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', '1 numeric_direction=bad row'),
+ },
+ 'doc_16342': {
+  'C05_direction_flattened': adj('numeric_direction', 'bad', '1 numeric_direction=bad row'),
+  'C01_table_loss_raster': note('A-1/A-8/A-14: Tables 1-4 are images. Confirmed independently by a00, a04 and a02, and recovered by all three at 170-400 dpi'),
+  'C07_product_contradicted': adj('identity_product', 'contradicted', '2 identity_product=contradicted rows'),
+  'C08_stereo_fault': note('A-4 (a00): oximes 62/64 are an E/Z mixture (NMR doubled ~70:30) and the mapped SMILES asserts one geometry the paper never assigns and often explicitly denies'),
+  'C16_source_conflict': adj('identity_product', 'source_conflict', 'A-18 (a02): 28 is thieno[2,3-d] in the Results and [2,3-b] in the Scheme and Experimental; 1 source_conflict row'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '2 extra_change rows'),
+ },
+ 'doc_17246': {
+  'C06_wrong_parent_values': adj('numeric_values', 'bad', 'A-2/A-22 (a00 AND a05, independently, e0/p14): values_before are compound 1 Table 6 values (breast 3.5, melanoma 7) while the recorded parent is 14, whose own Table 1 values are 0.7 and 6 -- BREAST WRONG BY 5x. The record pair_note says "The parent here is 14, not 1" while its outcome_note explains the values as compound 1 -- carried over from the 13 sibling pairs whose parent IS 1. Direction survives by coincidence. The silently-wrong class: a plausible number attached to the wrong molecule'),
+  'C07_product_contradicted': adj('identity_product', 'contradicted', 'A-35 (a07 e2/p2), a01 (e2/p4) and a05 (e1/p2) -- THREE different pairs of this one paper: acetoxy encoded as acetyl, two oxygens short. 3 identity_product=contradicted rows'),
+  'C08_stereo_fault': note('A-4 (a00): the hydrazone geometry is asserted by the mapping and the paper does not assign it'),
+  'C14_formula_line_unreliable': note('A-27 (a05): the trivial name says diacetyl, everything else says diacetoxy'),
+  'C01_table_loss_raster': note('F-R35 (x06): the repaired objects for Tables 1 and 2 dropped EVERY IC50 column; 23 pairs survive only in tables_original or the paper_text table blocks'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '2 extra_change rows'),
+ },
+ 'doc_16893': {
+  'C10_attribution_episode_wide': adj('attribution', 'incorrect', 'A-22: SIX auditors (a00, a01, a02, a05, a06, a07) across pairs p8, p9, p11, p17, p19, p23 -- e4 source_remove = reported where the authors made the Zn complexes THEMSELVES and only the motivation is borrowed, which hypothesis_role = prior_knowledge_applied already carries. 10 attribution=incorrect rows. a00 notes it reproduces across an independent second reading, so it is a contract-comprehension failure on rule 9e, not a slip -- the strongest case in the audit for a worked example'),
+  'C07_product_contradicted': adj('identity_product', 'contradicted', 'A-2/A-22 (a00 AND a05, both by exact formula arithmetic, e3/p37): the mapped product esterifies the ring oxygen directly and drops both -OCH2CH2- spacers; mapped = C28H31N7O14S4 against DTPA+2R-2H2O = C32H39N7O16S4, and the mapped formula is exactly DTPA+2Q-2H2O for Chart 3 6-hydroxy analogue. The record "5R2" is 5Q2. a05 adds the mechanism: R and Q differ only by an ethyleneoxy, so a core-match resolver makes exactly this error. 4 identity_product=contradicted rows'),
+  'C12_null_edit': exp_('null_edit', '1 byte-identical parent/product pair in the run export; the lead also records a bare [Zn] product on this paper'),
+  'C15_quote_swallows_furniture': note('A-7/A-17 (a00, a02): the objective_quote dumps the IOP and ocular-distribution tables mid-sentence, with a page header inside one span'),
+ },
+ 'doc_8136': {
+  'C12_null_edit': adj('structural_consistency', 'no_change', 'A-32 (a09 e5/p3): parent_smiles == product_smiles byte-identical (CCCN1CCOC2c3cc(OC)ccc3CC[C@H]21) carrying a 4.3x dopamine-binding loss across a NULL EDIT -- Table I distinguishes VI-11 as the racemate from VI-14 as the (-)-enantiomer. Also a01 e5/p0 and a07 e7/p0. 3 structural_consistency=no_change rows and 6 byte-identical pairs in the export, the largest count of any paper'),
+  'C08_stereo_fault': note('A-15 (a02 e6/p4): only one of two ring-fusion centres is defined, so the SMILES cannot distinguish VI-13 from VI-14, VII-15 from VII-16 ((+)/(-)-PHNO), or trans from cis VI-17 -- four separately assayed compounds collapse onto two strings'),
+  'C07_product_contradicted': adj('identity_product', 'contradicted', '2 identity_product=contradicted rows'),
+  'C16_source_conflict': note('A-32: episode_id doc_8136__ep4 against pair_uid doc_8136/e5/* -- an ID integrity fault found by two auditors; a join on episode number silently mismatches'),
+ },
+ 'doc_47097': {
+  'C12_null_edit': adj('structural_consistency', 'no_change', 'A-32 (a01 e1/p1): byte-identical parent/product. 1 no_change row and 3 byte-identical pairs in the export'),
+  'C07_product_contradicted': adj('identity_product', 'contradicted', '1 identity_product=contradicted row'),
+  'C16_source_conflict': note('A-18 (a02): "3,5-" printed twice where Table 1 says 3,4-. A-5 (a00): pair_basis applied inconsistently WITHIN one submission -- stated_series on 13->16 and systematic on 13->23, "same table, same stated parent, same shape of prose sentence"'),
+ },
+ 'doc_83963': {
+  'C12_null_edit': adj('structural_consistency', 'no_change', 'A-4 (a00 e3/p5): a chiral-resolution pair with parent_smiles == product_smiles byte-for-byte and a NON-ZERO delta -- "the model sees identical input and output". 1 no_change row and 2 byte-identical pairs in the export'),
+  'C08_stereo_fault': note('A-4 (a00): resolution pairs need stereo-aware mapping or exclusion -- the identity layer drops the stereocentre that IS the entire edit'),
+  'C05_direction_flattened': note('F-R23 (x03): 5 pairs with NO outcome, because the tables holding every value were lost while the prose states directions explicitly. The complementary failure to a flattened direction, from the same missing enum value'),
+ },
+ 'doc_110994': {
+  'C08_stereo_fault': note('A-15 (a02 e2/p0): parent 12 recorded as (S); the paper says "racemic compound 12", Table 2 draws no stereobond (a02 checked at 900 dpi) and the BOUND enantiomer is (R). A single enantiomer asserted for a racemate, and the wrong hand'),
+  'C01_table_loss_raster': note('F-R43 (x17): BOTH SAR tables lost (image tables) while Tables 3-5, which carry one compound ADME/PK, survived -- "the reverse of what extraction needs". 4 of 10 compounds have no number anywhere. The repair survival rate is anti-correlated with a table value to this corpus, systematically'),
+  'C16_source_conflict': note('F-R40 (x17): POC assay conditions change mid-paper (3 h / 5 uM -> 15 min / 3 uM) so compound 8 carries two non-comparable values, and assay conditions are not a field'),
+ },
+ 'doc_76467': {
+  'C09_constructed_quote': note('A-26 (a06): a CONSTRUCTED change_quote -- "Table 1, compd/R columns: 43, R = H; 64, R = 4-NHSO2Me" -- on which rule 5 cannot be checked AT ALL. a06: "a paid extractor can fabricate here with no detection." The single most important external-readiness finding in the audit'),
+  'C08_stereo_fault': note('A-4 (a00): the 5-arylidenes, where the authors say "observe E- and Z- isomers separately", are mapped with one geometry asserted'),
+  'C17_extra_change': note('A-13 (a04 e2/p37): different_modification -- the recorded reasoning is about an ester->amide isostere, the pair is a lactam RING EXPANSION, and the record admits it in pair_note yet still attaches all three reasoning levels'),
+ },
+ 'doc_17443': {
+  'C09_constructed_quote': note('A-26 (a06): a constructed change_quote of the same shape as doc_76467 -- a table-derived pair given a manufactured quote instead of the raw cell text'),
+  'C11_ordered_mapping': note('F-R37 (x06): one sentence maps "both compounds 7 and 28" onto ELEVEN numbers in parentheses. Reading by order gets 5 of 11 parents wrong -- the isovaleryl pair is printed in reverse, one single compound belongs to the second parent, and "(compounds 42, 43)" is two isomers of ONE compound rather than a two-parent pair. Table 1 sequence column settles every case, and the 2-vs-11 count mismatch is the first signal that order cannot be the mechanism, which is exactly what order_counts is for'),
+  'C15_quote_swallows_furniture': note('F-R36 (x06): paper_text splices ALL 48 rows of Table 1 into the middle of a reasoning sentence; rule 5 and the checker are both satisfied because the junk genuinely sits at that offset'),
+  'C03_unit_1000x': sub('6 unit_suspect outcome rows, carrying exactly the flag fix 2 must propagate'),
+  'C16_source_conflict': note('A-18 (a02): 51 regiochemistry -- Tables and Results say piperidine-2-carbonyl, the Experimental synthesis and NMR say isonipecotyl (4-carbonyl), and MS cannot discriminate'),
+ },
+ 'doc_129713': {
+  'C11_ordered_mapping': note('A-5 (a00): the "respectively" list is printed in an order THE STRUCTURES REFUTE. The extractor rejected the printed order and mapped by fluorine count, and Table 1 drawn R groups plus the Experimental names PROVE THE EXTRACTOR RIGHT AND THE PAPER WRONG. a00: "Keep the rule; it is catching exactly what it was written for"'),
+  'C01_table_loss_raster': note('A-1 (a00): Table 1 is an image with no text layer, read off the page rendered at 250 dpi'),
+ },
+ 'doc_76255': {
+  'C10_attribution_episode_wide': adj('attribution', 'incorrect', 'A-13 (a04 e3/p7): source_remove = reported where the work is the authors own. 1 attribution=incorrect row -- the ONLY confirmed instance outside doc_16893 in the audited 200, which is why this paper is in the cohort at all'),
+  'C11_ordered_mapping': note('A-12 (a04 e3/p7): deliberately REVERSES the paper printed "52 vs 53" order to follow the named change and declares the reversal in episode_note. a04: "That one is correct, not a fault; if a checker flags it, the checker is wrong." This is the CONTROL case for C11 -- a fix that turns it into an error is a regression'),
+  'C01_table_loss_raster': note('A-8 (a04): one of the 8 of 15 papers whose tables render from the PDF'),
+ },
+ 'doc_10058': {
+  'C13_salt_stoichiometry': note('lead-confirmed salt-form stoichiometry fault'),
+  'C05_direction_flattened': note('F-R13 (x18): compound 39 5-HT1A cell destroyed, so every available value is a fabrication and unchanged would read downstream as a measurement. The outcome was DROPPED -- the enum has no direction_unknown. One of the three INCOMPATIBLE conventions three extractors invented for the same situation (F-R30), so the corpus already contains three readings of it'),
+  'C01_table_loss_raster': note('F-R14 (x18): Table II/III R1 column is ditto marks (cc, oc, <x, cEC) with numeric columns de-interleaved and the running head spliced in; cost 2 pairs'),
+  'C03_unit_1000x': sub('1 unit_suspect outcome row'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '1 extra_change row'),
+ },
+ 'doc_129458': {
+  'C14_formula_line_unreliable': note('A-35 (a07) and A-7 (a00): the SAME formula C29H27N5O6 printed for FIVE different compounds 10j-10n with five different masses, copy-pasted from 10j where that formula is 541 and not 555. The printed MASSES match the recorded structures to +-0.01 in every case checked, so formula-vs-mass validates and formula-vs-SMILES does not. Bears directly on the correction layer formula channel'),
+  'C15_quote_swallows_furniture': note('A-16 (a02): outcome language inside change_quote -- the rule 9 vs rule 2 conflict, where the only compound-naming sentence is a results sentence'),
+ },
+ 'doc_52754': {
+  'C14_formula_line_unreliable': note('A-27 (a05): 5d Anal. formula is not the named compound, though the found percentages are. The second confirmed instance of this class'),
+ },
+ 'doc_113700': {
+  'C01_table_loss_raster': note('F-R24 (x03) and A-14 (a02): all three SAR tables gone -- the objects at those indices contain NO DATA AT ALL, just running prose from the facing column plus the publisher download WATERMARK AS DATA CELLS. 62 of 75 labels unattached; the whole paper yields THREE numbers attachable to a compound. The worst single table loss reported in the run'),
+  'C11_ordered_mapping': note('A-19 (a02, verified at CODEPOINT level in the PDF) and F-R20: compound ranges printed with U+2212 MINUS, "(5m-5p)". 2 pairs lost; the checker separator class is hyphen / en dash / letter e with no U+2212, so the remedy the checker itself suggests is blocked by the same bug'),
+  'C05_direction_flattened': note('F-R23 (x03): 28 null-valued outcomes on this one paper, decided by a rule the extractor invented because the contract has none -- "the single largest unwritten rule discovered in the run"'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '1 extra_change row'),
+ },
+ 'doc_126343': {
+  'C01_table_loss_raster': note('F-R3 (x05): three of four SAR tables have NO data rows in BOTH tables and tables_original, and the object labelled "table 3" duplicates Table 4 rows. 9 conversions lost outright (20a-i tie to parents only via "the corresponding targeting compounds") and ~34 pairs recorded with no substituent and no value'),
+  'C16_source_conflict': note('F-R6 (x05): the paper mislabels the 7-CH3 compound "25c" where Table 4 says 25b, and gives 25g as 248.2 nM against the table 348.2 -- correctly flagged rather than silently reconciled'),
+ },
+ 'doc_98458': {
+  'C01_table_loss_raster': note('F-R29 (x07): all four data tables reduced to footnotes'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '1 extra_change row'),
+ },
+ 'doc_104130': {
+  'C01_table_loss_raster': note('F-R29 (x07): both tables rebuilt with R-group columns but NO VALUE COLUMN AT ALL; 4 further pairs lost to compound 9 absence from compound_labels'),
+  'C16_source_conflict': note('1 faithfulness=overstated row'),
+ },
+ 'doc_66602': {
+  'C11_ordered_mapping': note('F-R1/F-R20 (x05, confirmed independently by x03 and verified in the checker source at F-R49): compound ranges printed with U+2212, and FOUR spurious rule-2 errors fired on pairs that were READ CORRECTLY. Range ENDPOINTS pass as bare tokens while MIDDLE members are rejected, so the checker own suggested remedy cannot work and an extractor following the error message fails again'),
+  'C15_quote_swallows_furniture': note('F-R1: the first-attempt failure was resolved exactly as the contract prescribes -- a second verbatim span from the Experimental IUPAC headings, corroborated compound by compound. This paper therefore also tests that the fix does not break the contract working remedy'),
+ },
+ 'doc_14086': {
+  'C08_stereo_fault': note('F-R56 (x15) and A-8 (a04): the labels carry real R/S descriptors and alpha prints as capital R, so "9R" means 9-alpha. In doc_14086 a genuine CIP R and an alpha-printed-as-R occur IN THE SAME STRING. x18 predicted exactly this case (F-R11) and x15 hit it on a different paper. The corruption does not look like corruption; it looks like chemistry, and it is checker-clean'),
+  'C01_table_loss_raster': note('A-8 (a04): a hand-rebuilt truncated table. F-R55 (x15) names doc_14086 as the intact-table CONTROL against doc_116311 -- same kind of paper, 64 pairs against 3, "the difference is purely table reconstruction"'),
+ },
+ 'doc_128818': {
+  'C03_unit_1000x': note('A-3 (a00): Fig. 3 gives AV-2 hBACE-1 IC50 = 254 uM while section 2.3.4 of the SAME PAPER says "(IC50: 0.254 uM)". A text-only extractor takes the prose and is 1000x off; this record escaped only because it recorded no outcome. The 1000x fault is in the PUBLISHED LITERATURE here, not in our pipeline, which is exactly why unit_suspect must survive to the consumer rather than be treated as noise'),
+  'C07_product_contradicted': adj('identity_parent', 'contradicted', 'A-13 (a02 e0/p12): an undeclared 2-phenyl deletion and 6,7-dimethoxy addition; 1 identity_parent=contradicted row'),
+  'C01_table_loss_raster': note('A-13/A-29: AV-2 structure AND its three IC50 values exist only in Fig. 3, which the packet dropped. Design-strategy FIGURES carry lead-compound data, not only tables'),
+  'C09_constructed_quote': note('F-R25 (x04): every compound mention in the SAR prose carries its IC50 inline, so all 28 change_quotes contain one. x04 complied with the contract on doc_13917 by mangling quotes and did not here, so doc_13917 pair_basis is systematically more conservative than doc_128818 -- a within-extractor inconsistency manufactured entirely by the contract/checker gap'),
+  'C17_extra_change': adj('structural_consistency', 'extra_change', '2 extra_change rows'),
+ },
+ 'doc_83263': {
+  'C13_salt_stoichiometry': note('A-7 (a00): compound 15 is a free base in the body and a hydrochloride in the Experimental title of the SAME paper, and the mapping carries .Cl on the product but not the parent of the same pair. The second confirmed instance of this class'),
+  'C11_ordered_mapping': note('F-R20 (x03): 3 pairs lost to U+2212 ranges ("compounds 14-16 vs 19-21")'),
+  'C16_source_conflict': adj('identity_product', 'source_conflict', 'A-7 (a00): the record calls a 6-position reading "an inference, not something the table states" when the Experimental names settle it outright (15 = 6-methoxy, 16 = 5-methoxy); 1 source_conflict row'),
+ },
 }
+
 
 # Papers the lead named that the ledger places, plus two disclosed additions.
 LEAD_CANDIDATES = {
@@ -418,34 +535,89 @@ def load_audit_rows():
 
 
 def verify_ledger(audit_rows):
-    """Prove every CSV-backed ledger claim against the adjudications. Mismatch => error.
+    """Prove every machine-checkable ledger claim against the data. A mismatch is a BUILD ERROR.
 
-    The ledger is prose written by a human from findings logs. The adjudication table is data.
-    Where the two can be compared they MUST agree, or the ledger is wrong and the cohort built
-    from it is wrong.
+    The ledger is prose a human wrote from findings logs; the adjudication table, the export and
+    the submissions are data. Where the two can be compared they MUST agree, or the ledger is
+    wrong and the cohort built from it is wrong. Narrative claims are counted and reported as
+    narrative -- never silently promoted to the same standing as an adjudicated row.
     """
     by_paper = collections.defaultdict(list)
     for r in audit_rows:
         by_paper[doc_id(r['paper_id'])].append(r)
 
+    pairs = list(csv.DictReader(open(must_read(RUN_EXPORT, 'the v9.3 run export'))))
+    swept(len(pairs), 'exported pairs', 3000)
+    null_edits = collections.Counter()
+    order_pairs = collections.Counter()
+    for r in pairs:
+        pid = doc_id(r['paper_id'])
+        if r['parent_smiles'] and r['parent_smiles'] == r['product_smiles']:
+            null_edits[pid] += 1
+        if (r['assignment_by_order'] or '').lower() in ('true', '1', 'yes'):
+            order_pairs[pid] += 1
+
+    unit_flags = collections.Counter()
+    nsub = 0
+    for f in glob.glob(P(RUN_SUBS_GLOB)):
+        if f.endswith('.meta.json') or 'NOT_INDEPENDENT' in f:
+            continue
+        try:
+            d = json.load(open(f))
+        except Exception:
+            continue
+        nsub += 1
+        pid = doc_id(os.path.basename(f)[:-5].replace('dup__', ''))
+        stack = [d]
+        while stack:
+            o = stack.pop()
+            if isinstance(o, dict):
+                if o.get('unit_suspect'):
+                    unit_flags[pid] += 1
+                stack += list(o.values())
+            elif isinstance(o, list):
+                stack += o
+    swept(nsub, 'run submissions', 100)
+
     problems, verified = [], {}
+    counts = collections.Counter()
     for paper, classes in LEDGER.items():
         paper = doc_id(paper)
-        for cls in classes:
-            spec = FAULT_CLASSES[cls]
-            col, val = spec.get('csv_col'), spec.get('csv_val')
-            if not col:
+        if paper not in FAULT_CLASSES and paper not in LEDGER:
+            raise PrepError('impossible')
+        for cls, ev in classes.items():
+            if cls not in FAULT_CLASSES:
+                problems.append('%s cites unknown class %s' % (paper, cls))
                 continue
-            n = sum(1 for r in by_paper.get(paper, []) if r[col] == val)
-            verified['%s/%s' % (paper, cls)] = n
-            # C04 and C05 share numeric_direction=bad: the audit table cannot tell a reversal
-            # from a flattening, which is itself a reporting gap. Both are accepted on >0.
-            if n == 0:
-                problems.append('%s claims %s but has 0 rows with %s=%s in the audit table'
-                                % (paper, cls, col, val))
+            key = '%s/%s' % (paper, cls)
+            counts[ev['kind']] += 1
+            if ev['kind'] == 'adjudicated':
+                n = sum(1 for r in by_paper.get(paper, []) if r[ev['col']] == ev['val'])
+                verified[key] = dict(kind=ev['kind'], measured=n,
+                                     check='%s == %s' % (ev['col'], ev['val']))
+                if n == 0:
+                    problems.append('%s claims %s as ADJUDICATED but has 0 rows with %s=%s'
+                                    % (paper, cls, ev['col'], ev['val']))
+            elif ev['kind'] == 'export':
+                n = {'null_edit': null_edits, 'assignment_by_order': order_pairs}[ev['what']][paper]
+                verified[key] = dict(kind=ev['kind'], measured=n, check=ev['what'])
+                if n == 0:
+                    problems.append('%s claims %s from the export but the export shows 0 %s'
+                                    % (paper, cls, ev['what']))
+            elif ev['kind'] == 'submission_flag':
+                n = unit_flags[paper]
+                verified[key] = dict(kind=ev['kind'], measured=n, check='unit_suspect outcomes')
+                if n == 0:
+                    problems.append('%s claims %s from a submission flag but carries 0 '
+                                    'unit_suspect outcomes' % (paper, cls))
+            elif ev['kind'] == 'narrative':
+                verified[key] = dict(kind=ev['kind'], measured=None,
+                                     check='findings log, not machine-checkable')
+            else:
+                problems.append('%s/%s has an unknown evidence kind %r' % (paper, cls, ev['kind']))
     if problems:
-        raise PrepError('LEDGER DOES NOT MATCH THE ADJUDICATIONS:\n  ' + '\n  '.join(problems))
-    return verified
+        raise PrepError('LEDGER DOES NOT MATCH THE DATA:\n  ' + '\n  '.join(problems))
+    return verified, dict(counts)
 
 
 def select_affected(n_target=N_PER_COHORT):
@@ -766,7 +938,12 @@ def build_workspaces(affected, fresh, packet_of):
             raise PrepError('%s holds %d readings, expected %d' % (w, len(holds[w]), READINGS_PER_WS))
         if len(set(holds[w])) != len(holds[w]):
             raise PrepError('%s holds the same paper twice: %s' % (w, holds[w]))
-        assignments[w] = [dict(paper_id=p, packet=packet_of[p]) for p in sorted(holds[w])]
+        # The packet path must NOT reveal where the packet came from. An affected paper's
+        # source is data/v9_3_packets_repaired/tasks/ and a fresh paper's is a new directory,
+        # so a source path in ASSIGNMENT.json would hand every extractor the cohort label this
+        # run exists to withhold. Packets are STAGED into the workspace's own in/ and referred
+        # to only by their staged name.
+        assignments[w] = [dict(paper_id=p, packet='in/%s.json' % p) for p in sorted(holds[w])]
     return assignments, duplicates
 
 
@@ -1226,13 +1403,20 @@ def gate(out_dir=OUT, require_packets=True):
 
     # --- A7 blinding of the workspace tree
     leak_terms = ('COHORT_INDEX', 'affected', 'fault_class', 'C01_', 'C03_', 'ANSWER_KEY',
-                  'DO_NOT_SHIP', 'duplicate', 'AUDIT_', 'EVALUATION_CRITERIA', 'persists')
+                  'DO_NOT_SHIP', 'duplicate', 'AUDIT_', 'EVALUATION_CRITERIA', 'persists',
+                  # a source path is a cohort label (see build(): packets are staged into in/)
+                  'v9_3_packets_repaired', 'tasks_fresh', 'v9_3_run', 'v9_repr',
+                  'PACKET_STAGING', 'REFERENCE_BASELINE', 'COVERAGE_MATRIX')
+    SKIP_LEAK_SCAN = {'BRIEF.md'}
     leaks = []
     for f in sorted(glob.glob(P(out_dir, 'workspaces', '**', '*'), recursive=True)):
         if not os.path.isfile(f):
             continue
-        if os.path.basename(f) == 'BRIEF.md':
+        if os.path.basename(f) in SKIP_LEAK_SCAN:
             continue          # the brief names the forbidden files on purpose, to forbid them
+        if os.sep + 'in' + os.sep in f:
+            continue          # staged packets are the v9.3 packets verbatim and carry their own
+                              # task_id/source_pdf; they are the SAME object for both cohorts
         txt = open(f, 'rb').read().decode('utf8', 'replace')
         for t in leak_terms:
             if t in txt:
@@ -1286,8 +1470,12 @@ def gate(out_dir=OUT, require_packets=True):
     for w, ids in holds.items():
         tasks = json.load(open(P(out_dir, 'workspaces', w, 'ASSIGNMENT.json')))
         for t in tasks:
-            if not os.path.exists(P(t['packet'])):
-                missing.append('%s/%s -> %s' % (w, t['paper_id'], t['packet']))
+            if t['packet'] != 'in/%s.json' % t['paper_id']:
+                missing.append('%s/%s: ASSIGNMENT points outside in/ (%s) -- a source path is a '
+                               'cohort label' % (w, t['paper_id'], t['packet']))
+                continue
+            if not os.path.exists(P(out_dir, 'workspaces', w, t['packet'])):
+                missing.append('%s/%s -> workspaces/%s/%s' % (w, t['paper_id'], w, t['packet']))
     ok_pack = check('A11.1 every assigned packet exists on disk', not missing,
                     '%d missing, e.g. %s' % (len(missing), missing[:3]))
     if require_packets and not ok_pack:
@@ -1307,8 +1495,8 @@ def gate(out_dir=OUT, require_packets=True):
 def build(args):
     print('== stage 1: the affected 25 ==')
     audit_rows = load_audit_rows()
-    verified = verify_ledger(audit_rows)
-    print('   ledger: %d CSV-backed claims, all matched against the adjudications' % len(verified))
+    verified, kinds = verify_ledger(audit_rows)
+    print('   ledger: %d claims verified -- %s' % (len(verified), kinds))
     affected, cover, available, target, singly, rows_per_paper = select_affected()
     print('   selected %d affected papers' % len(affected))
     for c in sorted(FAULT_CLASSES):
@@ -1443,7 +1631,7 @@ def build(args):
                                         if d in [t['paper_id'] for t in ids])
                               for d in duplicates},
         fault_ledger={p: LEDGER[p] for p in affected},
-        ledger_claims_verified_against_adjudications=verified))
+        ledger_claims_verified=verified, ledger_evidence_kinds=kinds))
 
     write_json(os.path.join(OUT, 'REFERENCE_BASELINE.json'), dict(
         note='Per-PAPER reference values, measured from the v9.3 run before the patch. The unit '
@@ -1511,6 +1699,35 @@ def build(args):
         write_text(os.path.join(wdir, 'BRIEF.md'), brief_text)
     if len({sha256_file(P(OUT, 'workspaces', w, 'BRIEF.md')) for w in assignments}) != 1:
         raise PrepError('the brief is not identical across workspaces')
+
+    # ---- stage packets into each workspace's own in/, so no path reveals a cohort
+    staged, unstaged = [], []
+    for w, tasks in sorted(assignments.items()):
+        for t in tasks:
+            src = P(packet_of[t['paper_id']])
+            dst = P(OUT, 'workspaces', w, 'in', t['paper_id'] + '.json')
+            if os.path.exists(src):
+                shutil.copy2(src, dst)
+                staged.append(dict(workspace=w, paper_id=t['paper_id'],
+                                   source=packet_of[t['paper_id']],
+                                   sha256=sha256_file(dst)[:16]))
+            else:
+                unstaged.append(dict(workspace=w, paper_id=t['paper_id'],
+                                     source=packet_of[t['paper_id']]))
+    write_json(os.path.join(OUT, 'PACKET_STAGING_DO_NOT_SHIP.json'), dict(
+        note='Which source each staged packet came from. ANSWER SIDE: the source directory is '
+             'the cohort label. Never ship into a workspace.',
+        staged=staged, n_staged=len(staged),
+        not_yet_built=unstaged, n_not_yet_built=len(unstaged),
+        build_command=('after workstreams B-F land, build the fresh-25 packets with the FINAL '
+                       'v9.3.1 packet builder: '
+                       'python3 experiments/covalentformer/v9/build_v9_tasks.py --pdfs <the 25 '
+                       'PDFs listed in COHORT_FRESH_25.json> --out %s ; then '
+                       'experiments/covalentformer/v9_3_1/packet_repair.py --tasks %s --out %s ; '
+                       'then re-run this script to stage them and re-run the gate.'
+                       % (NEW_PACKET_DIR, NEW_PACKET_DIR, NEW_PACKET_DIR)))
+    print('   staged %d packets into workspace in/ dirs; %d still to be built'
+          % (len(staged), len(unstaged)))
 
     # criteria
     class_rows = []

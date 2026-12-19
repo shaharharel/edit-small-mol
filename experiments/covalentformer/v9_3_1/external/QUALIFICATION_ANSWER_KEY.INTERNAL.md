@@ -140,10 +140,13 @@ Same paper as S4.
 
 **(a) Yes, `unchanged` is correct.**
 
-**(b)** The reconciliation is the table's **own stated precision**. 6.6 → 6.4 sits inside a stated
-standard deviation of ≤0.4, so the number did not move by the paper's own measure; 45 → 73 is a 1.6x
-change far outside any stated precision. A blanket "any change is a direction" rule would manufacture
-a different error, and this item exists to catch candidates who over-correct after S3 and S4.
+**(b)** The reconciliation is the table's **own stated precision**, which the rules make explicit:
+**overlapping stated error bars override the ratio test at any separation**, and the bars go in the
+note. 6.6 → 6.4 sits inside a stated standard deviation of ≤0.4; 45 → 73 is 1.6x, outside both the
+**1.20x ratio tolerance** and any stated precision. Full marks for either the error-bar route or the
+tolerance route; a candidate who cites the 1.20x band **and** notes that a log-scale metric uses 0.10
+log units instead is ahead of most of our own extractors. This item exists to catch candidates who
+over-correct after S3 and S4.
 
 **(c)** The note must **name the stated precision it applied** (here, the table footnote's ≤0.4), so a
 downstream reader can see the judgement rather than guess at it.
@@ -154,10 +157,11 @@ ours.*
 
 ## S6 — No number at all
 
-**(a)** No direction. Leave it absent, or use whatever "not determinable" value the enumerated list
-carries; **do not** write `unchanged`. (*Marker: see the open defect note below — at the time of
-writing, the direction vocabulary has no such value, so "leave it absent and say why" is the only
-available correct answer. Accept either phrasing.*)
+**(a) `not_determined`.** The direction vocabulary carries that value for exactly this case: the
+numbers did not survive into the packet **and** the authors state no comparison of this endpoint.
+**`unchanged` is wrong.** Reject any answer that writes `unchanged` on no evidence — that is the
+single largest direction-fault group in the audit. Accept "leave the key absent and say why" with
+partial credit only; the value exists and should be used.
 
 **(b)** No values and no units. Do not reconstruct either.
 
@@ -224,14 +228,24 @@ text, which is exactly what we want.*
 
 ## S9 — Quotes
 
-**(a)** The change quote is **a sentence the candidate wrote, not a sentence the paper printed**. The
-consequence, which must be named for the mark: **nothing in the pipeline can distinguish it from a
-fabrication.** A quote's only value is that it can be checked against the source; a constructed one
-cannot be, so the integrity of every table-derived record rests on the extractor's honour alone.
+**(a) Yes, it is allowed — provided it is declared as a table transcription rather than as prose.**
+There is no scientific reason to force a table into a prose quotation, and in many papers the only
+compound-naming sentence is a results sentence that another rule keeps out of the reasoning. What the
+record above fails to do is **declare the kind of evidence its quote is**. The consequence, which must
+be named for the mark: **a transcription presented as a quotation is indistinguishable from an
+invention** — a quote's only value is that it can be checked against the source, so if it is declared
+prose and is not in the text, nothing downstream can tell an honest reading from a fabricated one. An
+audit found exactly this in two papers and called it the single most important external-readiness
+finding.
 
-**(b)** Either **quote the raw cell text** verbatim, or **leave the quote field empty and carry the
-evidence in the table reference**, naming the table and the rows. Both compound labels must appear
-somewhere in the paper.
+**(b)** Five things: the publication **page** as well as the table identifier; **both row
+identifiers**, as the table prints them in its stub or entry column (not the compound labels, and both
+sides — a transcription naming one side is not a comparison); the **column** read; **its units**, even
+where the header has lost them; and the **numbers exactly as printed**, unconverted. The record above
+has a table identifier with no page, and the R-group values with no row identifiers, no units and no
+numbers. Also credit the label-shape exception: where a packet has fused a row stub with a column
+header so that **no string in the paper is the label**, the record goes down as prose source with
+table-row evidence, keeps the table reference, and explains the fusion in the note.
 
 **(c)** `microM` is a transliteration of `µM`. Quotes are copied, never transliterated; the correct
 form uses the printed character, `µM`, and keeps the comma before "respectively" exactly as printed.
@@ -240,9 +254,16 @@ Transliterate in your own prose if you like; inside a quote, copy what is printe
 **(d)** `IC50 = 0.3e1.95` → the en dash has printed as the letter `e`, so this is the **range
 0.3–1.95**: record **no single value**, set the **value-suspect** flag, and give the true reading in
 the note, quoting the damaged text verbatim. The `mM` header in a paper with no micro sign anywhere →
-record the values and the unit **exactly as printed**, set the **unit-suspect** flag, say so in the
-note, and **do not convert**. Direction and fold-change survive the defect untouched and are what the
-training signal rests on.
+**the correction goes in the field, not in the note**: the unit field holds the **corrected** unit
+(µM, one unit, no sentence), the verbatim field holds `mM` as printed, the **unit-suspect flag is
+true because the two differ**, the **values stay exactly as printed**, and the note explains what
+settles the reading. This changed in the current rules and is the part most likely to be answered to
+the old pattern: a candidate who says "record mM as printed and explain in the note" has given the
+**previous** correct answer — mark it wrong, and tell them why, because a consumer parses the unit
+field and never reads notes. `4.1e-4` → **not** a damaged dash: the exponent is signed, so this is
+ordinary scientific notation and is recorded as the number it is. (One audited paper stores six
+outcomes as `4.1e-4 → 6.2e-6`; reading those as ranges inverts every one of their directions.)
+Direction and fold-change survive a unit defect untouched and are what the training signal rests on.
 
 *Provenance: the constructed-quote shape was found by an auditor on two papers and reported as the
 single most important external-readiness finding of the audit — "a paid extractor can fabricate here
@@ -315,9 +336,12 @@ compare; flag any compound where the paper's text or table near the label contai
 recorded structures are identical strings — in the audited corpus **four pairs had byte-identical
 parent and product** while carrying a non-zero measured difference.
 
-**(d)** Encode the centre **undefined**, and record the identity axis as **`unverifiable`** with the
-reason — *never* `verified` because the structure looks plausible, and never a guessed configuration.
-Credit also for naming `source_conflict` as the right value where the paper contradicts *itself*.
+**(d)** Encode the centre **undefined**, and record the stereochemistry class as **`unverifiable`**
+— a value that exists for exactly this and was added because an axis with no "cannot be settled"
+member silently absorbs guesses. Never `verified` because the structure looks plausible, and never a
+guessed configuration. Credit also for naming `source_conflict` as the right value where the paper
+contradicts *itself*, and for keeping the identity verdict and the stereochemistry class apart: they
+are two fields answering two questions.
 
 *Provenance: three independent auditors reached "stereochemistry is the weakest axis" by different
 routes, and between them documented all four failure modes with named compounds. One auditor checked a
@@ -386,15 +410,31 @@ What to listen for:
 
 ---
 
-# Open defects a marker must know about
+# Rule state a marker must know about
 
-Two items touch rules that are **known to be incomplete** at the time of writing. Mark generously and
-record the candidate's answer; these are inputs to the rules, not tests of the candidate.
+**Resolved since the audit, so mark to the current rules, not to the audit's findings.** Four gaps the
+audit named have been closed in the rules this exercise is scored against:
 
-1. **S6** — the direction vocabulary has no "cannot be determined from the source" value, so an
-   extractor with no readable table must either omit the key or assert something false. Auditors
-   reported the identical gap on a second enumerated field. Candidates who notice this unprompted are
-   reading carefully; say so in their file.
-2. **S8(c)** — the ordered-mapping rule currently requires corroboration to be *named* but treats
-   **imbalance** as the trigger for the ambiguity flag. The balanced-and-wrong case is not yet covered.
-   A candidate who answers (c) correctly is ahead of the rule text.
+- the direction vocabulary now carries **`not_determined`**, with a **basis** field distinguishing
+  measured values from an author's qualitative comparison, and a **direction-quote** field for the
+  latter (S3, S6);
+- `unchanged` now has a **stated tolerance** — 1.20x on a ratio scale, 0.10 log units on a log scale,
+  overlapping stated error bars overriding both (S5);
+- the stereochemistry class now carries **`unverifiable`** (S12d);
+- a table reading may be declared a **table transcription** rather than forced into a prose quotation,
+  with a required evidence set, which both resolves a genuine two-rule conflict and closes the
+  fabrication channel at the schema level (S9);
+- the hypothesis-role quote now has a **named field**.
+
+**Still open at the time of writing. Mark generously and record the candidate's answer; these are
+inputs to the rules, not tests of the candidate.**
+
+1. **S8(c)** — the ordered-mapping rule now *requires* corroboration to be named, which is a real
+   strengthening, but **imbalance remains the trigger for the ambiguity flag**. The
+   balanced-and-wrong case is still not covered by the rule text. A candidate who answers (c)
+   correctly is ahead of it.
+2. **S7(a)/(b)** — the rules' own worked example of this sentence describes the list as *"looks
+   balanced"*, while the run finding that produced the example and the auditor who verified it both
+   record a **2-vs-11 count mismatch** as the first signal that order cannot be the mechanism. The
+   items here follow the verified reading. **Accept either**, and credit a candidate who notices the
+   discrepancy and says which they are applying.

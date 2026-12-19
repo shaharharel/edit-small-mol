@@ -104,6 +104,15 @@ N_DRAWINGS_VECTOR = 60
 MIN_DATA_ROWS = 2
 DEFAULT_DPI = 200          # inside the 170-400 dpi band in which six auditors read every value
 
+# A FIGURE caption. A-13/A-29: doc_128818's Fig. 3 ("Design strategy for compound AK-1 to
+# AK-14") holds AV-2's structure AND its hAChE/hBChE/hBACE-1 values, and the packet dropped it --
+# the record states "the structure of AV-2 appears nowhere", which is true of the text and false
+# of the paper. One rendered figure turned an unverifiable identity into a verified one with a
+# complete two-endpoint outcome. So figure regions are inventoried too, as EVIDENCE POINTERS and
+# never as loss claims: a figure is a picture by construction, and calling every figure "lost"
+# would say nothing.
+FIG_CAPTION_LINE = re.compile(r'^[ \t]*(?:Figure|Fig\.)[ \t]*(\d{1,2})\b')
+
 # A numeric cell as it is printed in an activity table. Deliberately looser than packet_repair's
 # VALUE_CELL (which also gates units) because here it only has to separate data from prose.
 NUM_CELL = re.compile(r'^[<>~≥≤(]?\s*\d+(?:[.,]\d+)?\s*\)?$')
@@ -219,6 +228,43 @@ def _region_bounds(page, cap, blocks):
             ylim = min(ylim, by0)
             break
     return xa, xb, cy1, ylim, cap_full
+
+
+def figure_regions(path):
+    """Figure captions with the profile of the page they sit on. -> [{figure, page, title, ...}].
+
+    Not a loss claim. `carries_values_risk` marks the pages where a figure could be hiding
+    printed data -- raster- or vector-heavy pages with little text -- so that a packet with no
+    value for a compound can point a reader at them instead of leaving the extractor to conclude
+    the data does not exist.
+    """
+    import fitz
+    doc = fitz.open(path)
+    out = []
+    try:
+        for page in doc:
+            prof = page_profile(page)
+            for b in page.get_text('blocks'):
+                if (b[6] if len(b) > 6 else 0) != 0:
+                    continue
+                lines = [ln for ln in (b[4] or '').split('\n') if ln.strip()]
+                for ln in lines[:2]:
+                    m = FIG_CAPTION_LINE.match(ln)
+                    if not m:
+                        continue
+                    out.append({
+                        'figure': m.group(1), 'page': page.number + 1,
+                        'title': re.sub(r'\s+', ' ', ln).strip()[:160],
+                        'page_profile': {k: prof[k] for k in
+                                         ('n_images', 'image_area_frac', 'n_drawings',
+                                          'n_chars', 'loss_class')},
+                        'carries_values_risk': prof['loss_class'] in ('raster_heavy',
+                                                                     'vector_heavy'),
+                    })
+                    break
+    finally:
+        doc.close()
+    return out
 
 
 def table_regions(path):
@@ -417,9 +463,14 @@ def diagnose(task, pdf_path=None, roots=PDF_ROOTS):
                'n_raster': sum(1 for t in tables if t['loss_class'] == 'raster'),
                'n_vector': sum(1 for t in tables if t['loss_class'] == 'vector'),
                'n_inconclusive': sum(1 for t in tables if t['loss_class'] == 'inconclusive')}
+    figs = figure_regions(pdf_path)
+    risky = [f for f in figs if f['carries_values_risk']]
+    summary['n_figures'] = len(figs)
+    summary['n_figure_pages_that_could_hide_values'] = len({f['page'] for f in risky})
     return {'task_id': task.get('task_id'), 'doc_id': task.get('doc_id'),
             'source_pdf': task.get('source_pdf'), 'pdf_path': pdf_path,
-            'tables': tables, 'render_directives': directives, 'summary': summary}
+            'tables': tables, 'figures': figs, 'render_directives': directives,
+            'summary': summary}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -495,10 +546,17 @@ def annotate(task, diag):
         'lost_tables': [{'table': t['table'], 'page': t['page'],
                          'loss_class': t['loss_class'], 'why': t['why']} for t in lost],
         'render_directives': diag.get('render_directives', []),
+        'figure_pages_that_could_hide_values': [
+            {'figure': f['figure'], 'page': f['page'], 'title': f['title']}
+            for f in diag.get('figures', []) if f['carries_values_risk']],
         'note': ('Tables listed under lost_tables are announced by a caption in the source PDF '
                  'but their body is not in its text layer, so no extractor and no repair can '
                  'reach them. Render the named page and read the printed table. If you cannot, '
-                 'record the outcome as unverifiable -- never infer a direction from prose.'),
+                 'record the outcome as unverifiable -- never infer a direction from prose. '
+                 'figure_pages_that_could_hide_values is NOT a loss claim: it lists the figure '
+                 'pages whose geometry could be hiding printed values, because doc_128818\'s '
+                 'Fig. 3 carried a lead compound\'s structure and three IC50 values that the '
+                 'packet lost entirely. Check them before concluding a value does not exist.'),
     }
     flag = {t['table']: t['loss_class'] for t in lost}
     for tb in (task.get('tables') or []):

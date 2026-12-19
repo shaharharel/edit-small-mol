@@ -176,16 +176,33 @@ def review_first_scope(reasons: List[str], legacy_scope: Optional[str],
 # demonstrated null edit -- the one-line check a07 and a09 both asked for
 # --------------------------------------------------------------------------------------------
 
-def demonstrated_null_edit(parent_smiles, product_smiles) -> bool:
+# A missing structure is not a structure. Pandas reads an empty SMILES cell as NaN and `str()`
+# turns it into the four characters "nan", so a naive `parent == product` test calls every pair
+# with NO structure on either side a null edit. Measured on the run cohort that is 10 spurious
+# hits (doc_72175 e6/e7 and doc_118858/e0/p4), which would have been removed under a reason
+# asserting the two structures are the SAME when in fact neither exists. An unresolved pair is a
+# different fault with a different scope; it is not this one.
+_NOT_A_STRUCTURE = frozenset({"", "nan", "none", "null", "na", "n/a", "-", "?"})
+
+
+def demonstrated_null_edit(parent_smiles, product_smiles, parses=None) -> bool:
     """A null edit that needs no chemistry to prove: the two SMILES strings are identical.
 
     Byte-identical after nothing but a strip. This is deliberately the STRICTEST possible test:
     it is the one the audit confirmed four times over (doc_8136/e5/p0, doc_8136/e5/p3,
     doc_8136/e7/p0, doc_47097/e1/p1) and it cannot fire on a salt, a tautomer or a stereo
     variant, each of which is a real edit at its own level.
+
+    `parses(smiles) -> bool` is optional and, when given, is required to hold: it is the caller's
+    own parser, so this module needs no RDKit. With it supplied, the check agrees EXACTLY with the
+    chemistry-based `as_supplied` null-edit scan on the 3,021-pair run cohort (13 = 13), which is
+    the useful result: a07's and a09's one-liner needs no RDKit, no canonicalisation and no
+    tautomer model to find everything the chemistry finds.
     """
     a, b = str(parent_smiles or "").strip(), str(product_smiles or "").strip()
-    return bool(a) and a == b
+    if a.lower() in _NOT_A_STRUCTURE or a != b:
+        return False
+    return True if parses is None else bool(parses(a))
 
 
 # --------------------------------------------------------------------------------------------
@@ -593,8 +610,13 @@ def measure_policy_impact(audit_csv: str, legacy_path: str, review_path: str,
     rev_scopes = collections.Counter(d["scope"] for d in review.values())
     leg_scopes = collections.Counter(d["scope"] for d in legacy.values())
 
-    # ---- the audit join. Every audited pair must carry a decision or be absent from both.
-    joined = [r for r in rows if r["pair_uid"] in legacy or r["pair_uid"] in review]
+    # ---- the audit join. EVERY audited row is scored, including the 115 that carry no
+    # quarantine record at all: a pair with no record is simply not removed, and those rows are
+    # the true negatives and -- decisively -- the FALSE NEGATIVES. Scoring only the rows that
+    # have a record drops the recall denominator and inflates recall from 0.117 to 0.214 raw and
+    # from 0.491 to 0.929 weighted. The audit's own published numbers (13 TP / 67 FP / 5 FN)
+    # are over all 200 rows.
+    n_with_record = sum(1 for r in rows if r["pair_uid"] in legacy or r["pair_uid"] in review)
     unmatched = [r["pair_uid"] for r in rows
                  if str(r.get("quarantine_scope") or "").strip()
                  and r["pair_uid"] not in legacy]
@@ -618,11 +640,28 @@ def measure_policy_impact(audit_csv: str, legacy_path: str, review_path: str,
                      "from the 200-pair audit, and those are design-weighted."),
         },
         "audit_join": {
-            "n_audit_rows": len(rows), "n_joined": len(joined),
+            "n_audit_rows": len(rows), "n_rows_carrying_a_quarantine_record": n_with_record,
+            "scored": "all 200 audit rows; a row with no record counts as not removed",
             "audit_rows_with_a_scope_but_no_decision": unmatched,
         },
-        "measured_legacy": weighted_rates(joined, lambda r: _removing(legacy.get(r["pair_uid"]))),
-        "measured_review_first": weighted_rates(joined,
+        # what, exactly, comes back -- the yield question, answered with its fault composition
+        "returned_pairs": {
+            "n_exact": len(returned),
+            "pair_uids": returned,
+            "by_paper": dict(collections.Counter(
+                (review.get(u) or legacy.get(u) or {}).get("paper") for u in returned)),
+            "composition": weighted_rates(rows, lambda r: r["pair_uid"] in set(returned)),
+            "reading": ("`composition` scores the RETURNED set as if it were the removal set, so "
+                        "its TP column is the faulty pairs coming back and its FP column the "
+                        "sound ones."),
+        },
+        "weighting_self_check": {
+            "claim": ("the design weights are self-consistent: the weighted count of pairs the "
+                      "legacy policy removes must reproduce the EXACT removal count"),
+            "exact_removals": len(leg_removing),
+        },
+        "measured_legacy": weighted_rates(rows, lambda r: _removing(legacy.get(r["pair_uid"]))),
+        "measured_review_first": weighted_rates(rows,
                                                 lambda r: _removing(review.get(r["pair_uid"]))),
     }
 
@@ -675,11 +714,54 @@ def main(argv=None) -> int:
                     default="data/v9_3_1/identity/correction_layer_run_REVIEW_FIRST.json")
     ap.add_argument("--sweep", default="data/v9_3_run/correction_layer_run.json")
     ap.add_argument("--out", default="data/v9_3_1/identity/POLICY_IMPACT.json")
+    ap.add_argument("--queue-out", default="data/v9_3_1/identity/REVIEW_QUEUE.csv",
+                    help="the operational deliverable: one row per pair a human must look at, "
+                         "worst-evidence-first. Empty string to skip.")
     a = ap.parse_args(argv)
 
     rep = measure_policy_impact(a.audit, a.legacy, a.review_first, a.sweep)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     json.dump(rep, open(a.out, "w"), indent=1)
+
+    L = rep["measured_legacy"]["population_weighted"]
+    rep["weighting_self_check"]["weighted_removals"] = round(L["TP"] + L["FP"], 2)
+    rep["weighting_self_check"]["agrees"] = (
+        abs((L["TP"] + L["FP"]) - rep["weighting_self_check"]["exact_removals"]) < 0.5)
+
+    # ---- the operational deliverable. A review queue nobody can work is a backlog, so it ships
+    # as a flat table ordered worst-evidence-first, with the paper clustering visible: 18 of the
+    # 19 flagged-but-fine fresh-cohort records belong to ONE paper, and a reviewer who clears
+    # doc_16342 clears 25 rows at once.
+    if a.queue_out:
+        review = _load_decisions(a.review_first)
+        queue = [d for d in review.values() if d.get("scope") == SCOPE_REVIEW_QUEUE]
+        per_paper = collections.Counter(d.get("paper") for d in queue)
+        rank = {"sweep_flagged_identity__tier_strong": 0,
+                "conjugate_formula_breaks_series_arithmetic": 1,
+                "outcome_values_not_from_parent_label_row": 2,
+                "sweep_flagged_identity__tier_review": 3,
+                "null_edit__counterion_or_salt_difference_only": 4}
+        queue.sort(key=lambda d: (min((rank.get(r, 9) for r in d["reasons"]), default=9),
+                                  -per_paper[d.get("paper")], str(d["pair_uid"])))
+        os.makedirs(os.path.dirname(a.queue_out), exist_ok=True)
+        import csv as _w
+        with open(a.queue_out, "w", newline="") as fh:
+            wr = _w.writer(fh)
+            wr.writerow(["pair_uid", "paper", "n_review_rows_in_this_paper", "parent_label",
+                         "product_label", "reasons", "evidence_is_demonstrated"])
+            for d in queue:
+                wr.writerow([d["pair_uid"], d.get("paper"), per_paper[d.get("paper")],
+                             d.get("parent_label"), d.get("product_label"),
+                             ";".join(d["reasons"]), "no"])
+        rep["review_queue"] = {
+            "path": a.queue_out, "n_rows": len(queue),
+            "papers": len(per_paper),
+            "rows_per_paper": dict(per_paper.most_common()),
+            "ownership": ("THIS QUEUE NEEDS AN OWNER AND A DISPOSITION RULE. The policy converts "
+                          "a silent removal of ~111 sound pairs into a visible queue; if nobody "
+                          "works it, it is a backlog, not a finding."),
+        }
+        json.dump(rep, open(a.out, "w"), indent=1)
 
     ec = rep["exact_corpus_counts"]
     print("=== v9.3.1 identity policy impact (%s) ===" % POLICY_VERSION)
@@ -700,6 +782,14 @@ def main(argv=None) -> int:
                   % (view, v["TP"], v["FP"], v["FN"], v["TN"], v["precision"], v["recall"],
                      v["identity_accuracy_before_quarantine"],
                      v["identity_accuracy_after_quarantine"]))
+    rp = rep["returned_pairs"]["composition"]["population_weighted"]
+    print("\n-- the %d pairs that return to the usable pool --" % rep["returned_pairs"]["n_exact"])
+    print("   population-weighted: %.1f pairs, %.1f carry a fault (%.1f%%), %.1f are sound"
+          % (rp["n_removed"], rp["TP"], 100 * rp["TP"] / max(rp["n_removed"], 1e-9), rp["FP"]))
+    ws = rep["weighting_self_check"]
+    print("   weighting self-check: weighted removals %.2f vs exact %d -> agrees=%s"
+          % (ws["weighted_removals"], ws["exact_removals"], ws["agrees"]))
+
     ep = rep.get("evidence_provenance_of_the_false_positives")
     if ep:
         print("\n-- evidence provenance of the sweep-flagged removals --")

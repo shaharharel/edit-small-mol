@@ -50,6 +50,22 @@ MEASURED ON THE REAL CORPUS (data/v9_3_run_export/v9_2_source_records.jsonl, 100
     both values censored at the SAME bound (">20" -> ">20")     49  -- all recorded `unchanged`
     endpoint naming no measured quantity at all               207
     pairs whose outcomes already disagree in SIGN             353  (11.7%) -- the schema supports it
+
+HOW THE CHECKER WIRES THIS IN (workstream D owns check_my_submission.py; this is the whole change):
+
+    import outcome_semantics as OSEM
+    DIRS = set(OSEM.OBSERVED_DIRECTIONS)                       # adds `not_determined`
+    ENUMS['observed_direction_basis'] = set(OSEM.OBSERVED_DIRECTION_BASIS)   # new key
+    ...
+    for oi, o in enumerate(p.get('outcomes') or []):
+        for f in OSEM.check_outcome(o, where='%s outcome %d' % (w, oi)):
+            (E if f.severity == 'error' else W).append(f.message)
+
+The exporter needs five new keys in OUTCOME_FIELD_MAP (`observed_direction_basis`,
+`direction_quote`, `units_verbatim`, `value_before_normalised`, `value_after_normalised`); until
+then its own integrity guard refuses any record that carries them, which
+`tests/test_v9_3_1_outcomes.py::test_the_new_fields_are_blocked_by_the_exporter_until_its_map_is_extended`
+proves rather than assumes.
 """
 from __future__ import annotations
 

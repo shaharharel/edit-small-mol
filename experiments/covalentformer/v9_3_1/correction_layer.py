@@ -1383,7 +1383,11 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
 
     # a04's A-28, both REVIEW signals and never automatic exclusions
     values_uids = set((values_scan or {}).get("pair_uids") or [])
-    conj_labels = {(f["doc"], str(f["label"])) for f in ((conjugate_scan or {}).get("findings") or [])}
+    # The answer key is keyed `16893` (v9.2) or `doc_16893` (v9.3 run) while paper_id is always
+    # `doc_16893`. Joining the two spellings raw matches NOTHING and the check vanishes in
+    # silence -- exactly defect 1 of FIX 3. Normalise both sides, in one place.
+    conj_labels = {(IG.norm_doc(f["doc"]), str(f["label"]))
+                   for f in ((conjugate_scan or {}).get("findings") or [])}
 
     rules = collections.Counter()
     decisions = []
@@ -1440,7 +1444,8 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
                 reasons.append("null_edit__counterion_or_salt_difference_only")
             if str(uid) in values_uids:
                 reasons.append("outcome_values_not_from_parent_label_row")
-            if (paper, pl) in conj_labels or (paper, cl) in conj_labels:
+            npaper = IG.norm_doc(paper)
+            if (npaper, pl) in conj_labels or (npaper, cl) in conj_labels:
                 reasons.append("conjugate_formula_breaks_series_arithmetic")
         if uid in taut_uids:
             reasons.append("spurious_tautomer_edit__normalised_originals_preserved")
@@ -1654,8 +1659,15 @@ def main() -> int:
     # under the legacy policy so a legacy run stays byte-identical to the frozen reports.
     values_scan = conj_scan = None
     if a.identity_policy == "review_first":
-        values_scan = IP.values_before_provenance_scan(df, a.tasks,
-                                                       docs=set(IG.norm_docs(df["paper_id"])))
+        # NOT filtered by a doc set: `df` IS the cohort, and IG.norm_doc returns the BARE number
+        # while paper_id is spelled `doc_17246`, so a doc filter built from it matches nothing and
+        # the scan would silently examine zero pairs.
+        values_scan = IP.values_before_provenance_scan(df, a.tasks)
+        IG.require_nonempty(values_scan["counts"], "A-28a values_before provenance scan counts")
+        if not sum(v for k, v in values_scan["counts"].items()
+                   if k != "skipped__not_a_table_outcome"):
+            IG._fail("A-28a examined 0 table-sourced outcomes -- the packet directory or the "
+                     "outcome columns are not being read", counts=values_scan["counts"])
         conj_scan = IP.conjugate_formula_scan(key, lambda smi: formula_counts(mol_of(smi)))
 
     quar = build_quarantine(df, papers, verdicts, nulls, tauts,
@@ -1666,7 +1678,8 @@ def main() -> int:
     # how many pairs the demonstrated-fault test itself confirms, measured on the raw strings
     byte_identical = sorted(
         str(r["pair_uid"]) for _, r in df.iterrows()
-        if IP.demonstrated_null_edit(r.get("parent_smiles"), r.get("product_smiles")))
+        if IP.demonstrated_null_edit(r.get("parent_smiles"), r.get("product_smiles"),
+                                     parses=lambda smi: mol_of(smi) is not None))
 
     report = {
         "meta": {
@@ -1747,6 +1760,15 @@ def main() -> int:
                 - set(nulls["pair_uids"]["as_supplied"])),
             "pairs_with_byte_identical_parent_and_product": len(byte_identical),
             "byte_identical_pair_uids": byte_identical[:50],
+        },
+        "new_check_reach": {
+            "a28a_pairs_flagged": sum(1 for d in quar["decisions"]
+                                      if "outcome_values_not_from_parent_label_row" in d["reasons"]),
+            "a28b_pairs_flagged": sum(1 for d in quar["decisions"]
+                                      if "conjugate_formula_breaks_series_arithmetic" in d["reasons"]),
+            "note": ("A check whose findings reach 0 pairs has silently failed to join -- the "
+                     "answer key, the packets and the pairs CSV spell document ids three "
+                     "different ways."),
         },
         "values_before_provenance": (
             {k: v for k, v in values_scan.items() if k != "findings"} if values_scan else None),

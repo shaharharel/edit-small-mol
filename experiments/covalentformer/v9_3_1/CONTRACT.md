@@ -487,6 +487,96 @@ When the paper reports only a fold-change ("300-fold more potent"), record it ve
 `fold_change` with its reference compound and direction, leave `value_before`/`value_after` `null`,
 and do not reconstruct absolute values.
 
+**Name the measured quantity in `endpoint`, not the quality.** This is the half of 9c that v9.3 left
+unsaid, and it is where the rule was most often lost. `hERG channel inhibition`, `Colo205 cellular
+activity`, `PARP-1 enzyme potency` and `rat oral bioavailability` all name a QUALITY. A direction
+recorded against a quality is ambiguous — the potency and the number move opposite ways whenever
+the number is an IC50 — and the ambiguity is invisible in the stored row. doc_57816/e15/p0 stores
+`endpoint: "hERG channel inhibition"`, `value_after: 63`, `units: uM`, `observed_direction:
+decrease`: an IC50 rising from ~2 to 63 uM is an **increase**, and the record contradicts itself as
+stored. doc_122084/e3/p3 does it with "Colo205 cellular activity"; doc_45103/e1/p0's own note says
+"Direction is the direction of POTENCY". Write `hERG IC50`, `Colo205 GI50`, `PARP-1 Ki`,
+`rat oral bioavailability %F` — then no direction can be written wrongly. 217 of the v9.3 run's
+5,081 outcomes name no measured quantity at all; **a checker error.** An endpoint that is genuinely
+categorical says so in its own name (`semi-quantitative rating`, `% inhibition`, `Emax`, a score),
+and those are exempt.
+
+### 9c-quater. When the numbers cannot decide: tolerance, hedges and `not_determined`
+
+Three holes in v9.3's `observed_direction`, all found independently by several auditors.
+
+**1. `unchanged` now has a stated tolerance.** doc_13344/e0/p4 calls 140.0 → 125.2 "unchanged"
+(1.12x) and 122.3 → 99.4 "decrease" (1.23x) **in the same record**, both with overlapping fiducial
+limits; a08 found the same instability at −15% vs −19%. Any cut is arbitrary, but an unstated one is
+arbitrary *and* invisible.
+
+- On a **ratio** scale (concentrations, times, rates, clearances, solubilities, percentages):
+  `unchanged` is permitted when the larger value is at most **1.20x** the smaller.
+- On a **log** scale (pIC50, pEC50, pKi, pKa, logP, logD, LE, LLE, anything in "log units"):
+  at most **0.10 log units**, which is the same physical band. A ratio test on a p-metric is not
+  conservative, it is wrong: AChE pKinc 5.39 → 4.68 is a 1.15x *ratio* and a 5.1-fold loss.
+- **Stated error bars override the ratio.** If both values carry an uncertainty (`±`, a fiducial
+  range, a footnote standard deviation) and the intervals overlap, `unchanged` is correct at any
+  separation — and **the bars go in the note**. doc_124288/e3/p1's INMAC row (6.6 → 6.4, footnote
+  "standard deviations are ≤ 0.4") is the case the auditors called correct, and it is the contrast
+  that makes the two unchanged-should-be-increase faults faults.
+- Outside the tolerance with no overlapping bars, `unchanged` is an **error**. Record the sign.
+- Inside the tolerance either answer is acceptable: a 1.05x rise *is* a rise under 9c, and this rule
+  bounds only the opposite claim.
+
+**2. A direction may not rest on a prose hedge.** This is the audit's largest single direction-fault
+group — 15 records over 12 papers (a06), all of the same shape: the authors wrote "retaining good
+activity" or "no significant increase" or "no further benefit", the extractor wrote `unchanged`, and
+the paper's own numbers show a change. doc_129493/e3/p4 and /p5 sit on 45 → 92 nM; doc_97455/e3/p0
+on 6.1 → 8.6 uM; doc_72701/e2/p9 on 38.90 → 16.64 nM.
+
+The binding distinction: **a numerical increase from 45 to 73 nM is an increase in the measured
+endpoint; "no further benefit" is a qualitative interpretation of that outcome.** Both are
+recordable. Only the first belongs in `observed_direction`.
+
+| the sentence you have | where it goes |
+|---|---|
+| "no further benefit", "no significant increase", "retaining good activity", "without loss of", "did not improve", "was detrimental to", "above our targeted level" | `objective_met` (+ `objective_met_basis: author_stated`) and the note. **Never** `observed_direction`. |
+| "in the same range as 7", "equipotent with 7", "comparable IC50 to 7", "2-fold less potent than 7", "lower than 7" | `observed_direction` with `observed_direction_basis: author_qualitative` and the sentence in `direction_quote` |
+| two numbers | `observed_direction` with `observed_direction_basis: measured_values` |
+
+**3. `not_determined` exists so missing evidence is distinguishable from qualitative evidence.**
+Use it when the numbers did not survive the packet AND the authors state no comparison of this
+endpoint. It is the honest value for doc_121876/e2/p0, whose Table 1 arrived as an image.
+
+`not_determined` is **not** a quality judgement, it is **not** a reason to drop the pair, and it is
+**not** the easy way out: if the authors compared the endpoint in words, quote them and use
+`author_qualitative`, which is fully usable downstream. Equally, `not_determined` may not hide
+numbers that *are* in the record — a decidable pair of values makes it an error.
+
+Of the v9.3 run's 391 `unchanged` outcomes, 193 carry both value strings (102 of them commensurable,
+uncensored and decidable), 39 more carry an explicit comparative statement, and 250 carry neither.
+The third group is what changes value, and it changes to `not_determined` — **nothing is deleted.**
+
+### 9c-quinquies. Both values censored at the same bound
+
+doc_76467/e1/p32 records `>20 → >20 uM` as `unchanged`. Neither compound reached the assay's range,
+so `increase`, `decrease` and `unchanged` are **all three false** — nothing about the change was
+measured. Record `not_determined`, keep both printed bounds in `value_before`/`value_after`, and say
+in the note that neither compound was active. 49 outcomes in the v9.3 run are in this shape and all
+49 say `unchanged`.
+
+A bound on **one** side is different. It decides the direction when it points away from the other
+value (`44 ± 8 → >5000` is an increase) and decides nothing when it points at it (`1 → <1`,
+`100 → >100`, `6.2 → "6 or above"` are the same measurement re-reported at the limit). Write the
+bound as printed, including when the paper writes it in words.
+
+### 9c-sexies. One endpoint per outcome row
+
+doc_45103/e1/p0 records `decrease` for a pair whose enzyme Ki **rose** (0.013 → 0.042 uM) while the
+cellular column **fell** (0.12 → 0.018). Two real, opposite-signed observations, one sign.
+
+`outcomes` is a list for exactly this reason, and the shape already works: 353 of the v9.3 run's
+3,021 pairs (11.7%) carry outcomes that disagree in sign. So give each assay its own row. An
+endpoint string that names two assays — `MDCK permeability / rat oral bioavailability`,
+`CCR5 binding and HIV-1 antiviral activity` — is a collapsed pair of rows and the checker says so.
+A selectivity **ratio** (`MMP-1 IC50 / MMP-3 IC50`) is one quantity, not two, and is exempt.
+
 ### 3b. Each statement must stand on its own
 
 Every reasoning statement must be independently interpretable given the starting molecule and the
@@ -576,12 +666,46 @@ If the authors state a target, you may also set `objective_met` against it, with
 Some papers reach you from a PDF that dropped the micro sign, so every **uM** reads as **mM** — a
 thousand-fold error in the value, though the *direction* and any fold-change survive it untouched.
 
-If the paper shows no micro sign anywhere yet quotes concentrations in mM, record the values exactly
-as printed, add `"unit_suspect": true` to that outcome, and say so in its note. The same applies
-when the unit is **truncated or missing entirely** — a bare `u`, a bare `µ`, or a column header that
-has lost its unit. Record what is printed and flag it. Do not silently
-convert. `observed_direction` and `fold_change` stay usable either way, and they are what the
-training signal rests on.
+**v9.3.1 CHANGES THE SHAPE OF THIS RULE, because the old shape did not work.** v9.3 asked for the
+damaged unit verbatim plus an explanation in prose. Extractors did exactly that, and did it well: in
+both confirmed 1,000x cases (doc_98319, doc_73823) the note diagnoses the defect correctly and names
+the true reading. The machine-readable `units` field still said `mM` where the PDF meant uM. Of 556
+`unit_suspect` outcomes in the v9.3 run, **387 put a sentence in `units`** ("10-8 mol as printed; see
+the note"), 94 put the damaged unit itself ("mM", "Mg/mL", a bare "µ"), and **zero** carry a
+corrected machine-readable unit. A consumer parses `units`; it does not read notes.
+
+So the correction goes in the field, and the flag goes beside it:
+
+- **`units`** holds the **corrected** unit — the reading you believe is true. One unit. No sentence,
+  no "as printed", no "see the note", no two units joined by "for".
+- **`units_verbatim`** holds exactly what the packet printed.
+- **`unit_suspect: true`** whenever the two differ. A corrected unit **must** carry the flag, or the
+  uncertainty stops propagating to the export and the scorer, which both read it per outcome.
+- The note still explains **why** — what the packet printed, what evidence settles the true reading
+  (a footnote, an absent micro sign anywhere in the document, a value that is not physically
+  credible). That part of v9.3 was working and is unchanged.
+- `value_before` / `value_after` stay **exactly as printed**. Nothing is silently converted.
+
+The same applies when the unit is **truncated or missing entirely** — a bare `u`, a bare `µ`, a
+`Mg/mL` that means `µg/mL`, or a column header that has lost its unit. Correct it in `units`, print
+it in `units_verbatim`, flag it, explain it.
+
+**When the two values are not on the same scale, normalise beside the verbatim values.**
+doc_126343/e1/p8 keeps `0.892 ± 0.051 μM` and `864.1 nM`, each with its own printed unit, and leaves
+`units` empty. As transcription that is *correct*; as a machine record it is a 1,000x error waiting
+for the first consumer who reads two values against one empty unit. doc_52902/e2/p0 is the same
+defect with the units only in prose (0.083 μM → 12 nM, `units` empty), and doc_76255 and doc_98458
+write both units into the `units` field itself ("nM for an IC50, % for a displacement"). In all of
+these: keep `value_before`/`value_after` verbatim, put **one** unit in `units`, and give
+`value_before_normalised` and `value_after_normalised` as numbers in that unit.
+
+A value recorded with **no** `units` at all is always owed an explanation; 280 outcomes in the v9.3
+run are in that state.
+
+`observed_direction` and `fold_change` stay usable through all of this, and they are what the
+training signal rests on — but note that a unit defect surfaces *through* the sign more often than
+through the unit: doc_52902's 1,000x error is visible only because the record says `decrease` while
+the bare numbers rise 0.083 → 12.
 
 ### 9c-ter. Ranges printed as "e"
 
@@ -593,6 +717,12 @@ shows the other.
 If a value in your packet looks like `<number>e<number>`, treat it as a range: record no single
 value, set `value_suspect: true`, and say so in the note. Never record the digits on either side of
 the `e` as a measurement, and never read `121e123` as the label `121e`.
+
+**One exception, and the sign of the exponent is what separates them (v9.3.1).** `4.1e-4` and
+`6.2e+6` carry an explicit `+` or `-` and are ordinary scientific notation; `4.6e9.7` and `121e123`
+do not, and are damaged ranges. Record a signed-exponent value as the number it is — doc_9720 stores
+six outcomes as `4.1e-4 → 6.2e-6` with units M, and reading those as `4.1` and `6.2` inverts every
+one of their directions.
 
 ### 4d. When you can see the disagreement coming, record it
 
@@ -846,7 +976,8 @@ pair_basis:          explicit | stated_series | systematic
 pair_source:         prose | table
 source_remove:       firsthand | reported | reviewer_interpretation
 synthesis_status:    synthesized | proposed | unclear
-observed_direction:  increase | decrease | unchanged
+observed_direction:  increase | decrease | unchanged | not_determined
+observed_direction_basis: measured_values | author_qualitative
 desired_direction:   increase | decrease | unchanged
 objective_met_basis: author_stated | annotator_judgement
 decision_type:       property_optimization | mechanistic_probe | exploratory_sar | synthetic_feasibility | other | unclear
@@ -870,6 +1001,15 @@ Required, every pair: `before`, `after`, `change_quote`, `pair_evidence`, `inten
 `row_before`, `row_after`, the `column`, and the measurements as reported.
 Everything else is optional, and a null is a finding.
 
+Required, every outcome: `endpoint` (naming a measured quantity, rule 9c), `observed_direction`,
+`objective_met` (`null` is a valid answer). Conditionally required:
+`observed_direction_basis` (whenever `observed_direction` names a sign),
+`direction_quote` (when the basis is `author_qualitative`),
+`objective_met_basis` (when `objective_met` is set),
+`units_verbatim` **and** `unit_suspect: true` (when the printed unit is not the one in `units`),
+`value_before_normalised` and `value_after_normalised` (when the two printed values are not on the
+same scale), `column` (when `source` is `table`).
+
 ## Appendix B2 — what changed in v9.3.1 (production patch)
 
 Measured on the 120-submission validation run: 28 of 120 submissions failed the checker on first
@@ -885,6 +1025,23 @@ attempt (76.7% first-attempt pass), 65 recorded errors between them.
 | 9e | worked example: a borrowed MOTIVATION is still a FIRSTHAND decision (doc_16893/e4) | six independent auditors, episode-wide, reproduced on a second reading |
 | 9e | `stereo_class` gains `unverifiable` | the axis had no value for "the PDF cannot settle this" and would silently absorb guesses |
 | 12 | `no_change_reason` is about PAIRS; a reason-free episode WITH pairs needs none | the checker made rule 10b's own record a hard failure |
+
+The numerical axis (direction, units, values) was rebuilt in the same change, against the blinded
+200-pair audit: direction 15 wrong of 190 checkable (89.0% population-weighted, the weakest axis),
+units 8 of 149, values 1 of 148. Counts are from the v9.3 run export (100 papers / 3,021 pairs /
+5,081 outcomes), recomputed by `tests/test_v9_3_1_outcomes.py`; the semantics live in one place,
+`outcome_semantics.py`, which the checker imports.
+
+| rule | change | why, with the number |
+|---|---|---|
+| 9 | `observed_direction` gains `not_determined`; `observed_direction_basis` and `direction_quote` added | missing evidence and an author's explicit qualitative statement were indistinguishable: of 391 `unchanged` outcomes, 193 carry both value strings, 39 more an explicit comparison, 250 neither |
+| 9c | `endpoint` must name a measured quantity, not a quality | the direction-of-the-POTENCY substitution, invisible in the stored row, behind doc_57816/e15/p0, doc_122084/e3/p3 and doc_45103/e1/p0; 217 of 5,081 outcomes name no quantity at all |
+| 9c-quater | NEW: a stated tolerance for `unchanged` -- 1.20x on a ratio scale, 0.10 log units on a log scale, overlapping stated error bars overriding both | doc_13344/e0/p4 calls 1.12x "unchanged" and 1.23x "decrease" in ONE record; a08 found the same at -15% vs -19%. Retrospective catch: **zero** -- no v9.3 record calls a commensurable, uncensored, >1.20x change unchanged. Kept for what it makes decidable, not for what it caught |
+| 9c-quater | NEW: a direction may not rest on a prose hedge; goal interpretations go to `objective_met` | the audit's largest single group, 15 records over 12 papers (a06) |
+| 9c-quinquies | NEW: both values censored at the same bound -> `not_determined`; a one-sided bound decides only when it points away | 49 outcomes record `>20 -> >20` as `unchanged`, where all three signs are false |
+| 9c-sexies | NEW: one endpoint per outcome row | doc_45103/e1/p0 collapsed a rising Ki and a falling cellular column into one sign; the list form already works for 353 of 3,021 pairs (11.7%) |
+| 9c-bis | REWRITTEN: `units` holds the CORRECTED unit, `units_verbatim` the printed one, `unit_suspect` the flag; normalised numeric fields when the two values differ in scale | of 556 `unit_suspect` outcomes, 387 put a sentence in `units`, 94 the damaged unit, **0** a corrected machine-readable unit. In both confirmed 1,000x cases the prose diagnosis was right and the field was wrong |
+| 9c-ter | clarified: `e` is a damaged en dash only when the exponent is unsigned; `4.1e-4` is scientific notation | doc_9720 stores six outcomes as `4.1e-4 -> 6.2e-6` in M; dropping the exponent inverts every one of their directions |
 
 Checker defects fixed in the same change, all verified at source during the run, none of them a
 change to any rule: an exhaustive dash class so U+2212 ranges resolve (9 of the 65 errors); the

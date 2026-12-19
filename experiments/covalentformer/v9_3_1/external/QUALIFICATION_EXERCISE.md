@@ -152,7 +152,7 @@ there the order reading is correct. What is the only difference between the two 
 
 ## S9 — Quotes
 
-A record for a pair read from a table carries:
+A record for a pair read from a table carries exactly this and nothing else:
 
 ```
 "pair_source": "table",
@@ -168,11 +168,15 @@ and, in a different record from the same submission, an outcome quote reading
 
 where the page prints `IC50 values of 20 µM and 1.4 µM, respectively`.
 
-**(a)** What is wrong with the change quote? Name the consequence for us, not just the rule.
-**(b)** What are the two acceptable ways to handle a pair whose only evidence is a table row?
+**(a)** The change quote is not a sentence the paper printed. Under the current rules, is recording a
+table reading as the change quote allowed at all? What must the record declare, and what is the
+consequence **for us** if it does not?
+**(b)** List everything a table-derived record must carry so that someone else can reconstruct the
+comparison without you. There are five things and the record above has one and a half of them.
 **(c)** What is wrong with the outcome quote, and what is the correct form?
-**(d)** The same packet elsewhere prints `IC50 = 0.3e1.95` and a column header reading `mM` in a paper
-that shows no micro sign anywhere. For each, say what you record and which flag you set.
+**(d)** The same packet elsewhere prints `IC50 = 0.3e1.95`, and a column header reading `mM` in a
+paper that shows no micro sign anywhere. For each, say exactly what goes in which field, and which
+flag you set. Then say what you would do differently if the printed value were `4.1e-4`.
 
 ---
 

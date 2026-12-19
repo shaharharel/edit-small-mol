@@ -45,6 +45,13 @@ BASES = {'experimental_structure', 'model', 'sar_only', 'unclear'}
 EVIDENCE = {'prose_names_pair', 'table_row', 'series_member'}
 LINKS = {'explicit', 'paragraph_context', 'series_context', 'inferred', 'unsupported'}
 DIRS = {'increase', 'decrease', 'unchanged'}
+# v9.3.1, workstream B's direction vocabulary, mirrored here so Appendix A and the checker cannot
+# drift. `observed_direction` alone gains `not_determined`; `desired_direction` keeps the three.
+# NOTE: only the VOCABULARY is implemented here. The conditional obligations B's contract text
+# states for `observed_direction_basis` and `direction_quote` still need a checker rule, and this
+# file is workstream D's -- flagged to the lead rather than guessed at.
+OBS_DIRS = DIRS | {'not_determined'}
+OBS_DIR_BASIS = {'measured_values', 'author_qualitative'}
 MET_BASIS = {'author_stated', 'annotator_judgement'}
 SYNTH = {'synthesized', 'proposed', 'unclear'}
 SOURCE_REMOVE = {'firsthand', 'reported', 'reviewer_interpretation'}
@@ -93,7 +100,8 @@ ENUMS = {
     'pair_source': PAIR_SOURCE,
     'source_remove': SOURCE_REMOVE,
     'synthesis_status': SYNTH,
-    'observed_direction': DIRS,
+    'observed_direction': OBS_DIRS,
+    'observed_direction_basis': OBS_DIR_BASIS,
     'desired_direction': DIRS,
     'objective_met_basis': MET_BASIS,
     'decision_type': DECISION_TYPE,
@@ -680,10 +688,10 @@ def main():
                          'pair_source=table (rule 4b).' % w)
             if qk == 'table_transcription':
                 tr = (p.get('table_ref') or '').strip()
-                if not re.search(r'tables?\s*[0-9ivxIVX]', tr):
+                if not re.search(r'tables?\s*S?\s*[0-9ivx]', tr, re.I):
                     E.append('%s: change_quote_kind=table_transcription needs table_ref to name '
                              'the TABLE ("Table 3"), so the comparison can be found (rule 4b).' % w)
-                if not re.search(r'\b(?:p{1,2}\.?|pages?)\s*[0-9SseE]', tr):
+                if not re.search(r'\b(?:pp?\.?|pages?)\s*S?\s*[0-9]', tr, re.I):
                     E.append('%s: change_quote_kind=table_transcription needs the publication PAGE '
                              'in table_ref ("p. 4512, Table 3", or "p. S7" for supporting '
                              'information) -- a table number alone does not locate a table in a '
@@ -837,9 +845,13 @@ def main():
                 ow = '%s outcome %d' % (w, oi)
                 if not (o.get('endpoint') or '').strip():
                     E.append('%s: endpoint is required (rule 9).' % ow)
-                if o.get('observed_direction') not in DIRS:
+                if o.get('observed_direction') not in OBS_DIRS:
                     E.append('%s: observed_direction must be one of %s (rule 9).'
-                             % (ow, sorted(DIRS)))
+                             % (ow, sorted(OBS_DIRS)))
+                odb = o.get('observed_direction_basis')
+                if odb is not None and odb not in OBS_DIR_BASIS:
+                    E.append('%s: observed_direction_basis=%r is not one of %s (rule 9).'
+                             % (ow, odb, sorted(OBS_DIR_BASIS)))
                 if 'objective_met' not in o:
                     E.append('%s: objective_met is required; null is a valid answer (rule 9).' % ow)
                 elif o.get('objective_met') is not None and \

@@ -148,8 +148,33 @@ largest group — **a direction inferred from a prose hedge and recorded as `unc
 paper's numbers show a change.** Every confirmed instance sat on a paper whose table was missing from
 the text layer.
 
-**The rule that follows, and it is binding:** *no direction may rest on a hedge with no accompanying
-value.* If you have no number, record no direction and say why.
+**The rule that follows, and it is binding:** *no direction may rest on a prose hedge.* The current
+rules give you four things to record it with instead, and you should know all four before your first
+outcome row:
+
+| what you have | what you record |
+|---|---|
+| two numbers | the direction, basis **measured values** |
+| an explicit comparative sentence — "equipotent with 7", "comparable IC50 to 7", "2-fold less potent than 7" | the direction, basis **author-qualitative**, with that sentence in the direction-quote field |
+| a goal interpretation — "no further benefit", "retaining good activity", "above our targeted level" | the **objective-met** field with basis author-stated, and the note. **Never** the direction |
+| neither the numbers nor an author comparison | **`not_determined`** — which is honest, is not a reason to drop the pair, and is an **error** if decidable numbers are in fact in the record |
+
+And `unchanged` now has a stated tolerance, because an unstated one is arbitrary *and* invisible —
+one audited record called a 1.12x change "unchanged" and a 1.23x change "decrease" in the same row:
+
+- **ratio scale** (concentrations, times, rates, clearances, solubilities, percentages): the larger
+  value at most **1.20x** the smaller;
+- **log scale** (pIC50, pKi, logP, anything in log units): at most **0.10 log units**. A ratio test on
+  a p-metric is not conservative, it is **wrong** — a pKi moving 5.39 → 4.68 is a 1.15x *ratio* and a
+  5.1-fold loss;
+- **overlapping stated error bars override both**, at any separation, and the bars go in the note;
+- outside the band with no overlapping bars, `unchanged` is an **error**.
+
+Two more shapes that are not a direction at all. **Both values censored at the same bound** —
+`>20 → >20 µM` — means increase, decrease and unchanged are all three false: record `not_determined`
+and keep both printed bounds. A bound on **one** side decides only when it points **away** from the
+other value. And **two assays in one outcome row** is two rows: one audited record collapsed a rising
+enzyme Ki and a falling cellular value into a single sign.
 
 ---
 
@@ -226,6 +251,12 @@ activity"*.
 
 Stereochemistry was the **weakest axis in the audited corpus**, by the agreement of three independent
 auditors reaching it by different routes.
+
+**Two vocabularies are in play and they are not the same field.** The identity verdict says whether
+the structure is right; the stereochemistry class says *how* it is right or wrong — `match`,
+`representation`, `racemate_vs_enantiomer`, `contradicted`, `not_applicable`, or **`unverifiable`**
+where the source cannot settle the centre at all. Use the last one rather than guessing: an axis with
+no "cannot be settled" value silently absorbs guesses, and this one was added for that reason.
 
 **The identity vocabulary**, judged **separately for each endpoint** of a pair — a pair is fully
 verified only when both sides are:
