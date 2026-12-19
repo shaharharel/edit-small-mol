@@ -277,3 +277,76 @@ checker errors, zero isolation breaches) -- the last two being counts, not rates
 **Standing rule from here: no threshold is pre-registered without first checking it is resolvable at
 the planned sample size.** Three of mine were not, and all three were caught only because intervals
 were finally computed.
+
+---
+
+# AMENDMENT 4 — 2026-12-19: Amendment 3's statistics were wrong. Restated
+
+Amendment 3 is preserved above, unedited, as part of the amendment history. Two of its inferences do
+not hold, and the reviewer was right to reject them. **Both errors were mine and both were in the
+direction of making the criteria easier to pass.**
+
+## A4.1 — "overlapping confidence intervals" is NOT a test of generalisation
+Amendment 3 set the fresh-50 criterion as: PASS if its interval overlaps the existing-cohort v9.3
+interval. **That is not a test.** Two wide intervals overlap easily regardless of whether the
+underlying quantities are equal, so the criterion is passed by IMPRECISION -- the less data we
+collect, the more certainly we pass. It rewards exactly the wrong thing.
+
+**Restated:** the fresh-50 result is reported as an **estimate with its paper-clustered interval, and
+no pass/fail attached.** If an equivalence claim is ever wanted, it needs a pre-stated equivalence
+margin and a test against that margin (TOST or an interval wholly inside the margin) -- not overlap.
+No such margin is set here, so **no equivalence is claimed.** The fresh cohort's job is to show what
+v9.3 produces on papers nobody has studied; that is a description, not a hypothesis test.
+
+## A4.2 — "the upper bound moves down" is NOT a leakage pass condition
+Amendment 3 restated criterion 5 as: judged on whether the interval's upper bound falls relative to
+v9.2. **An upper bound can fall while the rate is unchanged or worse, purely from a narrower
+interval or a different sample.** As written the criterion is close to unfailable, which is the same
+defect I was trying to correct.
+
+**Restated:** leakage is reported as a **point estimate with its interval, before and after excluding
+degree-of-freedom-collapse pairs, with the number and share of pairs the exclusion removes.** The
+<=10% scientific target is **retained as a reference point, not as a gate the 100-paper run can
+settle** -- the v9.2 interval (5.1-19.8%) spans it, and no 100-paper result will resolve it either.
+Whether leakage is acceptable is a judgement to make on the reported estimate and its uncertainty,
+explicitly, and not one to launder through a threshold.
+
+## A4.3 — a variance decomposition is not a power calculation
+Amendment 3 argued that because 89% of variance is between papers, the paired design "rescues" the
+primary test. The decomposition is correct and the direction of the argument is right, but **it does
+not establish power.** Paired power depends on the variance of the per-paper DIFFERENCE between v9.2
+and v9.3, which cannot be known before v9.3 exists. Papers where both versions yield 0, or both
+yield 100%, contribute nothing to a paired comparison, and 53 of 60 papers sit at one extreme or the
+other.
+
+**Restated:** the paired existing-50 delta is the **primary reported result** -- median per-paper
+difference with a paper-clustered paired-bootstrap interval, plus the count of informative
+(discordant) papers, which is the real effective sample size. **No PASS threshold is pre-registered
+for it, because no honest power statement can be made in advance.** The result is reported with its
+interval and its discordant-pair count, and the scale-up decision is made on that evidence. If the
+interval is too wide to support a decision, the correct conclusion is "underpowered at 50 papers",
+reported as such -- not a pass.
+
+## A4.4 — value-column recall was reported without its condition
+I reported "value-column recall 1.00 (13/13)" as a headline. **It is conditional on the table having
+been recovered at all**: only 13 of 100 benchmark tables were recovered as structured objects, so the
+honest statement is "of the 13 tables recovered, all 13 retained their value column", against an
+existence recall of 0.13. **Numerical CORRECTNESS of recovered values has not been measured** beyond
+a single spot-check. It is now part of the 200-pair joint audit, verified against the source PDFs.
+
+## A4.5 — the scientific targets are retained as reference points
+The original targets (criteria 1-11 in the pre-registration) stay in the report as reference points
+with uncertainty shown against each. What changes is that **a target is no longer treated as a gate
+where the measurement cannot resolve it.** Criteria 9 and 10 (zero checker errors, zero isolation
+breaches) remain true gates: they are counts, not rates, and a single breach is decidable.
+
+## A4.6 — identical quality definitions on both sides, verified
+v9.2 and v9.3 must be scored by **the same code path on the same definitions.** This is checkable and
+will be checked: `score_all.py` recomputes the v9.2 figures from the frozen verdict files, and a test
+already asserts it reconciles with E46 to 0.1pp. The v9.3 run must go through that same function,
+with applicability included in eligibility on BOTH sides -- which requires the retrospective v9.2
+applicability measurement (E47/E47-bis) to be joined to the v9.2 cohort before any comparison is
+reported.
+
+**Standing rule, extending Amendment 3's:** no criterion is pre-registered unless it can be FAILED by
+a plausible result. Three of mine could not be.

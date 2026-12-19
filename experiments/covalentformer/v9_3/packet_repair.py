@@ -55,6 +55,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+if HERE not in sys.path:                     # importable as a module as well as runnable
+    sys.path.insert(0, HERE)
+import table_merge                                                   # noqa: E402
+
 # ---------------------------------------------------------------------------------------------
 # 1. FURNITURE: watermarks and running heads
 # ---------------------------------------------------------------------------------------------
@@ -159,8 +163,16 @@ def _unbalanced_open(m, txt):
 
 RULES = [
     # --- unconditionally safe: the character has no legitimate reading in this corpus -----------
-    ('ctrl_byte_to_endash', re.compile(r'[\x01-\x08\x0b\x0c\x0e-\x1f]'), '–', None,
-     'control byte is the dropped en dash'),
+    # MEASURED, and why this is not one rule: the control bytes are a PER-PAPER font symbol map,
+    # not one lost character. Over the 100 packets they stand for the degree sign (350 of 805,
+    # always before a C), and ALSO for an accented e (Politecnico), a minus sign, a
+    # multiplication sign, alpha, beta and phi -- in the same cohort. The first version rewrote
+    # every one as an en dash, turning "90 degrees C" into "90 -C" and beta-cyclodextrin into
+    # "--cyclodextrin". Only the degree reading has a tight enough gate; the rest are flagged.
+    ('ctrl_byte_degree',
+     re.compile(r'(?<=\d)([ \t]*)[\x01-\x08\x0b\x0c\x0e-\x1f][ \t]*(?=C\b)'),
+     r'\1°', None,
+     'a control byte before C after a number is the lost degree sign'),
     ('thorn_to_plus', re.compile(r'þ'), '+', None,
      'thorn never occurs in English med-chem prose'),
     ('vulgar_quarter_to_equals', re.compile(r'(?<=[\sA-Za-z0-9\)])¼(?=[\s\d])'), '=', None,
@@ -182,14 +194,16 @@ RULES = [
     ('middot_to_times',
      re.compile(r'(?<=\d)\s*·\s*(?=10\s*[-−–]?\s*\d)'), ' × ', None,
      'middle dot before a power of ten is a mojibaked multiplication sign'),
-    ('ge_le_before_value',
-     re.compile(r'(?<=[\s(])([ge])\s(\d+(?:[.,]\d+)?)(\s*(?:nM|µM|uM|mM|pM|%|nm|h|min))'),
-     None, None, 'bare g/e before a measured value is a mojibaked >=/<='),
+    # REMOVED after auditing its own output. All 4 firings on the cohort were WRONG: in "lead
+    # tetraacetate (4.85 g, 95%, 10.4 mmol)" the g is GRAMS, and the rule turned a reagent mass
+    # and a yield into "4.85 >= 95%". A mass followed by a percentage yield has exactly the
+    # shape the gate looked for, so no tightening is available: >= and <= are reported by the
+    # bare_g_or_e_inequality flag and never rewritten.
     ('arrow_between_labels',
      re.compile(r'(?<=[\s(])(\d{1,3}[a-z]{0,2})\s+f\s+(\d{1,3}[a-z]{0,2})(?=[\s,.)])'),
      r'\1 → \2', None, 'a bare f between two compound labels is a mojibaked reaction arrow'),
     ('prime_zero',
-     re.compile(r'(?<=\d)\s0(?=\s*[-‐-―]\s*[A-Za-z])'), '′', None,
+     re.compile(r'(?<=\d)[ \t]0(?=[ \t]*[-‐-―][ \t]*[A-Za-z])'), '′', None,
      'a detached 0 before a hyphen-letter is a mojibaked prime'),
     ('superscript_power_of_ten',
      re.compile(r'\b10\s*[-−]\s*(\d{1,2}(?:\.\d+)?)\s*(?=M\b)'), r'10^-\1 ', None,
@@ -204,15 +218,15 @@ RULES = [
 ]
 
 
-def _ge_le_repl(m):
-    return ('≥' if m.group(1) == 'g' else '≤') + ' ' + m.group(2) + m.group(3)
-
-
-RULE_REPL = {'ge_le_before_value': _ge_le_repl}
+RULE_REPL = {}
 
 # --- FLAG ONLY. No gate exists that separates the damaged reading from a legitimate one, so
 # these are reported with their offsets and never rewritten. -------------------------------------
 FLAG_ONLY = [
+    ('ctrl_byte_unresolved', re.compile(r'[\x01-\x08\x0b\x0c\x0e-\x1f]'),
+     'a control byte whose glyph this paper\'s font map does not pin down: readings MEASURED '
+     'across this cohort include the degree sign, a minus sign, a multiplication sign, an '
+     'accented e, alpha, beta and phi, so it is left in place rather than guessed'),
     ('ambiguous_molarity_pM', re.compile(r'(?<![\w.])pM\b'),
      'pM may be a real picomolar or a microM whose micro sign was dropped'),
     ('ambiguous_molarity_mM', re.compile(r'(?<![\w.])mM\b'),
@@ -278,6 +292,21 @@ FUSED_LABEL = re.compile(r'\b(compounds|analogues|analogs|derivatives|examples|e
 RANGE_CONTEXT = re.compile(r'(range|between|from|varied|spanning|L/h/kg|mL/min|%|nM|µM|uM|'
                            r'mM|h\b|fold)', re.I)
 
+# A dotted numeral is far more often a version, an EC number, a grant, a date, a beamline or a
+# software/PDB identifier than a range whose en dash was dropped. MEASURED on the 100 packets:
+# of 95 raw FUSED_NUM hits these account for the large majority, so the raw count is NOT a
+# damage estimate and is reported separately from the in-context one.
+NOT_A_RANGE = re.compile(
+    r'(version|v\.?\s*\d|\bEC\s|\bMIM|grant|beamline|Prism|SYBYL|Schr\u00f6dinger|DIALS|'
+    r'HKL\d|PyMOL|Glide|Maestro|AMBER|GROMACS|PDB|CCDC|ISBN|doi|agreement|\bno\.\s*\d)', re.I)
+VERSIONY = re.compile(r'^\d{1,2}(\.\d{1,3}){2,}$')      # 1.7.6.4, 9.0.2, 3.2.1.45
+
+# A fused decimal inside an NMR shift list is a LOST SEPARATOR, not a lost en dash:
+# "126.4, 125.3, 113.2106.1, 93.5" is 113.2 and 106.1 with the comma gone. Every fused
+# decimal this cohort actually contains is of this kind, so it gets its own label rather
+# than being counted as range damage it is not.
+NMR_CONTEXT = re.compile(r'(NMR|\u03b4\s|ppm|CDCl3|DMSO|MHz)', re.I)
+
 
 def split_fused_number(tok):
     """Candidate splits of a fused numeric range. -> list of (left, right, confidence, why)."""
@@ -324,35 +353,48 @@ def find_fused_ranges(txt, labels):
     for m in FUSED_NUM.finditer(txt):
         tok = m.group(1)
         ctx = txt[max(0, m.start() - 60):m.end() + 60].replace('\n', ' ')
-        cands = split_fused_number(tok)
+        nmr = bool(NMR_CONTEXT.search(ctx))
+        excluded = bool(NOT_A_RANGE.search(ctx)) or bool(VERSIONY.match(tok))
+        cands = [] if excluded else split_fused_number(tok)
         strong = [c for c in cands if c['confidence'] == 'strong']
-        out.append({'kind': 'fused_numeric_range', 'offset': m.start(), 'text': tok,
+        out.append({'kind': ('fused_nmr_shift_list' if (nmr and not excluded)
+                             else 'fused_numeric_range'),
+                    'offset': m.start(), 'text': tok,
                     'context': ctx, 'candidates': cands,
-                    'resolution': ('unique_strong_split' if len(strong) == 1
+                    'excluded_as_identifier': excluded,
+                    'separator_lost': ('comma, inside an NMR shift list' if nmr else None),
+                    'resolution': ('excluded: reads as a version or identifier, not a range'
+                                   if excluded else
+                                   'unique_strong_split' if len(strong) == 1
                                    else 'ambiguous: %d candidate splits' % len(cands)),
-                    'suggested': (strong[0]['left'] + '–' + strong[0]['right'])
-                                 if len(strong) == 1 else None,
-                    'in_measurement_context': bool(RANGE_CONTEXT.search(ctx))})
+                    'suggested': (strong[0]['left'] + '\u2013' + strong[0]['right'])
+                                 if (len(strong) == 1 and not excluded) else None,
+                    'in_measurement_context': (bool(RANGE_CONTEXT.search(ctx))
+                                               and not excluded)})
     for m in FUSED_LABEL.finditer(txt):
         digits = m.group(2)
+        # THE DECISIVE TEST, and why the first version of this detector was useless: `compounds
+        # 37` in "compounds 37 and 38" is no fusion at all -- 37 is a label the paper uses. A
+        # dropped en dash leaves a number the paper does NOT use as a label whose two halves it
+        # does. Ungated, this reported 204 hits of which essentially none were fusions.
+        if digits in labset:
+            continue
         ctx = txt[max(0, m.start() - 60):m.end() + 60].replace('\n', ' ')
         splits = []
         for i in range(1, len(digits)):
             a, b = digits[:i], digits[i:]
             if a in labset and b in labset and int(a) < int(b):
-                splits.append({'left': a, 'right': b,
-                               'confidence': 'strong' if digits not in labset else 'medium',
-                               'why': ('both endpoints are known labels'
-                                       + ('' if digits not in labset
-                                          else '; but the fused form is ALSO a known label'))})
-        strong = [s for s in splits if s['confidence'] == 'strong']
+                splits.append({'left': a, 'right': b, 'confidence': 'strong',
+                               'why': 'the fused form is not a label of this paper; both '
+                                      'halves are'})
+        strong = [x for x in splits if x['confidence'] == 'strong']
         out.append({'kind': 'fused_label_range', 'offset': m.start(),
                     'text': m.group(0), 'context': ctx, 'candidates': splits,
-                    'fused_form_is_a_known_label': digits in labset,
+                    'fused_form_is_a_known_label': False,
                     'resolution': ('unique_strong_split' if len(strong) == 1
                                    else 'ambiguous: %d candidate splits' % len(splits)),
-                    'suggested': ('%s %s–%s' % (m.group(1), strong[0]['left'],
-                                                     strong[0]['right']))
+                    'suggested': ('%s %s\u2013%s' % (m.group(1), strong[0]['left'],
+                                                      strong[0]['right']))
                                  if len(strong) == 1 else None})
     return out
 
@@ -442,8 +484,12 @@ def extract_text(path):
 # "Table of contents" into a caption for table "".
 ROMAN = r'(?:X{1,3}(?:IX|IV|VI{0,3}|I{1,3})?|IX|IV|VI{0,3}|I{1,3})'
 # A CAPTION, not a mention. Journal captions start their line; a prose cross-reference does not.
+# The line start is what separates a caption from a prose cross-reference; the title's own first
+# character must NOT be constrained. Requiring an uppercase letter there threw away real
+# captions whose title begins lowercase -- "Table 1. pIC50 Data for All Compounds" cost
+# doc_107281 its only table, and the shape recurs with cis-, trans-, n- and alpha- titles.
 CAPTION_LINE = re.compile(r'^[ \t]*Table[ \t]+(\d{1,2}|%s)\b[ \t]*(\(continued\s*\)?)?'
-                          r'[.:–—]?[ \t]*(?:$|[A-Zµ\d\(])' % ROMAN)
+                          r'[.:–—]?[ \t]*' % ROMAN)
 CAPTION_ANY = re.compile(r'\bTable[ \t]+(\d{1,2}|%s)\b' % ROMAN)
 ENDER_LINE = re.compile(r'^[ \t]*(Table[ \t]+(?:\d{1,2}|%s)|Figure[ \t]+\d|Fig\.[ \t]*\d|'
                         r'Scheme[ \t]+(?:\d{1,2}|%s)|Chart[ \t]+\d)\b' % (ROMAN, ROMAN))
@@ -589,6 +635,9 @@ def grid_quality(tab):
 # and footnote rows. 'score' wins, so prose contamination is REPORTED instead of penalised.
 SELECT = grid_score
 
+# Which uncovered v9.2 tables are carried alongside the rebuild. See table_merge.keep_policy.
+KEEP_POLICY = 'usable'
+
 
 def build_grid(rws, xa, xb):
     """Try several gutter thresholds and keep the grid that reads most like a table."""
@@ -668,6 +717,7 @@ def recover_tables(path):
     doc = fitz.open(path)
     out = []
     announced, image_only, recovered_roman = set(), [], 0
+    n_side_by_side = 0
     try:
         for pno, page in enumerate(doc):
             ptxt = page.get_text()
@@ -755,17 +805,31 @@ def recover_tables(path):
                     continue
                 if not num.isdigit():
                     recovered_roman += 1
-                out.append({'table': num,
-                            'table_number': int(num) if num.isdigit() else roman_to_int(num),
-                            'page': pno + 1, 'full_width': full,
-                            'continuation': is_cont,
-                            'n_rows': len(tab),
-                            'n_cols': max((len(r) for r in tab), default=0),
-                            'rows': tab})
+                # TWO TABLES UNDER ONE CAPTION. v9/reconstruct_tables.py split a grid whose
+                # header repeats a compound-label word; this rebuild did not, so three of
+                # doc_126152's regions arrived as one object where the v9.2 packet had two, and
+                # every right-hand compound was pairing with a left-hand potency. Reinstated.
+                halves = table_merge.split_side_by_side(tab, score=grid_score)
+                if len(halves) > 1:
+                    n_side_by_side += 1
+                for hi, half in enumerate(halves):
+                    half = [r for r in half if any(c.strip() for c in r)]
+                    if not half:
+                        continue
+                    out.append({'table': num,
+                                'table_number': int(num) if num.isdigit()
+                                else roman_to_int(num),
+                                'page': pno + 1, 'full_width': full,
+                                'continuation': is_cont,
+                                'half': hi if len(halves) > 1 else None,
+                                'n_rows': len(half),
+                                'n_cols': max((len(r) for r in half), default=0),
+                                'rows': half})
     finally:
         doc.close()
     return out, {'tables_announced': len(announced),
                  'regions_built': len(out),
+                 'side_by_side_regions_split': n_side_by_side,
                  'roman_numeral_tables_recovered': recovered_roman,
                  'image_only_tables': image_only,
                  'n_image_only_tables': len(image_only)}
@@ -797,6 +861,58 @@ def repair_cells(tables):
 
 
 # --- classification, used identically on the old and the new packets ---------------------------
+
+def drop_prose_rows(tables):
+    """Remove rows that are PURELY body prose, keeping them on the table for audit.
+
+    A row every one of whose non-empty cells is a prose cell, and which carries no compound
+    label, is the neighbouring paragraph bleeding into the grid. It is removed from `rows` and
+    kept verbatim in `rows_dropped_as_prose`, so nothing is destroyed and the decision is
+    reviewable. A mixed row -- prose in one cell, a label or a value in another -- is KEPT,
+    because a footnote attached to a data row is part of the table.
+    """
+    n = 0
+    for t in tables:
+        keep, dropped = [], []
+        for r in t['rows']:
+            ne = [c for c in r if c and c.strip()]
+            if (ne and all(PROSE_CELL.match(c.strip()) for c in ne)
+                    and not any(LABEL_CELL.match(c.strip()) for c in ne)):
+                dropped.append(r)
+                continue
+            keep.append(r)
+        if dropped and keep:
+            t['rows'] = keep
+            t['n_rows'] = len(keep)
+            t['rows_dropped_as_prose'] = dropped
+            n += len(dropped)
+    return n
+
+
+def clean_original_table(rows):
+    """Apply the repair's own cleanups to a table kept from the v9.2 packet.
+
+    An original table is only kept when the rebuild did not cover it, so it arrives carrying the
+    damage the rebuild exists to remove: watermark shards in its cells, `(` for plus-minus, `)`
+    for `=`. Re-running the SAME gated rules on it is what keeps the cohort's watermark-bearing
+    count at 0 and its mojibake fixes uniform -- a kept original must not be a second, dirtier
+    schema inside the same packet.
+
+    Rows removed here (pure-prose rows, all-watermark rows) stay reachable verbatim in the
+    packet's `tables_original`, so nothing is destroyed. Reverting the cleanup when it would
+    demote the table out of `usable` is the caller's job (table_merge._adopt).
+    """
+    rows = [[(c or '').strip() for c in r] for r in rows]
+    rows = [r for r in rows
+            if any(r) and not all(not c or WATERMARK_CELL.match(c) for c in r)]
+    rows = [[('' if (c and WATERMARK_CELL.match(c) and not LABEL_CELL.match(c)) else c)
+             for c in r] for r in rows]
+    rows = [r for r in rows if any(c.strip() for c in r)]
+    holder = [{'rows': rows}]
+    repair_cells(holder)
+    drop_prose_rows(holder)
+    return holder[0]['rows']
+
 
 def classify_table(rows):
     cs = [c for r in rows for c in r if c and c.strip()]
@@ -895,23 +1011,42 @@ def index_pdfs(root):
     return idx
 
 
+def per_packet_usable(rows_list):
+    return sum(1 for r in rows_list if classify_table(r) == 'usable')
+
+
 def repair_one(task, pdf_path, apply_ranges=False):
     txt, tstats = extract_text(pdf_path)
     txt, applied, flags = restore_unicode(txt)
     tables, tabstats = recover_tables(pdf_path)
+    n_prose_dropped = drop_prose_rows(tables)
     n_cell_fix, cell_rules = repair_cells(tables)
+
+    # PER-TABLE SELECTION against the v9.2 packet. The rebuild is a large net gain but it is not
+    # uniformly a gain: measured over the cohort, 12 packets came out with fewer usable tables
+    # than they went in with. The regression is at TABLE granularity -- doc_126152 gains three
+    # and loses two in the same packet -- so the choice is made per table, never per packet, and
+    # the pre-repair list is preserved whatever the choice (see table_merge).
+    old_tables = task.get('tables') or []
+    merged, selection = table_merge.merge_tables(
+        old_tables, tables, classify_table,
+        is_label=lambda c: bool(LABEL_CELL.match(c)),
+        is_watermark=lambda c: bool(WATERMARK_CELL.match(c)),
+        is_prose=lambda c: bool(PROSE_CELL.match(c)),
+        clean=clean_original_table, keep=table_merge.keep_policy(KEEP_POLICY))
     # Labels first: a fused plural range is resolved by asking whether BOTH endpoints are labels
     # this paper uses, and the ChEMBL list alone is missing exactly the low-numbered parents that
     # a range like `compounds 13` tends to start at.
-    labs = mine_labels(txt, tables, task.get('compound_labels') or [])
+    labs = mine_labels(txt, merged, task.get('compound_labels') or [])
     known = list(task.get('compound_labels') or []) + [m['label'] for m in labs['mined_labels']]
     ranges = find_fused_ranges(txt, known)
     if apply_ranges:
         txt, more = apply_unique_ranges(txt, ranges)
         applied += more
 
-    old_rows = [t['rows'] for t in (task.get('tables') or [])]
+    old_rows = [t['rows'] for t in old_tables]
     new_rows = [t['rows'] for t in tables]
+    mrg_rows = [t['rows'] for t in merged]
     per_packet = {
         'task_id': task['task_id'], 'doi': task.get('doi'),
         'text': {
@@ -928,7 +1063,18 @@ def repair_one(task, pdf_path, apply_ranges=False):
             **tstats,
         },
         'ranges': {
-            'fused_numeric': sum(1 for r in ranges if r['kind'] == 'fused_numeric_range'),
+            'fused_numeric_raw_hits': sum(1 for r in ranges
+                                          if r['kind'] == 'fused_numeric_range'),
+            'fused_numeric_excluded_as_identifier': sum(
+                1 for r in ranges if r['kind'] == 'fused_numeric_range'
+                and r['excluded_as_identifier']),
+            'fused_numeric': sum(1 for r in ranges if r['kind'] == 'fused_numeric_range'
+                                 and not r['excluded_as_identifier']),
+            'fused_numeric_in_measurement_context': sum(
+                1 for r in ranges if r['kind'] == 'fused_numeric_range'
+                and r['in_measurement_context']),
+            'fused_nmr_shift_list': sum(1 for r in ranges
+                                        if r['kind'] == 'fused_nmr_shift_list'),
             'fused_numeric_unique_split': sum(
                 1 for r in ranges if r['kind'] == 'fused_numeric_range'
                 and r['resolution'] == 'unique_strong_split'),
@@ -939,17 +1085,36 @@ def repair_one(task, pdf_path, apply_ranges=False):
             'applied_in_text': bool(apply_ranges),
         },
         'tables': {
-            'n_old': len(old_rows), 'n_new': len(new_rows),
+            # _old = the frozen v9.2 packet; _new = this rebuild alone; _merged = WHAT SHIPS,
+            # i.e. the rebuild plus every original table the rebuild did not cover. The guard is
+            # merged-vs-old; _new is reported so the rebuild's own gains stay visible.
+            'n_old': len(old_rows), 'n_new': len(new_rows), 'n_merged': len(mrg_rows),
             'class_old': dict(collections.Counter(classify_table(r) for r in old_rows)),
             'class_new': dict(collections.Counter(classify_table(r) for r in new_rows)),
+            'class_merged': dict(collections.Counter(classify_table(r) for r in mrg_rows)),
+            'usable_old': sum(1 for r in old_rows if classify_table(r) == 'usable'),
+            'usable_new': sum(1 for r in new_rows if classify_table(r) == 'usable'),
+            'usable_merged': sum(1 for r in mrg_rows if classify_table(r) == 'usable'),
+            'kept_from_original': sum(1 for t in merged if t['source'] == 'original'),
+            'kept_unique_content': sum(1 for t in merged
+                                       if t.get('selection_reason') == 'original_unique_content'),
+            'kept_for_count_parity': sum(1 for t in merged
+                                         if t.get('selection_reason') == 'original_count_parity'),
+            'cleaning_reverted': sum(1 for t in merged if t.get('cleaning_reverted')),
+            'selection': selection,
             'watermark_tables_old': sum(1 for r in old_rows if table_has_watermark(r)),
             'watermark_tables_new': sum(1 for r in new_rows if table_has_watermark(r)),
+            'watermark_tables_merged': sum(1 for r in mrg_rows if table_has_watermark(r)),
             'label_rows_old': sum(table_label_rows(r) for r in old_rows),
             'label_rows_new': sum(table_label_rows(r) for r in new_rows),
+            'label_rows_merged': sum(table_label_rows(r) for r in mrg_rows),
             'prose_rows_old': sum(table_prose_rows(r) for r in old_rows),
             'prose_rows_new': sum(table_prose_rows(r) for r in new_rows),
+            'prose_rows_merged': sum(table_prose_rows(r) for r in mrg_rows),
             'prose_contaminated_old': sum(1 for r in old_rows if table_prose_rows(r) >= 2),
             'prose_contaminated_new': sum(1 for r in new_rows if table_prose_rows(r) >= 2),
+            'prose_contaminated_merged': sum(1 for r in mrg_rows if table_prose_rows(r) >= 2),
+            'prose_rows_dropped': n_prose_dropped,
             'cell_substitutions': n_cell_fix,
             'cell_substitutions_by_rule': cell_rules,
             **{k: v for k, v in tabstats.items() if k != 'image_only_tables'},
@@ -960,8 +1125,26 @@ def repair_one(task, pdf_path, apply_ranges=False):
 
     out = dict(task)
     out['paper_text'] = txt
-    out['tables'] = tables
-    out['n_tables'] = len(tables)
+    out['tables'] = merged
+    out['n_tables'] = len(merged)
+    # THE PRE-REPAIR TABLES, VERBATIM. Kept on every packet whatever the selection decided, so
+    # no table that was once usable is ever unreachable to a reviewer -- including the ones the
+    # selection judged superseded, and including the rows the cleanup removed from a kept table.
+    out['tables_original'] = old_tables
+    out['n_tables_original'] = len(old_tables)
+    out['tables_rebuilt_only'] = len(tables)
+    out['table_selection'] = {
+        'rule': ('tables = every rebuilt table, plus every v9.2 table whose data cells the '
+                 'rebuild does not cover (coverage < %.2f of the original\'s non-furniture '
+                 'cells), plus any further v9.2 usable table needed to keep the packet from '
+                 'ending with fewer usable tables than it started with. Each table carries '
+                 'source / selection_reason / content_coverage_by_repair / classification.'
+                 % table_merge.COVER_T),
+        'usable_original': per_packet_usable(old_rows),
+        'usable_rebuilt': per_packet_usable(new_rows),
+        'usable_shipped': per_packet_usable(mrg_rows),
+        'decisions': selection,
+    }
     out['compound_labels_mined'] = [m['label'] for m in labs['mined_labels']]
     out['compound_labels_mined_detail'] = labs['mined_labels']
     out['repair'] = {
@@ -984,6 +1167,17 @@ def main():
     ap.add_argument('--pdf-root', default='~/Documents/github/paper_extract')
     ap.add_argument('--out', default='data/v9_3_packets_repaired/tasks')
     ap.add_argument('--report', default='data/v9_3_applicability/packet_repair_report.json')
+    ap.add_argument('--guard-report',
+                    default='data/v9_3_applicability/packet_regression_guard.json')
+    ap.add_argument('--keep-original', choices=('usable', 'usable+lost', 'any', 'none'),
+                    default='usable',
+                    help='which UNCOVERED v9.2 tables are carried into `tables` (see '
+                         'table_merge.keep_policy); measured, not guessed')
+    ap.add_argument('--no-benchmark', action='store_true',
+                    help='skip scoring the shipped cohort against packet_benchmark.py')
+    ap.add_argument('--allow-table-regression', action='store_true',
+                    help='do not use: suppresses the non-zero exit on a packet that lost usable '
+                         'tables. Present only so the regression can be MEASURED on demand.')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--select', choices=('score', 'quality'), default='score',
                     help='width-selection score: label rows less a prose penalty, or label rows')
@@ -994,7 +1188,8 @@ def main():
     if os.path.abspath(a.out).rstrip('/').endswith('v9_repr100/tasks'):
         sys.exit('refusing to write into the frozen v9.2 cohort')
 
-    global SELECT
+    global SELECT, KEEP_POLICY
+    KEEP_POLICY = a.keep_original
     SELECT = grid_quality if a.select == 'quality' else grid_score
 
     idx = index_pdfs(a.pdf_root)
@@ -1069,6 +1264,7 @@ def main():
             'prose_contaminated_new': sum(p['tables']['prose_contaminated_new'] for p in per),
             'roman_numeral_tables_recovered': sum(
                 p['tables']['roman_numeral_tables_recovered'] for p in per),
+            'prose_rows_dropped': sum(p['tables']['prose_rows_dropped'] for p in per),
             'cell_substitutions': sum(p['tables']['cell_substitutions'] for p in per),
             'cell_substitutions_by_rule': dict(sum(
                 (collections.Counter(p['tables']['cell_substitutions_by_rule']) for p in per),
@@ -1076,6 +1272,19 @@ def main():
             'image_only_tables': sum(p['tables']['n_image_only_tables'] for p in per),
             'image_only_papers': sorted(p['task_id'] for p in per
                                         if p['tables']['n_image_only_tables']),
+            'objects_merged': sum(p['tables']['n_merged'] for p in per),
+            'class_merged': {k: tsum('class_merged', k)
+                             for k in ('empty', 'fragment', 'collapsed', 'usable')},
+            'usable_merged': tsum('class_merged', 'usable'),
+            'watermark_bearing_merged': sum(p['tables']['watermark_tables_merged'] for p in per),
+            'label_rows_merged': sum(p['tables']['label_rows_merged'] for p in per),
+            'prose_contaminated_merged': sum(p['tables']['prose_contaminated_merged']
+                                             for p in per),
+            'kept_from_original': sum(p['tables']['kept_from_original'] for p in per),
+            'kept_unique_content': sum(p['tables']['kept_unique_content'] for p in per),
+            'kept_for_count_parity': sum(p['tables']['kept_for_count_parity'] for p in per),
+            'side_by_side_regions_split': sum(
+                p['tables'].get('side_by_side_regions_split', 0) for p in per),
         },
         'text': {
             'unicode_substitutions': sum(p['text']['unicode_substitutions'] for p in per),
@@ -1093,7 +1302,13 @@ def main():
             'chars_new': sum(p['text']['chars_new'] for p in per),
         },
         'ranges': {
+            'fused_numeric_raw_hits': sum(p['ranges']['fused_numeric_raw_hits'] for p in per),
+            'fused_numeric_excluded_as_identifier': sum(
+                p['ranges']['fused_numeric_excluded_as_identifier'] for p in per),
             'fused_numeric': sum(p['ranges']['fused_numeric'] for p in per),
+            'fused_numeric_in_measurement_context': sum(
+                p['ranges']['fused_numeric_in_measurement_context'] for p in per),
+            'fused_nmr_shift_list': sum(p['ranges']['fused_nmr_shift_list'] for p in per),
             'fused_numeric_unique_split': sum(p['ranges']['fused_numeric_unique_split']
                                               for p in per),
             'fused_label': sum(p['ranges']['fused_label'] for p in per),
@@ -1110,6 +1325,127 @@ def main():
     }
     json.dump(report, open(a.report, 'w'), indent=1)
 
+    # --- THE HARD GUARD -----------------------------------------------------------------------
+    # A packet is evidence handed to an extractor who cannot see the PDF behind it, so a packet
+    # that ends with fewer usable tables than it started with is not an acceptable trade for a
+    # cohort-level gain: the extractor cannot know a table is missing. This exits non-zero and
+    # names the papers, so a regression cannot ship by being merely reported.
+    regressions = [
+        {'task_id': p['task_id'],
+         'usable_original': p['tables']['usable_old'],
+         'usable_rebuilt': p['tables']['usable_new'],
+         'usable_shipped': p['tables']['usable_merged']}
+        for p in per if p['tables']['usable_merged'] < p['tables']['usable_old']]
+    rebuild_only = [
+        {'task_id': p['task_id'], 'usable_original': p['tables']['usable_old'],
+         'usable_rebuilt': p['tables']['usable_new'],
+         'usable_shipped': p['tables']['usable_merged']}
+        for p in per if p['tables']['usable_new'] < p['tables']['usable_old']]
+    # every v9.2 usable table that was NOT carried into `tables`: how much of it the rebuild
+    # covers is the only thing standing behind calling it superseded
+    dropped = []
+    for p in per:
+        for d in p['tables']['selection']:
+            if (d['classification_original'] == 'usable'
+                    and d['decision'] == 'superseded_by_repair'):
+                dropped.append({'task_id': p['task_id'], 'table': d['table'],
+                                'page': d['page'], 'coverage_by_repair': d['coverage_by_repair'],
+                                'n_data_cells': d['n_data_cells']})
+    guard = {
+        'generated': '2026-12-19',
+        'script': 'experiments/covalentformer/v9_3/packet_repair.py',
+        'module': 'experiments/covalentformer/v9_3/table_merge.py',
+        'source_cohort': a.tasks, 'shipped_cohort': a.out, 'n_packets': len(per),
+        'usable_definition': report['stub_definition'],
+        'keep_policy': a.keep_original,
+        'coverage_threshold': table_merge.COVER_T,
+        'guard': {
+            'rule': ('no packet may ship with fewer usable tables than the frozen v9.2 packet '
+                     'held; violation = non-zero exit, papers named'),
+            'n_packets_losing_usable_tables': len(regressions),
+            'packets_losing_usable_tables': regressions,
+            'passed': not regressions,
+        },
+        'rebuild_without_selection': {
+            'note': ('what the rebuild alone would have shipped -- the regression this guard '
+                     'exists to remove'),
+            'n_packets_losing_usable_tables': len(rebuild_only),
+            'packets_losing_usable_tables': rebuild_only,
+        },
+        'totals': {
+            'objects_original': old_n, 'objects_rebuilt': new_n,
+            'objects_shipped': report['tables']['objects_merged'],
+            'usable_original': report['tables']['usable_old'],
+            'usable_rebuilt': report['tables']['usable_new'],
+            'usable_shipped': report['tables']['usable_merged'],
+            'watermark_bearing_original': report['tables']['watermark_bearing_old'],
+            'watermark_bearing_rebuilt': report['tables']['watermark_bearing_new'],
+            'watermark_bearing_shipped': report['tables']['watermark_bearing_merged'],
+            'label_rows_original': report['tables']['label_rows_old'],
+            'label_rows_shipped': report['tables']['label_rows_merged'],
+            'packets_with_zero_tables_original':
+                report['tables']['packets_with_zero_tables_old'],
+            'packets_with_zero_tables_shipped':
+                sum(1 for p in per if p['tables']['n_merged'] == 0),
+            'packets_rescued_from_zero': report['tables']['packets_rescued_from_zero'],
+            'kept_from_original': report['tables']['kept_from_original'],
+            'kept_unique_content': report['tables']['kept_unique_content'],
+            'kept_for_count_parity': report['tables']['kept_for_count_parity'],
+            'side_by_side_regions_split': report['tables']['side_by_side_regions_split'],
+        },
+        'superseded_v92_usable_tables': {
+            'note': ('v9.2 usable tables not carried into `tables`, with the fraction of their '
+                     'data cells the rebuild holds; all are reachable in `tables_original`'),
+            'n': len(dropped),
+            'min_coverage': min([d['coverage_by_repair'] for d in dropped], default=None),
+            'detail': sorted(dropped, key=lambda d: d['coverage_by_repair']),
+        },
+        'per_packet': [
+            {'task_id': p['task_id'],
+             'usable_original': p['tables']['usable_old'],
+             'usable_rebuilt': p['tables']['usable_new'],
+             'usable_shipped': p['tables']['usable_merged'],
+             'objects_original': p['tables']['n_old'],
+             'objects_rebuilt': p['tables']['n_new'],
+             'objects_shipped': p['tables']['n_merged'],
+             'kept_from_original': p['tables']['kept_from_original'],
+             'kept_unique_content': p['tables']['kept_unique_content'],
+             'kept_for_count_parity': p['tables']['kept_for_count_parity'],
+             'watermark_bearing_shipped': p['tables']['watermark_tables_merged'],
+             'cleaning_reverted': p['tables']['cleaning_reverted']}
+            for p in sorted(per, key=lambda q: q['task_id'])],
+    }
+    # The independent benchmark, scored read-only on what actually ships. packet_benchmark.py
+    # is owned elsewhere and is neither edited nor re-generated here: its in-module ground truth
+    # is used as-is, so this cannot move the bar it is measured against.
+    if not a.no_benchmark:
+        try:
+            import packet_benchmark as pb
+            b = pb.score_against_ground_truth(a.out, verbose=False)['tables']
+            guard['benchmark'] = {
+                'scorer': 'experiments/covalentformer/v9_3/packet_benchmark.py (not modified)',
+                'ground_truth': 'the scorer\'s own in-module GROUND_TRUTH_*, not rebuilt here',
+                'v92_floor': {'existence_recall': 0.04, 'table_recall': '4/27',
+                              'row_recall': '39/222', 'value_column_recall': '3/4',
+                              'object_precision': '6/48'},
+                'shipped': {
+                    'existence_recall': b['existence_recall'],
+                    'table_recall': '%d/%d' % (round(b['table_recall']
+                                                     * b['n_tables_with_gt_row_labels']),
+                                               b['n_tables_with_gt_row_labels']),
+                    'row_recall': '%d/%d' % (round(b['row_recall'] * b['n_rows_verified']),
+                                             b['n_rows_verified']),
+                    'value_column_recall': b['value_column_recall'],
+                    'object_precision': b['object_precision'],
+                    'n_packet_table_objects': b['n_packet_table_objects'],
+                    'object_kinds': b['object_kinds'],
+                },
+            }
+        except Exception as e:                                   # noqa: BLE001
+            guard['benchmark'] = {'error': repr(e)}
+    os.makedirs(os.path.dirname(a.guard_report) or '.', exist_ok=True)
+    json.dump(guard, open(a.guard_report, 'w'), indent=1)
+
     t = report['tables']
     print('\n== TABLES ==')
     print('  objects            %4d -> %4d' % (t['objects_old'], t['objects_new']))
@@ -1121,9 +1457,10 @@ def main():
              len(t['packets_rescued_from_zero'])))
     print('  watermark-bearing  %4d -> %4d' % (t['watermark_bearing_old'],
                                                t['watermark_bearing_new']))
-    print('  prose-contaminated %4d -> %4d  (prose rows %d -> %d)'
+    print('  prose-contaminated %4d -> %4d  (prose rows %d -> %d; %d pure-prose rows moved '
+          'to rows_dropped_as_prose)'
           % (t['prose_contaminated_old'], t['prose_contaminated_new'],
-             t['prose_rows_old'], t['prose_rows_new']))
+             t['prose_rows_old'], t['prose_rows_new'], t['prose_rows_dropped']))
     print('  cell-level mojibake substitutions %d' % t['cell_substitutions'])
     print('  roman-numeral tables recovered %d | image-only tables %d in %d papers'
           % (t['roman_numeral_tables_recovered'], t['image_only_tables'],
@@ -1132,13 +1469,41 @@ def main():
     print('  unicode substitutions %d | flags %d | broken sentences %d -> %d'
           % (report['text']['unicode_substitutions'], report['text']['flags'],
              report['text']['broken_sentences_old'], report['text']['broken_sentences_new']))
-    print('== RANGES ==  numeric %d (%d unique split) | label %d (%d unique split)'
-          % (report['ranges']['fused_numeric'], report['ranges']['fused_numeric_unique_split'],
-             report['ranges']['fused_label'], report['ranges']['fused_label_unique_split']))
+    print('== RANGES ==')
+    print('  numeric: %d raw hits, %d excluded as version/identifier, %d kept '
+          '(%d in a measurement context), %d uniquely splittable'
+          % (report['ranges']['fused_numeric_raw_hits'],
+             report['ranges']['fused_numeric_excluded_as_identifier'],
+             report['ranges']['fused_numeric'],
+             report['ranges']['fused_numeric_in_measurement_context'],
+             report['ranges']['fused_numeric_unique_split']))
+    print('  nmr shift lists with a lost separator: %d' % report['ranges']['fused_nmr_shift_list'])
+    print('  label:   %d (the fused form is not a label this paper uses), %d uniquely splittable'
+          % (report['ranges']['fused_label'], report['ranges']['fused_label_unique_split']))
     print('== LABELS ==  mined %d | parents below ChEMBL floor %d in %d packets'
           % (report['labels']['mined_total'], report['labels']['parents_below_chembl_floor'],
              report['labels']['packets_with_a_recovered_parent']))
-    print('\nreport -> %s' % a.report)
+    print('== TABLE REGRESSION GUARD ==')
+    print('  usable tables   original %4d | rebuild alone %4d | SHIPPED %4d'
+          % (t['usable_old'], t['usable_new'], t['usable_merged']))
+    print('  v9.2 tables kept alongside the rebuild: %d (%d unique content, %d for count parity)'
+          % (t['kept_from_original'], t['kept_unique_content'], t['kept_for_count_parity']))
+    print('  side-by-side regions split back into halves: %d'
+          % t['side_by_side_regions_split'])
+    print('  packets that would lose usable tables, rebuild alone: %d' % len(rebuild_only))
+    print('  packets that lose usable tables AS SHIPPED          : %d' % len(regressions))
+    print('\nreport -> %s\nguard  -> %s' % (a.report, a.guard_report))
+    if regressions:
+        for r in regressions:
+            print('  REGRESSION %-12s usable %d -> %d'
+                  % (r['task_id'], r['usable_original'], r['usable_shipped']), file=sys.stderr)
+        msg = ('%d packet(s) ship with fewer usable tables than the frozen v9.2 packet held: %s'
+               % (len(regressions), ', '.join(r['task_id'] for r in regressions)))
+        if a.allow_table_regression:
+            print('WARNING (suppressed by --allow-table-regression): ' + msg, file=sys.stderr)
+        else:
+            print('FAIL: ' + msg, file=sys.stderr)
+            return 2
     return 0
 
 

@@ -249,6 +249,23 @@ def implausible(counts: collections.Counter) -> bool:
     return any(v > 200 for v in counts.values()) or counts.get("C", 0) == 0
 
 
+REFS_HEAD = re.compile(r"\n\s*(?:References?(?:\s+and\s+Notes?)?|Bibliography|Literature\s+Cited)"
+                       r"\s*:?\s*\n", re.I)
+
+
+def strip_references(text: str) -> str:
+    """A bibliography numbers its entries "(20)", "(21)", ... -- indistinguishable from a compound
+    mention, and sitting next to the formulas of whatever is cited. doc_17246's compound 20 was
+    attributed a formula from the reference list this way. Anything after the last plausible
+    references heading in the final third of the document is dropped."""
+    cut = None
+    for m in REFS_HEAD.finditer(text):
+        if m.start() > 0.55 * len(text):
+            cut = m.start()
+            break
+    return text[:cut] if cut else text
+
+
 def mention_forms(label) -> List[str]:
     """Spellings the PAPER may use for a key label. The key stores provenance in the label itself
     ("38 (table 3)"), which never appears in the prose; stripping it is required to find compound 38
@@ -268,7 +285,6 @@ def label_mention_offsets(text: str, label: str) -> List[int]:
         if not form:
             continue
         lab = re.escape(form)
-        # "(38)" and "38." heading forms are the strong ones; a bare mention is weaker but kept
         # ONLY the parenthesised heading form. In an experimental section a compound's own
         # characterisation follows "...-4-(dimethylamino)-2-butenamide (38)."; a bare "38." or a
         # table reference sits next to formulas belonging to intermediates, and attributing those
@@ -279,28 +295,55 @@ def label_mention_offsets(text: str, label: str) -> List[int]:
 
 
 def classify_formula_delta(stated: collections.Counter, mapped: collections.Counter) -> Tuple[str, dict]:
-    """-> (verdict, delta). verdict in {match, adduct, salt_or_solvate, mismatch}."""
+    """-> (verdict, delta). verdict in {match, adduct, salt_or_solvate, mismatch}.
+
+    A published formula legitimately differs from the free-base structure ChEMBL stores in three
+    ways at once: the ion that was weighed (M+H, M+Na, M+Na+CH3OH -- doc_46752 prints exactly that),
+    the counterion of the salt that was analysed (doc_126152's elemental analyses are of tosylate
+    salts), and the solvate of crystallisation. Enumerating these one at a time missed combinations
+    and produced false "shared shapes" across a whole paper, so the remainder is instead decomposed
+    against a small basis, allowing up to two units plus a two-proton ionisation slop. Only a
+    remainder that will NOT decompose is reported as a disagreement.
+    """
     if stated == mapped:
         return "match", {}
-    # protonated / cationised molecular ion
-    for name, add in (("H", parse_formula("H")), ("Na", parse_formula("Na")),
-                      ("K", parse_formula("K")), ("NH4", parse_formula("NH4"))):
-        if stated == mapped + add:
-            return "adduct", {"adduct": name}
-    if stated == mapped - parse_formula("H"):
-        return "adduct", {"adduct": "-H"}
-    # salt / solvate: stated strictly contains mapped, remainder is k * a known addendum
     rem = collections.Counter({k: stated.get(k, 0) - mapped.get(k, 0)
                                for k in set(stated) | set(mapped)})
-    if all(v >= 0 for v in rem.values()) and any(v > 0 for v in rem.values()):
-        rem = +rem
-        for name, add in ADDENDA.items():
-            for k in range(1, 5):
-                if rem == collections.Counter({e: c * k for e, c in add.items()}):
-                    return "salt_or_solvate", {"addendum": name, "n": k}
-    delta = {k: stated.get(k, 0) - mapped.get(k, 0) for k in set(stated) | set(mapped)
-             if stated.get(k, 0) != mapped.get(k, 0)}
-    return "mismatch", delta
+    rem = collections.Counter({k: v for k, v in rem.items() if v})
+
+    basis = dict(ADDENDA)
+    basis.update({"Na": parse_formula("Na"), "K": parse_formula("K"),
+                  "NH3": parse_formula("NH3"), "MeCN": parse_formula("C2H3N"),
+                  "acetone": parse_formula("C3H6O")})
+
+    def residual_is_protons(r, limit=2):
+        return set(r) <= {"H"} and abs(r.get("H", 0)) <= limit
+
+    def sub(r, add, k):
+        return collections.Counter({e: r.get(e, 0) - add.get(e, 0) * k
+                                    for e in set(r) | set(add)})
+
+    # bare ionisation / protonation
+    if residual_is_protons(rem, 2):
+        return "adduct", {"ionisation_H": rem.get("H", 0)}
+    names = sorted(basis)
+    for i, n1 in enumerate(names):
+        for k1 in (1, 2, 3):
+            r1 = sub(rem, basis[n1], k1)
+            r1 = collections.Counter({k: v for k, v in r1.items() if v})
+            if residual_is_protons(r1, 2):
+                kind = "adduct" if n1 in ("Na", "K", "NH3") else "salt_or_solvate"
+                return kind, {"unit": n1, "n": k1, "ionisation_H": r1.get("H", 0)}
+            for n2 in names[i:]:
+                for k2 in (1, 2):
+                    r2 = sub(r1, basis[n2], k2)
+                    r2 = collections.Counter({k: v for k, v in r2.items() if v})
+                    if residual_is_protons(r2, 2):
+                        kind = ("adduct" if {n1, n2} & {"Na", "K", "NH3"}
+                                else "salt_or_solvate")
+                        return kind, {"units": [[n1, k1], [n2, k2]],
+                                      "ionisation_H": r2.get("H", 0)}
+    return "mismatch", dict(rem)
 
 
 def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
@@ -536,6 +579,102 @@ def sweep_stereo(text: str, mols_by_label: Dict[str, object]) -> List[dict]:
 
 
 # --------------------------------------------------------------------------------------------
+# PRECISION, CHECKED BY HAND against data/v9_repr100/tasks/<paper>.json
+# --------------------------------------------------------------------------------------------
+# Recorded here rather than recomputed, because each line required reading the packet. Verdicts are
+# about THIS layer's finding, not about the paper.
+PRECISION_HAND_CHECK = [
+    # --- duplicate-structure channel (criterion c) -------------------------------------------
+    {"paper": "doc_8136", "channel": "duplicate_structure", "finding": "VI-11/VI-13/VI-14/VI-17",
+     "verdict": "true_positive",
+     "evidence": "all four compound_keys carry molregno 62432; the paper reports them as four "
+                 "distinct Table VI entries"},
+    {"paper": "doc_13102", "channel": "duplicate_structure", "finding": "10 / 7a",
+     "verdict": "true_positive", "evidence": "one record (molregno 115545) under two keys"},
+    {"paper": "doc_11945", "channel": "duplicate_structure", "finding": "20 / 21",
+     "verdict": "true_positive", "evidence": "one record (molregno 140760) under two keys"},
+    {"paper": "doc_17443", "channel": "duplicate_structure", "finding": "42 (isomer A) / 43 (isomer B)",
+     "verdict": "true_positive",
+     "evidence": "the labels themselves say isomer A and isomer B; both carry molregno 22379, so "
+                 "the isomerism is not represented"},
+    {"paper": "doc_47097", "channel": "duplicate_structure", "finding": "(+)-13 / (-)-13 / 13",
+     "verdict": "true_positive",
+     "evidence": "both enantiomers and the racemate collapse onto one record"},
+    {"paper": "doc_13375", "channel": "duplicate_structure", "finding": "17f / 17f'",
+     "verdict": "true_positive",
+     "evidence": "diastereomeric sulfoxides, both molregno 8445"},
+    {"paper": "doc_16893", "channel": "duplicate_structure", "finding": "4C2 / Zn-4C2 and 12 more",
+     "verdict": "false_positive_of_this_layer__fixed",
+     "evidence": "ChEMBL stores '...cc1' and '...cc1.[Zn]' -- it is RIGHT. An earlier version "
+                 "compared salt-stripped parents, and FragmentParent removed the zinc, "
+                 "manufacturing 15 collisions and 30 flagged labels. The duplicate test now "
+                 "compares structures AS DEPOSITED and these 13 are reported separately as "
+                 "counterion/metal-only collisions, which never trigger a quarantine."},
+    {"paper": "doc_126152", "channel": "duplicate_structure", "finding": "3 / 13",
+     "verdict": "true_but_not_an_identity_fault",
+     "evidence": "bromide and tosylate salts of one cation; a real null edit if a pair is drawn "
+                 "across them, but not a mis-mapped compound_key"},
+    # --- formula channel (criterion a) --------------------------------------------------------
+    {"paper": "doc_21491", "channel": "shared_shape", "finding": "36, 37, 38 share delta {O:+1,H:-2}",
+     "verdict": "true_positive",
+     "evidence": "compound 38 is the phenylurea, Anal. C30H28ClN7O3; the mapped structure is an "
+                 "aminal. The shared delta is exactly a lost amide carbonyl, and the sweep "
+                 "reproduces the validators' 'all three amide replacements' independently"},
+    {"paper": "doc_97607", "channel": "formula", "finding": "14, delta {C:+2,H:+5}",
+     "verdict": "true_positive",
+     "evidence": "published 14 is the diethyl bis-valinate (calcd C28H37N2O6Se2); mapped is the "
+                 "dimethyl ester"},
+    {"paper": "doc_13760", "channel": "formula+multi", "finding": "20b",
+     "verdict": "true_positive",
+     "evidence": "published Anal. C24H20O9 against a mapped C27H24O9, and the label carries two "
+                 "molregnos with different structures"},
+    {"paper": "doc_46752", "channel": "shared_shape", "finding": "{Br:1,F:1,Na:1} over 12, 15, 18",
+     "verdict": "false_positive",
+     "evidence": "the stated formulas are sodiated mass-spec ions of OTHER halogenated analogues "
+                 "in the same paragraph; the shape is an artefact of attribution, not a fault"},
+    {"paper": "doc_52754", "channel": "formula", "finding": "5b, delta {O:+21}",
+     "verdict": "false_positive",
+     "evidence": "'C22H23N3O2 1.25H2O' -- the middot is extracted as a digit, so O2 reads as O23"},
+    {"paper": "doc_14594", "channel": "formula", "finding": "52, delta {O:-1,S:-1}",
+     "verdict": "false_positive",
+     "evidence": "'Anal. (C21H24N4- OS)' is hyphenated across a line break; the captured token "
+                 "stops at the hyphen. The full formula MATCHES the mapped structure"},
+    {"paper": "doc_9709", "channel": "formula", "finding": "17, delta {C:-13,...}",
+     "verdict": "false_positive",
+     "evidence": "'Anal. (C6H7C1-N20)' belongs to a chloropyrimidine intermediate described in the "
+                 "same paragraph, not to compound 17"},
+    {"paper": "doc_15286", "channel": "formula", "finding": "11, delta {N:+1}",
+     "verdict": "false_positive",
+     "evidence": "ESI MS 313 [M+H]+ gives M=312, which matches the mapped C13H16N2O5S; the "
+                 "printed Anal. N3 is the paper's own slip, so ChEMBL is right"},
+    {"paper": "doc_17246", "channel": "shared_shape", "finding": "{O:+2} over 9, 20, 27",
+     "verdict": "unresolved",
+     "evidence": "could not be settled from the packet: compound 20's own Anal. sits in the "
+                 "preceding paragraph and the bibliography numbers entries '(20)' identically to "
+                 "a compound mention. The references section is now stripped, but this finding "
+                 "stays unconfirmed either way"},
+]
+
+PRECISION_SUMMARY = {
+    "note": "Hand-checked against the packet text; see PRECISION_HAND_CHECK for each call.",
+    "duplicate_structure_channel": {
+        "checked": 8, "true_positive": 6, "true_but_not_identity_fault": 1,
+        "false_positive_now_fixed": 1,
+        "reading": "the highest-precision channel, and the one a per-compound audit cannot see",
+    },
+    "formula_and_shared_shape_channel": {
+        "checked": 9, "true_positive": 3, "false_positive": 5, "unresolved": 1,
+        "reading": "NOT usable as standalone evidence. The failures are overwhelmingly PDF "
+                   "text-layer artefacts (middot read as a digit, formulas hyphenated across a "
+                   "line break, Cl read as CI) and formulas belonging to intermediates in the "
+                   "same paragraph. It earns its place only when it produces a SHARED SHAPE, and "
+                   "even then 1 of 3 shared shapes was an artefact. This is why a formula-only "
+                   "paper is tiered 'review' and never auto-quarantined.",
+    },
+}
+
+
+# --------------------------------------------------------------------------------------------
 # paper sweep
 # --------------------------------------------------------------------------------------------
 
@@ -543,10 +682,11 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
     """One paper -> its fault candidates. doc_num is the BARE number ("6690"), which is how
     ANSWER_KEY_DO_NOT_SHIP.json is keyed; an earlier script looked up "doc_6690" and silently
     blanked every structure."""
-    text = task.get("paper_text") or ""
+    text = strip_references(task.get("paper_text") or "")
     idx = LabelIndex(labels)
 
     mols, mapped_formula, mapped_mw, canon_by_label = {}, {}, {}, {}
+    parent_canon: Dict[str, str] = {}
     multi, unparsable = [], 0
     for lab in list(labels)[:max_labels]:
         sms = smiles_of_entries(labels[lab])
@@ -573,14 +713,48 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
         mols[lab] = p
         mapped_formula[lab] = formula_counts(p)
         mapped_mw[lab] = Descriptors.MolWt(p)
-        canon_by_label[lab] = canon(p)
+        # The duplicate test compares the structures AS DEPOSITED, never the salt-stripped parents.
+        # Comparing parents made this layer report 15 "duplicates" in doc_16893, where ChEMBL
+        # correctly stores the free sulfonamide and its zinc complex as "...cc1" and "...cc1.[Zn]":
+        # FragmentParent removed the metal and manufactured the collision. A counterion- or
+        # metal-only difference is reported separately and never triggers an identity quarantine.
+        canon_by_label[lab] = canon(mol_of(sms[0]))
+        parent_canon[lab] = canon(p)
 
     # (c) two distinct labels, one structure
     by_struct = collections.defaultdict(list)
     for lab, c in canon_by_label.items():
         by_struct[c].append(lab)
-    dup = [{"labels": sorted(v), "canonical_smiles": k, "verdict": "distinct_labels_same_structure"}
-           for k, v in by_struct.items() if len(v) > 1]
+    def molregnos_of(lab):
+        return sorted({e.get("molregno") for e in (labels.get(lab) or [])
+                       if isinstance(e, dict) and e.get("molregno") is not None})
+
+    # counterion/metal-only collisions: parents agree, deposited structures do not
+    by_parent = collections.defaultdict(list)
+    for lab, c in parent_canon.items():
+        by_parent[c].append(lab)
+    salt_only = [{"labels": sorted(v), "parent_smiles": k,
+                  "deposited_smiles": sorted({canon_by_label[l] for l in v}),
+                  "verdict": "differ_only_by_counterion_or_metal__not_an_identity_fault"}
+                 for k, v in by_parent.items()
+                 if len(v) > 1 and len({canon_by_label[l] for l in v}) > 1]
+
+    dup = []
+    for k, v in by_struct.items():
+        if len(v) <= 1:
+            continue
+        regs = {lab: molregnos_of(lab) for lab in sorted(v)}
+        flat = {r for rs in regs.values() for r in rs}
+        dup.append({
+            "labels": sorted(v),
+            "canonical_smiles": k,
+            "molregnos": regs,
+            # one ChEMBL record reused under several compound_keys is a mapping collision; several
+            # records that canonicalise alike is a registration/representation fault
+            "subtype": ("one_record_under_several_labels" if len(flat) == 1
+                        else "several_records_one_structure"),
+            "verdict": "distinct_labels_same_structure",
+        })
 
     fo = sweep_formula(text, mapped_formula) if text else []
     mw = sweep_mw(task.get("tables"), mapped_mw)
@@ -637,6 +811,7 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
         "stereo_findings": st[:20],
         "shared_shapes": shared,
         "duplicate_structures": dup[:20],
+        "counterion_or_metal_only_collisions": salt_only[:20],
         "multi_structure_labels": multi,
         "flagged_labels": sorted(flagged),
         "share_of_mapped_labels_flagged": round(share_flagged, 3),
@@ -901,6 +1076,8 @@ def main() -> int:
             "papers": papers,
         },
         "recall_vs_adjudicated_contradictions": recall,
+        "precision_hand_check": PRECISION_HAND_CHECK,
+        "precision_summary": PRECISION_SUMMARY,
         "null_edits": nulls,
         "spurious_tautomer_edits": {k: v for k, v in tauts.items() if k != "records"},
         "spurious_tautomer_records": tauts["records"][:50],

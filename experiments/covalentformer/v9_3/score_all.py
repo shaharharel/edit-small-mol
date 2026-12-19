@@ -59,6 +59,20 @@ class UnitError(ValueError):
     """A ratio whose numerator and denominator count different things."""
 
 
+class WeightError(ValueError):
+    """A sampling-weighted figure asked for over rows that do not carry a usable weight.
+
+    Raised rather than silently defaulting the weight to 1.0 or silently dropping the row. Both of
+    those quietly change a reported corpus rate and leave no trace in the printed output; the v9
+    aggregator printed "raw figures above stand" and carried on, which is an unmeasured path that
+    can move a headline number without anyone noticing.
+    """
+
+
+class AbsenceError(ValueError):
+    """An absent observation reached a metric that has no declared policy for absence."""
+
+
 class Count(collections.namedtuple('Count', 'n unit')):
     """A count that remembers what it counts. Exists so a ratio can refuse to mix units."""
 
@@ -101,6 +115,56 @@ STEREO_ANNOTATIONS = frozenset({'match', 'representation', 'not_applicable',
 
 CONSISTENT = frozenset({'consistent', 'consistent_under_alternative'})
 LEAK_CLASSES = ('product_revealing', 'informative_open', 'too_vague')
+
+
+# --------------------------------------------------------------------------- absence policy
+#: WHAT AN ABSENT OBSERVATION MEANS, per metric, decided once and tested once.
+#:
+#: The failure class this exists to kill: a missing verdict silently scoring as a pass. It is the
+#: most dangerous defect available to this scorer, because the number it produces is high, looks
+#: healthy, and is indistinguishable from a measured result. Every entry below is asserted in
+#: tests/test_v9_3_scoring.py::TestAbsencePolicy -- where absence passes, the test asserts WHY;
+#: where it does not, the test asserts that it fails.
+ABSENCE_POLICY = {
+    'faithfulness': {
+        'absent_counts_as': 'PASS (vacuous)',
+        'why': 'rule 10b permits recording a molecular comparison with no stated reason. A pair '
+               'with no populated reasoning level has nothing to be unfaithful about. 18 of the '
+               '100 validation pairs are exactly this; scoring them as failures gave a spurious '
+               '33%. The pass is recorded as `faith_vacuous_pass` so it is never mistaken for a '
+               'measured clean verdict, and `carries_reasoning` is tracked beside it.',
+    },
+    'coherence': {
+        'absent_counts_as': 'PASS only when the pair carries no reasoning',
+        'why': 'coherence is agreement between a rationale and the recorded transformation. With '
+               'no rationale there is nothing to disagree -- vacuous, like faithfulness. With a '
+               'rationale present and no coherence judgement the pair is UNMEASURED, and an '
+               'unmeasured pair does not pass.',
+    },
+    'identity': {
+        'absent_counts_as': 'FAIL (not verified)',
+        'why': 'identity verification is a positive claim: this structure is the compound the '
+               'paper calls that label. No verdict is no such claim. `both_verified` requires at '
+               'least one endpoint verdict to exist and every one present to read `verified`. '
+               'Absence of evidence is separately visible as `identity_unmeasured`, and feeds '
+               'the PRACTICAL definition (not contradicted) rather than the strict one.',
+    },
+    'consistency': {
+        'absent_counts_as': 'FAIL (not consistent)',
+        'why': 'molecular consistency is a structural check that was either run or not. An absent '
+               'verdict means the pair was never checked, which is not the same as checked and '
+               'found consistent, and must not be counted as one.',
+    },
+    'leakage': {
+        'absent_counts_as': 'PASS only when the pair carries no reasoning',
+        'why': 'the leakage probe withholds the product and asks whether the REASONING reveals '
+               'it. A pair with no reasoning has nothing to leak, so no judgement is the correct '
+               'outcome and not a gap -- in the v9.3 cohort all 18 unjudged pairs are exactly '
+               'the 18 that carry no reasoning. A reasoning-bearing pair with no leakage '
+               'judgement is UNMEASURED: it is reported as `leak_unmeasured_with_reasoning` and '
+               'is refused joint eligibility, because passing it would be a pass nobody measured.',
+    },
+}
 
 
 # --------------------------------------------------------------------------- field readers
@@ -336,18 +400,58 @@ def yield_stats(per_paper, unit='pairs', trim=0.1):
     }
 
 
-def rate_raw_and_weighted(items, pred, weight_of=None):
-    """A rate reported raw AND sampling-weighted, always both.
+def row_weight(it):
+    """The sampling weight of one row, or a RAISE naming the row.
+
+    A missing weight used to default to 1.0. That is the silent-fallback defect: the weighted
+    figure then quietly becomes a blend of true weights and invented ones, it still prints as
+    "weighted", and nothing in the output says which rows were invented. The sampling manifest
+    promises `weight` (= 1/p_include) on every row (`weighting_is_mandatory`), so a row without one
+    is a manifest defect and must stop the run.
+    """
+    w = it.get('weight') if isinstance(it, dict) else None
+    try:
+        w = float(w)
+    except (TypeError, ValueError):
+        raise WeightError(
+            'row %r carries no usable sampling `weight` (got %r). A missing weight is NOT 1.0: '
+            'defaulting it silently reweights the corpus estimate and prints as if measured. Fix '
+            'the sampling manifest, or ask for the unweighted figure explicitly with '
+            'unweighted=True / --unweighted.'
+            % ((it.get('pair_uid') if isinstance(it, dict) else it), w))
+    if not (w > 0):
+        raise WeightError('row %r has sampling weight %r; a weight must be positive (=1/p_include)'
+                          % (it.get('pair_uid'), w))
+    return w
+
+
+def rate_raw_and_weighted(items, pred, weight_of=None, unweighted=False):
+    """A rate reported raw AND sampling-weighted, always both -- or explicitly neither.
 
     The validation sample is stratified with a floor of one per non-empty cell, so rare strata are
     deliberately over-represented and the raw mean is not a corpus estimate. `weight_of` reads
-    `weight` (= 1/p_include) from the sampling manifest row.
+    `weight` (= 1/p_include) from the sampling manifest row and RAISES when a row has none.
+
+    `unweighted=True` is the only way to get a figure with no corpus estimate attached, and it says
+    so in the result (`weighted=None`, `unweighted=True`) rather than printing an unweighted number
+    under a weighted label.
     """
     items = list(items)
-    weight_of = weight_of or (lambda it: float((it.get('weight') or 1.0)))
     n = len(items)
     hits = [bool(pred(it)) for it in items]
-    ws = [float(weight_of(it) or 0.0) for it in items]
+    if unweighted:
+        return {
+            'n': n,
+            'n_hits': sum(hits),
+            'raw': (sum(hits) / n) if n else float('nan'),
+            'weighted': None,
+            'sum_weights': None,
+            'unweighted': True,
+            'definition': 'raw = hits/n over the drawn sample. NO corpus estimate is reported: '
+                          'unweighted was requested EXPLICITLY. Raw is not a corpus rate.',
+        }
+    weight_of = weight_of or row_weight
+    ws = [float(weight_of(it)) for it in items]
     sw = sum(ws)
     return {
         'n': n,
@@ -355,6 +459,7 @@ def rate_raw_and_weighted(items, pred, weight_of=None):
         'raw': (sum(hits) / n) if n else float('nan'),
         'weighted': (sum(w for w, h in zip(ws, hits) if h) / sw) if sw else float('nan'),
         'sum_weights': sw,
+        'unweighted': False,
         'definition': 'raw = hits/n over the drawn sample; weighted = sum(w|hit)/sum(w) with '
                       'w=1/p_include from the sampling manifest. Raw is not a corpus rate.',
     }
@@ -417,6 +522,12 @@ def joint_eligibility(faith, ident, cons, leak):
     `carries_reasoning` is tracked separately because the primary learning task needs a rationale
     and a vacuous faithfulness pass does not supply one.
 
+    EVERY ABSENT OBSERVATION HAS A DECLARED DECISION. See ABSENCE_POLICY at the top of this file:
+    faithfulness and leakage pass vacuously on a pair with no reasoning and ONLY there; identity
+    and consistency fail when unmeasured; a reasoning-bearing pair whose leakage or coherence was
+    never judged is refused, because passing it would be a pass nobody measured. An absent verdict
+    scoring as a pass is the defect this block exists to prevent.
+
     This is never copied from a summary file. Both of the day's aggregation bugs (E44) came from
     reading a shape instead of checking it; the definition lives here so it can be inspected.
     """
@@ -424,20 +535,44 @@ def joint_eligibility(faith, ident, cons, leak):
     levels = faithfulness_levels(faith)
     defective = [(n, v) for n, v in levels if v in BAD_FAITH]
     carries_reasoning = bool(levels)
-    faith_clean = not defective                       # no level scored => vacuous pass
+
+    # FAITHFULNESS, absent => PASS, vacuously (ABSENCE_POLICY['faithfulness']). Named, not
+    # incidental: the pass is flagged so it can never be read as a measured clean verdict.
+    faith_vacuous_pass = not carries_reasoning
+    faith_clean = not defective
+
+    # COHERENCE, absent => pass ONLY on a pair with no reasoning (ABSENCE_POLICY['coherence']).
+    # With a rationale present and no judgement the pair is unmeasured, and unmeasured is not a
+    # pass. `coherent is False` (or the string 'false') is a measured failure, as before.
     coherent = faith.get('coherent')
-    coherence_ok = coherent is not False and str(coherent).strip().lower() != 'false'
+    coherence_scored = coherent is not None
+    coherence_measured_bad = (coherent is False
+                             or str(coherent).strip().lower() == 'false')
+    coherence_unmeasured_with_reasoning = bool(carries_reasoning and not coherence_scored)
+    coherence_ok = (not coherence_measured_bad) and not coherence_unmeasured_with_reasoning
     ok_faith = faith_clean and coherence_ok
 
+    # IDENTITY, absent => FAIL (ABSENCE_POLICY['identity']). `bool(eps)` is the guard that makes
+    # it so: with no endpoint verdict at all, `all(...)` over an empty list would be True and an
+    # unverified pair would pass strict eligibility.
     eps = identity_endpoints(ident)
+    identity_unmeasured = not eps
     both_verified = bool(eps) and all(v == 'verified' for _, v in eps)
     any_contradicted = any(v == 'contradicted' for _, v in eps)
 
+    # CONSISTENCY, absent => FAIL (ABSENCE_POLICY['consistency']). An empty verdict string is not
+    # in CONSISTENT, so absence fails; the flag makes that explicit rather than incidental.
     cv = str(cons.get('verdict') or '').strip().lower()
+    consistency_unmeasured = not cv
     ok_cons = cv in CONSISTENT
 
+    # LEAKAGE, absent => pass ONLY on a pair with no reasoning (ABSENCE_POLICY['leakage']).
     classes = leak_levels(leak)
-    ok_leak = not any(c == 'product_revealing' for _, c in classes)
+    leak_scored = bool(classes)
+    leak_product_revealing = any(c == 'product_revealing' for _, c in classes)
+    leak_unmeasured_with_reasoning = bool(carries_reasoning and not leak_scored)
+    leak_vacuous_pass = bool(not carries_reasoning and not leak_scored)
+    ok_leak = (not leak_product_revealing) and not leak_unmeasured_with_reasoning
 
     strict = bool(ok_faith and both_verified and ok_cons and ok_leak)
     practical = bool(ok_faith and eps and not any_contradicted and ok_cons and ok_leak)
@@ -447,15 +582,22 @@ def joint_eligibility(faith, ident, cons, leak):
         'defective': defective,
         'carries_reasoning': carries_reasoning,
         'faith_clean': faith_clean,
+        'faith_vacuous_pass': faith_vacuous_pass,
         'coherent': coherent,
         'coherence_ok': coherence_ok,
+        'coherence_scored': coherence_scored,
+        'coherence_unmeasured_with_reasoning': coherence_unmeasured_with_reasoning,
         'identity_both_verified': both_verified,
         'identity_any_contradicted': any_contradicted,
+        'identity_unmeasured': identity_unmeasured,
         'identity_endpoints': eps,
         'consistency_verdict': cv or None,
         'consistency_ok': ok_cons,
-        'leak_product_revealing': not ok_leak,
-        'leak_scored': bool(classes),
+        'consistency_unmeasured': consistency_unmeasured,
+        'leak_product_revealing': leak_product_revealing,
+        'leak_scored': leak_scored,
+        'leak_unmeasured_with_reasoning': leak_unmeasured_with_reasoning,
+        'leak_vacuous_pass': leak_vacuous_pass,
         'joint_strict': strict,
         'joint_practical': practical,
         'joint_strict_with_reasoning': bool(strict and carries_reasoning),
@@ -491,7 +633,7 @@ def cohort_yield(pattern):
     return per_paper_pairs, per_paper_eps
 
 
-def score_cohort(validation_dir, cohort_glob=None, n_boot=2000):
+def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False):
     """Every metric for one cohort, each with one definition."""
     V = validation_dir
     sample = json.load(open(os.path.join(V, 'VALIDATION_SAMPLE.json')))
@@ -518,7 +660,8 @@ def score_cohort(validation_dir, cohort_glob=None, n_boot=2000):
         rows.append(r)
 
     def r_and_w(pred, subset=None):
-        return rate_raw_and_weighted([x for x in rows if subset is None or subset(x)], pred)
+        return rate_raw_and_weighted([x for x in rows if subset is None or subset(x)], pred,
+                                     unweighted=unweighted)
 
     def ci(pred, subset=None):
         sub = [x for x in rows if subset is None or subset(x)]
@@ -544,7 +687,8 @@ def score_cohort(validation_dir, cohort_glob=None, n_boot=2000):
             'n_vacuous_passes': sum(1 for x in rows if not x['carries_reasoning']),
             'level_instances': _level_table(rows, F),
         },
-        'identity': _identity_block(rows, I, n_boot),
+        'absence': _absence_block(rows),
+        'identity': _identity_block(rows, I, n_boot, unweighted=unweighted),
         'consistency': {
             'definition': 'verdict in %s on the recorded transformation.' % sorted(CONSISTENT),
             'ok': r_and_w(lambda x: x['consistency_ok']),
@@ -588,6 +732,30 @@ def score_cohort(validation_dir, cohort_glob=None, n_boot=2000):
     return out
 
 
+def _absence_block(rows):
+    """What was NOT observed, counted, beside the declared decision for each absence.
+
+    This block exists so that a pass granted by absence is visible in the output. The dangerous
+    version of this scorer is the one where 18 unjudged pairs quietly raise a headline and nothing
+    on the page says how many observations the number rests on.
+    """
+    n_leak_gap = sum(1 for x in rows if x['leak_unmeasured_with_reasoning'])
+    n_coh_gap = sum(1 for x in rows if x['coherence_unmeasured_with_reasoning'])
+    return {
+        'policy': ABSENCE_POLICY,
+        'faith_vacuous_passes': sum(1 for x in rows if x['faith_vacuous_pass']),
+        'leak_vacuous_passes': sum(1 for x in rows if x['leak_vacuous_pass']),
+        'identity_unmeasured': sum(1 for x in rows if x['identity_unmeasured']),
+        'consistency_unmeasured': sum(1 for x in rows if x['consistency_unmeasured']),
+        'leak_unmeasured_with_reasoning': n_leak_gap,
+        'coherence_unmeasured_with_reasoning': n_coh_gap,
+        'unmeasured_pairs_refused': n_leak_gap + n_coh_gap,
+        'note': 'a vacuous pass is a pair with nothing to judge (rule 10b) and is correct. An '
+                'UNMEASURED pair carries reasoning that nobody judged; it is refused joint '
+                'eligibility rather than passed. Both are counted here so neither is invisible.',
+    }
+
+
 def _level_table(rows, F):
     """Per-level faithfulness verdict counts, in LEVEL units, with the denominator named."""
     by = collections.Counter()
@@ -610,7 +778,7 @@ def _level_table(rows, F):
     return tbl
 
 
-def _identity_block(rows, I, n_boot):
+def _identity_block(rows, I, n_boot, unweighted=False):
     """Identity: coverage and accuracy separately, at endpoint level, plus the pair-level rate."""
     counts = collections.Counter()
     for r in rows:
@@ -626,10 +794,10 @@ def _identity_block(rows, I, n_boot):
                       'and is NEVER an endpoint verdict (E44).',
         'endpoint_coverage_and_accuracy': ca,
         'pairs_both_endpoints_verified': rate_raw_and_weighted(
-            rows, lambda x: x['identity_both_verified']),
+            rows, lambda x: x['identity_both_verified'], unweighted=unweighted),
         'pairs_both_endpoints_verified_ci': both,
         'pairs_any_contradicted': rate_raw_and_weighted(
-            rows, lambda x: x['identity_any_contradicted']),
+            rows, lambda x: x['identity_any_contradicted'], unweighted=unweighted),
         'note': 'structure RESOLUTION (a SMILES exists for the label) is a different quantity '
                 'again -- 99.7% corpus-wide -- and must not be quoted as identity verification.',
     }
@@ -642,8 +810,9 @@ def _pct(x):
 
 
 def _line(label, rw, ci=None):
-    s = '  %-42s raw %s   weighted %s  (n=%d)' % (label, _pct(rw['raw']), _pct(rw['weighted']),
-                                                  rw['n'])
+    w = ('   UNWEIGHTED (requested)' if rw.get('weighted') is None
+         else 'weighted %s' % _pct(rw['weighted']))
+    s = '  %-42s raw %s   %s  (n=%d)' % (label, _pct(rw['raw']), w, rw['n'])
     if ci and ci.get('n_boot'):
         s += '\n  %-42s 95%% CI [%s, %s]  clustered by paper, %d papers' % (
             '', _pct(ci['lo']), _pct(ci['hi']), ci['n_clusters'])
@@ -673,6 +842,22 @@ def report(res):
         if t:
             o.append('    %-14s n=%-4d supported %s' % (k, t['n_level_instances'],
                                                         _pct(t['supported_rate'])))
+
+    ab = res['absence']
+    o.append('\n-- WHAT WAS NOT OBSERVED (absence policy) --------------------------------')
+    o.append('  faithfulness vacuous passes (no reasoning at all)  %d   -- rule 10b, a PASS'
+             % ab['faith_vacuous_passes'])
+    o.append('  leakage vacuous passes (no reasoning to leak)      %d   -- a PASS, and only here'
+             % ab['leak_vacuous_passes'])
+    o.append('  identity unmeasured (no endpoint verdict)          %d   -- a FAIL, never verified'
+             % ab['identity_unmeasured'])
+    o.append('  consistency unmeasured (no verdict)               %d   -- a FAIL, never consistent'
+             % ab['consistency_unmeasured'])
+    o.append('  reasoning-bearing pairs with NO leakage judgement  %d   -- UNMEASURED, refused'
+             % ab['leak_unmeasured_with_reasoning'])
+    o.append('  reasoning-bearing pairs with NO coherence verdict  %d   -- UNMEASURED, refused'
+             % ab['coherence_unmeasured_with_reasoning'])
+    o.append('  %s' % ab['note'])
 
     i = res['identity']
     ca = i['endpoint_coverage_and_accuracy']
@@ -736,8 +921,11 @@ def main(argv=None):
                     help='glob of primary extraction output, for yield')
     ap.add_argument('--boot', type=int, default=2000)
     ap.add_argument('--json', default=None, help='also write the full result here')
+    ap.add_argument('--unweighted', action='store_true',
+                    help='report RAW rates only and say so. Without this flag a row missing its '
+                         'sampling `weight` raises: a missing weight is never silently 1.0.')
     a = ap.parse_args(argv)
-    res = score_cohort(a.validation, a.cohort, n_boot=a.boot)
+    res = score_cohort(a.validation, a.cohort, n_boot=a.boot, unweighted=a.unweighted)
     print(report(res))
     if a.json:
         dump = {k: v for k, v in res.items() if k != 'rows'}
