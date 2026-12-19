@@ -194,3 +194,187 @@ def coverage_line(label, r):
     return ('  %-44s %3d/%-3d reached%s'
             % (label, r['n_reached'], r['n_expected'],
                ('  MISSING=%s' % r['missing'][:5]) if r['missing'] else ''))
+
+
+# ------------------------------------------------------- contract-mandated field mappings
+#: CONTRACT.md rule 9e: "`pair_basis` is also where the explicit-versus-enumerated distinction is
+#: recorded, and the only place it is recorded. ... The mapping is fixed and total. ... Nothing
+#: downstream re-derives this from the text."
+#: FIX 4 exists because the exporter re-derived it anyway, from `intent_pair_link`,
+#: `assignment_by_order`, `before_inferred` and `pair_source`, and disagreed with the contract on
+#: 914/3021 pairs (30.3%) across 86 papers of the v9.3 run.
+ENUMERATION_CLASS_BY_PAIR_BASIS = {
+    'explicit': 'explicitly_discussed',
+    'stated_series': 'systematically_enumerated',
+    'systematic': 'systematically_enumerated',
+}
+
+#: What a cohort that predates `pair_basis` (v9.2 and earlier) gets. NOT a proxy: the distinction
+#: is unavailable for those records and every statistic stratified on it is unavailable with it.
+ENUMERATION_CLASS_UNAVAILABLE = 'unavailable_pre_v9_3_no_pair_basis'
+
+
+def require_enumeration_mapping(basis_values, what):
+    """Every observed `pair_basis` must be a key of the contract's fixed, total mapping.
+
+    An unrecognised value means either an extractor invented a vocabulary item or the contract
+    moved. Both are errors here: the alternative is a silent fall-through to 'unclear', which is
+    how a re-derivation gets reintroduced.
+    """
+    seen = {v for v in basis_values if v is not None and str(v).strip() != ''}
+    unknown = sorted(seen - set(ENUMERATION_CLASS_BY_PAIR_BASIS))
+    if unknown:
+        _fail('%s: pair_basis value(s) outside the contract mapping (CONTRACT.md rule 9e, '
+              '"fixed and total")' % what,
+              unknown=unknown, allowed=sorted(ENUMERATION_CLASS_BY_PAIR_BASIS))
+    return True
+
+
+def require_pair_basis_total(n_pairs, n_missing, what, max_missing=0):
+    """`pair_basis` is REQUIRED on every v9.3 pair. Decide, explicitly, which cohort this is.
+
+    Three cases, and the middle one is the dangerous one:
+      * none missing              -> a v9.3 cohort; the mapping applies to every pair.
+      * ALL missing               -> a cohort that predates the field (v9.2 pilot and earlier).
+        Every pair is marked unavailable; nothing is back-filled from a proxy.
+      * SOME missing              -> ERROR. A partially populated required field would silently
+        produce a mixture of contract-derived and unavailable classes in one column, and any
+        statistic over that column would be a blend of two different definitions.
+    """
+    if n_pairs <= 0:
+        _fail('%s: no pairs to classify' % what, n_pairs=n_pairs)
+    if n_missing == 0:
+        return 'v9_3_pair_basis_present'
+    if n_missing == n_pairs:
+        return 'legacy_pre_pair_basis'
+    if n_missing <= max_missing:
+        return 'v9_3_pair_basis_partial_declared'
+    _fail('%s: pair_basis is REQUIRED on every pair (CONTRACT.md rule 9e) but is absent on %d of '
+          '%d. A partially populated required field cannot be mapped: the column would mix '
+          'contract-derived classes with unavailable ones.' % (what, n_missing, n_pairs),
+          n_pairs=n_pairs, n_missing=n_missing, max_missing=max_missing)
+
+
+# ------------------------------------------------------- value agreement (not merely presence)
+
+def cell(v):
+    """The exact string `csv.DictWriter` writes for a Python value.
+
+    The comparison below is against what is ON DISK, so the expected side must be rendered the
+    same way: None becomes the empty cell, everything else `str()`. bool renders 'True'/'False',
+    int renders without decoration. Empty string and the absent key both render '' here, which is
+    why the export also carries the `*_resolved` booleans -- the CSV cannot distinguish them.
+    """
+    return '' if v is None else str(v)
+
+
+def require_value_agreement(csv_path, expected, what, key='pair_uid', declared=(),
+                            max_disagreements=0, report_limit=20):
+    """Source record vs exported record, VALUE by VALUE, read back from disk.
+
+    `require_columns` and `require_fields_exported` prove a column EXISTS. Three defects in a row
+    showed that presence is not enough -- a column can exist and carry a value that disagrees with
+    the source record:
+
+      * `pair_basis`        existed in no column at all      (presence defect, Fix F6)
+      * `unit_suspect`      existed in no column at all      (presence defect, Fix 2)
+      * `enumeration_class` existed, and contradicted the contract on 30.3% of pairs  (VALUE defect)
+
+    Only the third is caught by this function, and nothing before it could have caught it.
+
+    `expected` is {key: {column: value}} built from the SOURCE records by the declared
+    transformation for each column. Every column of the CSV must be either (a) present in
+    `expected`, and then its cell must equal `cell(expected_value)` exactly, or (b) named in
+    `declared` -- the explicit list of columns that are NOT a copy of a source field (joins from
+    an external database, counts computed from the record, identifiers assembled by the exporter).
+    A column that is neither is an UNDECLARED TRANSFORMATION and fails: that is the hole this
+    function closes, because a silently rewritten column looks exactly like a faithfully copied
+    one until someone compares the values.
+    """
+    import csv as _csv
+    with open(csv_path, newline='', encoding='utf-8') as fh:
+        rd = _csv.DictReader(fh)
+        header = list(rd.fieldnames or [])
+        got = {}
+        for row in rd:
+            got[row.get(key)] = row
+    if not got:
+        _fail('%s: exported CSV has no rows to compare' % what, path=csv_path)
+
+    declared = set(declared)
+    checked_cols = set()
+    for m in expected.values():
+        checked_cols |= set(m)
+    undeclared = sorted(set(header) - checked_cols - declared - {key})
+    if undeclared:
+        _fail('%s: %d exported column(s) are compared against nothing. Declare each either as a '
+              'copy of a source field or, explicitly, as a transformation.'
+              % (what, len(undeclared)), undeclared=undeclared)
+
+    missing_keys = sorted(set(expected) - set(got))
+    extra_keys = sorted(set(got) - set(expected))
+    if missing_keys or extra_keys:
+        _fail('%s: exported rows do not correspond 1:1 with source records' % what,
+              n_source=len(expected), n_exported=len(got),
+              source_not_exported=missing_keys[:10], exported_not_in_source=extra_keys[:10])
+
+    per_col = {}
+    examples = []
+    for k, exp_row in expected.items():
+        row = got[k]
+        for col, val in exp_row.items():
+            if col not in row:
+                per_col[col] = per_col.get(col, 0) + 1
+                if len(examples) < report_limit:
+                    examples.append({key: k, 'column': col, 'source': cell(val),
+                                     'exported': '<COLUMN ABSENT>'})
+                continue
+            want, have = cell(val), row[col]
+            if want != have:
+                per_col[col] = per_col.get(col, 0) + 1
+                if len(examples) < report_limit:
+                    examples.append({key: k, 'column': col, 'source': want[:160],
+                                     'exported': (have or '')[:160]})
+    n_bad = sum(per_col.values())
+    rep = {'what': what, 'n_rows': len(got), 'n_columns_compared': len(checked_cols),
+           'n_columns_declared_transformed': len(declared & set(header)),
+           'n_cells_compared': sum(len(v) for v in expected.values()),
+           'n_disagreements': n_bad, 'disagreements_by_column': dict(sorted(per_col.items())),
+           'examples': examples}
+    if n_bad > max_disagreements:
+        _fail('%s: %d exported cell(s) in %d column(s) disagree with the source record and are '
+              'not a declared transformation' % (what, n_bad, len(per_col)),
+              disagreements_by_column=rep['disagreements_by_column'],
+              examples=examples[:5], max_disagreements=max_disagreements)
+    return rep
+
+
+def require_alignment(mismatches, what, max_mismatches=0, report_limit=10):
+    """The ' || ' joins promise index alignment; this is where that promise is checked.
+
+    The export's own header docstring states that "column k of one lines up with column k of the
+    other". Nothing verified it. A join whose token count does not equal the number of outcomes
+    (or whose text and quote columns disagree in length) silently reassigns values to the wrong
+    endpoint -- a reviewer then reads endpoint 2's number against endpoint 1's unit.
+    """
+    if len(mismatches) > max_mismatches:
+        _fail('%s: %d row(s) whose \' || \'-joined columns are not index-aligned. A misaligned '
+              'join reassigns values to the wrong endpoint.' % (what, len(mismatches)),
+              n_mismatched=len(mismatches), examples=list(mismatches)[:report_limit],
+              max_mismatches=max_mismatches)
+    return True
+
+
+def require_delimiter_free(occurrences, delim, what, max_occurrences=0, report_limit=10):
+    """No source value may contain the join delimiter, or the join stops being reversible.
+
+    If an extractor's quote itself contains ' || ', splitting the exported cell yields more tokens
+    than there are outcomes and every token after it is attributed to the wrong endpoint. Measured
+    at 0 occurrences over the v9.3 run cohort; asserted so it stays 0.
+    """
+    if len(occurrences) > max_occurrences:
+        _fail('%s: %d source value(s) contain the join delimiter %r, so the exported join is not '
+              'reversible' % (what, len(occurrences), delim),
+              n_occurrences=len(occurrences), examples=list(occurrences)[:report_limit],
+              max_occurrences=max_occurrences)
+    return True

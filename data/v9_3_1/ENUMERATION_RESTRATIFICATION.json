@@ -1,0 +1,229 @@
+{
+ "contract_rule": "CONTRACT.md 9e -- pair_basis is the only record of the explicit-vs-enumerated distinction; the mapping is fixed and total; nothing downstream re-derives it from the text.",
+ "contract_mapping": {
+  "explicit": "explicitly_discussed",
+  "stated_series": "systematically_enumerated",
+  "systematic": "systematically_enumerated"
+ },
+ "cohorts": {
+  "v9_3_run": {
+   "path": "data/v9_3_run_cohort",
+   "n_pairs": 3021,
+   "n_papers": 97,
+   "pair_basis_populated": 3021,
+   "dist_pair_basis": {
+    "explicit": 1197,
+    "systematic": 941,
+    "stated_series": 883
+   },
+   "n_contradicting_contract": 914,
+   "pct_contradicting_contract": 30.3,
+   "n_papers_affected": 86,
+   "by_direction": {
+    "explicit: systematically_enumerated -> explicitly_discussed": 638,
+    "stated_series: explicitly_discussed -> systematically_enumerated": 193,
+    "systematic: explicitly_discussed -> systematically_enumerated": 83
+   },
+   "compliant_by_direction": {
+    "systematic: systematically_enumerated": 858,
+    "stated_series: systematically_enumerated": 690,
+    "explicit: explicitly_discussed": 559
+   },
+   "trap_note": "690 compliant stated_series -> systematically_enumerated rows must NOT be counted as violations; 914 + 690 = 1604 is the wrong figure two readers reached"
+  },
+  "v9_2_repr100": {
+   "path": "data/v9_repr100",
+   "n_pairs": 2534,
+   "n_papers": 99,
+   "pair_basis_populated": 0,
+   "restratifiable": false,
+   "why": "pair_basis is the field v9.3 ADDS (rule 4e/9e). It is absent on all 2534 pairs of this cohort, so the contract class cannot be computed for any of them. Every statistic stratified on the old derived field for this cohort is UNAVAILABLE and must not be back-filled from a proxy."
+  }
+ },
+ "restratified_statistics": {
+  "dist_enumeration_class_v9_3_run": {
+   "consumer": "manuscript/tables/sup_numbers.json :: dist_enumeration_class",
+   "old_derived": {
+    "systematically_enumerated": 2186,
+    "explicitly_discussed": 835
+   },
+   "new_contract": {
+    "systematically_enumerated": 1824,
+    "explicitly_discussed": 1197
+   }
+  },
+  "applicability_by_enumeration_v9_3_run": {
+   "source": "data/v9_3_audit200/AUDIT_CONSOLIDATED_200.csv",
+   "n_audited_pairs": 200,
+   "n_audit_rows": 200,
+   "design_note": "the 200-pair audit is stratified on matched/fresh x predicted_clean/predicted_faulty, NOT on enumeration class; this band is a secondary analysis of that sample",
+   "old_derived": {
+    "explicitly_discussed": {
+     "n_pairs": 53,
+     "counts": {
+      "implements_or_tests": 44,
+      "series_context_only": 4,
+      "insufficient_evidence": 3,
+      "different_modification": 2
+     },
+     "weighted_pct": {
+      "different_modification": 5.0,
+      "implements_or_tests": 81.4,
+      "insufficient_evidence": 7.7,
+      "series_context_only": 5.8
+     }
+    },
+    "systematically_enumerated": {
+     "n_pairs": 147,
+     "counts": {
+      "implements_or_tests": 106,
+      "series_context_only": 31,
+      "insufficient_evidence": 6,
+      "different_modification": 4
+     },
+     "weighted_pct": {
+      "different_modification": 3.5,
+      "implements_or_tests": 73.2,
+      "insufficient_evidence": 2.9,
+      "series_context_only": 20.5
+     }
+    }
+   },
+   "new_contract": {
+    "explicitly_discussed": {
+     "n_pairs": 69,
+     "counts": {
+      "implements_or_tests": 52,
+      "series_context_only": 12,
+      "insufficient_evidence": 3,
+      "different_modification": 2
+     },
+     "weighted_pct": {
+      "different_modification": 3.6,
+      "implements_or_tests": 76.8,
+      "insufficient_evidence": 5.9,
+      "series_context_only": 13.7
+     }
+    },
+    "systematically_enumerated": {
+     "n_pairs": 131,
+     "counts": {
+      "implements_or_tests": 98,
+      "series_context_only": 23,
+      "insufficient_evidence": 6,
+      "different_modification": 4
+     },
+     "weighted_pct": {
+      "different_modification": 4.2,
+      "implements_or_tests": 75.0,
+      "insufficient_evidence": 3.3,
+      "series_context_only": 17.5
+     }
+    }
+   }
+  },
+  "joint_usable_by_enumeration_v9_3_run": {
+   "source": "data/v9_3_audit200/AUDIT_CONSOLIDATED_200.csv",
+   "old_derived": {
+    "explicitly_discussed": {
+     "n_pairs": 53,
+     "counts": {
+      "yes": 32,
+      "no": 20,
+      "blank": 1
+     },
+     "weighted_pct": {
+      "blank": 2.3,
+      "no": 46.5,
+      "yes": 51.2
+     }
+    },
+    "systematically_enumerated": {
+     "n_pairs": 147,
+     "counts": {
+      "yes": 83,
+      "no": 63,
+      "blank": 1
+     },
+     "weighted_pct": {
+      "blank": 1.2,
+      "no": 44.4,
+      "yes": 54.4
+     }
+    }
+   },
+   "new_contract": {
+    "explicitly_discussed": {
+     "n_pairs": 69,
+     "counts": {
+      "yes": 41,
+      "no": 27,
+      "blank": 1
+     },
+     "weighted_pct": {
+      "blank": 1.7,
+      "no": 42.7,
+      "yes": 55.7
+     }
+    },
+    "systematically_enumerated": {
+     "n_pairs": 131,
+     "counts": {
+      "yes": 74,
+      "no": 56,
+      "blank": 1
+     },
+     "weighted_pct": {
+      "blank": 1.5,
+      "no": 46.9,
+      "yes": 51.5
+     }
+    }
+   }
+  },
+  "applicability_sampler_bins_v9_3_run": {
+   "consumer": "experiments/covalentformer/v9_3_1/sample_applicability_audit.py",
+   "note": "bin populations over ALL pairs of the cohort, before the sampler's eligibility filter; the filter is unchanged by Fix 4",
+   "old_derived": {
+    "systematically_enumerated": 2186,
+    "explicitly_discussed": 835
+   },
+   "new_contract": {
+    "systematically_enumerated": 1824,
+    "explicitly_discussed": 1197
+   },
+   "n_pairs_moving_band": 914
+  }
+ },
+ "unavailable_statistics": {
+  "firm_applicability_by_enumeration_v9_3_run": "The \"FIRM\" (confidence 4-5) split of E47-bis has no analogue here: AUDIT_CONSOLIDATED_200.csv records no per-verdict confidence. Unavailable.",
+  "e47bis_applicability_bands": {
+   "claim": "explicitly_discussed 30/34=88% applicable, 29/34=85% FIRM; systematically_enumerated 89/91=98% applicable, 72/91=79% FIRM (DATA_GENERATION_AUDIT.md E47-bis)",
+   "status": "UNAVAILABLE -- cannot be restratified",
+   "sample": "data/v9_3_applicability/AUDIT_SAMPLE.json",
+   "n_items": 125,
+   "n_items_in_v9_2_cohort": 125,
+   "n_items_in_v9_3_run_cohort": 31,
+   "why": "every item is a v9.2 pilot pair, and the v9.2 cohort records no pair_basis, so the contract class does not exist for any of the 125 items. The bands were computed on the re-derived field that contradicts the contract on 30.3% of pairs where both can be compared. They must be reported as unavailable: neither the 98%/79% figures nor any correction of them can be stated for this sample. Re-running the audit on the v9.3 run cohort is the only way to recover the estimand; back-filling pair_basis from the text would reinstate exactly the re-derivation rule 9e forbids.",
+   "band_sizes_as_sampled": {
+    "systematically_enumerated": 91,
+    "explicitly_discussed": 34
+   }
+  }
+ },
+ "contract_gaps_for_workstream_D": {
+  "gap": "no pair_basis value covers \"change stated at series level in PROSE with the row mapping taken from a TABLE\"; such pairs are filed as `systematic`",
+  "measured_upper_bound": "pairs recorded as pair_basis=systematic whose own pair_source is prose, i.e. a table-style basis with prose evidence",
+  "owner": "workstream D (CONTRACT.md); NOT changed by this workstream",
+  "n_candidate_pairs": 218,
+  "n_candidate_papers": 24,
+  "crosstab_pair_basis_x_pair_source": {
+   "explicit | prose": 1180,
+   "explicit | table": 17,
+   "stated_series | prose": 724,
+   "stated_series | table": 159,
+   "systematic | prose": 218,
+   "systematic | table": 723
+  }
+ }
+}

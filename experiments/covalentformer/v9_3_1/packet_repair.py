@@ -52,6 +52,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -1161,6 +1162,515 @@ def repair_one(task, pdf_path, apply_ranges=False):
     return out, per_packet
 
 
+# =============================================================================================
+# v9.3.1 ADDITIONS (workstream C: PDF evidence / rendered-page access)
+#
+# Three things the 200-pair audit proved were missing, all of them downstream of a packet that
+# is otherwise well-formed:
+#
+#   7.  UNIT-DAMAGE SEVERITY. `restore_unicode` already separates repairs from flags, but every
+#       flag lands in one undifferentiated list, so the flag that means "this number may be
+#       1000x wrong" is stored beside the flag that means "a superscript lost its formatting".
+#       A-20 traced a real 1000x error end to end on doc_98319 and found the chain ends here:
+#       the extractor diagnosed the lost micro sign correctly, and the consumer still inherited
+#       `mM` with no warning because there was nowhere for the warning to live.
+#   8.  NUMERIC-CELL PRESERVATION. The repair rewrites characters inside table cells. Nothing
+#       checked that it never changes a NUMBER. This is the guard that makes the claim testable.
+#   9.  QUOTE CONTAMINATION. Packet linearisation splices page furniture and whole table dumps
+#       into the middle of quoted sentences (doc_16893 three times, doc_13344's ~2.5k-character
+#       strategy_quote). The spans are verbatim-present and therefore pass a containment check
+#       while being unusable as quotes, so a checker that only tests containment accepts them.
+# =============================================================================================
+
+# ---------------------------------------------------------------------------------------------
+# 7. UNIT-DAMAGE SEVERITY
+# ---------------------------------------------------------------------------------------------
+# THE DISTINCTION THAT MATTERS, and the one the audit says must never be conflated:
+#
+#   DANGEROUS -- the damage produces a DIFFERENT REAL UNIT or a different real number. Nothing
+#   downstream errors; a consumer reads a well-formed value that is wrong by a factor. `mM`
+#   standing in for a lost micro sign is the canonical case and it is a 1000x error (doc_98319,
+#   doc_73823). These must reach the consumer as a flag.
+#
+#   BENIGN -- the damage produces a NON-unit or a non-number. `10-8` for 10^-8 is not a unit and
+#   not a number any parser accepts, so it fails loudly rather than silently. Reported for
+#   completeness and never escalated.
+#
+# `factor` is the magnitude a dangerous misreading would introduce, where one is defined. It is
+# documentation of the stake, not a correction: nothing here rewrites a unit.
+DANGEROUS, BENIGN, REPAIRED = 'dangerous', 'benign', 'repaired'
+
+FLAG_TAXONOMY = {
+    # --- dangerous, unit channel -------------------------------------------------------------
+    'ambiguous_molarity_mM': (DANGEROUS, 'unit', 1000,
+        'mM may be a real millimolar or a microM whose micro sign the PDF font dropped. Both '
+        'parse as a valid unit, so a consumer reading the structured field inherits a 1000x '
+        'error with nothing to warn it (A-20, doc_98319 and doc_73823).'),
+    'ambiguous_molarity_pM': (DANGEROUS, 'unit', 1000000,
+        'pM may be a real picomolar or a microM whose micro sign was dropped: a 1e6 error that '
+        'parses cleanly either way.'),
+    'molarity_dropped': (DANGEROUS, 'unit', None,
+        'an endpoint header whose molarity was truncated to a single letter ("IC50, u"): the '
+        'unit is unrecoverable from the text layer and any default a consumer applies is a guess.'),
+    'orphan_micro_sign': (DANGEROUS, 'unit', None,
+        'a micro sign with no unit after it: the unit was dropped, so the magnitude is '
+        'unanchored.'),
+    # --- dangerous, numeric channel ----------------------------------------------------------
+    'endash_as_e': (DANGEROUS, 'numeric', None,
+        'a bare e between two digits is either a dropped en dash (a RANGE) or an exponent. '
+        '"4.6e9" parses as a single valid number under both readings and they differ by orders '
+        'of magnitude.'),
+    'ctrl_byte_unresolved': (DANGEROUS, 'numeric', None,
+        'a control byte whose glyph this font map does not pin down. Between two digits it is a '
+        'dropped en dash and the range fuses into one plausible number (doc_57816 "75\x0180"); '
+        'elsewhere this cohort has it standing for degree, minus, times, an accented e, alpha, '
+        'beta and phi.'),
+    # --- dangerous, structure channel --------------------------------------------------------
+    'C1_chlorine_or_ring': (DANGEROUS, 'structure', None,
+        'C1 is either a mojibaked Cl or a genuine ring-closure/carbon-1 label. Both are valid '
+        'SMILES tokens, so the wrong reading yields a well-formed but different molecule.'),
+    # --- benign ------------------------------------------------------------------------------
+    'bare_g_or_e_inequality': (BENIGN, 'typography', None,
+        'a bare g/e before a number may be a mojibaked >=/<=, but "g 95" is not a number and not '
+        'a unit: a parser rejects it rather than misreading it.'),
+    'star_plusminus': (BENIGN, 'typography', None,
+        'a star between two numbers may be a plus-minus or a significance marker; neither '
+        'reading changes the central value.'),
+}
+
+# Repairs that CHANGE A UNIT. Applied ones are gated tightly enough to be safe, but a unit that
+# the pipeline rewrote is a fact the consumer is entitled to see, so they are surfaced too.
+UNIT_REPAIRS = {
+    'lM_to_microM': (REPAIRED, 'unit', 1000,
+        'lM restored to microM: lM is not a unit in this corpus, and left alone it would be read '
+        'as millimolar-adjacent noise or dropped.'),
+    'lm_to_microm_paren': (REPAIRED, 'unit', 1000, 'lm restored to microm.'),
+    'superscript_power_of_ten': (BENIGN, 'numeric', None,
+        '10-8 made explicit as 10^-8. The damaged form is not a unit and not a parseable number, '
+        'so this is the BENIGN class: it fails loudly, it does not mislead. Named here only so '
+        'that it is never counted with the micro-sign faults.'),
+}
+
+
+def classify_flag(name):
+    """-> (severity, channel, factor, why) for a flag or applied-rule name. Unknown -> benign."""
+    if name in FLAG_TAXONOMY:
+        return FLAG_TAXONOMY[name]
+    if name in UNIT_REPAIRS:
+        return UNIT_REPAIRS[name]
+    return (BENIGN, 'typography', None, 'not in the damage taxonomy; reported, not escalated')
+
+
+def classify_flags(flags, applied=()):
+    """Annotate `restore_unicode`'s output in place-ish. -> (annotated_flags, annotated_applied)."""
+    out = []
+    for f in flags or []:
+        sev, chan, factor, why = classify_flag(f.get('rule'))
+        g = dict(f)
+        g.update({'severity': sev, 'channel': chan, 'magnitude_factor': factor,
+                  'severity_why': why})
+        out.append(g)
+    ap = []
+    for a in applied or []:
+        sev, chan, factor, why = classify_flag(a.get('rule'))
+        b = dict(a)
+        b.update({'severity': sev, 'channel': chan, 'magnitude_factor': factor})
+        ap.append(b)
+    return out, ap
+
+
+def unit_suspect(flags, applied=()):
+    """The packet-level block A-20 and A-24 say must exist and must survive to the consumer.
+
+    -> {'unit_suspect': bool, 'worst_factor', 'by_channel', 'dangerous': [...],
+        'n_benign', 'note'}
+
+    `unit_suspect` is True when ANY dangerous unit-channel or numeric-channel damage was found,
+    because those are the two channels in which a wrong reading is still a well-formed value.
+    Structure-channel damage is reported but does not raise the unit flag: it is a different
+    defect with a different consumer.
+    """
+    fl, ap = classify_flags(flags, applied)
+    danger = [f for f in fl if f['severity'] == DANGEROUS]
+    by_chan = collections.Counter(f['channel'] for f in danger)
+    factors = [f['magnitude_factor'] for f in danger if f['magnitude_factor']]
+    rolled = collections.OrderedDict()
+    for f in danger:
+        e = rolled.setdefault(f['rule'], {'rule': f['rule'], 'severity': f['severity'],
+                                          'channel': f['channel'],
+                                          'magnitude_factor': f['magnitude_factor'],
+                                          'why': f['severity_why'], 'n': 0, 'examples': []})
+        e['n'] += 1
+        if len(e['examples']) < 5:
+            e['examples'].append({'offset': f.get('offset'), 'text': f.get('text')})
+    return {
+        # Separated, not summed. The brief's instruction -- "do not conflate" the damage that
+        # yields a different real UNIT with the damage that yields a non-unit -- applies one
+        # level deeper too: unit-channel and numeric-channel damage are both dangerous, but they
+        # are different defects with different remedies, and the numeric channel is an order of
+        # magnitude more common (measured: 79/100 packets carry dangerous damage of some channel;
+        # the numeric channel alone accounts for 503 sites on doc_98319). Summing them makes the
+        # unit flag useless.
+        'unit_suspect': bool(by_chan['unit']),
+        'numeric_suspect': bool(by_chan['numeric']),
+        'structure_suspect': bool(by_chan['structure']),
+        'n_dangerous': len(danger),
+        'n_benign': sum(1 for f in fl if f['severity'] == BENIGN),
+        'worst_factor': max(factors) if factors else None,
+        'by_channel': dict(by_chan),
+        'dangerous': list(rolled.values()),
+        'unit_repairs_applied': [a for a in ap if a['channel'] == 'unit'],
+        'note': ('unit_suspect is True when UNIT-channel damage was found: a reading that parses '
+                 'cleanly as a real unit and is wrong by a factor. It must '
+                 'be carried into any export of this packet\'s records: A-20 traced a real 1000x '
+                 'error to the single fact that there was nowhere for this flag to live. Damage '
+                 'that produces a NON-unit (10-8 for 10^-8) is counted under n_benign and is '
+                 'never escalated: it fails loudly instead of misleading.'),
+    }
+
+
+# ---------------------------------------------------------------------------------------------
+# 8. NUMERIC-CELL PRESERVATION GUARD
+# ---------------------------------------------------------------------------------------------
+# What a repair must never do to a table that DID come through as text: change a number. The
+# gated rules touch characters next to digits (the degree sign, plus-minus, the multiplication
+# sign, powers of ten), so "it is obviously safe" is not good enough -- this measures it.
+NUM_IN_CELL = re.compile(r'(?<![A-Za-z0-9.])\d+(?:[.,]\d+)?(?![A-Za-z0-9])')
+UNIT_IN_CELL = re.compile(r'(?<![A-Za-z])(?:[numpµμ]M|nmol|µmol|mol|mg|kg|%|nm|min|h|s)\b')
+
+
+def numeric_fingerprint(tables):
+    """-> {(table, half, row, col): (numeric_tokens, unit_tokens)} over a packet's tables.
+
+    Keyed by position so a repair that MOVES a value is caught as well as one that edits it.
+    """
+    fp = {}
+    for t in tables or []:
+        key0 = (str(t.get('table')), t.get('half'))
+        for ri, row in enumerate(t.get('rows') or []):
+            for ci, cell in enumerate(row):
+                cell = cell or ''
+                nums = tuple(NUM_IN_CELL.findall(cell))
+                units = tuple(UNIT_IN_CELL.findall(cell))
+                if nums or units:
+                    fp[key0 + (ri, ci)] = (nums, units)
+    return fp
+
+
+def check_cell_preservation(before_tables, after_tables, allow_unit_repair=True):
+    """Did the repair preserve every numeric cell and its unit? -> a report, never a mutation.
+
+    A unit token is allowed to CHANGE only in the direction the unit repairs run (mM/lM -> µM),
+    and only when `allow_unit_repair`; a NUMERIC token may never change at all.
+    """
+    b, a = numeric_fingerprint(before_tables), numeric_fingerprint(after_tables)
+    lost, num_changed, unit_changed = [], [], []
+    for k, (bn, bu) in b.items():
+        if k not in a:
+            lost.append({'cell': list(k), 'numbers': list(bn), 'units': list(bu)})
+            continue
+        an, au = a[k]
+        if an != bn:
+            num_changed.append({'cell': list(k), 'before': list(bn), 'after': list(an)})
+        if au != bu:
+            rec = {'cell': list(k), 'before': list(bu), 'after': list(au)}
+            benign = allow_unit_repair and all(
+                x in ('µM', 'μM', 'µm') or y in ('lM', 'mM', 'pM')
+                for x, y in zip(au + ('',) * len(bu), bu + ('',) * len(au)) if x != y)
+            rec['accepted_as_unit_repair'] = bool(benign)
+            unit_changed.append(rec)
+    return {'n_cells_before': len(b), 'n_cells_after': len(a),
+            'n_numeric_tokens_before': sum(len(v[0]) for v in b.values()),
+            'n_numeric_tokens_after': sum(len(v[0]) for v in a.values()),
+            'cells_lost': lost, 'numbers_changed': num_changed, 'units_changed': unit_changed,
+            'ok': not lost and not num_changed
+            and all(u['accepted_as_unit_repair'] for u in unit_changed)}
+
+
+# ---------------------------------------------------------------------------------------------
+# 9. QUOTE CONTAMINATION AND SENTENCE-WISE VERIFICATION
+# ---------------------------------------------------------------------------------------------
+# A-17 and A-7: `objective_quote` on doc_16893 carries a page header and two whole tables inside
+# one span; doc_13344's ~2,470-character strategy_quote wraps the masthead, the copyright line
+# and a scheme caption around two genuine sentences. Measured here over the 747 quote spans of
+# the 200 audited records: 110 (14.7%) carry page furniture spliced into the MIDDLE of the span.
+#
+# A MEASURED CORRECTION to the brief that commissioned this. The brief's stated worry was that
+# whole-span quote checking would produce FALSE FABRICATION CALLS on these spans. It does not,
+# on this cohort: 718 of 747 spans (96.1%) are verbatim-present as whole spans, splitting them
+# into sentences recovers ZERO further spans, and not one of the 29 failures has all its
+# sentences present (they are a06's CONSTRUCTED table-derived quotes, which a containment check
+# is right to reject). The real defect runs the other way: a 2,500-character span that is mostly
+# table dump PASSES containment and is accepted, so a checker that only tests containment
+# accepts an unusable quote. Hence `quote_contamination`, which is a usability test, and
+# `verify_quote`, which reports both readings so a caller can tell the two apart.
+
+SENT_SPLIT = re.compile(r'(?<=[.!?])\s+(?=[A-Z(“"‘\d])')
+QUOTE_GAP = ' ... '
+
+# Furniture that is only furniture when it is spliced INTO a span; a leading or trailing
+# cross-reference ("...(Table 2)") is how authors write and is not contamination.
+SPAN_FURNITURE = [
+    ('running_head', re.compile(
+        r'(Journal of Medicinal Chemistry|J\.\s?Med\.\s?Chem\.|Bioorganic (&|and) Medicinal'
+        r' Chemistry( Letters)?|European Journal of Medicinal Chemistry|ACS Medicinal Chemistry'
+        r' Letters)', re.I)),
+    ('issn_or_doi', re.compile(r'(\b\d{4}-\d{3}[\dX]\b|\bdoi[:/]|\b10\.\d{4}/)', re.I)),
+    ('copyright', re.compile(
+        r'(©|\(c\)\s*(19|20)\d\d|Copyright|All rights reserved|'
+        r'Abstract published in Advance)', re.I)),
+    ('watermark', re.compile(
+        r'(Downloaded\s+(via|by|from)|pubs\.acs\.org/sharingguidelines|user on \d)', re.I)),
+]
+# A table DUMP is not a cross-reference: it is a caption followed by cell content. The gate is
+# the content, because "as shown in Table 2" must not count.
+TABLE_CAPTION_IN_SPAN = re.compile(r'Table\s+(\d{1,2}|%s)\b[.:]?\s*(\(continued\s*\)?)?' % ROMAN,
+                                   re.I)
+
+
+def norm_quote(s):
+    """Fold a span and the paper text onto the same string for containment.
+
+    Deliberately mirrors check_my_submission.py's own normaliser -- NFKC, soft hyphen, dash and
+    curly-quote folding, control bytes to space, every hyphen deleted, whitespace removed -- so
+    that a verdict reached here and a verdict reached by the checker cannot disagree for
+    normalisation reasons. It is duplicated rather than imported because the checker builds its
+    normaliser as a closure inside main(); if that ever becomes importable, import it.
+    """
+    s = unicodedata.normalize('NFKC', s).replace('­', '')
+    for a, b in (('–', '-'), ('—', '-'), ('−', '-'), ('‘', "'"),
+                 ('’', "'"), ('“', '"'), ('”', '"')):
+        s = s.replace(a, b)
+    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', ' ', s)
+    s = s.replace('-', '')
+    s = re.sub(r'([/(\[])\s+', r'\1', s)
+    s = re.sub(r'\s+([)\]/])', r'\1', s)
+    return re.sub(r'\s+', '', s).lower()
+
+
+def split_sentences(span):
+    """-> [sentence] across the ' ... ' elision joints as well as sentence ends."""
+    out = []
+    for seg in span.split(QUOTE_GAP):
+        for s in SENT_SPLIT.split(seg):
+            if s.strip():
+                out.append(s.strip())
+    return out
+
+
+def _is_table_dump(chunk):
+    """A run of text that is table CELLS rather than prose."""
+    toks = chunk.split()
+    if len(toks) < 8:
+        return False
+    nums = sum(1 for t in toks if NUM_IN_CELL.fullmatch(t.strip('(),;')))
+    # cell content is dense in bare numbers and carries almost no sentence punctuation
+    return nums >= 4 and nums / len(toks) >= 0.18 and chunk.count('. ') <= 1
+
+
+def span_furniture(span, edge=10):
+    """Page furniture and table dumps spliced INTO a span. -> [{kind, offset, text}].
+
+    `edge` leaves the first and last few characters alone, because a span that merely BEGINS or
+    ENDS on a cross-reference is normal authorial prose.
+    """
+    hits = []
+    n = len(span)
+    for kind, rx in SPAN_FURNITURE:
+        for m in rx.finditer(span):
+            if edge < m.start() < n - edge:
+                hits.append({'kind': kind, 'offset': m.start(), 'text': m.group(0)[:80]})
+    for m in TABLE_CAPTION_IN_SPAN.finditer(span):
+        if not (edge < m.start() < n - edge):
+            continue
+        tail = span[m.end():m.end() + 400]
+        if _is_table_dump(tail):
+            hits.append({'kind': 'table_dump', 'offset': m.start(),
+                         'text': span[m.start():m.start() + 120]})
+    hits.sort(key=lambda h: h['offset'])
+    return hits
+
+
+def quote_contamination(span):
+    """Is this span usable AS A QUOTE, independently of whether it is verbatim-present?
+
+    -> {n_chars, n_sentences, furniture, n_furniture, furniture_kinds, verdict}
+
+    `verdict` is 'clean', 'cross_reference_only' or 'spliced'. A span is only 'spliced' when real
+    page furniture or table cell content sits INSIDE it, which is the state that makes a
+    verbatim-present span unusable.
+    """
+    f = span_furniture(span)
+    sents = split_sentences(span)
+    kinds = sorted({h['kind'] for h in f})
+    verdict = 'spliced' if f else 'clean'
+    return {'n_chars': len(span), 'n_sentences': len(sents), 'furniture': f,
+            'n_furniture': len(f), 'furniture_kinds': kinds, 'verdict': verdict}
+
+
+def verify_quote(span, paper_text=None, norm_text=None):
+    """Verify a quote BOTH ways and report both, so a caller never conflates them.
+
+    -> {whole_span_found, sentences: [{text, found}], n_sentences_found, all_sentences_found,
+        false_fabrication_risk, contamination}
+
+    `false_fabrication_risk` is True only in the state that would make a whole-span checker wrong:
+    the span fails containment while every one of its sentences passes. Measured over the 747
+    audited quote spans, that state does not occur -- so a checker reporting it should be
+    believed, and the span should be read as a constructed quote (A-26), not as a splice.
+    """
+    nt = norm_text if norm_text is not None else (norm_quote(paper_text or ''))
+    segs = [s for s in span.split(QUOTE_GAP) if s.strip()]
+    whole = bool(nt) and all(norm_quote(s) in nt for s in segs)
+    sents = []
+    for s in split_sentences(span):
+        ns = norm_quote(s)
+        if len(ns) < 15:                       # too short to be evidence either way
+            continue
+        sents.append({'text': s[:160], 'found': bool(nt) and ns in nt})
+    nfound = sum(1 for s in sents if s['found'])
+    allf = bool(sents) and nfound == len(sents)
+    return {'whole_span_found': whole, 'sentences': sents,
+            'n_sentences': len(sents), 'n_sentences_found': nfound,
+            'all_sentences_found': allf,
+            'false_fabrication_risk': bool(not whole and allf),
+            'contamination': quote_contamination(span)}
+
+
+QUOTE_FIELDS = ('change_quote', 'objective_quote', 'hypothesis_quote', 'strategy_quote',
+                'constraints_quote', 'mechanism_quote', 'intent_pair_link_quote',
+                'hypothesis_role_quote')
+
+
+def audit_record_quotes(record, norm_text):
+    """Every quote field of one flattened record. -> [{field, ...verify_quote()}]."""
+    out = []
+    for f in QUOTE_FIELDS:
+        span = (record.get(f) or '').strip()
+        if not span:
+            continue
+        v = verify_quote(span, norm_text=norm_text)
+        v['field'] = f
+        v['pair_uid'] = record.get('pair_uid')
+        out.append(v)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# v9.3.1 AUDIT MODES -- measurement only; none of these writes a packet
+# ---------------------------------------------------------------------------------------------
+
+def _tasks_in(d):
+    for fn in sorted(f for f in os.listdir(d) if f.endswith('.json')):
+        yield fn, json.load(open(os.path.join(d, fn)))
+
+
+def _write(path, obj):
+    if path:
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, 'w') as fh:
+            json.dump(obj, fh, indent=1)
+
+
+def _unit_audit(a):
+    per, chan = [], collections.Counter()
+    for fn, task in _tasks_in(a.tasks):
+        rep = task.get('repair') or {}
+        u = unit_suspect(rep.get('flags') or [], rep.get('repair_log') or [])
+        u['task_id'] = task.get('task_id')
+        per.append(u)
+        for k in ('unit', 'numeric', 'structure'):
+            chan[k] += u['by_channel'].get(k, 0)
+    tot = {'n_packets': len(per),
+           'n_unit_suspect': sum(1 for u in per if u['unit_suspect']),
+           'n_numeric_suspect': sum(1 for u in per if u['numeric_suspect']),
+           'n_structure_suspect': sum(1 for u in per if u['structure_suspect']),
+           'n_dangerous_sites_by_channel': dict(chan),
+           'n_benign_sites': sum(u['n_benign'] for u in per),
+           'worst_factor_seen': max([u['worst_factor'] or 0 for u in per] or [0])}
+    _write(a.audit_out, {'totals': tot, 'per_packet': per})
+    print(json.dumps(tot, indent=2))
+    return 0
+
+
+def _quote_audit(a):
+    import glob as _glob
+    files = _glob.glob(a.quote_audit) or [a.quote_audit]
+    recs = {}
+    for f in files:
+        v = json.load(open(f))
+        for r in (v if isinstance(v, list) else v.get('records') or []):
+            if isinstance(r, dict) and r.get('pair_uid'):
+                recs[r['pair_uid']] = r
+    texts = {}
+
+    def ntext(pid):
+        if pid not in texts:
+            p = os.path.join(a.tasks, '%s.json' % pid)
+            texts[pid] = (norm_quote(json.load(open(p)).get('paper_text') or '')
+                          if os.path.exists(p) else None)
+        return texts[pid]
+
+    rows, kinds = [], collections.Counter()
+    for uid, r in sorted(recs.items()):
+        nt = ntext(r.get('paper_id') or uid.split('/')[0])
+        if nt is None:
+            continue
+        for v in audit_record_quotes(r, nt):
+            c = v['contamination']
+            for k in c['furniture_kinds']:
+                kinds[k] += 1
+            rows.append({'pair_uid': uid, 'field': v['field'], 'n_chars': c['n_chars'],
+                         'n_sentences': v['n_sentences'],
+                         'whole_span_found': v['whole_span_found'],
+                         'n_sentences_found': v['n_sentences_found'],
+                         'all_sentences_found': v['all_sentences_found'],
+                         'false_fabrication_risk': v['false_fabrication_risk'],
+                         'verdict': c['verdict'], 'furniture_kinds': c['furniture_kinds']})
+    tot = {'n_records': len(recs), 'n_spans': len(rows),
+           'n_whole_span_found': sum(1 for x in rows if x['whole_span_found']),
+           'n_whole_span_failed': sum(1 for x in rows if not x['whole_span_found']),
+           'n_false_fabrication_risk': sum(1 for x in rows if x['false_fabrication_risk']),
+           'n_spliced': sum(1 for x in rows if x['verdict'] == 'spliced'),
+           'splice_kinds': dict(kinds),
+           'worst_spliced': sorted(
+               ({'pair_uid': x['pair_uid'], 'field': x['field'], 'n_chars': x['n_chars'],
+                 'kinds': x['furniture_kinds']} for x in rows if x['verdict'] == 'spliced'),
+               key=lambda x: -x['n_chars'])[:15]}
+    _write(a.audit_out, {'totals': tot, 'per_span': rows})
+    print(json.dumps(tot, indent=2))
+    return 0
+
+
+def _cell_guard(a):
+    raw_dir, rep_dir = a.cell_guard
+    per, bad = [], 0
+    for fn, rep_task in _tasks_in(rep_dir):
+        rp = os.path.join(raw_dir, fn)
+        if not os.path.exists(rp):
+            continue
+        raw_task = json.load(open(rp))
+        # The repair REBUILDS tables from the PDF, so the shipped objects are not a one-to-one
+        # rewrite of the raw ones; the guard is run on the channel where a one-to-one claim is
+        # meaningful, which is the v9.2 objects the repair carried through (`tables_original`).
+        r = check_cell_preservation(raw_task.get('tables_original') or raw_task.get('tables'),
+                                    rep_task.get('tables_original') or [])
+        r['task_id'] = rep_task.get('task_id')
+        per.append(r)
+        bad += (not r['ok'])
+    tot = {'n_packets': len(per), 'n_failing': bad,
+           'n_cells': sum(p['n_cells_before'] for p in per),
+           'n_numeric_tokens': sum(p['n_numeric_tokens_before'] for p in per),
+           'n_numbers_changed': sum(len(p['numbers_changed']) for p in per),
+           'n_cells_lost': sum(len(p['cells_lost']) for p in per),
+           'n_units_changed': sum(len(p['units_changed']) for p in per),
+           'failing': [p['task_id'] for p in per if not p['ok']]}
+    _write(a.audit_out, {'totals': tot, 'per_packet': per})
+    print(json.dumps(tot, indent=2))
+    return 0 if not bad else 1
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tasks', default='data/v9_repr100/tasks')
@@ -1183,7 +1693,24 @@ def main():
                     help='width-selection score: label rows less a prose penalty, or label rows')
     ap.add_argument('--apply-ranges', action='store_true',
                     help='rewrite the unique-split fused ranges in the text (default: flag only)')
+    # --- v9.3.1 audit modes. Each short-circuits the repair pipeline and only MEASURES. -------
+    ap.add_argument('--unit-audit', action='store_true',
+                    help='report the unit/numeric damage taxonomy over --tasks and exit')
+    ap.add_argument('--quote-audit',
+                    help='a flattened records json (or a glob): verify every quote field both '
+                         'whole-span and sentence-wise against --tasks, and report splices')
+    ap.add_argument('--cell-guard', nargs=2, metavar=('RAW_DIR', 'REPAIRED_DIR'),
+                    help='assert the repair preserved every numeric cell and unit between two '
+                         'packet directories')
+    ap.add_argument('--audit-out', help='where to write an audit mode\'s json report')
     a = ap.parse_args()
+
+    if a.unit_audit:
+        return _unit_audit(a)
+    if a.quote_audit:
+        return _quote_audit(a)
+    if a.cell_guard:
+        return _cell_guard(a)
 
     if os.path.abspath(a.out).rstrip('/').endswith('v9_repr100/tasks'):
         sys.exit('refusing to write into the frozen v9.2 cohort')

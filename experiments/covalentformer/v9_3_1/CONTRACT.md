@@ -98,7 +98,8 @@ name the table and column.
        "before_inferred": false,
        "outcomes": [
          {"endpoint": "HLM t1/2", "value_before": "8", "value_after": "64", "units": "min",
-          "observed_direction": "increase", "desired_direction": "increase",
+          "observed_direction": "increase", "observed_direction_basis": "measured_values",
+          "desired_direction": "increase",
           "objective_met": true, "objective_met_basis": "author_stated",
           "source": "table", "table_id": "Table 3", "column": "t1/2 (min)"}]}
     ]}
@@ -185,6 +186,28 @@ reports a result. Those warnings are the two shapes above, and they are usually 
 
 A pair's `change_quote` must name at least one of that pair's two compounds, or be a table row you
 identify. Do not reuse one episode's quote across pairs it never mentions.
+
+**Say which KIND of evidence your quote is.** Every pair carries `change_quote_kind`:
+
+| `change_quote_kind` | what it means | how it is checked |
+|---|---|---|
+| `verbatim_prose` | `change_quote` is a sentence copied out of `paper_text` | found in `paper_text`, span by span, byte for byte (rule 5) |
+| `table_transcription` | `change_quote` is a structured reading of a table row | the table evidence of rule 4b: page + table, both row identifiers, the column and its units, the reported numbers |
+
+**There is no scientific reason to force a table into a prose quotation. A properly referenced table
+transcription is legitimate evidence.** This field exists because rule 2 asks the quote to name a
+compound while, in a great many papers, the only compound-naming sentence is a *results* sentence
+that rule 9 keeps out of the reasoning -- a genuine rule-9-versus-rule-2 conflict found in 7 of 24
+audited records, structural rather than careless. Declaring a transcription is the right answer
+there, and it costs you nothing.
+
+It is required for table-derived records (`pair_source: table`, `pair_evidence: table_row`, or
+`change_quote_kind: table_transcription`) and optional elsewhere, where the quote is taken to be
+prose and rule 5 applies as before. **The distinction is enforced, not merely declared**: a quote
+declared `verbatim_prose` that is not in `paper_text` is an error whatever `pair_source` says. An
+audit found constructed, non-verbatim `change_quote` in two papers and the reviewer's verdict was
+that *"a paid extractor can fabricate here with no detection"*. A transcription is welcome; a
+transcription presented as a quotation is indistinguishable from an invention.
 
 | `pair_evidence` | when |
 |---|---|
@@ -324,22 +347,79 @@ So, whenever the mapping rests on order, on every pair it produced:
   nothing was available to check against, say that; it is a finding, not a failure.
 
 `assignment_by_order: true` on its own records the risk and demands no check, which is why v9.3
-asks for the count and the corroboration as well.
+asks for the count and the corroboration as well. **In v9.3.1 `order_corroboration` is required, not
+advised.** Four independent auditors found rule 8c unauditable because the count and the
+corroboration had nowhere to be stored; a check nobody can audit is not a check. "There was nothing
+to check it against" is a complete and acceptable answer, so this costs a correct record nothing.
+
+#### Worked example — the ordered reading gets 5 of 11 assignments WRONG (doc_17443/e3/p4)
+
+> "In both compounds **7** and **28**, we replaced the Aib residue with **A** (34, 35), **B** (36,
+> 37), **C** (38) ..."
+
+Read in order, this maps the first-named group to the first-named compound and so on down the list.
+An auditor checked all eleven assignments against the Experimental section and the drawn structures
+and **five are wrong**: 39 is the acetyl and 40 the formyl, so the isovaleryl pair is **reversed**,
+and 41 descends from **28**, not from 7. The list looks balanced. The order looks obvious. Counting
+the two sides is what tells you that the parenthetical pairs do not line up with the two parents, and
+checking the Experimental names is what tells you which way round they go. **This is the example to
+work through before you record your first `respectively` list.**
+
+#### The paper's printed order is sometimes wrong, and you may say so
+
+Rule 8c was vindicated seven times in one audit, and twice the paper itself was at fault: in
+doc_129713 the printed order was refuted by the structures, and the extractor who rejected it and
+mapped by fluorine count was proved right by Table 1's drawn R groups and the Experimental names;
+doc_13344's clause has inverted adjectives and was caught the same way. In doc_76255/e3/p7 an
+extractor declared a reversal and an auditor's verdict was *"if a checker flags it, the checker is
+wrong."*
+
+So a reversal is a legitimate record, and it has its own field:
+
+```json
+"assignment_by_order": true,
+"order_reversed": true,
+"order_corroboration": "Table 1's drawn R groups and the Experimental names for 39 and 40 give the
+                        opposite order to the sentence; mapped by fluorine count."
+```
+
+`order_reversed: true` requires `order_corroboration`. Rejecting a printed order is legitimate and
+has been right before; rejecting it with no stated grounds is not.
 
 ### 9. Outcomes: separate what was measured from what it means
 
 Per pair, in `outcomes`. An **increase is an observation; an improvement is an interpretation** —
 keep them apart:
 
-- `observed_direction`: `increase` | `decrease` | `unchanged` — what the numbers did.
+- `observed_direction`: `increase` | `decrease` | `unchanged` | `not_determined` — what the
+  **numbers** did. `not_determined` is new in v9.3.1 and it is not a failure: it says the evidence
+  for a sign is not in the record. See 9c-quater.
+- `observed_direction_basis`: `measured_values` | `author_qualitative` — **required whenever
+  `observed_direction` names a sign.** Omit it for `not_determined`.
+- `direction_quote`: the author's comparative sentence, verbatim. **Required when
+  `observed_direction_basis` is `author_qualitative`.**
 - `desired_direction`: what the objective wanted.
 - `objective_met`: `true` | `false` | `null`. **`null` is common and correct** — a property can
   improve without reaching the intended threshold, and a compound can succeed on one endpoint while
   failing another.
 - `objective_met_basis`: `author_stated` | `annotator_judgement`.
 
-Record the values as the paper gives them (`value_before`, `value_after`, `units`) and name the
+Record the values as the paper gives them (`value_before`, `value_after`) and name the
 `table_id` and `column`. Do not compute ratios or fold-changes; we do that downstream.
+
+Units have their own three fields, and the split matters (9c-bis):
+
+- `units`: the **corrected, machine-readable** unit the two values are on. One unit, no sentence.
+- `units_verbatim`: exactly what the packet printed, when that differs from `units`.
+- `unit_suspect`: `true` whenever `units` and `units_verbatim` differ.
+- `value_before_normalised` / `value_after_normalised`: numbers, in `units`, when the two values
+  as printed are not on the same scale.
+
+**Why the numerical fields were rebuilt in v9.3.1.** The blinded 200-pair audit put the numerical
+axis at the bottom: direction 15 wrong of 190 checkable (92.1% raw / 89.0% population-weighted),
+units 8 of 149 (94.6% / 92.2%), values 1 of 148 (99.3% / 98.9%). Values are near-perfect **when
+present**. Every fault below is a place where the contract did not say what a field MEANT, so ten
+careful readers filled the hole ten ways. None of it is about reading numbers better.
 
 **Failed attempts are valuable data, provided we know they failed.** A pair whose outcome went the
 wrong way is worth recording, not dropping.
@@ -370,9 +450,16 @@ extractor wrote `parent_basis: "explicit_comparator"` -- a blend of `explicit_re
 `sar_comparator` that is in neither vocabulary -- on 14 pairs, silently. The fields stay optional; a
 value outside the list is an error. Appendix A holds every enumerated field in one place.
 
-`hypothesis_role` needs its own quote. `prior_knowledge_applied` is a legitimate design motivation —
-a hypothesis taken from earlier literature still motivated this decision; its novelty and its role
-are separate questions.
+**`hypothesis_role` needs its own quote, and the field is `hypothesis_role_quote`** — on the pair,
+or once on the episode when one passage puts the hypothesis in that role for all of them. Until
+v9.3.1 this rule named no field at all: `hypothesis_role_quote` appeared nowhere in the contract
+while the exporter had held the column all along, an auditor found it empty in 24 of 24 records
+while `hypothesis_role` was non-`unclear` in 16 of 24, and two extractors independently reported
+*inventing* the field name to satisfy the rule. It was the only requirement in this contract with a
+0% satisfaction rate, for the simple reason that there was nothing to put the quote in.
+
+`prior_knowledge_applied` is a legitimate design motivation — a hypothesis taken from earlier
+literature still motivated this decision; its novelty and its role are separate questions.
 
 **`parent_basis` and `direction_basis` have a hard prohibition.** Compound numbering, table order and
 structural similarity are **never** evidence of design direction. If that is all you have, the answer
@@ -424,6 +511,42 @@ When `pair_source` is `table`, `change_quote` is not checked word-for-word again
 text — a table row is not a sentence. In exchange, `table_ref` must name the table and the rows,
 and both compound labels must appear somewhere in the paper. Do not use `table` to avoid quoting
 prose that exists: if a sentence names the pair, quote the sentence and mark `prose`.
+
+**A table-derived record must let someone else reconstruct the comparison without you.** When
+`change_quote_kind` is `table_transcription`, give all of this:
+
+```json
+"change_quote_kind": "table_transcription",
+"table_ref":   "p. 4512, Table 3",            // publication PAGE and table identifier
+"row_before":  "entry 4 (R = H)",             // the PARENT's row, as the table prints it
+"row_after":   "entry 9 (R = 4-CF3)",         // the PRODUCT's row, as the table prints it
+"column":      "CDK2 IC50",                   // the column you read
+"units":       "nM",                          // its units, as the header gives them
+"reported_before": "120",                     // the numbers AS PRINTED, not converted
+"reported_after":  "8"
+```
+
+- **The page as well as the table.** A table number alone does not locate a table in a journal; use
+  `p. S7` for supporting information.
+- **Row identifiers are not compound labels.** A row identifier is what the table prints in its stub
+  or entry column — an entry number, a row stub, an R-group code. Give both; a transcription that
+  names only one side is not a comparison.
+- **The column and its units.** Give the units even where the header has lost them, or say in the
+  note that the header carries none (rule 9c-bis).
+- **The numbers as the table prints them.** `reported_before` / `reported_after` on the pair, or
+  `value_before` / `value_after` / `fold_change` on an outcome. Do not convert, do not compute. A
+  transcription with no numbers cannot be checked against the table it claims to come from.
+- **`units` and the reported numbers may instead live on every outcome** where you already record
+  them there; the checker accepts either place and asks only that they exist.
+
+**A label that no sentence can contain.** Some packets fuse a table's row stub with its column
+header or section heading into one `compound_labels` entry -- `Putrescine alpha-CH2F` (a
+"Putrescine Analogues" heading plus an `a-CH2F` row stub), `Phe-Leu-Phe-NHOH` (a sequence from the
+table body plus a C-terminus from the column header). **No string in those papers is the label**, so
+`prose_names_pair` is unreachable for every pair on them and no better `table_ref` fixes it. Record
+those as `pair_source: "prose"` with `pair_evidence: "table_row"`, keep `table_ref` so the row stays
+traceable, and say in the pair note which part of the label came from where. Two extractors reached
+exactly this answer independently on the same packet; it is the right one.
 
 **If the table you need is missing from the packet** (some arrive as images, or survive only as a
 caption), say so in the episode's note and record what the prose supports. Do not reconstruct a
@@ -505,6 +628,36 @@ consumer of this dataset must be able to tell them apart.
 `reported` does not relax any other rule. The leading rule still forbids converting a reviewer's
 retrospective gloss into an intention: if the review explains what a change achieved rather than
 why it was attempted, the objective is still null.
+
+#### Worked example — a borrowed MOTIVATION is still a FIRSTHAND decision (doc_16893/e4)
+
+This episode was recorded `source_remove: reported` and **six independent auditors said it should be
+`firsthand`**, across pairs p5, p6, p7, p8, p9, p11, p13, p17, p19 and p23, and it reproduced on a
+second independent reading. The whole episode, not a slip.
+
+The authors of doc_16893 **made the zinc complexes themselves**. What they took from the earlier
+literature is the *expectation* that the complexes would behave a certain way. That is not someone
+else's decision:
+
+- `source_remove` answers **whose decision this was**. The authors made this one, so it is
+  `firsthand`.
+- `hypothesis_role: prior_knowledge_applied` already carries the borrowed expectation, and that is
+  exactly what it is for.
+
+**`reported` is reserved for a decision someone ELSE made** — a review describing another group's
+programme, a perspective summarising a patent. Reasoning *from* the literature is not reasoning
+*belonging to* the literature. If the people who made the compound are the people writing the
+sentence, `source_remove` is `firsthand`, however much of the motivation they borrowed.
+
+#### `stereo_class`, when the PDF cannot settle it
+
+Where you record a stereochemical reading, `stereo_class` takes
+`match | representation | not_applicable | racemate_vs_enantiomer | contradicted | unverifiable`.
+**`unverifiable` means the paper as you have it cannot settle the question** — the centre is drawn
+in a figure that did not survive the conversion, the text assigns nothing, the Experimental names
+are gone. An auditor recorded `unverifiable` before the value existed rather than guess, and warned
+that without it *"the axis will silently absorb guesses at scale"*. Use it. A stereochemical claim
+you cannot check is worth less than an admission that you could not check it.
 
 ### 9d. `synthesis_status`
 
@@ -647,6 +800,17 @@ If an episode yields no pair you can pin down, give `pair_changes: []` and one l
 `no_change_reason`. If the paper yields no episodes, say so. Two solid episodes beat ten padded
 ones, and a paper that yields none is useful information.
 
+**`no_change_reason` is about PAIRS, not about reasoning.** An episode with no reasoning at all but
+with real, well-evidenced pairs is one of the records rule 10b asks for — *"a molecular comparison
+with no stated design intention"* — and it needs no `no_change_reason`, because it is not an episode
+that yielded nothing. Until v9.3.1 the checker made it a hard error, which forced extractors to
+write an explanation into a field whose name and every other use mean *"this episode produced no
+pairs"*; one extractor hit it on all six of its packets and another on the campaign's showcase
+reason-free paper, where two independent readers had produced identical pairs and independently
+concluded the authors genuinely never give a reason. Leave all three levels `null`, keep the pairs,
+and say in the episode **note** that the paper states no objective, hypothesis or strategy for this
+change, so a reader can tell a genuine absence from an omission.
+
 ## Before you send
 
 ```
@@ -690,6 +854,8 @@ relationship_type:   design_analogue | sar_comparison | synthetic_relationship |
 hypothesis_role:     design_motivation | prior_knowledge_applied | post_hoc_explanation | background_only | unclear
 parent_basis:        explicit_reference | stated_series_parent | sar_comparator | structural_inference | unknown
 direction_basis:     explicit_design_progression | contextual_progression | undirected_comparison | unknown
+change_quote_kind:   verbatim_prose | table_transcription
+stereo_class:        match | representation | not_applicable | racemate_vs_enantiomer | contradicted | unverifiable
 ```
 <!-- ENUMS:END -->
 
@@ -697,8 +863,34 @@ Required, every pair: `before`, `after`, `change_quote`, `pair_evidence`, `inten
 `pair_basis`. Conditionally required: `intent_pair_link_quote` (when the link is `explicit` or
 `paragraph_context`), `table_ref` or `naming_convention` (when `pair_basis` is `systematic`),
 `table_ref` (when `pair_source` is `table`), `figure_scope` (when a label is ambiguous),
-`order_counts` (when `assignment_by_order` is true), `alternative` (when `ambiguous` is true).
+`order_counts` and `order_corroboration` (when `assignment_by_order` is true),
+`order_corroboration` (when `order_reversed` is true), `alternative` (when `ambiguous` is true),
+`change_quote_kind` (when the record is table-derived) and, when `change_quote_kind` is
+`table_transcription`, the rule-4b table evidence: a `table_ref` carrying both a page and a table,
+`row_before`, `row_after`, the `column`, and the measurements as reported.
 Everything else is optional, and a null is a finding.
+
+## Appendix B2 — what changed in v9.3.1 (production patch)
+
+Measured on the 120-submission validation run: 28 of 120 submissions failed the checker on first
+attempt (76.7% first-attempt pass), 65 recorded errors between them.
+
+| rule | change | why |
+|---|---|---|
+| 2 | `change_quote_kind`: `verbatim_prose` vs `table_transcription`, enforced | rule 2 demanded a compound-naming quote where the only such sentence is often a results sentence -- a rule-9-vs-rule-2 conflict in 7 of 24 audited records; and constructed `change_quote` was found in two papers with nothing to detect it |
+| 4b | table-derived records carry page + table, both row identifiers, the column and its units, and the reported numbers | so a reader can reconstruct the comparison without the extractor |
+| 4b | fused row-stub + column-header labels: record as `prose` + `table_row`, keep `table_ref` | no string in those papers is the label; 7 of 8 pairs on one packet errored with no usable remedy |
+| 8c | `order_corroboration` required; `order_reversed` added; doc_17443/e3/p4 worked example | four auditors found 8c unauditable; the rule was vindicated seven times, twice against the paper's own printed order |
+| 9b | the quote field is **named**: `hypothesis_role_quote` | the requirement named no field, was 0 of 24 satisfied, and two extractors invented the name |
+| 9e | worked example: a borrowed MOTIVATION is still a FIRSTHAND decision (doc_16893/e4) | six independent auditors, episode-wide, reproduced on a second reading |
+| 9e | `stereo_class` gains `unverifiable` | the axis had no value for "the PDF cannot settle this" and would silently absorb guesses |
+| 12 | `no_change_reason` is about PAIRS; a reason-free episode WITH pairs needs none | the checker made rule 10b's own record a hard failure |
+
+Checker defects fixed in the same change, all verified at source during the run, none of them a
+change to any rule: an exhaustive dash class so U+2212 ranges resolve (9 of the 65 errors); the
+tilde operator and the prime folded in quote matching; `_stems_of` no longer derives a compound
+number from the digits of a formula, and does recover one from a `5, Enantiomeric mixtures` label;
+`re.IGNORECASE` on the named-label path (4 of the 65); and the rule-12 test gated on `pair_changes`.
 
 ## Appendix B — what changed in v9.3
 

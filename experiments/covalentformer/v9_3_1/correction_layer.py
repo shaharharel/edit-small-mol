@@ -104,10 +104,20 @@ from rdkit.Chem.MolStandardize import rdMolStandardize
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import integrity as IG            # noqa: E402  (Fix 3: deterministic integrity assertions)
+import identity_policy as IP      # noqa: E402  (v9.3.1 F1: review-first identity policy)
 
 RDLogger.DisableLog("rdApp.*")
 
 LAYER_VERSION = "v9.3-correction-layer-2"
+
+# v9.3.1 workstream F. The blinded 200-pair audit scored the automated identity quarantine at
+# 16.9% precision and 17.0% recall POPULATION-WEIGHTED (raw recall 72.2% is an artefact of a
+# design that oversampled predicted-faulty 8.2x and must never be quoted). Over the 3,021-pair
+# population that is ~144 true faults, ~23 caught, ~122 missed and ~111 sound pairs removed, for
+# a 0.6-point identity-accuracy gain. So the ACTION taken on a flag changes -- flags prioritise
+# verification, and automatic exclusion is reserved for faults the record itself demonstrates.
+# The detector's channels, tiers and flag sets are NOT touched; see identity_policy.py.
+IDENTITY_POLICIES = ("legacy", "review_first")
 
 # --------------------------------------------------------------------------------------------
 # WHICH EVIDENCE DID THIS RUN ACTUALLY READ?
@@ -1318,8 +1328,21 @@ def tautomer_scan(df: pd.DataFrame) -> dict:
 # --------------------------------------------------------------------------------------------
 
 def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
-                     nulls: dict, tauts: dict) -> dict:
-    """Pair-level. Preserves unaffected pairs from the same paper. No label blacklists."""
+                     nulls: dict, tauts: dict, policy: str = "review_first",
+                     values_scan: Optional[dict] = None,
+                     conjugate_scan: Optional[dict] = None) -> dict:
+    """Pair-level. Preserves unaffected pairs from the same paper. No label blacklists.
+
+    `policy`:
+      * "legacy"       -- the v9.3 behaviour, bit for bit. Kept so the frozen reports can be
+                          reproduced and the intended diff can be shown rather than asserted.
+      * "review_first" -- v9.3.1 workstream F. Automatic exclusion survives only for a fault the
+                          record itself demonstrates; every other identity flag becomes a
+                          `review_queue` entry. See identity_policy.py for what counts as
+                          demonstrated and for the audit numbers that forced the change.
+    """
+    if policy not in IDENTITY_POLICIES:
+        IG._fail("unknown identity policy %r (expected one of %s)" % (policy, IDENTITY_POLICIES))
     # confirmed, adjudicated identity verdicts (the 13 contradictions + ambiguity)
     contradicted, ambiguous = set(), set()
     for uid, v in (verdicts.get("verdicts") or {}).items():
@@ -1345,8 +1368,22 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
         if p["tier"] in ("strong", "review"):
             swept[p["doc"]] = (p["tier"], set(p["flagged_labels"]))
 
-    null_gen = set(nulls["pair_uids"]["as_supplied"]) | set(nulls["pair_uids"]["after_largest_fragment"])
+    # NULL EDITS, SPLIT BY WHAT IS ACTUALLY DEMONSTRATED.
+    # v9.3 lumped "the two structures are the same" together with "the two structures differ only
+    # by a counterion" under ONE reason and removed both. The audit sampled 8 of the second kind
+    # and adjudication called all 8 structurally CONSISTENT, with 7 of 8 having both endpoints
+    # verified -- and all 8 are one episode, doc_16893/e4. A salt difference is a real edit at the
+    # salt level. Only the first kind is a demonstrated null edit; the four confirmed cases
+    # (doc_8136/e5/p0, doc_8136/e5/p3, doc_8136/e7/p0, doc_47097/e1/p1) are all of the first kind
+    # and all byte-identical SMILES.
+    null_identical = set(nulls["pair_uids"]["as_supplied"])
+    null_salt_only = set(nulls["pair_uids"]["after_largest_fragment"]) - null_identical
+    null_gen = null_identical | null_salt_only
     taut_uids = {r["pair_uid"] for r in tauts["records"]}
+
+    # a04's A-28, both REVIEW signals and never automatic exclusions
+    values_uids = set((values_scan or {}).get("pair_uids") or [])
+    conj_labels = {(f["doc"], str(f["label"])) for f in ((conjugate_scan or {}).get("findings") or [])}
 
     rules = collections.Counter()
     decisions = []
@@ -1393,20 +1430,35 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
                 scope = scope or "review_queue"   # single-channel formula evidence only
 
         gen_block = uid in null_gen
-        if gen_block:
-            reasons.append("null_edit__salt_normalisation_declared")
+        if policy == "legacy":
+            if gen_block:
+                reasons.append(IP.LEGACY_NULL_EDIT_REASON)
+        else:
+            if uid in null_identical:
+                reasons.append("null_edit__structures_identical_as_supplied")
+            elif uid in null_salt_only:
+                reasons.append("null_edit__counterion_or_salt_difference_only")
+            if str(uid) in values_uids:
+                reasons.append("outcome_values_not_from_parent_label_row")
+            if (paper, pl) in conj_labels or (paper, cl) in conj_labels:
+                reasons.append("conjugate_formula_breaks_series_arithmetic")
         if uid in taut_uids:
             reasons.append("spurious_tautomer_edit__normalised_originals_preserved")
 
         if reasons:
             for x in reasons:
                 rules[x] += 1
+            if policy == "legacy":
+                final_scope = scope or ("quarantine_from_generation_training_only" if gen_block
+                                        else "normalise_only")
+            else:
+                final_scope = IP.review_first_scope(
+                    reasons, scope, gen_block_demonstrated=(uid in null_identical))
             decisions.append({
                 "pair_uid": uid, "paper": paper,
                 "parent_label": pl, "product_label": cl,
                 "reasons": reasons,
-                "scope": scope or ("quarantine_from_generation_training_only" if gen_block
-                                   else "normalise_only"),
+                "scope": final_scope,
             })
     return {
         "n_pairs_considered": int(len(df)),
@@ -1423,6 +1475,15 @@ def build_quarantine(df: pd.DataFrame, papers: Dict[str, dict], verdicts: dict,
                                 "contradictions while discarding good data",
             "mutation": "additive correction record only; ANSWER_KEY and the frozen cohort are "
                         "never modified",
+            "identity_policy": policy,
+            "identity_policy_version": IP.POLICY_VERSION,
+            "review_first": (
+                "Automatic exclusion is reserved for faults the record itself demonstrates "
+                "(%s). Every other identity flag becomes a review_queue entry: the blinded "
+                "200-pair audit put the automated quarantine at 16.9%% precision and 17.0%% "
+                "recall POPULATION-WEIGHTED, removing ~111 sound pairs to gain 0.6 points of "
+                "identity accuracy." % ", ".join(sorted(IP.DEMONSTRATED_REASONS))
+            ) if policy == "review_first" else "v9.3 behaviour, reproduced bit for bit",
         },
     }
 
@@ -1492,6 +1553,12 @@ def main() -> int:
                     help="FIX 3: assert exactly this many papers are swept.")
     ap.add_argument("--max-papers-unreachable", type=int, default=0,
                     help="FIX 3: declared budget for cohort papers with no packet. Default 0.")
+    # v9.3.1 workstream F. `legacy` reproduces the v9.3 reports bit for bit, so the intended diff
+    # can be SHOWN rather than asserted; `review_first` is the policy the audit forced.
+    ap.add_argument("--identity-policy", choices=IDENTITY_POLICIES, default="review_first",
+                    help="review_first (default): automatic exclusion only for demonstrated "
+                         "faults, every other identity flag goes to a review queue. legacy: the "
+                         "v9.3 behaviour, for regression comparison.")
     a = ap.parse_args()
 
     prov = packet_provenance(a.tasks)
@@ -1582,8 +1649,24 @@ def main() -> int:
     tiers = collections.Counter(p["tier"] for p in papers.values())
     nulls = null_edit_scan(df)
     tauts = tautomer_scan(df)
-    quar = build_quarantine(df, papers, verdicts, nulls, tauts)
+
+    # a04's A-28, two mechanically detectable faults. Both are REVIEW signals. Skipped entirely
+    # under the legacy policy so a legacy run stays byte-identical to the frozen reports.
+    values_scan = conj_scan = None
+    if a.identity_policy == "review_first":
+        values_scan = IP.values_before_provenance_scan(df, a.tasks,
+                                                       docs=set(IG.norm_docs(df["paper_id"])))
+        conj_scan = IP.conjugate_formula_scan(key, lambda smi: formula_counts(mol_of(smi)))
+
+    quar = build_quarantine(df, papers, verdicts, nulls, tauts,
+                            policy=a.identity_policy,
+                            values_scan=values_scan, conjugate_scan=conj_scan)
     recall = score_recall(papers, verdicts)
+
+    # how many pairs the demonstrated-fault test itself confirms, measured on the raw strings
+    byte_identical = sorted(
+        str(r["pair_uid"]) for _, r in df.iterrows()
+        if IP.demonstrated_null_edit(r.get("parent_smiles"), r.get("product_smiles")))
 
     report = {
         "meta": {
@@ -1653,6 +1736,22 @@ def main() -> int:
             },
             "papers": papers,
         },
+        "identity_policy": {
+            "policy": a.identity_policy,
+            "policy_version": IP.POLICY_VERSION,
+            "demonstrated_reasons": sorted(IP.DEMONSTRATED_REASONS),
+            "presumptive_reasons_routed_to_review": sorted(IP.PRESUMPTIVE_REASONS),
+            "null_edits_demonstrated_as_supplied": len(nulls["pair_uids"]["as_supplied"]),
+            "null_edits_counterion_or_salt_only": len(
+                set(nulls["pair_uids"]["after_largest_fragment"])
+                - set(nulls["pair_uids"]["as_supplied"])),
+            "pairs_with_byte_identical_parent_and_product": len(byte_identical),
+            "byte_identical_pair_uids": byte_identical[:50],
+        },
+        "values_before_provenance": (
+            {k: v for k, v in values_scan.items() if k != "findings"} if values_scan else None),
+        "values_before_provenance_findings": (values_scan or {}).get("findings"),
+        "conjugate_formula_arithmetic": conj_scan,
         "recall_vs_adjudicated_contradictions": recall,
         "precision_hand_check": PRECISION_HAND_CHECK,
         "precision_summary": PRECISION_SUMMARY,
@@ -1694,7 +1793,21 @@ def main() -> int:
     print("\n-- null edits (normalisation NAMED, three separate questions) --")
     for k, v in nulls["counts"].items():
         print("   %-38s %4d   [%s]" % (k, v, nulls["normalisation_declared"][k]))
-    print("\n-- quarantine --")
+    if values_scan is not None:
+        print("\n-- A-28a: values_before must come from the parent label's own table row --")
+        for k, v in sorted(values_scan["counts"].items()):
+            print("   %-56s %5d" % (k, v))
+        print("   findings: %d in %s" % (values_scan["n_findings"],
+                                         values_scan["papers_with_a_finding"]))
+    if conj_scan is not None:
+        print("\n-- A-28b: conjugate formula arithmetic --")
+        print("   conjugate pairs examined: %d | findings: %d in %s"
+              % (conj_scan["n_conjugate_pairs_examined"], conj_scan["n_findings"],
+                 conj_scan["papers_with_a_finding"]))
+        for f in conj_scan["findings"]:
+            print("     %s %-8s diff=%s cohort=%s"
+                  % (f["doc"], f["label"], f["arithmetic_difference"], f["cohort"]))
+    print("\n-- quarantine (identity policy: %s) --" % a.identity_policy)
     for k, v in sorted(quar["rule_hits"].items(), key=lambda x: -x[1]):
         print("   %-56s %4d" % (k, v))
     print("   scopes: %s" % quar["scope_counts"])

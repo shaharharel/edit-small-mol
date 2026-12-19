@@ -28,6 +28,18 @@ import re
 import unicodedata
 import sys
 
+# F-R20 (v9.3.1). Packets print compound ranges with U+2212 MINUS SIGN (`7-11`, `16-23`, `(5m-5p)`)
+# and both range tests accepted only `-`, en dash, or the letter `e`. Interior range members were
+# therefore invisible while the range ENDPOINTS passed as bare tokens -- so the checker's own
+# suggested remedy ("quote the range and declare assignment_by_order") was blocked by the same bug
+# that raised the error, and an extractor following the message failed again with no way to tell
+# the tool was wrong. Two independent extractors diagnosed it to these two lines on five papers;
+# 9 of the validation run's 65 first-attempt errors are this defect. The whitelist was the defect,
+# so the fix is an exhaustive class: every codepoint a PDF converter emits for a horizontal stroke.
+DASHES = '-\u2010\u2011\u2012\u2013\u2014\u2015\u2043\u2212\u2796\ufe58\ufe63\uff0d'
+#: Range separators: every dash, plus the letter `e` (D42.2 -- the en dash printing as `e`).
+RANGE_SEP = '[%se]' % DASHES
+
 CLASSES = {'author_stated_intent', 'author_interpretation', 'unclear'}
 BASES = {'experimental_structure', 'model', 'sar_only', 'unclear'}
 EVIDENCE = {'prose_names_pair', 'table_row', 'series_member'}
@@ -38,6 +50,24 @@ SYNTH = {'synthesized', 'proposed', 'unclear'}
 SOURCE_REMOVE = {'firsthand', 'reported', 'reviewer_interpretation'}
 PAIR_BASIS = {'explicit', 'stated_series', 'systematic'}   # v9.3 rule 4e
 PAIR_SOURCE = {'prose', 'table'}
+# v9.3.1, table evidence. Rule 2 demands that `change_quote` name a compound, while the only
+# compound-naming sentence is often a RESULTS sentence -- a genuine rule-9-versus-rule-2 conflict in
+# 7 of 24 audited records, structural rather than careless. There is no scientific reason to force a
+# table into a prose quotation: a properly referenced table transcription is legitimate evidence.
+# But the distinction has to be ENFORCEABLE, not merely declared -- an auditor found CONSTRUCTED,
+# non-verbatim `change_quote` in doc_76467 and doc_17443 and warned that "a paid extractor can
+# fabricate here with no detection". So every pair says which kind of evidence its quote is, and the
+# two kinds carry different, checkable obligations: `verbatim_prose` must be found in `paper_text`
+# byte for byte, and `table_transcription` must carry enough to reconstruct the comparison
+# independently (page + table, both row identifiers, the column and its units, the reported numbers).
+QUOTE_KIND = {'verbatim_prose', 'table_transcription'}
+# `stereo_class` had no value meaning "the PDF cannot settle this", so an auditor recorded
+# `unverifiable` anyway rather than guess, warning that without it "the axis will silently absorb
+# guesses at scale". Same absent-value defect as `observed_direction`, in a second enum. NOTE for
+# the scorer: `score_all.py`'s STEREO_ANNOTATIONS needs `unverifiable` added in the same change, or
+# the new value falls through its annotation set.
+STEREO_CLASS = {'match', 'representation', 'not_applicable', 'racemate_vs_enantiomer',
+                'contradicted', 'unverifiable'}
 # Rule 9b's five axes were documented but never validated, so a typo in any of them reached
 # training silently. They stay OPTIONAL -- only an unknown value is an error.
 DECISION_TYPE = {'property_optimization', 'mechanistic_probe', 'exploratory_sar',
@@ -71,13 +101,16 @@ ENUMS = {
     'hypothesis_role': HYPOTHESIS_ROLE,
     'parent_basis': PARENT_BASIS,
     'direction_basis': DIRECTION_BASIS,
+    'change_quote_kind': QUOTE_KIND,
+    'stereo_class': STEREO_CLASS,
 }
 # Which of those live on the episode and which on the pair. Everything here is optional:
 # a missing axis is a finding, a misspelt one is a defect.
 EPISODE_ENUMS = ('decision_type', 'relationship_type', 'hypothesis_role',
                  'parent_basis', 'direction_basis')
 PAIR_ENUMS = ('decision_type', 'relationship_type', 'hypothesis_role',
-              'parent_basis', 'direction_basis', 'pair_source')
+              'parent_basis', 'direction_basis', 'pair_source', 'change_quote_kind',
+              'stereo_class')
 
 LEVELS = ('objective', 'hypothesis', 'strategy')
 # NO CAP. An earlier draft capped pairs per episode at 3. Measured, per-pair evidence rate is FLAT
@@ -180,14 +213,64 @@ def _stems_of(x):
     out.add(re.sub(r'^\s*[({\[][^)\]}]*[)\]}][-\s]*', '', x).strip())  # drop leading '(R)-'
     out.add(re.split(r'[;]', x)[0].strip())                 # drop '; CIP-36'
     out.add(re.split(r',', x)[-1].strip())                  # '112, 4-Cl' -> '4-Cl'
+    # F-R45 (v9.3.1), half one: the comma field was taken from the END only, so a label that puts
+    # the NUMBER FIRST and the annotation after -- '5, Enantiomeric mixtures', '1, Enantiomeric
+    # mixtures' -- yielded no bare number at all, and x00's fully determined, explicitly prose-named
+    # pair 5 -> 6 in doc_122084 had to be dropped. Take the leading field too.
+    out.add(re.split(r',', x)[0].strip())                   # '5, Enantiomeric mixtures' -> '5'
     head = re.split(r'[;(]', x)[0]
-    m = re.search(r'(\d+[a-z]?)\s*$', head)
+    # F-R45, half two, and the only verified defect that can ADMIT AN UNSUPPORTED PAIR. These two
+    # searches took the label's trailing digits with no regard for what precedes them, so on
+    # NEIGHBOURING ROWS of one table 'Ornithine alpha-CH3' passed through the derived stem '3' and
+    # 'Putrescine alpha-CHF2' through '2' -- stems that match almost any text in any paper -- while
+    # 'Putrescine alpha-CH2F' and 'Phe-Leu-Phe-NHOH' were rejected outright. Same packet, same label
+    # shape, opposite verdicts, and the only difference was whether the label ends in a digit. The
+    # digits of a FORMULA are not a compound number: require the number to be a standalone token in
+    # the label (not preceded by a letter), which keeps 'Ref 34, Cpd 1' -> '1' and '3R,4S-102b' ->
+    # '102b' while yielding nothing at all from 'CH3' or 'CHF2'.
+    m = re.search(r'(?<![A-Za-z])(\d+[a-z]?)\s*$', head)
     if m:
         out.add(m.group(1))                                 # 'Ref 34, Cpd 1' -> '1'
-    m = re.search(r'([A-Za-z]?\d+[a-z]?)$', head.replace(' ', ''))
+    m = re.search(r'(?<![A-Za-z0-9])([A-Za-z]?\d+[a-z]?)$', head.replace(' ', ''))
     if m:
         out.add(m.group(1))                                 # '3R,4S-102b' -> '102b'
-    return {y for y in out if y}
+    # A derived single LETTER is never evidence that a paper named a compound; a derived single
+    # DIGIT now only arises from a standalone compound number, which is exactly what rule 2 wants.
+    # And a derived stem that is a DESCRIPTIVE PHRASE carries no compound identity either:
+    # '5, Enantiomeric mixtures' must not be matched by any paper that happens to say
+    # "enantiomeric mixtures". A stem with a space and no digit is prose, not a label.
+    return {y for y in out
+            if y and (y == x or ((len(y) > 1 or y.isdigit())
+                                 and not (re.search(r'\s', y) and not re.search(r'\d', y))))}
+
+def _label_is_unreachable(lab):
+    """Is `lab` a label no sentence in any paper can contain in full? (F-R45, v9.3.1)
+
+    Two of one extractor's six packets carry labels that FUSE a table's row stub with its column
+    header or its section heading: doc_7829's `Putrescine alpha-CH2F` fuses the "Putrescine
+    Analogues" heading with the `a-CH2F` row stub, and doc_64899's `Phe-Leu-Phe-NHOH` has its
+    sequence in Table 2's body and its C-terminus only in that table's column header. No string in
+    those papers is the label, so `prose_names_pair` is STRUCTURALLY UNREACHABLE for every pair on
+    them -- 7 of 8 pairs errored on doc_64899 -- and no better `table_ref` can fix it either. A
+    label from which no stem shorter than itself can be derived, and which reads as a descriptive
+    multi-part name rather than a compound number, is one of these.
+    """
+    lab = str(lab or '').strip()
+    if not lab or _stems_of(lab) != {lab}:
+        return False                      # a usable stem exists; the ordinary tests apply
+    return bool(re.search(r'[A-Za-z]{3}', lab) and re.search(r'[\s\-]', lab))
+
+
+def _label_parts_present(lab, hay_norm, norm):
+    """Does every part of a fused label appear in `hay_norm`? (`norm` is main()'s `_norm`.)
+
+    This is deliberately WEAKER than naming the compound and is only ever used to turn an ERROR
+    into a WARNING, never to admit a pair silently: the pair still has to carry its table_ref and
+    the warning still tells a human to check the rendered table.
+    """
+    parts = [x for x in re.split(r'[\s\-,;]+', str(lab or '')) if len(x) > 1]
+    return bool(parts) and all(norm(x) in hay_norm for x in parts)
+
 
 def _quote_names_label(cq, lab):
     """Does change_quote name compound `lab`, allowing how journals actually print series?
@@ -196,7 +279,15 @@ def _quote_names_label(cq, lab):
     standalone token, so a literal match pushes genuinely prose-named pairs to `series_member`.
     """
     for y in _stems_of(lab):
-        if re.search(r'(?<!\w)[A-Z]{0,6}[- ]?%s(?![0-9])(?![a-z]{2})' % re.escape(y), cq):
+        # F-R49 (v9.3.1): every NUMERIC path below passes re.I; this one did not, so for a NAMED
+        # label the rule-2 test demanded the paper's own capitalisation. doc_122555 prints
+        # 'targefrin-dimer' 37 times against 'Targefrin-dimer' 8 and 'targefrin-PTX' 8 against
+        # 'Targefrin-PTX' 2, so the sentence that actually describes each conjugation FAILED and
+        # only a heading or a sentence-initial occurrence passed -- all four of that paper's
+        # first-attempt errors, and the predicted response is to demote a genuinely prose-named
+        # pair to series_member or to pad the quote with spans that are not about the change.
+        if re.search(r'(?<!\w)[A-Za-z]{0,6}[- ]?%s(?![0-9])(?![a-z]{2})' % re.escape(y), cq,
+                     re.I):
             return True
     m = re.match(r'^\s*(\d+)\s*([a-z])\s*$', str(lab or ''), re.I)
     if not m:
@@ -209,8 +300,12 @@ def _quote_names_label(cq, lab):
     # '110a-c' -> the inclusive range. D42.2: when the en dash printed as the letter 'e',
     # '4a-e' arrives as '4aee' and matched NO label at all, which forced a prose-named series
     # onto pair_source='table' in doc_73823. Accept 'e' as a range separator too.
-    for mm in re.finditer(r'(?<!\w)%s\s*([a-z])\s*[-\u2013e]\s*([a-z])(?![\w])' % re.escape(num),
-                          cq, re.I):
+    # The number is often REPEATED on the far end: '(5m-5p)', '12a-12d'. Without the optional
+    # repeat, x03's doc_113700 range '(5m\u22125p)' matched no member at all even after the dash
+    # class was fixed, because the pattern demanded a bare letter after the separator.
+    pat = (r'(?<!\w)%s\s*([a-z])\s*%s\s*(?:%s\s*)?([a-z])(?![\w])'
+           % (re.escape(num), RANGE_SEP, re.escape(num)))
+    for mm in re.finditer(pat, cq, re.I):
         lo, hi = mm.group(1).lower(), mm.group(2).lower()
         if lo <= suf <= hi:
             return True
@@ -231,7 +326,8 @@ def _quote_spans_label_range(cq, lab):
     n = int(m.group(1))
     # The tail guards keep decimals out: in 'IC50 = 4.6e9.7' the '6e9' is half of a damaged
     # RANGE OF VALUES (rule 9c-ter), not a range of compound labels.
-    for mm in re.finditer(r'(?<![\w.])(\d{1,4})\s*[-\u2013e]\s*(\d{1,4})(?![\w]|\.\d)', cq):
+    pat = r'(?<![\w.])(\d{1,4})\s*%s\s*(\d{1,4})(?![\w]|\.\d)' % RANGE_SEP
+    for mm in re.finditer(pat, cq):
         lo, hi = int(mm.group(1)), int(mm.group(2))
         if lo < hi <= lo + 80 and lo <= n <= hi:
             return True
@@ -269,8 +365,18 @@ def main():
         s = s.replace('\u00ad', '')   # soft hyphen: invisible, breaks correct quotes
         # Dashes, curly quotes and stray control bytes all appear inside paper_text and all break
         # a faithfully typed quote. Fold them to their ASCII equivalents on BOTH sides (D17).
-        for a, b in (('\u2013', '-'), ('\u2014', '-'), ('\u2212', '-'),
-                     ('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"')):
+        # F-R21 (v9.3.1). NFKC does not fold the TILDE OPERATOR (U+223C), the PRIME (U+2032) or
+        # the MODIFIER tilde, so a quote typed with the ASCII `~` or `'` could not be found in a
+        # packet that prints the typographic form -- 27 false rule-5 errors on one paper, every one
+        # of them on a correctly read quote. These are pure glyph identity with no semantic content,
+        # so folding them is safe in a way transliteration is not. DELIBERATELY NOT FOLDED: Greek
+        # letters, the micro sign, the degree sign and the angstrom sign. Rule 5 forbids
+        # transliterating those inside a quote precisely because a silently corrected quote is
+        # indistinguishable from an invented one, and `_translit_hint` names them instead.
+        for a, b in ([(ch, '-') for ch in DASHES[1:]] +
+                     [('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"'),
+                      ('\u2032', "'"), ('\u02bc', "'"), ('\u2033', '"'), ('\u2035', "'"),
+                      ('\u223c', '~'), ('\u02dc', '~'), ('\uff5e', '~'), ('\u301c', '~')]):
             s = s.replace(a, b)
         s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', ' ', s)
         # D42.1a. Removing only a hyphen BETWEEN two word characters leaves three spellings of
@@ -338,9 +444,32 @@ def main():
             if lv != 'objective' and lvd.get('distinct_from_above') is None:
                 W.append('%s: %s is populated without distinct_from_above -- say whether it '
                          'carries information the level above does not (rule 1).' % (at, lv))
+        # F-R67 (v9.3.1). This test did not look at whether the episode carries PAIRS, so a
+        # reason-free episode WITH well-evidenced pairs had to write its explanation into
+        # `no_change_reason` -- a field whose name, and every other use of it in this file
+        # (see the rule-12 test below), mean "this episode produced no pairs". Rule 10b lists
+        # "a molecular comparison with no stated design intention" as a record worth having and
+        # the contract says a reason-free comparison is PERMITTED, not required to be explained
+        # away; the checker made it a hard failure unless the extractor repurposed a field that
+        # means something else. One extractor hit it on all six of its packets and another as a
+        # hard error on doc_7829 -- the campaign's showcase reason-free paper, on which two
+        # independent readers produced identical pairs and independently concluded the authors
+        # genuinely never give a reason. NO CAUSAL CLAIM is made here about the v9.2 -> v9.3
+        # fall in reason-free episodes (56 -> 20): 53 of the 56 v9.2 episodes carry pairs and ALL
+        # 56 v9.2 and all 20 v9.3 carry a `no_change_reason`, so extractors were already
+        # repurposing the field before this rule could have deterred anyone.
+        _pcs_early = e.get('pair_changes')
         if n_levels == 0 and not (e.get('no_change_reason') or '').strip():
-            E.append('%s: no reasoning level is populated; if the paper states none, say so in '
-                     'no_change_reason (rule 12).' % at)
+            if _pcs_early:
+                W.append('%s: no reasoning level is populated, and this episode DOES carry pairs. '
+                         'That is a legitimate record under rule 10b ("a molecular comparison with '
+                         'no stated design intention") and is not an error. Say in the episode '
+                         'note that the paper states no objective, hypothesis or strategy for this '
+                         'change, so a reader can tell a genuine absence from an omission '
+                         '(rule 10b / 12).' % at)
+            else:
+                E.append('%s: no reasoning level is populated; if the paper states none, say so in '
+                         'no_change_reason (rule 12).' % at)
         for ci, c in enumerate(e.get('constraints') or []):
             if not isinstance(c, dict):
                 continue
@@ -448,6 +577,19 @@ def main():
                 if v is not None and v not in ENUMS[f]:
                     E.append('%s: %s=%r is not one of %s (rule 9b).'
                              % (w, f, v, sorted(ENUMS[f])))
+            # The contract said "`hypothesis_role` needs its own quote" and NAMED NO FIELD:
+            # `hypothesis_role_quote` appeared 0 times in CONTRACT.md while the exporter has had
+            # the column all along. An auditor found it empty in 24 of 24 records while
+            # `hypothesis_role` was non-`unclear` in 16 of 24, and TWO extractors independently
+            # reported inventing the field name to satisfy the rule. A requirement that names no
+            # field cannot be met, which is why this is the only requirement in the contract with
+            # a 0% satisfaction rate. The contract now names it; this says when it is owed.
+            if p.get('hypothesis_role') not in (None, 'unclear') and \
+                    not str(p.get('hypothesis_role_quote')
+                            or e.get('hypothesis_role_quote') or '').strip():
+                W.append('%s: hypothesis_role=%r without hypothesis_role_quote. Give the words '
+                         'that put the hypothesis in that role -- on the pair, or once on the '
+                         'episode (rule 9b).' % (w, p.get('hypothesis_role')))
             # Rule 4d applies to a PAIR as well as an episode, and only the episode was checked.
             p_amb = p.get('ambiguous')
             if p_amb not in (True, False, None):
@@ -476,11 +618,34 @@ def main():
                         W.append('%s: order_counts %r do not balance; flagged ambiguous, which is '
                                  'the right answer. Say in the note which member you dropped and '
                                  'why (rule 8c).' % (w, list(oc)))
+                # v9.3.1: promoted from a warning. FOUR INDEPENDENT AUDITORS found rule 8c
+                # unauditable, because the balance check and the corroboration had nowhere to be
+                # stored, and the rule was VINDICATED seven times in the same audit -- including
+                # two papers whose own printed order was WRONG and whose extractor was right
+                # (doc_129713, doc_13344). A check nobody can audit is not a check. The contract
+                # already says that "there was nothing to check it against" is a finding and not a
+                # failure, so a non-empty answer is always available and this costs no correct
+                # record anything.
                 if not str(p.get('order_corroboration') or '').strip():
-                    W.append('%s: assignment_by_order=true without order_corroboration -- name '
-                             'where you checked the mapping (Experimental-section IUPAC names, a '
-                             'ring name in the prose, a surviving substituent column), or say '
-                             'there was nothing to check it against (rule 8c).' % w)
+                    E.append('%s: assignment_by_order=true needs order_corroboration -- name where '
+                             'you checked the mapping (Experimental-section IUPAC names, a ring '
+                             'name in the prose, a surviving substituent column, a scheme '
+                             'caption), or say in so many words that there was nothing to check it '
+                             'against. The latter is a finding, not a failure (rule 8c).' % w)
+                # A DECLARED REVERSAL is a correct record, not a defect: in doc_76255/e3/p7 the
+                # extractor rejected the paper's printed order and said so, and an auditor's
+                # verdict was "if a checker flags it, the checker is wrong". It is recordable, so
+                # it must also be auditable -- a reversal with no stated grounds is the thing to
+                # catch, not the reversal itself.
+                if p.get('order_reversed') is True and \
+                        not str(p.get('order_corroboration') or '').strip():
+                    E.append('%s: order_reversed=true needs order_corroboration naming the '
+                             'evidence that the paper\'s printed order is wrong (drawn R groups, '
+                             'Experimental-section names, a substituent column). Rejecting a '
+                             'printed order is legitimate and has been right before; rejecting it '
+                             'without stated grounds is not (rule 8c).' % w)
+                if p.get('order_reversed') not in (True, False, None):
+                    E.append('%s: order_reversed must be true or false (rule 8c).' % w)
             elif re.search(r'\brespectively\b', (p.get('change_quote') or ''), re.I):
                 W.append('%s: change_quote is a "respectively" list but assignment_by_order is '
                          'not true. If you mapped two ordered sets onto each other, say so and '
@@ -495,8 +660,75 @@ def main():
                          'evidence that establishes the parent-derivative mapping (rule 4e). A '
                          'shared scaffold with no identified parent is NOT a mapping.' % w)
             cq = (p.get('change_quote') or '').strip()
+            # ---- rule 4b (v9.3.1): say which KIND of evidence the quote is, and carry the
+            # obligations of that kind. A table-derived record must let a reader reconstruct the
+            # comparison without the extractor: page and table, both row identifiers, the column
+            # and its units, and the numbers as reported.
+            qk = (p.get('change_quote_kind') or '').strip() or None
+            _from_table = (p.get('pair_source') == 'table' or p.get('pair_evidence') == 'table_row'
+                           or qk == 'table_transcription')
+            if _from_table and qk is None:
+                E.append('%s: this pair is table-derived, so change_quote_kind is required: '
+                         '"verbatim_prose" if change_quote is a sentence copied out of paper_text, '
+                         '"table_transcription" if it is a structured reading of a table row. The '
+                         'two are both legitimate and are checked differently; a transcription '
+                         'presented as a quotation is indistinguishable from an invented one '
+                         '(rule 4b).' % w)
+            if qk == 'table_transcription' and p.get('pair_source') == 'prose':
+                E.append('%s: change_quote_kind=table_transcription contradicts '
+                         'pair_source=prose. A transcription is read off a table, so set '
+                         'pair_source=table (rule 4b).' % w)
+            if qk == 'table_transcription':
+                tr = (p.get('table_ref') or '').strip()
+                if not re.search(r'tables?\s*[0-9ivxIVX]', tr):
+                    E.append('%s: change_quote_kind=table_transcription needs table_ref to name '
+                             'the TABLE ("Table 3"), so the comparison can be found (rule 4b).' % w)
+                if not re.search(r'\b(?:p{1,2}\.?|pages?)\s*[0-9SseE]', tr):
+                    E.append('%s: change_quote_kind=table_transcription needs the publication PAGE '
+                             'in table_ref ("p. 4512, Table 3", or "p. S7" for supporting '
+                             'information) -- a table number alone does not locate a table in a '
+                             'journal (rule 4b).' % w)
+                for side, key in (('before', 'row_before'), ('after', 'row_after')):
+                    if not str(p.get(key) or '').strip():
+                        E.append('%s: change_quote_kind=table_transcription needs %s: the row '
+                                 'identifier of the %s compound AS THE TABLE PRINTS IT (an entry '
+                                 'number, a row stub, an R-group code). The compound label is not '
+                                 'a row identifier (rule 4b).' % (w, key, side))
+                outs = [o for o in (p.get('outcomes') or []) if isinstance(o, dict)]
+                has_col = bool(str(p.get('column') or '').strip()) or (
+                    bool(outs) and all(str(o.get('column') or '').strip() for o in outs))
+                if not has_col:
+                    E.append('%s: change_quote_kind=table_transcription needs the COLUMN you read, '
+                             'on the pair or on every outcome (rule 4b).' % w)
+                has_units = bool(str(p.get('units') or '').strip()) or (
+                    bool(outs) and all(str(o.get('units') or '').strip() for o in outs))
+                if not has_units:
+                    W.append('%s: change_quote_kind=table_transcription without the column\'s '
+                             'UNITS. Give them even when the column header has lost them, or say '
+                             'in the note that the header carries none (rule 4b / 9c-bis).' % w)
+                has_vals = any(
+                    str(p.get(k) or '').strip() for k in ('reported_before', 'reported_after')) or \
+                    any(o.get('value_before') is not None or o.get('value_after') is not None
+                        or str(o.get('fold_change') or '').strip() for o in outs)
+                if not has_vals:
+                    E.append('%s: change_quote_kind=table_transcription needs the ORIGINAL REPORTED '
+                             'MEASUREMENTS as the table prints them (reported_before / '
+                             'reported_after on the pair, or value_before / value_after / '
+                             'fold_change on an outcome). A transcription with no numbers cannot be '
+                             'checked against the table it claims to come from (rule 4b).' % w)
             if not cq:
                 E.append('%s: change_quote is empty (rule 2).' % w)
+            elif norm_text and qk == 'verbatim_prose':
+                # Declaring the quote a PROSE QUOTATION is the enforceable half of the
+                # distinction: it must then be in paper_text span by span, whatever pair_source
+                # says. This closes the escape hatch a constructed quote used to slip through.
+                for span in [x.strip() for x in cq.split('...') if x.strip()]:
+                    if _norm(span) not in norm_text:
+                        E.append('%s: change_quote_kind=verbatim_prose but this span is not in the '
+                                 'paper: %r (rule 5). If it is a reading of a table row rather '
+                                 'than a sentence, say change_quote_kind=table_transcription and '
+                                 'give the table evidence (rule 4b).%s'
+                                 % (w, span[:60], _translit_hint(span)))
             elif norm_text and p.get('pair_source') == 'table':
                 # pair_source='table' used to skip verification entirely -- an escape hatch that
                 # would pass ANY invented change_quote. Extraction is paid per paper, so an
@@ -545,6 +777,20 @@ def main():
                                  'text; the table is probably truncated. Verify against the '
                                  'rendered table before training use (rule 4b).'
                                  % (w, side, lab, scope_name))
+                    elif _label_is_unreachable(lab) and \
+                            _label_parts_present(lab, norm_text, _norm):
+                        # F-R45 (v9.3.1). The label FUSES a table's row stub with its column header
+                        # or section heading, so no string in the paper is the label and no
+                        # table_ref can make this pass. Two extractors reached the same workaround
+                        # on this packet without seeing each other; the error used to tell them
+                        # nothing and 7 of 8 pairs on doc_64899 failed on it.
+                        W.append('%s: %s=%r never appears in full anywhere in the paper, but each '
+                                 'of its parts does. This label reads as a table ROW STUB fused '
+                                 'with a COLUMN HEADER or section heading, which no table_ref can '
+                                 'fix. Accepted; keep table_ref so the row stays traceable, say in '
+                                 'the pair note which part came from where, and verify against the '
+                                 'rendered table before training use (rule 4b / 6).'
+                                 % (w, side, lab))
                     else:
                         E.append('%s: pair_source=table but %s=%r does not appear in %s, nor '
                                  'anywhere in the paper (rule 4).' % (w, side, lab, scope_name))
@@ -628,11 +874,28 @@ def main():
                                      'with order_counts, or quote the compound\'s own IUPAC name '
                                      'from the Experimental section as a second span joined by '
                                      '" ... " (rule 2 / 8c).' % (w, ', '.join(repr(x) for x in ranged)))
+                if not named and all(_label_is_unreachable(x) for x in (b, aa) if x) \
+                        and all(_label_parts_present(x, norm_text, _norm) for x in (b, aa) if x):
+                    # F-R45 (v9.3.1). Both labels fuse a row stub with a column header, so NO
+                    # sentence in this paper can ever contain either of them and prose_names_pair
+                    # is structurally unreachable. Erroring here taught two extractors to move the
+                    # pair to pair_source='table', where the same labels then failed rule 4 as
+                    # well. Say what the record should look like instead of bouncing it.
+                    named = True
+                    W.append('%s: neither %r nor %r can appear in full in any sentence -- these '
+                             'labels fuse a table row stub with a column header. Record the pair '
+                             'as pair_source="prose" with pair_evidence="table_row" and keep '
+                             'table_ref, so the prose that states the change and the row that '
+                             'identifies the compounds are both on the record (rule 2 / 4b).'
+                             % (w, b, aa))
                 if not named:
                     E.append('%s: pair_evidence=prose_names_pair but change_quote names neither '
                              '%r nor %r (rule 2). If the only sentence names a range that '
                              'contains the compound, quote it and declare assignment_by_order '
-                             '(rule 8c); do not retype the range as a label.' % (w, b, aa))
+                             '(rule 8c); do not retype the range as a label. If the label fuses a '
+                             'table row stub with a column header and appears in full nowhere in '
+                             'the paper, use pair_source="prose" with pair_evidence="table_row" '
+                             'and keep table_ref (rule 4b).' % (w, b, aa))
 
     # Packet-level unit warning: one per paper, not per row. The en-dash-as-'e' artifact and the
     # dropped micro sign come from the SAME failed font mapping, so they usually travel together.

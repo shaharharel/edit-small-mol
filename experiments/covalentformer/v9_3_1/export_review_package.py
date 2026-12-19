@@ -259,8 +259,42 @@ PAIR_FIELD_SOURCES = frozenset({
 })
 
 
-def enumeration_class(pair, ep):
-    """Mirrors sample_final_validation.py so the export and the validation sample agree."""
+def enumeration_class(pair, ep=None):
+    """CONTRACT.md rule 9e: the ONE source of the explicit-versus-enumerated distinction.
+
+    FIX 4. This function used to re-derive the class from `intent_pair_link`,
+    `assignment_by_order`, `before_inferred` and `pair_source` -- the exact thing the contract
+    forbids ("Nothing downstream re-derives this from the text"). Measured against the contract's
+    own table on the v9.3 run cohort, the re-derivation disagreed on **914 of 3,021 pairs (30.3%)
+    across 86 of 100 papers**: 638 `explicit` pairs exported as `systematically_enumerated`, 193
+    `stated_series` and 83 `systematic` exported as `explicitly_discussed`.
+
+    The re-derivation is deleted. `pair_basis` is read, mapped, and nothing else is consulted.
+    `ep` is accepted and ignored, so no caller silently reverts to the episode fallback.
+
+    A cohort that predates `pair_basis` (the v9.2 pilot and earlier) gets
+    `unavailable_pre_v9_3_no_pair_basis`. It does NOT get a proxy: the distinction was not
+    recorded, so every statistic stratified on it is unavailable for that cohort, and saying so is
+    the only honest output. The old derived value is still computable for comparison -- see
+    `legacy_derived_enumeration_class` -- but it is never exported as the class.
+
+    NOTE for the 914: the figure is 914, not 1,604. Two independent readers reached 1,604 by
+    counting the 690 `stated_series` -> `systematically_enumerated` rows as violations. Those rows
+    are contract-COMPLIANT: `stated_series` maps to `systematically_enumerated`.
+    """
+    pb = pair.get('pair_basis')
+    if pb is None or str(pb).strip() == '':
+        return IG.ENUMERATION_CLASS_UNAVAILABLE
+    return IG.ENUMERATION_CLASS_BY_PAIR_BASIS.get(str(pb).strip())
+
+
+def legacy_derived_enumeration_class(pair, ep):
+    """The DELETED v9.2/v9.3 re-derivation, kept only so Fix 4's impact can be measured.
+
+    Never written to the export. It exists to produce the old-versus-new table in
+    `_enumeration_restratification.json`; a consumer that wants the class must read
+    `enumeration_class`, which comes from `pair_basis` alone.
+    """
     link = (pair.get('intent_pair_link') or ep.get('intent_pair_link') or '').lower()
     if pair.get('assignment_by_order') or pair.get('before_inferred'):
         return 'systematically_enumerated'
@@ -309,7 +343,7 @@ def export_pairs(records, meta, keyidx, out_csv):
                     'direction_basis': p.get('direction_basis') or ep.get('direction_basis'),
                     'intent_pair_link': p.get('intent_pair_link'),
                     'intent_pair_link_quote': p.get('intent_pair_link_quote'),
-                    'enumeration_class': enumeration_class(p, ep),
+                    'enumeration_class': enumeration_class(p),
                     'change_quote': p.get('change_quote'),
                     'mechanism_quote': p.get('mechanism_quote'),
                     'pair_evidence': p.get('pair_evidence'), 'pair_source': p.get('pair_source'),
@@ -354,6 +388,326 @@ def export_pairs(records, meta, keyidx, out_csv):
     with open(out_csv, encoding='utf-8') as fh:
         IG.require_cardinality(sum(1 for _ in csv.DictReader(fh)), len(rows), 'pairs CSV')
     return rows
+
+
+# --------------------------------------------------------------------------------------------
+# FIX 5. VALUE AGREEMENT, not merely column presence.
+#
+# Fix 2 and F6 proved a field had NO COLUMN. Fix 4 proved a field had a column and the WRONG
+# VALUE in it, on 30.3% of pairs, for months, past two reviews and a frozen manifest. Presence
+# checks cannot see that class of defect, so every column is now declared here with the exact
+# transformation that produces it, and `verify_value_agreement` rebuilds the expected cell from
+# the source record and compares it to what is ON DISK.
+#
+# The declaration is (source, field, transform):
+#   source     'pair'            the `pair_changes[]` entry
+#              'episode'         the enclosing `episodes[]` entry
+#              'pair_or_episode' the pair's value, falling back to the episode's (a COALESCE, and
+#                                a declared transformation: the export states which it took)
+#              'record'          the paper-level submission
+#              'key'             the exporter's own identifier, rebuilt from indices
+#              'meta'            the ChEMBL docs join (external to the record)
+#              'answer_key'      the answer-key join, looked up by the pair's own label
+#   transform  'identity'        the value as `csv.DictWriter` renders it
+#              'tok'             `_tok` (lists/dicts as sorted JSON; None as '')
+#              'join'            ' || '-joined `_tok` over `outcomes[]`, index-aligned
+#              'level_text' / 'level_quote'   the {text, quote} reasoning-level accessors
+#              'enum_map'        CONTRACT.md rule 9e's fixed, total pair_basis mapping
+#              'count:<name>'    an arithmetic derivation, recomputed independently below
+#
+# A column absent from this table is an UNDECLARED TRANSFORMATION and `require_value_agreement`
+# fails on it, so a column cannot be added without saying where its value comes from.
+#
+# LIMITATION, stated rather than hidden: this table is a second, declarative statement of the
+# same intent as the imperative row builder. It catches a row builder that reads the wrong field,
+# coalesces the wrong way round, swaps two columns, misaligns a ' || ' join, or rewrites a value
+# (all of which have happened); it cannot catch a table and a builder that are wrong in the same
+# way. The table is checked against CONTRACT.md by review, and against the corpus for the one
+# column where contract and code demonstrably disagreed (`enumeration_class`).
+VALUE_SPEC = {
+    'paper_id': ('key', 'paper_id', 'identity'),
+    'pair_id': ('key', 'pair_id', 'identity'),
+    'pair_uid': ('key', 'pair_uid', 'identity'),
+    'doi': ('meta', 'doi', 'identity'),
+    'title': ('meta', 'title', 'identity'),
+    'year': ('meta', 'year', 'identity'),
+    'journal': ('meta', 'journal', 'identity'),
+    'episode_id': ('episode', 'episode_id', 'identity'),
+    'source_remove': ('episode', 'source_remove', 'identity'),
+    'intent_class': ('episode', 'intent_class', 'identity'),
+    'basis': ('episode', 'basis', 'identity'),
+    'synthesis_status': ('episode', 'synthesis_status', 'identity'),
+    'episode_ambiguous': ('episode', 'ambiguous', 'identity'),
+    'episode_alternative': ('episode', 'alternative', 'identity'),
+    'episode_note': ('episode', 'note', 'identity'),
+    'episode_section': ('episode', 'section', 'identity'),
+    'decision_type': ('pair_or_episode', 'decision_type', 'identity'),
+    'relationship_type': ('pair_or_episode', 'relationship_type', 'identity'),
+    'hypothesis_role': ('pair_or_episode', 'hypothesis_role', 'identity'),
+    'hypothesis_role_quote': ('pair_or_episode', 'hypothesis_role_quote', 'identity'),
+    'parent_basis': ('pair_or_episode', 'parent_basis', 'identity'),
+    'direction_basis': ('pair_or_episode', 'direction_basis', 'identity'),
+    'parent_label': ('pair', 'before', 'identity'),
+    'product_label': ('pair', 'after', 'identity'),
+    'parent_smiles': ('answer_key', 'before', 'identity'),
+    'product_smiles': ('answer_key', 'after', 'identity'),
+    'parent_smiles_resolved': ('answer_key', 'before', 'count:resolved'),
+    'product_smiles_resolved': ('answer_key', 'after', 'count:resolved'),
+    'pair_basis': ('pair', 'pair_basis', 'identity'),
+    'naming_convention': ('pair', 'naming_convention', 'identity'),
+    'intent_pair_link': ('pair', 'intent_pair_link', 'identity'),
+    'intent_pair_link_quote': ('pair', 'intent_pair_link_quote', 'identity'),
+    'enumeration_class': ('pair', 'pair_basis', 'enum_map'),
+    'change_quote': ('pair', 'change_quote', 'identity'),
+    'mechanism_quote': ('pair', 'mechanism_quote', 'identity'),
+    'pair_evidence': ('pair', 'pair_evidence', 'identity'),
+    'pair_source': ('pair', 'pair_source', 'identity'),
+    'table_ref': ('pair', 'table_ref', 'identity'),
+    'figure_scope': ('pair', 'figure_scope', 'identity'),
+    'before_inferred': ('pair', 'before_inferred', 'identity'),
+    'assignment_by_order': ('pair', 'assignment_by_order', 'identity'),
+    'fold_change': ('pair', 'fold_change', 'identity'),
+    'value_suspect': ('pair', 'value_suspect', 'identity'),
+    'axis_quote': ('pair', 'axis_quote', 'identity'),
+    'pair_ambiguous': ('pair', 'ambiguous', 'identity'),
+    'pair_alternative': ('pair', 'alternative', 'identity'),
+    'pair_note': ('pair', 'note', 'identity'),
+    'order_counts': ('pair', 'order_counts', 'tok'),
+    'order_corroboration': ('pair', 'order_corroboration', 'tok'),
+    'order_decision': ('pair', 'order_decision', 'tok'),
+    'pair_note_flags': ('pair', 'note_flags', 'tok'),
+    'paper_note': ('record', 'paper_note', 'identity'),
+    'n_levels_populated': ('episode', None, 'count:levels'),
+    'n_outcomes': ('pair', None, 'count:n_outcomes'),
+    'n_outcomes_unit_suspect': ('pair', 'unit_suspect', 'count:suspect'),
+    'n_outcomes_value_suspect': ('pair', 'value_suspect', 'count:suspect'),
+    'n_outcomes_suspect_any': ('pair', None, 'count:suspect_any'),
+    'n_outcomes_clean': ('pair', None, 'count:clean'),
+    'pair_has_a_clean_outcome': ('pair', None, 'count:has_clean'),
+}
+for _lvl in LEVELS:
+    VALUE_SPEC['%s_text' % _lvl] = ('episode', _lvl, 'level_text')
+    VALUE_SPEC['%s_quote' % _lvl] = ('episode', _lvl, 'level_quote')
+for _src, _col in OUTCOME_FIELD_MAP.items():
+    VALUE_SPEC[_col] = ('pair', _src, 'join')
+
+
+def expected_cells(pid, rec, ei, ep, pj, p, pm, keyidx):
+    """Rebuild every exported cell for one pair FROM THE SOURCE RECORD, by the declared transform.
+
+    Deliberately written as a loop over `VALUE_SPEC` rather than as a second copy of the row
+    literal in `export_pairs`, so the two are different code paths over the same data.
+    """
+    outs = p.get('outcomes') or []
+    keys = {'paper_id': pid, 'pair_id': pj, 'pair_uid': '%s/e%d/p%d' % (pid, ei, pj)}
+    out = {}
+    for col, (src, field, tf) in VALUE_SPEC.items():
+        if tf.startswith('count:'):
+            kind = tf.split(':', 1)[1]
+            if kind == 'resolved':
+                v = bool(smiles_for(keyidx, pid, p.get(field)))
+            elif kind == 'levels':
+                v = len([L for L in LEVELS if lvl_text(ep.get(L))])
+            elif kind == 'n_outcomes':
+                v = len(outs)
+            elif kind == 'suspect':
+                v = len([o for o in outs if _is_true(o.get(field))])
+            elif kind == 'suspect_any':
+                v = len([o for o in outs
+                         if _is_true(o.get('unit_suspect')) or _is_true(o.get('value_suspect'))])
+            elif kind == 'clean':
+                v = len([o for o in outs
+                         if not (_is_true(o.get('unit_suspect'))
+                                 or _is_true(o.get('value_suspect')))])
+            elif kind == 'has_clean':
+                v = bool([o for o in outs
+                          if not (_is_true(o.get('unit_suspect'))
+                                  or _is_true(o.get('value_suspect')))])
+            else:
+                raise AssertionError('undeclared count transform %r for %s' % (tf, col))
+            out[col] = v
+            continue
+        if src == 'key':
+            raw = keys[field]
+        elif src == 'meta':
+            raw = pm.get(field)
+        elif src == 'record':
+            raw = rec.get(field)
+        elif src == 'episode':
+            raw = ep.get(field)
+        elif src == 'pair':
+            raw = p.get(field)
+        elif src == 'pair_or_episode':
+            raw = p.get(field) or ep.get(field)
+        elif src == 'answer_key':
+            raw = smiles_for(keyidx, pid, p.get(field))
+        else:
+            raise AssertionError('undeclared source %r for %s' % (src, col))
+        if tf == 'identity':
+            out[col] = raw
+        elif tf == 'tok':
+            out[col] = _tok(raw)
+        elif tf == 'join':
+            out[col] = ' || '.join(_tok(o.get(field)) for o in outs)
+        elif tf == 'level_text':
+            out[col] = lvl_text(raw)
+        elif tf == 'level_quote':
+            out[col] = lvl_quote(raw)
+        elif tf == 'enum_map':
+            out[col] = (IG.ENUMERATION_CLASS_UNAVAILABLE
+                        if raw is None or str(raw).strip() == ''
+                        else IG.ENUMERATION_CLASS_BY_PAIR_BASIS.get(str(raw).strip()))
+        else:
+            raise AssertionError('undeclared transform %r for %s' % (tf, col))
+    return out
+
+
+def verify_value_agreement(records, meta, keyidx, out_csv):
+    """Fix 5's end-to-end check: every cell of the exported CSV against the source record."""
+    exp = {}
+    for pid in sorted(records):
+        rec = records[pid]
+        pm = meta.get(pid, {})
+        for ei, ep in enumerate(rec.get('episodes') or []):
+            for pj, p in enumerate(ep.get('pair_changes') or []):
+                cells = expected_cells(pid, rec, ei, ep, pj, p, pm, keyidx)
+                exp[cells['pair_uid']] = cells
+    IG.require_columns(list(PAIR_COLS), list(VALUE_SPEC), 'VALUE_SPEC vs exported schema')
+    return IG.require_value_agreement(out_csv, exp, 'exported pairs CSV vs source records')
+
+
+def audit_join_integrity(records, out_csv):
+    """FIX 5b. The ' || ' joins promise index alignment; verify it, and measure the cosmetics.
+
+    Three properties, each measured over the real corpus and then asserted:
+
+      1. REVERSIBILITY. No source string value may contain the ' || ' delimiter. Measured at 0
+         occurrences over the v9.3 run cohort (120 records, every string at every depth).
+      2. OUTCOME ALIGNMENT. Every outcome-joined cell must split into exactly `n_outcomes` tokens.
+      3. LEVEL ALIGNMENT. `constraints_text` and `constraints_quote` must split into the same
+         number of tokens. This one is LATENT, not active: `lvl_text` drops an item whose text is
+         empty (`if x`) while `lvl_quote` keeps it as an empty token (`x or ''`), so a constraints
+         item with a quote but no text would shift every later quote by one. Measured: 246
+         constraint items over all three cohorts, 0 of them with empty text, so the asymmetry has
+         never fired. It is asserted here rather than left to chance.
+
+    Reported, not asserted (they are faithful to the source and fixing them would be a rewrite):
+      * Repeated identical tokens inside one join are overwhelmingly correct -- a pair with five
+        nanomolar endpoints genuinely exports `nM || nM || nM || nM || nM`, because the token is
+        per outcome. They are counted so a reader is not surprised by them.
+      * Numeric value fields are FREE TEXT and carry footnote letters ('0i', '1900b', 'NSb') and
+        measurement formats ('140.0 (98.9-198)', '6.9 +/- 0.3'). A consumer that casts
+        `values_before` to float will fail on them. Counted here; NOT repaired, because repairing a
+        transcribed value at export is precisely the silent transformation this workstream exists
+        to prevent.
+    """
+    import re as _re
+    delim_hits = []
+    for pid in sorted(records):
+        def walk(o, path):
+            if isinstance(o, str):
+                if ' || ' in o:
+                    delim_hits.append('%s%s: %s' % (pid, path, o[:60]))
+            elif isinstance(o, dict):
+                for k, v in o.items(): walk(v, path + '/' + k)
+            elif isinstance(o, list):
+                for i, v in enumerate(o): walk(v, path + '[%d]' % i)
+        walk(records[pid], '')
+    IG.require_delimiter_free(delim_hits, ' || ', 'source values vs join delimiter')
+
+    joined_cols = sorted(OUTCOME_FIELD_MAP.values())
+    mis_out, mis_lvl = [], []
+    dup_tokens = collections.Counter()
+    footnote = collections.Counter()
+    nonnumeric = collections.Counter()
+    fnpat = _re.compile(r'^\s*[<>~=]?\s*\d+(?:[.,]\d+)?\s*[a-zA-Z]\s*$')
+    numpat = _re.compile(r'^\s*[<>~=]?\s*[\d.,eE+\-]+\s*$')
+    with open(out_csv, newline='', encoding='utf-8') as fh:
+        for r in csv.DictReader(fh):
+            n = int(r['n_outcomes'] or 0)
+            for c in joined_cols:
+                v = r.get(c, '')
+                if n and len(v.split(' || ')) != n:
+                    mis_out.append('%s/%s: n_outcomes=%d tokens=%d'
+                                   % (r['pair_uid'], c, n, len(v.split(' || '))))
+                toks = [t for t in v.split(' || ') if t.strip()] if v else []
+                if len(toks) > 1 and len(set(toks)) < len(toks):
+                    dup_tokens[c] += 1
+            t, q = r.get('constraints_text', ''), r.get('constraints_quote', '')
+            if (t or q):
+                nt = len(t.split(' || ')) if t else 0
+                nq = len(q.split(' || ')) if q else 0
+                if nt != nq:
+                    mis_lvl.append('%s: text_tokens=%d quote_tokens=%d' % (r['pair_uid'], nt, nq))
+            for c in ('values_before', 'values_after'):
+                for tkn in (r.get(c) or '').split(' || '):
+                    if not tkn.strip():
+                        continue
+                    if fnpat.match(tkn):
+                        footnote[c] += 1
+                    if not numpat.match(tkn):
+                        nonnumeric[c] += 1
+    IG.require_alignment(mis_out, 'outcome join alignment')
+    IG.require_alignment(mis_lvl, 'constraints text/quote alignment')
+    return {
+        'asserted': {
+            'source_values_containing_the_delimiter': len(delim_hits),
+            'outcome_join_misalignments': len(mis_out),
+            'constraints_text_quote_misalignments': len(mis_lvl),
+        },
+        'reported_not_asserted': {
+            'cells_with_a_repeated_identical_token': dict(dup_tokens.most_common()),
+            'repeated_token_note': ('mostly correct: the token is PER OUTCOME, so five nanomolar '
+                                    'endpoints legitimately export five nM tokens'),
+            'value_tokens_with_a_trailing_footnote_letter': dict(footnote),
+            'value_tokens_that_are_not_plain_numbers': dict(nonnumeric),
+            'value_field_note': ('values_before / values_after are FREE TEXT as transcribed; '
+                                 'casting them to float will fail. Not repaired at export.'),
+        },
+    }
+
+
+def enumeration_restratification(records):
+    """Fix 4's measured impact: the contract's class against the deleted re-derivation.
+
+    Every count here is over the real cohort, and `legacy_*` rows exist only to quantify what the
+    re-derivation did. A cohort without `pair_basis` yields `restratifiable: False` and no
+    old-versus-new table at all -- the contract's class cannot be computed for it, so the earlier
+    results stratified on the derived field are UNAVAILABLE, not merely changed.
+    """
+    rows, xtab = [], collections.Counter()
+    for pid in sorted(records):
+        for ei, ep in enumerate(records[pid].get('episodes') or []):
+            for pj, p in enumerate(ep.get('pair_changes') or []):
+                rows.append((pid, p.get('pair_basis'), enumeration_class(p),
+                             legacy_derived_enumeration_class(p, ep)))
+    IG.require_nonempty(rows, 'enumeration restratification')
+    n_missing = sum(1 for r in rows if r[1] is None or str(r[1]).strip() == '')
+    mode = IG.require_pair_basis_total(len(rows), n_missing, 'pair_basis population')
+    IG.require_enumeration_mapping([r[1] for r in rows], 'pair_basis vocabulary')
+    for _, pb, new, old in rows:
+        xtab[(str(pb), old, new)] += 1
+    viol = [r for r in rows if r[1] and r[2] != r[3]]
+    agreed = [r for r in rows if r[1] and r[2] == r[3]]
+    return {
+        'cohort_mode': mode,
+        'restratifiable': mode != 'legacy_pre_pair_basis',
+        'n_pairs': len(rows), 'n_papers': len({r[0] for r in rows}),
+        'n_pairs_without_pair_basis': n_missing,
+        'dist_pair_basis': dict(collections.Counter(str(r[1]) for r in rows).most_common()),
+        'new_contract_class': dict(collections.Counter(r[2] for r in rows).most_common()),
+        'old_derived_class': dict(collections.Counter(r[3] for r in rows).most_common()),
+        'n_pairs_reclassified': len(viol),
+        'pct_pairs_reclassified': round(100.0 * len(viol) / len(rows), 2),
+        'n_papers_with_a_reclassified_pair': len({r[0] for r in viol}),
+        'n_pairs_unchanged': len(agreed),
+        'reclassified_by_direction': dict(collections.Counter(
+            '%s: %s -> %s' % (r[1], r[3], r[2]) for r in viol).most_common()),
+        'compliant_by_direction': dict(collections.Counter(
+            '%s: %s == %s' % (r[1], r[3], r[2]) for r in agreed).most_common()),
+        'crosstab_pair_basis_old_new': {'%s | old=%s | new=%s' % k: v
+                                        for k, v in sorted(xtab.items())},
+    }
 
 
 EP_COLS = ['paper_id', 'doi', 'title', 'year', 'journal', 'episode_id', 'episode_index',
@@ -409,6 +763,10 @@ def main():
     ap.add_argument('--expect-papers', type=int, default=None,
                     help='FIX 3: assert the cohort holds exactly this many papers. Without it a '
                          'half cohort exports a plausible CSV.')
+    ap.add_argument('--answer-key', default=None,
+                    help='Override the in-cohort answer key path. The key is checked against the '
+                         'cohort either way (Fix 3), so a mismatch fails instead of blanking every '
+                         'structure column.')
     ap.add_argument('--max-papers-without-key', type=int, default=0,
                     help='FIX 3: declared budget for cohort papers the answer key does not '
                          'cover. The default 0 means one uncovered paper is an ERROR.')
@@ -422,7 +780,7 @@ def main():
     db = a.chembl_db if os.path.exists(a.chembl_db) else os.path.expanduser(
         '~/.data/chembl/36/chembl_36.db')
     meta = paper_meta(recs, os.path.join(a.cohort, 'SAMPLE.json'), db)
-    keypath = os.path.join(a.cohort, 'ANSWER_KEY_DO_NOT_SHIP.json')
+    keypath = a.answer_key or os.path.join(a.cohort, 'ANSWER_KEY_DO_NOT_SHIP.json')
     keyidx = answer_key(keypath)
     # FIX 3: the answer key must cover the cohort it is being used on. A key for a DIFFERENT
     # cohort silently blanks every structure column, which this script once reported as
@@ -464,11 +822,51 @@ def main():
     print('\n-- Fix 2: outcome reliability flags PRESERVED (per outcome, not per pair) --')
     for k, v in susp.items():
         print('   %-40s %5d' % (k, v))
+
+    # FIX 4: the contract's enumeration class, and what the deleted re-derivation did to it.
+    restrat = enumeration_restratification(recs)
+    json.dump(restrat, open(os.path.join(a.out, '_enumeration_restratification.json'), 'w'),
+              indent=1)
+    print('\n-- Fix 4: enumeration_class now read from pair_basis (CONTRACT.md rule 9e) --')
+    print('   cohort mode                              %s' % restrat['cohort_mode'])
+    if restrat['restratifiable']:
+        print('   pairs reclassified vs the re-derivation  %d/%d (%.1f%%) over %d papers'
+              % (restrat['n_pairs_reclassified'], restrat['n_pairs'],
+                 restrat['pct_pairs_reclassified'],
+                 restrat['n_papers_with_a_reclassified_pair']))
+        for k, v in restrat['reclassified_by_direction'].items():
+            print('     %-62s %5d' % (k, v))
+        print('   contract class:  %s' % restrat['new_contract_class'])
+        print('   old derived   :  %s' % restrat['old_derived_class'])
+    else:
+        print('   this cohort predates pair_basis: enumeration_class is UNAVAILABLE for all %d '
+              'pairs.' % restrat['n_pairs'])
+        print('   Statistics stratified on the OLD derived field cannot be restratified and must '
+              'be reported as unavailable, not back-filled from a proxy.')
+
+    # FIX 5b: the ' || ' joins' index-alignment promise, verified; cosmetics measured.
+    joins = audit_join_integrity(recs, os.path.join(a.out, 'v9_2_all_pairs.csv'))
+    json.dump(joins, open(os.path.join(a.out, '_join_and_cosmetic_audit.json'), 'w'), indent=1)
+    print('\n-- Fix 5b: join reversibility and index alignment --')
+    for k, v in joins['asserted'].items():
+        print('   %-48s %5d' % (k, v))
+
+    # FIX 5: value agreement, cell by cell, against the source records.
+    va = verify_value_agreement(recs, meta, keyidx, os.path.join(a.out, 'v9_2_all_pairs.csv'))
+    json.dump(va, open(os.path.join(a.out, '_value_agreement.json'), 'w'), indent=1)
+    print('\n-- Fix 5: exported VALUES verified against the source records --')
+    print('   %d rows x %d declared columns = %d cells compared, %d disagreement(s)'
+          % (va['n_rows'], va['n_columns_compared'], va['n_cells_compared'],
+             va['n_disagreements']))
+
     json.dump({'pairs': len(pairs), 'episodes': len(eps), 'papers': n,
                'pairs_both_smiles': res,
                'episodes_zero_pairs': sum(1 for e in eps if not e['n_pairs']),
                'answer_key_coverage': cov,
-               'suspect_flags': susp},
+               'suspect_flags': susp,
+               'enumeration_restratification': restrat,
+               'value_agreement': va,
+               'join_and_cosmetic_audit': joins},
               open(os.path.join(a.out, '_export_counts.json'), 'w'), indent=1)
 
 
