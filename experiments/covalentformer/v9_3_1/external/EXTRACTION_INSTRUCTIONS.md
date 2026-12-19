@@ -44,7 +44,7 @@ intent* — and the objective is probably `null`.
 | tables | the paper's tables rebuilt from the PDF, with page numbers and cells | evidence, not gospel; rows can be mis-split or carry fragments of a drawn structure |
 | compound labels | the labels under which this paper's compounds are held in our database | **pairs must be named using these and nothing else** |
 | ambiguous labels | labels this paper uses for more than one compound | any pair using one needs a figure or scheme scope, or it is dropped |
-| the source PDF, and a page-rendering tool | the authority for every number | see §5 — this is not optional |
+| the source PDF, with the page number of every table known to be missing from the text above | **the authority for every number** | see §5 — reading the rendered page is not optional |
 
 **You will not see any structures.** We hold them. The task is built so you do not need them, and
 seeing them measurably changes what people write. Where you must reason about a structure, the
@@ -71,19 +71,35 @@ Two solid episodes beat ten padded ones. A paper that yields nothing is informat
 This is the single most important procedural instruction in this document, and it is the one that
 most often decides whether a record is scientifically right or scientifically wrong.
 
-**A large minority of papers in this corpus — on the order of a third to a half of pre-2010 journal
-PDFs — carry their key activity table as an image or as vector drawing objects.** Such a table has no
-text layer at all. It is simply absent from the paper text you are given, and no amount of
-text-processing will recover it. In the audited reference corpus, **every confirmed wrong direction
-sat downstream of a table the text layer could not reach**, through exactly this chain:
+**Measured over the hundred-paper reference cohort: 107 of the 408 tables those papers announce
+never reach the extraction packet at all, and 45 of the 100 papers lose at least one.** Seventy-one
+are embedded images; thirty-six are drawn as vector objects with the glyphs as drawing instructions.
+Neither kind has a text layer, so no amount of text processing recovers either — and in the vector
+case there is not even a raster for OCR to read. The table is simply absent from the paper text you
+are given, usually with its caption and footnote still present, which is what makes it easy to miss.
+
+**Of the fifteen records the blinded audit found to carry a wrong direction, thirteen sit on
+a paper whose source table was lost this way.** Two did not, so this is not the only way to get a
+direction wrong — but it is the way that produced almost all of them, through exactly this chain:
 
 > table not in the text → no values available → direction taken from the authors' prose
 > → a scientifically wrong record that no automated check catches
 
 So, binding:
 
-- **Before accepting that a value is unavailable, render the page and read it.** The tooling is
-  supplied with your packet. Typical settings that work: 170–400 dpi, or 3x zoom.
+- **Before accepting that a value is unavailable, render the page and read it.** Any PDF viewer or
+  renderer does this; nothing special is required, and the packet tells you which page to look at.
+  What matters is the resolution: **170–400 dpi, or 3x zoom**, is the band in which the audit's
+  readers recovered every value they went for. Below it, subscripts and the difference between an
+  `8` and a `6` stop being reliable. The whole operation was measured at **about 0.3 s of machine
+  time per paper** on the reference cohort — it is the reading that costs you time, not the
+  rendering, and a wrong direction costs the record.
+- **Render before you call anything unverifiable, not only a number.** The same loss that takes a
+  table takes a stereocentre drawn in a scheme, a unit that survives only in a column header, and the
+  figure that would settle two conflicting assignments of the same label. Where §6a asks you to
+  correct a damaged unit and §6b offers `unverifiable` for a stereochemical reading you cannot check,
+  **both mean after you have looked at the rendered page** — `unverifiable` is an honest answer about
+  a page you have read, not about a text file.
 - **A direction may not rest on a prose hedge.** Where the authors' sentence goes depends on what
   kind of sentence it is, and the three cases are kept apart:
 
@@ -248,7 +264,10 @@ Where you record a stereochemical reading, `stereo_class` takes `match` | `repre
 
 `unverifiable` means **the paper as you have it cannot settle the question** — the centre is drawn in
 a figure that did not survive the conversion, the text assigns nothing, the Experimental names are
-gone. Use it. An auditor recorded it before the value existed, rather than guess, and warned that
+gone. Use it. **But render the page first (§5).** A figure that did not survive the text conversion
+usually survives the rendering perfectly, and the commonest reason a centre looks unassignable is
+that nobody looked at the drawing. `unverifiable` is an honest verdict on a page you have read; it is
+not a verdict on a text file. An auditor recorded it before the value existed, rather than guess, and warned that
 without it the axis *"will silently absorb guesses at scale"*. **A stereochemical claim you cannot
 check is worth less to us than an admission that you could not check it.**
 
@@ -361,22 +380,83 @@ unit is not the true one.
 
 ### The checker
 
-Run the supplied checker on your submission and its packet. **Errors must be fixed. Warnings are for
-you to judge** — no program can recognise every chemical group name, so a clean run is not a pass on
-the rules that matter.
+Run it on every paper before you send it. Python 3.9 or later; standard library only, nothing to
+install. Keep `check_my_submission.py` and `outcome_semantics.py` in the same directory — the checker
+imports the second one at run time.
 
-Then record, honestly, in the accompanying metadata file:
+```
+python3 tools/check_my_submission.py <your-submission>.json <the-packet>.json
+```
 
-- whether your **first attempt** passed the checker, and the errors if not;
-- how many attempts you needed;
-- **how long the paper took you**;
-- any point where the rules were genuinely ambiguous;
-- any packet damage that cost you a pair.
+The packet argument is optional and you should always give it: without it the checker can still
+verify the schema, the enumerated values and the required fields, but it cannot check your quotes
+against the paper text, cannot check your compound labels, and cannot warn you about a damaged
+packet — which is most of what it is for.
 
-First-attempt failures are reported separately from final validity. They measure the clarity of the
-rules, not your competence, and hiding one costs us more than making one.
+**What a pass looks like.** The last lines of a clean run are:
 
-## 9. What happens after you submit
+```
+0 error(s), N warning(s).
+Warnings are for a human to read, not a gate: ...
+```
+
+and the exit status is **0**. Any non-zero count on the left of that line is a failure: the run
+prints one `ERROR` line per problem, each naming the episode or pair it is about and the rule number
+behind it, and the submission is not ready. Exit status **1** means errors; exit status **2** means
+you gave it the wrong arguments.
+
+**Errors must be fixed. Warnings are yours to judge and do not gate anything** — the checker says so
+itself, in those words, on every run. No program can recognise every chemical group name, so a clean
+run is not a pass on the rules that matter, and an unexplained warning on a correct record is the
+expected case, not a problem. Do not rewrite a correct record to silence a warning. If a warning is
+wrong, say so in the metadata file and leave the record right.
+
+**If you believe the checker itself is wrong, say so and keep your reading.** It has been wrong
+before: in the reference run a defect in its own compound-range matching raised 9 of the 65
+first-attempt errors, and the remedy its message suggested was blocked by the same bug that raised
+it. An extractor who reports "the checker rejects this and I believe the record is correct, here is
+why" is doing the job correctly. Quote the checker's sha256 from the bundle manifest when you do,
+so we can tell which version produced the message.
+
+Then record what the run told you in the metadata file — §9 lists every field, and the first-attempt
+result is one of them whether it passed or not.
+
+## 9. What to deliver
+
+**Per paper, two files, named after the packet you were given:**
+
+| file | contents |
+|---|---|
+| `<paper>.json` | the submission: one JSON object with `paper` and `episodes`, in the schema the rules document specifies. UTF-8, no byte-order mark |
+| `<paper>.meta.json` | the metadata below. One object, same name stem |
+
+**The metadata file, every field, every paper — including the papers that yielded nothing:**
+
+| field | what goes in it |
+|---|---|
+| `minutes` | how long the paper took you, start to send, rendering included |
+| `first_attempt_passed_checker` | `true` / `false` |
+| `attempts` | how many runs of the checker it took |
+| `first_attempt_errors` | the `ERROR` lines of your first run, verbatim, if it failed |
+| `checker_sha256` | the checker's hash from the bundle manifest |
+| `bundle_rollup_sha256` | the roll-up hash `verify_bundle.py` prints |
+| `ambiguities` | each point where the rules genuinely did not decide, in one sentence each |
+| `packet_defects` | each place the packet cost you a pair — a lost table, a missing label, a damaged unit |
+| `pages_rendered` | the pages you had to render, and what each one settled |
+| `yield` | pairs, episodes and outcomes you recorded. Zero is an answer |
+
+**First-attempt failures are reported separately from final validity.** They measure the clarity of
+the rules, not your competence, and a hidden one costs us more than a made one: a rule that half the
+extractors read the same wrong way is a rule we must fix before the next three thousand papers, and
+we can only see it in these fields.
+
+Send one batch per agreed tranche, as a single archive of the two files per paper and nothing else.
+No spreadsheets, no prose summaries, no edited copies of the bundle.
+
+## 10. How a submission is accepted, and how it comes back
+
+Three stages, in this order. The first is automatic and immediate; the other two are people, and they
+run on a sample rather than on everything.
 
 1. **Mechanical check.** Enum values, required fields, quote presence, label validity. In the
    reference run, **about one submission in four failed this on the first attempt** — and nearly all
@@ -394,7 +474,31 @@ printed number; an undeclared extra change between the two compounds; an objecti
 sentence; the authors' own decision recorded as someone else's; a stereocentre asserted, erased or
 half-specified against what the paper says.
 
-## 10. When the rules do not fit the paper
+### Accepted, returned, or set aside
+
+A paper comes back with every finding on it at once, as a list keyed to your episode and pair ids,
+each naming the rule behind it. There is **one correction round per paper by default**: you return the
+corrected submission and an updated metadata file, and that is normally the end of it. A second round
+happens only where the first correction raised a new question, and a paper never goes round three
+times without one of us saying in writing what is unresolved.
+
+| outcome | what it means |
+|---|---|
+| **accepted** | the mechanical check is clean and nothing in verification or audit contradicts the record. Paid in full |
+| **returned for correction** | fixable findings. Correct and return; paid in full on acceptance. **Expect this** — in the reference run 42.5% of submissions needed at least one further round, and 23.3% failed the mechanical check on the first attempt. Neither figure counted against anybody |
+| **record withdrawn** | one record cannot be made right — the paper does not support it, or it cannot be reconciled with the structures we hold. The record is dropped; the rest of the paper stands. Not a fault unless it is a pattern |
+| **set aside** | the paper is unworkable from the packet as given — the table is lost beyond rendering, the labels do not resolve. **Paid for the work done.** Say so early rather than filling the form |
+
+A paper is **not** marked down for low yield, for `null` objectives, for `not_determined` directions,
+for `unverifiable` stereochemistry, or for flagged ambiguity. It is marked down for a record that
+reads as certain and is not. That asymmetry is the whole design.
+
+**On the qualification exercise:** 10 of 12, with S1, S3, S4, S8(d) and S9 required, and the reasoning
+scored alongside the answer. It is marked once, against a key held internally. A candidate who has
+seen that key has to be re-qualified on a fresh item set, so if you are ever sent one, tell us — it
+is our mistake, and it costs you nothing to report and your qualification to conceal.
+
+## 11. When the rules do not fit the paper
 
 Say so in the submission rather than bending them. An unexpected shape is information we want. Where
 a rule and a paper genuinely conflict, write what you did and why.

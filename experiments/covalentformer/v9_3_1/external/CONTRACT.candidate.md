@@ -1,5 +1,5 @@
 <!-- GENERATED FILE. Do not edit by hand.
-     Derived from the rules document at sha256 2f557c36cefb5b91ae61d2ce2af7cd3f3aade704a5483ac384fc27f7563de537
+     Derived from the rules document at sha256 cc427a0a6ee07d07511b2d04b579175435b0260a891d00ea8197216134697b34
      by make_candidate_edition.py. Regenerate after any change to the source; do not patch this file.
      These bytes are a pure function of the source: regenerating from the same source must
      reproduce this file exactly. Generation time is recorded in the provenance sidecar. -->
@@ -797,6 +797,60 @@ the `e` as a measurement, and never read `121e123` as the label `121e`.
 do not, and are damaged ranges. Record a signed-exponent value as the number it is — 10.1021/jm00400a006 stores
 six outcomes as `4.1e-4 → 6.2e-6` with units M, and reading those as `4.1` and `6.2` inverts every
 one of their directions.
+
+### 9c-octies. Ligatures and the words we match on
+
+This one is ours, not yours — but it is recorded here because it changes what the checker does with
+your prose, and because it is the reason to quote the author's sentence rather than paraphrase it.
+
+PDF extraction leaves typographic ligatures in the text: `aﬃnity`, `signiﬁcant`, `ﬂuorescence` are
+single characters, not the letter pairs they look like. **52 notes in the validation run carry
+one.** Every rule in the checker is written in plain letters, so an unfolded ligature makes a
+sentence invisible to it — in both directions. Three real outcomes were affected:
+
+- *"led to a substantial decrease in aﬃnity"* and *"a slight decrease in aﬃnity"* read as no
+  evidence at all, which would have raised a hard error on two correct records.
+- *"provided no signiﬁcant increase in binding to STAT6"* read as a plain statement rather than a
+  goal interpretation — so a hedge recorded as a direction, the exact fault rule 9c-quater exists
+  to catch, was **passing** because of a spelling accident.
+
+The checker now folds prose before matching, so you do not need to repair ligatures by hand. **Quote
+the sentence as it appears in your packet.** Do not retype it, and do not "clean it up": a verbatim
+quote with a ligature in it is now handled correctly, and a paraphrase loses the author's own words,
+which rule 5 and 9c-quater both depend on.
+
+The same fold repairs subscripted endpoint names, so `IC₅₀` and `Kᵢ` are read as `IC50` and `Ki`.
+It is deliberately **not** applied to `units` or to the value fields, because it would rewrite the
+superscripts a real compound unit depends on (`× 10⁻⁶ cm s⁻¹`).
+
+### 9c-septies. Two notations that are not scalars
+
+Both were found by sweeping the corpus for a shape after a single record was caught, and both were
+taking a HARD ERROR on a record that was right.
+
+**A count out of a total — `5/5`, `0/5`, `3/5`.** Record it as printed. It is a **proportion**, not
+a quotient: `5/5` and `4/4` are the same result (every animal cured), and `1/5 → 3/5` is a real
+rise. 10.1021/jm9708083 records long-term cures as `5/5 → 4/4` tumour-free mice and calls the outcome
+`unchanged`, which is correct; read as the scalars 5 and 4 it looks like a 1.25x fall. **Thirty such
+cells exist across the run.** Because a bounded count of animals has no meaningful ratio band and
+these cells carry no error bars, the "unchanged" tolerance in 9c-quater does **not** apply to them —
+but a count that contradicts a recorded sign is still an error, so `5/5 → 1/5` recorded as an
+`increase` is still wrong.
+
+If the numerator exceeds the total, it is **not** a count: `9/4` under units "nM, total/free" is
+ambiguous between a fold-ratio and two measurements printed together. Do not resolve it. Record it
+verbatim, set `value_suspect: true`, and note which reading you think it is.
+
+**A number with an adjacent parenthetical number — `6(1)`, `4.9(4)`, `3.5(2.7)`.** Record the value
+and the parenthetical exactly as printed. Do **not** silently drop the bracket: a value recorded as
+`6` when the page prints `6(1)` has lost the only statement of its precision. We cannot tell from
+the packet alone whether the bracket is a standard uncertainty, an SD, an SEM or a range half-width,
+so the checker keeps the point value, uses it for the **direction**, and suspends the **tolerance**
+on that outcome. If the paper says anywhere what the parenthetical means, put that in the note.
+
+Note the difference from a printed interval: `140.0 (98.9-198)` has a space and a dash and **is** a
+confidence interval — record it as one. `260 (2/6)` is a real percentage with a survivor count
+annotated beside it, so the value is `260`.
 
 ### 4d. When you can see the disagreement coming, record it
 

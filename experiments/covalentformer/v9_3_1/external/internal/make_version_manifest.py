@@ -10,7 +10,7 @@ rather than "which version did you mean?".
 Every entry is (role, sha256, size, local path at build time). The local path is recorded for OUR
 convenience only; the hash is the identity. Roles are stable across rounds; paths are not.
 
-Run:  python3 experiments/covalentformer/v9_3_1/external/make_version_manifest.py
+Run:  python3 experiments/covalentformer/v9_3_1/external/internal/make_version_manifest.py
 Out:  data/v9_3_1_external/VERSION_MANIFEST.json
 
 Stdlib only, by design: the manifest must be rebuildable by anyone, including the external team, with
@@ -26,7 +26,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', '..'))
 OUT = os.path.join(REPO, 'data', 'v9_3_1_external', 'VERSION_MANIFEST.json')
 
 # role -> repo-relative path. Roles are the stable names an external team quotes back at us.
@@ -38,6 +38,8 @@ SINGLE_FILES = {
     # source hash it was built from so a stale edition is visible as stale rather than merely present.
     'rules_document_candidate_edition':
                                  'experiments/covalentformer/v9_3_1/external/CONTRACT.candidate.md',
+    'candidate_bundle_builder':
+                                 'experiments/covalentformer/v9_3_1/external/make_candidate_bundle.py',
     'candidate_edition_generator':
                                  'experiments/covalentformer/v9_3_1/external/make_candidate_edition.py',
     'checker':                   'experiments/covalentformer/v9_3_1/check_my_submission.py',
@@ -49,17 +51,22 @@ SINGLE_FILES = {
     'extraction_instructions':   'experiments/covalentformer/v9_3_1/external/EXTRACTION_INSTRUCTIONS.md',
     'vocabulary_reference':      'experiments/covalentformer/v9_3_1/external/VOCABULARY_REFERENCE.md',
     'qualification_exercise':    'experiments/covalentformer/v9_3_1/external/QUALIFICATION_EXERCISE.md',
-    'production_estimate':       'experiments/covalentformer/v9_3_1/external/PRODUCTION_ESTIMATE.md',
     'acceptance_criteria':       'experiments/covalentformer/v9_3_1/ACCEPTANCE_CRITERIA.md',
     'audit_sample_manifest':     'data/v9_3_audit200/SAMPLE_MANIFEST.json',
     'audit_consolidated_table':  'data/v9_3_audit200/AUDIT_CONSOLIDATED_200.csv',
     'audit_readings_table':      'data/v9_3_audit200/AUDIT_READINGS_240.csv',
 }
 
-# Files that must NEVER be shipped with a packet, listed here so a dispatch script can assert their
-# absence by hash as well as by name.
+# Files that must NEVER be shipped with a packet, listed here so the bundle builder can assert
+# their absence by hash as well as by name. These live in external/internal/, physically outside the
+# set the bundle builder draws from -- the list is the second line of defence, not the only one.
 WITHHELD = {
-    'qualification_answer_key':  'experiments/covalentformer/v9_3_1/external/QUALIFICATION_ANSWER_KEY.INTERNAL.md',
+    'qualification_answer_key':
+        'experiments/covalentformer/v9_3_1/external/internal/QUALIFICATION_ANSWER_KEY.INTERNAL.md',
+    'production_estimate':
+        'experiments/covalentformer/v9_3_1/external/internal/PRODUCTION_ESTIMATE.md',
+    'round_pinning_note':
+        'experiments/covalentformer/v9_3_1/external/internal/VERSION_MANIFEST.md',
 }
 
 # Directories whose files are hashed individually and rolled up.
@@ -223,13 +230,20 @@ def main() -> int:
 
     for role, rel in WITHHELD.items():
         p = os.path.join(REPO, rel)
-        if os.path.isfile(p):
-            digest, size = sha256_file(p)
-            manifest['withheld_from_candidates'][role] = {
-                'path': rel, 'sha256': digest, 'bytes': size,
-                'rule': 'MUST NOT appear in any candidate packet or external archive. A dispatch '
-                        'check should assert this hash is absent from everything it ships.',
-            }
+        if not os.path.isfile(p):
+            # A withheld file that has moved is WORSE than one that is present: the bundle guard
+            # asserts absence BY HASH, and it cannot assert the absence of bytes it cannot read.
+            # So an unreadable withheld role is a missing role, reported, not skipped.
+            missing.append('withheld:' + role)
+            manifest['withheld_from_candidates'][role] = {'present': False, 'path': rel}
+            continue
+        digest, size = sha256_file(p)
+        manifest['withheld_from_candidates'][role] = {
+            'present': True, 'path': rel, 'sha256': digest, 'bytes': size,
+            'rule': 'MUST NOT appear in any candidate packet or external archive. '
+                    'make_candidate_bundle.py asserts this hash is absent from every file it '
+                    'ships, and refuses to write the bundle if it is present.',
+        }
 
     manifest['candidate_edition_provenance'] = candidate_provenance(
         os.path.join(REPO, SINGLE_FILES['rules_document_candidate_edition']),

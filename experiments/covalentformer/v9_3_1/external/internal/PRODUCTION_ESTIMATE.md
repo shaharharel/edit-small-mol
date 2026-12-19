@@ -225,17 +225,29 @@ core five.
   Prevalence as counted by individual auditors over their own assignments: 8 of 16 papers, 4, 7 of 20,
   8 of 15, ~10 of 16, 4, and 6 of 14. One auditor's estimate for pre-2010 ACS papers in its sample:
   **~40%**.
-  **Every confirmed wrong direction in the audit sat downstream of a table the text layer could not
-  reach.**
+  **13 of the 15 records found to carry a wrong direction sit on a paper whose source table was lost
+  from the text layer** — measured by the loss detector against the audit's own list of wrong
+  directions. Two do not. An earlier revision of this document and of the extraction instructions
+  said *every* one did; that was the impression from the auditors' prose before the detector was run
+  against the list, and it is corrected here and there. The claim the measurement supports is strong
+  enough without rounding it up: **87% of the wrong directions are downstream of a lost table**, and
+  no other single cause comes close.
 - **There are two distinct table-loss mechanisms, and only one is OCR-shaped.** Raster tables are
   recovered by rendering. **Vector tables are not reachable by OCR or text extraction at all** — one
   audited page carries 1,073 vector drawing objects, 0 embedded images and 1,102 text characters, and a
   text search for the cell contents returns nothing. Rendering works because it flattens vectors to
   pixels. Costing an OCR step alone will under-cover the problem.
-- **Rendered-page verification adds time per paper, and that time is being measured separately**
-  (render-path workstream). It is **not** included in the §1.3 times, because most reference-run
-  extractors did not have the render step available; the auditors who did it were doing a different,
-  narrower job. **Treat the per-paper time in §1.3 as a floor that excludes rendering.**
+- **The machine cost of rendering is now measured, and it is negligible.** Over the 100-packet
+  cohort: **107 of 408 announced tables are lost** (71 raster, 36 vector) across **45 of the 100
+  papers**, found at **227.9 ms per paper** of detection plus **75.8 ms per paper** of rendering —
+  **~304 ms per paper**, 30.4 s wall for the whole cohort. Extrapolated to 3,000 papers that is
+  **about 15 minutes of CPU and about 1.4 GB of cached PNGs** (46 MB for 88 rendered pages, scaled).
+  Rendering is not a budget line. **Do not confuse this with the human cost below.**
+- **The HUMAN time rendering adds is still not measured**, and it is the number that matters. It is
+  **not** included in the §1.3 times, because most reference-run extractors did not have the render
+  step available; the auditors who did it were doing a different, narrower job. **Treat the per-paper
+  time in §1.3 as a floor that excludes rendering**, and `f_render` in §3 as genuinely unknown rather
+  than small — the 304 ms says nothing about how long a chemist spends reading a recovered table.
 
 ---
 
@@ -252,10 +264,49 @@ cost_per_paper  =  R x [ T_base x (1 + f_render) x (1 + f_revision) ]  +  Q x V
 |---|---|---|---|
 | `R` | extractor's hourly rate | **buyer's input** | — |
 | `T_base` | hours on a median paper, before rendering | **buyer's input**; the reference run's 0.92 h is a floor from a different kind of extractor | MEASURED §1.3, limitation stated |
-| `f_render` | fractional time added by rendered-page verification | **render workstream's measurement**; not yet available | pending |
+| `f_render` | fractional time added by rendered-page verification, in HUMAN time | **not measured.** The machine cost is ~304 ms/paper (§2) and is irrelevant to this term; the reading time is not known. A buyer should price a pilot tranche rather than accept a number from us | pending |
 | `f_revision` | fractional time added by correction rounds | **0.09** — 42.5% of submissions revise, and a revised paper's median time is 1.21x a clean one's (64 vs 53 min), so 1 + 0.425 x 0.21 = 1.09; sensitivity: **0.05** if only the 23.3% that fail the checker revise | derived from MEASURED §1.1, §1.3 |
 | `Q` | fraction of records that get an independent PDF audit | **buyer's policy**; the reference audit read 200 of 3,021 = 6.6% | MEASURED |
 | `V` | cost of one audited record | **buyer's input** | — |
+
+### 3.1 Workload at 3,000 papers — arithmetic, with every input named
+
+Each row is a measured per-paper quantity multiplied by 3,000. **Nothing here is a quality or yield
+projection** (§0): these are volumes of work and of traffic, not predictions about what the corpus
+will contain.
+
+| quantity | per paper | at 3,000 | what the number is |
+|---|---:|---:|---|
+| extractor time | 0.92 h median | **~2,760 h** | a **floor from automated extractors** (§1.3), excluding rendering. It is task size, not a human's hours, and it must not be quoted as a labour estimate |
+| papers returning for correction | 42.5% | **~1,275** | MEASURED §1.1. Nearly all clear in one round |
+| submissions bouncing the mechanical check | ≥23.3% | **≥700** | MEASURED §1.1, and a **floor** for extractors who cannot ask |
+| contract ambiguities raised | ~4.0 | **~12,000** | MEASURED §1.4, by extractors who **could** ask. External extractors cannot, so each is either answered in the materials before dispatch or guessed 3,000 times |
+| packet defects costing a pair | ~5.6 | **~16,800** | MEASURED §1.4. Most are the lost tables of §2 |
+| page rendering, machine | ~304 ms | **~15 min CPU, ~1.4 GB** | MEASURED §2. Not a budget line |
+| records given an independent PDF audit, at the reference policy | 6.6% of records | **buyer's policy** | MEASURED denominator only; the record count follows from yield, which §0 forbids projecting |
+
+**The three numbers above that are floors, and why.** 0.92 h was produced by extractors who had the
+contract in front of them and were fluent in it. 23.3% was measured **against a checker that has since
+changed** (§1.1) and cannot be re-measured, because every final submission passes the frozen checker
+and the first attempts were not kept. 4.0 questions per paper came from extractors with a channel to
+ask; the external stage has none by design, so the questions do not disappear — they turn into
+undocumented decisions. Expect each of the three to be worse externally, and **do not quote a specific
+higher number, because we have not measured one.**
+
+### 3.2 Operational risks, ranked by what they would cost
+
+1. **The ~12,000 silent decisions.** The single largest risk, and the only one that is structural
+   rather than contingent: every ambiguity an extractor cannot raise becomes a judgement nobody sees.
+   The mitigation is not a help desk — it is the ambiguity flag plus the note, used as the materials
+   instruct, and a pilot tranche read before the rest is dispatched.
+2. **A mid-round packet repair.** A repaired packet is a new hash and therefore a **new round for the
+   papers it touches**, not a silent substitution. Repairing packets while a tranche is in flight is
+   how two extractors end up graded against different inputs.
+3. **A stale or hand-patched rules edition.** Mitigated mechanically: the bundle build refuses a stale
+   edition and the edition's hash is reproducible, so a patched one is detectable.
+4. **Pricing against yield dispersion** (below). Quartiles 10 / 24 / 40 pairs, maximum 283.
+5. **The one open contract blocker**, `reported` with no verified correct use in anything audited
+   (§5). Small sample, fault-oversampled, so not a rate — but unresolved.
 
 **Three structural multipliers a flat per-paper price gets wrong:**
 
