@@ -135,8 +135,15 @@ IDENTITY_VERDICTS = frozenset({'verified', 'contradicted', 'unverifiable', 'sour
 #: `stereo_class` values. These are ANNOTATIONS on a verdict, never verdicts themselves. Treating
 #: them as verdicts failed 21 soundly annotated pairs and understated strict joint usability as
 #: 45.5% when it is 49.6% (E44).
+#: `unverifiable` added 2026-12-20 with the contract's new stereo_class value. An auditor
+#: reached for it rather than guess when the publication could not settle a centre, and
+#: without it here the value falls through the annotation set entirely -- which is the
+#: same absent-value defect the new enum exists to fix. Being IN this set means the token
+#: is recognised vocabulary, not that the pair is sound: whether an unverifiable centre
+#: makes a pair usable is decided by the usability tiers, not here.
 STEREO_ANNOTATIONS = frozenset({'match', 'representation', 'not_applicable',
-                                'racemate_vs_enantiomer', 'contradicted'})
+                                'racemate_vs_enantiomer', 'contradicted',
+                                'unverifiable'})
 
 CONSISTENT = frozenset({'consistent', 'consistent_under_alternative'})
 LEAK_CLASSES = ('product_revealing', 'informative_open', 'too_vague')
