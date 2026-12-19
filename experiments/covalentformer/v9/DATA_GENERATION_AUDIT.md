@@ -3767,3 +3767,82 @@ The 5-papers figure was an arithmetic slip in my own prose (I listed four at 1.0
 then wrote "five"); the 374 was a transcription error into a brief. Sixth brief-writing error of the
 campaign. Median Jaccard 0.821, pooled 0.713 and direction agreement 98.9% all reproduce exactly, as
 does doc_13145's 15-vs-11 episodes with 63 pairs both times.
+
+### E58 — preflight 1: packet regressions eliminated, and the cause split by measurement
+
+Entry written by me on pf1's behalf: it was told not to edit this file and correctly declined, then
+said so rather than leaving the gap unrecorded.
+
+**The 12 packets that lost usable tables, cause split by measurement rather than assumed:** 7 were
+the missing `split_side_by_side` (the rebuild emitted a side-by-side pair as ONE merged grid;
+doc_126152 had three such regions) and **5 were genuine losses** where the rebuild picked the narrow
+read or missed a region. So my guess that the absent split was "the likely cause" was right for 7 of
+12 and wrong for 5.
+
+**Fix:** `experiments/covalentformer/v9_3/table_merge.py` ports the split back (with an added check
+that both halves still read like a table, so a repeated sub-header cannot cut a good table in two).
+Every packet now carries `tables_original` -- the verbatim pre-repair list, verified byte-identical to
+the v9.2 packet on all 100 -- and `tables` is every rebuilt table PLUS every v9.2 table the rebuild
+does not restate. Each table object records `source`, `selection_reason`,
+`content_coverage_by_repair` and `classification`.
+
+**The selection unit was settled by measurement, which is the methodologically interesting part.**
+Coverage over CELLS is too brittle -- the rebuild re-cuts gutters, so `2.9 ± 0.8` and `2.9` / `± 0.8`
+disagree -- and it kept 104 of 134 v9.2 tables as "unique content", roughly one redundant copy per
+packet. Coverage over **labelled rows** (label + >=50% of its tokens) keeps 76. Rows chosen. Keep
+policy was then measured at three settings: `usable` (shipped), `usable+lost`, `any`; the two wider
+settings buy **zero** extra recall while costing precision (0.3922 -> 0.3846) and adding a second
+watermark object, so they were rejected. The stubs remain available in `tables_original`.
+
+**Verification, all 100 packets:**
+- **Zero packets lose usable tables.** Usable: 134 original -> 219 rebuild alone -> **297 shipped**.
+  78 v9.2 tables kept alongside across 44 packets.
+- **56 v9.2 usable tables judged superseded, every one at fact coverage 1.00** -- not a single
+  labelled row was dropped as "covered" on partial evidence.
+- Label-bearing rows 1,466 -> **3,588**; the 9 rescued packets preserved (11 -> 2 with zero tables).
+- **The guard fails loudly, proven end to end:** `--keep-original none` exits 2 and names the 5
+  papers.
+- **Independent benchmark improved on every axis** (`packet_benchmark.py` unmodified): existence
+  0.13 -> **0.14**, table 13/27 -> **14/27**, row 104/222 -> **122/222**, value-column 13/13 ->
+  **14/14**, object precision 0.3838 -> **0.3922**. Label recall (0/13) and corruption recall (2/9)
+  unchanged. v9.2 floor cleared on every axis.
+
+**One gain traded away, disclosed:** watermark-bearing shipped tables is **1, not 0** -- doc_119373
+Table 5. Stripping its watermark shards would have demoted it out of `usable` and failed the guard,
+so it ships dirty. pf1 notes that table is a weak "usable" anyway: its gutters are lost and a stray
+`20` from the watermark column is what the metric counts as a label row. The clean v9.2 form is in
+`tables_original`.
+
+### E59 — preflight 3: the pipeline runs end to end, and 11 integration breaks only visible when connected
+
+All seven stages ran on 6 known-failure papers. **Every known identity fault caught at paper level**
+(doc_21491 shared-delta SHAPE, doc_13145 stereo mirror, doc_8136 duplicate structures, doc_16893
+case-collision separated from metal-only collisions; doc_60171 correctly silent, its faults being
+textual not identity). Zero crashes. Originals verified preserved by hash.
+
+**Every v9.2 submission FAILS the v9.3 checker** -- correct behaviour, since v9.3 requires
+`pair_basis` -- with 4 to 56 errors per paper and empty stderr.
+
+**Three BLOCKING breaks, fixed by me after the report:**
+- **F1**: `packet_repair` mines below-the-floor design parents into `compound_labels_mined`, but the
+  checker read `compound_labels` only and **hard-errored on the labels the repair had just rescued**
+  (`before='1' is not in compound_labels`). An extractor could not have used the repaired packets at
+  all. Fixed: mined labels accepted, with a warning marking their weaker provenance. **This is the
+  single most valuable thing the smoke test found** -- every component passed in isolation and the
+  chain was unusable.
+- **F4**: the case-collision quarantine lowercased labels before testing group membership, so BOTH
+  `7l` and `7L` were discarded under a reason whose own name asserts no structure was returned --
+  while the index resolves each to its own distinct structure. Fixed to fire only on genuine
+  non-resolution.
+- **F6**: `export_review_package.py` silently dropped **`pair_basis`**, the one field v9.3 adds,
+  because it was absent from `PAIR_COLS` and `DictWriter` uses `extrasaction='ignore'`. Reviewers
+  would never have seen it. Fixed, with `naming_convention`.
+
+**Open, recorded, not blocking:**
+- **F3**: `correction_layer.main()` defaults to the FROZEN packets, so sweeping the repaired ones
+  changes nothing even where tables go 0 -> 8. Only `sweep_mw` reads `tables`, and it fires on 1/100.
+- **F5**: `score_all.py` mentions neither quarantine, correction layer nor repaired packets -- every
+  figure is over the UNCORRECTED cohort. Addressed in E60.
+- **F7**: `STRUCTURAL_BENCHMARK.json` is consumed by nothing. **No structural-anomaly detector
+  exists**; the benchmark is a fixture with no consumer, which is exactly what asking pf3 to
+  "actually execute it" was for.
