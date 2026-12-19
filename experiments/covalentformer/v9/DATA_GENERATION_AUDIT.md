@@ -1114,6 +1114,52 @@ worst packet in the corpus -- the failure mode there is lost data, not fabricate
 **Artifacts.** `experiments/covalentformer/v9/score_agreement.py`;
 `data/v9_pilot100/out/*__{a,b}.json`; `experiments/covalentformer/v9/FREEZE.json`.
 
+## E22 — what v9.1a's two new fields measure (interim, 25 of 97 papers)
+
+Both fields were added on 2026-12-19 at the reviewer's direction; neither existed when the pilot
+ran, so these are first measurements, not comparisons.
+
+**`source_remove` (rule 9e) -- secondary sources are half the episodes and a fifth of the pairs.**
+
+| | episodes | share | pairs carried | share of pairs |
+|---|---:|---:|---:|---:|
+| `reported` (someone else's decision) | 127 | 51.4% | 125 | 18.3% |
+| `firsthand` (these authors decided) | 120 | 48.6% | 559 | 81.7% |
+
+Per paper: 9 firsthand-only, 8 reported-only, 5 mixed, 3 with no episodes.
+
+This refines the decision to keep reviews. They are not half the *data*: a review episode carries
+0.98 pairs on average against a firsthand episode's 4.66, so reviews contribute episode-level
+reasoning while primary papers contribute nearly all the molecular pairs. The earlier figure that
+reviews are "57% of episodes" was right about episodes and silent about pairs, which is the
+quantity the training task needs. Reviews remain worth keeping for reasoning-only records -- but
+they should not be expected to supply pairs, and a per-paper pair target applied to a
+review-heavy tranche would be missed for reasons that have nothing to do with extraction quality.
+
+Three extractors independently reported that *all* of their re-run papers were reviews, which is
+consistent with the composition bias identified in E21 (the selection scorer awards `review` +3.0,
+its largest single term).
+
+**`ambiguous` (rule 4d) -- flagged on 115 of 247 episodes (46.6%).**
+
+Readers flag nearly half of all episodes as genuinely contestable. Two readings, not yet
+separable:
+
+1. The contract is genuinely underdetermined at this rate, in which case the inter-reader
+   agreement figures (pair Jaccard 37.5%, `intent_pair_link` 46.7%) are explained rather than
+   anomalous -- readers disagree where they themselves predict they will.
+2. The flag is being applied defensively and does not discriminate, in which case it carries little
+   information and cannot serve as a filter.
+
+These are distinguishable once duplicates land: if flagged episodes disagree between readers at a
+materially higher rate than unflagged ones, the flag is informative. **Until that is measured the
+flag must not be used to filter, weight or exclude anything.** The dominant flagged case is already
+known from three independent reports -- whether a review's own prospective framing ("thus,
+hybridization with X may provide...") is the review authors' decision or a report of someone
+else's -- and r08 supplied the sharpest instance: a review narrating "agents identified by
+Treventis" in the third person where all four authors are at Treventis and the cited patents are
+their own.
+
 ## E21 — the pilot is drawn from the 99.9th percentile of the corpus (2026-12-19)
 
 **Motivation.** Reviewer challenge: 79 of 97 pilot papers carry 121--250 curated compound labels
