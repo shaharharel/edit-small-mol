@@ -2804,3 +2804,50 @@ nulls are correct. Corrected to vacuous-pass, which reconciles exactly with vf2'
 **Joint by enumeration class**: explicitly_discussed 55.2%, systematically_enumerated 66.2%. The
 enumerated majority scores HIGHER, because table-derived pairs inherit fewer reasoning defects and
 cleaner endpoint identity. This cuts against treating enumerated pairs as the lower-quality tier.
+
+### E42 — duplicate-extraction agreement, all 20 papers, split by brief version as requested
+
+Two independent readers per paper, duplicate reader always on frozen brief v3, blind to the primary.
+
+| comparison | n | pairs identical | pairs within 20% | episodes identical | median rel. diff (pairs / eps) |
+|---|---|---|---|---|---|
+| **v3-v3 (same brief)** | 12 | 3 (25%) | 8 (67%) | 3 | 18% / 30% |
+| **cross-version (v1/v2 -> v3)** | 8 | 2 (25%) | 6 (75%) | 2 | 7% / 24% |
+| ALL | 20 | 5 (25%) | 14 (70%) | 5 | 13% / 27% |
+
+**THE BRIEF VERSION DID NOT DRIVE DISAGREEMENT.** Cross-version pairs agree at least as well as
+same-brief pairs on every measure (median difference 7% vs 18%). D40 -- the two mid-run brief
+revisions -- therefore does NOT confound the yield figures. This was the open methodological worry
+the user accepted as a documented limitation; it is now measured and closed. Note the direction: if
+anything v3-v3 looks *worse*, which is noise at n=12, not evidence that v3 is harmful.
+
+**Corpus level: 461 pairs vs 436 pairs over the same 20 papers -- 5.6% apart.** Per-paper counts
+diverge far more than the aggregate. For a production contract priced and planned in aggregate,
+reader variance is ~6%, not ~30%.
+
+**Episode counts disagree MORE than pair counts** (median 27% vs 13%), and the pattern repeats from
+the interim check: doc_13145 gave 15 vs 11 episodes with **exactly 63 pairs both times**; doc_6690,
+doc_72198 and doc_8136 likewise converge on pairs while differing on episodes. Episode segmentation
+is a presentation choice; the pairs are the stable unit. **Do not use episode count as a yield or
+agreement metric.**
+
+**The three large divergences are all rule 4e, and they are the production risk:**
+- **doc_30775: 30 pairs vs 0.** The duplicate searched the full text, found the only prospective
+  statement is series-level, the docking explicitly post hoc, and **Table 1 identifies no parent for
+  any row** -- so under its reading no level of rule 4e yields a pair. It reconstructed Table 1
+  successfully; zero is a contract judgement, not a table failure. The primary built 30 R-matched
+  pairs from that same table. **This is the 6:1 rule-4e spread (D43-bis) at its extreme: 30x.**
+- **doc_14594: 51 vs 15.** Same mechanism; the duplicate also found a **broken "respectively" list**
+  naming nine compounds against ten, closing by R-group only if compound 45 is dropped, and took all
+  mappings from the R-group columns instead (D45).
+- **doc_16201: 8 vs 16** -- confirmed by the duplicate's own report as rule 4e level 3 vs level 1.
+
+**Conclusion: inter-reader agreement is acceptable in aggregate (~6%) and the single largest source
+of per-paper variance is rule 4e's under-determination, not reader skill, packet damage or brief
+version.** Fixing rule 4e is the highest-value change before external extraction -- it is now
+implicated by the agreement data, the cost data (E34) and the yield data independently.
+
+New damage artifacts found by this cohort, for the v9.3 packet fix: **the reaction arrow prints as
+`f`** ("45 f 49"); prime prints as `0`; `+` prints as thorn (99x in one paper); **en dashes dropped
+entirely, fusing ranges** ("0.020.17 L/h/kg" = 0.02-0.17; "compounds 13" = 1-3) -- a silent
+corruption worse than a visible substitution, because the fused string parses as a plausible number.
