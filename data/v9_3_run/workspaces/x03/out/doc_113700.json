@@ -1,0 +1,1618 @@
+{
+ "paper": "doc_113700",
+ "episodes": [
+  {
+   "episode_id": "doc_113700__ep0",
+   "objective": {
+    "text": "Disrupt the protein-protein interaction between MYC and WDR5, in order to stop MYC reaching chromatin and so remove its ability to sustain tumorigenesis in tumours driven by MYC overexpression.",
+    "quote": "Here, we present a new strategy toward the inhibition of MYC via the disruption of the protein−\nprotein interaction between MYC and its chromatin cofactor WD Repeat-Containing Protein 5. Blocking the association of\nthese proteins is hypothesized to disrupt the localization of MYC to chromatin, thus disrupting the ability of MYC to sustain\ntumorigenesis."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [
+    {
+     "text": "The site chosen is an external cleft rather than the protein's central cavity, and inhibitors of external sites on WD repeat proteins have been much weaker than inhibitors of the central cavity; the authors state up front that potency at this site will therefore be hard to reach.",
+     "quote": "Due to the tertiary structure of the protein, targeting the\nWIN site is expected to be much more straightforward than\ndiscovering potent small molecules against the WBM site. It\nhas been demonstrated that targeting the central cavity of WD\nrepeat proteins leads to inhibitors that have signiﬁcantly higher\npotency than compounds that occupy cavities on the outer\nsurfaces, ... highlighting the challenge presented in targeting\nthis MYC binding site."
+    },
+    {
+     "text": "No small molecule binding directly to this cleft had been reported, so there was no starting point to work from.",
+     "quote": "To date, however,\nthere are no reports of a small-molecule probe that directly\nbinds to the WBM cleft used by MYC and RBBP5."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "This episode is the campaign's target-selection decision -- which of WDR5's two binding sites to go after, and why -- and it precedes every molecule in the paper. It changes no compound into another, so it carries no pairs; it is recorded because the reasoning is stated, prospective and firsthand, and because it is the objective that every later episode inherits.",
+   "note": "The two constraints are the authors' own stated obstacles, both written before any compound: the precedent that external clefts of WD repeat proteins give weak inhibitors (>10 uM and 6.2 uM for CDC20 and Cdc4), and the absence of any reported starting point. Neither is a result of this work, so rule 1c's shape (a) does not apply.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_113700__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The cocrystal structure of the hit shows two specific contacts holding it in the cleft: a hydrogen bond from the sulfonamide oxygen to the backbone NH of Asn225, and a halogen bond from the aromatic halogen to the carbonyl of Trp273. The halogen bond is treated as a key interaction, so the atom making it is the first thing to test.",
+    "quote": "Key\ninteractions responsible for compound binding include (1) a\nhydrogen bond from an oxygen of the sulfonamide to the\nbackbone NH of ASN225 and (2) a halogen bonding\ninteraction from the aromatic bromine to the carbonyl of\nTRP273 (Figure 4B). ... The bromine atom\nforms a key halogen bonding interaction in the X-ray structure.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Test the two halogen positions of the screening hit before anything else.",
+    "quote": "After conﬁrmation of the hit\ncompounds, the focus of our initial synthetic eﬀorts was to\ninvestigate the two halogen substituents, the aniline ring\nchlorine and the sulfonyl ring bromide.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The parent for every 5-series pair in this submission is the HTS hit 1, on the authority of Table 1's own caption, 'Early SAR of HTS Hit, 1'. That caption is in paper_text; the table's R-group columns are not, so where the prose hints at a nearer parent (5f for the phenolic members) I say so on the pair rather than silently re-rooting it.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "5a",
+     "change_quote": "Indeed, when this bromine atom is removed (5a, Table 1), all\nbinding aﬃnity for WDR5 is lost, while replacement with\neither a chlorine or an iodide both aﬀords a compound with\nreduced Kd (5b and 5c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: with the halogen removed 'all binding affinity for WDR5 is lost', so Kd rises. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "After conﬁrmation of the hit\ncompounds, the focus of our initial synthetic eﬀorts was to\ninvestigate the two halogen substituents, the aniline ring\nchlorine and the sulfonyl ring bromide.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "A deliberate deletion test of the interaction the structure called key, and it removes binding entirely."
+    },
+    {
+     "before": "1",
+     "after": "5b",
+     "change_quote": "Indeed, when this bromine atom is removed (5a, Table 1), all\nbinding aﬃnity for WDR5 is lost, while replacement with\neither a chlorine or an iodide both aﬀords a compound with\nreduced Kd (5b and 5c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "After conﬁrmation of the hit\ncompounds, the focus of our initial synthetic eﬀorts was to\ninvestigate the two halogen substituents, the aniline ring\nchlorine and the sulfonyl ring bromide.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing to check it against: the two replacements ('either a chlorine or an iodide') map to '(5b and 5c)' by printed order alone, and Table 1, which carries the R-group columns, is absent from this packet.",
+     "ambiguous": true,
+     "alternative": "CONTRACT-RELEVANT AMBIGUITY I COULD NOT RESOLVE: 'affords a compound with reduced Kd' reads literally as a LOWER Kd, i.e. IMPROVED affinity, but the sentence sets it against 5a's total loss with 'while', and in this literature 'reduced Kd' is often written loosely for reduced affinity. Table 1 would settle it in one glance and Table 1 is absent from this packet. No outcome is recorded for this pair rather than guess the sign.",
+     "note": "CONTRACT-RELEVANT AMBIGUITY I COULD NOT RESOLVE: 'affords a compound with reduced Kd' reads literally as a LOWER Kd, i.e. IMPROVED affinity, but the sentence sets it against 5a's total loss with 'while', and in this literature 'reduced Kd' is often written loosely for reduced affinity. Table 1 would settle it in one glance and Table 1 is absent from this packet. No outcome is recorded for this pair rather than guess the sign."
+    },
+    {
+     "before": "1",
+     "after": "5c",
+     "change_quote": "Indeed, when this bromine atom is removed (5a, Table 1), all\nbinding aﬃnity for WDR5 is lost, while replacement with\neither a chlorine or an iodide both aﬀords a compound with\nreduced Kd (5b and 5c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "After conﬁrmation of the hit\ncompounds, the focus of our initial synthetic eﬀorts was to\ninvestigate the two halogen substituents, the aniline ring\nchlorine and the sulfonyl ring bromide.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "As for 5b: the mapping of the second replacement to 5c rests on the printed order, with no table to check it against.",
+     "ambiguous": true,
+     "alternative": "CONTRACT-RELEVANT AMBIGUITY I COULD NOT RESOLVE: 'affords a compound with reduced Kd' reads literally as a LOWER Kd, i.e. IMPROVED affinity, but the sentence sets it against 5a's total loss with 'while', and in this literature 'reduced Kd' is often written loosely for reduced affinity. Table 1 would settle it in one glance and Table 1 is absent from this packet. No outcome is recorded for this pair rather than guess the sign.",
+     "note": "CONTRACT-RELEVANT AMBIGUITY I COULD NOT RESOLVE: 'affords a compound with reduced Kd' reads literally as a LOWER Kd, i.e. IMPROVED affinity, but the sentence sets it against 5a's total loss with 'while', and in this literature 'reduced Kd' is often written loosely for reduced affinity. Table 1 would settle it in one glance and Table 1 is absent from this packet. No outcome is recorded for this pair rather than guess the sign."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Removing any single one of the four substituents that decorate the core is highly deleterious, which the authors read as the whole substitution pattern being shape-complementary to this binding surface. This is read off the results, not stated beforehand.",
+    "quote": "Interestingly, removing any one of the\nfour substituents that decorate the biaryl sulfonamide\nsubstructure was proved to be highly deleterious (5d and\n5e), demonstrating that this substitution pattern shows good\nshape complementarity for this binding surface.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The sentence says 'any one of the four substituents' but names only two compounds, so WHICH substituent each of 5d and 5e drops is not recoverable: that is Table 1's R-group columns, which are absent. The pairs are real and their direction is stated; the chemistry of the change is lost with the table.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "5d",
+     "change_quote": "Interestingly, removing any one of the\nfour substituents that decorate the biaryl sulfonamide\nsubstructure was proved to be highly deleterious (5d and\n5e), demonstrating that this substitution pattern shows good\nshape complementarity for this binding surface.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: removing any one of the four substituents 'was proved to be highly deleterious'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "Interestingly, removing any one of the\nfour substituents that decorate the biaryl sulfonamide\nsubstructure was proved to be highly deleterious (5d and\n5e), demonstrating that this substitution pattern shows good\nshape complementarity for this binding surface.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The identity of the deleted substituent is not recoverable from the packet; see the episode note."
+    },
+    {
+     "before": "1",
+     "after": "5e",
+     "change_quote": "Interestingly, removing any one of the\nfour substituents that decorate the biaryl sulfonamide\nsubstructure was proved to be highly deleterious (5d and\n5e), demonstrating that this substitution pattern shows good\nshape complementarity for this binding surface.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: removing any one of the four substituents 'was proved to be highly deleterious'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "Interestingly, removing any one of the\nfour substituents that decorate the biaryl sulfonamide\nsubstructure was proved to be highly deleterious (5d and\n5e), demonstrating that this substitution pattern shows good\nshape complementarity for this binding surface.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The identity of the deleted substituent is not recoverable from the packet; see the episode note."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": "Change the hydrogen-bonding character of the R3 position of the hit, which the cocrystal structure had already identified as the vector available for growth.",
+    "quote": "The chlorine atom on the aniline ring is well\n\n \n\npositioned to mimic the hydrophobic side chain of the\nisoleucine of the IDVV motif, while the methoxy group\nprovides a potential vector for compound growth. ... Similarly, we\nobserved a consistent, signiﬁcant improvement in aﬃnity when\nswitching from a methoxy R3 group to a phenol (5f).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "background_only",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The authors report this change as an observation ('we observed a consistent, significant improvement') and never state a prospective reason for making it, so a second reader could record this episode with every reasoning level null. I kept the strategy because the structure paragraph names that exact position as the growth vector, but that sentence is about 1's structure, not about making 5f.",
+   "note": "This single change -- stated to give a consistent, significant improvement -- is what the rest of the campaign is built on: 5f is the compound the ILE-region work in ep4 grows from, and the phenol it installs is the functionality ep12 then spends an entire section trying to remove again.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "5f",
+     "change_quote": "Similarly, we\nobserved a consistent, signiﬁcant improvement in aﬃnity when\nswitching from a methoxy R3 group to a phenol (5f).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'a consistent, significant improvement in affinity'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "Similarly, we\nobserved a consistent, signiﬁcant improvement in aﬃnity when\nswitching from a methoxy R3 group to a phenol (5f).",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The halogen on the aniline ring sits in the same region as the isoleucine of the native binding motif, so replacing it with a range of hydrophobic groups should let one of them occupy that region of the protein more optimally.",
+    "quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The clearest prospective hypothesis in the early work, and it is answered BOTH ways: the large groups fail (5g) and the small aliphatic ones succeed (5i, 5j), with crystallography explaining why ('larger groups tended to sit in the same space in the binding pocket but doing so forces the rest of the molecule to shift upward'). Parent ambiguity worth flagging: the prose calls 5k 'the most potent example of this phenolic class', which implies these carry the phenol of 5f rather than the methoxy of 1, while the Chemistry section groups 5g and 5h with the commercially-sourced 1 and 5a-5e. I rooted all of them at 1 on Table 1's caption and recorded the tension here rather than choosing silently.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "5g",
+     "change_quote": "Replacement of the halogen with phenyl was\nunfavorable and resulted in a loss of binding aﬃnity (5g),\nwhile the tert-butyl analogue (5h) has similar aﬃnity to the\nparent chlorine.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement in the change_quote: 'unfavorable and resulted in a loss of binding affinity'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "1",
+     "after": "5h",
+     "change_quote": "Replacement of the halogen with phenyl was\nunfavorable and resulted in a loss of binding aﬃnity (5g),\nwhile the tert-butyl analogue (5h) has similar aﬃnity to the\nparent chlorine.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "note": "Author statement in the change_quote: 'has similar affinity to the parent chlorine'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "1",
+     "after": "5i",
+     "change_quote": "X-ray crystallography demonstrated that larger\ngroups tended to sit in the same space in the binding pocket\nbut doing so forces the rest of the molecule to shift upward\n(Figure 5A); smaller aliphatic groups complement this pocket\nmuch better (5i and 5j).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement in the change_quote: 'smaller aliphatic groups complement this pocket much better'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      1,
+      2
+     ],
+     "order_corroboration": "Both sides do NOT match: one description ('smaller aliphatic groups') covers two compounds, so which aliphatic group is 5i and which is 5j is not recoverable -- that is Table 1's R-group column, absent from this packet.",
+     "ambiguous": true,
+     "alternative": "Which of 5i and 5j carries which smaller aliphatic group cannot be determined from this packet.",
+     "note": "order_counts DO NOT BALANCE, deliberately: the authors give ONE description ('smaller aliphatic groups') against TWO compounds, 5i and 5j, so nothing was dropped by me -- the paper itself never distinguishes the two members, and the column that would is in the absent Table 1. Both pairs are recorded with the same description and both are flagged ambiguous."
+    },
+    {
+     "before": "1",
+     "after": "5j",
+     "change_quote": "X-ray crystallography demonstrated that larger\ngroups tended to sit in the same space in the binding pocket\nbut doing so forces the rest of the molecule to shift upward\n(Figure 5A); smaller aliphatic groups complement this pocket\nmuch better (5i and 5j).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement in the change_quote: 'smaller aliphatic groups complement this pocket much better'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      1,
+      2
+     ],
+     "order_corroboration": "Both sides do NOT match: one description ('smaller aliphatic groups') covers two compounds, so which aliphatic group is 5i and which is 5j is not recoverable -- that is Table 1's R-group column, absent from this packet.",
+     "ambiguous": true,
+     "alternative": "Which of 5i and 5j carries which smaller aliphatic group cannot be determined from this packet.",
+     "note": "order_counts DO NOT BALANCE, deliberately: the authors give ONE description ('smaller aliphatic groups') against TWO compounds, 5i and 5j, so nothing was dropped by me -- the paper itself never distinguishes the two members, and the column that would is in the absent Table 1. Both pairs are recorded with the same description and both are flagged ambiguous."
+    },
+    {
+     "before": "1",
+     "after": "5k",
+     "change_quote": "Pentaﬂuorosulfanyl groups have been\nreported as metabolically inert tert-butyl analogues, ... and their\nuse herein aﬀords the most potent example of this phenolic\nclass, 5k, with ∼5-fold improved binding aﬃnity in comparison\nto the triﬂuoromethyl cyclopropane, 5l.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement in the change_quote: 5k is 'the most potent example of this phenolic class'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "1",
+     "after": "5l",
+     "change_quote": "Pentaﬂuorosulfanyl groups have been\nreported as metabolically inert tert-butyl analogues, ... and their\nuse herein aﬀords the most potent example of this phenolic\nclass, 5k, with ∼5-fold improved binding aﬃnity in comparison\nto the triﬂuoromethyl cyclopropane, 5l.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "No outcome against the series parent: the only direction the authors give for 5l is relative to 5k, which is recorded as its own pair below. 5l's own affinity versus 1 is in Table 1 and Table 1 is absent."
+    },
+    {
+     "before": "5l",
+     "after": "5k",
+     "change_quote": "Pentaﬂuorosulfanyl groups have been\nreported as metabolically inert tert-butyl analogues, ... and their\nuse herein aﬀords the most potent example of this phenolic\nclass, 5k, with ∼5-fold improved binding aﬃnity in comparison\nto the triﬂuoromethyl cyclopropane, 5l.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "~5-fold improved binding affinity in comparison to the trifluoromethyl cyclopropane, 5l",
+       "note": "Recorded as a fold change with both values null, per rule 9c: the paper gives the ratio in prose and the absolute Kd values only in Table 1, which is absent from this packet. This is the ONLY quantitative comparison for any pair in the whole paper."
+      }
+     ],
+     "intent_pair_link_quote": "On the aniline ring, a chlorine atom occupies the same\nregion as the isoleucine of the native IDVV motif, and as such, ... the chlorine was substituted for a range of hydrophobic groups\nthat were hypothesized to more optimally occupy this region of\nthe protein.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A direct, explicitly quantified comparison between two members of the series, both named in one sentence, with the reason for trying the replacement taken from prior literature ('reported as metabolically inert tert-butyl analogues')."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Docking suggested that a spirocyclic set at this position would place its hydrocarbon chain against the hydrophobic region, complementing it, and would at the same time give a handle for growing the compounds further along the edge of the pocket.",
+    "quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A CONTRADICTED PROSPECTIVE HYPOTHESIS, and the authors say so themselves: the group was designed as a growth handle on the evidence of docking, and crystallography then showed it pointing the other way. Their follow-up explanation for the ring-size trend is explicitly hedged ('we do not have crystallographic evidence of such an altered binding pose') and is kept here, not promoted to the hypothesis: The three- and five-membered rings, for example, 5m and 5o, have slightly diminished affinity in comparison to the four- and six-membered rings. We hypothesize that the shape of C3- and C5-carbocycles produces a less favorable orientation of the nitrile, although we do not have crystallographic evidence of such an altered binding pose.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "5m",
+     "change_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'The three- and five-membered rings, for example, 5m and 5o, have slightly diminished affinity in comparison to the four- and six-membered rings' -- diminished against the OTHER ring sizes of this same set, not against the parent. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": null,
+     "note": null
+    },
+    {
+     "before": "1",
+     "after": "5n",
+     "change_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region. ... the cyano moiety of 5n is instead\noriented toward the protein",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": "However, we observed\nby X-ray crystallography that the cyano moiety of 5n is instead\noriented toward the protein, albeit with no obvious directional\ninteraction (Figure 5C).",
+     "note": "The compound that contradicted the episode's design hypothesis: the group intended as a growth handle along the edge of the pocket was found pointing at the protein instead, with no directional interaction. CHECKER DEFECT, second occurrence in my six packets: the only sentence that names this compound names it inside the range '(5m-5p)', and the paper prints that dash as U+2212 MINUS SIGN. check_my_submission's _quote_spans_label_range accepts [-–e] but NOT U+2212, so a range endpoint (5m, 5p) passes as a bare token while a MIDDLE member (5n, 5o) is rejected under rule 2 even though the quote plainly contains it. I joined a second verbatim span that names the compound on its own to get past it; the evidence for the pair is the range sentence, exactly as rule 8c describes."
+    },
+    {
+     "before": "1",
+     "after": "5o",
+     "change_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region. ... The three- and ﬁve-membered rings,\nfor example, 5m and 5o, have slightly diminished aﬃnity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'The three- and five-membered rings, for example, 5m and 5o, have slightly diminished affinity in comparison to the four- and six-membered rings' -- diminished against the OTHER ring sizes of this same set, not against the parent. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": null,
+     "note": "CHECKER DEFECT, second occurrence in my six packets: the only sentence that names this compound names it inside the range '(5m-5p)', and the paper prints that dash as U+2212 MINUS SIGN. check_my_submission's _quote_spans_label_range accepts [-–e] but NOT U+2212, so a range endpoint (5m, 5p) passes as a bare token while a MIDDLE member (5n, 5o) is rejected under rule 2 even though the quote plainly contains it. I joined a second verbatim span that names the compound on its own to get past it; the evidence for the pair is the range sentence, exactly as rule 8c describes."
+    },
+    {
+     "before": "1",
+     "after": "5p",
+     "change_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "The cyano-spirocyclic examples (5m−5p) were initially\ndesigned to act as a handle for further growth of the\ncompounds along the edge of this pocket, with the hydro-\ncarbon chain hypothesized, using molecular docking studies, to\ncomplement the hydrophobic region.",
+     "table_ref": "Table 1 (caption: \"Early SAR of HTS Hit, 1\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": null,
+     "note": "No outcome: the authors give 5p a direction only as one of 'the four- and six-membered rings' that 5m and 5o are diminished against, which fixes no direction for 5p itself against the parent."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "An acidic group aimed at Q289 should engage that residue and so gain binding affinity over the hit.",
+    "quote": "As\nwell as the early optimization of the hydrophobic moiety in the\n“ILE” region of the peptide binding site, a further breakthrough\ncame from the addition of a carboxylic acid directed toward\nQ289, aﬀording salicylic acid derivative 6b (Kd = 0.43 μM,\nTable 2). This engagement of Q289 aﬀorded an increase in\nbinding aﬃnity compared to 1, and the positive interaction was\nconﬁrmed by X-ray crystallography (Figure 5B).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [
+    {
+     "text": "The binding interface is shallow and contains few regions that could be called a pocket, which the authors state as the significant challenge facing structure-based design on this target.",
+     "quote": "The X-ray\ncocrystal structure of 1 allowed us to employ structure-based\ndesign for the development of further optimized compounds,\nalthough a signiﬁcant challenge to this eﬀort relates to the\nshallow nature of this binding interface, which contains few\nareas that may traditionally be referred to as a “pocket”."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The one pair in this paper that carries a number, and only half of one: 6b's Kd of 0.43 uM is quoted in the prose, while 1's Kd is in Table 1, which is absent. The Figure 3 Kd for 1 CANNOT be substituted -- the authors explicitly say the two are measured against different probes: 'data shown in Tables 1-3 utilize only a single generation of small-molecule fluorescein probe ...; hence, the difference in the Kd value of 1 is reported in Figure 3, from the high-throughput screening campaign, and Table 1.'",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "6b",
+     "change_quote": "As\nwell as the early optimization of the hydrophobic moiety in the\n“ILE” region of the peptide binding site, a further breakthrough\ncame from the addition of a carboxylic acid directed toward\nQ289, aﬀording salicylic acid derivative 6b (Kd = 0.43 μM,\nTable 2). This engagement of Q289 aﬀorded an increase in\nbinding aﬃnity compared to 1, and the positive interaction was\nconﬁrmed by X-ray crystallography (Figure 5B).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": "0.43",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "value_after is quoted from the prose ('6b (Kd = 0.43 uM, Table 2)'); value_before is null because 1's Kd on this assay generation lives in the absent Table 1 and the authors forbid substituting the Figure 3 value, which was measured against a different probe. Direction is author-stated: 'an increase in binding affinity compared to 1'."
+      }
+     ],
+     "intent_pair_link_quote": "As\nwell as the early optimization of the hydrophobic moiety in the\n“ILE” region of the peptide binding site, a further breakthrough\ncame from the addition of a carboxylic acid directed toward\nQ289, aﬀording salicylic acid derivative 6b (Kd = 0.43 μM,\nTable 2). This engagement of Q289 aﬀorded an increase in\nbinding aﬃnity compared to 1, and the positive interaction was\nconﬁrmed by X-ray crystallography (Figure 5B).",
+     "table_ref": "Table 2 (caption: \"Optimization of Salicylic Acid Derivatives, 6\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep7",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A substituent placed next to the existing hydroxyl of the sulfonyl ring should pick up additional hydrophobic contacts in the part of the interface that a valine side chain of the native partners occupies.",
+    "quote": "Similarly, a\nsigniﬁcant potency increase was obtained by the addition of a\nchlorine ortho to the phenol of the sulfonyl ring (6d, Table 2),\ngaining additional hydrophobic contacts with WDR5 in the\ninterface occupied by a valine side chain of MYC and RBBP5\n(IDVV).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The authors write 'Similarly', chaining this to the preceding sentence about 6b, but never name 6d's parent. 6b is the salicylic acid the 6-series is built on and is the only candidate the prose supplies; a second reader could record the parent as unknown and drop the pair under rule 4e's fourth row.",
+   "note": "Mapping each member of the hydrophobic-contact argument onto a structure is impossible here: Table 2 carries every R-group and every Kd for 6a-6t and is absent from this packet.",
+   "pair_changes": [
+    {
+     "before": "6b",
+     "after": "6d",
+     "change_quote": "Similarly, a\nsigniﬁcant potency increase was obtained by the addition of a\nchlorine ortho to the phenol of the sulfonyl ring (6d, Table 2),\ngaining additional hydrophobic contacts with WDR5 in the\ninterface occupied by a valine side chain of MYC and RBBP5\n(IDVV).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'a significant potency increase was obtained'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "Similarly, a\nsigniﬁcant potency increase was obtained by the addition of a\nchlorine ortho to the phenol of the sulfonyl ring (6d, Table 2),\ngaining additional hydrophobic contacts with WDR5 in the\ninterface occupied by a valine side chain of MYC and RBBP5\n(IDVV).",
+     "table_ref": "Table 2 (caption: \"Optimization of Salicylic Acid Derivatives, 6\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "before_inferred: 6b is taken from the preceding sentence, which 'Similarly' chains to; the authors do not name it here."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep8",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": "Carry the small-aliphatic finding from the earlier series into the acid series at the same position of the aniline ring, replacing the halogen there, and then add a second small substituent next to it.",
+    "quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "Under rule 3b this episode arguably has NO usable reasoning level. The only rationale the authors give is that the replacement follows the earlier series' trend, and 'carry over what worked in the earlier series' names no chemistry that stands alone. I recorded the strategy because the earlier series' chemical reason is stated in ep4 (small aliphatic groups complement this pocket); a stricter reader would null the level and keep only the pairs.",
+   "note": "'the parent chloro-containing compound' is 6d on the reading that the paragraph is walking down Table 2 from 6b; the authors never give it a label. Which of 6e and 6f is the parent of 6g is likewise not recoverable -- that distinction is an R-group column of the absent Table 2.",
+   "pair_changes": [
+    {
+     "before": "6d",
+     "after": "6e",
+     "change_quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'demonstrated an improvement versus the parent chloro-containing compound'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+     "table_ref": "Table 2 (caption: \"Optimization of Salicylic Acid Derivatives, 6\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      1,
+      2
+     ],
+     "order_corroboration": "Both sides do not match: one description ('The cyclopropyl derivatives') covers 6e and 6f, so what distinguishes them is not recoverable without Table 2.",
+     "ambiguous": true,
+     "alternative": "'the parent chloro-containing compound' is not given a label; 6d is my reading of the paragraph.",
+     "note": "order_counts DO NOT BALANCE, deliberately: 'The cyclopropyl derivatives' is one description covering both 6e and 6f, so no member was dropped -- the paper never says what separates them, and Table 2's R-group columns, which would, are absent from this packet. Both pairs are recorded and both are flagged ambiguous."
+    },
+    {
+     "before": "6d",
+     "after": "6f",
+     "change_quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'demonstrated an improvement versus the parent chloro-containing compound'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+     "table_ref": "Table 2 (caption: \"Optimization of Salicylic Acid Derivatives, 6\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      1,
+      2
+     ],
+     "order_corroboration": "As for 6e: one description covers both compounds and Table 2 is absent.",
+     "ambiguous": true,
+     "alternative": "'the parent chloro-containing compound' is not given a label; 6d is my reading of the paragraph.",
+     "note": "order_counts DO NOT BALANCE for the same reason as the 6e pair: one description, two compounds, nothing dropped by me, and no table to separate them."
+    },
+    {
+     "before": "6f",
+     "after": "6g",
+     "change_quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'afforded a further increase'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "The cyclopropyl derivatives (6e and 6f) demonstrated an\nimprovement versus the parent chloro-containing compound,\nand the addition of an ortho-ﬂuoro group aﬀorded a further\nincrease (6g).",
+     "table_ref": "Table 2 (caption: \"Optimization of Salicylic Acid Derivatives, 6\"); the table itself is absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "structural_inference",
+     "direction_basis": "contextual_progression",
+     "mechanism_quote": "This enhanced aﬃnity could be explained by the\ngood shape complementarity of this compound to the binding\nsite as demonstrated crystallographically (Figure 5E).",
+     "ambiguous": true,
+     "alternative": "The parent could equally be 6e: the sentence names both 6e and 6f and then says the added substituent 'afforded a further increase (6g)' without saying which it was added to.",
+     "note": "before_inferred, and genuinely uncertain between 6e and 6f; see alternative."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep9",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Removing the hydroxyl of the salicylic acid moiety costs binding affinity in general, but not in the subset carrying the pentafluorosulfanyl group, where the loss does not appear. Read off the results.",
+    "quote": "Generally, we observed a signiﬁcant decrease in binding\naﬃnity when removing the phenol of the salicylic acid moiety,\n6a, 6i, and 6p; however, this decrease was not observed for the\n−SF5 analogues (6l, 6m, 6n, and 6o).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "ONLY ONE OF THESE SEVEN COMPOUNDS BECOMES A PAIR. The sentence names three phenol-removed compounds (6a, 6i, 6p) and four exceptions (6l-6o) but gives a parent for none of them: matching each to the analogue it was stripped from is exactly the R-group columns of the absent Table 2. 6a is recordable only because the preceding paragraphs make 6b the salicylic acid with the phenol present, and even that is an inference I have flagged. Under rule 4e's fourth row 6i, 6l, 6m, 6n, 6o and 6p get no directed pair, which is six real, stated SAR comparisons that the packet cannot support.",
+   "pair_changes": [
+    {
+     "before": "6b",
+     "after": "6a",
+     "change_quote": "Generally, we observed a signiﬁcant decrease in binding\naﬃnity when removing the phenol of the salicylic acid moiety,\n6a, 6i, and 6p; however, this decrease was not observed for the\n−SF5 analogues (6l, 6m, 6n, and 6o).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'a significant decrease in binding affinity when removing the phenol of the salicylic acid moiety'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "Generally, we observed a signiﬁcant decrease in binding\naﬃnity when removing the phenol of the salicylic acid moiety,\n6a, 6i, and 6p; however, this decrease was not observed for the\n−SF5 analogues (6l, 6m, 6n, and 6o).",
+     "table_ref": "Table 2 (caption: \"Optimization of Salicylic Acid Derivatives, 6\"); the table itself is absent from this packet",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "structural_inference",
+     "direction_basis": "unknown",
+     "ambiguous": true,
+     "alternative": "6a's parent is not stated. I read it as 6b, the salicylic acid the section is built on, because 6a is the member of that pair-numbering immediately before it; the numbering itself is NOT evidence (rule 9b), which is why direction_basis is unknown.",
+     "note": "before_inferred; see alternative. The other six compounds in this sentence could not be paired at all."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep10",
+   "objective": {
+    "text": "Remove the acidic group from the series, so that the compounds can be used in whole-cell mechanism-of-action studies rather than only in biochemical assays.",
+    "quote": "With this series of salicylic\nacid-based compounds, we were able to reach low nanomolar\nlevels of potency. However, we suspected inherent issues\nrelated to permeability and plasma protein binding due to the\npresence of the carboxylic acid, limiting their use in the whole\ncell mechanism of action (MOA) studies. To avoid these\nproblems, we explored the replacement of the carboxylic acid\nwith a methylamide (Table 3)."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [
+    {
+     "text": "The authors suspected that the acidic group itself brings permeability and plasma-protein-binding problems that would limit the compounds' use in cells.",
+     "quote": "With this series of salicylic\nacid-based compounds, we were able to reach low nanomolar\nlevels of potency. However, we suspected inherent issues\nrelated to permeability and plasma protein binding due to the\npresence of the carboxylic acid, limiting their use in the whole\ncell mechanism of action (MOA) studies. To avoid these\nproblems, we explored the replacement of the carboxylic acid\nwith a methylamide (Table 3)."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": null,
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A PROPERTY-DRIVEN decision taken BEFORE the measurement: the liability is 'suspected', and the permeability data that confirms it (Table 4, the one table that survived) comes later in the paper, so this is not rule 1c's shape (a). The cost is stated and accepted: 'Within this salicylamide series, a reduction in potency compared to the direct acid analogues was observed; however, by combining optimal SAR observations in the ILE262 region, we were able to identify analogues, which retained binding affinities below 100 nM.'\nONLY TWO PAIRS, out of a whole table of them: Table 3 holds the entire amide series 7a-7o and is absent, so the acid-to-amide correspondence can be recovered for exactly one sentence -- the one naming 6s, 6t, 7l and 7m.",
+   "pair_changes": [
+    {
+     "before": "6s",
+     "after": "7l",
+     "change_quote": "Interestingly, while\nin the salicylic acid series, the cyclohexyl derivatives 6s and 6t\ndemonstrated high binding aﬃnity, and this trend did not hold\nfor the amide derivatives 7l and 7m.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: the high binding affinity of the acid pair 'did not hold for the amide derivatives 7l and 7m'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "With this series of salicylic\nacid-based compounds, we were able to reach low nanomolar\nlevels of potency. However, we suspected inherent issues\nrelated to permeability and plasma protein binding due to the\npresence of the carboxylic acid, limiting their use in the whole\ncell mechanism of action (MOA) studies. To avoid these\nproblems, we explored the replacement of the carboxylic acid\nwith a methylamide (Table 3).",
+     "table_ref": "Table 3 (caption: \"Structures and Biochemical Data for Salicylamide-Derived WDR5 WBM Site Inhibitors\"); absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing to check it against: '6s and 6t' and '7l and 7m' are two two-member lists in one sentence, and the correspondence rests on their printed order. Tables 2 and 3, which would match each acid to its amide by R-group, are both absent from this packet.",
+     "ambiguous": true,
+     "alternative": "The correspondence could be 6s->7m and 6t->7l; only the printed order distinguishes them."
+    },
+    {
+     "before": "6t",
+     "after": "7m",
+     "change_quote": "Interestingly, while\nin the salicylic acid series, the cyclohexyl derivatives 6s and 6t\ndemonstrated high binding aﬃnity, and this trend did not hold\nfor the amide derivatives 7l and 7m.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: the high binding affinity of the acid pair 'did not hold for the amide derivatives 7l and 7m'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "With this series of salicylic\nacid-based compounds, we were able to reach low nanomolar\nlevels of potency. However, we suspected inherent issues\nrelated to permeability and plasma protein binding due to the\npresence of the carboxylic acid, limiting their use in the whole\ncell mechanism of action (MOA) studies. To avoid these\nproblems, we explored the replacement of the carboxylic acid\nwith a methylamide (Table 3).",
+     "table_ref": "Table 3 (caption: \"Structures and Biochemical Data for Salicylamide-Derived WDR5 WBM Site Inhibitors\"); absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing to check it against: '6s and 6t' and '7l and 7m' are two two-member lists in one sentence, and the correspondence rests on their printed order. Tables 2 and 3, which would match each acid to its amide by R-group, are both absent from this packet.",
+     "ambiguous": true,
+     "alternative": "The correspondence could be 6s->7m and 6t->7l; only the printed order distinguishes them."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep11",
+   "objective": {
+    "text": "Improve the physicochemical properties of the series, to overcome the limitations seen in the acid subseries, by exchanging the acidic group for a neutral one that can still reach the same residue.",
+    "quote": "In a separate salicylate replacement eﬀort, we were able to\ndemonstrate that the acid/amide moiety could be exchanged\nwith a sulfone; for example, methyl sulfone-containing\ncompounds 7p−7z were synthesized. Their design was driven\nin part to enhance physicochemical properties, which might\novercome some of the limitations observed in the salicylic acid ... subseries."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": null,
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The replacement is confirmed structurally after the fact, which is kept here rather than written into the objective: Cocrystallization of WDR5 with 7x demonstrates that the sulfone also engages Q289 via a hydrogen bond (Figure 5F). The authors also note the same solvent-directed vector as for the amides, which is why this position carried the fluorescein probes used for the assay itself.",
+   "pair_changes": [
+    {
+     "before": "7b",
+     "after": "7q",
+     "change_quote": "Indeed, examples lacking the aniline-ring phenol were\nsuperior to the corresponding amide (compare 7b vs 7q and\n7e vs 7t).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: these 'were superior to the corresponding amide'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "In a separate salicylate replacement eﬀort, we were able to\ndemonstrate that the acid/amide moiety could be exchanged\nwith a sulfone; for example, methyl sulfone-containing\ncompounds 7p−7z were synthesized. Their design was driven\nin part to enhance physicochemical properties, which might\novercome some of the limitations observed in the salicylic acid ... subseries.",
+     "table_ref": "Table 3 (caption: \"Structures and Biochemical Data for Salicylamide-Derived WDR5 WBM Site Inhibitors\"); absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": "Cocrystallization of WDR5 with 7x demonstrates\nthat the sulfone also engages Q289 via a hydrogen bond\n(Figure 5F).",
+     "note": "Each pair is bound inline by the authors' own 'compare X vs Y' construction, so no order assignment is needed; this is the only place in the paper where an acid/amide-to-sulfone correspondence is given a label on both sides."
+    },
+    {
+     "before": "7e",
+     "after": "7t",
+     "change_quote": "Indeed, examples lacking the aniline-ring phenol were\nsuperior to the corresponding amide (compare 7b vs 7q and\n7e vs 7t).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: these 'were superior to the corresponding amide'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "In a separate salicylate replacement eﬀort, we were able to\ndemonstrate that the acid/amide moiety could be exchanged\nwith a sulfone; for example, methyl sulfone-containing\ncompounds 7p−7z were synthesized. Their design was driven\nin part to enhance physicochemical properties, which might\novercome some of the limitations observed in the salicylic acid ... subseries.",
+     "table_ref": "Table 3 (caption: \"Structures and Biochemical Data for Salicylamide-Derived WDR5 WBM Site Inhibitors\"); absent from this packet",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": "Cocrystallization of WDR5 with 7x demonstrates\nthat the sulfone also engages Q289 via a hydrogen bond\n(Figure 5F).",
+     "note": "Each pair is bound inline by the authors' own 'compare X vs Y' construction, so no order assignment is needed; this is the only place in the paper where an acid/amide-to-sulfone correspondence is given a label on both sides."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep12",
+   "objective": {
+    "text": "Remove or replace the functionality that the authors judge would block these compounds' development, while keeping the affinity already reached.",
+    "quote": "While we were able to discover\nsmall molecules that bind to WDR5 with excellent aﬃnity,\nconsidering the shallow nature of the binding site, we\nrecognize that these molecules retain functionality, such as\nphenols, which would likely occlude their development. ... Separately, we explored\n\nseveral strategies to remove or replace the para-bromophenol\nof the sulfonyl ring."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": "Mask the problem functionality, and separately rebuild the sulfonyl ring as a fused bicyclic that does not carry it at all, combining the best aniline-ring groups found earlier.",
+    "quote": "A number of phenol and bromine\nreplacement strategies failed (not shown); however, we were\nable to show that using optimized aniline-ring groups\n“capping” the phenol as a methoxy (e.g., 8 and 9) can lead\nto inhibitors with submicromolar aﬃnity in selected cases\n(Figure 6). Further, combining the best-in-class aniline groups\nto generate 6-bromoquinoline-8-sulfonamides aﬀorded nano-\nmolar analogues that do not contain the para-bromophenol\nmotif.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": null,
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Contains an explicitly reported NEGATIVE result with no compounds attached -- 'A number of phenol and bromine replacement strategies failed (not shown)' -- which is unrecoverable by anyone, not just by this packet. Compounds 12, 14 and 15 are in compound_labels and appear in Figure 6 or the schemes, but no pair is recorded for any of them: 15 is named only as 'an exception' with nothing to be an exception to, and 12 and 14 are never discussed in the running text at all. Figure 6, which holds this whole sub-series' structures and data, is an image and is not in the packet.",
+   "pair_changes": [
+    {
+     "before": "7j",
+     "after": "9",
+     "change_quote": "Interestingly, the reduc-\ntion in aﬃnity observed when replacing the bromophenol\nappears more pronounced for the methylamides (compare 7j,\n7k, vs 9, 13), while the sulfone examples 8, 10, and 11, remain\nsimilar to 7x−7z, respectively. Notably, 15 is an exception.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'the reduction in affinity observed when replacing the bromophenol appears more pronounced for the methylamides'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "While we were able to discover\nsmall molecules that bind to WDR5 with excellent aﬃnity,\nconsidering the shallow nature of the binding site, we\nrecognize that these molecules retain functionality, such as\nphenols, which would likely occlude their development. ... Separately, we explored\n\nseveral strategies to remove or replace the para-bromophenol\nof the sulfonyl ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing to check it against: '7j, 7k, vs 9, 13' is a two-against-two comparison resolved by printed order alone. Table 3 would match 7j and 7k to their aniline groups and Figure 6 would show 9 and 13; the table is absent and the figure is an image.",
+     "ambiguous": true,
+     "alternative": "The correspondence could be 7j->13 and 7k->9; only the printed order distinguishes them."
+    },
+    {
+     "before": "7k",
+     "after": "13",
+     "change_quote": "Interestingly, the reduc-\ntion in aﬃnity observed when replacing the bromophenol\nappears more pronounced for the methylamides (compare 7j,\n7k, vs 9, 13), while the sulfone examples 8, 10, and 11, remain\nsimilar to 7x−7z, respectively. Notably, 15 is an exception.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'the reduction in affinity observed when replacing the bromophenol appears more pronounced for the methylamides'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "While we were able to discover\nsmall molecules that bind to WDR5 with excellent aﬃnity,\nconsidering the shallow nature of the binding site, we\nrecognize that these molecules retain functionality, such as\nphenols, which would likely occlude their development. ... Separately, we explored\n\nseveral strategies to remove or replace the para-bromophenol\nof the sulfonyl ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing to check it against: '7j, 7k, vs 9, 13' is a two-against-two comparison resolved by printed order alone. Table 3 would match 7j and 7k to their aniline groups and Figure 6 would show 9 and 13; the table is absent and the figure is an image.",
+     "ambiguous": true,
+     "alternative": "The correspondence could be 7j->13 and 7k->9; only the printed order distinguishes them."
+    },
+    {
+     "before": "7x",
+     "after": "8",
+     "change_quote": "Interestingly, the reduc-\ntion in aﬃnity observed when replacing the bromophenol\nappears more pronounced for the methylamides (compare 7j,\n7k, vs 9, 13), while the sulfone examples 8, 10, and 11, remain\nsimilar to 7x−7z, respectively. Notably, 15 is an exception.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: these 'remain similar to 7x-7z, respectively' -- the objective here was to remove the undesirable group WITHOUT losing affinity, so unchanged is the success. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "While we were able to discover\nsmall molecules that bind to WDR5 with excellent aﬃnity,\nconsidering the shallow nature of the binding site, we\nrecognize that these molecules retain functionality, such as\nphenols, which would likely occlude their development. ... Separately, we explored\n\nseveral strategies to remove or replace the para-bromophenol\nof the sulfonyl ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "The authors print 'respectively' and both sides are three members long ('8, 10, and 11' against '7x-7z'), so the counts agree; but there is nothing independent to check the mapping against, Table 3 being absent and Figure 6 an image. Note also that the second side arrives as a RANGE, 7x-7z, whose middle member 7y the packet's text never names individually in this section.",
+     "ambiguous": false
+    },
+    {
+     "before": "7y",
+     "after": "10",
+     "change_quote": "Interestingly, the reduc-\ntion in aﬃnity observed when replacing the bromophenol\nappears more pronounced for the methylamides (compare 7j,\n7k, vs 9, 13), while the sulfone examples 8, 10, and 11, remain\nsimilar to 7x−7z, respectively. Notably, 15 is an exception.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: these 'remain similar to 7x-7z, respectively' -- the objective here was to remove the undesirable group WITHOUT losing affinity, so unchanged is the success. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "While we were able to discover\nsmall molecules that bind to WDR5 with excellent aﬃnity,\nconsidering the shallow nature of the binding site, we\nrecognize that these molecules retain functionality, such as\nphenols, which would likely occlude their development. ... Separately, we explored\n\nseveral strategies to remove or replace the para-bromophenol\nof the sulfonyl ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "The authors print 'respectively' and both sides are three members long ('8, 10, and 11' against '7x-7z'), so the counts agree; but there is nothing independent to check the mapping against, Table 3 being absent and Figure 6 an image. Note also that the second side arrives as a RANGE, 7x-7z, whose middle member 7y the packet's text never names individually in this section.",
+     "ambiguous": false
+    },
+    {
+     "before": "7z",
+     "after": "11",
+     "change_quote": "Interestingly, the reduc-\ntion in aﬃnity observed when replacing the bromophenol\nappears more pronounced for the methylamides (compare 7j,\n7k, vs 9, 13), while the sulfone examples 8, 10, and 11, remain\nsimilar to 7x−7z, respectively. Notably, 15 is an exception.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: these 'remain similar to 7x-7z, respectively' -- the objective here was to remove the undesirable group WITHOUT losing affinity, so unchanged is the success. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      }
+     ],
+     "intent_pair_link_quote": "While we were able to discover\nsmall molecules that bind to WDR5 with excellent aﬃnity,\nconsidering the shallow nature of the binding site, we\nrecognize that these molecules retain functionality, such as\nphenols, which would likely occlude their development. ... Separately, we explored\n\nseveral strategies to remove or replace the para-bromophenol\nof the sulfonyl ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "The authors print 'respectively' and both sides are three members long ('8, 10, and 11' against '7x-7z'), so the counts agree; but there is nothing independent to check the mapping against, Table 3 being absent and Figure 6 an image. Note also that the second side arrives as a RANGE, 7x-7z, whose middle member 7y the packet's text never names individually in this section.",
+     "ambiguous": false
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep13",
+   "objective": {
+    "text": "Produce a compound that is as close as possible to an active one but does NOT bind, so that the cellular effects of binding can be told apart from the effects of the chemical series itself.",
+    "quote": "A\nnegative control compound, 6-NC, contains a regioisomeric\nbromine designed such that the key halogen bonding bromine\natom is moved around the phenyl ring, causing a signiﬁcant\ndecrease in potency (see Supplemental Figure S1). This is a\ndirect regioisomer of 6q, and in this assay, 6-NC has a minimal\neﬀect (ΔTm = 0.42 °C)."
+   },
+   "hypothesis": {
+    "text": "Moving the atom that makes the key halogen bond to another position of the same ring, without changing the molecule in any other way, should abolish that interaction and with it the potency.",
+    "quote": "A\nnegative control compound, 6-NC, contains a regioisomeric\nbromine designed such that the key halogen bonding bromine\natom is moved around the phenyl ring, causing a signiﬁcant\ndecrease in potency (see Supplemental Figure S1). This is a\ndirect regioisomer of 6q, and in this assay, 6-NC has a minimal\neﬀect (ΔTm = 0.42 °C).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A DESIGN DECISION WHOSE GOAL IS TO LOSE POTENCY, which inverts desired_direction: the authors want the Kd to RISE, so on the binding endpoint desired_direction is 'increase' and the significant decrease in potency they report is the objective being MET. Recording it the other way round -- the usual way -- would label the paper's cleanest piece of experimental design a failure. The same logic covers 7-NC, which Figure 8 uses alongside 6-NC but which the running text never describes structurally, so no pair is recorded for it and it is not in compound_labels.",
+   "pair_changes": [
+    {
+     "before": "6q",
+     "after": "6-NC",
+     "change_quote": "A\nnegative control compound, 6-NC, contains a regioisomeric\nbromine designed such that the key halogen bonding bromine\natom is moved around the phenyl ring, causing a signiﬁcant\ndecrease in potency (see Supplemental Figure S1). This is a\ndirect regioisomer of 6q, and in this assay, 6-NC has a minimal\neﬀect (ΔTm = 0.42 °C).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: moving the halogen round the ring causes 'a significant decrease in potency', which is what the control is FOR. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      },
+      {
+       "endpoint": "WDR5 thermal stabilization (ΔTm, differential scanning fluorimetry)",
+       "value_before": null,
+       "value_after": "0.42",
+       "units": "°C",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "One of only two numbers in this whole submission. value_before is null: 6q's own dTm is plotted in Figure 7B/D, which is an image, and the packet carries no numeric version of it. desired_direction is 'decrease' because a negative control is meant NOT to stabilize the protein; the authors call 0.42 C 'a minimal effect'."
+      }
+     ],
+     "intent_pair_link_quote": "A\nnegative control compound, 6-NC, contains a regioisomeric\nbromine designed such that the key halogen bonding bromine\natom is moved around the phenyl ring, causing a signiﬁcant\ndecrease in potency (see Supplemental Figure S1). This is a\ndirect regioisomer of 6q, and in this assay, 6-NC has a minimal\neﬀect (ΔTm = 0.42 °C).",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The pair is stated outright -- 'This is a direct regioisomer of 6q' -- which makes it the single most completely evidenced pair in the paper: both labels, the change, the purpose and a number, all in two sentences."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_113700__ep14",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": "Hold the hydrophobic group of the aniline ring fixed across a subset and compare the effect of adding the acidic group on two independent readouts of binding, so the two assays can be checked against each other.",
+    "quote": "When comparing a compound subset\nthat all contain the spirocyclobutane moiety (Figure 7B), the\naddition of the carboxylic acid (6q vs 5n) oﬀers a signiﬁcant\nincrease in binding aﬃnity by FPA, but only a marginal\nimprovement in thermal shift is observed.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": null,
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The one place in the paper where the SAME change is read on two endpoints and the two DISAGREE in magnitude: a significant gain in the competition assay, only a marginal one in the thermal shift. The authors then attribute the thermal-shift gain to a different change entirely ('the additional hydrophobic interaction brought by the addition of the chlorine on the sulfonyl ring affords compounds with an increased dTm (6r and 7k)'), which is a parent attribution I could not turn into pairs: neither 6r nor 7k is given a parent in that sentence.",
+   "pair_changes": [
+    {
+     "before": "5n",
+     "after": "6q",
+     "change_quote": "When comparing a compound subset\nthat all contain the spirocyclobutane moiety (Figure 7B), the\naddition of the carboxylic acid (6q vs 5n) oﬀers a signiﬁcant\nincrease in binding aﬃnity by FPA, but only a marginal\nimprovement in thermal shift is observed.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "WDR5 binding affinity (Kd, fluorescence polarization competition assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: 'a significant increase in binding affinity by FPA'. NO NUMERIC VALUE SURVIVES IN THIS PACKET. The Kd lives in Table 1/2/3, and all three SAR tables are absent (see the paper_note); observed_direction here is the direction the authors state in words in the change_quote itself, not a direction read off a number, which rule 9c would require. Recorded only because the authors' statement is an explicit comparative naming this pair; where they give a bare adjective with no comparator, no outcome is recorded at all."
+      },
+      {
+       "endpoint": "WDR5 thermal stabilization (ΔTm, differential scanning fluorimetry)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "note": "Author statement: 'only a marginal improvement in thermal shift is observed'. objective_met is null because the authors present this as a qualified, marginal gain rather than a success or a failure. The numbers are in Figure 7B/D, an image, and the packet's Supplemental Table S1, which is not included."
+      }
+     ],
+     "intent_pair_link_quote": "When comparing a compound subset\nthat all contain the spirocyclobutane moiety (Figure 7B), the\naddition of the carboxylic acid (6q vs 5n) oﬀers a signiﬁcant\nincrease in binding aﬃnity by FPA, but only a marginal\nimprovement in thermal shift is observed.",
+     "relationship_type": "sar_comparison",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    }
+   ]
+  }
+ ],
+ "paper_note": "Fifteen episodes, 34 directed pairs, from a structure-based hit-to-lead campaign against the WDR5-MYC protein-protein interaction. The reasoning in this paper is unusually good: eight episodes state a prospective hypothesis with a named residue or a named structural feature behind it (ep1 Trp273/Asn225, ep4 the ILE region of the IDVV motif, ep5 docking, ep6 Q289, ep7 the valine interface, ep13 the regioisomer control), and TWO of them are explicitly contradicted by the authors' own later crystallography (ep5's growth handle points at the protein instead) or inverted (ep13 wants to LOSE potency). ep0 records the target-selection decision, which has no pairs but is the objective every other episode inherits.\nCATASTROPHIC LOSS: ALL THREE SAR TABLES ARE ABSENT. Tables 1, 2 and 3 carry every structure and every Kd for compounds 5a-5p, 6a-6t and 7a-7z -- 62 of the paper's 75 compound labels, and the entire quantitative content of the work. In the packet, the objects at those three indices contain NO DATA AT ALL: the repaired Table 1 is thirteen rows of the running prose of the facing column, Table 2 is prose plus eleven cells of the publisher's download watermark, Table 3 is a footnote plus more prose, and the tables_original objects for all three are a footnote line and the watermark. Only Table 4 (solubility, MDCK permeability, Fu) survived, and it carries no affinity data.\nWHAT THAT COSTS, exactly. The entire paper contains THREE numbers that can be attached to a compound: 6b's Kd of 0.43 uM, 6-NC's dTm of 0.42 C, and the '~5-fold' ratio between 5k and 5l. Every other outcome in this submission has value_before and value_after null. I recorded observed_direction from the authors' own explicit comparative statements ('all binding affinity is lost', 'demonstrated an improvement versus the parent', 'remain similar to 7x-7z'), which is NOT what rule 9c asks for -- rule 9c anchors the direction to the number -- and every such outcome says so in its note. The rule I applied, and applied consistently across both of my papers with missing tables: record an outcome with null values ONLY where the authors state the direction for that specific pair in explicit comparative terms; record NO outcome where they give a bare adjective with no comparator ('poor inhibition'). This is the single largest contract question in my six packets and it is raised in the meta.\nWHAT IS NOT RECOVERABLE AT ALL. For 41 of the 75 labels no pair exists in this submission, and in almost every case the reason is the same: the authors state the SAR but the correspondence between the two compounds is an R-group column. Named casualties: 6i, 6l, 6m, 6n, 6o, 6p (six stated phenol-removal comparisons in one sentence of ep9, none with a parent); 7a, 7c-7k, 7n, 7o, 7u-7z as derivatives (the whole amide and sulfone series, of which exactly four members could be paired); 12, 14 and 15; 7-NC; and the sixty-odd analogues behind 'A number of phenol and bromine replacement strategies failed (not shown)', which no packet could ever recover. Figure 3 (the hits and their Kd values), Figure 6 (the phenol-replacement compounds) and Figure 7D (the dTm summary) are images and are not in the packet either.\nASSAY TRAP, and the authors flag it themselves: the Kd of compound 1 is reported twice against two different probes -- an FITC-labelled peptide in the screening campaign (Figure 3) and a small-molecule fluorescein probe in Tables 1-3 -- and the authors say so explicitly. Any extractor who fills a missing value_before for a 1-rooted pair from Figure 3 would be mixing two assays. I left those values null.\nUNITS: the repair flags 15 'mM' readings as a possibly dropped micro sign plus one bare inequality. All of them are in the Experimental section's buffers and reagent concentrations; the micro sign survives 17 times in the body text, including every concentration that matters (50 uM screening, 0.43 uM, 6.25-50 uM dosing), so by rule 9c-bis's own test these are genuine. No unit_suspect flag is set."
+}

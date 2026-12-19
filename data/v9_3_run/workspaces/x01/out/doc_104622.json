@@ -1,0 +1,766 @@
+{
+ "paper": "doc_104622",
+ "episodes": [
+  {
+   "episode_id": "doc_104622__ep0",
+   "objective": {
+    "text": "Place the inhibitor in a predictable position in the target's active site by anchoring it to the catalytically active metal ion, as a proof of concept for the design method, accepting that such an anchor is expected to cost selectivity.",
+    "quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to ... place the inhibitor in a predictable position in the MMP-13\nactive site."
+   },
+   "hypothesis": {
+    "text": "A comparative overlay of the authors' own complex of the starting compound with published complexes of known inhibitors of the same enzyme showed that the ring system of a metal-chelating reference inhibitor occupies the same site as the starting compound's core, although the two share no common structural features -- so the two binding elements could be combined in one molecule.",
+    "quote": "On the basis of this analysis, we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626 ... substantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. On the basis of this observation, ... inhibitor (S)-10a was designed and its binding pose in the\nactive site of MMP-13 was predicted via Glide docking27,28",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Build a hybrid that keeps the starting compound's core and adds a metal-binding anchor at the position the overlay identifies, and verify the predicted pose by docking before synthesis.",
+    "quote": "On the basis of this analysis, we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626 ... substantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. On the basis of this observation, ... inhibitor (S)-10a was designed and its binding pose in the\nactive site of MMP-13 was predicted via Glide docking27,28 ... As a proof of concept, compounds (S)-10a, (R)-10a, and\nachiral 10b were synthesized by using the synthetic route\noutlined in Scheme 1.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "A DELIBERATELY NON-SELECTIVE FIRST STEP, which is the unusual thing about this paper and the reason the episode is worth recording in full. The authors knew the anchor they were installing would destroy selectivity -- 'It is known that MMP inhibitors that chelate to the Zn2+ ion are often promiscuous, as indeed proved to be the case for 10a,b' -- and installed it anyway, as a positioning device to be removed later: 'Nevertheless, we intentionally included the carboxylic acid unit in our initial inhibitor design, with the intent that it function as an anchor to place the inhibitor in a predictable position in the MMP-13 active site.' The objective therefore is NOT potency or selectivity; it is pose control. The conclusion names this as the paper's methodological contribution: 'designing metal-chelating inhibitors and subsequently removing the chelating moiety to improve selectivity could become a useful method'.\nRULE 1. The anchoring group is named in the authors' sentence and I have kept their sentence as the quote, but the objective text says what the group is FOR (anchor to the metal, predictable pose) and not what it is, so the product cannot be drawn from the reasoning fields alone.\nbasis is experimental_structure, not model: the premise is their own crystal structure of the starting compound overlaid on published complexes. Docking enters only as pose prediction afterwards, and the paper itself reports that the docking was later found right for this compound (1.4 A RMSD against the crystal structure they then solved) and WRONG for the next one.\ndecision_type IS mechanistic_probe FAUTE DE MIEUX. What this decision is, in medicinal-chemistry terms, is a scaffold hop: the core of the starting compound is fused to the binding element of a different inhibitor on the strength of an overlay. Rule 9b's vocabulary has no value for that, so I recorded mechanistic_probe, which at least carries the stated purpose ('As a proof of concept', pose control rather than potency); property_optimization would misreport the objective, since potency and selectivity were explicitly not what this step was for. See the contract question in my meta file.\nRULE 8c APPLIES TWICE HERE and is the whole reason this episode's numbers are usable at all: both the IC50 list and the Ki list are 'respectively' lists against a three-member antecedent, and Table 1, which would settle them, has no data rows in this packet. See the outcome notes -- the IC50 order is corroborated by a second sentence, the Ki order contradicts it and is flagged.",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "(S)-10a",
+     "change_quote": "On the basis of this analysis, we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626 ... substantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. On the basis of this observation, ... inhibitor (S)-10a was designed and its binding pose in the\nactive site of MMP-13 was predicted via Glide docking27,28",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to ... place the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": null,
+       "value_after": "2.2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5",
+       "assignment_by_order": true,
+       "order_counts": [
+        3,
+        3
+       ],
+       "order_corroboration": "The antecedent 'compounds (S)-10a, (R)-10a, and achiral 10b' and the IC50 list both have three members, and the synthesis sentence repeats the same order with its own 'respectively' ('either L- or D- valine or glycine as the nucleophile gave the chelating MMP-13 inhibitors (S)-10a, (R)-10a, and 10b, respectively'), which is an independent second statement of the mapping. The resulting order is also internally consistent with the rest of the paper, where the D-configuration is the weaker one in both later series (ca. 40-fold for (R)-17a, almost 100-fold for (R)-17b). Table 1 would be the decisive check and it has no data rows in this packet.",
+       "note": "COMPOUND 5 HAS NO IC50 ANYWHERE IN THIS PACKET. Table 1, which is captioned 'IC50 and Ki Values and Selectivity Data for 5 and 10a-f', HAS NO DATA ROWS AT ALL in either shipped copy -- the table objects contain only the footnotes and the surrounding body text in reading order -- so the starting compound's potency, the reference for every fold-change in this paper, is simply absent. Rule 9c therefore applies in its pure form: the fold-change is recorded verbatim with its reference compound and no absolute value is reconstructed from it. For the record, the two stated fold-changes are mutually consistent and place 5 between about 2 and 3 microM (1000x over 2.2 nM; 300x over 9.4 nM), but neither figure is a measurement I may record."
+      },
+      {
+       "endpoint": "MMP-13 inhibition constant Ki (fTHP substrate)",
+       "value_before": null,
+       "value_after": "2.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "assignment_by_order": true,
+       "order_counts": [
+        3,
+        3
+       ],
+       "order_corroboration": "Same antecedent and the same three-member order as the IC50 list, in the same sentence.",
+       "ambiguous": true,
+       "alternative": "THE Ki ORDER CONTRADICTS THE IC50 ORDER AND I CANNOT CHECK IT. Read by order, (S)-10a gets the LARGEST Ki of the three (2.3) while holding the middle IC50 (2.2), and (R)-10a gets the smallest Ki (1.6) while holding the weakest IC50 (7.0) -- that is, the Ki list ranks the enantiomers the opposite way round from the IC50 list and from every other stereochemical comparison in the paper. Either the paper's Ki list is in a different order from its IC50 list, or one of the numbers is transposed. Table 1 holds the authoritative Ki column and has no data rows in this packet, so this cannot be resolved; the order reading is recorded because that is what the sentence says, with this flag.",
+       "note": "NO Ki IS AVAILABLE FOR COMPOUND 5, so there is no measured comparison behind this direction. observed_direction had to be given a value (rule 9 admits only decrease, increase or unchanged) and is set to decrease because the authors' own sentence, 'an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5', covers the compound's inhibition generally; it is NOT a Ki-against-Ki comparison and should not be read as one."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "This is a large redesign, not a one-group edit: only the core scaffold of 5 survives into 10a/10b. A second reader could decline to call it a matched pair at all. I recorded it because the paper directs it explicitly and twice -- '(S)-10a was designed' on the basis of the overlay with 5, and 'only two rounds of analogue design and synthesis were required to progress from the starting point 5 to the final inhibitors' -- so 5 is the stated parent whatever the structural distance.",
+     "note": "the L-valine of the three-member set. The design is stated as a scaffold swap read off a structural overlay: the metal-chelating reference inhibitor's ring system and the parent's core occupy the same site 'without having any common structural features', and the new compound was built to put both functions in one molecule."
+    },
+    {
+     "before": "5",
+     "after": "(R)-10a",
+     "change_quote": "On the basis of this analysis, we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626 ... substantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. On the basis of this observation, ... inhibitor (S)-10a was designed and its binding pose in the\nactive site of MMP-13 was predicted via Glide docking27,28",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to ... place the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": null,
+       "value_after": "7.0",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5",
+       "assignment_by_order": true,
+       "order_counts": [
+        3,
+        3
+       ],
+       "order_corroboration": "The antecedent 'compounds (S)-10a, (R)-10a, and achiral 10b' and the IC50 list both have three members, and the synthesis sentence repeats the same order with its own 'respectively' ('either L- or D- valine or glycine as the nucleophile gave the chelating MMP-13 inhibitors (S)-10a, (R)-10a, and 10b, respectively'), which is an independent second statement of the mapping. The resulting order is also internally consistent with the rest of the paper, where the D-configuration is the weaker one in both later series (ca. 40-fold for (R)-17a, almost 100-fold for (R)-17b). Table 1 would be the decisive check and it has no data rows in this packet.",
+       "note": "COMPOUND 5 HAS NO IC50 ANYWHERE IN THIS PACKET. Table 1, which is captioned 'IC50 and Ki Values and Selectivity Data for 5 and 10a-f', HAS NO DATA ROWS AT ALL in either shipped copy -- the table objects contain only the footnotes and the surrounding body text in reading order -- so the starting compound's potency, the reference for every fold-change in this paper, is simply absent. Rule 9c therefore applies in its pure form: the fold-change is recorded verbatim with its reference compound and no absolute value is reconstructed from it. For the record, the two stated fold-changes are mutually consistent and place 5 between about 2 and 3 microM (1000x over 2.2 nM; 300x over 9.4 nM), but neither figure is a measurement I may record."
+      },
+      {
+       "endpoint": "MMP-13 inhibition constant Ki (fTHP substrate)",
+       "value_before": null,
+       "value_after": "1.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "assignment_by_order": true,
+       "order_counts": [
+        3,
+        3
+       ],
+       "order_corroboration": "Same antecedent and the same three-member order as the IC50 list, in the same sentence.",
+       "ambiguous": true,
+       "alternative": "THE Ki ORDER CONTRADICTS THE IC50 ORDER AND I CANNOT CHECK IT. Read by order, (S)-10a gets the LARGEST Ki of the three (2.3) while holding the middle IC50 (2.2), and (R)-10a gets the smallest Ki (1.6) while holding the weakest IC50 (7.0) -- that is, the Ki list ranks the enantiomers the opposite way round from the IC50 list and from every other stereochemical comparison in the paper. Either the paper's Ki list is in a different order from its IC50 list, or one of the numbers is transposed. Table 1 holds the authoritative Ki column and has no data rows in this packet, so this cannot be resolved; the order reading is recorded because that is what the sentence says, with this flag.",
+       "note": "NO Ki IS AVAILABLE FOR COMPOUND 5, so there is no measured comparison behind this direction. observed_direction had to be given a value (rule 9 admits only decrease, increase or unchanged) and is set to decrease because the authors' own sentence, 'an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5', covers the compound's inhibition generally; it is NOT a Ki-against-Ki comparison and should not be read as one."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "This is a large redesign, not a one-group edit: only the core scaffold of 5 survives into 10a/10b. A second reader could decline to call it a matched pair at all. I recorded it because the paper directs it explicitly and twice -- '(S)-10a was designed' on the basis of the overlay with 5, and 'only two rounds of analogue design and synthesis were required to progress from the starting point 5 to the final inhibitors' -- so 5 is the stated parent whatever the structural distance.",
+     "note": "the D-valine of the three-member set. The design is stated as a scaffold swap read off a structural overlay: the metal-chelating reference inhibitor's ring system and the parent's core occupy the same site 'without having any common structural features', and the new compound was built to put both functions in one molecule."
+    },
+    {
+     "before": "5",
+     "after": "10b",
+     "change_quote": "On the basis of this analysis, we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626 ... substantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. On the basis of this observation, ... inhibitor (S)-10a was designed and its binding pose in the\nactive site of MMP-13 was predicted via Glide docking27,28",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to ... place the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": null,
+       "value_after": "1.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5",
+       "assignment_by_order": true,
+       "order_counts": [
+        3,
+        3
+       ],
+       "order_corroboration": "The antecedent 'compounds (S)-10a, (R)-10a, and achiral 10b' and the IC50 list both have three members, and the synthesis sentence repeats the same order with its own 'respectively' ('either L- or D- valine or glycine as the nucleophile gave the chelating MMP-13 inhibitors (S)-10a, (R)-10a, and 10b, respectively'), which is an independent second statement of the mapping. The resulting order is also internally consistent with the rest of the paper, where the D-configuration is the weaker one in both later series (ca. 40-fold for (R)-17a, almost 100-fold for (R)-17b). Table 1 would be the decisive check and it has no data rows in this packet.",
+       "note": "COMPOUND 5 HAS NO IC50 ANYWHERE IN THIS PACKET. Table 1, which is captioned 'IC50 and Ki Values and Selectivity Data for 5 and 10a-f', HAS NO DATA ROWS AT ALL in either shipped copy -- the table objects contain only the footnotes and the surrounding body text in reading order -- so the starting compound's potency, the reference for every fold-change in this paper, is simply absent. Rule 9c therefore applies in its pure form: the fold-change is recorded verbatim with its reference compound and no absolute value is reconstructed from it. For the record, the two stated fold-changes are mutually consistent and place 5 between about 2 and 3 microM (1000x over 2.2 nM; 300x over 9.4 nM), but neither figure is a measurement I may record."
+      },
+      {
+       "endpoint": "MMP-13 inhibition constant Ki (fTHP substrate)",
+       "value_before": null,
+       "value_after": "1.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "assignment_by_order": true,
+       "order_counts": [
+        3,
+        3
+       ],
+       "order_corroboration": "Same antecedent and the same three-member order as the IC50 list, in the same sentence.",
+       "ambiguous": true,
+       "alternative": "THE Ki ORDER CONTRADICTS THE IC50 ORDER AND I CANNOT CHECK IT. Read by order, (S)-10a gets the LARGEST Ki of the three (2.3) while holding the middle IC50 (2.2), and (R)-10a gets the smallest Ki (1.6) while holding the weakest IC50 (7.0) -- that is, the Ki list ranks the enantiomers the opposite way round from the IC50 list and from every other stereochemical comparison in the paper. Either the paper's Ki list is in a different order from its IC50 list, or one of the numbers is transposed. Table 1 holds the authoritative Ki column and has no data rows in this packet, so this cannot be resolved; the order reading is recorded because that is what the sentence says, with this flag.",
+       "note": "NO Ki IS AVAILABLE FOR COMPOUND 5, so there is no measured comparison behind this direction. observed_direction had to be given a value (rule 9 admits only decrease, increase or unchanged) and is set to decrease because the authors' own sentence, 'an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5', covers the compound's inhibition generally; it is NOT a Ki-against-Ki comparison and should not be read as one."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "This is a large redesign, not a one-group edit: only the core scaffold of 5 survives into 10a/10b. A second reader could decline to call it a matched pair at all. I recorded it because the paper directs it explicitly and twice -- '(S)-10a was designed' on the basis of the overlay with 5, and 'only two rounds of analogue design and synthesis were required to progress from the starting point 5 to the final inhibitors' -- so 5 is the stated parent whatever the structural distance.",
+     "note": "the glycine of the three-member set. The design is stated as a scaffold swap read off a structural overlay: the metal-chelating reference inhibitor's ring system and the parent's core occupy the same site 'without having any common structural features', and the new compound was built to put both functions in one molecule."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep1",
+   "objective": {
+    "text": "Convert the group that anchors to the catalytic metal into one that does not bind the metal, so as to recover selectivity against the closely related isozymes that the anchor had destroyed.",
+    "quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design. Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d."
+   },
+   "hypothesis": {
+    "text": "Inhibitors that chelate the catalytic metal ion are known to be promiscuous, which the authors' own first-generation compounds had just confirmed; and docking of the proposed replacements predicted that they would not chelate the metal.",
+    "quote": "It is known that MMP inhibitors that chelate to the Zn2+ ion\nare often promiscuous,36 as indeed proved to be the case for\n10a,b (Supporting Information, Figure S1). ... The binding poses\nof 10c and 10d were also predicted via Glide docking, which\nsuggested that these compounds would not be Zn2+ chelating\ninhibitors (Figure 3A).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Swap the metal-binding terminus for a basic, polar terminus that bridges over the metal site and reaches into the solvent-accessible area instead of coordinating the metal, keeping everything else.",
+    "quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design. Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "THE DECISION THE PAPER IS ABOUT. The two halves of its premise are both explicit and they come from different places, which is why the hypothesis is quoted as two spans: the promiscuity of metal chelators is prior knowledge with a citation AND a confirmed observation on their own compounds ('as indeed proved to be the case for 10a,b'), while the prediction that the specific replacements would not chelate is their own docking. basis is model because that prediction is what licensed the synthesis; the crystal structure of 10d came afterwards and the paper reports it partly contradicting the model ('the orientation of the ethylenediamine unit ... was not correctly predicted in the modeling effort').\nRULE 1. The replacement class is named in the authors' sentences but the strategy text gives only function and position (non-metal-binding, polar, basic, bridging to solvent), which a chemist could not draw a single product from.\nWHY THE SELECTIVITY ENDPOINT CARRIES objective_met AND POTENCY DOES NOT: the stated objective is selectivity, and potency was not what this step was for. Potency happened to hold up anyway (12.0 and 3.4 nM against the parent set's 1.6-7.0 nM), which is the striking result.",
+   "pair_changes": [
+    {
+     "before": "10b",
+     "after": "10c",
+     "change_quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design. Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design. Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": null,
+       "value_after": "12.0",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "objective_met": null,
+       "assignment_by_order": true,
+       "order_counts": [
+        2,
+        2
+       ],
+       "order_corroboration": "Two compounds named in the sentence, two values in the list, and the same two-member order is used again two sentences later when only 10d's value is cited ('Compound 10d inhibits MMP-2 and MMP-8 ...') and in the next paragraph, which calls 10e and 10f 'marginally weaker ... compared to 10d', consistent with 10d being the more potent of the two at 3.4 nM rather than 12.0.",
+       "note": "value_before is null: the parent's own IC50 is a 'respectively'-list value recorded in ep0, and re-citing it here would double-count a number this packet cannot check against Table 1 (no data rows). objective_met is null for this endpoint because the stated objective of the episode is the SELECTIVITY endpoint, not potency -- see the second outcome."
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": "ca. 400-fold weaker compared to MMP-13",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The selectivity endpoint, which is what this episode was for. No absolute values: the paper gives only the fold-ratio for this compound and Table 1, which holds the selectivity columns, has no data rows in this packet. observed_direction is the direction of the OFF-TARGET IC50, which rises as selectivity improves, and desired_direction is set to match because the stated objective here IS to lose off-target potency."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "The parent could be (S)-10a or (R)-10a instead of 10b. The paper names the parent as the SET '10a,b' ('the amino acid units in 10a,b were replaced by amines'), which rule 6 forbids me to put in a before field, and the label set has no plain '10a' entry -- only (S)-10a and (R)-10a. I chose 10b because it is the one member of the set that is unambiguous: it is achiral, so unlike '10a' it names exactly one molecule, and the products 10c and 10d are achiral amines too, so 10b is the stereochemically matched parent. Scheme 1 would settle which amino acid 10c and 10d actually replace and it is an image the packet does not contain.",
+     "note": "The de-chelation step and the paper's central idea: remove the metal anchor that was installed on purpose in ep0, now that it has done its positioning job, and replace it with a unit that reaches into solvent instead. 10d is one of the paper's two final compounds."
+    },
+    {
+     "before": "10b",
+     "after": "10d",
+     "change_quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design. Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design. Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": null,
+       "value_after": "3.4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "objective_met": null,
+       "assignment_by_order": true,
+       "order_counts": [
+        2,
+        2
+       ],
+       "order_corroboration": "Two compounds named in the sentence, two values in the list, and the same two-member order is used again two sentences later when only 10d's value is cited ('Compound 10d inhibits MMP-2 and MMP-8 ...') and in the next paragraph, which calls 10e and 10f 'marginally weaker ... compared to 10d', consistent with 10d being the more potent of the two at 3.4 nM rather than 12.0.",
+       "note": "value_before is null: the parent's own IC50 is a 'respectively'-list value recorded in ep0, and re-citing it here would double-count a number this packet cannot check against Table 1 (no data rows). objective_met is null for this endpoint because the stated objective of the episode is the SELECTIVITY endpoint, not potency -- see the second outcome."
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": "730 against MMP-2; 600 against MMP-8; no inhibition of MMP-1, -9 or -14 at 10000",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Five off-target IC50s in one field because the endpoint is one assay read against five enzymes and the paper reports them in one sentence; the '10000' is the stated highest concentration tested (10 microM), not a measured value. value_before is null because the parent's off-target data are in Supporting Information Figure S1, which the packet does not contain, and in Table 1, which has no data rows."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "The parent could be (S)-10a or (R)-10a instead of 10b. The paper names the parent as the SET '10a,b' ('the amino acid units in 10a,b were replaced by amines'), which rule 6 forbids me to put in a before field, and the label set has no plain '10a' entry -- only (S)-10a and (R)-10a. I chose 10b because it is the one member of the set that is unambiguous: it is achiral, so unlike '10a' it names exactly one molecule, and the products 10c and 10d are achiral amines too, so 10b is the stereochemically matched parent. Scheme 1 would settle which amino acid 10c and 10d actually replace and it is an image the packet does not contain.",
+     "note": "The de-chelation step and the paper's central idea: remove the metal anchor that was installed on purpose in ep0, now that it has done its positioning job, and replace it with a unit that reaches into solvent instead. 10d is one of the paper's two final compounds."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep2",
+   "objective": {
+    "text": "Engage hydrophobic contacts with the protein surface formed by three named residues next to the flexible linker, while holding that linker in the conformation the bound structures showed it already adopts.",
+    "quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e ... and 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C)."
+   },
+   "hypothesis": {
+    "text": "In all five protein chains of the parent's complex the flexible linker adopts the same folded conformation, with its terminus projecting into a solvent-accessible area, and the surface adjacent to it is hydrophobic.",
+    "quote": "The ethylenedi-\namine units adopt gauche conformations in all ﬁve structures,\nwith the terminal primary amine in each case projecting into a\nsolvent accessible area.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Constrain the flexible linker into the conformation already observed by building a ring across it, positioned so that the ring also covers the adjacent hydrophobic surface.",
+    "quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e ... and 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "Conformational restriction reasoned from a multi-chain crystal structure, which is the cleanest single piece of structure-based reasoning in the paper: the observation (the same folded conformation in all five chains), the inference (restrain it), the second purpose (reach the adjacent hydrophobic surface) and the residues targeted are all stated in one sentence pair.\nIT DID NOT WORK ON POTENCY. Both products are about 5-fold weaker than the parent, and this is the only step in the paper that loses ground on the primary endpoint; the authors say so plainly ('marginally weaker'). On selectivity it did work -- 10f is the cleanest compound in the paper against the five relatives. Neither product was crystallised, so the conformational hypothesis itself was never tested, and neither became a final compound.\nRULE 1: the ring installed is named in the authors' sentence, which I keep as the quote; the reasoning text says only 'a ring across the flexible linker'.",
+   "pair_changes": [
+    {
+     "before": "10d",
+     "after": "10e",
+     "change_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e ... and 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e ... and 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "3.4",
+       "value_after": "18",
+       "units": "nM",
+       "observed_direction": "increase",
+       "source": "prose",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "assignment_by_order": true,
+       "order_counts": [
+        2,
+        2
+       ],
+       "order_corroboration": "Two compounds in the sentence's subject, two values in the list, and the following sentences keep the same order when they separate the two compounds' selectivity data ('Inhibitor 10f has IC50 > 10000 nM ..., while 10e exhibits weak inhibition ...'). The two values are 18 and 17, so the assignment barely matters for the direction either way.",
+       "note": "Both values are in the prose. value_before is 10d's 3.4 nM, also from the prose and cited in this very sentence as the comparator ('marginally weaker ... compared to 10d'). The potency objective was NOT met -- this is the only backwards step in the paper on the primary endpoint -- although the authors describe the loss as marginal and got what they were after on selectivity."
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": "weak inhibition of MMP-2 and MMP-8 with IC50 values of 2.7 and 3.5 microM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Recorded as a verbatim statement rather than parsed values, because the sentence mixes an inequality against five enzymes with two absolute microM figures and because Table 1, which holds the selectivity columns, has no data rows in this packet. 10f is the cleanest compound in the paper on this endpoint."
+      }
+     ],
+     "note": "Two amine units of 10e are predicted to form a bifurcated salt bridge with Glu223 in the active site. A rare design step whose premise is a CONFORMATION seen in the structure rather than a potency result: the parent's flexible linker was found in the same gauche conformation in all five protein chains, so a ring was used to hold that conformation and pick up nearby hydrophobic surface at the same time. Both products are docking predictions only -- 'The docking models of 10e and 10f are shown in Figure 3D,E' -- and the paper deposits no crystal structure for either."
+    },
+    {
+     "before": "10d",
+     "after": "10f",
+     "change_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e ... and 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e ... and 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "3.4",
+       "value_after": "17",
+       "units": "nM",
+       "observed_direction": "increase",
+       "source": "prose",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "assignment_by_order": true,
+       "order_counts": [
+        2,
+        2
+       ],
+       "order_corroboration": "Two compounds in the sentence's subject, two values in the list, and the following sentences keep the same order when they separate the two compounds' selectivity data ('Inhibitor 10f has IC50 > 10000 nM ..., while 10e exhibits weak inhibition ...'). The two values are 18 and 17, so the assignment barely matters for the direction either way.",
+       "note": "Both values are in the prose. value_before is 10d's 3.4 nM, also from the prose and cited in this very sentence as the comparator ('marginally weaker ... compared to 10d'). The potency objective was NOT met -- this is the only backwards step in the paper on the primary endpoint -- although the authors describe the loss as marginal and got what they were after on selectivity."
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": "IC50 > 10000 nM against all five of these other MMPs",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Recorded as a verbatim statement rather than parsed values, because the sentence mixes an inequality against five enzymes with two absolute microM figures and because Table 1, which holds the selectivity columns, has no data rows in this packet. 10f is the cleanest compound in the paper on this endpoint."
+      }
+     ],
+     "note": "The terminal primary amine of 10f should be able to hydrogen bond to the backbone of Pro242, and its ring is anticipated to make hydrophobic contacts with Leu184 and Leu185. A rare design step whose premise is a CONFORMATION seen in the structure rather than a potency result: the parent's flexible linker was found in the same gauche conformation in all five protein chains, so a ring was used to hold that conformation and pick up nearby hydrophobic surface at the same time. Both products are docking predictions only -- 'The docking models of 10e and 10f are shown in Figure 3D,E' -- and the paper deposits no crystal structure for either."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep3",
+   "objective": {
+    "text": "Test whether the same design method generalises, by applying it to other published complexes of the same enzyme to design a second, structurally independent series of potent and highly selective inhibitors.",
+    "quote": "As a\nnext step, we extended this method to other known MMP-13\ninhibitor crystallographic structures in an attempt to further\nvalidate this approach and to design an additional series of\npotent and highly selective MMP-13 inhibitors."
+   },
+   "hypothesis": {
+    "text": "Superimposing a published complex of another known inhibitor on the authors' own complex of the starting compound shows that the other inhibitor's ring system and the starting compound's core occupy the same subsite without sharing any pharmacophore -- the same relationship that had worked once already.",
+    "quote": "To accomplish this, the structure\nof MMP-13 complexed with 1137 was superimposed with our\nMMP-13·5 crystallographic structure. The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores (Figure 4A).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Keep the starting compound's core and replace the whole arm carried by the first-generation compound, designing the replacement from the overlay and checking its pose by docking before synthesis.",
+    "quote": "We intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a. ... Thus, (S)-17a\nwas designed based on docking experiments (Figure 4B) and\nsubsequently synthesized (Scheme 2).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The method applied a second time, to a different published structure, which is the paper's own validation experiment for its approach. The stated purpose is explicitly methodological ('in an attempt to further validate this approach'), not just another compound.\nTHE PARENT IS A SET, AND THE SET IS AMBIGUOUS. 'We intended to keep the core of 5 as part of a second-generation set of inhibitors and to replace the phenylsulfonamide moiety in 10a' names TWO parents in one sentence -- the core comes from 5 and the moiety replaced is in 10a -- and '10a' is not a label in this packet, which has only (S)-10a and (R)-10a. I directed the pair from (S)-10a: the product is (S)-17a, the L-valine member, and (S)-10a is the L-valine member of the parent set, so the stereocentre is held constant across the pair and the recorded change is the one the sentence states. See the pair's ambiguity flag.\ndecision_type. Structurally this is a second scaffold hop, and its STATED purpose is methodological validation ('in an attempt to further validate this approach'), neither of which rule 9b's vocabulary has a value for. I recorded property_optimization because the same sentence also states the molecular objective ('to design an additional series of potent and highly selective MMP-13 inhibitors'), which is the part the vocabulary can hold.",
+   "pair_changes": [
+    {
+     "before": "(S)-10a",
+     "after": "(S)-17a",
+     "change_quote": "We intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a. ... Thus, (S)-17a\nwas designed based on docking experiments (Figure 4B) and\nsubsequently synthesized (Scheme 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To accomplish this, the structure\nof MMP-13 complexed with 1137 was superimposed with our\nMMP-13·5 crystallographic structure. The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores (Figure 4A).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "ambiguous": true,
+     "alternative": "The parent could be 5 rather than (S)-10a: the same sentence says the core of 5 is what is kept, the conclusion directs the whole paper from 5 ('to progress from the starting point 5 to the final inhibitors 10d and (S)-17b'), and the only potency comparison given for this product is against 5. It could also be (R)-10a, since the moiety being replaced does not carry the stereocentre and the prose writes the parent as the undifferentiated '10a'. I chose (S)-10a because it is the stereochemically matched member of the named parent set and because the change stated is the one in 10a, not the one in 5.",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": null,
+       "value_after": "9.4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "nearly 300-fold improved compared to 5",
+       "note": "COMPOUND 5 HAS NO IC50 ANYWHERE IN THIS PACKET. Table 1, which is captioned 'IC50 and Ki Values and Selectivity Data for 5 and 10a-f', HAS NO DATA ROWS AT ALL in either shipped copy -- the table objects contain only the footnotes and the surrounding body text in reading order -- so the starting compound's potency, the reference for every fold-change in this paper, is simply absent. Rule 9c therefore applies in its pure form: the fold-change is recorded verbatim with its reference compound and no absolute value is reconstructed from it. For the record, the two stated fold-changes are mutually consistent and place 5 between about 2 and 3 microM (1000x over 2.2 nM; 300x over 9.4 nM), but neither figure is a measurement I may record.\nAND NO VALUE FOR THIS PAIR'S PARENT EITHER, as the paper never compares (S)-17a with (S)-10a: the only comparison it makes for this compound is against 5, whose value is the one that is missing. The direction recorded is the one the paper states, against the reference compound named in fold_change -- not against the before compound of this pair. Taking ep0's recorded 2.2 nM for (S)-10a at face value, this step would actually be a 4-fold LOSS of potency, which is consistent with the paper's silence about it."
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "ambiguous": true,
+       "alternative": "observed_direction is not really determinable here and should be read as 'not measured'. Rule 9 admits only decrease, increase or unchanged, and a single-dose screen at one concentration against an absent comparator is none of those; 'unchanged' is the least-wrong of the three because the compound remained moderately active against the same two relatives as the parent series, but no number was compared.",
+       "note": "The selectivity half of the stated objective was NOT met at this step: 'However, (S)-17a proved to be a moderately active inhibitor of MMP-2 and MMP-8 when tested at 200 nM in a single-dose assay'. No values: it was a single-dose screen and the data are in Supporting Information Figure S3, which the packet does not contain, and Table 2 has no data rows. objective_met is the content of this record; observed_direction is forced, see the ambiguity flag."
+      }
+     ],
+     "note": "The second-generation design. A large change -- the whole arm is replaced and the core's attachment chemistry with it -- recorded as a pair because the paper states both the parent and the change in one sentence."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "From the two enantiomers' crystal structures the authors surmised that hydrophobic contacts with one particular residue in the substrate binding site are critical for selective binding to this isozyme over its relatives -- more so than the hydrogen bonds to two backbone amides seen in the more potent enantiomer's structure.",
+    "quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "OBJECTIVE NULL, AND THIS IS THE MOST CONSEQUENTIAL NULL IN THE PAPER. No reason whatever is given for making the inverted enantiomer -- the sentence is written as a result ('Replacement of the L-valine unit ... resulted in a ca. 40-fold loss') -- and yet the pair of crystal structures it produced is what the authors say drove the next design: 'This conclusion was instrumental in the decision to synthesize (S)-17b'. Under the leading rule the retrospective explanation must NOT be converted into the intention, so the objective stays null and intent_class is author_interpretation, with the reasoning recorded where it belongs -- as a post-hoc explanation that then becomes ep5's design motivation.\nWHY IT IS NOT A RESOLUTION. The inverted compound was SYNTHESIZED from the D-configured building block, not separated from a racemate ('Chlorosulfonation of 9 followed by treatment with either L- or D- valine ...'), so relationship_type is sar_comparison and direction_basis is explicit_design_progression: the paper writes the change with a direction ('Replacement of the L-valine unit (in (S)-17a) with ... D-valine (to give (R)-17a)'), it does not present the two as an undirected pair.\nThe fuller version of the interpretation is in the Discussion and is quoted in the pair note; it is firmer there than in the Results, and it is the Discussion sentence that names the decision it led to.",
+   "pair_changes": [
+    {
+     "before": "(S)-17a",
+     "after": "(R)-17a",
+     "change_quote": "Replacement of the\nL-valine unit (in (S)-17a) with the\nunnatural amino acid D-valine (to give (R)-17a) resulted in a ca.\n40-fold loss of inhibition activity vs MMP-13 (Table 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "9.4",
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "source": "prose",
+       "objective_met": null,
+       "fold_change": "a ca. 40-fold loss of inhibition activity vs MMP-13",
+       "note": "NO ABSOLUTE VALUE FOR THE PRODUCT. Table 2 is captioned 'IC50 Values and Selectivity Data for 17a-c' and HAS NO DATA ROWS in this packet either -- the shipped object holds only its footnotes and the surrounding body text -- so this compound's IC50 exists nowhere in the packet and only the fold-change survives, recorded verbatim per rule 9c. value_before is (S)-17a's 9.4 nM, which the prose does give. The selectivity endpoint cannot be recorded at all for this compound: Table 2's own footnote says 'Not tested due to decrease in potency compared to (S)-17a'."
+      }
+     ],
+     "note": "The 40-fold-worse compound that taught the authors what mattered. Its potency value is absent from the packet and its selectivity was never measured, so on the recorded endpoints this pair looks like nothing but a loss.\nTHE REAL RESULT OF THIS PAIR IS NOT A NUMBER, AND I COULD NOT RECORD IT AS AN OUTCOME. Both enantiomers were crystallised (PDB 5UWL and 5UWM) and the comparison of the two structures is what the paper actually takes from this pair: the inverted compound places its side chain in the substrate binding site making hydrophobic contacts with two residues, while the more potent enantiomer instead hydrogen bonds to two backbone amides. Rule 9 requires every outcome to carry an observed_direction from a three-value numeric enum, and a structural comparison has none, so this result lives in a note instead of in the outcome it is. The Discussion states it firmly and names what it led to: 'Because the N-methyl amide unit of (R)-17a is not involved in any direct interaction with the target enzyme ..., the hydrophobic contacts of the isopropyl group with Ile243 seemed to be an important contributor for inhibitor binding. This conclusion was instrumental in the decision to synthesize (S)-17b.'"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep5",
+   "objective": {
+    "text": "Enhance selectivity against the related isozymes while keeping activity against the target high.",
+    "quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c)."
+   },
+   "hypothesis": {
+    "text": "Hydrophobic contacts with one particular residue in the substrate binding site -- not the hydrogen bonds to two backbone amides -- are what makes binding selective for this isozyme over its relatives, as surmised from the two enantiomers' crystal structures; the side-chain's own hydrophobic group had been seen making exactly those contacts.",
+    "quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the aromatic ring's substitution at one position and vary the side-chain's configuration and its hydrophobic group, so as to change how that side chain sits against the selectivity-determining residue.",
+    "quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The final round, and the only episode in the paper whose objective is selectivity stated outright with potency named as the constraint to hold. The hypothesis it acts on is ep4's post-hoc reading, now used prospectively -- the Discussion states the causal link explicitly ('This conclusion was instrumental in the decision to synthesize (S)-17b'), which is why hypothesis_role is design_motivation here and post_hoc_explanation in ep4. The same sentence of the paper therefore appears in two episodes with two different roles, and that is the sequence, not an inconsistency.\nFOUR PAIRS FROM ONE SENTENCE, AND TWO OF THEM ARE INVERSIONS THE AUTHORS HAD ALREADY SHOWN TO FAIL. The objective sentence lists three changes to be made to 17a, one of which is the D-configuration that ep4 had just measured as a 40-fold loss; it was then made twice more, costing almost 100-fold and about 25-fold. Recording them under this objective is what the sentence says, but a reader should note that two of the four pairs are controls rather than attempts.\nRULE 1. The objective sentence names the halogen, the two configurations and the ring installed; the reasoning text gives only the positions and the roles, so no product can be drawn from it.",
+   "pair_changes": [
+    {
+     "before": "(S)-17a",
+     "after": "(S)-17b",
+     "change_quote": "Compound (S)-\n17b, with an ortho-ﬂuorophenyl ring, exhibited improved\nselectivity for MMP-13 compared to (S)-17a while retaining\nits inhibition potency (Table 2). The Ki of (S)-17b is 1.7 nM,\nand it is comparable to its IC50 (2.7 nM).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "9.4",
+       "value_after": "2.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "source": "prose",
+       "note": "Both values are in the prose. Table 2, which is where they are tabulated, has no data rows in this packet.",
+       "objective_met": null
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'exhibited improved selectivity for MMP-13 compared to (S)-17a while retaining its inhibition potency'. No values: Table 2 holds the selectivity columns and has no data rows in this packet, and the parent's own selectivity was a single-dose screen reported in Supporting Information Figure S3. This is the pair that met the episode's whole objective -- better selectivity at equal potency -- and it is recorded on the authors' word alone."
+      }
+     ],
+     "note": "The pair the episode was for, and one of the paper's two final compounds. A single sentence names both compounds and the change, and the authors' own Ki check is quoted in it: 'The Ki of (S)-17b is 1.7 nM, and it is comparable to its IC50 (2.7 nM).'"
+    },
+    {
+     "before": "(S)-17b",
+     "after": "(R)-17b",
+     "change_quote": "The introduction of\nthe unnatural amino acid D-valine ((R)-17b) resulted in a drop\nof activity by almost 100-fold compared to (S)-17b.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "2.7",
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "source": "prose",
+       "fold_change": "a drop of activity by almost 100-fold compared to (S)-17b",
+       "note": "NO ABSOLUTE VALUE FOR THE PRODUCT: Table 2 has no data rows in this packet, so only the fold-change survives, recorded verbatim per rule 9c with its reference compound, which is this pair's own parent.",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "desired_direction": "decrease"
+      }
+     ],
+     "note": "The second deliberate inversion in the paper, made AFTER the first one had already cost 40-fold and after the authors had explained why. The objective sentence does state this change as part of the design decision ('the natural amino acid L-valine was replaced with D-valine'), so it sits in this episode rather than in one of its own, but recording it that way means recording a decision whose outcome the authors could already predict."
+    },
+    {
+     "before": "(S)-17b",
+     "after": "(S)-17c",
+     "change_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c). ... Furthermore, (S)-17c was a low nanomolar MMP-13 inhibitor\n(IC50 = 6.3 nM) and had an excellent selectivity proﬁle, with\n>1000-fold selectivity when tested against the MMP isozymes.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "2.7",
+       "value_after": "6.3",
+       "units": "nM",
+       "observed_direction": "increase",
+       "source": "prose",
+       "note": "Both values are in the prose. Table 2, which is where they are tabulated, has no data rows in this packet.",
+       "objective_met": null
+      },
+      {
+       "endpoint": "IC50 against the MMP-13 relatives MMP-1, -2, -8, -9 and -14 (same fTHP assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": ">1000-fold selectivity when tested against the MMP isozymes",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'an excellent selectivity profile, with >1000-fold selectivity when tested against the MMP isozymes' -- the best stated selectivity in the paper, and again a ratio with no underlying values, because Table 2 has no data rows in this packet."
+      }
+     ],
+     "note": "The third change listed in the objective sentence. I directed it from (S)-17b rather than from (S)-17a because the paper treats the two as near-identical ('Because of high structural similarity between (S)-17b and (S)-17c, these two inhibitors possess similar inhibition potency ..., selectivity ..., and inhibition of type II collagen cleavage') and because Scheme 2 makes only two aryl fragments ('arylboronic acids 13 and 14') for three compounds, which puts 17b and 17c on the same aryl. See the ambiguity flag.",
+     "ambiguous": true,
+     "alternative": "The parent could be (S)-17a rather than (S)-17b. The objective sentence applies all three changes to '17a', so read literally the cyclohexyl-containing compound is an analogue of 17a and may carry the unsubstituted aryl; read that way, this pair is a single change from (S)-17a and the pair I recorded is a double change. Table 2's structure columns and Scheme 2 would settle it and both are absent from the packet -- Table 2 has no data rows and Scheme 2 is an image."
+    },
+    {
+     "before": "(S)-17c",
+     "after": "(R)-17c",
+     "change_quote": "Again, enantiomeric (R)-17c lost activity toward MMP-13\n(IC50 = 159 nM) but still exhibited a very clean selectivity\nproﬁle within the collagenases MMP-1, -2, -8, -9, and -14.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (FRET triple-helical peptide substrate, fTHP)",
+       "value_before": "6.3",
+       "value_after": "159",
+       "units": "nM",
+       "observed_direction": "increase",
+       "source": "prose",
+       "note": "Both values are in the prose. Table 2, which is where they are tabulated, has no data rows in this packet.",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "desired_direction": "decrease"
+      }
+     ],
+     "note": "The third deliberate inversion, and the only one whose potency value survives in the packet, which makes it the only direct measurement of what the inverted configuration costs: 159 nM against 6.3, i.e. about 25-fold, against the 40-fold and almost-100-fold the paper states for the other two.",
+     "ambiguous": true,
+     "alternative": "The parent of (R)-17c could be (R)-17b, as the two inverted compounds would then differ by the same one change as their (S) counterparts. The paper draws the comparison with (S)-17c ('Again, enantiomeric (R)-17c lost activity'), which is what I recorded."
+    }
+   ]
+  }
+ ],
+ "paper_note": "A fully narrated structure-based campaign in six stated decisions, built on the authors' own crystal structures at four of the six steps, whose methodological point is unusual and worth preserving: install a metal-chelating anchor ON PURPOSE to fix the binding pose, knowing it destroys selectivity, then remove it once it has done its job. The authors name this as their contribution: 'This approach, namely designing metal-chelating inhibitors and subsequently removing the chelating moiety to improve selectivity, could become a useful method for the structure-based design of inhibitors of other metal-containing enzymes.' Every episode here has a stated objective except ep4, and ep4's null is the one that matters most, because the pair it produced is what motivated the final round.\nTHE DEFINING PROBLEM OF THIS PACKET IS THAT BOTH DATA TABLES ARE EMPTY. Table 1 ('IC50 and Ki Values and Selectivity Data for 5 and 10a-f') and Table 2 ('IC50 Values and Selectivity Data for 17a-c') have NO DATA ROWS in either the repaired or the original objects -- both contain nothing but their own footnotes and the surrounding body text in reading order. Every number in this submission therefore comes from the prose, and the prose is incomplete: compound 5, (R)-17a and (R)-17b have no potency value anywhere in the packet, and no selectivity value survives for any compound at all. Five outcomes are recorded as fold-changes with no absolute values under rule 9c. Because the prose reports potencies in 'respectively' lists, rule 8c had to carry what the tables would otherwise have corroborated, on four separate lists.\nNOT RECORDED AS EPISODES, DELIBERATELY. (a) The type II collagen cleavage assay and the 25-protease specificity panel: both test compounds already made and design nothing. For the record they are the strongest results in the paper -- 10d, (S)-17b and (S)-17c inhibit collagen cleavage at 8.3, 8.1 and 7.9 nM where the starting compound 'is nearly inactive', and the panel finds almost nothing outside the MMP family -- but no pair comes from them. (b) The choice of triple-helical rather than single-stranded peptide substrates, which is a reasoned assay decision ('Because of the conformational features of THPs, the interaction with MMP subsites is more precise') and not a molecular one. (c) The origin of compound 5 itself, which is the authors' previous paper (ref 24).\nTHE PAPER CONTRADICTS ITS OWN MODELLING, AND SAYS SO. ep1's products were licensed by docking; the Discussion then reports 'the orientation of the ethylene amine moiety in 10d was not correctly predicted in the modeling effort. This discrepancy mainly resulted from the overemphasis of scoring functions influenced by the ligand-enzyme hydrogen bonding interaction.' That admission is what ep2's whole design rests on, so the failed prediction is load-bearing rather than incidental.\nPAIRS NOT DIRECTED (rule 4e, fourth row). (S)-10a against (R)-10a, and 10c against 10d, are within-set comparisons with no parent identified between them, so neither is directed; the three-member set of ep0 and the two-member set of ep1 are each directed from their stated parent instead. I also did not direct 10d against (S)-17b, the paper's two final compounds, which belong to the two independent series and are never presented as a pair.\nCOMPOUND LABELS. The label set has 14 entries and I used 13 of them; the unused one is (R)-17b, which I used as a product but never as a parent. Note that there is NO plain '10a' entry, only (S)-10a and (R)-10a, while the prose repeatedly writes the parent as '10a' or '10a,b' -- that mismatch is what forced the ambiguity flags on all three pairs of ep1 and ep3. The numbered intermediates and reference inhibitors 1-4, 6, 7, 8, 9, 11-16 are not in the label set and none of them is a design product here."
+}

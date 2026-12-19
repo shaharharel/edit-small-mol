@@ -1,0 +1,1908 @@
+{
+ "paper": "doc_72897",
+ "paper_note": "PACKET DEFECT: Tables 3 and 4 did not survive. Table 3 ('SAR of the Pyridine Ring of 1'), which holds the IC50 values for 59-67, is absent from `tables` and from `tables_original` alike; Table 4 ('Other Miscellaneous Changes'), which holds them for 9, 26, 30, 34, 36, 40a, 40b and 68, arrives only as a prose fragment. Tables 1, 2, 5, 6, 7, 8 and 9 DID survive with their data, several of them twice (rebuilt and as the v9.2 original), and are the source of every number in this submission. Cost: 14 of the 43 pairs carry a direction with no measured IC50, and two compounds could not be paired at all - 9, whose substituents are stated nowhere outside the missing Table 4 and which has no Experimental-Section entry, and 30, whose Experimental name shows a phenoxy / 2-(thiazol-5-yl) compound with no labelled amide counterpart in the paper. What rescued the rest was the Experimental Section, which survived complete with IUPAC names for every synthesised compound and which fixed the parent for 59, 62, 63, 64, 66, 67, 26, 34, 36, 40a, 40b, 68, 69, 70 and 15a/15b; it could not help for 60 and 61, which were purchased and so have no entry. Three internal inconsistencies in the paper are recorded as printed rather than repaired: Table 8 prints Y = NH for 40a where Scheme 8 and the Experimental name both make it an ether; Scheme 6 makes 34 from a 3,4-dichlorophenoxy acid while its Experimental name says 2,3-dichlorophenoxy; and the paper calls 26 and 30 analogues 'of 1' and 36 an analogue 'of 22' where the Experimental names place their single-change parents elsewhere (43, no label, and 70 respectively). Each of those three pairs is flagged ambiguous with the paper's own reading as the alternative.",
+ "episodes": [
+  {
+   "episode_id": "doc_72897__ep0",
+   "objective": {
+    "text": "Establish which aryl ether substituents raise inhibitory potency against the parasite enzyme.",
+    "quote": "Initially the aryl ether substituent was evaluated (Table 1) ... Table 1. SAR of Phenyl Ring of 1 for CpIMPDH Inhibition"
+   },
+   "hypothesis": {
+    "text": "The steric demands of the aryl ether group are an important determinant of binding - a reading the authors reach from this set, not one they state beforehand.",
+    "quote": "These results suggest that the sterics of this group are an important determinant for binding",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "Table 1 survived twice in the packet - once rebuilt and once as the v9.2 original, both with their data - so every value in this episode is a real reading. The hypothesis is recorded as post_hoc_explanation because 'These results suggest that the sterics ...' is drawn from the data, not stated as a design premise; recording it as a motivation would be exactly the retrospective rationalisation the leading rule forbids.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "41",
+     "change_quote": "Removal of the 4-chloro group (41)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "44 ± 8",
+       "value_after": "19 ± 2",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "120 ± 10",
+       "value_after": "50 ± 10",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "note": "the sentence names the change and 41; 1 is the parent named by Table 1's caption and by the sentence about 43."
+    },
+    {
+     "before": "1",
+     "after": "42",
+     "change_quote": "whereas removal of the 2-chloro group (42)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "44 ± 8",
+       "value_after": "105 ± 17",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "120 ± 10",
+       "value_after": "118 ± 3",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)"
+    },
+    {
+     "before": "1",
+     "after": "43",
+     "change_quote": "Removal of both chlorine atoms resulted in activity comparable to that of the parent compound 1",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "44 ± 8",
+       "value_after": "40 ± 5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "120 ± 10",
+       "value_after": "50 ± 20",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      1,
+      1
+     ],
+     "order_corroboration": "the sentence names 1 but not 43; 43 is identified as the unsubstituted phenyl ether by Table 1's R1 column ('43  Ph') and by the Experimental Section, and it is the only Table 1 row with both chlorines removed.",
+     "ambiguous": true,
+     "alternative": "The sentence does not name 43 at all; a reader who declined to read the identity off Table 1's R1 column would record no pair here."
+    },
+    {
+     "before": "42",
+     "after": "44",
+     "change_quote": "The electron donating substitution 4-OMe (44)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "105 ± 17",
+       "value_after": "28 ± 2",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "118 ± 3",
+       "value_after": "34 ± 5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "table_ref": "Table 1, rows for 42 (4-ClPh) and 44 (4-OMePh)",
+     "note": "42 is the 4-chlorophenyl ether and 44 the 4-methoxyphenyl ether, so this is the single change the phrase 'electron donating substitution 4-OMe' contrasts with; corroborated by the Experimental name 2-(4-Methoxyphenoxy)-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamide (44).",
+     "ambiguous": true,
+     "alternative": "Table 1's caption names 1 as the parent of every row, so 1 -> 44 is the alternative reading; the paper's own comparator in this sentence is 41, which is a potency comparison rather than a structural one."
+    },
+    {
+     "before": "1",
+     "after": "47",
+     "change_quote": "However, the 2,6-dichlorophenyl ether derivative 47 was devoid of activity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "44 ± 8",
+       "value_after": ">5000*",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "table_ref": "Table 1, rows for 1 (2,4-di-ClPh) and 47 (2,6-di-ClPh)",
+     "note": "translocation of the 4-chloro to the 6-position of 1's aryl ether; corroborated by the Experimental name 2-(2,6-Dichlorophenoxy)-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamide (47)."
+    },
+    {
+     "before": "41",
+     "after": "45",
+     "change_quote": "Translocation of the chlorine atom in 41 from the 2-position to the 3-position (45) was well tolerated",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "19 ± 2",
+       "value_after": "20 ± 7",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "50 ± 10",
+       "value_after": "32 ± 8",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)"
+    },
+    {
+     "before": "41",
+     "after": "46",
+     "change_quote": "Combining these changes by utilizing a 2,3-dichloro substituted phenyl ether (46) gave a 5-fold increase in activity compared to 41 and 45",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "19 ± 2",
+       "value_after": "3 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "50 ± 10",
+       "value_after": "11 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "note": "the paper names both 41 and 45 as comparators for 46, so both pairs are recorded."
+    },
+    {
+     "before": "45",
+     "after": "46",
+     "change_quote": "Combining these changes by utilizing a 2,3-dichloro substituted phenyl ether (46) gave a 5-fold increase in activity compared to 41 and 45",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "20 ± 7",
+       "value_after": "3 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "32 ± 8",
+       "value_after": "11 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)"
+    },
+    {
+     "before": "46",
+     "after": "48",
+     "change_quote": "Transforming the 2,3-dichlorophenyl into a 1-naphthyl resulted in a potent inhibitor (48)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "3 ± 1",
+       "value_after": "9 ± 3",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "11 ± 1",
+       "value_after": "14 ± 6",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "note": "46 is the 2,3-dichlorophenyl ether named in the previous sentence; the transformation sentence names 48 and the change but not 46."
+    },
+    {
+     "before": "48",
+     "after": "49",
+     "change_quote": "However, addition of a chlorine atom to the naphthyl group in the 4-position (49) was detrimental",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "9 ± 3",
+       "value_after": "27 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "14 ± 6",
+       "value_after": "53 ± 9",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Initially the aryl ether substituent was evaluated (Table 1)",
+     "table_ref": "Table 1, rows for 48 (1-naphthyl) and 49 (1-(4-Cl-naphthyl))",
+     "note": "corroborated by the Experimental name 2-(4-Chloronaphthalen-1-yloxy)-N-(2-(pyridin-4-yl)benzo[d]oxazol-5-yl)propionamide (49)."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72897__ep1",
+   "objective": {
+    "text": "Establish how much the substituent at the amide alpha-position matters to inhibitory potency, including its stereochemistry.",
+    "quote": "Next, the importance of the amide methylene group was examined (Table 2) ... Table 2. SAR of amide α-position of 1 for CpIMPDH inhibition"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "Table 2 survived with its data, rebuilt and as the v9.2 original. A structural rationale for the stereochemical preference appears later in the paper, after the crystal structure of 54 ('Inverting this center to the (R)-isomer would likely introduce a steric clash with E329'); it is not recorded as this episode's hypothesis because it post-dates the SAR and is recorded, with its own epistemic hedge, in ep6.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "50",
+     "change_quote": "Removal of the α-methyl (50) or addition of another α-methyl (51) at this position resulted in complete loss of activity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "44 ± 8",
+       "value_after": ">5000*",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "table_ref": "Table 2, row for 50 (X = CH2, R1 = 2,4-di-ClPh), read against Table 1's row for 1 (R1 = 2,4-di-ClPh)",
+     "note": "50 carries 1's own aryl ether and X = CH2, i.e. 1 with the alpha-methyl removed; Table 2's caption names 1 as the parent of the series."
+    },
+    {
+     "before": "42",
+     "after": "51",
+     "change_quote": "Removal of the α-methyl (50) or addition of another α-methyl (51) at this position resulted in complete loss of activity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "105 ± 17",
+       "value_after": ">5000*",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "table_ref": "Table 2, row for 51 (X = CMe2, R1 = 4-ClPh), read against Table 1's row for 42 (R1 = 4-ClPh)",
+     "note": "51's aryl ether is 4-ClPh, which is 42's and not 1's, so the single-change parent is 42.",
+     "ambiguous": true,
+     "alternative": "Table 2's caption names 1 as the parent of the series, so 1 -> 51 is the alternative reading; it would then be a two-change pair (alpha-gem-dimethyl plus loss of the 2-chloro)."
+    },
+    {
+     "before": "48",
+     "after": "52",
+     "change_quote": "Replacing the methyl with a larger isopropyl (52) resulted in approximately a 3-fold loss of activity compared to 48",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "9 ± 3",
+       "value_after": "24 ± 2",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "14 ± 6",
+       "value_after": "57 ± 5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)"
+    },
+    {
+     "before": "48",
+     "after": "53",
+     "change_quote": "The enantiomers of 48 were also investigated and found to demonstrate a stereochemical preference ... was signiﬁcantly more potent than the (R)-isomer (53,",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "9 ± 3",
+       "value_after": "400 ± 70",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "14 ± 6",
+       "value_after": "380 ± 60",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "note": "48 is the racemic 1-naphthyl ether; 53 is its (R)-enantiomer. Rule 1b applies: with one stereocentre this is a degree-of-freedom collapse that no wording can fix."
+    },
+    {
+     "before": "48",
+     "after": "54",
+     "change_quote": "The enantiomers of 48 were also investigated and found to demonstrate a stereochemical preference ... The (S)-isomer (54,",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "9 ± 3",
+       "value_after": "6.1 ± 0.5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "14 ± 6",
+       "value_after": "8 ± 3",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "note": "48's (S)-enantiomer; same rule 1b caveat as 53."
+    },
+    {
+     "before": "46",
+     "after": "55",
+     "change_quote": "Again, the (S)-isomers of several other derivatives containing electron withdrawing groups at the 2,3-positions of the phenyl ether (55, 56, and 57)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "3 ± 1",
+       "value_after": "1.2 ± 0.2",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "11 ± 1",
+       "value_after": "3.5 ± 0.7",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 2 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "table_ref": "Table 2, row for 55 ((S)-CHMe, 2,3-di-ClPh), read against Table 1's row for 46 (2,3-di-ClPh)",
+     "note": "55 is the (S)-enantiomer of the racemic 2,3-dichlorophenyl ether 46; corroborated by the Experimental name (S)-2-(2,3-Dichlorophenoxy)-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamide."
+    },
+    {
+     "before": "55",
+     "after": "56",
+     "change_quote": "Again, the (S)-isomers of several other derivatives containing electron withdrawing groups at the 2,3-positions of the phenyl ether (55, 56, and 57)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": "9 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 2; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "3.5 ± 0.7",
+       "value_after": "52 ± 5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 2; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "table_ref": "Table 2, rows for 55 ((S)-CHMe, 2,3-di-ClPh) and 56 ((S)-CHMe, 2-Cl,3-CF3Ph)",
+     "note": "The authors present 55, 56, 57 and 58 as siblings - '(S)-isomers of several other derivatives containing electron withdrawing groups at the 2,3-positions' - rather than naming 55 as their parent. The single-change mapping is nonetheless unambiguous from Table 2's X column ((S)-CHMe for all four, only R1 varying) and from the Experimental Section names, all of which are (S)-2-aryloxy-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamides differing only in the aryl ether.",
+     "ambiguous": true,
+     "alternative": "Recorded with 55 as parent; a reader following rule 4e's fourth row strictly would record no parent for 56, 57 and 58, since the authors name none."
+    },
+    {
+     "before": "55",
+     "after": "57",
+     "change_quote": "Again, the (S)-isomers of several other derivatives containing electron withdrawing groups at the 2,3-positions of the phenyl ether (55, 56, and 57)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": "2.3 ± 0.9",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 2; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "3.5 ± 0.7",
+       "value_after": "6 ± 4",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 2; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "table_ref": "Table 2, rows for 55 ((S)-CHMe, 2,3-di-ClPh) and 57 ((S)-CHMe, 2-Cl,3-NO2Ph)",
+     "note": "The authors present 55, 56, 57 and 58 as siblings - '(S)-isomers of several other derivatives containing electron withdrawing groups at the 2,3-positions' - rather than naming 55 as their parent. The single-change mapping is nonetheless unambiguous from Table 2's X column ((S)-CHMe for all four, only R1 varying) and from the Experimental Section names, all of which are (S)-2-aryloxy-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamides differing only in the aryl ether.",
+     "ambiguous": true,
+     "alternative": "As for 56: the authors name no parent for this compound."
+    },
+    {
+     "before": "55",
+     "after": "58",
+     "change_quote": "However, the (S)-isomer of the 2,3- dimethoxy derivative 58 was less active",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": "50 ± 10",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 2; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "3.5 ± 0.7",
+       "value_after": "60 ± 20",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 2; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Next, the importance of the amide methylene group was examined (Table 2)",
+     "table_ref": "Table 2, rows for 55 ((S)-CHMe, 2,3-di-ClPh) and 58 ((S)-CHMe, 2,3-di-OMePh)",
+     "note": "The authors present 55, 56, 57 and 58 as siblings - '(S)-isomers of several other derivatives containing electron withdrawing groups at the 2,3-positions' - rather than naming 55 as their parent. The single-change mapping is nonetheless unambiguous from Table 2's X column ((S)-CHMe for all four, only R1 varying) and from the Experimental Section names, all of which are (S)-2-aryloxy-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamides differing only in the aryl ether. 58 is contrasted against 55/56/57 by the word 'However'.",
+     "ambiguous": true,
+     "alternative": "As for 56: the authors name no parent for this compound."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72897__ep2",
+   "objective": {
+    "text": "Establish which heteroaromatic substituent is needed at the 2-position of the central heterocycle for potent inhibition.",
+    "quote": "The importance of the pyridine substituent was subsequently examined (Table 3) ... Table 3. SAR of the Pyridine Ring of 1 for CpIMPDH Inhibition"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "PACKET DEFECT for this episode: Table 3 is absent from the packet altogether - not in `tables`, not in `tables_original` - so none of the IC50 values for 59-67 can be read and most outcomes here carry a direction only. The parents were recovered instead from the Experimental Section's IUPAC names, which did survive and which fix the single change for 59, 62, 63, 64, 65, 66 and 67; they could not be recovered for 60 and 61, which were purchased and therefore have no Experimental entry. Table 3's caption, which names 1 as the series parent, survives in the running text.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "59",
+     "change_quote": "Replacing the pyridine with phenyl (59)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "44 ± 8",
+       "value_after": ">5 μM",
+       "units": "nM for the parent, μM as printed for the analogue",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1 (parent only)",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "the parent's value is from Table 1; the analogue's survives only as the prose 'complete loss of activity (IC50 > 5 μM)', in μM. The two sides are in different units as printed and are recorded as printed, not converted. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 3 (caption: 'SAR of the Pyridine Ring of 1 for CpIMPDH Inhibition'), which names 1 as the series parent. The table's rows did NOT survive in this packet - it is absent from both `tables` and `tables_original` - so only the caption and the prose are available, per rule 4b.",
+     "note": "no value: Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded. The prose gives only 'complete loss of activity (IC50 > 5 μM)'. Parent confirmed by the Experimental name 2-(2,4-Dichlorophenoxy)-N-(2-(phenylbenzo[d]oxazol-5-yl)propionamide (59), which carries 1's own 2,4-dichlorophenoxy ether."
+    },
+    {
+     "before": "1",
+     "after": "60",
+     "change_quote": "Translocation of the nitrogen to the 2- or 3-position (60 and 61) resulted in a 3- to 4-fold loss in potency",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "fold_change": "a 3- to 4-fold loss in potency, given for 60 and 61 together",
+       "source": "prose",
+       "note": "Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 3 (caption: 'SAR of the Pyridine Ring of 1 for CpIMPDH Inhibition'), which names 1 as the series parent. The table's rows did NOT survive in this packet - it is absent from both `tables` and `tables_original` - so only the caption and the prose are available, per rule 4b.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two positions ('the 2- or 3-position') against two labels (60 and 61), balanced, but NOTHING in the packet fixes which is which: Table 3 is absent and 60 and 61 were purchased ('Compounds 1, 50, 51, 60, and 61 were purchased from Chembridge Corporation'), so they have no Experimental-Section entry. Recorded as a finding.",
+     "ambiguous": true,
+     "alternative": "Which of 60 and 61 is the 2-pyridyl and which the 3-pyridyl is not determinable from this packet; the pair is sound as a change of pyridine nitrogen position but the specific isomer may be swapped."
+    },
+    {
+     "before": "1",
+     "after": "61",
+     "change_quote": "Translocation of the nitrogen to the 2- or 3-position (60 and 61) resulted in a 3- to 4-fold loss in potency",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "fold_change": "a 3- to 4-fold loss in potency, given for 60 and 61 together",
+       "source": "prose",
+       "note": "Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 3 (caption: 'SAR of the Pyridine Ring of 1 for CpIMPDH Inhibition'), which names 1 as the series parent. The table's rows did NOT survive in this packet - it is absent from both `tables` and `tables_original` - so only the caption and the prose are available, per rule 4b.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "see the note on 60: nothing in the packet fixes which label is the 2-pyridyl and which the 3-pyridyl.",
+     "ambiguous": true,
+     "alternative": "As for 60: the 2- versus 3-pyridyl assignment may be swapped."
+    },
+    {
+     "before": "55",
+     "after": "62",
+     "change_quote": "evaluation of derivatives 62 and 63 indicated that a 5-thiazole was an excellent replacement of the 4-pyridyl",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "mouse liver microsomal t1/2 (+NADPH)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "9.0",
+       "value_after": "7.0",
+       "units": "min",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 8",
+       "column": "+NADPH",
+       "note": "Table 8 survived with its data; the IC50 comparison is unavailable because Table 3 is missing."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 8, rows for 55 (2,3-di-ClPh, 4-Py, (S)-Me, Y = O) and 62 (2,3-di-ClPh, 5-thiazolyl, (S)-Me, Y = O)",
+     "note": "the single change is 4-pyridyl -> 5-thiazolyl, fixed by Table 8's R2 column and by the Experimental name (S)-2-(2,3-Dichlorophenoxy)-N-(2-(thiazol-5-yl)benzo[d]oxazol-5-yl)propionamide (62). Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+    },
+    {
+     "before": "54",
+     "after": "63",
+     "change_quote": "evaluation of derivatives 62 and 63 indicated that a 5-thiazole was an excellent replacement of the 4-pyridyl",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 3 (absent; see the episode note) together with the Experimental-Section names",
+     "note": "63 is (S)-2-(Naphthalene-1-yloxy)-N-(2-(thiazol-5-yl)benzo[d]oxazol-5-yl)propionamide, i.e. 54's (S)-naphthyl ether with the 4-pyridyl replaced by 5-thiazolyl. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+    },
+    {
+     "before": "49",
+     "after": "64",
+     "change_quote": "evaluation of derivatives 62 and 63 indicated that a 5-thiazole was an excellent replacement of the 4-pyridyl ... 2-(4-Chloronaphthalen-1-yloxy)-N-(2-(thiazol-5-yl)benzo[d]- oxazol-5-yl)propionamide (64)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "Toxo/CpIMPDH EC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": "2 ± 2",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 9",
+       "column": "Toxo/CpIMPDH",
+       "note": "only the analogue appears in Table 9; 49 is not in it, so no before value exists and no change can be computed from it."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 3 (absent; see the episode note) together with the Experimental-Section names",
+     "note": "64 is 2-(4-Chloronaphthalen-1-yloxy)-N-(2-(thiazol-5-yl)benzo[d]oxazol-5-yl)propionamide, i.e. 49 with the 4-pyridyl replaced by 5-thiazolyl; 64 is not discussed individually in the prose and appears only in the antiparasitic table. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded.",
+     "ambiguous": true,
+     "alternative": "64 is named in no SAR sentence at all; a reader applying rule 4e's fifth row - structural similarity alone - would exclude it. It is recorded because the Experimental-Section name fixes the single change and the episode's series objective covers it."
+    },
+    {
+     "before": "55",
+     "after": "65",
+     "change_quote": "evaluation of derivatives 62 and 63 indicated that a 5-thiazole was an excellent replacement of the 4-pyridyl, while the 2-thiazole (65)and 2-pyrrole (66) derivatives resulted in loss of activity compared to 55 and 54, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": null,
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 2 (parent only)",
+       "note": "the prose gives only 'resulted in loss of activity compared to 55'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "note": "one sentence names 65 and its comparator 55 and the change (4-pyridyl -> 2-thiazole).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two analogues (65, 66) against two comparators (55, 54), balanced. The Experimental Section confirms the mapping: 65 is (S)-2-(2,3-Dichlorophenoxy)-N-(2-(thiazol-2-yl)benzo[d]oxazol-5-yl)propionamide, which is 55's aryl ether and stereochemistry, and 66 is N-(2-(1H-Pyrrol-2-yl)benzo[d]oxazol-5-yl)-2-(naphthalene-1-yloxy)propionamide, which is the naphthyl ether of 54/48."
+    },
+    {
+     "before": "54",
+     "after": "66",
+     "change_quote": "evaluation of derivatives 62 and 63 indicated that a 5-thiazole was an excellent replacement of the 4-pyridyl, while the 2-thiazole (65)and 2-pyrrole (66) derivatives resulted in loss of activity compared to 55 and 54, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "6.1 ± 0.5",
+       "value_after": null,
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 2 (parent only)",
+       "note": "the prose gives only 'resulted in loss of activity compared to ... 54'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "note": "the paper's stated comparator is 54, the (S)-naphthyl ether, but the Experimental name for 66 carries no stereodescriptor, so 66 appears to be racemic and the matched parent would then be 48 rather than 54.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two analogues (65, 66) against two comparators (55, 54), balanced. The Experimental Section confirms the mapping: 65 is (S)-2-(2,3-Dichlorophenoxy)-N-(2-(thiazol-2-yl)benzo[d]oxazol-5-yl)propionamide, which is 55's aryl ether and stereochemistry, and 66 is N-(2-(1H-Pyrrol-2-yl)benzo[d]oxazol-5-yl)-2-(naphthalene-1-yloxy)propionamide, which is the naphthyl ether of 54/48.",
+     "ambiguous": true,
+     "alternative": "If 66 is racemic, as its Experimental-Section name suggests, the single-change parent is the racemic naphthyl ether 48 and not the (S)-isomer 54 the paper names."
+    },
+    {
+     "before": "48",
+     "after": "67",
+     "change_quote": "Finally, the 2-pyrimidine derivative 67 proved to be inactive",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "9 ± 3",
+       "value_after": null,
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1 (parent only)",
+       "note": "the prose gives only 'proved to be inactive'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "The importance of the pyridine substituent was subsequently examined (Table 3)",
+     "table_ref": "Table 3 (absent; see the episode note) together with the Experimental-Section names",
+     "note": "67 is 2-(Naphthalene-1-yloxy)-N-(2-(pyrimidin-2-yl)benzo[d]oxazol-5-yl)propionamide, racemic, i.e. 48 with the 4-pyridyl replaced by 2-pyrimidinyl. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72897__ep3",
+   "objective": {
+    "text": "Establish whether the amide linkage and the central heterocycle can be altered without losing inhibitory potency.",
+    "quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "Two compounds in this episode's sentence could NOT be recorded as pairs. (1) Compound 9, 'N-methylation of the amide nitrogen': the Chemistry section derives 9 generically from amides 8, there is no Experimental-Section entry for it, and Table 4 - which would give its X and R1 - is a prose fragment in this packet, so its parent is unknown. (2) Compound 30, the 1,2,3-triazole: the paper says 'The 1,2,3-triazole derivative of 1 was prepared', but the Experimental name is 5-(4-(1-Phenoxyethyl)-1H-1,2,3-triazol-1-yl)-2-(thiazol-5-yl)benzo[d]oxazole (30), a PHENOXY, 2-(thiazol-5-yl) compound whose matched amide counterpart carries no label in this paper - so the single-change parent does not exist as a compound_labels entry and 1 -> 30 would be a three-change pair. Both are recorded here rather than manufactured. The authors also state a prior-knowledge motive for the triazole specifically: 'This strategy had previously been successful with one structural class of CpIMPDH inhibitors10a but not with another'.",
+   "pair_changes": [
+    {
+     "before": "55",
+     "after": "68",
+     "change_quote": "Addition of a chlorine atom to the 7-position of the benzoxazole of 55 resulted in 68",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH Kis versus NAD+",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": "150 ± 30",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 7",
+       "column": "Kis (nM)",
+       "note": "Table 7 survived; it gives 68's Kis but not 55's, so no before value exists. The prose adds that the change 'signiﬁcantly eroded CpIMPDH inhibitory activity'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)",
+     "note": "one sentence names 55, 68 and the change; corroborated by the Experimental name (S)-N-(7-Chloro-2-(pyridin-4-yl)benzo[d]oxazol-5-yl)-2-(2,3-dichlorophenoxy)propionamide (68)."
+    },
+    {
+     "before": "55",
+     "after": "40a",
+     "change_quote": "However, regioisomers produced by transposing the amide from the 5-position of the benzoxazole to the 6-position (40a and 40b) ... compared to 55 and 62, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "mouse liver microsomal t1/2 (+NADPH)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "9.0",
+       "value_after": "10",
+       "units": "min",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 8",
+       "column": "+NADPH"
+      },
+      {
+       "endpoint": "Toxo/CpIMPDH EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "0.3 ± 0.1",
+       "value_after": "0.02 ± 0.02",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 9",
+       "column": "Toxo/CpIMPDH",
+       "note": "Table 9 survived with its data."
+      }
+     ],
+     "intent_pair_link_quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)",
+     "note": "CpIMPDH IC50 cannot be given: Table 4 holds it and did not survive; the prose says only 'excellent CpIMPDH inhibitory activity (IC50 < 10 nM)'. Table 8's Y column prints NH for 40a, which contradicts both Scheme 8 (40 made by coupling amines 39 with (S)-2-(2,3-dichlorophenoxy)propionic acid, an ether) and the Experimental name; treated as a table-reconstruction error and recorded here rather than acted on.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two regioisomers (40a, 40b) against two comparators (55, 62), balanced, and the Experimental Section confirms it: 40a is (S)-2-(2,3-Dichlorophenoxy)-N-(2-(pyridin-4-yl)benzo[d]oxazol-6-yl)propionamide, the 6-regioisomer of 55, and 40b the 2-(thiazol-5-yl) version, the 6-regioisomer of 62."
+    },
+    {
+     "before": "62",
+     "after": "40b",
+     "change_quote": "However, regioisomers produced by transposing the amide from the 5-position of the benzoxazole to the 6-position (40a and 40b) ... compared to 55 and 62, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [],
+     "intent_pair_link_quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)",
+     "note": "no outcome could be recorded at all: 40b is in none of the surviving tables and Table 4 is missing. The prose gives only 'excellent CpIMPDH inhibitory activity (IC50 < 10 nM)' for 40a and 40b together.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two regioisomers (40a, 40b) against two comparators (55, 62), balanced, and the Experimental Section confirms it: 40a is (S)-2-(2,3-Dichlorophenoxy)-N-(2-(pyridin-4-yl)benzo[d]oxazol-6-yl)propionamide, the 6-regioisomer of 55, and 40b the 2-(thiazol-5-yl) version, the 6-regioisomer of 62."
+    },
+    {
+     "before": "70",
+     "after": "36",
+     "change_quote": "bioisosteric replacement of the amide with a 1,2,3-triazole (30), N-methylation of the amide nitrogen (9), or inversion of the amide (36) all resulted in loss of inhibitory activity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "120 ± 20",
+       "value_after": null,
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 5 (parent only)",
+       "note": "the prose gives only 'loss of inhibitory activity'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)",
+     "note": "36 is N-(1-Phenylethyl)-2-(pyridin-4-yl)benzo[d]oxazole-5-carboxamide, which is the inverted amide of 70 (2-Phenyl-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamide). The paper calls it 'An analogue of 22 in which the amide group is inverted', but 22 carries a 2,3-dichlorophenyl that 36 does not, so 70 is the single-change parent.",
+     "ambiguous": true,
+     "alternative": "The paper states the parent as 22 ('An analogue of 22 in which the amide group is inverted was prepared'); taking 22 would make this a two-change pair, losing the 2,3-dichloro as well as inverting the amide."
+    },
+    {
+     "before": "43",
+     "after": "26",
+     "change_quote": "replacing the benzoxazole with a benzimidazole (26) or opening of the oxazole ring (34)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "40 ± 5",
+       "value_after": null,
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1 (parent only)",
+       "note": "the prose gives only 'led to loss of inhibitory activity'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "Toxo/CpIMPDH EC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": "9 ± 3",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 9",
+       "column": "Toxo/CpIMPDH",
+       "note": "only the analogue is in Table 9; 43 is not, so there is no before value."
+      }
+     ],
+     "intent_pair_link_quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)",
+     "note": "26 is 2-Phenoxy-N-[2-(pyridin-4-yl)-1H-benzo[d]imidazole-5-yl]propionamide, i.e. the benzimidazole of the PHENYL ether 43, not of 1; the paper calls it 'A benzimidazole analogue of 1', which would be a two-change pair.",
+     "ambiguous": true,
+     "alternative": "The paper states the parent as 1 ('A benzimidazole analogue of 1 was prepared'); on that reading the pair also loses both of 1's chlorines."
+    },
+    {
+     "before": "55",
+     "after": "34",
+     "change_quote": "replacing the benzoxazole with a benzimidazole (26) or opening of the oxazole ring (34)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": null,
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 2 (parent only)",
+       "note": "the prose gives only 'led to loss of inhibitory activity'. Tables 3 and 4 did not survive in this packet - Table 3 is absent entirely and Table 4 arrives as a prose fragment - so no IC50 value is available for this pair and only the prose's direction is recorded."
+      }
+     ],
+     "intent_pair_link_quote": "a variety of other changes were explored for the amide and central heterocycle (Table 4)",
+     "note": "34 is (S)-N-(3-(2-(2,3-Dichlorophenoxy)propanamido)phenyl)isonicotinamide, i.e. 55 with the benzoxazole ring opened to a 1,3-diamide; the aryl ether, the stereochemistry and the 4-pyridyl all match 55. Note that Scheme 6 says 34 was made with '(S)-2-(3,4-dichlorophenoxy)propionic acid' while the Experimental name says 2,3-dichlorophenoxy - an internal inconsistency in the paper, recorded as printed and resolved in favour of the Experimental name and the SAR context."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72897__ep4",
+   "objective": {
+    "text": "Establish whether the ether C-O bond can be replaced by a C-C bond without losing inhibitory potency.",
+    "quote": "The next perturbation examined was replacement of the ether C−O bond with a C−C bond (Table 5)"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "Table 5 survived with its data, rebuilt and as the v9.2 original. The striking result of this episode - that the stereochemical preference reverses relative to the ethers - is an outcome and is recorded as such, not as a hypothesis.",
+   "pair_changes": [
+    {
+     "before": "43",
+     "after": "69",
+     "change_quote": "a methylene substituted for the oxygen atom (69) resulted in loss of inhibitory activity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "40 ± 5",
+       "value_after": ">5000",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 5",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 5 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "The next perturbation examined was replacement of the ether C−O bond with a C−C bond (Table 5)",
+     "table_ref": "Table 5, row for 69 (X = Me, R1 = CH2Ph), read against Table 1's row for 43 (R1 = Ph)",
+     "note": "69 is 2-Methyl-3-phenyl-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamide, i.e. 43's phenyl ether with the oxygen replaced by a methylene."
+    },
+    {
+     "before": "43",
+     "after": "70",
+     "change_quote": "However, deletion of the oxygen atom, generating a phenylacetamide derivative, resulted in ... moderately potent inhibition (70,",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "40 ± 5",
+       "value_after": "120 ± 20",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 5",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 5 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "50 ± 20",
+       "value_after": "130 ± 30",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 5",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 5 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "The next perturbation examined was replacement of the ether C−O bond with a C−C bond (Table 5)",
+     "table_ref": "Table 5, row for 70 (X = Me, R1 = Ph), read against Table 1's row for 43 (R1 = Ph)",
+     "note": "70 is 2-Phenyl-N-(2-(pyridine-4-yl)benzo[d]oxazol-5-yl)propionamide, i.e. 43 with the ether oxygen deleted."
+    },
+    {
+     "before": "70",
+     "after": "71",
+     "change_quote": "the (S)-isomer 71 was inactive while the (R)-isomer 72 displayed an IC50 value of 22 nM",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "120 ± 20",
+       "value_after": ">5000*",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 5; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "The next perturbation examined was replacement of the ether C−O bond with a C−C bond (Table 5)",
+     "table_ref": "Table 5, rows for 70 (X = Me) and 71 (X = (S)-Me), R1 = Ph in both",
+     "note": "the (S)-enantiomer of the racemate 70. Rule 1b: one stereocentre, so this is a degree-of-freedom collapse."
+    },
+    {
+     "before": "70",
+     "after": "72",
+     "change_quote": "the (S)-isomer 71 was inactive while the (R)-isomer 72 displayed an IC50 value of 22 nM",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "120 ± 20",
+       "value_after": "22.3 ± 5.9",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 5; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "130 ± 30",
+       "value_after": "28.0 ± 3.5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 5; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "The next perturbation examined was replacement of the ether C−O bond with a C−C bond (Table 5)",
+     "table_ref": "Table 5, rows for 70 (X = Me) and 72 (X = (R)-Me), R1 = Ph in both",
+     "note": "the (R)-enantiomer of 70, and the one the authors highlight as the reversal of the ether series' stereochemical preference."
+    },
+    {
+     "before": "55",
+     "after": "22",
+     "change_quote": "The (R)-2,3-dichlorophenyl derivative 22 was found to be a moderately potent CpIMPDH inhibitor, although it was less active than the (S)-ether 55",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": "60 ± 3",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2 and Table 5",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 2 (parent) and Table 5 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "3.5 ± 0.7",
+       "value_after": "50 ± 10",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2 and Table 5",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 2 (parent) and Table 5 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "The next perturbation examined was replacement of the ether C−O bond with a C−C bond (Table 5)",
+     "note": "one sentence names 22, its comparator 55 and the change. Two things change at once - the ether oxygen is deleted AND the configuration inverts from (S) to (R) - which is the point the authors are making.",
+     "ambiguous": true,
+     "alternative": "Because the configuration inverts as well, a reader could decline to direct this pair from 55 and record it against the racemic ether 46 instead, or not at all."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72897__ep5",
+   "objective": {
+    "text": "Establish whether the ether oxygen can be exchanged for a secondary amine without losing inhibitory potency.",
+    "quote": "Given the interesting results obtained with replacing the C−O bond of 1 with a C−C bond, the ether was exchanged with a secondary amine (Table 6)"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "Tables 6 and 8 both survived with their data. This episode produced the paper's lead, 15a, and its racemate 73.",
+   "pair_changes": [
+    {
+     "before": "46",
+     "after": "73",
+     "change_quote": "The 2,3-dichlorophenyl amine derivative 73 demonstrated slightly improved activity compared to the corresponding 2,3-dichlorophenyl ether 46",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "3 ± 1",
+       "value_after": "2 ± 1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 6",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 6 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "11 ± 1",
+       "value_after": "1.8 ± 0.5",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1 and Table 6",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 1 (parent) and Table 6 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Given the interesting results obtained with replacing the C−O bond of 1 with a C−C bond, the ether was exchanged with a secondary amine (Table 6)",
+     "note": "one sentence names 73, 46 and the change (ether -> secondary amine)."
+    },
+    {
+     "before": "73",
+     "after": "15a",
+     "change_quote": "In addition, the (S)-isomer 15a proved to be a very potent CpIMPDH inhibitor",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "2 ± 1",
+       "value_after": "0.5 ± 0.1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 6",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 6; IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "1.8 ± 0.5",
+       "value_after": "1.1 ± 0.1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 6",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 6; IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Given the interesting results obtained with replacing the C−O bond of 1 with a C−C bond, the ether was exchanged with a secondary amine (Table 6)",
+     "table_ref": "Table 6, rows for 73 (X = Me, R1 = 2,3-di-ClPh) and 15a (X = (S)-Me, R1 = 2,3-di-ClPh)",
+     "note": "15a is the (S)-enantiomer of the racemic amine 73; corroborated by the Experimental names (racemic 2-(2,3-Dichlorophenylamino)... for 73, (S)-... for 15a)."
+    },
+    {
+     "before": "55",
+     "after": "15a",
+     "change_quote": "the ether was exchanged with a secondary amine (Table 6) ... Synthesis of (S)-2-(2,3-Dichlorophenylamino)-N-(2-(pyridine- 4-yl)benzo[d]oxazol-5-yl)propionamide (15a)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "1.2 ± 0.2",
+       "value_after": "0.5 ± 0.1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2 and Table 6",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 2 (parent) and Table 6 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "3.5 ± 0.7",
+       "value_after": "1.1 ± 0.1",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2 and Table 6",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 2 (parent) and Table 6 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "mouse liver microsomal t1/2 (+NADPH)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "9.0",
+       "value_after": "44",
+       "units": "min",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 8",
+       "column": "+NADPH",
+       "note": "the stability gain the abstract highlights for 15a."
+      }
+     ],
+     "intent_pair_link_quote": "Given the interesting results obtained with replacing the C−O bond of 1 with a C−C bond, the ether was exchanged with a secondary amine (Table 6)",
+     "table_ref": "Table 8, rows for 55 (2,3-di-ClPh, 4-Py, (S)-Me, Y = O) and 15a (2,3-di-ClPh, 4-Py, (S)-Me, Y = NH)",
+     "note": "this is the episode's own change applied to the best ether: Table 8's Y column differs only O versus NH between 55 and 15a, everything else matching. Recorded alongside 73 -> 15a because the two pairs record different changes on the same compound."
+    },
+    {
+     "before": "54",
+     "after": "15b",
+     "change_quote": "although the (S)-naphthylamine derivative 15b was less active",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CpIMPDH IC50 (− BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "6.1 ± 0.5",
+       "value_after": "14 ± 6",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2 and Table 6",
+       "column": "IC50 (nM) (−) BSA",
+       "note": "values read from the surviving reconstruction of Table 2 (parent) and Table 6 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      },
+      {
+       "endpoint": "CpIMPDH IC50 (+ BSA)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "8 ± 3",
+       "value_after": "15 ± 3",
+       "units": "nM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2 and Table 6",
+       "column": "IC50 (nM) (+) BSA",
+       "note": "values read from the surviving reconstruction of Table 2 (parent) and Table 6 (analogue); IC50 is the named endpoint, so greater potency is a decrease."
+      }
+     ],
+     "intent_pair_link_quote": "Given the interesting results obtained with replacing the C−O bond of 1 with a C−C bond, the ether was exchanged with a secondary amine (Table 6)",
+     "table_ref": "Table 8, rows for 54 (1-naphthyl, 4-Py, (S)-Me, Y = O) and 15b (1-naphthyl, 4-Py, (S)-Me, Y = NH)",
+     "note": "same single change as 55 -> 15a, on the naphthyl series; Table 8 fixes it unambiguously."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72897__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A water-mediated hydrogen bond from the pyridine nitrogen to the L170 main-chain amide can account for the requirement of a 4-pyridyl or 5-thiazolyl substituent, and inverting the alpha-centre to the (R)-configuration would likely introduce a steric clash with E329 - both read off the co-crystal structure after the SAR was in hand.",
+    "quote": "This hydrogen bond can account for the requirement of the 4-pyridyl or ... Inverting this center to the (R)-isomer would likely introduce a steric clash with E329",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "No pair. This episode records a structural rationale, not a decision: the co-crystal structure of CpIMPDH with IMP and 54 was solved after the SAR and is used to explain it ('These observations provide a rationale for the observed stereochemical preference'). The objective is null because no design goal is attached to it, and the compounds it explains are already recorded as pairs in ep1 and ep2. Recorded separately so that a reader can see which reasoning in this paper is structural and retrospective rather than prospective.",
+   "note": "The hedge 'would likely introduce a steric clash' is the authors' own and is preserved (rule 9f); so is 'can account for', which is weaker than a claim that the hydrogen bond does account for it.",
+   "pair_changes": []
+  }
+ ]
+}

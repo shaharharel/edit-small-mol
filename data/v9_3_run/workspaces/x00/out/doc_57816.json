@@ -1,0 +1,1690 @@
+{
+  "paper": "doc_57816",
+  "paper_note": "J. Med. Chem. full paper from GlaxoSmithKline: the conversion of two 4,4-disubstituted piperidine CCR5 antagonist leads into the clinical candidate 122 (GSK163929), across roughly 90 numbered compounds. THE MOST IMPORTANT THING ABOUT THIS PACKET IS WHAT IS MISSING. Its own table_selection reports usable_original 0, usable_rebuilt 0, usable_shipped 0, and that is accurate: ALL EIGHTEEN TABLES ARE ABSENT. Tables 1 through 15 appear in paper_text as bare captions ('Table 1', 'Table 2', ...) with no rows at all; Tables 16, 17 and 18 kept their descriptive captions and nothing else. The five objects in `tables` are not tables - they are blocks of running prose and figure legends that the rebuild classified as fragment or collapsed. One exception saves a single pair: three rows of Table 15 (analogue / RAT iv Cl / RAT po DNAUC for 81, 86 and 89) leaked into paper_text as running text, and they are the ONLY numeric SAR values anywhere in the packet. Every other number in this submission comes from prose. SECOND DEFECT, which cost more pairs than the tables did: the en dash in every compound RANGE was lost to an unresolved control byte, so the paper reads 'ligands 17\u000119', 'analogues 24\u000134', 'Compounds 108\u0001114'. The packet's own repair layer flagged these bytes as ctrl_byte_unresolved and declined to guess, which is the right call - but the consequence is that any compound named ONLY inside a range exists nowhere in paper_text as a token, so rule 2 can never be satisfied for it. Compounds 61, 110, 111 and 113 are in compound_labels and are lost for exactly this reason. Rule 5 forbids repairing the quote, so the control bytes are reproduced verbatim in every quote that contains them. THIRD DEFECT: three compound_labels entries are not single compounds. '87, 109' fuses two compounds from two different tables into one label and yields no '87' stem, so the m-Cl analogue cannot be named at all; '122, GSK-163929' yields no bare '122' stem, so every pair involving the clinical compound has to be carried by its other side; and 24 and 25 arrive FOUR times as 'Table 4, 24', 'Table 4, 25', 'Table 5, 24' and 'Table 5, 25', with no bare spelling. Compounds 4, 48 and 49 are discussed in the prose with results but have NO label at all. FOURTH: whitespace is destroyed in places ('108and109werethemostpotentandbioavailableanaloguesinthis'), which defeats the checker's label test even where the label is present. WHAT THE PAPER ITSELF IS LIKE, by contrast, is excellent for this task: the prose states a design purpose for almost every compound set, in the form 'Compounds X and Y were designed to probe whether ...', which is why 19 episodes come out of it. Its characteristic hazard is rule 8c - it repeatedly introduces a list of substituent classes against a list or range of compound numbers and leaves the mapping to order. I counted seven such constructs; ep12 is the one that matters most, because there the balanced four-against-four order reading is WRONG and the paper refutes it itself two sentences later. CONVENTIONS: desired_direction is set per endpoint from the authors' stated goals, which on this paper point in opposite directions for two pIC50 endpoints - antiviral pIC50 up, hERG pIC50 down - exactly the case rule 9c exists for. The unit 'ng 3 h/mL' and 'mL/(kg 3 min)' are recorded as printed; the 3 is a surviving multiplication sign. Outcomes whose value the missing tables took are recorded with null values and a non-null observed_direction, since the authors state the direction in prose even where the number is gone.",
+  "episodes": [
+    {
+      "episode_id": "doc_57816__ep0",
+      "objective": {
+        "text": "Remove the hERG channel interaction from the lead series while keeping antiviral potency and oral exposure, using hERG and in vivo QTc screens as the gate on every progression decision.",
+        "quote": "we launched an\neﬀort designed to tune out hERG interaction and utilized hERG\nand QTc screens to make critical compound progression decisions."
+      },
+      "hypothesis": {
+        "text": "Raising polarity is a known way to lower hERG inhibition, but it often costs membrane permeability and bioavailability, so the two have to be traded against each other.",
+        "quote": "A known approach to decreasing hERG inhibition is to\nincrease the polarity, although this often results in lower mem-\nbrane permeability and bioavailability and is illustrative of the\nchallenges of multidimensional optimization.21,22",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "prior_knowledge_applied",
+      "note": "The whole-campaign pair. Its five endpoints are the only fully quantified comparison anywhere in this packet, because they are stated in the Conclusions prose rather than in a table - all 18 of this paper's tables are absent (see paper_note). Note the direction convention: HOS and PBL are reported as pIC50, where higher is better, while hERG is also pIC50 and there LOWER is better because the goal is to lose the interaction; QTc percentage and clearance are liabilities to be reduced. Rule 9c is applied per endpoint, not per paper. The authors also state the within-sentence pairing by order ('pIC50 = 8.37 and 8.46' for HOS and PBL), which maps assay names onto values rather than compounds onto values, so rule 8c's compound-identity machinery does not apply; the mapping is corroborated by the order the assays are named in.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "122, GSK-163929",
+          "change_quote": "We present extensive potency, hERG, and pharmacokinetics\nSAR resulting in a conversion of the lead compound 1 into a\n\n \n\nclinical molecule 122. ... Remarkably minor, nonintuitive mod-\niﬁcations, such as m-F substitution in the central ring and\nhalogen and sulfonamide substitutions in the benzylic acid,\nresulted in a major diﬀerentiation of potency, PK, and hERG\ninhibition between these compounds.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "HIV-1 antiviral potency, HOS assay",
+              "value_before": "7.80",
+              "value_after": "8.37",
+              "units": "pIC50",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Quoted from the Conclusions: Compound 122 was\nmore potent in HOS and PBL assays (pIC50 = 8.37 and 8.46)\nthan compound 1 (7.80 and 7.12). It also had an improved\nbioavailability in rat (AUC = 272 ng 3 h/mL for 122 and 16\nng 3 h/mL for 1) as well as improved hERG and QTc properties\n(hERG pIC50 = 4.7, QTc = 1.2% for 122 and hERG pIC50 =\n5.7, QTc = 9.4% for 1)."
+            },
+            {
+              "endpoint": "HIV-1 antiviral potency, PBL assay",
+              "value_before": "7.12",
+              "value_after": "8.46",
+              "units": "pIC50",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose"
+            },
+            {
+              "endpoint": "rat oral exposure",
+              "value_before": "16",
+              "value_after": "272",
+              "units": "ng 3 h/mL (AUC, as printed)",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "The unit prints as 'ng 3 h/mL' throughout this packet, where the 3 is a surviving multiplication sign - the paper means ng*h/mL. Recorded as printed per rule 9c-bis rather than silently corrected; the direction and the 17-fold ratio are unaffected."
+            },
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": "5.7",
+              "value_after": "4.7",
+              "units": "pIC50",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Lower is better here: the stated objective is to tune the hERG interaction OUT, so a falling pIC50 is the success. This is the rule-9c case where desired_direction cannot be read off the endpoint."
+            },
+            {
+              "endpoint": "guinea pig in vivo QTc prolongation",
+              "value_before": "9.4",
+              "value_after": "1.2",
+              "units": "% QTc",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "The authors' own threshold for 'active' is QTc > 5% at a 10 mg/kg dose, so 1 is active and 122 is not; that is a pre-specified threshold under rule 8b, not a result read backwards."
+            }
+          ],
+          "intent_pair_link_quote": "We present extensive potency, hERG, and pharmacokinetics\nSAR resulting in a conversion of the lead compound 1 into a\n\n \n\nclinical molecule 122.",
+          "mechanism_quote": "Remarkably minor, nonintuitive mod-\niﬁcations, such as m-F substitution in the central ring and\nhalogen and sulfonamide substitutions in the benzylic acid,\nresulted in a major diﬀerentiation of potency, PK, and hERG\ninhibition between these compounds.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The change is given only at the level the authors state it - a meta-fluoro substitution in the central ring plus halogen and sulfonamide substitutions in the benzylic acid - because the tables that would resolve it compound by compound are gone. The intermediate steps are ep15 (the central-ring m-F, giving 86), ep16 (the halogen pattern, giving 108) and ep17 (the N-sulfonamide substituent, giving 122). ALSO: compound_labels spells this compound '122, GSK-163929' and the checker derives no bare '122' stem from it, so the naming test here is carried by the parent label '1'; the only place in paper_text where the label's own spelling appears is the abstract's 'resulting in\ndiscovery of clinical compound 122 (GSK163929).'"
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep1",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "unclear",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "ambiguous": true,
+      "alternative": "A second reader could attach the section's prior-knowledge statement about linker length as the episode's hypothesis and call this author_stated_intent; I read the linker-length preference as being about a different variable from the nitrogen's position, so it supports no intention for THIS change.",
+      "note": "ALL THREE REASONING LEVELS ARE NULL, and that is the finding. The paper says what was changed - the nitrogen formally migrates from the tropane bridgehead into the linker - and what happened, but gives no reason for making the change. The nearby sentence 'Our previous work demonstrated\npreference for a two- over three-carbon linker in this series.13,23' is prior knowledge about linker LENGTH, a different variable, so under rule 3b it does not stand as this episode's hypothesis. Compound 4 is the exo isomer of the same change and is explicitly marked 'data not shown'; it is also ABSENT FROM compound_labels, so no pair could be recorded for it even had there been data.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "3",
+          "change_quote": "Analogues 3 and 4 (exo, data not shown), which feature a formal\nmigration of nitrogen from tropane bridgehead to the linker,\nwere less potent than 1 (Table 2, Figure 1).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Stated only as 'less potent than 1'; Table 2, which held the values, is absent from the packet, so no number can be recorded."
+            }
+          ],
+          "intent_pair_link_quote": "Analogues 3 and 4 (exo, data not shown), which feature a formal\nmigration of nitrogen from tropane bridgehead to the linker,\nwere less potent than 1 (Table 2, Figure 1).",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "Compound 4, the exo isomer of the same modification, cannot be recorded: it has no compound_labels entry and its data are explicitly not shown."
+        }
+      ],
+      "no_change_reason": "THE PAPER STATES NO REASONING FOR THIS CHANGE, which is why all three levels are null while a pair is still recorded. The authors describe the modification (the nitrogen formally migrates from the tropane bridgehead into the linker) and its result (less potent than 1), and nothing else: no objective, no hypothesis and no strategy is attributed to it anywhere in the text. The nearest candidate, the prior-knowledge statement about two- versus three-carbon linkers, is about a different variable and rule 3b forbids promoting it. Rule 10b lists 'a molecular comparison with no stated design intention' as a record worth having, and this is one."
+    },
+    {
+      "episode_id": "doc_57816__ep2",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "A basic amine is a well-established structural requirement for ligands of this receptor, so a derivative that removes the basicity at that position would be expected to lose potency.",
+        "quote": "Low potency of\namide 5 can be rationalized by the now well-established structural\nrequirement for the basic amine moiety in CCR5 ligands.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "hypothesis_role": "post_hoc_explanation",
+      "pair_changes": [],
+      "no_change_reason": "Rule 4e's fourth row. The authors state a real mechanistic argument - compound 5's low potency is explained by the established requirement for a basic amine in CCR5 ligands - but they never name what 5 is a derivative OF. Table 2, which would have shown 5 beside its parent, is absent from the packet, and the only other statement about 5 is a synthetic one ('Analogue 5 was synthesized from acid 13, which was derived from 11 and amine 14'), which rule 4e's own warning about synthetic precursors forbids me from reading as a design parent. One compound, no directed pair. The reasoning is preserved at hypothesis level because it is the content worth having here."
+    },
+    {
+      "episode_id": "doc_57816__ep3",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "An electron-withdrawing group next to the bridgehead nitrogen lowers that nitrogen's basicity far enough to cost potency - a calculated pKa of 6.37 against 10.73 for the parent.",
+        "quote": "Similarly, poor potency of 6 can be attributed to low pKa of\nthe bridgehead nitrogen (pKa = 6.37 for 6 vs 10.73 for 2,\ncalculated with ACD, version 11, software) due to the electron\nwithdrawing effect of neighboring ketone (Table 2).",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "model",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "hypothesis_role": "post_hoc_explanation",
+      "ambiguous": true,
+      "alternative": "basis is recorded as 'model' because the argument rests on a pKa computed with ACD software rather than a measurement or a structure; a second reader could call this sar_only on the grounds that 'model' is meant for structural models such as docking.",
+      "note": "Kept at the strength the authors used: the potency loss 'can be attributed to' the low pKa, which is an attribution, not a demonstration, and the pKa itself is calculated, not measured (rule 9f). The two pKa values are the only quantities this episode supplies; Table 2's potency values are absent with the table.",
+      "pair_changes": [
+        {
+          "before": "2",
+          "after": "6",
+          "change_quote": "Similarly, poor potency of 6 can be attributed to low pKa of\nthe bridgehead nitrogen (pKa = 6.37 for 6 vs 10.73 for 2,\ncalculated with ACD, version 11, software) due to the electron\nwithdrawing effect of neighboring ketone (Table 2).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "calculated pKa of the bridgehead nitrogen",
+              "value_before": "10.73",
+              "value_after": "6.37",
+              "units": "pKa units",
+              "observed_direction": "decrease",
+              "desired_direction": "unchanged",
+              "objective_met": null,
+              "source": "prose",
+              "note": "Calculated with ACD version 11, not measured. desired_direction is 'unchanged' because the authors wanted the basic nitrogen preserved, not altered - this is the quantity the change was NOT meant to move, and the loss of potency is what it cost."
+            },
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Stated only as 'poor potency of 6'; Table 2 is absent from the packet."
+            }
+          ],
+          "intent_pair_link_quote": "Similarly, poor potency of 6 can be attributed to low pKa of\nthe bridgehead nitrogen (pKa = 6.37 for 6 vs 10.73 for 2,\ncalculated with ACD, version 11, software) due to the electron\nwithdrawing effect of neighboring ketone (Table 2).",
+          "mechanism_quote": "Similarly, poor potency of 6 can be attributed to low pKa of\nthe bridgehead nitrogen (pKa = 6.37 for 6 vs 10.73 for 2,\ncalculated with ACD, version 11, software) due to the electron\nwithdrawing effect of neighboring ketone (Table 2).",
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression"
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep4",
+      "objective": {
+        "text": "Find out what the lead's fused heteroaromatic unit contributes to CCR5 binding and antiviral activity.",
+        "quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "note": "A clean probe episode: stated objective, named parent, three analogues, and an unambiguous negative result that the authors turn into a decision - 'On the basis of these data, a conclusion was made that the\nbenzimidazole moiety was preferred in our series.' The identity of the three replacement aromatics is not recoverable; Figure 2 and Table 3 both carry it and neither is in the packet.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "17",
+          "change_quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "CCR5 binding and HIV-1 antiviral activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'virtually inactive in both CCR5 binding and the antiviral assay'; Table 3 is absent, so no value can be recorded. Quote: Analogues 17\u000119 were found to be virtually inactive in both\nCCR5 binding and the antiviral assay (Table 3)."
+            }
+          ],
+          "intent_pair_link_quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": null
+        },
+        {
+          "before": "1",
+          "after": "18",
+          "change_quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "CCR5 binding and HIV-1 antiviral activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'virtually inactive in both CCR5 binding and the antiviral assay'; Table 3 is absent, so no value can be recorded. Quote: Analogues 17\u000119 were found to be virtually inactive in both\nCCR5 binding and the antiviral assay (Table 3)."
+            }
+          ],
+          "intent_pair_link_quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Compound 18 is named only in the second sentence of the quoted span; in the first it falls inside the range '17[control byte]19', whose en dash did not survive the PDF conversion, so the label does not occur there as a token. Quoted verbatim with the control byte in place, per rule 5."
+        },
+        {
+          "before": "1",
+          "after": "19",
+          "change_quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "CCR5 binding and HIV-1 antiviral activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'virtually inactive in both CCR5 binding and the antiviral assay'; Table 3 is absent, so no value can be recorded. Quote: Analogues 17\u000119 were found to be virtually inactive in both\nCCR5 binding and the antiviral assay (Table 3)."
+            }
+          ],
+          "intent_pair_link_quote": "We probed the consequences\nof replacing benzimidazole moiety in 1 with other aromatic\nmoieties, using ligands 17\u000119.\nCompounds 17 and 18 were synthesized using known chemis-",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": null
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep5",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "A moiety found in an approved antagonist of the same receptor might be expected to work in this series too; the authors record that they were surprised when it did not.",
+        "quote": "Inhibitor 24 incorporates the (3-exo)-3-[3-methyl-5-(1-\nmethylethyl)-4H-1,2,4-triazol-4-yl]-8-azabicyclo[3.2.1]octane\nmoiety also found in maraviroc, and we were surprised to ﬁnd 24\nto be essentially inactive (Table 4).",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "hypothesis_role": "prior_knowledge_applied",
+      "note": "The expectation is recorded only through the authors' 'we were surprised to find 24 to be essentially inactive', which is why hypothesis is written as an expectation they report rather than one they state in advance, and why intent_class is author_interpretation. The inference they draw is hedged twice - 'may suggest ... may interact' - and is kept at that strength under rule 9f. PACKET NOTE: compound_labels contains FOUR labels for these two compounds - 'Table 4, 24', 'Table 4, 25', 'Table 5, 24' and 'Table 5, 25' - because 24 and 25 appear in both tables; there is no bare '24' or '25'. The Table 4 spellings are used here because the quoted sentence cites Table 4.",
+      "pair_changes": [
+        {
+          "before": "Table 4, 25",
+          "after": "Table 4, 24",
+          "change_quote": "Inhibitor 24 incorporates the (3-exo)-3-[3-methyl-5-(1-\nmethylethyl)-4H-1,2,4-triazol-4-yl]-8-azabicyclo[3.2.1]octane\nmoiety also found in maraviroc, and we were surprised to ﬁnd 24\nto be essentially inactive (Table 4). ... A comparison with much\nmore potent exo-benzimidazole 25 may suggest that compounds\nin our series may interact with CCR5 in a diﬀerent binding mode\nthan maraviroc.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "24 'essentially inactive' against 'much more potent' 25; Tables 4 and 5 are both absent, so neither value survives."
+            }
+          ],
+          "intent_pair_link_quote": "A comparison with much\nmore potent exo-benzimidazole 25 may suggest that compounds\nin our series may interact with CCR5 in a diﬀerent binding mode\nthan maraviroc.",
+          "mechanism_quote": "A comparison with much\nmore potent exo-benzimidazole 25 may suggest that compounds\nin our series may interact with CCR5 in a diﬀerent binding mode\nthan maraviroc.",
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "The authors set 24 against 25 themselves ('A comparison with much more potent exo-benzimidazole 25'), which is what makes 25 the comparator rather than an inference of mine."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep6",
+      "objective": {
+        "text": "Establish how substitution on the lead's fused heteroaromatic unit affects antiviral potency.",
+        "quote": "We examined the\ninfluence of benzimidazole substitutions in analogues 24\u000134."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "pair_changes": [],
+      "no_change_reason": "Rule 4e's fourth row, and the single largest loss on this paper. ELEVEN compounds are in scope (24 to 34) and the authors even classify each one's modification - 'Modiﬁcations of 2- benzimidazole moiety by truncation\n(25), homologation (34), isosteric or heteroatom sub-\n\n \n\nstitution (24, 26, 28), and aromatic ring substitutions\n(29\u000131) were found to be deleterious to anti-HIV potency\n(Table 5).' - but they identify NO common parent for the series, and Table 5, which carried the parent column and every value, is absent from the packet. The unmodified comparator is almost certainly the lead 1, whose heteroaromatic unit is what is being substituted, but 'almost certainly' is structural inference, which rule 4e's prohibition rules out as evidence of direction. On top of that, four of the eleven (27, 30, 32, 33) are never named anywhere in paper_text outside the fused range '24[control byte]34', so they could not have been pair sides in any case. Compounds 24 and 25 are recorded in ep5, where the authors DO supply a comparator for them."
+    },
+    {
+      "episode_id": "doc_57816__ep7",
+      "objective": {
+        "text": "Test the apparent preference for the bridged bicyclic amine in this ligand class by changing its ring size and its fusion.",
+        "quote": "We probed the apparent\npreference for tropane moiety in CCR5 analogues by syn-\nthesizing both the expanded ring size oxo analogue 48 and\nfused 5\u00013 ring analogue 49 (Figure 4).23,26"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "pair_changes": [],
+      "no_change_reason": "Two pairs lost to the packet, not to the paper. The objective is stated, the two analogues are named in prose, and the result is quantified in prose rather than in a table - 'Both compounds\nwere found to be essentially inactive (pIC50 CCR5 binding\nassay 125I-[MIP-1β] of <5.50 and 5.47; HOS pIC50 of 5.05\nand 6.00, respectively).' - but compounds 48 and 49 ARE ABSENT FROM compound_labels, so rule 6 forbids either of them as a pair side. The parent is also unnamed ('the tropane moiety in CCR5 analogues'), so even with the labels the pairs would have needed a comparator. Recorded here so the values are not lost: this is also a rule-8c sentence, two values against two compounds in each of two endpoints, with the order reading giving 48 = <5.50 and 5.05 and 49 = 5.47 and 6.00, uncorroborated."
+    },
+    {
+      "episode_id": "doc_57816__ep8",
+      "objective": {
+        "text": "Lower the hERG affinity of the lead and of its meta-fluorinated analogue.",
+        "quote": "Compounds 51 and 52 were designed to\nprobe whether affinity to hERG21 could be decreased with\ncarboxylic acid moieties in 2 and its m-F-phenyl analogue 50."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Introduce an ionisable, more polar group, following the known link between higher polarity and weaker hERG inhibition.",
+        "quote": "Compounds 51 and 52 were designed to\nprobe whether affinity to hERG21 could be decreased with\ncarboxylic acid moieties in 2 and its m-F-phenyl analogue 50.",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "A textbook rule-8c construct without the word 'respectively': two compounds are introduced against two parents in one clause and the mapping rests entirely on order. Both pairs carry assignment_by_order, order_counts [2, 2] and ambiguous: true, because nothing in the packet corroborates the order. The episode is the first of four that pursue the same polarity idea (ep8, ep9, ep10, ep11) and reach the same wall; the authors state the conclusion themselves at the end of ep11.",
+      "pair_changes": [
+        {
+          "before": "2",
+          "after": "51",
+          "change_quote": "Compounds 51 and 52 were designed to\nprobe whether affinity to hERG21 could be decreased with\ncarboxylic acid moieties in 2 and its m-F-phenyl analogue 50.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'both 51 and 52 were inactive in hERG inhibition assay', against a parent 50 that was 'a moderate hERG inhibitor'. No values: Table 6 is absent."
+            },
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "unchanged",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'maintained similar potency to 50 in the antiviral assay'."
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'51 had poor MDCK permeability and 52 was not bioavailable, likely because of its low absorption and/or high rat in vivo clearance' - the authors' own causal account is hedged with 'likely' and is kept so."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 51 and 52 were designed to\nprobe whether affinity to hERG21 could be decreased with\ncarboxylic acid moieties in 2 and its m-F-phenyl analogue 50.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "NONE AVAILABLE. The sentence maps two new compounds onto two parents by order alone and nothing else in the packet fixes it: Table 6, which would have shown each new compound beside its parent, is absent, and so are the structures. The only follow-up sentence, 'While the latter turned out to be a moderate hERG inhibitor,\nboth 51 and 52 were inactive in hERG inhibition assay and\nmaintained similar potency to 50 in the antiviral assay. However,\nwe found out that 51 had poor MDCK permeability and 52 was\nnot bioavailable, likely because of its low absorption and/or high\nrat in vivo clearance (Table 6).', distinguishes the two new compounds from each other but does not say which parent either came from.",
+          "ambiguous": true,
+          "alternative": "The order mapping may be the other way round - 2 to 52 and 50 to 51 - and nothing in the packet decides it."
+        },
+        {
+          "before": "50",
+          "after": "52",
+          "change_quote": "Compounds 51 and 52 were designed to\nprobe whether affinity to hERG21 could be decreased with\ncarboxylic acid moieties in 2 and its m-F-phenyl analogue 50.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'both 51 and 52 were inactive in hERG inhibition assay', against a parent 50 that was 'a moderate hERG inhibitor'. No values: Table 6 is absent."
+            },
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "unchanged",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'maintained similar potency to 50 in the antiviral assay'."
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'51 had poor MDCK permeability and 52 was not bioavailable, likely because of its low absorption and/or high rat in vivo clearance' - the authors' own causal account is hedged with 'likely' and is kept so."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 51 and 52 were designed to\nprobe whether affinity to hERG21 could be decreased with\ncarboxylic acid moieties in 2 and its m-F-phenyl analogue 50.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "NONE AVAILABLE. The sentence maps two new compounds onto two parents by order alone and nothing else in the packet fixes it: Table 6, which would have shown each new compound beside its parent, is absent, and so are the structures. The only follow-up sentence, 'While the latter turned out to be a moderate hERG inhibitor,\nboth 51 and 52 were inactive in hERG inhibition assay and\nmaintained similar potency to 50 in the antiviral assay. However,\nwe found out that 51 had poor MDCK permeability and 52 was\nnot bioavailable, likely because of its low absorption and/or high\nrat in vivo clearance (Table 6).', distinguishes the two new compounds from each other but does not say which parent either came from.",
+          "ambiguous": true,
+          "alternative": "The order mapping may be the other way round - 2 to 52 and 50 to 51 - and nothing in the packet decides it."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep9",
+      "objective": {
+        "text": "Improve hERG and pharmacokinetic properties together, starting from the lead.",
+        "quote": "Compounds 53 and 54, analogues of benzoic acid derivative 1,\nwere also designed to probe whether adding the carboxylate\nmoiety would be beneﬁcial to optimizing both hERG and PK\n(Table 7)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Add an ionisable acidic centre to the lead, the same polarity tactic applied one scaffold over.",
+        "quote": "Compounds 53 and 54, analogues of benzoic acid derivative 1,\nwere also designed to probe whether adding the carboxylate\nmoiety would be beneﬁcial to optimizing both hERG and PK\n(Table 7).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "Unlike ep8 this sentence names the parent outright ('analogues of benzoic acid derivative 1') and gives two children to one parent, so no order problem arises.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "53",
+          "change_quote": "Compounds 53 and 54, analogues of benzoic acid derivative 1,\nwere also designed to probe whether adding the carboxylate\nmoiety would be beneﬁcial to optimizing both hERG and PK\n(Table 7).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'These compounds were, however, inactive in the hERG patch-clamp assay.'"
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Similar to 51 and 52, compounds 53 and 54 were\nnot permeable in MDCK or bioavailable in the rat PK model."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 53 and 54, analogues of benzoic acid derivative 1,\nwere also designed to probe whether adding the carboxylate\nmoiety would be beneﬁcial to optimizing both hERG and PK\n(Table 7).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression"
+        },
+        {
+          "before": "1",
+          "after": "54",
+          "change_quote": "Compounds 53 and 54, analogues of benzoic acid derivative 1,\nwere also designed to probe whether adding the carboxylate\nmoiety would be beneﬁcial to optimizing both hERG and PK\n(Table 7).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'These compounds were, however, inactive in the hERG patch-clamp assay.'"
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Similar to 51 and 52, compounds 53 and 54 were\nnot permeable in MDCK or bioavailable in the rat PK model."
+            },
+            {
+              "endpoint": "guinea pig in vivo QTc prolongation",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'54 caused no QTc prolongation in the guinea pig model' - stated for 54 only."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 53 and 54, analogues of benzoic acid derivative 1,\nwere also designed to probe whether adding the carboxylate\nmoiety would be beneﬁcial to optimizing both hERG and PK\n(Table 7).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression"
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep10",
+      "objective": {
+        "text": "Modulate the polarity and absorption of this class further.",
+        "quote": "Further eﬀorts to modulate compound polarity and absorp-\ntion were attempted with tetrazole and acylsulfonamide bio-\nisosteres 55 and 56."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "pair_changes": [],
+      "no_change_reason": "Rule 4e's fourth row again. Two compounds, a stated objective, and NO parent: 55 and 56 are called bioisosteres but the paper never says bioisosteres of which compound, and Table 8 is absent. The outcome is also stated only relatively - 'Both compounds maintained their anti-\nviral potency with respect to other derivatives in this class but' - with no comparator named. This is also a two-against-two order construct ('tetrazole and acylsulfonamide bioisosteres 55 and 56'), but it maps group names onto compounds rather than parents onto children, and with no pair recorded it carries no weight."
+    },
+    {
+      "episode_id": "doc_57816__ep11",
+      "objective": {
+        "text": "Keep the polarity benefit of the acid while recovering membrane permeability and oral exposure.",
+        "quote": "Compounds 60\u000163 were designed as mimetics of acid 54."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Replace the acidic centre of the parent with groups that mimic it.",
+        "quote": "Compounds 60\u000163 were designed as mimetics of acid 54.",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "pair_basis is stated_series, not explicit: the parent 54 is named outright and so is the series objective, but no sentence names an individual pair together with its change. Compound 61 IS IN compound_labels YET CANNOT BE RECORDED - it appears nowhere in paper_text except inside the fused range '60[control byte]63', so no quote can name it and rule 2 cannot be met. One pair lost that way. The authors close the whole acid/bioisostere line of work here, and at their own strength: 'Results in this group of compounds strongly suggest that\nwhile acids or acid bioisosteres maintain the antiviral potency\n\nand exhibit acceptable hERG/QTc proﬁle, these compounds\nhave poor membrane permeability and/or high in vivo\nclearance.'",
+      "pair_changes": [
+        {
+          "before": "54",
+          "after": "60",
+          "change_quote": "Compounds 60\u000163 were designed as mimetics of acid 54. ... These compounds had acceptable hERG properties, but perme-\nability and/or bioavailability in rat PK was still an issue for this\nclass, as exempliﬁed by the tetrazolebenzoic acid derivative 60\n(Table 9).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'These compounds had acceptable hERG properties'."
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "These compounds had acceptable hERG properties, but perme-\nability and/or bioavailability in rat PK was still an issue for this\nclass, as exempliﬁed by the tetrazolebenzoic acid derivative 60\n(Table 9)."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 60\u000163 were designed as mimetics of acid 54.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": null
+        },
+        {
+          "before": "54",
+          "after": "62",
+          "change_quote": "Compounds 60\u000163 were designed as mimetics of acid 54. ... The synthesis of 62 can be accomplished by reacting 58 and\nacid 66, which was obtained in several routine steps (Figure 6).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'These compounds had acceptable hERG properties'."
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "These compounds had acceptable hERG properties, but perme-\nability and/or bioavailability in rat PK was still an issue for this\nclass, as exempliﬁed by the tetrazolebenzoic acid derivative 60\n(Table 9)."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 60\u000163 were designed as mimetics of acid 54.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Named outside the fused range only in the synthesis sentence, which is why that span is joined to the design sentence."
+        },
+        {
+          "before": "54",
+          "after": "63",
+          "change_quote": "Compounds 60\u000163 were designed as mimetics of acid 54.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'These compounds had acceptable hERG properties'."
+            },
+            {
+              "endpoint": "MDCK permeability / rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "These compounds had acceptable hERG properties, but perme-\nability and/or bioavailability in rat PK was still an issue for this\nclass, as exempliﬁed by the tetrazolebenzoic acid derivative 60\n(Table 9)."
+            }
+          ],
+          "intent_pair_link_quote": "Compounds 60\u000163 were designed as mimetics of acid 54.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Named only at the closing end of the fused range '60[control byte]63'; the checker's label test reaches it there because the control byte is not a word character."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep12",
+      "objective": {
+        "text": "Find a substituent that modulates hERG and pharmacokinetics without the permeability penalty the acids carried.",
+        "quote": "Amide, sulfonamide, alcohol, and ester derivatives in 67\u000170\nwere also examined as potential hERG and PK modulators\n(Table 10)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "pair_changes": [],
+      "no_change_reason": "No parent is named for 67 to 70 and Table 10 is absent, so rule 4e's fourth row applies and no pair is directed. THE REASON THIS EPISODE IS WORTH KEEPING IS A RULE-8C DEMONSTRATION: the introducing sentence lists four classes against the range 67 to 70 - 'Amide, sulfonamide, alcohol, and ester derivatives in 67\u000170\nwere also examined as potential hERG and PK modulators\n(Table 10).' - and the order reading of it gives 67 = amide, 68 = sulfonamide, 69 = alcohol, 70 = ester. THAT READING IS WRONG, and the paper itself refutes it two sentences later: 'The alcohol 67 and ester 68 were highly permeable\nand bioavailable in rat PK. However, both compounds were also\nmoderately active in hERG. In addition, 68 was active (QTc =\n7.2%) in the guinea pig model. On the other hand, sulfonamide\n70 and to some degree amide 69 had low hERG pIC50, leading to\nfurther eﬀorts to optimize the sulfonamide series.', which fixes 67 = alcohol, 68 = ester, 69 = amide, 70 = sulfonamide. The counts balance four against four, so rule 8c would not even have required ambiguous: true. An extractor who trusted the balanced list would have mis-assigned all four compounds. The episode does carry a real decision - the sulfonamide's low hERG activity is what sends the programme into ep13 and everything after it."
+    },
+    {
+      "episode_id": "doc_57816__ep13",
+      "objective": {
+        "text": "Optimise the sulfonamide series, which the preceding round had selected on hERG grounds.",
+        "quote": "The alcohol 67 and ester 68 were highly permeable\nand bioavailable in rat PK. However, both compounds were also\nmoderately active in hERG. In addition, 68 was active (QTc =\n7.2%) in the guinea pig model. On the other hand, sulfonamide\n70 and to some degree amide 69 had low hERG pIC50, leading to\nfurther eﬀorts to optimize the sulfonamide series."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Move the sulfonamide around the ring to find which position gives the best balance of potency and exposure.",
+        "quote": "comparison of properties associated with o-, m-, and p-sulfon-\namide isomers 71, 70, and 72 reveals that 70 has the best overall\nprofile, with 71 being relatively less potent and 72 found not to\nbe bioavailable in the rat PK model (Table 11).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "direction_basis is undirected_comparison on both pairs: these are three positional isomers set against each other, and the paper never calls any of them a modification of another. 70 is the `before` side because it is the isomer the authors judge best and carry forward, not because it is a parent.",
+      "pair_changes": [
+        {
+          "before": "70",
+          "after": "71",
+          "change_quote": "comparison of properties associated with o-, m-, and p-sulfon-\namide isomers 71, 70, and 72 reveals that 70 has the best overall\nprofile, with 71 being relatively less potent and 72 found not to\nbe bioavailable in the rat PK model (Table 11).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'71 being relatively less potent'; no values, Table 11 is absent."
+            }
+          ],
+          "intent_pair_link_quote": "comparison of properties associated with o-, m-, and p-sulfon-\namide isomers 71, 70, and 72 reveals that 70 has the best overall\nprofile, with 71 being relatively less potent and 72 found not to\nbe bioavailable in the rat PK model (Table 11).",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "assignment_by_order": true,
+          "order_counts": [
+            3,
+            3
+          ],
+          "order_corroboration": "Three position descriptors against three compounds, counts balanced, but the compounds are listed OUT OF NUMERICAL ORDER (71, 70, 72) which is itself the trap: taken as printed the mapping is 71 = ortho, 70 = meta, 72 = para. Nothing independent corroborates it - Table 11 is absent - though it is consistent with 70 being the compound carried forward and with the campaign ending on meta substitution.",
+          "ambiguous": true,
+          "alternative": "A reader who assumed the descriptors map onto the compounds in numerical order rather than as printed would get 70 = ortho, 71 = meta, 72 = para, inverting which isomer the programme kept."
+        },
+        {
+          "before": "70",
+          "after": "72",
+          "change_quote": "comparison of properties associated with o-, m-, and p-sulfon-\namide isomers 71, 70, and 72 reveals that 70 has the best overall\nprofile, with 71 being relatively less potent and 72 found not to\nbe bioavailable in the rat PK model (Table 11).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'72 found not to be bioavailable in the rat PK model'."
+            }
+          ],
+          "intent_pair_link_quote": "comparison of properties associated with o-, m-, and p-sulfon-\namide isomers 71, 70, and 72 reveals that 70 has the best overall\nprofile, with 71 being relatively less potent and 72 found not to\nbe bioavailable in the rat PK model (Table 11).",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "assignment_by_order": true,
+          "order_counts": [
+            3,
+            3
+          ],
+          "order_corroboration": "Three position descriptors against three compounds, counts balanced, but the compounds are listed OUT OF NUMERICAL ORDER (71, 70, 72) which is itself the trap: taken as printed the mapping is 71 = ortho, 70 = meta, 72 = para. Nothing independent corroborates it - Table 11 is absent - though it is consistent with 70 being the compound carried forward and with the campaign ending on meta substitution.",
+          "ambiguous": true,
+          "alternative": "A reader who assumed the descriptors map onto the compounds in numerical order rather than as printed would get 70 = ortho, 71 = meta, 72 = para, inverting which isomer the programme kept."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep14",
+      "objective": {
+        "text": "Improve membrane permeability in the sulfonamide series without reintroducing hERG activity.",
+        "quote": "While\nthe MDCK permeability was improved in secondary and tertiary\nsulfonamides, 74 was also moderately potent in the hERG patch-\nclamp assay, leading to discontinuation of the tertiary sulfonam-\nide motif-containing series. On the other hand, we decided to\nfurther pursue the secondary sulfonamide motif in 73 because of\nits promising properties."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Substitute the sulfonamide nitrogen, once and then twice, starting from the best positional isomer.",
+        "quote": "explored the sulfonamide motif 70 by synthesizing the secondary\nand tertiary sulfonamide analogues 73 and 74 (Table 12).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "The paper's pivotal decision. Both branches of it are recorded: the tertiary sulfonamide is discontinued for hERG activity and the secondary one is pursued, and the abstract names that motif as 'The pivotal structural motif enabling this transition'.",
+      "pair_changes": [
+        {
+          "before": "70",
+          "after": "73",
+          "change_quote": "explored the sulfonamide motif 70 by synthesizing the secondary\nand tertiary sulfonamide analogues 73 and 74 (Table 12).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "MDCK permeability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'the MDCK permeability was improved in secondary and tertiary sulfonamides'; Table 12 is absent."
+            },
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "prose",
+              "note": "No hERG statement is made about 73 specifically; the authors describe its properties only as 'promising'. Left at unchanged with objective_met null rather than inferred."
+            }
+          ],
+          "intent_pair_link_quote": "explored the sulfonamide motif 70 by synthesizing the secondary\nand tertiary sulfonamide analogues 73 and 74 (Table 12).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Two descriptors against two compounds, counts balanced, AND CORROBORATED TWICE by the paper itself: '74 was also moderately potent in the hERG patch-clamp assay, leading to discontinuation of the tertiary sulfonamide motif-containing series' and 'we decided to further pursue the secondary sulfonamide motif in 73'. So 73 = secondary and 74 = tertiary are confirmed independently of the list order. This is the contrast case to ep12, where the same construct was equally balanced and the order reading was wrong.",
+          "note": "The secondary sulfonamide of the pair; the assignment is corroborated, not assumed."
+        },
+        {
+          "before": "70",
+          "after": "74",
+          "change_quote": "explored the sulfonamide motif 70 by synthesizing the secondary\nand tertiary sulfonamide analogues 73 and 74 (Table 12).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "MDCK permeability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'the MDCK permeability was improved in secondary and tertiary sulfonamides'; Table 12 is absent."
+            },
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'74 was also moderately potent in the hERG patch-clamp assay, leading to discontinuation of the tertiary sulfonamide motif-containing series' - the liability that ended this branch."
+            }
+          ],
+          "intent_pair_link_quote": "explored the sulfonamide motif 70 by synthesizing the secondary\nand tertiary sulfonamide analogues 73 and 74 (Table 12).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Two descriptors against two compounds, counts balanced, AND CORROBORATED TWICE by the paper itself: '74 was also moderately potent in the hERG patch-clamp assay, leading to discontinuation of the tertiary sulfonamide motif-containing series' and 'we decided to further pursue the secondary sulfonamide motif in 73'. So 73 = secondary and 74 = tertiary are confirmed independently of the list order. This is the contrast case to ep12, where the same construct was equally balanced and the order reading was wrong.",
+          "note": "The tertiary sulfonamide of the pair; the assignment is corroborated, not assumed."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep15",
+      "objective": {
+        "text": "Optimise the substitution pattern on the central aromatic ring.",
+        "quote": "next attempted to\noptimize the aromatic ring substitution pattern by synthesizing\n75\u000180 (Table 13) and 81\u0001105 (Table 14, Figure 7).24,25"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "ambiguous": true,
+      "alternative": "The design parent of 86 is more likely the secondary sulfonamide 73 that ep14 selected than the lead 1; the paper sets 86 against 1 for exposure and hERG but never states which compound 86 was made from, so a second reader could decline to direct the 1-to-86 pair at all.",
+      "note": "THIRTY-ONE COMPOUNDS, TWO PAIRS. The objective is stated and the series are named (75 to 80 in Table 13, 81 to 105 in Table 14) but NO PARENT IS IDENTIFIED for either series, so rule 4e's fourth row applies to the series as a whole; Tables 13, 14 and 15 are all absent. What survives is two comparisons the authors make explicitly in prose, both involving 86, plus a fragment of Table 15 that reached the packet as running text (analogue / RAT iv Cl / RAT po DNAUC rows for 81, 86 and 89), which is the only numeric SAR data anywhere in this packet. Compound 81 cannot be paired even so: its substitution is never stated and the prose never names it. The m-Cl compound is unreachable for a different reason - compound_labels fuses it with another compound as the single entry '87, 109', from which no '87' stem is derived, so neither 'm-Cl (87)' nor the later sentence about 109 can name it.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "86",
+          "change_quote": "Most\nsubstitutions were found to be deleterious to anti-HIV potency\nwith the exception of several meta substituents, such as m-F (86),\nm-Cl (87), and m-CH3 (89). In particular, compound 86 was\nmore bioavailable and had lower hERG potency (IC50= 63 μM)\ncompared to 1 (Table 15, Table 1). In contrast, potent methyl\nderivative 89 was less bioavailable than 86, thus favoring further\nuse of the 3-F phenyl substitution (86) in subsequent optimiza-\ntion efforts.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "hERG channel inhibition",
+              "value_before": null,
+              "value_after": "63",
+              "units": "μM (IC50, as printed)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'compound 86 was more bioavailable and had lower hERG potency (IC50= 63 μM) compared to 1'. The endpoint switches unit here - the rest of the paper reports hERG as pIC50 - and no value is given for 1 in this sentence, so value_before is null rather than reconstructed from the Conclusions' pIC50."
+            },
+            {
+              "endpoint": "rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'more bioavailable ... compared to 1'; Table 15's full rows are absent."
+            }
+          ],
+          "intent_pair_link_quote": "Most\nsubstitutions were found to be deleterious to anti-HIV potency\nwith the exception of several meta substituents, such as m-F (86),\nm-Cl (87), and m-CH3 (89). In particular, compound 86 was\nmore bioavailable and had lower hERG potency (IC50= 63 μM)\ncompared to 1 (Table 15, Table 1). In contrast, potent methyl\nderivative 89 was less bioavailable than 86, thus favoring further\nuse of the 3-F phenyl substitution (86) in subsequent optimiza-\ntion efforts.",
+          "decision_type": "property_optimization",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "The authors compare these two directly for exposure and hERG; the Conclusions confirm that the meta-fluoro substitution in the central ring is one of the changes separating the lead from the clinical compound, which is what makes the direction contextual rather than unknown."
+        },
+        {
+          "before": "86",
+          "after": "89",
+          "change_quote": "Most\nsubstitutions were found to be deleterious to anti-HIV potency\nwith the exception of several meta substituents, such as m-F (86),\nm-Cl (87), and m-CH3 (89). In particular, compound 86 was\nmore bioavailable and had lower hERG potency (IC50= 63 μM)\ncompared to 1 (Table 15, Table 1). In contrast, potent methyl\nderivative 89 was less bioavailable than 86, thus favoring further\nuse of the 3-F phenyl substitution (86) in subsequent optimiza-\ntion efforts.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat oral exposure",
+              "value_before": "59",
+              "value_after": "27",
+              "units": "ng 3 h/mL (DNAUC, as printed)",
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 15",
+              "note": "'potent methyl derivative 89 was less bioavailable than 86, thus favoring further use of the 3-F phenyl substitution (86) in subsequent optimization efforts.' The values survive only because three rows of Table 15 reached the packet as running text.",
+              "column": "RAT po DNAUC [ng 3 h/mL]"
+            },
+            {
+              "endpoint": "rat intravenous clearance",
+              "value_before": "26.8",
+              "value_after": "28.3",
+              "units": "mL/(kg 3 min) (as printed)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "annotator_judgement",
+              "source": "table",
+              "table_id": "Table 15",
+              "note": "Read off the surviving Table 15 fragment; the authors make no claim about clearance for this pair, so the basis is mine. The difference is small.",
+              "column": "RAT iv Cl [mL/(kg 3 min)]"
+            }
+          ],
+          "intent_pair_link_quote": "Most\nsubstitutions were found to be deleterious to anti-HIV potency\nwith the exception of several meta substituents, such as m-F (86),\nm-Cl (87), and m-CH3 (89). In particular, compound 86 was\nmore bioavailable and had lower hERG potency (IC50= 63 μM)\ncompared to 1 (Table 15, Table 1). In contrast, potent methyl\nderivative 89 was less bioavailable than 86, thus favoring further\nuse of the 3-F phenyl substitution (86) in subsequent optimiza-\ntion efforts.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "table_ref": "Table 15, rows for 86 and 89",
+          "note": "Two sibling meta-substituted analogues set against each other, neither derived from the other, hence undirected_comparison. This is the decision point that fixes the central-ring substitution for the rest of the campaign. The two PK values come from the surviving fragment of Table 15."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep16",
+      "objective": {
+        "text": "Optimise the halogen substitution pattern on the sulfonamide-bearing aromatic ring.",
+        "quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Keep the central-ring substitution that gave the better oral exposure and the weaker hERG inhibition, and vary the halogen pattern on the other ring.",
+        "quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "pair_basis is stated_series: the parent is named explicitly ('On the basis of 86') and so is the objective, which is exactly rule 4e's second row, but no sentence names an individual pair with its change because Table 16 is absent. THREE OF THE SEVEN MEMBERS ARE UNRECORDABLE: 110, 111 and 113 appear nowhere in paper_text except inside the fused range '108[control byte]114', so no quote can name them and rule 2 cannot be met. A fourth, 109, is unrecordable for the label reason described in ep15 AND because the one sentence that names it has lost all its spaces - 'On the other hand, compounds\n108and109werethemostpotentandbioavailableanaloguesinthis\nsubseries.' - which defeats the checker's label test as well. Four pairs lost, all to the packet.",
+      "pair_changes": [
+        {
+          "before": "86",
+          "after": "108",
+          "change_quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16). ... Compounds 108\u0001114 were synthesized from commercially\navailable mono- and dihalogen-substituted benzoic acids and con-\nverted to sulfonamides as described in Figure 8. ... Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [],
+          "intent_pair_link_quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The member the authors carry forward, 'owing to superior QTc data'. The specific halogen pattern this compound carries is NOT recoverable: Table 16 survives in the packet as its caption alone, 'Table 16. SAR of Halogen Substitution Pattern in the Un-\nsubstituted Sulfonamide Class', with no rows."
+        },
+        {
+          "before": "86",
+          "after": "112",
+          "change_quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16). ... Compounds 108\u0001114 were synthesized from commercially\navailable mono- and dihalogen-substituted benzoic acids and con-\nverted to sulfonamides as described in Figure 8. ... Inhibitor 112 was\nhighly bioavailable in the rat PK model, but its antiviral potency was\nsubstantially lower than that of 108.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'Inhibitor 112 was highly bioavailable in the rat PK model'."
+            },
+            {
+              "endpoint": "HIV-1 antiviral potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'its antiviral potency was substantially lower than that of 108' - stated against 108, not against the parent 86."
+            }
+          ],
+          "intent_pair_link_quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The only member with a stated individual result; the authors contrast it with 108 in the same sentence, a potency-versus-exposure trade-off. The specific halogen pattern this compound carries is NOT recoverable: Table 16 survives in the packet as its caption alone, 'Table 16. SAR of Halogen Substitution Pattern in the Un-\nsubstituted Sulfonamide Class', with no rows."
+        },
+        {
+          "before": "86",
+          "after": "114",
+          "change_quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16). ... Compounds 108\u0001114 were synthesized from commercially\navailable mono- and dihalogen-substituted benzoic acids and con-\nverted to sulfonamides as described in Figure 8.",
+          "pair_evidence": "series_member",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [],
+          "intent_pair_link_quote": "On the basis of 86, we\noptimized the halogen substitution pattern in the sulfonamide-\nsubstituted aromatic ring (Table 16).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Named only at the closing end of the range '108[control byte]114'; no individual result is stated for it anywhere. The specific halogen pattern this compound carries is NOT recoverable: Table 16 survives in the packet as its caption alone, 'Table 16. SAR of Halogen Substitution Pattern in the Un-\nsubstituted Sulfonamide Class', with no rows."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep17",
+      "objective": {
+        "text": "Find an N-substituent on the sulfonamide that gives acceptable oral exposure across species while keeping the QTc profile that selected this halogen pattern.",
+        "quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Hold the halogen pattern that gave the better QTc result and vary the substituent on the sulfonamide nitrogen.",
+        "quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "The round that produced the clinical compound. Parent 108 is named explicitly, so pair_basis is stated_series. TWO DISTINCT RULE-8C CONSTRUCTS SIT IN ADJACENT SENTENCES and they behave differently: 'cycloalkyl and propyl derivatives 116, 119, and 121' is TWO against THREE, so the individual assignment is undeterminable and ambiguous: true is mandatory, while 'trifluoroethyl and methyl derivatives 120 and 122' is two against two and resolves by order. Compound 118 is in compound_labels but appears nowhere in paper_text, so whether it belongs to this series cannot be established and no pair is recorded for it.",
+      "pair_changes": [
+        {
+          "before": "108",
+          "after": "116",
+          "change_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17). ... Ethyl derivatve 117 had borderline QTc property, while\ncycloalkyl and propyl derivatives 116, 119, and 121 had low to ... moderate rat and/or dog bioavailabilities, excluding these com-\npounds from further consideration.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat and dog oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'low to moderate rat and/or dog bioavailabilities, excluding these compounds from further consideration' - stated for the three together, not individually."
+            }
+          ],
+          "intent_pair_link_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The cycloalkyl or propyl derivative. Table 17 reached the packet as a caption with no rows, so neither the substituent assignment nor any value can be pinned down per compound. RULE 8C, WHICH MEMBER WAS DROPPED: none. All three of 116, 119 and 121 are recorded, because all three are named in the sentence and all three share the single stated outcome. What is dropped is the DESCRIPTOR assignment - with two descriptors for three compounds there is no way to say which one is the propyl derivative and which two are the cycloalkyl ones - so every one of the three carries ambiguous: true and none of them asserts a specific substituent.",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            3
+          ],
+          "order_corroboration": "NONE, AND THE COUNTS DO NOT BALANCE: two descriptors, 'cycloalkyl and propyl', against three compounds, 116, 119 and 121. One of the three descriptors is missing or one descriptor covers two compounds, and nothing in the packet says which; Table 17 survives only as the caption 'Table 17. SAR for Alkylsulfonamides in the 2-Cl, 4-F Series'.",
+          "ambiguous": true,
+          "alternative": "Which of 116, 119 and 121 is the propyl derivative and which are the cycloalkyl ones cannot be determined; any specific assignment would be invented. Rule 8c requires this flag because the counts differ."
+        },
+        {
+          "before": "108",
+          "after": "117",
+          "change_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17). ... Ethyl derivatve 117 had borderline QTc property, while\ncycloalkyl and propyl derivatives 116, 119, and 121 had low to ... moderate rat and/or dog bioavailabilities, excluding these com-\npounds from further consideration.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "guinea pig in vivo QTc prolongation",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'Ethyl derivatve 117 had borderline QTc property' - the misspelling of 'derivative' is the paper's and is quoted as printed, per rule 5."
+            }
+          ],
+          "intent_pair_link_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The ethyl derivative. Table 17 reached the packet as a caption with no rows, so neither the substituent assignment nor any value can be pinned down per compound."
+        },
+        {
+          "before": "108",
+          "after": "119",
+          "change_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17). ... Ethyl derivatve 117 had borderline QTc property, while\ncycloalkyl and propyl derivatives 116, 119, and 121 had low to ... moderate rat and/or dog bioavailabilities, excluding these com-\npounds from further consideration.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat and dog oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'low to moderate rat and/or dog bioavailabilities, excluding these compounds from further consideration' - stated for the three together, not individually."
+            }
+          ],
+          "intent_pair_link_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The cycloalkyl or propyl derivative. Table 17 reached the packet as a caption with no rows, so neither the substituent assignment nor any value can be pinned down per compound. RULE 8C, WHICH MEMBER WAS DROPPED: none. All three of 116, 119 and 121 are recorded, because all three are named in the sentence and all three share the single stated outcome. What is dropped is the DESCRIPTOR assignment - with two descriptors for three compounds there is no way to say which one is the propyl derivative and which two are the cycloalkyl ones - so every one of the three carries ambiguous: true and none of them asserts a specific substituent.",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            3
+          ],
+          "order_corroboration": "NONE, AND THE COUNTS DO NOT BALANCE: two descriptors, 'cycloalkyl and propyl', against three compounds, 116, 119 and 121. One of the three descriptors is missing or one descriptor covers two compounds, and nothing in the packet says which; Table 17 survives only as the caption 'Table 17. SAR for Alkylsulfonamides in the 2-Cl, 4-F Series'.",
+          "ambiguous": true,
+          "alternative": "Which of 116, 119 and 121 is the propyl derivative and which are the cycloalkyl ones cannot be determined; any specific assignment would be invented. Rule 8c requires this flag because the counts differ."
+        },
+        {
+          "before": "108",
+          "after": "121",
+          "change_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17). ... Ethyl derivatve 117 had borderline QTc property, while\ncycloalkyl and propyl derivatives 116, 119, and 121 had low to ... moderate rat and/or dog bioavailabilities, excluding these com-\npounds from further consideration.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat and dog oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'low to moderate rat and/or dog bioavailabilities, excluding these compounds from further consideration' - stated for the three together, not individually."
+            }
+          ],
+          "intent_pair_link_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The cycloalkyl or propyl derivative. Table 17 reached the packet as a caption with no rows, so neither the substituent assignment nor any value can be pinned down per compound. RULE 8C, WHICH MEMBER WAS DROPPED: none. All three of 116, 119 and 121 are recorded, because all three are named in the sentence and all three share the single stated outcome. What is dropped is the DESCRIPTOR assignment - with two descriptors for three compounds there is no way to say which one is the propyl derivative and which two are the cycloalkyl ones - so every one of the three carries ambiguous: true and none of them asserts a specific substituent.",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            3
+          ],
+          "order_corroboration": "NONE, AND THE COUNTS DO NOT BALANCE: two descriptors, 'cycloalkyl and propyl', against three compounds, 116, 119 and 121. One of the three descriptors is missing or one descriptor covers two compounds, and nothing in the packet says which; Table 17 survives only as the caption 'Table 17. SAR for Alkylsulfonamides in the 2-Cl, 4-F Series'.",
+          "ambiguous": true,
+          "alternative": "Which of 116, 119 and 121 is the propyl derivative and which are the cycloalkyl ones cannot be determined; any specific assignment would be invented. Rule 8c requires this flag because the counts differ."
+        },
+        {
+          "before": "108",
+          "after": "120",
+          "change_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17). ... On the other hand, triﬂuor-\noethyl and methyl derivatives 120 and 122 had acceptable rat\nand/or dog bioavailability. Compound 122 also demonstrated\nsome bioavailability in cyno PK (DNAUC = 38 ng 3 h/mL at 10\nmg/kg po dose) and thus had the most balanced proﬁle of the\ndesired antiviral, hERG/QTc, and cross-species pharmacokinetic\nproperties.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat and dog oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'trifluoroethyl and methyl derivatives 120 and 122 had acceptable rat and/or dog bioavailability'."
+            }
+          ],
+          "intent_pair_link_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The trifluoroethyl or methyl derivative. Table 17 reached the packet as a caption with no rows, so neither the substituent assignment nor any value can be pinned down per compound.",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Two descriptors against two compounds, counts balanced, giving 120 = trifluoroethyl and 122 = methyl by order. No independent corroboration in the packet - Table 17 is a caption only - but the counts balance, so rule 8c does not require the ambiguous flag."
+        },
+        {
+          "before": "108",
+          "after": "122, GSK-163929",
+          "change_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17). ... On the other hand, triﬂuor-\noethyl and methyl derivatives 120 and 122 had acceptable rat\nand/or dog bioavailability. Compound 122 also demonstrated\nsome bioavailability in cyno PK (DNAUC = 38 ng 3 h/mL at 10\nmg/kg po dose) and thus had the most balanced proﬁle of the\ndesired antiviral, hERG/QTc, and cross-species pharmacokinetic\nproperties.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "rat and dog oral bioavailability",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'trifluoroethyl and methyl derivatives 120 and 122 had acceptable rat and/or dog bioavailability'."
+            },
+            {
+              "endpoint": "cynomolgus monkey oral exposure",
+              "value_before": null,
+              "value_after": "38",
+              "units": "ng 3 h/mL (DNAUC at 10 mg/kg po, as printed)",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "The only absolute PK value stated for any Table 17 compound, and the basis for calling 122 'the most balanced profile of the desired antiviral, hERG/QTc, and cross-species pharmacokinetic properties'."
+            }
+          ],
+          "intent_pair_link_quote": "Owing to superior QTc data, the halogen motif in 108\nwas explored further with N-sulfonamide substituents (Table 17).",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The trifluoroethyl or methyl derivative. Table 17 reached the packet as a caption with no rows, so neither the substituent assignment nor any value can be pinned down per compound.",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Two descriptors against two compounds, counts balanced, giving 120 = trifluoroethyl and 122 = methyl by order. No independent corroboration in the packet - Table 17 is a caption only - but the counts balance, so rule 8c does not require the ambiguous flag."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_57816__ep18",
+      "objective": {
+        "text": "Explore whether reversing the sulfonamide linkage gives a series with a better balance of potency and pharmacokinetics.",
+        "quote": "While exploring additional com-\npound space, we applied the SAR learned in the forward\nsulfonamide series (Tables 16 and 17) to design the reverse\nsulfonamides (Table 18, Figure 9)."
+      },
+      "hypothesis": {
+        "text": "Reversing the linkage gives a somewhat less hydrophobic series, which the programme's polarity-versus-permeability experience makes worth testing.",
+        "quote": "The reverse sulfonamides\nwere somewhat less hydrophobic than the forward sulfonamides\nand were found to be very potent in anti-HIV assays.27,28 Among\ncompounds examined, 125 had the most balanced PK properties\nacross several animal species and was found inactive in the QTc\nassay.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "RULE 3B APPLIES TO THE STRATEGY AND IS WHY IT IS NULL. The authors' own account of how they designed this series is 'we applied the SAR learned in the forward sulfonamide series (Tables 16 and 17)', which names no chemistry that stands on its own - a reader holding those two tables would be transcribing an answer, not designing, which is exactly the shape rule 3b rules out. The hypothesis level survives because the hydrophobicity statement does stand alone. Five of this series' compounds - 123, 124, 126, 127 and 128 - are in compound_labels but appear nowhere in paper_text, and Table 18 reached the packet as the caption 'Table 18. Reverse Sulfonamide SAR' with no rows, so only the one comparison the authors make in prose survives.",
+      "pair_changes": [
+        {
+          "before": "122, GSK-163929",
+          "after": "125",
+          "change_quote": "While 122 and 125 were in many respects comparable,\ncompound 122 was favored because of potential aniline meta-\nbolite formation from reverse sulfonamide 125.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "cross-species pharmacokinetics",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'125 had the most balanced PK properties across several animal species'; no values, Table 18 is absent."
+            },
+            {
+              "endpoint": "in vivo QTc prolongation",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'was found inactive in the QTc assay' - 122 is also inactive, so the pair is unchanged on this endpoint and both meet the goal."
+            },
+            {
+              "endpoint": "overall selection outcome",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "unchanged",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Recorded as an outcome because the authors' verdict is the result here: 'While 122 and 125 were in many respects comparable, compound 122 was favored because of potential aniline metabolite formation from reverse sulfonamide 125.' The reverse series was comparable on the measured endpoints and lost on an anticipated metabolic liability."
+            }
+          ],
+          "intent_pair_link_quote": "While 122 and 125 were in many respects comparable,\ncompound 122 was favored because of potential aniline meta-\nbolite formation from reverse sulfonamide 125.",
+          "mechanism_quote": "While 122 and 125 were in many respects comparable,\ncompound 122 was favored because of potential aniline meta-\nbolite formation from reverse sulfonamide 125.",
+          "decision_type": "property_optimization",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "The naming test is carried by the `after` label 125; '122, GSK-163929' derives no bare '122' stem, and this sentence does not spell GSK163929. The decisive argument is a liability the authors only anticipate - 'potential aniline metabolite formation' - not one they measured, and it is recorded at that strength."
+        }
+      ]
+    }
+  ]
+}

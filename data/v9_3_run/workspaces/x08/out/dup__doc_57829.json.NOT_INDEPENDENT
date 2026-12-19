@@ -1,0 +1,595 @@
+{
+ "paper": "doc_57829",
+ "paper_note": "THIS IS NOT AN INDEPENDENT SECOND READING, AND MUST NOT BE USED AS ONE. ASSIGNMENT.json gave doc_57829 to extractor x08 TWICE -- entry 4 with kind 'duplicate' and entry 6 with kind 'fresh', both pointing at data/v9_3_run/tasks_fresh/doc_57829.json -- and in/doc_57829.json and in/dup__doc_57829.json are byte-identical (sha256 5296b59f708d243ec7bee27562bb6798c5ebc28503546550ff1df3a46af246fb). The dispatch brief defines a dup__ packet as 'a second independent reading of a paper ANOTHER extractor also has'; the independence it assumes comes from the second reader being a different extractor. Here both readings are mine, in one session, with the first already written. I did not manufacture variation to make this look like a second opinion. Inventing differences would inject noise into exactly the agreement statistic the duplicate exists to measure, and would be worse than the missing datum. The content below is therefore the same extraction as out/doc_57829.json, submitted under the second assignment so that the assignment is not left unanswered, and flagged here so it can be excluded from any paired or inter-extractor agreement computation. If a genuine duplicate of this paper is needed, reassign it to an extractor who has not seen doc_57829. Everything from here on is the submission proper. A HIGH-THROUGHPUT DOCKING PAPER, which is why the shape of this submission is unusual: 14 pairs across four episodes, and three of the four episodes have no pairs at all for reasons the authors themselves state. Nothing here was designed and synthesised -- every one of the 32 compounds was BOUGHT from the Asinex catalogue, first as 17 screening hits and then as 15 analogues of those hits. The design reasoning is real and heavily stated, but most of it is library-selection reasoning (ep0's six constraints) and prospective reasoning (ep3), not edits. PACKET DEFECTS: (1) THE DATA TABLES ARE GONE. Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') carry every structure and every IC50 in this paper, and both arrived as CAPTION AND FOOTNOTE ONLY -- in `tables` AND in `tables_original`, where their 'rows' are the caption plus a few lines of body prose that bled in from the facing column. table_selection reports usable_original 0, usable_rebuilt 0, usable_shipped 0 and marks all four objects 'superseded_by_repair' with coverage_by_repair 1.0, i.e. it records the loss as full coverage because there were 0 labelled rows to cover. Every IC50 in this submission therefore comes from the prose, and the compounds whose IC50 the prose does not quote -- 1, 4, 6, 7, 10, 11, 13, 14, 16, 17 -- have NO activity in this packet at all. Ten of the seventeen screening hits are unusable. No STRUCTURE for any compound survives in any form, which is the deeper loss: for eight of my fourteen pairs the edit cannot be named. (2) COMPOUND LABELS CANNOT MATCH THE PROSE. compound_labels spells each compound as the paper's number glued to its vendor code ('15, SYN 20028567', '18 ,AOP 13801200' -- note the inconsistent comma placement, which is the packet's, not mine), while the paper's prose uses the bare number throughout. The bare number is neither a label nor a stem of one, so a submission that writes before='15' fails rule 6, and one that writes before='15, SYN 20028567' cannot satisfy rule 2's naming test from a prose quote. I resolved it by appending Table 3's own identity rows ('15 SYN 20028567') as extra verbatim spans to each change_quote; this is noted on every pair. Table 3 is the ONLY table that shipped with data, and only because its rows also appear flattened in paper_text. (3) 83 ctrl_byte_unresolved repair flags, and the damage they mark is visible: alpha prints as a capital R everywhere ('the R positions', 'lanosterol 14R-demethylase'), beta survives as beta, minus signs are dropped from the QikProp ranges ('range 95% of drugs (2/6.5)' is -2 to 6.5, '(6.5/0.5)' is -6.5 to 0.5, 'a pH range of 68' is 6-8), and en-dashes between residue ranges and in 'protein-ligand' are gone. The dropped minus signs do not touch any outcome recorded here. (4) Two micro signs survive, both in the 25 microM maximum-test-concentration footnote. No ambiguous_molarity flags, correctly. ASSIGNMENT DEFECT, reported separately and in both meta files: this paper was assigned to me TWICE in ASSIGNMENT.json, once as kind 'duplicate' and once as kind 'fresh', and in/doc_57829.json and in/dup__doc_57829.json are byte-identical (sha256 5296b59f...). A duplicate read by the same extractor is not an independent second reading.",
+ "episodes": [
+  {
+   "episode_id": "doc_57829__ep0",
+   "objective": {
+    "text": "Find aromatase inhibitors whose core structures are unlike those of the known inhibitors, and in doing so test whether interactions in the binding site that no existing ligand uses can be exploited.",
+    "quote": "The recent availability of an X-ray structure of human aromatase led us to set up an HTD protocol to identify new chemical scaﬀolds able to inhibit aromatase, thus testing the possibility of previously unexplored interactions within the aromatase binding site."
+   },
+   "hypothesis": {
+    "text": "An aromatic nitrogen heterocycle can shut the enzyme down by coordinating the heme iron, which blocks oxygen binding and the oxidation that follows -- established P450 knowledge, brought in as the selection principle rather than discovered here.",
+    "quote": "aromatic nitrogen heterocycles are able to inhibit P450 enzymes by coordinating the heme iron atom, thus preventing oxygen binding and the subsequent oxidation reaction of the substrate",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Filter a commercial collection down to candidates that can make that coordination, dock them into the published X-ray structure under a constraint that forces the coordinating nitrogen onto the iron, then pick by inspecting the predicted binding mode rather than by docking score.",
+    "quote": "The recent availability of an X-ray structure of human aromatase led us to set up an HTD protocol to identify new chemical scaﬀolds able to inhibit aromatase, thus testing the possibility of previously unexplored interactions within the aromatase binding site.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Pyridine was ruled out as a template, because replacing the five-membered heterocycle with it can give weaker P450 inhibitors.",
+     "quote": "Because the replacement of the imidazole or triazole moiety with a pyridine may result in weaker P450 inhibitors,27 pyridines were excluded as possible templates, even if pyridyl-substituted AIs are known.28",
+     "note": "A stated exclusion with its stated reason, carried as prior knowledge from reference 27. Note the authors' own hedge, 'may result', and their own acknowledgement that it cuts out compounds known to work ('even if pyridyl-substituted AIs are known'). The paper's own caveat is preserved rather than smoothed away."
+    },
+    {
+     "text": "Candidates carried only hydrogen at the ring positions flanking the coordinating nitrogen, since anything larger there clashes with the heme.",
+     "quote": "Moreover, it was shown that substituents in the R positions with respect to the coordinating nitrogen introduce steric clashes with the heme moiety.29 Therefore, azoles with a substituent diﬀerent from a hydrogen in the R positions were",
+     "note": "OCR: the Greek alpha prints as a capital R throughout this packet, so 'the R positions' is the alpha positions and 'lanosterol 14R-demethylase' elsewhere in the same text is 14-alpha. Quoted verbatim under rule 5; the reading is recorded here. The sentence runs on past the end of the span ('were excluded'), which sits after a page break."
+    },
+    {
+     "text": "Candidates had at most ten rotatable bonds, because flexibility costs entropy on binding and hurts oral bioavailability.",
+     "quote": "Compounds with more than 10 rotatable bonds were filtered out because a high degree of ligand flexibility causes higher entropic penalties upon inhibitor binding and reduces oral bioavailability."
+    },
+    {
+     "text": "Candidates had at most two stereocentres, to keep synthesis and purification straightforward.",
+     "quote": "Compounds with more than two chiral centers ... were excluded as well to avoid synthetic and puriﬁcation issues.",
+     "note": "Split quote: a page break and the Chart 1 caption fall between 'chiral centers' and 'were excluded', so the sentence is quoted as two real spans joined with ' ... '. This is a SYNTHETIC-FEASIBILITY constraint, not a binding one, and the authors say so."
+    },
+    {
+     "text": "Candidates passed Lipinski's rule-of-five, to discard poor absorption and permeation.",
+     "quote": "Lipinski’s rule-of-ﬁve11 was used to discard compounds with poor absorption and permeation."
+    },
+    {
+     "text": "Neutral species at physiological pH were preferred over charged ones.",
+     "quote": "Neutral compounds at physiological pH were preferred over charged ones.",
+     "note": "Stated as a preference in the selection step, with no reason given. Recorded without one."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "There is no pair in this episode because there was no edit. The decision recorded here is a SELECTION from a catalogue of about 262,000 commercial compounds, narrowed by filters to roughly 7,000 structures, docked, and cut to 17 purchased compounds -- 'one molecule was selected for each class' explicitly to maximise diversity. Nothing was modified, so no compound in Table 1 has a parent, and the seventeen hits are not analogues of one another. The design reasoning is real and fully stated, and it lives entirely in the objective, the hypothesis and the six constraints; forcing pairs out of Table 1 would mean inventing relationships the authors never claimed.",
+   "note": "This is a virtual-screening paper, so its first episode is a library-design decision rather than a molecular edit, and the `constraints` list is where almost all of its reasoning sits: six stated selection criteria, four of them with the authors' own stated reason. Three of the reasons are imported prior knowledge (references 26, 27, 29) rather than findings of this work, which is why hypothesis_role is prior_knowledge_applied and basis is experimental_structure (PDB 3EQM, 2.90 A). NOT recorded as constraints, because they are protocol choices with no structural content: the switch from Extra Precision to Standard Precision docking, the 0.5 van der Waals radius scaling factor, and the custom Glide metal constraint. The last of these does carry a stated reason -- standard protocols 'failed to predict a binding mode where the azole nitrogen coordinates the heme iron' -- but it constrains the DOCKING, not the molecules.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_57829__ep1",
+   "objective": {
+    "text": "Map the structure-activity relationships around the hits the screen produced.",
+    "quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Buy and test commercially available close relatives of the most active hits, docking each one first and keeping those whose predicted binding mode survives inspection.",
+    "quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The relatives had to already exist in a vendor catalogue, which is what limited which comparisons could be made at all.",
+     "quote": "Direct comparisons between compounds that diﬀer only for the replacement of the sulfonamide with the amide were not possible as a result of the limited chemical space available within the commercial collections.",
+     "note": "Recorded as a constraint because it is the binding one: it is the reason the paper's SAR is a set of multi-point comparisons rather than matched pairs, and the authors say so themselves. Compare 'Unfortunately, analogues of compound 2 were not available.'"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "14 pairs. The objective is stated in so many words ('with the aim of exploring the SAR of the identified hits') and each parent is named outright ('Seven analogues of 3', 'Two analogues of 15', 'the only analogue of 12', 'Both analogues of 5'), so parentage and intent are not in doubt anywhere in this episode. What IS missing is the edit: Table 2 shipped without structures, and for most analogues the authors never say in prose what differs from the parent. Six pairs where they do say are `explicit`; eight where they give only the parentage are `stated_series`. NO hypothesis level: the compounds were chosen by docking and availability, and the authors state no structural expectation before testing them -- every structural explanation in this section is written AFTER the IC50 is quoted and is hedged ('may be ascribed', 'can be explained by', 'may arise'). Treating those as the episode's hypothesis would be exactly the retrospective rationalisation the contract forbids, so hypothesis_role is unclear and the explanations stay in mechanism_quote and the notes where they belong. basis is `model`, not `experimental_structure`: every interaction cited in this section comes from an Induced Fit Docking pose, not from a crystal structure of these ligands. The one crystal structure in the paper (PDB 3EQM) holds androstenedione, not any compound here. NOT RECORDED: compound 2, the joint most potent hit, has no pairs at all -- 'Unfortunately, analogues of compound 2 were not available.' Nor does letrozole, which is in compound_labels but is a reference drug of a different chemical class; rule 4e's last row excludes it, and the only sentence that relates it to anything here compares potencies, not structures.",
+   "pair_changes": [
+    {
+     "before": "15, SYN 20028567",
+     "after": "18 ,AOP 13801200",
+     "change_quote": "Two analogues of 15 were purchased and tested. ... Both compounds diﬀer from the parent com- ... pound for the replacement of the piperidine ring with the morpholine and for the substituents of the phenyl ring. ... 15 SYN 20028567 ... 18 AOP 13801200",
+     "mechanism_quote": "the absence in 18 and 19 of a lipophilic substituent on the phenyl ring reduces the number of van der Waals contacts with the hydrophobic pocket",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "9.4",
+       "value_after": "78.8",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The change is stated for 18 and 19 jointly, as TWO simultaneous differences from 15 -- the ring swap and the phenyl substituents -- so this is not a single-point edit and the SAR cannot be attributed to either difference alone. The authors say as much when they note that the lost van der Waals contacts are 'apparently not counterbalanced' by a stronger hydrogen bond. The change_quote is split across a page break ('from the parent com- / pound'). The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "15, SYN 20028567",
+     "after": "19 ,AOP 13848083",
+     "change_quote": "Two analogues of 15 were purchased and tested. ... Both compounds diﬀer from the parent com- ... pound for the replacement of the piperidine ring with the morpholine and for the substituents of the phenyl ring. ... 15 SYN 20028567 ... 19 AOP 13848083",
+     "mechanism_quote": "The loss of these interactions is apparently not counterbalanced by the presence of a stronger hydrogen bond with Met374 NH, involving the meth- ... oxy oxygen of 18 (2.8 Å) and the carbonyl oxygen of the acetophenone moiety of 19 (3.1 Å), respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "9.4",
+       "value_after": "66.5",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Same two-difference caveat as 15 -> 18. The mechanism quote uses 'respectively' over a two-member list that matches clause order (18 with the methoxy oxygen, 19 with the acetophenone carbonyl), and the distances 2.8 and 3.1 Angstrom are from the IFD poses, i.e. MODEL geometry, not a crystal structure. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "12, SYN 19990642",
+     "after": "29 ,LEG 20062047",
+     "change_quote": "Compound 29 (IC50 13200 nM) was the only analogue of 12 (IC50 248 nM) that was purchased and tested. Its binding mode is similar to that of 12, being the substitution of the imidazole ring with a triazole and the dimethyl substituent on the propanamide chain the only diﬀerences between the two. ... 12 SYN 19990642 ... 29 LEG 20062047",
+     "mechanism_quote": "the replacement of the imidazole ring of 12 with the triazole of 29 may be detrimental to activity ... However, the steric hindrance caused by the dimethyl substituent allows for the formation of only a hydrogen bond with Thr310 OH instead of two with Thr310 OH and the carboxylate of Asp309 as in 12.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "248",
+       "value_after": "13200",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The cleanest stated change in the paper: 'the only differences between the two' are named outright. Two differences again, not one, and the authors offer a mechanism for each. Their reasoning for the heterocycle swap is explicitly imported from other P450 inhibitors (reference 38) and hedged ('may be detrimental'), and they flag that it runs against the clinical evidence, since the third-generation drugs ARE triazoles. 53-fold loss of potency. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "22 ,BAS 11404029",
+     "change_quote": "Compound 22 (IC50 761 nM) has a bicyclic system connected to the sulfonamide as in 3, although there is a shift in the ring substitution pattern (the sulphonamide is shifted from the β to the R position of the bicyclic ring). Moreover, the bicyclic system is a 4-ethoxynaphtalene instead of a dihydrobenzodioxine. ... 3 BAS 12756136 ... 22 BAS 11404029",
+     "mechanism_quote": "The lower aﬀinity of 22 can be explained by steric hindrance caused by the bicyclic system that impedes the formation of the conserved hydrogen bond with Met374 NH.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "761",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Two stated differences from 3: the substitution position on the bicycle shifts, and the bicycle itself changes identity. 'the β to the R position' is OCR -- R is the Greek alpha here, so the sulphonamide moves from the beta to the alpha position. Quoted verbatim under rule 5. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "15, SYN 20028567",
+     "after": "26 ,BAS 12914683",
+     "change_quote": "Interestingly, 26 (IC50 440 nM) diﬀers from 15 (IC50 9.4 nM) for the replacement of the piperidine ring with the ﬂexible alkylic chain, characteristic of the parent compound 3. In this case, the greater rigidity of 15 reduces entropic penalties. ... 15 SYN 20028567 ... 26 BAS 12914683",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "9.4",
+       "value_after": "440",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM."
+      }
+     ],
+     "note": "A pair the authors state outright even though neither compound derives from the other: 26 was bought as an analogue of 3, and the comparison with 15 is one they draw after the fact. direction_basis is therefore undirected_comparison and parent_basis sar_comparator -- the before/after order follows the sentence's own order, not a synthetic or design progression. Their explanation ('the greater rigidity of 15 reduces entropic penalties') explains the comparison in the direction 26 -> 15, i.e. the reverse of how it is recorded. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "24 ,BAS 12378719",
+     "after": "26 ,BAS 12914683",
+     "change_quote": "Moreover, by analyzing the predicted pose of 26, the decrease in activity observed when the methyl substituent of 24 is replaced by the bulkier tert-butyl group of 26 may be ascribed to steric bumps with Val373, Leu477, and the heme moiety. ... 24 BAS 12378719 ... 26 BAS 12914683",
+     "mechanism_quote": "Moreover, by analyzing the predicted pose of 26, the decrease in activity observed when the methyl substituent of 24 is replaced by the bulkier tert-butyl group of 26 may be ascribed to steric bumps with Val373, Leu477, and the heme moiety.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "61.6",
+       "value_after": "440",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM."
+      }
+     ],
+     "note": "A second stated comparison between two compounds that are both analogues of 3 rather than of each other, so again undirected. The change is named precisely (methyl to tert-butyl) and the mechanism is specific (steric bumps with Val373, Leu477 and the heme), but the mechanism comes from an INFERRED pose, not a structure, and the authors hedge it ('may be ascribed'). The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "23 ,BAS 11404034",
+     "change_quote": "Seven analogues of 3 (IC50 119 nM) were purchased and tested (22, 23, 24, 25, 26, 28, 32). ... Four compounds, namely 23 (IC50 172 nM), 24 (IC50 61.6 nM), 25 (IC50 63.7 nM), and 28 (IC50 100 nM), showed an activity comparable to that of 3, being 24 and 25 the most active compounds of the series, whereas 23 was less active than 3. ... 3 BAS 12756136 ... 23 BAS 11404034",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "172",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM."
+      }
+     ],
+     "note": "Table 2's row for this compound carries no structure in the packet, so the change from 3 is not recoverable; what the authors state is the parentage ('Seven analogues of 3') and the design objective, which is rule 4e's `stated_series`, not `explicit`. pair_evidence is `series_member` for the same reason: the quote names both compounds but not the change between them. PAPER-INTERNAL INCONSISTENCY, preserved rather than resolved: the same sentence puts 23 among the four that 'showed an activity comparable to that of 3' and then says '23 was less active than 3'. Both readings are the authors'; the numbers (172 against 119 nM) are a 1.4-fold loss, which is what makes the two statements compatible in spirit but contradictory as written. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "24 ,BAS 12378719",
+     "change_quote": "Seven analogues of 3 (IC50 119 nM) were purchased and tested (22, 23, 24, 25, 26, 28, 32). ... Four compounds, namely 23 (IC50 172 nM), 24 (IC50 61.6 nM), 25 (IC50 63.7 nM), and 28 (IC50 100 nM), showed an activity comparable to that of 3, being 24 and 25 the most active compounds of the series, whereas 23 was less active than 3. ... 3 BAS 12756136 ... 24 BAS 12378719",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "61.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Table 2's row for this compound carries no structure in the packet, so the change from 3 is not recoverable; what the authors state is the parentage ('Seven analogues of 3') and the design objective, which is rule 4e's `stated_series`, not `explicit`. pair_evidence is `series_member` for the same reason: the quote names both compounds but not the change between them. One of the two best compounds of this series, by the authors' own statement. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "25 ,BAS 12914671",
+     "change_quote": "Seven analogues of 3 (IC50 119 nM) were purchased and tested (22, 23, 24, 25, 26, 28, 32). ... Four compounds, namely 23 (IC50 172 nM), 24 (IC50 61.6 nM), 25 (IC50 63.7 nM), and 28 (IC50 100 nM), showed an activity comparable to that of 3, being 24 and 25 the most active compounds of the series, whereas 23 was less active than 3. ... 3 BAS 12756136 ... 25 BAS 12914671",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "63.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Table 2's row for this compound carries no structure in the packet, so the change from 3 is not recoverable; what the authors state is the parentage ('Seven analogues of 3') and the design objective, which is rule 4e's `stated_series`, not `explicit`. pair_evidence is `series_member` for the same reason: the quote names both compounds but not the change between them. One of the two best compounds of this series, by the authors' own statement. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "26 ,BAS 12914683",
+     "change_quote": "Seven analogues of 3 (IC50 119 nM) were purchased and tested (22, 23, 24, 25, 26, 28, 32). ... Compounds 22 (IC50 761 nM), 26 (IC50 440 nM), and 32 (IC50 499 nM) were less active than 3. ... 3 BAS 12756136 ... 26 BAS 12914683",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "440",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Table 2's row for this compound carries no structure in the packet, so the change from 3 is not recoverable; what the authors state is the parentage ('Seven analogues of 3') and the design objective, which is rule 4e's `stated_series`, not `explicit`. pair_evidence is `series_member` for the same reason: the quote names both compounds but not the change between them.  The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "28 ,BAS 15369430",
+     "change_quote": "Seven analogues of 3 (IC50 119 nM) were purchased and tested (22, 23, 24, 25, 26, 28, 32). ... Four compounds, namely 23 (IC50 172 nM), 24 (IC50 61.6 nM), 25 (IC50 63.7 nM), and 28 (IC50 100 nM), showed an activity comparable to that of 3, being 24 and 25 the most active compounds of the series, whereas 23 was less active than 3. ... 3 BAS 12756136 ... 28 BAS 15369430",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "100",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM."
+      }
+     ],
+     "note": "Table 2's row for this compound carries no structure in the packet, so the change from 3 is not recoverable; what the authors state is the parentage ('Seven analogues of 3') and the design objective, which is rule 4e's `stated_series`, not `explicit`. pair_evidence is `series_member` for the same reason: the quote names both compounds but not the change between them. The authors class 28 as 'comparable to' 3, so objective_met is left null even though the number falls: 119 to 100 nM is within assay noise and they do not claim an improvement. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "32, SYN 15516633",
+     "change_quote": "Seven analogues of 3 (IC50 119 nM) were purchased and tested (22, 23, 24, 25, 26, 28, 32). ... Compounds 22 (IC50 761 nM), 26 (IC50 440 nM), and 32 (IC50 499 nM) were less active than 3. ... 3 BAS 12756136 ... 32 SYN 15516633",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "499",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Table 2's row for this compound carries no structure in the packet, so the change from 3 is not recoverable; what the authors state is the parentage ('Seven analogues of 3') and the design objective, which is rule 4e's `stated_series`, not `explicit`. pair_evidence is `series_member` for the same reason: the quote names both compounds but not the change between them.  The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "5, LEG 13848093",
+     "after": "30, SYN 13801197",
+     "change_quote": "Both analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM) and 31 (IC50 46.7 nM), were slightly more potent than the parent compound. ... 5 LEG 13848093 ... 30 SYN 13801197",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "59.2",
+       "value_after": "34.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Parentage and objective are both stated, the change is not: the only structural statements about 30 and 31 are made at series level in the summary ('the presence in 30 and 31 of a methylene spacer (X)', 'the presence of a morpholine instead of a piperidine leads in 5, 30, and 31 to an additional hydrogen bond with Thr310 NH') and the second of those groups 5 WITH 30 and 31 rather than against them. So the edit from 5 cannot be named, and `stated_series` is the honest basis. Both analogues beat the parent, which the authors call 'slightly more potent' -- 59.2 to 34.5 and 46.7 nM. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    },
+    {
+     "before": "5, LEG 13848093",
+     "after": "31, SYN 13801198",
+     "change_quote": "Both analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM) and 31 (IC50 46.7 nM), were slightly more potent than the parent compound. ... 5 LEG 13848093 ... 31 SYN 13801198",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "aromatase (CYP19) inhibition, IC50 (recombinant human aromatase, MFC fluorometric assay)",
+       "value_before": "59.2",
+       "value_after": "46.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "text",
+       "note": "Every IC50 in this submission comes from the PROSE, not from a table: Table 1 ('Compounds Selected by the High-Throughput Docking Protocol') and Table 2 ('Analogue Compounds') arrived as caption and footnote ONLY -- no structures and no data rows -- in both `tables` and `tables_original`. The prose quotes an IC50 in nM for most, but not all, of the 32 compounds. Units are nM throughout, stated inline in the prose. Assay: recombinant human aromatase, fluorometric MFC substrate, maximum test concentration 25 microM (Table 1/2 footnote a). Letrozole reference IC50 4.2 nM.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Parentage and objective are both stated, the change is not: the only structural statements about 30 and 31 are made at series level in the summary ('the presence in 30 and 31 of a methylene spacer (X)', 'the presence of a morpholine instead of a piperidine leads in 5, 30, and 31 to an additional hydrogen bond with Thr310 NH') and the second of those groups 5 WITH 30 and 31 rather than against them. So the edit from 5 cannot be named, and `stated_series` is the honest basis. Both analogues beat the parent, which the authors call 'slightly more potent' -- 59.2 to 34.5 and 46.7 nM. The trailing ' ... <number> <Asinex code>' spans are Table 3's own identity rows, quoted verbatim from the flattened Table 3 block in paper_text. They are appended because compound_labels spells every compound as the paper's number PLUS its Asinex catalogue code ('15, SYN 20028567'), a spelling that appears nowhere in the paper's prose, while the prose uses the bare number. Table 3 is the paper's own statement that the two name the same compound, so quoting it is how the label in the submission is tied to the compound in the sentence."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_57829__ep2",
+   "objective": {
+    "text": "Determine what the sulfonamide group contributes.",
+    "quote": "To examine the role of the sulfonamide group, three compounds, namely 20 (IC50 1000 nM), 21 (IC50 10600 nM), and 27 (IC50 2500 nM), where the sulfonamide was replaced by an amide, were tested."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Test compounds carrying an amide where the active compounds carry a sulfonamide.",
+    "quote": "To examine the role of the sulfonamide group, three compounds, namely 20 (IC50 1000 nM), 21 (IC50 10600 nM), and 27 (IC50 2500 nM), where the sulfonamide was replaced by an amide, were tested.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "The authors state in terms that the pair this episode needs does not exist: 'Direct comparisons between compounds that differ only for the replacement of the sulfonamide with the amide were not possible as a result of the limited chemical space available within the commercial collections.' 20, 21 and 27 each differ from 3, 15 and their analogues at the phenyl substituents as well as at the sulfonamide, so recording 3 -> 20 or 15 -> 21 would assert a single-point change the authors explicitly disclaim, and would attribute a 5- to 1000-fold potency loss to a group swap that is only one of two or more differences. Rule 12: nothing is the answer here, and it is the authors' own answer.",
+   "note": "A stated mechanistic objective with a stated conclusion and NO extractable pair -- the cleanest example in my six packets of why pair count is the wrong measure of a paper's reasoning. The conclusion the authors draw ('Accordingly, it seems that the hydrogen bond between Ser478 and the sulfonamide is stronger and/or geometrically favored with respect to that with the amide, being all other interactions conserved at least in 27') is a POST HOC reading of docking poses, triply hedged ('it seems', 'and/or', 'at least in 27'), and it rests on the comparison they have just said cannot be made directly. Recorded as hypothesis_role post_hoc_explanation with the hypothesis level left null, because it was formed after the results, not before. The three amide compounds and their IC50s, for the record, all from prose: 20 at 1000 nM, 21 at 10600 nM, 27 at 2500 nM, against 9.4 nM for 15 and 119 nM for 3. Two further stated observations that are not pairs: '20 makes two hydrogen bonds with Ser478 OH and Met374 NH', '21 loses the hydrogen bond with Met374 NH'.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_57829__ep3",
+   "objective": {
+    "text": "Make the series around the most potent hit more active still.",
+    "quote": "the presence in 30 and 31 of a methylene spacer (X) between the acceptor group that interacts with Ser478 and the phenyl ring bearing the acceptor interacting with Met374 shortens the distance between the second acceptor group and Met374 NH and could lead to a stronger hydrogen bond and, consequently, more active derivatives also in the series of 15"
+   },
+   "hypothesis": {
+    "text": "Putting a one-atom spacer between the acceptor that reaches Ser478 and the ring carrying the acceptor that reaches Met374 brings the second acceptor closer to Met374 NH, which could make that hydrogen bond stronger.",
+    "quote": "the presence in 30 and 31 of a methylene spacer (X) between the acceptor group that interacts with Ser478 and the phenyl ring bearing the acceptor interacting with Met374 shortens the distance between the second acceptor group and Met374 NH and could lead to a stronger hydrogen bond and, consequently, more active derivatives also in the series of 15",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Carry the spacer that the two most improved analogues already have into the series that lacks it.",
+    "quote": "the presence in 30 and 31 of a methylene spacer (X) between the acceptor group that interacts with Ser478 and the phenyl ring bearing the acceptor interacting with Met374 shortens the distance between the second acceptor group and Met374 NH and could lead to a stronger hydrogen bond and, consequently, more active derivatives also in the series of 15",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "Rule 9d: nothing was made. This is a forward-looking proposal in the paper's summary -- the spacer 'could lead to ... more active derivatives ALSO IN THE SERIES OF 15', which is to say in compounds that do not yet exist. No label can be attached to the product, so there is no pair, and the 30 and 31 that carry the spacer today are already recorded as analogues of 5 in ep1. Recording 15 -> 30 here would misstate a hypothesis about future compounds as an edit that was performed.",
+   "note": "The one genuinely PROSPECTIVE piece of design reasoning in the paper, and the only episode whose hypothesis precedes its (unmade) compounds: objective, mechanism and the structural move are all stated, and no result exists to rationalise from. Worth keeping for exactly that reason. Rule 1b applies to the strategy text -- the authors themselves name the group ('a methylene spacer (X)'), so naming it does not add information this paper withheld, but it does fix the answer, which is flagged here. Two further proposals in the same place, recorded here rather than as episodes of their own because neither carries any structural content: 'it could be hypothesized that the steric hindrance on the carbon connected to the azole nucleus as in 29 could be detrimental to activity also in other classes of compounds, as in the case of 8 (IC50 10600 nM) and 9 (IC50 >25000 nM)' -- a generalisation of an existing observation, with no new compound; and 'synthetic efforts will be pursued to yield small sublibraries of the most active inhibitors, particularly analogues of compound 2 that were not commercially available, to further explore their SAR' -- future work with no structure named at all.",
+   "pair_changes": []
+  }
+ ]
+}

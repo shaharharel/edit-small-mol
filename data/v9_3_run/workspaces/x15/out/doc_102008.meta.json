@@ -1,0 +1,16 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "pair_basis has no value for the commonest shape in this paper: the authors explicitly discuss ONE pair, but the describing sentence names only the PRODUCT and the parent is identified by description rather than by label (e.g. 'To test this hypothesis, we prepared the cyclohexyl carboxylic acid derivative 5', parent = the ring-switched 4; 'either as a methyl (23)', parent = lead 14). Rule 4e row 1 requires a sentence naming BOTH compounds for `explicit`, and `systematic` requires a table_ref/naming_convention that does not exist. I used `stated_series` on 7 such pairs and said so in every pair note, but it overstates 'series' -- these are individually discussed pairs. A fourth value, or one line of guidance, would stop twenty extractors splitting three ways here.",
+  "Rule 6 covers a label that denotes two compounds ('10+11'). It does not say what to do when a SINGLE compound_labels entry was assayed as an inseparable stereoisomer mixture: compound 5 here is one label, but the authors state twice that it was tested 'as a mixture of cis- and trans-isomers', so its Table 1 values cannot be attributed to one stereoisomer any more than a regioisomer mixture's can. I recorded the pair with ambiguous=true and named the alternative reading (reject under rule 6); the checker does not flag it either way.",
+  "When an episode's objective is legitimately null, `objective_met` still has to be given per outcome and `desired_direction` has no 'not stated' value. I set objective_met null and desired_direction null throughout those episodes, which seems right, but the enum block offers no null-equivalent for desired_direction."
+ ],
+ "packet_defects": [
+  "Tables 2 (C-Ring SAR) and 3 (Spirocycle Core and Acid Linker SAR) did not survive reconstruction in EITHER `tables` or `tables_original` -- no rows at all, only the caption and footnote. These two tables carry all of the SAR this paper argues about, so 18 of the 21 recorded pairs have a direction from the authors' prose but no value and no column. Table 1 (entries 1-5) and Table 4 (PK of 14) did survive and are the only numbers in this submission.",
+  "What IS shipped as 'Table 1' and 'Table 3' in `tables` is largely mis-captured running text from the two-column layout (whole paragraphs of body prose, a download watermark and the string 'BAR-ILAN' as cells), so the reconstruction is actively misleading rather than merely thin. `tables_original`'s Table 1 is the better evidence and is where I read the entries 1-5 values; they also appear in paper_text as a flat run of numbers.",
+  "paper_text splices the Table 1 block into the middle of a sentence ('We envisioned using a similar rigidifying' + table + 'strategy, but in this case cyclizing via route “b”'), which forces two-span quotes for that episode's strategy and link. No pair lost, but it is the kind of split a human extractor will mis-read as two separate claims."
+ ],
+ "time_minutes": 38
+}

@@ -1,0 +1,1031 @@
+{
+ "paper": "doc_104622",
+ "paper_note": "Reading notes. (1) THE PACKET'S TWO SAR TABLES ARE EMPTY. Table 1 (IC50, Ki and selectivity for 5 and 10a-f) and Table 2 (IC50 and selectivity for 17a-c) arrive with their footnotes only -- every data row is gone, in `tables` and in `tables_original` alike, and the packet marks them 'collapsed'. Table 3, the 25-protease profiling table, is the only one with data. Every value in this submission is therefore taken from the running text, which quotes most of the MMP-13 IC50 values but almost none of the per-isozyme ones, and no value is reconstructed from a fold-change (rule 9c). Where the text gives only a fold-change, value_before or value_after is null and `fold_change` carries the authors' words. (2) Compound 5's own activity is quoted nowhere in the text, only as 'almost 1000-fold' and 'nearly 300-fold' improvements, so no pair from 5 has a numeric value_before. (3) The paper repeatedly writes '10a', '17a', '17b' and '17c' with no stereodescriptor while compound_labels carries only the (R)- and (S)- forms; every place where I had to choose a member is flagged ambiguous with the reasoning in the pair note. '10a,b' as a parent names three label entries at once. (4) Table 3 and the prose disagree slightly on the MMP-12 IC50 values: the text says 470 and 1800 nM for 10d and (S)-17b, Table 3 says 467 nM and 1.8 μM. Not used in any recorded outcome. (5) Figures 1-5 and Schemes 1-2 are not in the packet; the structures of the first-generation inhibitors 1-4, 6 and 11 are only in Figure 1 and Figure 4A, so the fragment overlaps the design rests on could not be checked.",
+ "episodes": [
+  {
+   "episode_id": "doc_104622__ep0",
+   "objective": {
+    "text": "Obtain potent MMP-13 inhibition from the starting inhibitor, and hold the new inhibitor in a predictable position in the active site so that the design approach could be checked against a crystal structure.",
+    "quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site."
+   },
+   "hypothesis": {
+    "text": "Two fragments with no structural features in common can occupy the same MMP-13 binding site, so the core of the starting inhibitor can be carried into the binding mode established by a known metal-chelating inhibitor; a metal-binding anchor should then fix the molecule's position in the site.",
+    "quote": "we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626\n\nsubstantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. ... Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "basis is experimental_structure: the design starts from the authors' own X-ray structure of MMP-13 with 5 compared against published MMP-13 complexes, and Glide docking was then used to predict the pose -- so a model was used too, and only one value can be given. The authors state that the zinc-chelating unit was included deliberately as an anchor and NOT as a selectivity solution; the promiscuity it brings is the problem ep1 addresses. strategy is null because any wording of it would restate the hypothesis.",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "(S)-10a",
+     "change_quote": "we found that the\nbenzofuran ring of the Zn-chelating MMP-13 inhibitor 626\n\nsubstantially overlaps with the cyclopentapyrimidinone unit\n(core scaﬀold) of 5 (Figure 2D). Although these two fragments\ndo not have any common structural features, they share the\nsame MMP-13 binding site. ... inhibitor (S)-10a was designed and its binding pose in the\nactive site of MMP-13 was predicted via Glide docking",
+     "mechanism_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": null,
+       "value_after": "2.2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5 (5 as reference, improvement)",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "value_before is null: the paper gives 5's own IC50 only in Table 1, which is missing its data rows in this packet, and the text states only the fold-change. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "MMP-13 inhibition constant Ki",
+       "value_before": null,
+       "value_after": "2.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "Ki",
+       "note": "No Ki is reported for 5, so no before value and no direction could be established from the numbers; 'decrease' follows the authors' statement that this is an improvement in potency over 5."
+      }
+     ],
+     "note": "(S)-10a is the designed compound: the authors state the observation it came from (two fragments with no common structural features sharing one binding site) and then that it was designed and docked."
+    },
+    {
+     "before": "5",
+     "after": "(R)-10a",
+     "change_quote": "Chlorosulfonation of 9 followed by treatment with either L-\nor D- valine or glycine as the nucleophile gave the chelating\nMMP-13 inhibitors (S)-10a, (R)-10a, and 10b, respectively. ... This constituted an almost\n1000-fold improvement of inhibition potency compared to the\nstarting inhibitor, 5",
+     "mechanism_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": null,
+       "value_after": "7.0",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5 (5 as reference, improvement)",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "value_before is null: the paper gives 5's own IC50 only in Table 1, which is missing its data rows in this packet, and the text states only the fold-change. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "MMP-13 inhibition constant Ki",
+       "value_before": null,
+       "value_after": "1.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "Ki",
+       "note": "No Ki is reported for 5, so no before value and no direction could be established from the numbers; 'decrease' follows the authors' statement that this is an improvement in potency over 5."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Three nucleophiles against three compounds, and then three IC50 values against the same three compounds, both lists printed in the same order with 'respectively'. Corroborated by the stereochemistry in the labels themselves -- L-valine gives the (S) compound, D-valine the (R) compound, and glycine the achiral 10b, which is the only member of the three that compound_labels carries without a stereodescriptor -- and by Table 1's footnote c, which names '(S)-10a, (R)-10a, and 10b' in that order. Table 1 itself has no data rows in this packet.",
+     "note": "The IC50 and Ki values rest on two 'respectively' lists; counts balance 3:3 on both. The only sentence that both names this compound and relates the series to 5 is split, so change_quote joins the synthesis sentence to the comparison with 5."
+    },
+    {
+     "before": "5",
+     "after": "10b",
+     "change_quote": "Chlorosulfonation of 9 followed by treatment with either L-\nor D- valine or glycine as the nucleophile gave the chelating\nMMP-13 inhibitors (S)-10a, (R)-10a, and 10b, respectively. ... This constituted an almost\n1000-fold improvement of inhibition potency compared to the\nstarting inhibitor, 5",
+     "mechanism_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Nevertheless, we\nintentionally included the carboxylic acid unit in our initial\ninhibitor design, with the intent that it function as an anchor to\n\n \n\nplace the inhibitor in a predictable position in the MMP-13\nactive site.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": null,
+       "value_after": "1.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "an almost 1000-fold improvement of inhibition potency compared to the starting inhibitor, 5 (5 as reference, improvement)",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "value_before is null: the paper gives 5's own IC50 only in Table 1, which is missing its data rows in this packet, and the text states only the fold-change. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "MMP-13 inhibition constant Ki",
+       "value_before": null,
+       "value_after": "1.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "Ki",
+       "note": "No Ki is reported for 5, so no before value and no direction could be established from the numbers; 'decrease' follows the authors' statement that this is an improvement in potency over 5."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Three nucleophiles against three compounds, and then three IC50 values against the same three compounds, both lists printed in the same order with 'respectively'. Corroborated by the stereochemistry in the labels themselves -- L-valine gives the (S) compound, D-valine the (R) compound, and glycine the achiral 10b, which is the only member of the three that compound_labels carries without a stereodescriptor -- and by Table 1's footnote c, which names '(S)-10a, (R)-10a, and 10b' in that order. Table 1 itself has no data rows in this packet.",
+     "note": "The IC50 and Ki values rest on two 'respectively' lists; counts balance 3:3 on both. The only sentence that both names this compound and relates the series to 5 is split, so change_quote joins the synthesis sentence to the comparison with 5."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep1",
+   "objective": {
+    "text": "Take away the inhibitor's ability to chelate the catalytically active metal ion, so that it is no longer promiscuous across the MMP family.",
+    "quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design."
+   },
+   "hypothesis": {
+    "text": "MMP inhibitors that chelate the catalytic zinc ion are often promiscuous, as these ones proved to be, so an inhibitor that binds without engaging the metal should discriminate between the isozymes.",
+    "quote": "It is known that MMP inhibitors that chelate to the Zn2+ ion\nare often promiscuous,36 as indeed proved to be the case for\n10a,b (Supporting Information, Figure S1).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "basis is 'model': the new units were designed and their non-chelating binding poses predicted by Glide docking before synthesis, and the X-ray structure of MMP-13.10d came afterwards. The promiscuity of the chelating parents is reported as prior knowledge AND as this paper's own observation in the same sentence.",
+   "pair_changes": [
+    {
+     "before": "10b",
+     "after": "10c",
+     "change_quote": "Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+     "mechanism_quote": "It is known that MMP inhibitors that chelate to the Zn2+ ion\nare often promiscuous,36 as indeed proved to be the case for\n10a,b (Supporting Information, Figure S1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent is stated as the pair '10a,b', so (S)-10a or (R)-10a could be recorded as the parent instead of 10b.",
+     "note": "The authors name the parent as '10a,b' -- three compound_labels entries ((S)-10a, (R)-10a, 10b) -- and rule 6 allows only one. I chose 10b because it is the achiral member and 10c and 10d are likewise achiral in compound_labels, but the choice of member is mine, not the paper's, hence ambiguous=true. The docking prediction that these would not chelate is stated: 'The binding poses of 10c and 10d were also predicted via Glide docking, which suggested that these compounds would not be Zn2+ chelating inhibitors'.",
+     "outcomes": [
+      {
+       "endpoint": "selectivity for MMP-13 over MMP-1, -2, -8, -9 and -14",
+       "value_before": "promiscuous (tested at a single concentration; Supporting Information Figure S1)",
+       "value_after": "ca. 400-fold weaker inhibition of MMP-1, -2, -8, -9 and -14 than of MMP-13",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "selectivity data",
+       "note": "Non-numeric before value: the chelating parents were tested only at a single concentration (Table 1 footnote c), so no IC50 exists for them against the other isozymes. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "1.6",
+       "value_after": "12.0",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "unchanged",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "desired_direction is 'unchanged' rather than 'decrease': the stated aim of this step is selectivity, and the authors ask nothing of MMP-13 potency here beyond calling 10c and 10d 'potent MMP-13 inhibitors'. objective_met is null for the same reason. Values from the running text; Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      }
+     ]
+    },
+    {
+     "before": "10b",
+     "after": "10d",
+     "change_quote": "Therefore, the amino acid units in 10a,b were\nreplaced by amines, such as in 10c and 10d.",
+     "mechanism_quote": "It is known that MMP inhibitors that chelate to the Zn2+ ion\nare often promiscuous,36 as indeed proved to be the case for\n10a,b (Supporting Information, Figure S1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Subsequently, we explored ways to convert the\nchelating carboxylate of 10a,b into a non-Zn binding unit via\nmolecular design.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent is stated as the pair '10a,b', so (S)-10a or (R)-10a could be recorded as the parent instead of 10b.",
+     "note": "The authors name the parent as '10a,b' -- three compound_labels entries ((S)-10a, (R)-10a, 10b) -- and rule 6 allows only one. I chose 10b because it is the achiral member and 10c and 10d are likewise achiral in compound_labels, but the choice of member is mine, not the paper's, hence ambiguous=true. The docking prediction that these would not chelate is stated: 'The binding poses of 10c and 10d were also predicted via Glide docking, which suggested that these compounds would not be Zn2+ chelating inhibitors'.",
+     "outcomes": [
+      {
+       "endpoint": "selectivity for MMP-13 over MMP-1, -2, -8, -9 and -14",
+       "value_before": "promiscuous (tested at a single concentration; Supporting Information Figure S1)",
+       "value_after": "MMP-2 730 nM and MMP-8 600 nM; no inhibition of MMP-1, -9 and -14 at 10 μM",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "selectivity data",
+       "note": "Non-numeric before value: the chelating parents were tested only at a single concentration (Table 1 footnote c), so no IC50 exists for them against the other isozymes. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "1.6",
+       "value_after": "3.4",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "unchanged",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "desired_direction is 'unchanged' rather than 'decrease': the stated aim of this step is selectivity, and the authors ask nothing of MMP-13 potency here beyond calling 10c and 10d 'potent MMP-13 inhibitors'. objective_met is null for the same reason. Values from the running text; Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep2",
+   "objective": {
+    "text": "Engage hydrophobic contacts with the protein surface formed by Leu184, Pro242 and Ile243.",
+    "quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C)."
+   },
+   "hypothesis": {
+    "text": "In the bound structures the parent's flexible two-carbon diamine unit adopts a gauche conformation and leaves its terminal amine projecting into a solvent accessible area, making no specific interaction with the enzyme, so a unit held in that geometry could reach the hydrophobic surface beside it instead.",
+    "quote": "The ethylenedi-\namine units adopt gauche conformations in all ﬁve structures,\nwith the terminal primary amine in each case projecting into a\nsolvent accessible area. The solvent exposure and poorly\ndeﬁned electron density observed for the terminal primary\namines suggest that multiple conformations are available to the\nprotein-bound ethylenediamine unit of 10d.\nIn view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C). The docking models of 10e and 10f are\nshown in Figure 3D,E. Two amine units (terminal −NH3\n+ and\n−NH of sulfonamide) of 10e are predicted to form a bifurcated\nsalt bridge with Glu223 in the MMP-13 active site. The\nterminal primary amine of 10f should be able to interact with\nthe amide backbone of Pro242 via a hydrogen bond interaction.\nFurthermore, the cyclohexane unit of 10f is anticipated to form\nhydrophobic contacts with Leu184 and Leu185.\n\n5820\n\nFigure 4. Comparative structural analysis and design of non-Zn chelating MMP-13 inhibitors. (A) Superimposition of MMP-13·5 (green) structure\nwith MMP-13·11 complex (yellow, PDB 3I7I). (B) Predicted binding pose of the designed non-Zn chelating inhibitor (S)-17a. (C) X-ray cocrystal\nstructure of MMP-13·(S)-17a complex. (D) X-ray cocrystal structure of MMP-13·(R)-17a complex. (E) Superimposition of X-ray crystallographic\nstructures of MMP-13 in complex with (S)-17a (green) and (R)-17a (cyan).\n\nScheme 2. Synthesis of MMP-13 Inhibitors 17a−c\n\naThe IC50 determination was done as noted in Table 1.24,30,31 bInhibitor (S)-17a was tested against MMP-1, -2, -8, -9, and -14 at a single\nconcentration and data are reported in Supporting Information, Figure S3. cNot tested due to decrease in potency compared to (S)-17a. dKi of (S)-\n17b is 1.7 ± 0.2 nM.\n\nCompounds 10e and 10f are marginally weaker MMP-13\ninhibitors (IC50 = 18 and 17 nM, respectively) compared to\n10d but also exhibit high selectivity against other MMP\nisozymes (MMP-1, -2, -8, -9, and -14), as shown by the data in\nTable 1. Inhibitor 10f has IC50 > 10000 nM against all ﬁve of\nthese other MMP’s, while 10e exhibits weak inhibition of\nMMP-2 and MMP-8 with IC50 values of 2.7 and 3.5 μM,\nrespectively.\nApplication of the Design Method to Non-Zn\nChelating Agents. These results validated our use of\ncomparative structural analysis and molecular design for the\ndevelopment of potent and selective MMP-13 inhibitors. As a\nnext step, we extended this method to other known MMP-13\ninhibitor crystallographic structures in an attempt to further\nvalidate this approach and to design an additional series of\npotent and highly selective MMP-13 inhibitors.\nWe intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a. To accomplish this, the structure\nof MMP-13 complexed with 1137 was superimposed with our\nMMP-13·5 crystallographic structure. The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores (Figure 4A). Thus, (S)-17a\nwas designed based on docking experiments (Figure 4B) and\nsubsequently synthesized (Scheme 2).\nThe Suzuki coupling reaction38 of bromofuran 12 and\narylboronic acids 13 and 14 yielded the expected biaryl\nfragments, which were subsequently converted into the benzylic\nbromide intermediates 15. After alkylation of 15 with the\nthioxopyrimidinone fragment 8, syntheses of 17a−c were\ncompleted following ester hydrolysis and amide formation.\nThe inhibition potency of (S)-17a (IC50 = 9.4 nM) vs MMP-\n13 was nearly 300-fold improved compared to 5. However, (S)-\n17a proved to be a moderately active inhibitor of MMP-2 and\nMMP-8 when tested at 200 nM in a single-dose assay\n(Supporting Information, Figure S3).\nReplacement of the\nL-valine unit (in (S)-17a) with the\nunnatural amino acid D-valine (to give (R)-17a) resulted in a ca.\n40-fold loss of inhibition activity vs MMP-13 (Table 2). The X-\nray crystallographic structures of MMP-13 in complex with\nboth enantiomers of 17a were obtained. The MMP-13·(R)-17a\nstructure shows that the (R)-valine unit is located in the\nsubstrate binding site and forms hydrophobic contacts with\nPro242 and Ile243 (Figure 4E, red dashed circle). However, the\n\n \n\nterminal N-methylamide unit of (S)-17a, which is 40-fold more\npotent, forms hydrogen bond interactions with the backbone\namide groups of Gly183 and Tyr244 (Figure 4C,E, black\ndashed lines), while the terminal N-methylamide unit of (R)-\n17a is oriented toward Leu185 (Figure 4D,E, dark-blue stick).\nWe surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure). To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c). Compound (S)-\n17b, with an ortho-ﬂuorophenyl ring, exhibited improved\nselectivity for MMP-13 compared to (S)-17a while retaining\nits inhibition potency (Table 2). The Ki of (S)-17b is 1.7 nM,\nand it is comparable to its IC50 (2.7 nM). The introduction of\nthe unnatural amino acid D-valine ((R)-17b) resulted in a drop\nof activity by almost 100-fold compared to (S)-17b.\nFurthermore, (S)-17c was a low nanomolar MMP-13 inhibitor\n(IC50 = 6.3 nM) and had an excellent selectivity proﬁle, with\n>1000-fold selectivity when tested against the MMP isozymes.\nAgain, enantiomeric (R)-17c lost activity toward MMP-13\n(IC50 = 159 nM) but still exhibited a very clean selectivity\nproﬁle within the collagenases MMP-1, -2, -8, -9, and -14.\nInhibition of Type II Collagen Cleavage. The potential\nof inhibitors 10c−f and 17a−c for modifying the degradation of\narticular cartilage by MMP-13 was evaluated in an in vitro type\nII collagen cleavage assay.39 These compounds exhibited >90%\ninhibition of collagenolysis at 20 μM, while 5 is nearly inactive\nat this concentration (Figure 5). Further dose−response type II\ncollagen cleavage assay revealed that the highly selective MMP-\n\n5821\n\nTable 2. IC50 Values and Selectivity Data for 17a−c\n\nFigure 5. Inhibition of collagen cleavage activity of MMP13. Inhibition\nwas determined as a percent of intact type II collagen remaining after\n24 h of incubation at 37 °C. Collagen oligomers are observed at >250\nkDa. “Empty” refers to type II collagen and MMP-13 in the absence of\nany inhibitor.\n\nenzyme\n10d\n(S)-17b\nenzyme\n10d\n(S)-17b\n\ncaspase-5\n0\n0\nMMP-13\n97\n97\ncaspase-6\n0\n0\nneprilysin\n3\n−6\ncaspase-7\n1\n8\nTACE\n4\n−3\ncathepsin-D\n3\n0\nthrombin\n−3\n−8\ncathepsin-K\n0\n2\nuPA\n3\n1\ncathepsin-L\n9\n7\naPercent inhibition was determined by using single-stranded peptide substrates at an inhibitor concentration of 1 μM. Assays were performed in\nduplicates, % inhibition was determined, and average values are present. bAdditional speciﬁcity assays against MMP-3 and MMP-12 were performed\nto determine the IC50 values.\n\n13 inhibitors 10d, (S)-17b, and (S)-17c possess low nM\ninhibition potency (IC50 = 8.3, 8.1, and 7.9 nM, respectively)\nagainst the collagen cleavage activity of MMP-13.\nSpeciﬁcity Proﬁling of 10d and (S)-17b. The protease\nselectivity of highly potent MMP-13 inhibitors (10d and (S)-\n17b) was evaluated by using a proﬁling assay against 25\nproteases (Table 3). As expected, 10d and (S)-17b exhibited\nhigh inhibition potency vs MMP-13 (97% at 1 μM) in this\nproﬁling assay but were substantially if not entirely inactive vs\nmost other proteases tested. Interestingly, 10d is a modestly\nactive inhibitor of MMP-12 (40% inhibition at 1 μM), while\n(S)-17b is moderately active against MMP-3 and MMP-12,\nwith 63% and 81% inhibition, respectively, at 1 μM.\nSubsequently, the inhibition IC50 values for 10d and (S)-17b\nvs MMP-3 and MMP-12 were determined in a 10-point\ndilution assays using FRET single-stranded peptide sub-\nstrates.40 These determinations established that the IC50 values\nfor 10d and (S)-17b as inhibitors of MMP-12 are 470 and 1800\nnM, respectively (e.g., 140- and 700-fold less active than their\nactivity as MMP-13 inhibitors). Because of high structural\nsimilarity between (S)-17b and (S)-17c, these two inhibitors\npossess similar inhibition potency toward MMP-13, selectivity\nagainst other MMP isozymes, and inhibition of type II collagen\ncleavage as shown in Table 2 and Figure 5. As such, it is also\nexpected that (S)-17c should display similar selectivity proﬁling\nas compared to (S)-17b.\n\n3. DISCUSSION\n\nThe traditional strategy for the development of MMP-13\ninhibitors has targeted the catalytically active Zn2+ ion.\nHowever, it is now well established that speciﬁcity and toxicity\nissues arise due to Zn2+ chelation, and so eﬀorts are now\nfocusing on development of isoform speciﬁc inhibitors by other\nmeans. Recently, Lys140 located in the S1′* site of MMP-13\nhas been targeted for the development of selective MMP-13\ninhibitors.17 Most of these speciﬁc inhibitors possess a benzoic\nacid unit (Figure 1) that can form a salt bridge interaction with\nLys140.18,19 However, the benzoic acid moiety is potentially\nvulnerable to phase II drug metabolism such as glucuronida-\ntion, leading to potential limitations in in vivo eﬃcacy\nstudies.41,42 Hence, the design of new types of MMP-13\n\n% inhibitiona\n% inhibitiona\n\nACE\n7\n0\ncathepsin-S\n12\n2\nACE2\n1\n0\nfactor-XA\n3\n0\nADAM10\n0\n0\nfurin\n0\n0\nBACE-1\n1\n0\nIDE\n0\n0\ncaspase-1\n1\n0\nMMP-3 (stromelysin)\n13\n63 (IC50 = 4.4 μM)b\n\ncaspase-2\n0\n0\nMMP-7 (matrilysin)\n7\n4\ncaspase-3\n0\n0\nMMP-12\n40 (IC50 = 467 nM)b\n81 (IC50 = 1.8 μM)b\n\n \n\nspeciﬁc inhibitors that do not target either the S1′ subsite only\nor the Zn2+ ion is an important objective.\nWe demonstrated here that highly speciﬁc MMP-13\ninhibitors (e.g., 10d and (S)-17b) can be designed by taking\nadvantage of substrate−inhibitor interactions close to the Zn2+\n\nion in the substrate-binding site. These inhibitors bind within\nthe substrate binding site and bridge from the S1 subsite over\nthe Zn2+ ion toward a solvent accessible area without chelating\nto the metal.\nThe strategy that we utilized in the design of these new,\npotent, and selective inhibitors (e.g., 10d and (S)- 17b) is\nhighly eﬃcient; only two rounds of analogue design and\nsynthesis were required to progress from the starting point 5 to\nthe ﬁnal inhibitors 10d and (S)-17b.\nKey to the success of this eﬀort were systemic analyses of\nstructural features of known MMP-13 inhibitors, design of new\ninhibitor candidates by using molecular modeling, and X-ray\ncrystallographic validation of binding poses of new generations\nof inhibitors.\nDetailed structural analyses of enzyme−inhibitor interactions\nin close proximity to the catalytically active Zn2+ ion provided a\nclear basis for the structure-based design and development of\nhighly potent and speciﬁc MMP-13 inhibitors. While the\nbinding pose of the Zn-chelating inhibitor (S)-10a was\nprecisely predicted by the molecular docking study, the\norientation of the ethylene amine moiety in 10d was not\ncorrectly predicted in the modeling eﬀort. This discrepancy\nmainly resulted from the overemphasis of scoring functions\ninﬂuenced by the ligand−enzyme hydrogen bonding inter-\naction (Figure 3A,B). Interestingly, all ﬁve chains in the X-ray\ncocrystal structure of MMP-13·10d have very similar binding\nposes without any speciﬁc interaction of the terminal amine\nwith the target enzyme. Presumably, the hydrophobic contacts\nbetween the ethylene unit and Leu184 and Pro242, which were\nnot recognized by the docking analysis, make important\ncontributions to the binding of these MMP-13 inhibitors.\nThe signiﬁcance of hydrophobic contacts in this region is also\nhighlighted by the X-ray cocrystal structures of MMP-13 in\ncomplex with the two enantiomers (S)-17a or (R)-17a (Figure\n4C,D). The binding pose of (S)-17a was predicted in the\ndocking model, and we assumed its enantiomer (R)-17a\npossesses the same hydrogen bond network with the isopropyl\n\n5822\n\nTable 3. Protease Selectivity Proﬁling for 10d and (S)-17b\n\nunit pointing toward the opposite direction. However, the X-\nray cocrystal structure of (R)-17a shows that the terminal N-\nmethyl amide unit is twisted to enable the isopropyl units to\nform hydrophobic contacts with Ile243 and Pro242. Because\nthe N-methyl amide unit of (R)-17a is not involved in any\ndirect interaction with the target enzyme (or hydrophobic−π\ninteractions with Leu185), the hydrophobic contacts of the\nisopropyl group with Ile243 seemed to be an important\ncontributor for inhibitor binding. This conclusion was\ninstrumental in the decision to synthesize (S)-17b.\n\n4. CONCLUSION\nWe have developed a very useful strategy for the design of\nhighly potent and selective MMP-13 inhibitors. The process\nstarted with a comparative analysis of the X-ray crystallographic\nstructure of compound 5 in complex with MMP-13 with\npublished structures of known MMP-13·inhibitor complexes to\ndesign, and then to synthesize potent, but nonselective zinc-\nchelating MMP inhibitors. After demonstrating that the\npharmacophores of our inhibitors were properly binding in\nthe MMP-13 active site, the Zn2+ chelating unit was removed\nand replaced with polar residues that bridged over the Zn2+ ion\nand reached into a solvent accessible area.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The named residues and the gauche conformation are kept in the reasoning because rule 9f asks for substance to be preserved; the ring that was actually installed stays in change_quote. basis is the five-chain X-ray structure of the MMP-13.10d complex.",
+   "pair_changes": [
+    {
+     "before": "10d",
+     "after": "10e",
+     "change_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "mechanism_quote": "The ethylenedi-\namine units adopt gauche conformations in all ﬁve structures,\nwith the terminal primary amine in each case projecting into a\nsolvent accessible area. The solvent exposure and poorly\ndeﬁned electron density observed for the terminal primary\namines suggest that multiple conformations are available to the\nprotein-bound ethylenediamine unit of 10d.\nIn view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C). The docking models of 10e and 10f are\nshown in Figure 3D,E. Two amine units (terminal −NH3\n+ and\n−NH of sulfonamide) of 10e are predicted to form a bifurcated\nsalt bridge with Glu223 in the MMP-13 active site. The\nterminal primary amine of 10f should be able to interact with\nthe amide backbone of Pro242 via a hydrogen bond interaction.\nFurthermore, the cyclohexane unit of 10f is anticipated to form\nhydrophobic contacts with Leu184 and Leu185.\n\n5820\n\nFigure 4. Comparative structural analysis and design of non-Zn chelating MMP-13 inhibitors. (A) Superimposition of MMP-13·5 (green) structure\nwith MMP-13·11 complex (yellow, PDB 3I7I). (B) Predicted binding pose of the designed non-Zn chelating inhibitor (S)-17a. (C) X-ray cocrystal\nstructure of MMP-13·(S)-17a complex. (D) X-ray cocrystal structure of MMP-13·(R)-17a complex. (E) Superimposition of X-ray crystallographic\nstructures of MMP-13 in complex with (S)-17a (green) and (R)-17a (cyan).\n\nScheme 2. Synthesis of MMP-13 Inhibitors 17a−c\n\naThe IC50 determination was done as noted in Table 1.24,30,31 bInhibitor (S)-17a was tested against MMP-1, -2, -8, -9, and -14 at a single\nconcentration and data are reported in Supporting Information, Figure S3. cNot tested due to decrease in potency compared to (S)-17a. dKi of (S)-\n17b is 1.7 ± 0.2 nM.\n\nCompounds 10e and 10f are marginally weaker MMP-13\ninhibitors (IC50 = 18 and 17 nM, respectively) compared to\n10d but also exhibit high selectivity against other MMP\nisozymes (MMP-1, -2, -8, -9, and -14), as shown by the data in\nTable 1. Inhibitor 10f has IC50 > 10000 nM against all ﬁve of\nthese other MMP’s, while 10e exhibits weak inhibition of\nMMP-2 and MMP-8 with IC50 values of 2.7 and 3.5 μM,\nrespectively.\nApplication of the Design Method to Non-Zn\nChelating Agents. These results validated our use of\ncomparative structural analysis and molecular design for the\ndevelopment of potent and selective MMP-13 inhibitors. As a\nnext step, we extended this method to other known MMP-13\ninhibitor crystallographic structures in an attempt to further\nvalidate this approach and to design an additional series of\npotent and highly selective MMP-13 inhibitors.\nWe intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a. To accomplish this, the structure\nof MMP-13 complexed with 1137 was superimposed with our\nMMP-13·5 crystallographic structure. The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores (Figure 4A). Thus, (S)-17a\nwas designed based on docking experiments (Figure 4B) and\nsubsequently synthesized (Scheme 2).\nThe Suzuki coupling reaction38 of bromofuran 12 and\narylboronic acids 13 and 14 yielded the expected biaryl\nfragments, which were subsequently converted into the benzylic\nbromide intermediates 15. After alkylation of 15 with the\nthioxopyrimidinone fragment 8, syntheses of 17a−c were\ncompleted following ester hydrolysis and amide formation.\nThe inhibition potency of (S)-17a (IC50 = 9.4 nM) vs MMP-\n13 was nearly 300-fold improved compared to 5. However, (S)-\n17a proved to be a moderately active inhibitor of MMP-2 and\nMMP-8 when tested at 200 nM in a single-dose assay\n(Supporting Information, Figure S3).\nReplacement of the\nL-valine unit (in (S)-17a) with the\nunnatural amino acid D-valine (to give (R)-17a) resulted in a ca.\n40-fold loss of inhibition activity vs MMP-13 (Table 2). The X-\nray crystallographic structures of MMP-13 in complex with\nboth enantiomers of 17a were obtained. The MMP-13·(R)-17a\nstructure shows that the (R)-valine unit is located in the\nsubstrate binding site and forms hydrophobic contacts with\nPro242 and Ile243 (Figure 4E, red dashed circle). However, the\n\n \n\nterminal N-methylamide unit of (S)-17a, which is 40-fold more\npotent, forms hydrogen bond interactions with the backbone\namide groups of Gly183 and Tyr244 (Figure 4C,E, black\ndashed lines), while the terminal N-methylamide unit of (R)-\n17a is oriented toward Leu185 (Figure 4D,E, dark-blue stick).\nWe surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure). To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c). Compound (S)-\n17b, with an ortho-ﬂuorophenyl ring, exhibited improved\nselectivity for MMP-13 compared to (S)-17a while retaining\nits inhibition potency (Table 2). The Ki of (S)-17b is 1.7 nM,\nand it is comparable to its IC50 (2.7 nM). The introduction of\nthe unnatural amino acid D-valine ((R)-17b) resulted in a drop\nof activity by almost 100-fold compared to (S)-17b.\nFurthermore, (S)-17c was a low nanomolar MMP-13 inhibitor\n(IC50 = 6.3 nM) and had an excellent selectivity proﬁle, with\n>1000-fold selectivity when tested against the MMP isozymes.\nAgain, enantiomeric (R)-17c lost activity toward MMP-13\n(IC50 = 159 nM) but still exhibited a very clean selectivity\nproﬁle within the collagenases MMP-1, -2, -8, -9, and -14.\nInhibition of Type II Collagen Cleavage. The potential\nof inhibitors 10c−f and 17a−c for modifying the degradation of\narticular cartilage by MMP-13 was evaluated in an in vitro type\nII collagen cleavage assay.39 These compounds exhibited >90%\ninhibition of collagenolysis at 20 μM, while 5 is nearly inactive\nat this concentration (Figure 5). Further dose−response type II\ncollagen cleavage assay revealed that the highly selective MMP-\n\n5821\n\nTable 2. IC50 Values and Selectivity Data for 17a−c\n\nFigure 5. Inhibition of collagen cleavage activity of MMP13. Inhibition\nwas determined as a percent of intact type II collagen remaining after\n24 h of incubation at 37 °C. Collagen oligomers are observed at >250\nkDa. “Empty” refers to type II collagen and MMP-13 in the absence of\nany inhibitor.\n\nenzyme\n10d\n(S)-17b\nenzyme\n10d\n(S)-17b\n\ncaspase-5\n0\n0\nMMP-13\n97\n97\ncaspase-6\n0\n0\nneprilysin\n3\n−6\ncaspase-7\n1\n8\nTACE\n4\n−3\ncathepsin-D\n3\n0\nthrombin\n−3\n−8\ncathepsin-K\n0\n2\nuPA\n3\n1\ncathepsin-L\n9\n7\naPercent inhibition was determined by using single-stranded peptide substrates at an inhibitor concentration of 1 μM. Assays were performed in\nduplicates, % inhibition was determined, and average values are present. bAdditional speciﬁcity assays against MMP-3 and MMP-12 were performed\nto determine the IC50 values.\n\n13 inhibitors 10d, (S)-17b, and (S)-17c possess low nM\ninhibition potency (IC50 = 8.3, 8.1, and 7.9 nM, respectively)\nagainst the collagen cleavage activity of MMP-13.\nSpeciﬁcity Proﬁling of 10d and (S)-17b. The protease\nselectivity of highly potent MMP-13 inhibitors (10d and (S)-\n17b) was evaluated by using a proﬁling assay against 25\nproteases (Table 3). As expected, 10d and (S)-17b exhibited\nhigh inhibition potency vs MMP-13 (97% at 1 μM) in this\nproﬁling assay but were substantially if not entirely inactive vs\nmost other proteases tested. Interestingly, 10d is a modestly\nactive inhibitor of MMP-12 (40% inhibition at 1 μM), while\n(S)-17b is moderately active against MMP-3 and MMP-12,\nwith 63% and 81% inhibition, respectively, at 1 μM.\nSubsequently, the inhibition IC50 values for 10d and (S)-17b\nvs MMP-3 and MMP-12 were determined in a 10-point\ndilution assays using FRET single-stranded peptide sub-\nstrates.40 These determinations established that the IC50 values\nfor 10d and (S)-17b as inhibitors of MMP-12 are 470 and 1800\nnM, respectively (e.g., 140- and 700-fold less active than their\nactivity as MMP-13 inhibitors). Because of high structural\nsimilarity between (S)-17b and (S)-17c, these two inhibitors\npossess similar inhibition potency toward MMP-13, selectivity\nagainst other MMP isozymes, and inhibition of type II collagen\ncleavage as shown in Table 2 and Figure 5. As such, it is also\nexpected that (S)-17c should display similar selectivity proﬁling\nas compared to (S)-17b.\n\n3. DISCUSSION\n\nThe traditional strategy for the development of MMP-13\ninhibitors has targeted the catalytically active Zn2+ ion.\nHowever, it is now well established that speciﬁcity and toxicity\nissues arise due to Zn2+ chelation, and so eﬀorts are now\nfocusing on development of isoform speciﬁc inhibitors by other\nmeans. Recently, Lys140 located in the S1′* site of MMP-13\nhas been targeted for the development of selective MMP-13\ninhibitors.17 Most of these speciﬁc inhibitors possess a benzoic\nacid unit (Figure 1) that can form a salt bridge interaction with\nLys140.18,19 However, the benzoic acid moiety is potentially\nvulnerable to phase II drug metabolism such as glucuronida-\ntion, leading to potential limitations in in vivo eﬃcacy\nstudies.41,42 Hence, the design of new types of MMP-13\n\n% inhibitiona\n% inhibitiona\n\nACE\n7\n0\ncathepsin-S\n12\n2\nACE2\n1\n0\nfactor-XA\n3\n0\nADAM10\n0\n0\nfurin\n0\n0\nBACE-1\n1\n0\nIDE\n0\n0\ncaspase-1\n1\n0\nMMP-3 (stromelysin)\n13\n63 (IC50 = 4.4 μM)b\n\ncaspase-2\n0\n0\nMMP-7 (matrilysin)\n7\n4\ncaspase-3\n0\n0\nMMP-12\n40 (IC50 = 467 nM)b\n81 (IC50 = 1.8 μM)b\n\n \n\nspeciﬁc inhibitors that do not target either the S1′ subsite only\nor the Zn2+ ion is an important objective.\nWe demonstrated here that highly speciﬁc MMP-13\ninhibitors (e.g., 10d and (S)-17b) can be designed by taking\nadvantage of substrate−inhibitor interactions close to the Zn2+\n\nion in the substrate-binding site. These inhibitors bind within\nthe substrate binding site and bridge from the S1 subsite over\nthe Zn2+ ion toward a solvent accessible area without chelating\nto the metal.\nThe strategy that we utilized in the design of these new,\npotent, and selective inhibitors (e.g., 10d and (S)- 17b) is\nhighly eﬃcient; only two rounds of analogue design and\nsynthesis were required to progress from the starting point 5 to\nthe ﬁnal inhibitors 10d and (S)-17b.\nKey to the success of this eﬀort were systemic analyses of\nstructural features of known MMP-13 inhibitors, design of new\ninhibitor candidates by using molecular modeling, and X-ray\ncrystallographic validation of binding poses of new generations\nof inhibitors.\nDetailed structural analyses of enzyme−inhibitor interactions\nin close proximity to the catalytically active Zn2+ ion provided a\nclear basis for the structure-based design and development of\nhighly potent and speciﬁc MMP-13 inhibitors. While the\nbinding pose of the Zn-chelating inhibitor (S)-10a was\nprecisely predicted by the molecular docking study, the\norientation of the ethylene amine moiety in 10d was not\ncorrectly predicted in the modeling eﬀort. This discrepancy\nmainly resulted from the overemphasis of scoring functions\ninﬂuenced by the ligand−enzyme hydrogen bonding inter-\naction (Figure 3A,B). Interestingly, all ﬁve chains in the X-ray\ncocrystal structure of MMP-13·10d have very similar binding\nposes without any speciﬁc interaction of the terminal amine\nwith the target enzyme. Presumably, the hydrophobic contacts\nbetween the ethylene unit and Leu184 and Pro242, which were\nnot recognized by the docking analysis, make important\ncontributions to the binding of these MMP-13 inhibitors.\nThe signiﬁcance of hydrophobic contacts in this region is also\nhighlighted by the X-ray cocrystal structures of MMP-13 in\ncomplex with the two enantiomers (S)-17a or (R)-17a (Figure\n4C,D). The binding pose of (S)-17a was predicted in the\ndocking model, and we assumed its enantiomer (R)-17a\npossesses the same hydrogen bond network with the isopropyl\n\n5822\n\nTable 3. Protease Selectivity Proﬁling for 10d and (S)-17b\n\nunit pointing toward the opposite direction. However, the X-\nray cocrystal structure of (R)-17a shows that the terminal N-\nmethyl amide unit is twisted to enable the isopropyl units to\nform hydrophobic contacts with Ile243 and Pro242. Because\nthe N-methyl amide unit of (R)-17a is not involved in any\ndirect interaction with the target enzyme (or hydrophobic−π\ninteractions with Leu185), the hydrophobic contacts of the\nisopropyl group with Ile243 seemed to be an important\ncontributor for inhibitor binding. This conclusion was\ninstrumental in the decision to synthesize (S)-17b.\n\n4. CONCLUSION\nWe have developed a very useful strategy for the design of\nhighly potent and selective MMP-13 inhibitors. The process\nstarted with a comparative analysis of the X-ray crystallographic\nstructure of compound 5 in complex with MMP-13 with\npublished structures of known MMP-13·inhibitor complexes to\ndesign, and then to synthesize potent, but nonselective zinc-\nchelating MMP inhibitors. After demonstrating that the\npharmacophores of our inhibitors were properly binding in\nthe MMP-13 active site, the Zn2+ chelating unit was removed\nand replaced with polar residues that bridged over the Zn2+ ion\nand reached into a solvent accessible area.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "'Compounds 10e and 10f are marginally weaker MMP-13 inhibitors (IC50 = 18 and 17 nM, respectively)' maps two values onto two compounds by order and NOTHING in the packet checks it: Table 1, which holds those IC50 values, has lost all of its data rows. The two values differ by 1 nM, so the consequence of a swap is small, but it is unchecked.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "3.4",
+       "value_after": "18",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "A failed direction, recorded as such: the authors call 10e and 10f 'marginally weaker MMP-13 inhibitors ... compared to 10d'. objective_met is my judgement, not theirs -- they never say whether the hydrophobic contacts they were after were made, and no crystal structure of 10e or 10f is reported, only docking models. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "selectivity for MMP-13 over MMP-1, -2, -8, -9 and -14",
+       "value_before": "MMP-2 730 nM and MMP-8 600 nM; no inhibition of MMP-1, -9 and -14 at 10 μM",
+       "value_after": "weak inhibition of MMP-2 and MMP-8 (IC50 2.7 and 3.5 μM)",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "selectivity data",
+       "note": "Recorded because the authors state it ('also exhibit high selectivity against other MMP isozymes'), but selectivity was not the stated aim of this step, so objective_met is null."
+      }
+     ]
+    },
+    {
+     "before": "10d",
+     "after": "10f",
+     "change_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "mechanism_quote": "The ethylenedi-\namine units adopt gauche conformations in all ﬁve structures,\nwith the terminal primary amine in each case projecting into a\nsolvent accessible area. The solvent exposure and poorly\ndeﬁned electron density observed for the terminal primary\namines suggest that multiple conformations are available to the\nprotein-bound ethylenediamine unit of 10d.\nIn view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C). The docking models of 10e and 10f are\nshown in Figure 3D,E. Two amine units (terminal −NH3\n+ and\n−NH of sulfonamide) of 10e are predicted to form a bifurcated\nsalt bridge with Glu223 in the MMP-13 active site. The\nterminal primary amine of 10f should be able to interact with\nthe amide backbone of Pro242 via a hydrogen bond interaction.\nFurthermore, the cyclohexane unit of 10f is anticipated to form\nhydrophobic contacts with Leu184 and Leu185.\n\n5820\n\nFigure 4. Comparative structural analysis and design of non-Zn chelating MMP-13 inhibitors. (A) Superimposition of MMP-13·5 (green) structure\nwith MMP-13·11 complex (yellow, PDB 3I7I). (B) Predicted binding pose of the designed non-Zn chelating inhibitor (S)-17a. (C) X-ray cocrystal\nstructure of MMP-13·(S)-17a complex. (D) X-ray cocrystal structure of MMP-13·(R)-17a complex. (E) Superimposition of X-ray crystallographic\nstructures of MMP-13 in complex with (S)-17a (green) and (R)-17a (cyan).\n\nScheme 2. Synthesis of MMP-13 Inhibitors 17a−c\n\naThe IC50 determination was done as noted in Table 1.24,30,31 bInhibitor (S)-17a was tested against MMP-1, -2, -8, -9, and -14 at a single\nconcentration and data are reported in Supporting Information, Figure S3. cNot tested due to decrease in potency compared to (S)-17a. dKi of (S)-\n17b is 1.7 ± 0.2 nM.\n\nCompounds 10e and 10f are marginally weaker MMP-13\ninhibitors (IC50 = 18 and 17 nM, respectively) compared to\n10d but also exhibit high selectivity against other MMP\nisozymes (MMP-1, -2, -8, -9, and -14), as shown by the data in\nTable 1. Inhibitor 10f has IC50 > 10000 nM against all ﬁve of\nthese other MMP’s, while 10e exhibits weak inhibition of\nMMP-2 and MMP-8 with IC50 values of 2.7 and 3.5 μM,\nrespectively.\nApplication of the Design Method to Non-Zn\nChelating Agents. These results validated our use of\ncomparative structural analysis and molecular design for the\ndevelopment of potent and selective MMP-13 inhibitors. As a\nnext step, we extended this method to other known MMP-13\ninhibitor crystallographic structures in an attempt to further\nvalidate this approach and to design an additional series of\npotent and highly selective MMP-13 inhibitors.\nWe intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a. To accomplish this, the structure\nof MMP-13 complexed with 1137 was superimposed with our\nMMP-13·5 crystallographic structure. The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores (Figure 4A). Thus, (S)-17a\nwas designed based on docking experiments (Figure 4B) and\nsubsequently synthesized (Scheme 2).\nThe Suzuki coupling reaction38 of bromofuran 12 and\narylboronic acids 13 and 14 yielded the expected biaryl\nfragments, which were subsequently converted into the benzylic\nbromide intermediates 15. After alkylation of 15 with the\nthioxopyrimidinone fragment 8, syntheses of 17a−c were\ncompleted following ester hydrolysis and amide formation.\nThe inhibition potency of (S)-17a (IC50 = 9.4 nM) vs MMP-\n13 was nearly 300-fold improved compared to 5. However, (S)-\n17a proved to be a moderately active inhibitor of MMP-2 and\nMMP-8 when tested at 200 nM in a single-dose assay\n(Supporting Information, Figure S3).\nReplacement of the\nL-valine unit (in (S)-17a) with the\nunnatural amino acid D-valine (to give (R)-17a) resulted in a ca.\n40-fold loss of inhibition activity vs MMP-13 (Table 2). The X-\nray crystallographic structures of MMP-13 in complex with\nboth enantiomers of 17a were obtained. The MMP-13·(R)-17a\nstructure shows that the (R)-valine unit is located in the\nsubstrate binding site and forms hydrophobic contacts with\nPro242 and Ile243 (Figure 4E, red dashed circle). However, the\n\n \n\nterminal N-methylamide unit of (S)-17a, which is 40-fold more\npotent, forms hydrogen bond interactions with the backbone\namide groups of Gly183 and Tyr244 (Figure 4C,E, black\ndashed lines), while the terminal N-methylamide unit of (R)-\n17a is oriented toward Leu185 (Figure 4D,E, dark-blue stick).\nWe surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure). To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c). Compound (S)-\n17b, with an ortho-ﬂuorophenyl ring, exhibited improved\nselectivity for MMP-13 compared to (S)-17a while retaining\nits inhibition potency (Table 2). The Ki of (S)-17b is 1.7 nM,\nand it is comparable to its IC50 (2.7 nM). The introduction of\nthe unnatural amino acid D-valine ((R)-17b) resulted in a drop\nof activity by almost 100-fold compared to (S)-17b.\nFurthermore, (S)-17c was a low nanomolar MMP-13 inhibitor\n(IC50 = 6.3 nM) and had an excellent selectivity proﬁle, with\n>1000-fold selectivity when tested against the MMP isozymes.\nAgain, enantiomeric (R)-17c lost activity toward MMP-13\n(IC50 = 159 nM) but still exhibited a very clean selectivity\nproﬁle within the collagenases MMP-1, -2, -8, -9, and -14.\nInhibition of Type II Collagen Cleavage. The potential\nof inhibitors 10c−f and 17a−c for modifying the degradation of\narticular cartilage by MMP-13 was evaluated in an in vitro type\nII collagen cleavage assay.39 These compounds exhibited >90%\ninhibition of collagenolysis at 20 μM, while 5 is nearly inactive\nat this concentration (Figure 5). Further dose−response type II\ncollagen cleavage assay revealed that the highly selective MMP-\n\n5821\n\nTable 2. IC50 Values and Selectivity Data for 17a−c\n\nFigure 5. Inhibition of collagen cleavage activity of MMP13. Inhibition\nwas determined as a percent of intact type II collagen remaining after\n24 h of incubation at 37 °C. Collagen oligomers are observed at >250\nkDa. “Empty” refers to type II collagen and MMP-13 in the absence of\nany inhibitor.\n\nenzyme\n10d\n(S)-17b\nenzyme\n10d\n(S)-17b\n\ncaspase-5\n0\n0\nMMP-13\n97\n97\ncaspase-6\n0\n0\nneprilysin\n3\n−6\ncaspase-7\n1\n8\nTACE\n4\n−3\ncathepsin-D\n3\n0\nthrombin\n−3\n−8\ncathepsin-K\n0\n2\nuPA\n3\n1\ncathepsin-L\n9\n7\naPercent inhibition was determined by using single-stranded peptide substrates at an inhibitor concentration of 1 μM. Assays were performed in\nduplicates, % inhibition was determined, and average values are present. bAdditional speciﬁcity assays against MMP-3 and MMP-12 were performed\nto determine the IC50 values.\n\n13 inhibitors 10d, (S)-17b, and (S)-17c possess low nM\ninhibition potency (IC50 = 8.3, 8.1, and 7.9 nM, respectively)\nagainst the collagen cleavage activity of MMP-13.\nSpeciﬁcity Proﬁling of 10d and (S)-17b. The protease\nselectivity of highly potent MMP-13 inhibitors (10d and (S)-\n17b) was evaluated by using a proﬁling assay against 25\nproteases (Table 3). As expected, 10d and (S)-17b exhibited\nhigh inhibition potency vs MMP-13 (97% at 1 μM) in this\nproﬁling assay but were substantially if not entirely inactive vs\nmost other proteases tested. Interestingly, 10d is a modestly\nactive inhibitor of MMP-12 (40% inhibition at 1 μM), while\n(S)-17b is moderately active against MMP-3 and MMP-12,\nwith 63% and 81% inhibition, respectively, at 1 μM.\nSubsequently, the inhibition IC50 values for 10d and (S)-17b\nvs MMP-3 and MMP-12 were determined in a 10-point\ndilution assays using FRET single-stranded peptide sub-\nstrates.40 These determinations established that the IC50 values\nfor 10d and (S)-17b as inhibitors of MMP-12 are 470 and 1800\nnM, respectively (e.g., 140- and 700-fold less active than their\nactivity as MMP-13 inhibitors). Because of high structural\nsimilarity between (S)-17b and (S)-17c, these two inhibitors\npossess similar inhibition potency toward MMP-13, selectivity\nagainst other MMP isozymes, and inhibition of type II collagen\ncleavage as shown in Table 2 and Figure 5. As such, it is also\nexpected that (S)-17c should display similar selectivity proﬁling\nas compared to (S)-17b.\n\n3. DISCUSSION\n\nThe traditional strategy for the development of MMP-13\ninhibitors has targeted the catalytically active Zn2+ ion.\nHowever, it is now well established that speciﬁcity and toxicity\nissues arise due to Zn2+ chelation, and so eﬀorts are now\nfocusing on development of isoform speciﬁc inhibitors by other\nmeans. Recently, Lys140 located in the S1′* site of MMP-13\nhas been targeted for the development of selective MMP-13\ninhibitors.17 Most of these speciﬁc inhibitors possess a benzoic\nacid unit (Figure 1) that can form a salt bridge interaction with\nLys140.18,19 However, the benzoic acid moiety is potentially\nvulnerable to phase II drug metabolism such as glucuronida-\ntion, leading to potential limitations in in vivo eﬃcacy\nstudies.41,42 Hence, the design of new types of MMP-13\n\n% inhibitiona\n% inhibitiona\n\nACE\n7\n0\ncathepsin-S\n12\n2\nACE2\n1\n0\nfactor-XA\n3\n0\nADAM10\n0\n0\nfurin\n0\n0\nBACE-1\n1\n0\nIDE\n0\n0\ncaspase-1\n1\n0\nMMP-3 (stromelysin)\n13\n63 (IC50 = 4.4 μM)b\n\ncaspase-2\n0\n0\nMMP-7 (matrilysin)\n7\n4\ncaspase-3\n0\n0\nMMP-12\n40 (IC50 = 467 nM)b\n81 (IC50 = 1.8 μM)b\n\n \n\nspeciﬁc inhibitors that do not target either the S1′ subsite only\nor the Zn2+ ion is an important objective.\nWe demonstrated here that highly speciﬁc MMP-13\ninhibitors (e.g., 10d and (S)-17b) can be designed by taking\nadvantage of substrate−inhibitor interactions close to the Zn2+\n\nion in the substrate-binding site. These inhibitors bind within\nthe substrate binding site and bridge from the S1 subsite over\nthe Zn2+ ion toward a solvent accessible area without chelating\nto the metal.\nThe strategy that we utilized in the design of these new,\npotent, and selective inhibitors (e.g., 10d and (S)- 17b) is\nhighly eﬃcient; only two rounds of analogue design and\nsynthesis were required to progress from the starting point 5 to\nthe ﬁnal inhibitors 10d and (S)-17b.\nKey to the success of this eﬀort were systemic analyses of\nstructural features of known MMP-13 inhibitors, design of new\ninhibitor candidates by using molecular modeling, and X-ray\ncrystallographic validation of binding poses of new generations\nof inhibitors.\nDetailed structural analyses of enzyme−inhibitor interactions\nin close proximity to the catalytically active Zn2+ ion provided a\nclear basis for the structure-based design and development of\nhighly potent and speciﬁc MMP-13 inhibitors. While the\nbinding pose of the Zn-chelating inhibitor (S)-10a was\nprecisely predicted by the molecular docking study, the\norientation of the ethylene amine moiety in 10d was not\ncorrectly predicted in the modeling eﬀort. This discrepancy\nmainly resulted from the overemphasis of scoring functions\ninﬂuenced by the ligand−enzyme hydrogen bonding inter-\naction (Figure 3A,B). Interestingly, all ﬁve chains in the X-ray\ncocrystal structure of MMP-13·10d have very similar binding\nposes without any speciﬁc interaction of the terminal amine\nwith the target enzyme. Presumably, the hydrophobic contacts\nbetween the ethylene unit and Leu184 and Pro242, which were\nnot recognized by the docking analysis, make important\ncontributions to the binding of these MMP-13 inhibitors.\nThe signiﬁcance of hydrophobic contacts in this region is also\nhighlighted by the X-ray cocrystal structures of MMP-13 in\ncomplex with the two enantiomers (S)-17a or (R)-17a (Figure\n4C,D). The binding pose of (S)-17a was predicted in the\ndocking model, and we assumed its enantiomer (R)-17a\npossesses the same hydrogen bond network with the isopropyl\n\n5822\n\nTable 3. Protease Selectivity Proﬁling for 10d and (S)-17b\n\nunit pointing toward the opposite direction. However, the X-\nray cocrystal structure of (R)-17a shows that the terminal N-\nmethyl amide unit is twisted to enable the isopropyl units to\nform hydrophobic contacts with Ile243 and Pro242. Because\nthe N-methyl amide unit of (R)-17a is not involved in any\ndirect interaction with the target enzyme (or hydrophobic−π\ninteractions with Leu185), the hydrophobic contacts of the\nisopropyl group with Ile243 seemed to be an important\ncontributor for inhibitor binding. This conclusion was\ninstrumental in the decision to synthesize (S)-17b.\n\n4. CONCLUSION\nWe have developed a very useful strategy for the design of\nhighly potent and selective MMP-13 inhibitors. The process\nstarted with a comparative analysis of the X-ray crystallographic\nstructure of compound 5 in complex with MMP-13 with\npublished structures of known MMP-13·inhibitor complexes to\ndesign, and then to synthesize potent, but nonselective zinc-\nchelating MMP inhibitors. After demonstrating that the\npharmacophores of our inhibitors were properly binding in\nthe MMP-13 active site, the Zn2+ chelating unit was removed\nand replaced with polar residues that bridged over the Zn2+ ion\nand reached into a solvent accessible area.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In view of the apparent gauche conformation of the ethylene\ndiamine unit of 10d in the MMP-13-bound structures, a 1,2-\ndiaminocyclohexane ring was introduced in compounds 10e\n\n \n\nand 10f to engage hydrophobic contacts with the protein\nsurface composed of Leu184, Pro242, and Ile243 (yellow\nsurface in Figure 3C).",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "'Compounds 10e and 10f are marginally weaker MMP-13 inhibitors (IC50 = 18 and 17 nM, respectively)' maps two values onto two compounds by order and NOTHING in the packet checks it: Table 1, which holds those IC50 values, has lost all of its data rows. The two values differ by 1 nM, so the consequence of a swap is small, but it is unchecked.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "3.4",
+       "value_after": "17",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "A failed direction, recorded as such: the authors call 10e and 10f 'marginally weaker MMP-13 inhibitors ... compared to 10d'. objective_met is my judgement, not theirs -- they never say whether the hydrophobic contacts they were after were made, and no crystal structure of 10e or 10f is reported, only docking models. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "selectivity for MMP-13 over MMP-1, -2, -8, -9 and -14",
+       "value_before": "MMP-2 730 nM and MMP-8 600 nM; no inhibition of MMP-1, -9 and -14 at 10 μM",
+       "value_after": "IC50 > 10000 nM against MMP-1, -2, -8, -9 and -14",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "selectivity data",
+       "note": "Recorded because the authors state it ('also exhibit high selectivity against other MMP isozymes'), but selectivity was not the stated aim of this step, so objective_met is null."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep3",
+   "objective": {
+    "text": "Further validate the comparative-structure design method and obtain a second series of potent and highly selective MMP-13 inhibitors.",
+    "quote": "we extended this method to other known MMP-13\ninhibitor crystallographic structures in an attempt to further\nvalidate this approach and to design an additional series of\npotent and highly selective MMP-13 inhibitors."
+   },
+   "hypothesis": {
+    "text": "A known inhibitor and the starting inhibitor occupy the same S1' space without having any pharmacophore in common, so the starting inhibitor's core can be carried into the other compound's binding mode.",
+    "quote": "The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Keep the core of the starting inhibitor and replace the aryl sulfonamide portion of the first-generation compound.",
+    "quote": "We intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "strategy is populated here, unlike the other episodes, because the authors state it separately from both the objective and the structural observation: the objective is to validate the method and get selective inhibitors, the hypothesis is the shared S1' space, and the strategy is what to keep and what to take off. The group that replaced the sulfonamide stays in change_quote.",
+   "pair_changes": [
+    {
+     "before": "(S)-10a",
+     "after": "(S)-17a",
+     "change_quote": "We intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a. ... Thus, (S)-17a\nwas designed based on docking experiments (Figure 4B) and\nsubsequently synthesized (Scheme 2).",
+     "mechanism_quote": "The benzofuran unit of\n11 and the cyclopentapyrimidinon scaﬀold of 5 occupy the\nsame space (S1′ site) within the MMP-13 active site without\nhaving common pharmacophores",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We intended to keep the core of 5 as part of a second-\ngeneration set of inhibitors and to replace the phenyl-\nsulfonamide moiety in 10a.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The paper writes 'the phenylsulfonamide moiety in 10a' without a stereodescriptor, so (R)-10a could be named as the parent instead; and because the core that is kept is 5's, a second reader could record 5 -> (S)-17a as the only pair here.",
+     "note": "compound_labels has no bare '10a', only (R)-10a and (S)-10a. I chose (S)-10a because (S)-17a carries the L-valine-derived unit, as (S)-10a does, and because (S)-10a is the compound whose crystal structure the design was built on. The choice of enantiomer is mine. The pair 5 -> (S)-17a is recorded separately in ep6 on the authors' own 'starting point 5' statement.",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "2.2",
+       "value_after": "9.4",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "IC50",
+       "note": "The authors compare (S)-17a's potency with 5 ('nearly 300-fold improved compared to 5'), not with (S)-10a; against (S)-10a the number is 4-fold worse, which is why objective_met is null. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "selectivity for MMP-13 over MMP-2 and MMP-8",
+       "value_before": "promiscuous (tested at a single concentration; Supporting Information Figure S1)",
+       "value_after": "moderately active against MMP-2 and MMP-8 at 200 nM in a single-dose assay (Supporting Information Figure S3)",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "selectivity data",
+       "note": "Both sides are single-concentration screens, not IC50 values. The authors treat this as a shortfall -- 'However, (S)-17a proved to be a moderately active inhibitor of MMP-2 and MMP-8' -- and it is what the next round was designed to fix, so objective_met is false on the selectivity half of the stated objective."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors read the two enantiomers' structures as showing that hydrophobic contacts with Ile243 in the substrate binding site matter more to selective binding to MMP-13 than the hydrogen bonds to the Gly183 and Tyr244 backbone amides do.",
+    "quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "note": "objective is null on purpose: the authors give no reason for making the D-valine enantiomer, only what it did and what they concluded from the two crystal structures. The conclusion is recorded as a hypothesis with role post_hoc_explanation, and it is the same statement that motivates ep5 -- where it is a design motivation, because by then it precedes the compounds.",
+   "pair_changes": [
+    {
+     "before": "(S)-17a",
+     "after": "(R)-17a",
+     "change_quote": "Replacement of the\nL-valine unit (in (S)-17a) with the\nunnatural amino acid D-valine (to give (R)-17a) resulted in a ca.\n40-fold loss of inhibition activity vs MMP-13 (Table 2).",
+     "mechanism_quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "9.4",
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "fold_change": "a ca. 40-fold loss of inhibition activity vs MMP-13 ((S)-17a as reference, loss)",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "IC50",
+       "note": "value_after is null: the paper gives (R)-17a's IC50 only in Table 2, which has no data rows in this packet, and the text gives only the fold-change. No absolute value is reconstructed. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      }
+     ],
+     "note": "change_quote carries the authors' own words for the change ('Replacement of the L-valine unit (in (S)-17a) with the unnatural amino acid D-valine (to give (R)-17a)') together with the outcome, because that is the one sentence that names both compounds."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep5",
+   "objective": {
+    "text": "Enhance specificity for MMP-13 over the other isozymes.",
+    "quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c)."
+   },
+   "hypothesis": {
+    "text": "Hydrophobic contacts with Ile243 in the substrate binding site are what make ligand binding selective for MMP-13 over the rest of the family, more so than the hydrogen bonds to the Gly183 and Tyr244 backbone amides -- as the authors surmised from the two enantiomer structures.",
+    "quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "retain high MMP-13 activity",
+     "quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The constraint is kept because the authors state it in the same clause as the objective ('To enhance isozyme specificity while retaining high MMP-13 activity'), which is the two-objective case the contract says to preserve. strategy is null: the stated approach names the atom and the amino acids installed, which belong in change_quote. This episode's hypothesis is ep4's conclusion, here preceding the compounds and therefore a design motivation.",
+   "pair_changes": [
+    {
+     "before": "(S)-17a",
+     "after": "(S)-17b",
+     "change_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c). ... Compound (S)-\n17b, with an ortho-ﬂuorophenyl ring, exhibited improved\nselectivity for MMP-13 compared to (S)-17a while retaining\nits inhibition potency (Table 2).",
+     "mechanism_quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "9.4",
+       "value_after": "2.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "unchanged",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "IC50",
+       "note": "desired_direction is 'unchanged' because the stated requirement was to RETAIN high MMP-13 activity while improving specificity; the authors say (S)-17b did so 'while retaining its inhibition potency'. Its Ki is 1.7 nM, 'comparable to its IC50 (2.7 nM)'. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "selectivity for MMP-13 over the other MMP isozymes",
+       "value_before": "moderately active against MMP-2 and MMP-8 at 200 nM in a single-dose assay",
+       "value_after": "improved selectivity for MMP-13 compared to (S)-17a (Table 2)",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "selectivity data",
+       "note": "The authors state the comparison but the numbers behind it are in Table 2, which has no data rows in this packet. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      }
+     ]
+    },
+    {
+     "before": "(S)-17b",
+     "after": "(R)-17b",
+     "change_quote": "The introduction of\nthe unnatural amino acid D-valine ((R)-17b) resulted in a drop\nof activity by almost 100-fold compared to (S)-17b.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "2.7",
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "unchanged",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "fold_change": "a drop of activity by almost 100-fold compared to (S)-17b ((S)-17b as reference, loss)",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "IC50",
+       "note": "value_after is null: only the fold-change is in the text and Table 2's data rows are missing. The stated requirement was to retain high MMP-13 activity, which this compound did not. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      }
+     ],
+     "note": "The stereochemical change was part of the same stated plan ('the natural amino acid L-valine was replaced with D-valine'), so the link is recorded as paragraph_context rather than explicit: that sentence speaks of 17a, and this pair sits on 17b."
+    },
+    {
+     "before": "(S)-17a",
+     "after": "(S)-17c",
+     "change_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c). ... Furthermore, (S)-17c was a low nanomolar MMP-13 inhibitor\n(IC50 = 6.3 nM) and had an excellent selectivity proﬁle, with\n>1000-fold selectivity when tested against the MMP isozymes.",
+     "mechanism_quote": "We surmised from these observations that hydrophobic\ncontacts with Ile243 in the substrate binding site are critical\nfor selective ligand binding to MMP-13 compared to other\nmembers of the MMP family, more so than the hydrogen bond\ninteraction with the backbone amide groups of Gly183 and\nTyr244 (as seen in the (S)-17a structure).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "(S)-17c may be the analogue of (S)-17b rather than of (S)-17a: the one sentence that introduces it states both the ring substitution and the amino-acid change together, and without the structures there is no way to tell whether 17c carries the ortho-fluorine as well.",
+     "note": "The sentence names '17c' without a stereodescriptor; (S)-17c is taken as the L-configured member by analogy with (S)-17a and (S)-17b, and the parent is taken as (S)-17a because that is the compound the sentence says was modified. Both choices are mine.",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "9.4",
+       "value_after": "6.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "unchanged",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "IC50",
+       "note": "The authors call it 'a low nanomolar MMP-13 inhibitor'. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "selectivity for MMP-13 over the other MMP isozymes",
+       "value_before": "moderately active against MMP-2 and MMP-8 at 200 nM in a single-dose assay",
+       "value_after": ">1000-fold selectivity when tested against the MMP isozymes",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "selectivity data"
+      }
+     ]
+    },
+    {
+     "before": "(S)-17c",
+     "after": "(R)-17c",
+     "change_quote": "Furthermore, (S)-17c was a low nanomolar MMP-13 inhibitor\n(IC50 = 6.3 nM) and had an excellent selectivity proﬁle, with\n>1000-fold selectivity when tested against the MMP isozymes. ... Again, enantiomeric (R)-17c lost activity toward MMP-13\n(IC50 = 159 nM) but still exhibited a very clean selectivity\nproﬁle within the collagenases MMP-1, -2, -8, -9, and -14.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To enhance isozyme\nspeciﬁcity while retaining high MMP-13 activity, the ortho-\nposition of the phenyl ring of 17a was substituted with a\nﬂuorine atom, and the natural amino acid L-valine was replaced\nwith D-valine as well as an unnatural amino acid containing a\ncyclohexyl ring (hexahydro-Phe, as in 17c).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "6.3",
+       "value_after": "159",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "unchanged",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "IC50",
+       "note": "The authors state it as a loss ('Again, enantiomeric (R)-17c lost activity toward MMP-13'), against the stated requirement of retaining high MMP-13 activity. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "selectivity for MMP-13 over MMP-1, -2, -8, -9 and -14",
+       "value_before": ">1000-fold selectivity when tested against the MMP isozymes",
+       "value_after": "a very clean selectivity profile within the collagenases MMP-1, -2, -8, -9, and -14",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "selectivity data",
+       "note": "Both descriptions are the authors' words rather than numbers; 'unchanged' records that selectivity survived the stereochemical change, which is what they report."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep6",
+   "objective": {
+    "text": "Obtain highly specific MMP-13 inhibitors that bind in the substrate-binding site and reach across the catalytically active metal ion without engaging it, rather than by targeting that ion or the S1' subsite alone.",
+    "quote": "We demonstrated here that highly speciﬁc MMP-13\ninhibitors (e.g., 10d and (S)-17b) can be designed by taking\nadvantage of substrate−inhibitor interactions close to the Zn2+\n\nion in the substrate-binding site. These inhibitors bind within\nthe substrate binding site and bridge from the S1 subsite over\nthe Zn2+ ion toward a solvent accessible area without chelating\nto the metal."
+   },
+   "hypothesis": {
+    "text": "Specificity can be had from interactions that the substrate itself makes close to the catalytic metal ion, so an inhibitor can bridge from one subsite across the metal into a solvent accessible area and still be potent.",
+    "quote": "these design approaches led to small molecule MMP-13 inhibitors 10d and (S)-17b, which bind within the\nsubstrate-binding site of MMP-13 and surround the catalytically active Zn2+ ion without chelating to the metal. These\ncompounds exhibit at least 500-fold selectivity versus other MMPs.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "This is the campaign-level decision, recorded separately from ep0-ep5 because the authors state it as one progression with its own parent and products: 'only two rounds of analogue design and synthesis were required to progress from the starting point 5 to the final inhibitors 10d and (S)-17b'. The two pairs here therefore overlap in their products with ep1 and ep5, where each single step is recorded against its own stated reason.",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "10d",
+     "change_quote": "only two rounds of analogue design and\nsynthesis were required to progress from the starting point 5 to\nthe ﬁnal inhibitors 10d and (S)-17b.",
+     "mechanism_quote": "We demonstrated here that highly speciﬁc MMP-13\ninhibitors (e.g., 10d and (S)-17b) can be designed by taking\nadvantage of substrate−inhibitor interactions close to the Zn2+\n\nion in the substrate-binding site. These inhibitors bind within\nthe substrate binding site and bridge from the S1 subsite over\nthe Zn2+ ion toward a solvent accessible area without chelating\nto the metal.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "these design approaches led to small molecule MMP-13 inhibitors 10d and (S)-17b, which bind within the\nsubstrate-binding site of MMP-13 and surround the catalytically active Zn2+ ion without chelating to the metal. These\ncompounds exhibit at least 500-fold selectivity versus other MMPs.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": null,
+       "value_after": "3.4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "value_before is null: 5's own IC50 sits in Table 1, whose data rows are missing from this packet, and the text quotes only fold-changes against 5 for 10a (almost 1000-fold) and (S)-17a (nearly 300-fold). Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "inhibition of type II collagen cleavage by MMP-13 (IC50)",
+       "value_before": "nearly inactive at 20 μM",
+       "value_after": "8.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Figure 5",
+       "column": "dose-response collagen cleavage assay",
+       "note": "value_before is the authors' own description of 5 in this assay ('5 is nearly inactive at this concentration'), not a number. The three values 8.3, 8.1 and 7.9 nM are assigned to 10d, (S)-17b and (S)-17c by a 'respectively' list."
+      },
+      {
+       "endpoint": "selectivity versus other MMPs",
+       "value_before": null,
+       "value_after": "at least 500-fold selectivity versus other MMPs",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "selectivity data",
+       "note": "From the abstract; the per-isozyme numbers are in Tables 1 and 2, which have no data rows in this packet. 5's own selectivity was only measured at a single concentration and is reported in ref 28, so there is no before value."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "For the collagen-cleavage values, '10d, (S)-17b, and (S)-17c possess low nM inhibition potency (IC50 = 8.3, 8.1, and 7.9 nM, respectively)' maps three values onto three compounds by order; counts balance 3:3 and nothing else in the packet checks it, since the data sit in Figure 5. The pair itself does not rest on order -- 'from the starting point 5 to the final inhibitors 10d and (S)-17b' names it."
+    },
+    {
+     "before": "5",
+     "after": "(S)-17b",
+     "change_quote": "only two rounds of analogue design and\nsynthesis were required to progress from the starting point 5 to\nthe ﬁnal inhibitors 10d and (S)-17b.",
+     "mechanism_quote": "We demonstrated here that highly speciﬁc MMP-13\ninhibitors (e.g., 10d and (S)-17b) can be designed by taking\nadvantage of substrate−inhibitor interactions close to the Zn2+\n\nion in the substrate-binding site. These inhibitors bind within\nthe substrate binding site and bridge from the S1 subsite over\nthe Zn2+ ion toward a solvent accessible area without chelating\nto the metal.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "these design approaches led to small molecule MMP-13 inhibitors 10d and (S)-17b, which bind within the\nsubstrate-binding site of MMP-13 and surround the catalytically active Zn2+ ion without chelating to the metal. These\ncompounds exhibit at least 500-fold selectivity versus other MMPs.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": null,
+       "value_after": "2.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "value_before is null: 5's own IC50 sits in Table 1, whose data rows are missing from this packet, and the text quotes only fold-changes against 5 for 10a (almost 1000-fold) and (S)-17a (nearly 300-fold). Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      },
+      {
+       "endpoint": "inhibition of type II collagen cleavage by MMP-13 (IC50)",
+       "value_before": "nearly inactive at 20 μM",
+       "value_after": "8.1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Figure 5",
+       "column": "dose-response collagen cleavage assay",
+       "note": "value_before is the authors' own description of 5 in this assay ('5 is nearly inactive at this concentration'), not a number. The three values 8.3, 8.1 and 7.9 nM are assigned to 10d, (S)-17b and (S)-17c by a 'respectively' list."
+      },
+      {
+       "endpoint": "selectivity versus other MMPs",
+       "value_before": null,
+       "value_after": "at least 500-fold selectivity versus other MMPs",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "selectivity data",
+       "note": "From the abstract; the per-isozyme numbers are in Tables 1 and 2, which have no data rows in this packet. 5's own selectivity was only measured at a single concentration and is reported in ref 28, so there is no before value."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "For the collagen-cleavage values, '10d, (S)-17b, and (S)-17c possess low nM inhibition potency (IC50 = 8.3, 8.1, and 7.9 nM, respectively)' maps three values onto three compounds by order; counts balance 3:3 and nothing else in the packet checks it, since the data sit in Figure 5. The pair itself does not rest on order -- 'from the starting point 5 to the final inhibitors 10d and (S)-17b' names it."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_104622__ep7",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "unclear",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "undirected_comparison",
+   "no_change_reason": "All reasoning levels are null on purpose: the paper says that both valine enantiomers were used as nucleophiles and what the two compounds did, but gives no reason for making the pair and draws no conclusion from it. Recorded under rule 10b as a comparison with no stated design intention; inventing a stereochemical probe for it is what the leading rule forbids.",
+   "pair_changes": [
+    {
+     "before": "(S)-10a",
+     "after": "(R)-10a",
+     "change_quote": "Chlorosulfonation of 9 followed by treatment with either L-\nor D- valine or glycine as the nucleophile gave the chelating\nMMP-13 inhibitors (S)-10a, (R)-10a, and 10b, respectively.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Three nucleophiles onto three compounds in printed order, corroborated by the stereodescriptors in the labels (L-valine gives (S), D-valine gives (R), glycine gives the achiral 10b) and by Table 1's footnote c, which lists the same three compounds in the same order.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "MMP-13 inhibition IC50 (fTHP substrate)",
+       "value_before": "2.2",
+       "value_after": "7.0",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "IC50",
+       "note": "objective_met is null: no objective is stated for this comparison. The authors group all three compounds as showing 'significant inhibition potency'. Table 1 and Table 2 carry the IC50, Ki and selectivity data for this paper, and in this packet both survive only as their footnotes -- every data row is gone (the packet marks them 'collapsed', and tables_original is no better). Every value recorded here therefore comes from the running text, which quotes most but not all of them, and the table_id names the table the paper puts them in (rule 4b)."
+      }
+     ],
+     "note": "Direction is arbitrary: the authors put (S)-10a first but never present one as derived from the other, so direction_basis is undirected_comparison."
+    }
+   ]
+  }
+ ]
+}

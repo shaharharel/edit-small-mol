@@ -1,0 +1,16 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "outcomes has no value for 'not determined'. Table 2 prints an em dash for 15c in the 9-cis-retinoic-acid column. observed_direction is required and its vocabulary is increase|decrease|unchanged, so a measured-on-one-arm-only endpoint has to be recorded as 'unchanged', which is a false statement, or the endpoint has to be dropped, which loses a real row. I recorded it as 'unchanged' with a note saying no direction should be read from it. A 'not_measured' value, or permission to leave observed_direction null when one side is absent, would fix this.",
+  "no_change_reason is overloaded. The checker accepts it as the explanation both for an episode with no pairs (rule 12, its documented use) and for an episode with no populated reasoning level. ep0 here has pairs but no populated objective, so its no_change_reason explains why the LEVELS are null, which reads oddly against the field's name and against rule 12's wording. A separate field, or one line in the contract saying the field carries both jobs, would remove the guesswork.",
+  "An exploratory objective ('determine the effect of X') has no direction, so desired_direction and objective_met have no defined answer. Rule 9c says desired_direction comes from the authors' stated goal and never from the endpoint, but the stated goal of ep1 is to determine an effect. I took desired_direction from the paper's programme-level aim (potent antagonists, so lower IC50) and left objective_met null, and said so in the episode note - but the contract does not say whether borrowing the programme-level aim is allowed or whether desired_direction should be null here."
+ ],
+ "packet_defects": [
+  "Not a defect that cost a pair, but a real conflict a reader should see: the prose calls 15d and 16f the '3-fluorination' and the better-tolerated isomer, Table 2 gives both of them X,Y = H, F, and ref 10's Experimental IUPAC name for 16f is '...-2-fluorobenzoic acid methyl ester'. I could not settle from the packet which of the X and Y columns is the 2- and which the 3-position, so no pair in this submission claims a position number; each change is recorded as the printed X,Y values. The two frames may simply be referenced to different atoms.",
+  "paper_text interleaves the two-column body text with the reconstructed table cells (e.g. the KK-Ay mouse paragraph runs through the Table 1 rows, and five sentences of the SAR paragraph are embedded in the Table 2 object's rows). It is readable, but every quote had to be checked against the text rather than copied from the table object.",
+  "The packet's two endash_as_e flags (offsets 5832, 5942) are both false positives: they sit at a row wrap inside Table 1's number column, not between two numbers. Flagged here so the flag's precision is on record. The two unresolved control bytes (1247, 2085) are in the copyright lines."
+ ],
+ "time_minutes": 34
+}

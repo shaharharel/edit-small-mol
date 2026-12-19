@@ -1,0 +1,2124 @@
+{
+ "paper": "doc_83263",
+ "episodes": [
+  {
+   "episode_id": "doc_83263__ep0",
+   "objective": {
+    "text": "Develop a new series of selective alpha7 nAChR modulators, in order to probe the receptor's involvement in inflammation.",
+    "quote": "Here we detail our eﬀorts to develop a new series\nof selective α7 nAChR modulators to further explore the\ninvolvement of this receptor in inﬂammation."
+   },
+   "hypothesis": {
+    "text": "Known alpha7 ligands share several structural features -- a basic amine that is protonated at physiological pH, a hydrogen bond acceptor, and a hydrophobic group -- and several of them additionally carry the same aromatic ring that nicotine carries; a ligand presenting all four features at once should be an alpha7 modulator.",
+    "quote": "In comparing these compounds, several\nstructural features are evident, including a basic amine that is\nprotonated at physiological pH, a hydrogen bond acceptor, and\na hydrophobic group. ... have a 3-pyridyl moiety that is also found in nicotine",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Carry all four features on a single central saturated ring: the basic amine on one ring nitrogen, the hydrogen bond acceptor together with the hydrophobic element on the other, chosen so that no further stereocentre is added, and the aromatic ring at the ring carbon already available from the starting material.",
+    "quote": "In designing a new class of\nα7 modulators, we chose to combine all four of these structural\nfeatures on the piperazine core, leading to the generic\ncompounds 7 and 8 ... The N-4 nitrogen of the\npiperazine would serve as the basic amine, while the N-1\nnitrogen allows for convenient introduction of the hydrogen\nbond acceptor and hydrophobic groups via benzoxazoles and\nbenzothiazoles without the addition of a stereocenter.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "The four structural features are taken from the literature compounds, so hypothesis_role is prior_knowledge_applied -- which rule 9b says is still a legitimate design motivation. basis is 'model' because the authors reason from 'the alpha7 nAChR pharmacophore model discussed previously' and, for the stereochemistry, from 'examination of physical models', not from an experimental structure. The installed rings (named in the quotes) are deliberately kept out of the text fields per rule 1.",
+   "no_change_reason": "COSTS THIS EPISODE EVERY PAIR. The products of this design step are the generic structures 7 and 8, and its parents are the literature templates 1 (GTS-21), 3 (AR-R17779), 5 (the quinuclidine scaffold) and 6. None of 1, 3, 5, 6, 7 or 8 is in compound_labels -- only '4, A-85380' is -- so the single most informative design decision in the paper cannot be recorded as a directed pair under rule 6. Compounds 9, 10 and 11 are synthetic intermediates (10 and 11 arrive via compound_labels_mined) and are not design parents: 11 is the common piperazine intermediate that every final compound is made FROM, which rule 9b tells me to distinguish from the design parent. The first compounds the labels do reach are 14 and 19, which the authors call 'the parent benzoxazole and benzothiazole analogues'; their pairs are recorded in ep1 onwards.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_83263__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Electron-donating substituents on the fused ring enhance that ring's hydrogen-bonding ability and so improve potency, while electron-withdrawing ones reduce it; the authors read the improvement that strongly electron-withdrawing substituents still show as a counterbalancing contribution from their added hydrophobicity, and the tolerance of either the 5- or the 6-position as a consequence of both ring heteroatoms being able to hydrogen bond. They present all of this as an explanation of the measured series, fitted to a pharmacophore model discussed earlier, not as a prior expectation.",
+    "quote": "Electron donating\nsubstituents enhance the hydrogen bonding ability of the\nbenzoxazole and benzothiazole rings, leading to improved\npotency. The opposite eﬀect on hydrogen bonding ability is\ntrue for electron withdrawing groups, leading to reduced\naﬃnity, yet this is counterbalanced to some extent by the added\nhydrophobicity of these substituents. The fact that both\nheteroatoms in the benzoxazole and benzothiazole rings are\ncapable of hydrogen bonding may also explain why substituents\nat either the 5- or 6-position are tolerated.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the position and the electronic character of a substituent on the fused ring carried at N-1.",
+    "quote": "In exploring other substitution on the benzothiazole ring",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could split this into three episodes -- the oxygen-versus-sulfur comparison, the position scan and the electronic scan -- since the authors discuss them in three separate claims; I kept them as one because they share one stated exploration and one post-hoc explanation.",
+   "note": "intent_class is author_interpretation: every claim here is written as a conclusion drawn FROM Table 1 ('activity decreases as the electron withdrawing ability of the substituent increases'), and the authors make no claim that these substituents were chosen for the reason the explanation gives. The one prospective statement is the exploration itself, recorded as `strategy`. R1 is the 6-position and R2 the 5-position: 15 (R1=OMe, 22 nM) beats 16 (R2=OMe, 71 nM) and 20 (R1=OMe, 79 nM) beats 21 (R2=OMe, 107 nM), which is the sentence's 'substitution at the 6-position favored slightly'. I used that to read the columns and record it here because it is an inference, not something the table states.",
+   "pair_changes": [
+    {
+     "before": "19",
+     "after": "14",
+     "change_quote": "In general, the benzoxazole compounds were somewhat\nmore potent than the corresponding benzothiazoles (com-\npounds 14−16 vs 19−21).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "106",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 106 (SEM None) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In general, the benzoxazole compounds were somewhat\nmore potent than the corresponding benzothiazoles (com-\npounds 14−16 vs 19−21).",
+     "table_ref": "Table 1, rows for 19 and 14 (columns X, Y, R1, R2)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's own columns close the mapping, so it does not rest on order alone: 14 (X=O, Y=CH, R1=H, R2=H) pairs with 19 (X=S, same Y/R1/R2), 15 (R1=OMe) with 20 (R1=OMe), and 16 (R2=OMe) with 21 (R2=OMe). Both sides of the printed list are three members long.",
+     "ambiguous": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Undirected comparison. The authors compare the two bicyclic classes without saying which was the design parent, and compound numbering is not evidence of direction (rule 9b), so direction_basis is undirected_comparison and the before/after order here is only the direction of the authors' own comparison."
+    },
+    {
+     "before": "20",
+     "after": "15",
+     "change_quote": "In general, the benzoxazole compounds were somewhat\nmore potent than the corresponding benzothiazoles (com-\npounds 14−16 vs 19−21). ... (compounds 15,\n16, 20, and 21)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "79",
+       "value_after": "22",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 79 (SEM 17) -> 22 (SEM 11) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In general, the benzoxazole compounds were somewhat\nmore potent than the corresponding benzothiazoles (com-\npounds 14−16 vs 19−21).",
+     "table_ref": "Table 1, rows for 20 and 15 (columns X, Y, R1, R2)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's own columns close the mapping, so it does not rest on order alone: 14 (X=O, Y=CH, R1=H, R2=H) pairs with 19 (X=S, same Y/R1/R2), 15 (R1=OMe) with 20 (R1=OMe), and 16 (R2=OMe) with 21 (R2=OMe). Both sides of the printed list are three members long.",
+     "ambiguous": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Undirected comparison. The authors compare the two bicyclic classes without saying which was the design parent, and compound numbering is not evidence of direction (rule 9b), so direction_basis is undirected_comparison and the before/after order here is only the direction of the authors' own comparison. CHECKER/PACKET INTERACTION, not a judgement: the only sentence describing this comparison prints its members inside ranges, and the dash the packet carries is U+2212 MINUS SIGN, which rule 2's range rescue in the checker does not accept as a range separator (it accepts hyphen, en dash and the letter e). The range endpoints therefore name themselves but the middle members do not. A second verbatim span that lists the member individually is joined with ' ... ' so the pair is named rather than silently downgraded to series_member."
+    },
+    {
+     "before": "21",
+     "after": "16",
+     "change_quote": "In general, the benzoxazole compounds were somewhat\nmore potent than the corresponding benzothiazoles (com-\npounds 14−16 vs 19−21).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "107",
+       "value_after": "71",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 107 (SEM 11) -> 71 (SEM 28) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In general, the benzoxazole compounds were somewhat\nmore potent than the corresponding benzothiazoles (com-\npounds 14−16 vs 19−21).",
+     "table_ref": "Table 1, rows for 21 and 16 (columns X, Y, R1, R2)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's own columns close the mapping, so it does not rest on order alone: 14 (X=O, Y=CH, R1=H, R2=H) pairs with 19 (X=S, same Y/R1/R2), 15 (R1=OMe) with 20 (R1=OMe), and 16 (R2=OMe) with 21 (R2=OMe). Both sides of the printed list are three members long.",
+     "ambiguous": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Undirected comparison. The authors compare the two bicyclic classes without saying which was the design parent, and compound numbering is not evidence of direction (rule 9b), so direction_basis is undirected_comparison and the before/after order here is only the direction of the authors' own comparison."
+    },
+    {
+     "before": "14",
+     "after": "15",
+     "change_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "106",
+       "value_after": "22",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 106 (SEM None) -> 22 (SEM 11) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "table_ref": "Table 1, rows for 14 and 15 (columns R1 and R2)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The sentence names the substituted compound but not the parent; the parent is fixed by Table 1's R1/R2 columns and by the authors calling 14 and 19 'the parent benzoxazole and benzothiazole analogues', hence pair_basis=systematic rather than explicit (rule 4e)."
+    },
+    {
+     "before": "14",
+     "after": "16",
+     "change_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "106",
+       "value_after": "71",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 106 (SEM None) -> 71 (SEM 28) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "table_ref": "Table 1, rows for 14 and 16 (columns R1 and R2)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The sentence names the substituted compound but not the parent; the parent is fixed by Table 1's R1/R2 columns and by the authors calling 14 and 19 'the parent benzoxazole and benzothiazole analogues', hence pair_basis=systematic rather than explicit (rule 4e)."
+    },
+    {
+     "before": "19",
+     "after": "20",
+     "change_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "79",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 79 (SEM 17) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "table_ref": "Table 1, rows for 19 and 20 (columns R1 and R2)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The sentence names the substituted compound but not the parent; the parent is fixed by Table 1's R1/R2 columns and by the authors calling 14 and 19 'the parent benzoxazole and benzothiazole analogues', hence pair_basis=systematic rather than explicit (rule 4e)."
+    },
+    {
+     "before": "19",
+     "after": "21",
+     "change_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "107",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 107 (SEM 11) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Substitution at the 5- or 6-position\nled to improved activity in both of the bicyclic ring series, with\nsubstitution at the 6-position favored slightly (compounds 15,\n16, 20, and 21).",
+     "table_ref": "Table 1, rows for 19 and 21 (columns R1 and R2)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The sentence names the substituted compound but not the parent; the parent is fixed by Table 1's R1/R2 columns and by the authors calling 14 and 19 'the parent benzoxazole and benzothiazole analogues', hence pair_basis=systematic rather than explicit (rule 4e)."
+    },
+    {
+     "before": "19",
+     "after": "22",
+     "change_quote": "This improvement in binding aﬃnity is also\ndependent on the electronics of the substituent as exempliﬁed\nby compounds 20 and 22−25. In these examples, activity\ndecreases as the electron withdrawing ability of the substituent\nincreases (OMe > CH3 > Cl > OCF3 > CF3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "85",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 85 (SEM 19) nM."
+      }
+     ],
+     "intent_pair_link_quote": "This improvement in binding aﬃnity is also\ndependent on the electronics of the substituent as exempliﬁed\nby compounds 20 and 22−25. In these examples, activity\ndecreases as the electron withdrawing ability of the substituent\nincreases (OMe > CH3 > Cl > OCF3 > CF3).",
+     "table_ref": "Table 1, rows for 19 and 22 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": null
+    },
+    {
+     "before": "19",
+     "after": "23",
+     "change_quote": "This improvement in binding aﬃnity is also\ndependent on the electronics of the substituent as exempliﬁed\nby compounds 20 and 22−25. In these examples, activity\ndecreases as the electron withdrawing ability of the substituent\nincreases (OMe > CH3 > Cl > OCF3 > CF3). ... 14, 19, and 23, which were assayed as the free-bases.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "153",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 153 (SEM 45) nM."
+      }
+     ],
+     "intent_pair_link_quote": "This improvement in binding aﬃnity is also\ndependent on the electronics of the substituent as exempliﬁed\nby compounds 20 and 22−25. In these examples, activity\ndecreases as the electron withdrawing ability of the substituent\nincreases (OMe > CH3 > Cl > OCF3 > CF3).",
+     "table_ref": "Table 1, rows for 19 and 23 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "CHECKER/PACKET INTERACTION, not a judgement: the only sentence describing this comparison prints its members inside ranges, and the dash the packet carries is U+2212 MINUS SIGN, which rule 2's range rescue in the checker does not accept as a range separator (it accepts hyphen, en dash and the letter e). The range endpoints therefore name themselves but the middle members do not. A second verbatim span that lists the member individually is joined with ' ... ' so the pair is named rather than silently downgraded to series_member. Here the range is '22-25' and the member is 23; the second span is Table 1's salt-form footnote, which happens to list 19 and 23 together."
+    },
+    {
+     "before": "19",
+     "after": "25",
+     "change_quote": "This improvement in binding aﬃnity is also\ndependent on the electronics of the substituent as exempliﬁed\nby compounds 20 and 22−25. In these examples, activity\ndecreases as the electron withdrawing ability of the substituent\nincreases (OMe > CH3 > Cl > OCF3 > CF3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "338",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 338 (SEM 48) nM."
+      }
+     ],
+     "intent_pair_link_quote": "This improvement in binding aﬃnity is also\ndependent on the electronics of the substituent as exempliﬁed\nby compounds 20 and 22−25. In these examples, activity\ndecreases as the electron withdrawing ability of the substituent\nincreases (OMe > CH3 > Cl > OCF3 > CF3).",
+     "table_ref": "Table 1, rows for 19 and 25 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": null
+    },
+    {
+     "before": "19",
+     "after": "24",
+     "change_quote": "There also\nappears to be a steric component because the strongly electron\nwithdrawing compounds 24 and 26 still exhibit improved\nbinding aﬃnity over the unsubstituted compound 19.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "270",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 270 (SEM 110) nM."
+      }
+     ],
+     "intent_pair_link_quote": "There also\nappears to be a steric component because the strongly electron\nwithdrawing compounds 24 and 26 still exhibit improved\nbinding aﬃnity over the unsubstituted compound 19.",
+     "table_ref": "Table 1, rows for 19 and 24 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "19",
+     "after": "26",
+     "change_quote": "There also\nappears to be a steric component because the strongly electron\nwithdrawing compounds 24 and 26 still exhibit improved\nbinding aﬃnity over the unsubstituted compound 19.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "132",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 132 (SEM 21) nM."
+      }
+     ],
+     "intent_pair_link_quote": "There also\nappears to be a steric component because the strongly electron\nwithdrawing compounds 24 and 26 still exhibit improved\nbinding aﬃnity over the unsubstituted compound 19.",
+     "table_ref": "Table 1, rows for 19 and 26 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "19",
+     "after": "27",
+     "change_quote": "In exploring other substitution on the benzothiazole ring, the\n4-ﬂuoro substituted compounds 27 and 28 were found to have\nsigniﬁcantly improved binding aﬃnities relative to their\nunsubstituted counterparts, compounds 19 and 26.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "17",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 17 (SEM 6) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In exploring other substitution on the benzothiazole ring, the\n4-ﬂuoro substituted compounds 27 and 28 were found to have\nsigniﬁcantly improved binding aﬃnities relative to their\nunsubstituted counterparts, compounds 19 and 26.",
+     "table_ref": "Table 1, rows for 19 and 27 (columns Y and R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 1's columns close this mapping too: 27 (X=S, Y=CF, R1=H) against 19 (X=S, Y=CH, R1=H) and 28 (Y=CF, R1=F) against 26 (Y=CH, R1=F). Both sides of the printed list are two members long, so the counts balance and the pairing is not left to order.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "26",
+     "after": "28",
+     "change_quote": "In exploring other substitution on the benzothiazole ring, the\n4-ﬂuoro substituted compounds 27 and 28 were found to have\nsigniﬁcantly improved binding aﬃnities relative to their\nunsubstituted counterparts, compounds 19 and 26.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "132",
+       "value_after": "19",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 132 (SEM 21) -> 19 (SEM 6) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In exploring other substitution on the benzothiazole ring, the\n4-ﬂuoro substituted compounds 27 and 28 were found to have\nsigniﬁcantly improved binding aﬃnities relative to their\nunsubstituted counterparts, compounds 19 and 26.",
+     "table_ref": "Table 1, rows for 26 and 28 (columns Y and R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 1's columns close this mapping too: 27 (X=S, Y=CF, R1=H) against 19 (X=S, Y=CH, R1=H) and 28 (Y=CF, R1=F) against 26 (Y=CH, R1=F). Both sides of the printed list are two members long, so the counts balance and the pairing is not left to order.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83263__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The aromatic carbon-fluorine bond at the 4-position may itself take part in a hydrogen bond, which would account for the improved affinity of the 4-fluoro analogues; if so, a hydrogen bond acceptor at the equivalent position of the fused ring should improve binding affinity as well.",
+    "quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The cleanest design decision in the paper: an explicit hypothesis, stated before the compounds ('On the hypothesis that ..., the ... derivatives 18, 29, and 30 were prepared'), and three products named in the same clause. `objective` is left null because the authors state none for this step beyond the hypothesis itself; the paper-level objective is recorded once, in ep0, and attaching it again here would be the spray rule 3 exists to stop. The hedge 'might also be involved' is kept as 'may' per rule 9f.",
+   "pair_changes": [
+    {
+     "before": "14",
+     "after": "18",
+     "change_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "106",
+       "value_after": "4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 106 (SEM None) -> 4 (SEM 11) nM. value_suspect: compound 18's IC50 is printed '4 +- 11' in both paper_text and the reconstructed Table 1 -- an SEM nearly three times the mean. The value 4 is consistent with (R)-18 at 5.5 nM, so the mean is probably right and the error term is damaged, but it is recorded as printed per rule 5 and flagged rather than repaired.",
+       "value_suspect": true
+      }
+     ],
+     "intent_pair_link_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "table_ref": "Table 1, rows for 14 and 18 (columns X and Y; the parent has Y=CH, the product Y=N, with X, R1 and R2 unchanged)",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "pair_source=table because no sentence names this pair's two members: the authors name only the products (18, 29, 30) and refer to the parents collectively as 'the corresponding benzoxazole and benzothiazoles'. Table 1's X/Y/R1/R2 columns make the correspondence unambiguous -- 14 and 18 differ only at Y."
+    },
+    {
+     "before": "19",
+     "after": "29",
+     "change_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "490",
+       "value_after": "32",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 490 (SEM 160) -> 32 (SEM 7) nM."
+      }
+     ],
+     "intent_pair_link_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "table_ref": "Table 1, rows for 19 and 29 (columns X and Y; the parent has Y=CH, the product Y=N, with X, R1 and R2 unchanged)",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "pair_source=table because no sentence names this pair's two members: the authors name only the products (18, 29, 30) and refer to the parents collectively as 'the corresponding benzoxazole and benzothiazoles'. Table 1's X/Y/R1/R2 columns make the correspondence unambiguous -- 19 and 29 differ only at Y."
+    },
+    {
+     "before": "23",
+     "after": "30",
+     "change_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "153",
+       "value_after": "4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 153 (SEM 45) -> 4 (SEM 1) nM."
+      }
+     ],
+     "intent_pair_link_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "table_ref": "Table 1, rows for 23 and 30 (columns X and Y; the parent has Y=CH, the product Y=N, with X, R1 and R2 unchanged)",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "pair_source=table because no sentence names this pair's two members: the authors name only the products (18, 29, 30) and refer to the parents collectively as 'the corresponding benzoxazole and benzothiazoles'. Table 1's X/Y/R1/R2 columns make the correspondence unambiguous -- 23 and 30 differ only at Y."
+    },
+    {
+     "before": "29",
+     "after": "30",
+     "change_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "32",
+       "value_after": "4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 32 (SEM 7) -> 4 (SEM 1) nM."
+      }
+     ],
+     "intent_pair_link_quote": "On the\nhypothesis that the aromatic C−F bond might also be involved\nin a hydrogen bond, the oxazolo[4,5-b]pyridine and thiazolo-\n[4,5-b]pyridine derivatives 18, 29, and 30 were prepared.",
+     "table_ref": "Table 1, rows for 29 and 30 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "Substituent pair WITHIN the new series rather than a product of the hypothesis: both members are among the three compounds this episode had prepared, and the authors close the paragraph with 'a substituent at the 6-position led to improved binding affinity'. Kept here rather than in ep1 so that the three compounds of this decision stay together."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83263__ep3",
+   "objective": {
+    "text": "Establish how much the configuration at the single stereocentre contributes to alpha7 nAChR activity.",
+    "quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity."
+   },
+   "hypothesis": {
+    "text": "The authors read the greater potency of one configuration as unsurprising, on the ground that, judged by inspection of physical models, it superimposes better than the other on the known active ligands they had taken the pharmacophore from.",
+    "quote": "That the R-enantiomers are more potent is not\nsurprising, as this enantiomer overlaps better than the S-\nenantiomer with literature compounds 4 and 6 (based on\nexamination of physical models).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "isolation_or_resolution",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Two contract tensions recorded rather than hidden. (1) The hypothesis refers to literature compounds 4 and 6 without saying in stand-alone chemical terms why that overlap matters, which is the shape rule 3b tells me to null; I kept it because it is the authors' own post-hoc reading, it names a real structural criterion (superposition on known ligands), and deleting it would lose the only mechanistic content in this episode. (2) These eight pairs are rule 1b's degree-of-freedom collapse: with one stereocentre, 'resolve the enantiomers' determines the product completely and, as rule 1b says, no wording can fix that. They are recorded as the paper states them and left for downstream filtering. objective_met is null on every outcome: the episode's objective is to MEASURE the stereocentre's effect, so an IC50 going either way satisfies it, and reading a potency loss as a failure would misstate the decision.",
+   "pair_changes": [
+    {
+     "before": "17",
+     "after": "(R)-17",
+     "change_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "75",
+       "value_after": "67",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 75 (SEM 13) -> 67 (SEM 7) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 1, rows for 17, (R)-17 and (S)-17 (identical X, Y, R1 and R2)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "17",
+     "after": "(S)-17",
+     "change_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "75",
+       "value_after": "3200",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 75 (SEM 13) -> 3200 (SEM 370) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 1, rows for 17, (R)-17 and (S)-17 (identical X, Y, R1 and R2)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "18",
+     "after": "(R)-18",
+     "change_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "4",
+       "value_after": "5.5",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 4 (SEM 11) -> 5.5 (SEM 2.5) nM. value_suspect: compound 18's IC50 is printed '4 +- 11' in both paper_text and the reconstructed Table 1 -- an SEM nearly three times the mean. The value 4 is consistent with (R)-18 at 5.5 nM, so the mean is probably right and the error term is damaged, but it is recorded as printed per rule 5 and flagged rather than repaired.",
+       "value_suspect": true
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 1, rows for 18, (R)-18 and (S)-18 (identical X, Y, R1 and R2)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "18",
+     "after": "(S)-18",
+     "change_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "4",
+       "value_after": "1580",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 4 (SEM 11) -> 1580 (SEM 50) nM. value_suspect: compound 18's IC50 is printed '4 +- 11' in both paper_text and the reconstructed Table 1 -- an SEM nearly three times the mean. The value 4 is consistent with (R)-18 at 5.5 nM, so the mean is probably right and the error term is damaged, but it is recorded as printed per rule 5 and flagged rather than repaired.",
+       "value_suspect": true
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 1, rows for 18, (R)-18 and (S)-18 (identical X, Y, R1 and R2)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "20",
+     "after": "(R)-20",
+     "change_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "79",
+       "value_after": "46",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 79 (SEM 17) -> 46 (SEM 14) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 1, rows for 20, (R)-20 and (S)-20 (identical X, Y, R1 and R2)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "20",
+     "after": "(S)-20",
+     "change_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "79",
+       "value_after": "5100",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 79 (SEM 17) -> 5100 (SEM 1100) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 1, rows for 20, (R)-20 and (S)-20 (identical X, Y, R1 and R2)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "47",
+     "after": "(R)-47",
+     "change_quote": "The single enantiomers of compound 47 were prepared, with\nthe majority of the α7 nAChR activity found in the R-\nenantiomer.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "60",
+       "value_after": "19",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 60 (SEM 20) -> 19 (SEM 6) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 3, rows for 47, (R)-47 and (S)-47 (identical R1, R2 and R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The stated purpose ('in order to explore the effects of the stereocenter') is given for 17, 18 and 20; for 47 the authors say only that the enantiomers were prepared, so the link to this reasoning is series_context, not explicit."
+    },
+    {
+     "before": "47",
+     "after": "(S)-47",
+     "change_quote": "The single enantiomers of compound 47 were prepared, with\nthe majority of the α7 nAChR activity found in the R-\nenantiomer.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "60",
+       "value_after": "18000",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 60 (SEM 20) -> 18000 (SEM 5700) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The single enantiomers of compounds 17, 18, and 20 were\nprepared in order to explore the eﬀects of the stereocenter on\nα7 nAChR activity.",
+     "table_ref": "Table 3, rows for 47, (R)-47 and (S)-47 (identical R1, R2 and R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The stated purpose ('in order to explore the effects of the stereocenter') is given for 17, 18 and 20; for 47 the authors say only that the enantiomers were prepared, so the link to this reasoning is series_context, not explicit."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83263__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The length of the spacer between the carbonyl and the aryl ring has a profound impact on binding affinity, and a substituent at the 4-position of that ring improves affinity by 4-10-fold across these classes; both are stated as conclusions drawn from the table, not as prior expectations.",
+    "quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36. ... As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "The paper states no reason for making the amides, carbamates and ureas -- the Chemistry section says only 'Amides, carbamates, and ureas were synthesized as described in Scheme 2' -- so `objective` is null and no rationale is invented for them (rule 10b). What the authors do state is the comparison, which is recorded as the hypothesis level with hypothesis_role=post_hoc_explanation. Most of these pairs are comparisons between classes with no design parent, hence direction_basis=undirected_comparison; the before/after order records the direction of the authors' own comparison, not a design progression. 37->38 is NOT recorded here, although Table 2 supports it, because the authors name that pair explicitly in the urea discussion and it is recorded there (ep7) at the stronger basis.",
+   "pair_changes": [
+    {
+     "before": "32",
+     "after": "34",
+     "change_quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "1080",
+       "value_after": "560",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 1080 (SEM 190) -> 560 (SEM 70) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36.",
+     "table_ref": "Table 2, rows for 32 and 34 (column X)",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2's R1 column closes the mapping: 34 and 32 both carry R1=H, 35 and 33 both carry R1=Cl, so the two members of each side of the printed list correspond by substituent and not only by order. Both sides are two members long.",
+     "ambiguous": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison"
+    },
+    {
+     "before": "33",
+     "after": "35",
+     "change_quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "6100",
+       "value_after": "110",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 6100 (SEM 2200) -> 110 (SEM 10) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36.",
+     "table_ref": "Table 2, rows for 33 and 35 (column X)",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2's R1 column closes the mapping: 34 and 32 both carry R1=H, 35 and 33 both carry R1=Cl, so the two members of each side of the printed list correspond by substituent and not only by order. Both sides are two members long.",
+     "ambiguous": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison"
+    },
+    {
+     "before": "36",
+     "after": "34",
+     "change_quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "2340",
+       "value_after": "560",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 2340 (SEM 110) -> 560 (SEM 70) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In the amide series (compounds 32−36), the spacer length\nbetween the carbonyl and the phenyl ring had a profound\nimpact on binding aﬃnity, with the phenylacetamides 34 and\n35 favored over the benzamides 32 and 33 and the\nphenoxyacetamide 36.",
+     "table_ref": "Table 2, rows for 36 and 34 (column X)",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison"
+    },
+    {
+     "before": "34",
+     "after": "37",
+     "change_quote": "The urea analogues 37 and 38 have almost\nidentical binding aﬃnities to the phenylacetamides.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "560",
+       "value_after": "680",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 560 (SEM 70) -> 680 (SEM 200) nM. The authors call these 'almost identical'; observed_direction follows the number per rule 9c."
+      }
+     ],
+     "intent_pair_link_quote": "The urea analogues 37 and 38 have almost\nidentical binding aﬃnities to the phenylacetamides.",
+     "table_ref": "Table 2, rows for 34 and 37 (column X)",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The sentence names the ureas but refers to 'the phenylacetamides' collectively; Table 2's R1 column fixes which."
+    },
+    {
+     "before": "35",
+     "after": "38",
+     "change_quote": "The urea analogues 37 and 38 have almost\nidentical binding aﬃnities to the phenylacetamides.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "110",
+       "value_after": "70",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 110 (SEM 10) -> 70 (SEM 40) nM. The authors call these 'almost identical'; observed_direction follows the number per rule 9c."
+      }
+     ],
+     "intent_pair_link_quote": "The urea analogues 37 and 38 have almost\nidentical binding aﬃnities to the phenylacetamides.",
+     "table_ref": "Table 2, rows for 35 and 38 (column X)",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The sentence names the ureas but refers to 'the phenylacetamides' collectively; Table 2's R1 column fixes which."
+    },
+    {
+     "before": "37",
+     "after": "39",
+     "change_quote": "the carbamate analogues (compounds 39−41) are an order of\nmagnitude more potent than both the phenylacetamides and\nthe ureas. ... the 4-\nsubstituted phenylcarbamates 40 and 41",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "37",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 37 (SEM 4) nM."
+      }
+     ],
+     "intent_pair_link_quote": "the carbamate analogues (compounds 39−41) are an order of\nmagnitude more potent than both the phenylacetamides and\nthe ureas. ... the 4-\nsubstituted phenylcarbamates 40 and 41",
+     "table_ref": "Table 2, rows for 37 and 39 (column X)",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison"
+    },
+    {
+     "before": "38",
+     "after": "40",
+     "change_quote": "the carbamate analogues (compounds 39−41) are an order of\nmagnitude more potent than both the phenylacetamides and\nthe ureas. ... the 4-\nsubstituted phenylcarbamates 40 and 41",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "70",
+       "value_after": "9.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 70 (SEM 40) -> 9.5 (SEM 0.5) nM."
+      }
+     ],
+     "intent_pair_link_quote": "the carbamate analogues (compounds 39−41) are an order of\nmagnitude more potent than both the phenylacetamides and\nthe ureas. ... the 4-\nsubstituted phenylcarbamates 40 and 41",
+     "table_ref": "Table 2, rows for 38 and 40 (column X)",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison"
+    },
+    {
+     "before": "32",
+     "after": "33",
+     "change_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "1080",
+       "value_after": "6100",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 1080 (SEM 190) -> 6100 (SEM 2200) nM."
+      }
+     ],
+     "intent_pair_link_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "table_ref": "Table 2, rows for 32 and 33 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The generalisation covers this pair but no sentence names its two members, so pair_source=table. NOTE this pair CONTRADICTS the generalisation: with no linker at all the 4-chloro analogue is 5.6-fold WEAKER, not 4-10-fold stronger. Recorded because a failed direction is data (rule 9)."
+    },
+    {
+     "before": "34",
+     "after": "35",
+     "change_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "560",
+       "value_after": "110",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 560 (SEM 70) -> 110 (SEM 10) nM."
+      }
+     ],
+     "intent_pair_link_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "table_ref": "Table 2, rows for 34 and 35 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The generalisation covers this pair but no sentence names its two members, so pair_source=table. "
+    },
+    {
+     "before": "39",
+     "after": "40",
+     "change_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "37",
+       "value_after": "9.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 37 (SEM 4) -> 9.5 (SEM 0.5) nM."
+      }
+     ],
+     "intent_pair_link_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "table_ref": "Table 2, rows for 39 and 40 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The generalisation covers this pair but no sentence names its two members, so pair_source=table. "
+    },
+    {
+     "before": "39",
+     "after": "41",
+     "change_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "37",
+       "value_after": "11",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 37 (SEM 4) -> 11 (SEM 5) nM."
+      }
+     ],
+     "intent_pair_link_quote": "As is the case in the benzoxazole and benzothiazole\nseries, a substituent at the 4-position of the phenyl ring leads to\na 4−10-fold improvement in binding aﬃnity.",
+     "table_ref": "Table 2, rows for 39 and 41 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The generalisation covers this pair but no sentence names its two members, so pair_source=table. "
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83263__ep5",
+   "objective": {
+    "text": "Avoid the possible chemical and metabolic instability of the most potent linker class, and the free phenol it could release in vivo, even at the cost of potency.",
+    "quote": "Despite their superior potency proﬁles, we had concerns about\n\npossible chemical and metabolic instability of the carbamate\ngroup and the possible generation of free phenol in vivo."
+   },
+   "hypothesis": {
+    "text": "The class the authors moved to is generally more stable than the one they moved away from, so it should carry less of that liability.",
+    "quote": "Ureas\nare generally more stable than carbamates, and given the sub-\n100 nM potency of compound 38, this series was selected for\nfurther SAR exploration.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "A series-selection decision, and the clearest prospective reasoning in the paper after ep2: a known liability of one class is traded against a 10-fold potency advantage. hypothesis_role is prior_knowledge_applied ('Ureas are generally more stable than carbamates' is general knowledge, not a finding of this paper).\nNO CONSTRAINT IS RECORDED, deliberately. 'given the sub-100 nM potency of compound 38' reads like 'retain sub-100 nM potency', but it is a measured result of 38 used as a selection criterion, and writing it as a condition set beforehand is exactly rule 1c shape (a). The measurement sits in ep4's and ep7's outcomes instead.",
+   "no_change_reason": "This decision selects a SERIES, not a compound: no compound was made as a result of it, and the compounds it chose between (37-41) already existed when it was taken. Its directed consequence is the urea aryl-ring SAR, recorded as ep7. Recording a pair here would mean inventing a parent-derivative relationship the authors never state, which rule 4e's fourth row forbids.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_83263__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A hydrogen bond acceptor at the 2-position of the aryl ring might give a significant improvement in binding affinity in this series as well, as one did in the earlier bicyclic series.",
+    "quote": "We\nalso explored the possibility that a hydrogen bond acceptor at\nthe 2-position might lead to a signiﬁcant improvement in\nbinding aﬃnity as observed in the benzoxazole and\nbenzothiazole series. In the urea series, however, the 2-ﬂuoro\ncompound 55 was equipotent to its unsubstituted counterpart,\ncompound 53.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A stated hypothesis that FAILED, which rule 9 says is worth recording. Kept as its own episode rather than folded into the urea SAR because it is a prospective mechanistic probe ('We also explored the possibility that ...'), whereas the rest of the urea discussion is retrospective. The hedge 'might lead to' is preserved.",
+   "pair_changes": [
+    {
+     "before": "53",
+     "after": "55",
+     "change_quote": "We\nalso explored the possibility that a hydrogen bond acceptor at\nthe 2-position might lead to a signiﬁcant improvement in\nbinding aﬃnity as observed in the benzoxazole and\nbenzothiazole series. In the urea series, however, the 2-ﬂuoro\ncompound 55 was equipotent to its unsubstituted counterpart,\ncompound 53.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "50",
+       "value_after": "42",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 50 (SEM 20) -> 42 (SEM 5) nM. The authors call 55 'equipotent to its unsubstituted counterpart, compound 53'; the tabulated means do move, from 50 to 42 nM, so observed_direction follows the number per rule 9c even though the move is inside the reported SEMs (+-20 and +-5). objective_met is false because the significant improvement the hypothesis predicted did not appear, which is what the authors state with 'however'."
+      }
+     ],
+     "intent_pair_link_quote": "We\nalso explored the possibility that a hydrogen bond acceptor at\nthe 2-position might lead to a signiﬁcant improvement in\nbinding aﬃnity as observed in the benzoxazole and\nbenzothiazole series. In the urea series, however, the 2-ﬂuoro\ncompound 55 was equipotent to its unsubstituted counterpart,\ncompound 53.",
+     "table_ref": "Table 3, rows for 53 and 55 (column R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83263__ep7",
+   "objective": {
+    "text": "Map how substitution on the aryl ring of the selected series affects alpha7 nAChR binding affinity.",
+    "quote": "this series was selected for\nfurther SAR exploration. ... Table 3 provides a summary of the SAR of substitution on\nthe phenyl ring in the urea series."
+   },
+   "hypothesis": {
+    "text": "The authors read the series as fitting the pharmacophore they set out with: the linker carbonyl acting as the hydrogen bond acceptor and the aryl ring with its substituents occupying a hydrophobic region of the binding pocket, which they take to be fairly large because known modulators carry an aromatic ring there too. They also read the loss seen when the 3- and 4-substituents are tied into a ring as the constraint locking those two positions into a sterically unfavourable conformation. Both are conclusions from the table, not prior expectations.",
+    "quote": "These results again ﬁt nicely into the α7 nAChR\npharmacophore discussed earlier wherein the urea carbonyl\nacts as a hydrogen bond acceptor and the phenyl ring and its\nsubstituents occupy a hydrophobic region of the binding\npocket. ... indicates that the constraint locks the ... two substituents into a sterically unfavorable conformation.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "37 is the explicitly stated parent throughout ('the unsubstituted compound 37', 'the parent compound', 'vs 37'), so every pair is directed from it. pair_basis is `explicit` only where a sentence names 37 and the analogue together -- 38, 42, 47, 48 (from 'vs 37') and 58 -- and `stated_series` elsewhere, where the sentence names the analogue and the change but leaves the parent to the stated series. That split is where rule 2 and rule 4e use different naming thresholds; see the meta. 37->55 is NOT recorded here: the authors frame 55 against 53 under a stated hypothesis, and that pair is ep6. The R1/R2/R3 columns are the 4-, 3- and 2-positions respectively, which I read from the prose (38 R1=Cl is the 4-chloro compound, 42 R2=Cl the 3-substituted one, 49 R3=OMe the 2-substituted one) rather than from any column header.",
+   "pair_changes": [
+    {
+     "before": "37",
+     "after": "38",
+     "change_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "70",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 70 (SEM 40) nM."
+      }
+     ],
+     "intent_pair_link_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "table_ref": "Table 3, rows for 37 and 38 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "42",
+     "change_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "210",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 210 (SEM 50) nM."
+      }
+     ],
+     "intent_pair_link_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "table_ref": "Table 3, rows for 37 and 42 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "43",
+     "change_quote": "there does appear to be a trend toward\nimproved α7 nAChR activity for the 3,4-disubstituted\ncompounds (compounds 43, 51, and 54).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "40",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 40 (SEM 10) nM."
+      }
+     ],
+     "intent_pair_link_quote": "there does appear to be a trend toward\nimproved α7 nAChR activity for the 3,4-disubstituted\ncompounds (compounds 43, 51, and 54).",
+     "table_ref": "Table 3, rows for 37 and 43 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "44",
+     "change_quote": "In looking at a variety of substituents at the 4-position of the\nphenyl ring, we found that smaller, electron-donating\n(compounds 44 and 47) to mildly electron-withdrawing\n(compounds 38 and 53) groups were equipotent in α7\nnAChR binding aﬃnities, with IC50s in the 50−75 nM range.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "74",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 74 (SEM 11) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In looking at a variety of substituents at the 4-position of the\nphenyl ring, we found that smaller, electron-donating\n(compounds 44 and 47) to mildly electron-withdrawing\n(compounds 38 and 53) groups were equipotent in α7\nnAChR binding aﬃnities, with IC50s in the 50−75 nM range.",
+     "table_ref": "Table 3, rows for 37 and 44 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "45",
+     "change_quote": "Compounds with strongly electron-withdrawing substituents\n(compounds 45 and 52), however, were 3−5-fold less potent.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "220",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 220 (SEM 20) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Compounds with strongly electron-withdrawing substituents\n(compounds 45 and 52), however, were 3−5-fold less potent.",
+     "table_ref": "Table 3, rows for 37 and 45 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "46",
+     "change_quote": "Whereas the bulky isopropyl group of compound 46 also\nresulted in a decrease in binding aﬃnity, the planar phenyl\nsubstituent of compound 56 provided the most potent\ncompound in the urea series with an IC50 of 13 nM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "280",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 280 (SEM 25) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Whereas the bulky isopropyl group of compound 46 also\nresulted in a decrease in binding aﬃnity, the planar phenyl\nsubstituent of compound 56 provided the most potent\ncompound in the urea series with an IC50 of 13 nM.",
+     "table_ref": "Table 3, rows for 37 and 46 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "47",
+     "change_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "60",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 60 (SEM 20) nM."
+      }
+     ],
+     "intent_pair_link_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "table_ref": "Table 3, rows for 37 and 47 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "48",
+     "change_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "340",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 340 (SEM 10) nM."
+      }
+     ],
+     "intent_pair_link_quote": "substituents at either\nthe 3- or 4-position of the phenyl ring led to improved binding\naﬃnity (compounds 38, 42, 47, and 48 vs 37). This eﬀect was\nespecially pronounced at the 4-position, leading to a 10-fold\nimprovement over the unsubstituted compound.",
+     "table_ref": "Table 3, rows for 37 and 48 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "49",
+     "change_quote": "While a\nsubstituent at the 2-position was tolerated (compound 49),\nno improvement was observed relative to the parent\ncompound.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "850",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 850 (SEM 10) nM."
+      }
+     ],
+     "intent_pair_link_quote": "While a\nsubstituent at the 2-position was tolerated (compound 49),\nno improvement was observed relative to the parent\ncompound.",
+     "table_ref": "Table 3, rows for 37 and 49 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "50",
+     "change_quote": "This observation was conﬁrmed with the 2,4-\ndisubstituted compound 50, which is equipotent to the\ncorresponding 4-substituted compound 47.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "80",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 80 (SEM 30) nM."
+      }
+     ],
+     "intent_pair_link_quote": "This observation was conﬁrmed with the 2,4-\ndisubstituted compound 50, which is equipotent to the\ncorresponding 4-substituted compound 47.",
+     "table_ref": "Table 3, rows for 37 and 50 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "51",
+     "change_quote": "there does appear to be a trend toward\nimproved α7 nAChR activity for the 3,4-disubstituted\ncompounds (compounds 43, 51, and 54).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "45",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 45 (SEM 10) nM."
+      }
+     ],
+     "intent_pair_link_quote": "there does appear to be a trend toward\nimproved α7 nAChR activity for the 3,4-disubstituted\ncompounds (compounds 43, 51, and 54).",
+     "table_ref": "Table 3, rows for 37 and 51 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "52",
+     "change_quote": "Compounds with strongly electron-withdrawing substituents\n(compounds 45 and 52), however, were 3−5-fold less potent.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "152",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 152 (SEM 20) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Compounds with strongly electron-withdrawing substituents\n(compounds 45 and 52), however, were 3−5-fold less potent.",
+     "table_ref": "Table 3, rows for 37 and 52 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "53",
+     "change_quote": "In looking at a variety of substituents at the 4-position of the\nphenyl ring, we found that smaller, electron-donating\n(compounds 44 and 47) to mildly electron-withdrawing\n(compounds 38 and 53) groups were equipotent in α7\nnAChR binding aﬃnities, with IC50s in the 50−75 nM range.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "50",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 50 (SEM 20) nM."
+      }
+     ],
+     "intent_pair_link_quote": "In looking at a variety of substituents at the 4-position of the\nphenyl ring, we found that smaller, electron-donating\n(compounds 44 and 47) to mildly electron-withdrawing\n(compounds 38 and 53) groups were equipotent in α7\nnAChR binding aﬃnities, with IC50s in the 50−75 nM range.",
+     "table_ref": "Table 3, rows for 37 and 53 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "54",
+     "change_quote": "there does appear to be a trend toward\nimproved α7 nAChR activity for the 3,4-disubstituted\ncompounds (compounds 43, 51, and 54).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "14",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 14 (SEM 1) nM."
+      }
+     ],
+     "intent_pair_link_quote": "there does appear to be a trend toward\nimproved α7 nAChR activity for the 3,4-disubstituted\ncompounds (compounds 43, 51, and 54).",
+     "table_ref": "Table 3, rows for 37 and 54 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "56",
+     "change_quote": "Whereas the bulky isopropyl group of compound 46 also\nresulted in a decrease in binding aﬃnity, the planar phenyl\nsubstituent of compound 56 provided the most potent\ncompound in the urea series with an IC50 of 13 nM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "13",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 13 (SEM 2) nM."
+      }
+     ],
+     "intent_pair_link_quote": "Whereas the bulky isopropyl group of compound 46 also\nresulted in a decrease in binding aﬃnity, the planar phenyl\nsubstituent of compound 56 provided the most potent\ncompound in the urea series with an IC50 of 13 nM.",
+     "table_ref": "Table 3, rows for 37 and 56 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "57",
+     "change_quote": "The benzophenone moiety of compound\n57, with an IC50 of 41 nM, also beneﬁts from this added\nlipophilic interaction and is able to overcome some of the\nelectronic liability of the electron withdrawing carbonyl group.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "41",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 41 (SEM 24) nM."
+      }
+     ],
+     "intent_pair_link_quote": "The benzophenone moiety of compound\n57, with an IC50 of 41 nM, also beneﬁts from this added\nlipophilic interaction and is able to overcome some of the\nelectronic liability of the electron withdrawing carbonyl group.",
+     "table_ref": "Table 3, rows for 37 and 57 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "37",
+     "after": "58",
+     "change_quote": "With the 3,4-\ndisubstituted bicyclic compound 58, though, binding aﬃnity\nwas no better than the unsubstituted compound 37.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "680",
+       "value_after": "630",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 680 (SEM 200) -> 630 (SEM 90) nM."
+      }
+     ],
+     "intent_pair_link_quote": "With the 3,4-\ndisubstituted bicyclic compound 58, though, binding aﬃnity\nwas no better than the unsubstituted compound 37.",
+     "table_ref": "Table 3, rows for 37 and 58 (columns R1, R2, R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression"
+    },
+    {
+     "before": "47",
+     "after": "50",
+     "change_quote": "This observation was conﬁrmed with the 2,4-\ndisubstituted compound 50, which is equipotent to the\ncorresponding 4-substituted compound 47.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "alpha7 nAChR binding IC50 (rat PC-12 alpha-bungarotoxin assay)",
+       "value_before": "60",
+       "value_after": "80",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "alpha7a IC50 (nM) +- SEM",
+       "note": "Reported as mean +- SEM: 60 (SEM 20) -> 80 (SEM 30) nM. The authors call 50 'equipotent to the corresponding 4-substituted compound 47'."
+      }
+     ],
+     "intent_pair_link_quote": "This observation was conﬁrmed with the 2,4-\ndisubstituted compound 50, which is equipotent to the\ncorresponding 4-substituted compound 47.",
+     "table_ref": "Table 3, rows for 47 and 50 (column R3)",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison"
+    }
+   ]
+  }
+ ],
+ "paper_note": "Eight episodes, 57 directed pairs, from a full medicinal-chemistry campaign with three SAR tables.\nWHAT THIS PAPER IS GOOD FOR: ep2 (an explicit mechanistic hypothesis stated before the compounds were made, with three products named in the same clause), ep5 (a potency-for-stability trade recorded prospectively) and ep6 (a stated hypothesis that FAILED) are the three records with genuine prospective design reasoning. Everything else in the Results is written as a conclusion drawn from a table, and is recorded as author_interpretation with hypothesis_role=post_hoc_explanation rather than converted into an intention.\nBIGGEST LOSS: ep0's pair_changes is empty. The paper's headline design decision -- combining four pharmacophore features from literature compounds 1, 4, 5 and 6 onto a new core, giving the generic structures 7 and 8 -- cannot be recorded as a pair because only '4, A-85380' of those labels exists in compound_labels. 10 and 11 arrive through compound_labels_mined but are the synthetic intermediates every final compound is made FROM, not design parents (rule 9b's precursor-versus-parent distinction).\nNOT RECORDED AS EPISODES, deliberately: (a) the selection of (R)-18 and (R)-47 for in vivo profiling ('Given their favorable activity, selectivity, and in vitro safety profile') is a compound-selection decision that directs no pair; (b) the voltage-clamp, selectivity, hERG, Cyp, PK and ovalbumin-model work is characterisation of compounds already made; (c) the closing hypothesis about two desensitised states Ds and Di explaining why (R)-47 lost efficacy at 30 mg/kg is a hypothesis about the RECEPTOR, not about a compound to make, and attaching it to a pair would be the retrospective rationalisation the contract measures.\nVALUE FLAG: compound 18's alpha7 IC50 prints as '4 +- 11' in both paper_text and the reconstructed Table 1 -- an SEM nearly three times the mean. Recorded as printed with value_suspect on every outcome that uses it."
+}

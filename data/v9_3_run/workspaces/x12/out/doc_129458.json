@@ -1,0 +1,973 @@
+{
+ "paper": "doc_129458",
+ "paper_note": "This is a molecular-hybridisation paper, not a substituent-optimisation paper, and its design is ONE change applied fourteen times: acylation of a free carbohydrazide with coumarin-3-carbonyl chloride, with both other substituents held fixed on every pair. Those fourteen pairs (ep0) are the paper. Nine further pairs (ep1) are the aryl-site comparisons the authors draw from the data afterwards, with no design intent attached. DELIBERATE ZERO: the amine axis of Table 1's two-factor grid yields NO pairs, because no member of that axis is a parent and the authors compare it only group against group. Twenty-two pairs were available there and were not recorded; see ep2's no_change_reason, which is the most important judgement in this submission. PACKET DEFECTS: (1) the reconstructed Table 1 object kept only the LEFT half of the printed two-column table - compounds 6a-6n - and dropped the 10a-10n half entirely, even though table_selection reports coverage 1.0 and supersedes the v9.2 original on that basis; the original object has the same shape, so the packet's own coverage metric is measuring the rebuild against an equally truncated reference. All fourteen 10x rows were recovered from the table's text as dumped in paper_text, where every row is intact, and every value in this submission was cross-checked against the prose, which independently states eight of them. (2) Table 2's per-cent inhibition cells are corrupted ('7_6_', '9_0_', '8_0_', '8_2_' for 76, 90, 80, 82), so those values were taken from the running text and flagged value_suspect. (3) Table 2's header is split across three rows so that the two columns both read 'EGFR'; the column identities come from the caption and the prose. No pair was lost to any of this.",
+ "episodes": [
+  {
+   "episode_id": "doc_129458__ep0",
+   "objective": {
+    "text": "Identify new high-potency inhibitors of the receptor kinase that is over-expressed in this cancer.",
+    "quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3)."
+   },
+   "hypothesis": {
+    "text": "Joining two separately privileged pharmacophores into one molecule should raise target affinity and activity, and the combined scaffold already carries the four pharmacophoric features the known inhibitors of this kinase share.",
+    "quote": "Molecular hybridization integrates two or more pharmacophores into a single molecular scaffold through fusion or ligation to obtain a better molecular structure, with the potential to enhance the bioaffinity of the target system, improve activity, reduce side effects, overcome the drug resistance and generate new biological properties. ... At present, well-defined EGFR inhibitors share essential pharmacophoric features encompassing: (i) a RSC Medicinal Chemistry Research Article central heteroaromatic unit that fits the adenine binding site through a H-bond with a methionine amino acid residue (Met793); (ii) a terminal hydrophobic unit interacting with the hydrophobic region I; (iii) oxygen and nitrogen in an amide linker as the H-bond acceptor–donor pair to link the hinge-binding central moiety with the terminal fragment that occupies the hydrophobic region I; (iv) a terminal lipophilic unit that is directly linked to the hydrophobic region II.44",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Hybridise the two scaffolds by ligating them through a short acyl-hydrazide junction, so that each existing intermediate yields one combined molecule.",
+    "quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3). ... The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "This is the paper's whole design: fourteen matched pairs in which the SAME change - acylation of the free carbohydrazide with coumarin-3-carbonyl chloride - is applied across a 14-member intermediate series, with R and Y held fixed on each pair. The hypothesis is recorded as design_motivation rather than post hoc because both halves of it are stated in the Introduction and in Fig. 3's pharmacophore model, before any result. Rule 1: the objective and the hypothesis name the pharmacophores' ROLE and not the installed group; the group itself appears only in change_quote and in the naming_convention.",
+   "pair_changes": [
+    {
+     "before": "6a",
+     "after": "10a",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6a and 10a (R = H, Y = Propylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = H, Y = Propylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "69.30 ± 0.83",
+       "value_after": "7.72 ± 1.56",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ]
+    },
+    {
+     "before": "6b",
+     "after": "10b",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6b and 10b (R = m-Me, Y = Propylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = m-Me, Y = Propylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "58.91 ± 1.57",
+       "value_after": "24.31 ± 1.64",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ]
+    },
+    {
+     "before": "6c",
+     "after": "10c",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6c and 10c (R = p-Me, Y = Propylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = p-Me, Y = Propylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "84.09 ± 0.63",
+       "value_after": "21.82 ± 1.52",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ]
+    },
+    {
+     "before": "6d",
+     "after": "10d",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9). ... However, the target compounds 10d–f carrying intermediate furo[2,3-d] pyrimidone derivatives 6d–f conjugated with coumarin via the hydrazide linker exhibited EGFR inhibitory activity of 80%, 62% and 58%, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, the paired rows for 6d and 10d (R = H, Y = Diethylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = H, Y = Diethylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "30.72 ± 1.09",
+       "value_after": "7.89 ± 0.79",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      },
+      {
+       "endpoint": "EGFR enzymatic inhibition at 10 μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "76%",
+       "value_after": "80%",
+       "units": "% inhibition",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "EGFR Inhibition (%)",
+       "value_suspect": true,
+       "note": "Table 2's per-cent column is damaged in the reconstruction - the four cells that should read 76, 90, 80 and 82 are printed '7_6_', '9_0_', '8_0_' and '8_2_' - so the per-cent values here are taken from the running text, which states them cleanly ('potent EGFR inhibition with 90%, 80% and 82%', 'poor EGFR inhibitory activity with 76%, 31%, and 46%', 'EGFR inhibitory activity of 80%, 62% and 58%, respectively')."
+      },
+      {
+       "endpoint": "EGFR kinase IC50 (ELISA)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "32.36",
+       "value_after": "3.01",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "EGFR IC50 (μM)",
+       "note": "only the four compounds with per-cent inhibition above 75 at 10 μM were taken into the ELISA assay, so most pairs have no value in this column."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "'the target compounds 10d–f carrying intermediate furo[2,3-d] pyrimidone derivatives 6d–f' is a three-against-three range pairing, and the following 'exhibited EGFR inhibitory activity of 80%, 62% and 58%, respectively' is three values against those three labels. Both sides balance, and Table 1's R and Y columns corroborate the letter-for-letter mapping independently.",
+     "note": "This is the one conversion the authors spell out compound by compound. Table 2's per-cent column is damaged in the reconstruction - the four cells that should read 76, 90, 80 and 82 are printed '7_6_', '9_0_', '8_0_' and '8_2_' - so the per-cent values here are taken from the running text, which states them cleanly ('potent EGFR inhibition with 90%, 80% and 82%', 'poor EGFR inhibitory activity with 76%, 31%, and 46%', 'EGFR inhibitory activity of 80%, 62% and 58%, respectively')."
+    },
+    {
+     "before": "6e",
+     "after": "10e",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9). ... However, the target compounds 10d–f carrying intermediate furo[2,3-d] pyrimidone derivatives 6d–f conjugated with coumarin via the hydrazide linker exhibited EGFR inhibitory activity of 80%, 62% and 58%, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, the paired rows for 6e and 10e (R = m-Me, Y = Diethylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = m-Me, Y = Diethylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "36.53 ± 1.70",
+       "value_after": "26.47 ± 0.85",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      },
+      {
+       "endpoint": "EGFR enzymatic inhibition at 10 μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "31%",
+       "value_after": "62%",
+       "units": "% inhibition",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "EGFR Inhibition (%)",
+       "value_suspect": true,
+       "note": "Table 2's per-cent column is damaged in the reconstruction - the four cells that should read 76, 90, 80 and 82 are printed '7_6_', '9_0_', '8_0_' and '8_2_' - so the per-cent values here are taken from the running text, which states them cleanly ('potent EGFR inhibition with 90%, 80% and 82%', 'poor EGFR inhibitory activity with 76%, 31%, and 46%', 'EGFR inhibitory activity of 80%, 62% and 58%, respectively')."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "'the target compounds 10d–f carrying intermediate furo[2,3-d] pyrimidone derivatives 6d–f' is a three-against-three range pairing, and the following 'exhibited EGFR inhibitory activity of 80%, 62% and 58%, respectively' is three values against those three labels. Both sides balance, and Table 1's R and Y columns corroborate the letter-for-letter mapping independently.",
+     "note": "This is the one conversion the authors spell out compound by compound. Table 2's per-cent column is damaged in the reconstruction - the four cells that should read 76, 90, 80 and 82 are printed '7_6_', '9_0_', '8_0_' and '8_2_' - so the per-cent values here are taken from the running text, which states them cleanly ('potent EGFR inhibition with 90%, 80% and 82%', 'poor EGFR inhibitory activity with 76%, 31%, and 46%', 'EGFR inhibitory activity of 80%, 62% and 58%, respectively')."
+    },
+    {
+     "before": "6f",
+     "after": "10f",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9). ... However, the target compounds 10d–f carrying intermediate furo[2,3-d] pyrimidone derivatives 6d–f conjugated with coumarin via the hydrazide linker exhibited EGFR inhibitory activity of 80%, 62% and 58%, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, the paired rows for 6f and 10f (R = p-Me, Y = Diethylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = p-Me, Y = Diethylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "17.20 ± 1.20",
+       "value_after": ">100",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      },
+      {
+       "endpoint": "EGFR enzymatic inhibition at 10 μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "46%",
+       "value_after": "58%",
+       "units": "% inhibition",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 2",
+       "column": "EGFR Inhibition (%)",
+       "value_suspect": true,
+       "note": "Table 2's per-cent column is damaged in the reconstruction - the four cells that should read 76, 90, 80 and 82 are printed '7_6_', '9_0_', '8_0_' and '8_2_' - so the per-cent values here are taken from the running text, which states them cleanly ('potent EGFR inhibition with 90%, 80% and 82%', 'poor EGFR inhibitory activity with 76%, 31%, and 46%', 'EGFR inhibitory activity of 80%, 62% and 58%, respectively')."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "'the target compounds 10d–f carrying intermediate furo[2,3-d] pyrimidone derivatives 6d–f' is a three-against-three range pairing, and the following 'exhibited EGFR inhibitory activity of 80%, 62% and 58%, respectively' is three values against those three labels. Both sides balance, and Table 1's R and Y columns corroborate the letter-for-letter mapping independently.",
+     "note": "This is the one conversion the authors spell out compound by compound. Table 2's per-cent column is damaged in the reconstruction - the four cells that should read 76, 90, 80 and 82 are printed '7_6_', '9_0_', '8_0_' and '8_2_' - so the per-cent values here are taken from the running text, which states them cleanly ('potent EGFR inhibition with 90%, 80% and 82%', 'poor EGFR inhibitory activity with 76%, 31%, and 46%', 'EGFR inhibitory activity of 80%, 62% and 58%, respectively'). 10f is the paper's own stated exception: 'Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds.' Its HepG2 IC50 goes from 17.20 to >100 μM while its EGFR inhibition rises from 46% to 58%, so the two endpoints disagree for this pair and neither is recorded as meeting an objective."
+    },
+    {
+     "before": "6g",
+     "after": "10g",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6g and 10g (R = H, Y = Butylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = H, Y = Butylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": ">100",
+       "value_after": "8.74 ± 0.96",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ]
+    },
+    {
+     "before": "6h",
+     "after": "10h",
+     "change_quote": "The synthetic routes are outlined in Scheme 1. The synthesis of target hybride molecules 2-alkylamino-6-methyl-N′- (coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3- d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3- carbonyl chloride (9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6h and 10h (R = m-Me, Y = Butylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = m-Me, Y = Butylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "73.90 ± 1.81",
+       "value_after": "12.97 ± 1.74",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ]
+    },
+    {
+     "before": "6i",
+     "after": "10i",
+     "change_quote": "Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds, indicating that coumarin could significantly improve its antitumor activity by linking to furan [2,3-d] pyrimidone scaffolds through hydrazine–hydrazine junctions.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6i and 10i (R = p-Me, Y = Butylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = p-Me, Y = Butylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": ">100",
+       "value_after": "14.52 ± 1.11",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ],
+     "note": "The Chemistry section and Scheme 1 name only 10a–h as made from 6a–h; 10i–10n are never given a synthetic origin anywhere in the paper, and the only sentence covering them is the series-level 'the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds'. The pair is recorded on that series statement plus Table 1's matched R and Y columns, and is flagged.",
+     "ambiguous": true,
+     "alternative": "The paper's synthetic description stops at 10h. If 10i–10n were made by a different route or from different intermediates, the letter-for-letter correspondence would still hold structurally (Table 1 gives them the same R and Y) but 'corresponding furopyrimidone compound' would be a structural statement rather than a synthetic one."
+    },
+    {
+     "before": "6j",
+     "after": "10j",
+     "change_quote": "Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds, indicating that coumarin could significantly improve its antitumor activity by linking to furan [2,3-d] pyrimidone scaffolds through hydrazine–hydrazine junctions.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6j and 10j (R = H, Y = Morpholino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = H, Y = Morpholino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "45.09 ± 1.26",
+       "value_after": "24.20 ± 0.96",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ],
+     "note": "The Chemistry section and Scheme 1 name only 10a–h as made from 6a–h; 10i–10n are never given a synthetic origin anywhere in the paper, and the only sentence covering them is the series-level 'the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds'. The pair is recorded on that series statement plus Table 1's matched R and Y columns, and is flagged.",
+     "ambiguous": true,
+     "alternative": "The paper's synthetic description stops at 10h. If 10i–10n were made by a different route or from different intermediates, the letter-for-letter correspondence would still hold structurally (Table 1 gives them the same R and Y) but 'corresponding furopyrimidone compound' would be a structural statement rather than a synthetic one."
+    },
+    {
+     "before": "6k",
+     "after": "10k",
+     "change_quote": "Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds, indicating that coumarin could significantly improve its antitumor activity by linking to furan [2,3-d] pyrimidone scaffolds through hydrazine–hydrazine junctions.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6k and 10k (R = m-Me, Y = Morpholino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = m-Me, Y = Morpholino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "40.82 ± 1.01",
+       "value_after": "26.81 ± 1.09",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ],
+     "note": "The Chemistry section and Scheme 1 name only 10a–h as made from 6a–h; 10i–10n are never given a synthetic origin anywhere in the paper, and the only sentence covering them is the series-level 'the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds'. The pair is recorded on that series statement plus Table 1's matched R and Y columns, and is flagged.",
+     "ambiguous": true,
+     "alternative": "The paper's synthetic description stops at 10h. If 10i–10n were made by a different route or from different intermediates, the letter-for-letter correspondence would still hold structurally (Table 1 gives them the same R and Y) but 'corresponding furopyrimidone compound' would be a structural statement rather than a synthetic one."
+    },
+    {
+     "before": "6l",
+     "after": "10l",
+     "change_quote": "Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds, indicating that coumarin could significantly improve its antitumor activity by linking to furan [2,3-d] pyrimidone scaffolds through hydrazine–hydrazine junctions.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6l and 10l (R = p-Me, Y = Morpholino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = p-Me, Y = Morpholino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "55.89 ± 0.96",
+       "value_after": "40.00 ± 1.34",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ],
+     "note": "The Chemistry section and Scheme 1 name only 10a–h as made from 6a–h; 10i–10n are never given a synthetic origin anywhere in the paper, and the only sentence covering them is the series-level 'the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds'. The pair is recorded on that series statement plus Table 1's matched R and Y columns, and is flagged.",
+     "ambiguous": true,
+     "alternative": "The paper's synthetic description stops at 10h. If 10i–10n were made by a different route or from different intermediates, the letter-for-letter correspondence would still hold structurally (Table 1 gives them the same R and Y) but 'corresponding furopyrimidone compound' would be a structural statement rather than a synthetic one."
+    },
+    {
+     "before": "6m",
+     "after": "10m",
+     "change_quote": "Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds, indicating that coumarin could significantly improve its antitumor activity by linking to furan [2,3-d] pyrimidone scaffolds through hydrazine–hydrazine junctions.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6m and 10m (R = H, Y = Dipropylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = H, Y = Dipropylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "17.04 ± 1.31",
+       "value_after": "14.33 ± 1.47",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ],
+     "note": "The Chemistry section and Scheme 1 name only 10a–h as made from 6a–h; 10i–10n are never given a synthetic origin anywhere in the paper, and the only sentence covering them is the series-level 'the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds'. The pair is recorded on that series statement plus Table 1's matched R and Y columns, and is flagged.",
+     "ambiguous": true,
+     "alternative": "The paper's synthetic description stops at 10h. If 10i–10n were made by a different route or from different intermediates, the letter-for-letter correspondence would still hold structurally (Table 1 gives them the same R and Y) but 'corresponding furopyrimidone compound' would be a structural statement rather than a synthetic one."
+    },
+    {
+     "before": "6n",
+     "after": "10n",
+     "change_quote": "Except for compound 10f, the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds, indicating that coumarin could significantly improve its antitumor activity by linking to furan [2,3-d] pyrimidone scaffolds through hydrazine–hydrazine junctions.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, the paired rows for 6n and 10n (R = p-Me, Y = Dipropylamino in both)",
+     "naming_convention": "The two series are matched letter for letter: Table 1 prints them side by side and gives 6x and 10x the SAME R and the SAME Y for every letter x (here R = p-Me, Y = Dipropylamino), so the only difference between the two sides of this pair is the coumarin-3-carbonyl group on the hydrazide. Scheme 1 and the Chemistry section state the same thing: '2-alkylamino-6-methyl-N′-(coumarin-3-carbonyl)-3-aryl-3,4-dihydrofuro[2,3-d] pyrimidone-5-carbohydrazides (10a–h) was performed by the reaction of 2-alkylamino-6-methyl-3-aryl-3,4-dihydrofuro[2,3-d]pyrimidone-5-carbohydrazides (6a–h) with coumarin-3-carbonyl chloride (9)'.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The primary objective of this study was to identify novel high-potency EGFR inhibitors based on furopyrimidone– coumarin hybrid scaffolds. This was inspired by our previous work on furo-, thieno- and pyrrolopyrimidines. As both fused pyrimidine and coumarin scaffolds have been applied for construction of highly potent EGFR antagonists and the coumarin–furo[2,3-d]pyrimidone hybrid scaffolds have the characteristics of well-defined EGFR inhibitors described above, we hope that the coumarin–furo[2,3-d]pyrimidone hybrid molecules can be potential antitumor agents (Fig. 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "8.53 ± 1.15",
+       "value_after": "22.15 ± 0.68",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": "PACKET DEFECT: the reconstructed Table 1 object kept only the left-hand half of the printed table (6a-6n); the 10a-10n half is absent from it and was read from the table's own text as it is dumped in paper_text, where every row is intact."
+      }
+     ],
+     "note": "The Chemistry section and Scheme 1 name only 10a–h as made from 6a–h; 10i–10n are never given a synthetic origin anywhere in the paper, and the only sentence covering them is the series-level 'the activity of the furopyrimidone–coumarin combinations was significantly higher than that of the corresponding furopyrimidone compounds'. The pair is recorded on that series statement plus Table 1's matched R and Y columns, and is flagged.",
+     "ambiguous": true,
+     "alternative": "The paper's synthetic description stops at 10h. If 10i–10n were made by a different route or from different intermediates, the letter-for-letter correspondence would still hold structurally (Table 1 gives them the same R and Y) but 'corresponding furopyrimidone compound' would be a structural statement rather than a synthetic one."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_129458__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "no_change_reason": "All three reasoning levels are null, deliberately. The aryl substituents were not varied as a design decision in this paper: 6a–6n came from the authors' earlier work ('5a–5n (ref. 28)'), and every statement about the R site here is drawn from the measured data afterwards ('The results showed that the cytotoxic activity ... is related to the different substitutions at the R site'). Recording an objective would convert a retrospective reading into an intention, which the leading rule forbids.",
+   "note": "Nine pairs, all with the unsubstituted-aryl member as the reference, which is the comparison the authors themselves make. A structural rationale for it appears later, from the docking, and is recorded separately in ep3 because it post-dates the data.",
+   "pair_changes": [
+    {
+     "before": "10a",
+     "after": "10b",
+     "change_quote": "For the furopyrimidone–coumarin compounds with Y-site propylamine substituents 10a, 10b and 10c, the activity of the compound 10a (IC50 = 7.72 ± 1.56 μM) with an R group as phenyl is significantly stronger than those of compounds 10c (IC50 = 21.82 ± 1.52 μM) and 10b (IC50 = 24.31 ± 1.64 μM) with R groups as p-phenylmethyl and m-phenylmethyl.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, rows for 10a (R = H) and 10b (R = m-Me), Y = Propylamino in both",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "the sentence names 10a, 10b and 10c and states the direction.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "7.72 ± 1.56",
+       "value_after": "24.31 ± 1.64",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "the sentence lists two analogues and two R groups in the order 'compounds 10f ... and 10e ... with R groups as p-phenylmethyl and m-phenylmethyl', i.e. the LABELS and the R GROUPS are printed in the same order, which is 10f = p-Me and 10e = m-Me. Table 1's R column confirms it independently (10e = m-Me, 10f = p-Me). Note that the paper calls the tolyl substituents 'p-phenylmethyl' and 'm-phenylmethyl' where Table 1 and the Experimental names say p-tolyl and m-tolyl; the same substituent, named loosely."
+    },
+    {
+     "before": "10a",
+     "after": "10c",
+     "change_quote": "For the furopyrimidone–coumarin compounds with Y-site propylamine substituents 10a, 10b and 10c, the activity of the compound 10a (IC50 = 7.72 ± 1.56 μM) with an R group as phenyl is significantly stronger than those of compounds 10c (IC50 = 21.82 ± 1.52 μM) and 10b (IC50 = 24.31 ± 1.64 μM) with R groups as p-phenylmethyl and m-phenylmethyl.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, rows for 10a (R = H) and 10c (R = p-Me), Y = Propylamino in both",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "the second half of the same three-way comparison.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "7.72 ± 1.56",
+       "value_after": "21.82 ± 1.52",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "the sentence lists two analogues and two R groups in the order 'compounds 10f ... and 10e ... with R groups as p-phenylmethyl and m-phenylmethyl', i.e. the LABELS and the R GROUPS are printed in the same order, which is 10f = p-Me and 10e = m-Me. Table 1's R column confirms it independently (10e = m-Me, 10f = p-Me). Note that the paper calls the tolyl substituents 'p-phenylmethyl' and 'm-phenylmethyl' where Table 1 and the Experimental names say p-tolyl and m-tolyl; the same substituent, named loosely."
+    },
+    {
+     "before": "10d",
+     "after": "10e",
+     "change_quote": "For the furopyrimidone–coumarin compounds with Y-site diethylamine substituents 10d, 10e and 10f, the activity of the compound 10d (IC50 = 7.89 ± 0.79 μM) with an R group as phenyl is significantly stronger than those of compounds 10f (IC50 > 100 μM) and 10e (IC50 = 26.47 ± 0.85 μM) with R groups as p-phenylmethyl and m-phenylmethyl.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, rows for 10d (R = H) and 10e (R = m-Me), Y = Diethylamino in both",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "the sentence names 10d, 10e and 10f and states the direction.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "7.89 ± 0.79",
+       "value_after": "26.47 ± 0.85",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "the sentence lists two analogues and two R groups in the order 'compounds 10f ... and 10e ... with R groups as p-phenylmethyl and m-phenylmethyl', i.e. the LABELS and the R GROUPS are printed in the same order, which is 10f = p-Me and 10e = m-Me. Table 1's R column confirms it independently (10e = m-Me, 10f = p-Me). Note that the paper calls the tolyl substituents 'p-phenylmethyl' and 'm-phenylmethyl' where Table 1 and the Experimental names say p-tolyl and m-tolyl; the same substituent, named loosely."
+    },
+    {
+     "before": "10d",
+     "after": "10f",
+     "change_quote": "For the furopyrimidone–coumarin compounds with Y-site diethylamine substituents 10d, 10e and 10f, the activity of the compound 10d (IC50 = 7.89 ± 0.79 μM) with an R group as phenyl is significantly stronger than those of compounds 10f (IC50 > 100 μM) and 10e (IC50 = 26.47 ± 0.85 μM) with R groups as p-phenylmethyl and m-phenylmethyl.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "table_ref": "Table 1, rows for 10d (R = H) and 10f (R = p-Me), Y = Diethylamino in both",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "the second half of the same three-way comparison. 10f is also the paper's stated exception to the hybridisation gain.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "7.89 ± 0.79",
+       "value_after": ">100",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "the sentence lists two analogues and two R groups in the order 'compounds 10f ... and 10e ... with R groups as p-phenylmethyl and m-phenylmethyl', i.e. the LABELS and the R GROUPS are printed in the same order, which is 10f = p-Me and 10e = m-Me. Table 1's R column confirms it independently (10e = m-Me, 10f = p-Me). Note that the paper calls the tolyl substituents 'p-phenylmethyl' and 'm-phenylmethyl' where Table 1 and the Experimental names say p-tolyl and m-tolyl; the same substituent, named loosely."
+    },
+    {
+     "before": "10g",
+     "after": "10h",
+     "change_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups. ... 10h m-Me Butylamino 12.97 ± 1.74",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 10g (R = H) and 10h (R = m-Me), Y = Butylamino in both",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Not named in any sentence of its own. The direction comes from the authors' own series-level conclusion, which makes the unsubstituted aryl member the reference for the whole hybrid series: 'the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups', said of 'the target furopyrimidone–coumarin compounds'. Table 1's R column fixes which member is which.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "8.74 ± 0.96",
+       "value_after": "12.97 ± 1.74",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "before": "10g",
+     "after": "10i",
+     "change_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups. ... 10i p-Me Butylamino 14.52 ± 1.11",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 10g (R = H) and 10i (R = p-Me), Y = Butylamino in both",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Not named in any sentence of its own. The direction comes from the authors' own series-level conclusion, which makes the unsubstituted aryl member the reference for the whole hybrid series: 'the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups', said of 'the target furopyrimidone–coumarin compounds'. Table 1's R column fixes which member is which.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "8.74 ± 0.96",
+       "value_after": "14.52 ± 1.11",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "before": "10j",
+     "after": "10k",
+     "change_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups. ... 10k m-Me Morpholino 26.81 ± 1.09",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 10j (R = H) and 10k (R = m-Me), Y = Morpholino in both",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Not named in any sentence of its own. The direction comes from the authors' own series-level conclusion, which makes the unsubstituted aryl member the reference for the whole hybrid series: 'the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups', said of 'the target furopyrimidone–coumarin compounds'. Table 1's R column fixes which member is which.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "24.20 ± 0.96",
+       "value_after": "26.81 ± 1.09",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "before": "10j",
+     "after": "10l",
+     "change_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups. ... 10l p-Me Morpholino 40.00 ± 1.34",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 10j (R = H) and 10l (R = p-Me), Y = Morpholino in both",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Not named in any sentence of its own. The direction comes from the authors' own series-level conclusion, which makes the unsubstituted aryl member the reference for the whole hybrid series: 'the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups', said of 'the target furopyrimidone–coumarin compounds'. Table 1's R column fixes which member is which.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "24.20 ± 0.96",
+       "value_after": "40.00 ± 1.34",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ]
+    },
+    {
+     "before": "10m",
+     "after": "10n",
+     "change_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups. ... 10n p-Me Dipropylamino 22.15 ± 0.68",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 10m (R = H) and 10n (R = p-Me), Y = Dipropylamino in both",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The results showed that the cytotoxic activity of the target furopyrimidone–coumarin compounds is related to the different substitutions at the R site, and the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Not named in any sentence of its own. The direction comes from the authors' own series-level conclusion, which makes the unsubstituted aryl member the reference for the whole hybrid series: 'the activity of the phenyl group was stronger than those of p-phenylmethyl and m-phenylmethyl groups', said of 'the target furopyrimidone–coumarin compounds'. Table 1's R column fixes which member is which. The dipropylamino set has no m-Me member, so it contributes one pair only.",
+     "outcomes": [
+      {
+       "endpoint": "HepG2 cell growth inhibition IC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "14.33 ± 1.47",
+       "value_after": "22.15 ± 0.68",
+       "units": "μM",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)",
+       "note": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_129458__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The amine at the Y site governs the cytotoxic activity of the intermediate series, with the diethylamine stronger than the other amines tested - a reading the authors take from the measured data.",
+    "quote": "For the furan[2,3-d]pyrimidone compounds 6a–n, the activity of the compounds with diethylamine and dipropylamino substituents at the Y site is superior to those of other amino compounds, where compounds 6d, 6e and 6f were better than 6a–6c and 6g–6l. The results showed that the cytotoxic activity of the furan[2,3- d]pyrimidone compounds is related to the different substitutions at the Y site, and the activity of diethylamine substituents was stronger than those of propylamine, n-butylamine and morpholino substituents.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "ZERO PAIRS, and this is the finding, not an omission. Table 1 is a two-factor grid - three aryl substituents by five amines - and the authors draw a clear conclusion along the amine axis. But NO member of that axis is a parent: every compound carries some amine, there is no unsubstituted or parent amine anywhere in the paper, and the authors' comparisons along it are group against group ('compounds 6d, 6e and 6f were better than 6a–6c and 6g–6l', 'the activity of diethylamine substituents was stronger than those of propylamine, n-butylamine and morpholino substituents'), never compound against compound. Rule 4e's fourth row is explicit that a table whose rows share a scaffold but which identifies no parent does not establish a mapping, so recording e.g. 6a → 6d (propylamino → diethylamino at R = H) would be my direction, not the paper's. Eleven such pairs in the 6 series and eleven in the 10 series were available and were deliberately NOT recorded. The same reasoning excludes the aryl axis of the 6 series: the authors' parallel sentence for that series is about the amine site, not the aryl site, so the unsubstituted-aryl reference they state for the hybrids (ep1) is never stated for the intermediates.",
+   "note": "If rule 4e is meant to admit a two-factor grid whose axes the authors discuss as groups, this episode is where 22 further pairs would come from, and the decision should be a rule rather than an annotator's judgement.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_129458__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The pocket leaves little room beside that ring, so adding anything there would clash with the protein and cost activity - which is offered as the explanation of the aryl-site trend after it was measured.",
+    "quote": "From the perspective of binding mode, the space between the position of the benzene ring of 10a and EGFR is limited. If a substituent group is introduced into the benzene ring, there will be steric hindrance between small molecules and EGFR, which will reduce the activity. Therefore, the furopyrimidone– coumarin hybrid scaffolds 10a–h with substituents on the benzene ring display lower activity than the molecule without substituents on the benzene ring.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "No pair: nothing was modified. Two compounds already recorded as pairs in ep0 and ep1 were docked, and the pose is used to explain the aryl-site trend. Recorded separately so that the retrospective, model-based part of this paper's reasoning is visible as such.",
+   "note": "Two defects in the paper's own text are preserved rather than repaired. (1) The docking section opens 'the molecular docking simulation studies of compound 6d and 10a were carried out' and then discusses 6f throughout ('both 6f and 10a bind', 'The furo[2,3-d] pyrimidone compound 6f formed three hydrogen bond interactions'), and Fig. 5's caption says 6f; 6d appears to be a typo for 6f, but it is quoted as printed. (2) The docking is a model (SYBYL 7.0) and not an experimental structure, so basis is 'model'; the residue contacts named (T790, A743, D855 for one compound; T790, K745, D855 and a π–π contact with F723 for the other) are predictions, and the text does not say otherwise.",
+   "pair_changes": []
+  }
+ ]
+}

@@ -1,0 +1,376 @@
+{
+ "paper": "doc_7829",
+ "episodes": [
+  {
+   "episode_id": "doc_7829__ep0",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "unclear",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could take the paper's one piece of mechanistic speculation - 'In theory, the double bond in 10,17,14, and 7 could replace the fluorine atom substituting the a-methyl group in the role of the latent reactive grouping in the inactivation process', with its cited precedent - as the design motivation for this whole series, and record it as this episode's hypothesis. I recorded it instead as a post hoc mechanistic hypothesis in ep1, because the authors introduce it only after the data, with 'In theory', and then refute it with their own control compound.",
+   "note": "ALL THREE REASONING LEVELS ARE NULL, and that is the finding. This 1983 paper states what was made ('We report now the synthesis of the (E)-dehydro analogues ...') and what resulted ('these dehydro derivatives are more potent ... than the corresponding saturated analogues', 'considerably enhances their inhibitory potencies'), but nowhere states why a double bond was introduced. objective: the nearest candidates are all outcomes or field background - the introduction's 'an intense research effort aimed at the design and synthesis of specific inhibitors of polyamine biosynthesis' is the field's goal, reported with citations, not these authors' stated objective for this decision (rule 3b), and everything else is a result. Under the leading rule I do not infer an objective from the result or from the structural difference. strategy: any wording of it ('introduce an E-configured double bond into the chain') IS the edit, so writing it would hand the model the answer (rule 1b, degree-of-freedom collapse). Null is the only faithful value. What the episode still carries is worth keeping: five cleanly matched saturated/unsaturated pairs with three measured endpoints each, including one pair whose affinity got worse, and a stated qualitative contrast between the two series ('quite different in the putrescine and the ornithine series'). Every pair's intent_pair_link is 'unsupported' as a consequence, not from lack of searching.",
+   "pair_changes": [
+    {
+     "before": "18",
+     "after": "17",
+     "change_quote": "In the amino acid series, (£)-2-(fluoromethyl)-dehydroornithine (17) has a   30 times lower than that of 2-(fluoromethyl)ornithine (18), while the rB0 of 17 and 18 remains within the same range. ... The increase of affinity provided by the unsaturation in 17 is in agreement with the findings that (E)-dehydroornithine19 and (E)-2-methyldehydroornithine (Table I) bind ODC 60 and 15 times more tightly than the corresponding saturated analogues.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "table_ref": "Table I ('Kinetic Constants for the Irreversible Inhibition of Rat Liver ODC by Ornithine and Putrescine Analogues'), the two rows printed in this packet as 'a-CH,F (18)' (before) and 'a-CHjF-(F)-dehydro (17)' (after) under the 'Ornithine Analogues' section heading; the three data columns are Ki, t50 and the half-life of ODC activity at 10 uM inhibitor, in that order",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "apparent dissociation constant Ki for rat liver ODC (Kitz-Wilson analysis of time-dependent irreversible inhibition)",
+       "value_before": "75",
+       "value_after": "2.7",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "The packet prints this concentration with an orphan micro sign and no unit letter ('2.7 µ'), one of seven such sites flagged in the repair log. The unit is uM, fixed by the abstract, by Table I's own 'µ' column head and by the third column's '10 µ inhibitor'. Recorded as uM with the damage noted rather than silently repaired inside the quote (rule 5). The authors' own statement, 'has a [Ki] 30 times lower than that of 2-(fluoromethyl)ornithine (18)', corroborates this reading of the table: 75/2.7 = 28.",
+       "fold_change": "a Ki 30 times lower than that of 2-(fluoromethyl)ornithine (18)",
+       "column": "Ki: the second column of Table I, headed in this packet only by an orphan micro sign ('µ'), which the abstract identifies as the apparent dissociation constant in uM"
+      },
+      {
+       "endpoint": "time of half-inactivation of ODC at infinite inhibitor concentration (t50)",
+       "value_before": "1.6",
+       "value_after": "2.6",
+       "units": "min",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "The number rose, i.e. half-inactivation took longer, which is the unwanted direction - but the authors read it as no real change: 'the t50 of 17 and 18 remains within the same range'. objective_met is null because this episode states no objective at all.",
+       "column": "t50: the third column of Table I, printed in this packet as 'T50»' with 'min' beneath it"
+      },
+      {
+       "endpoint": "half-life of ODC activity in the presence of 10 uM inhibitor",
+       "value_before": "14",
+       "value_after": "3",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "Third column of Table I, the half-life of enzyme activity at 10 uM inhibitor. This is the column the authors cite as showing the potency increase.",
+       "column": "the fourth column of Table I, printed in this packet as '^1/2' over '10 µ', i.e. the half-life of enzyme activity at 10 uM inhibitor, in min"
+      }
+     ],
+     "note": "The clearest pair in the paper: one sentence names both compounds, the change ('the unsaturation in 17') and the fold-change. intent_pair_link is 'unsupported' deliberately: this episode has NO stated objective, hypothesis or strategy to link the pair to (see the episode note), so there is no intent for the pair to be linked to by any route. The pair itself, its direction and its numbers are fully supported."
+    },
+    {
+     "before": "19",
+     "after": "10",
+     "change_quote": "It should be noted, however, that in the case of 2-(difluoromethyl)ornithine (19), the unsaturation only moderately increases the affinity for ODC.20",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "table_ref": "Table I ('Kinetic Constants for the Irreversible Inhibition of Rat Liver ODC by Ornithine and Putrescine Analogues'), the two rows printed in this packet as 'a-CHF, (19)' (before) and 'a-CHFj-(E)-dehydro (10)' (after) under the 'Ornithine Analogues' section heading; the three data columns are Ki, t50 and the half-life of ODC activity at 10 uM inhibitor, in that order",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "apparent dissociation constant Ki for rat liver ODC (Kitz-Wilson analysis of time-dependent irreversible inhibition)",
+       "value_before": "39",
+       "value_after": "30",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "The packet prints this concentration with an orphan micro sign and no unit letter ('2.7 µ'), one of seven such sites flagged in the repair log. The unit is uM, fixed by the abstract, by Table I's own 'µ' column head and by the third column's '10 µ inhibitor'. Recorded as uM with the damage noted rather than silently repaired inside the quote (rule 5). The authors call this 'only moderately increases the affinity', and their footnote 20 offers a reason (see the pKa episode).",
+       "column": "Ki: the second column of Table I, headed in this packet only by an orphan micro sign ('µ'), which the abstract identifies as the apparent dissociation constant in uM"
+      },
+      {
+       "endpoint": "time of half-inactivation of ODC at infinite inhibitor concentration (t50)",
+       "value_before": "3.1",
+       "value_after": "2.6",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "Faster half-inactivation, the wanted direction.",
+       "column": "t50: the third column of Table I, printed in this packet as 'T50»' with 'min' beneath it"
+      },
+      {
+       "endpoint": "half-life of ODC activity in the presence of 10 uM inhibitor",
+       "value_before": "15",
+       "value_after": "10",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "Half-life of enzyme activity at 10 uM inhibitor.",
+       "column": "the fourth column of Table I, printed in this packet as '^1/2' over '10 µ', i.e. the half-life of enzyme activity at 10 uM inhibitor, in min"
+      }
+     ],
+     "note": "pair_source is 'table' here and only here: both sides of this pair are numbered compounds that appear in the referenced table, so the checker's label-presence test can actually run on it. The prose names 19 and the change but not 10. intent_pair_link is 'unsupported' deliberately: this episode has NO stated objective, hypothesis or strategy to link the pair to (see the episode note), so there is no intent for the pair to be linked to by any route. The pair itself, its direction and its numbers are fully supported."
+    },
+    {
+     "before": "Putrescine alpha-CH2F",
+     "after": "14",
+     "change_quote": "The apparent dissociation constants (Ki) and the times of half-inactivation of enzyme (tbo) at infinite concentration of inhibitors are 2.7 µ and 2.6 min for 17 and 42 µ and 0.2 min for 14. The Ki and T50 of the corresponding saturated analogues are 75 µ and 1.6 min for the ornithine derivative and 56 µ and 4.4 min for the putrescine derivative. ... The unsaturation in the putrescine deriv-atives dramatically increases the rate of inactivation but has little influence on the apparent affinity of the inhib-itors.",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "table_ref": "Table I ('Kinetic Constants for the Irreversible Inhibition of Rat Liver ODC by Ornithine and Putrescine Analogues'), the two rows printed in this packet as 'a-CHjF' (before) and 'a-CHjF-(£)-dehydro (14)' (after) under the 'Putrescine Analogues' section heading; the three data columns are Ki, t50 and the half-life of ODC activity at 10 uM inhibitor, in that order",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "apparent dissociation constant Ki for rat liver ODC (Kitz-Wilson analysis of time-dependent irreversible inhibition)",
+       "value_before": "56",
+       "value_after": "42",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "The packet prints this concentration with an orphan micro sign and no unit letter ('2.7 µ'), one of seven such sites flagged in the repair log. The unit is uM, fixed by the abstract, by Table I's own 'µ' column head and by the third column's '10 µ inhibitor'. Recorded as uM with the damage noted rather than silently repaired inside the quote (rule 5). The authors read this as no real change: the unsaturation 'has little influence on the apparent affinity of the inhibitors'.",
+       "column": "Ki: the second column of Table I, headed in this packet only by an orphan micro sign ('µ'), which the abstract identifies as the apparent dissociation constant in uM"
+      },
+      {
+       "endpoint": "time of half-inactivation of ODC at infinite inhibitor concentration (t50)",
+       "value_before": "4.4",
+       "value_after": "0.2",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "A 22-fold faster half-inactivation; the authors' words are 'dramatically increases the rate of inactivation'. Both values are also given in the abstract, which pairs them explicitly ('0.2 min for 14' against '4.4 min for the putrescine derivative').",
+       "column": "t50: the third column of Table I, printed in this packet as 'T50»' with 'min' beneath it"
+      },
+      {
+       "endpoint": "half-life of ODC activity in the presence of 10 uM inhibitor",
+       "value_before": "29",
+       "value_after": "1",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "Half-life of enzyme activity at 10 uM inhibitor: the largest effect in the paper.",
+       "column": "the fourth column of Table I, printed in this packet as '^1/2' over '10 µ', i.e. the half-life of enzyme activity at 10 uM inhibitor, in min"
+      }
+     ],
+     "note": "PAIR SOURCE: the abstract names this pair in prose, by compound number on one side and by its two kinetic constants on the other ('42 u and 0.2 min for 14' against '56 u and 4.4 min for the putrescine derivative'), and Table I carries both rows. I could not set pair_source='table': compound_labels spells the parent 'Putrescine alpha-CH2F', fusing the table's section heading with its row stub, and that string appears NOWHERE in the packet - the checker rejects it as an invented label. table_ref is kept so the row stays traceable. intent_pair_link is 'unsupported' deliberately: this episode has NO stated objective, hypothesis or strategy to link the pair to (see the episode note), so there is no intent for the pair to be linked to by any route. The pair itself, its direction and its numbers are fully supported."
+    },
+    {
+     "before": "Putrescine alpha-CHF2",
+     "after": "7",
+     "change_quote": "The unsaturation in the putrescine deriv-atives dramatically increases the rate of inactivation but has little influence on the apparent affinity of the inhib-itors. ... A comparison of the kinetic constants Ki and r50 of the saturated and unsaturated inhibitors (Table I) shows that the beneficial effect of the double bond on the inactivation process is quite different in the putrescine and the ornithine series.",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "table_ref": "Table I ('Kinetic Constants for the Irreversible Inhibition of Rat Liver ODC by Ornithine and Putrescine Analogues'), the two rows printed in this packet as 'a-CHF,' (before) and 'a-CHF,-(E)-dehydro (7)' (after) under the 'Putrescine Analogues' section heading; the three data columns are Ki, t50 and the half-life of ODC activity at 10 uM inhibitor, in that order",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "apparent dissociation constant Ki for rat liver ODC (Kitz-Wilson analysis of time-dependent irreversible inhibition)",
+       "value_before": "30",
+       "value_after": "60",
+       "units": "uM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "The packet prints this concentration with an orphan micro sign and no unit letter ('2.7 µ'), one of seven such sites flagged in the repair log. The unit is uM, fixed by the abstract, by Table I's own 'µ' column head and by the third column's '10 µ inhibitor'. Recorded as uM with the damage noted rather than silently repaired inside the quote (rule 5). This is the one pair in the paper whose affinity got WORSE, by 2-fold. The authors do not single it out; it is covered only by their general statement that the unsaturation 'has little influence on the apparent affinity' in this series, which understates a 2-fold loss.",
+       "column": "Ki: the second column of Table I, headed in this packet only by an orphan micro sign ('µ'), which the abstract identifies as the apparent dissociation constant in uM"
+      },
+      {
+       "endpoint": "time of half-inactivation of ODC at infinite inhibitor concentration (t50)",
+       "value_before": "7.4",
+       "value_after": "0.7",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "A 10-fold faster half-inactivation.",
+       "column": "t50: the third column of Table I, printed in this packet as 'T50»' with 'min' beneath it"
+      },
+      {
+       "endpoint": "half-life of ODC activity in the presence of 10 uM inhibitor",
+       "value_before": "29",
+       "value_after": "5",
+       "units": "min",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "Half-life of enzyme activity at 10 uM inhibitor.",
+       "column": "the fourth column of Table I, printed in this packet as '^1/2' over '10 µ', i.e. the half-life of enzyme activity at 10 uM inhibitor, in min"
+      }
+     ],
+     "note": "pair_basis is stated_series, not explicit: the authors discuss this pair only as one of 'the putrescine derivatives'; no sentence names compound 7 next to its parent. Same label problem as the pair above - 'Putrescine alpha-CHF2' never appears in the packet, and the only reason the checker would accept it under pair_source='table' is the degenerate stem '2'. intent_pair_link is 'unsupported' deliberately: this episode has NO stated objective, hypothesis or strategy to link the pair to (see the episode note), so there is no intent for the pair to be linked to by any route. The pair itself, its direction and its numbers are fully supported."
+    }
+   ],
+   "no_change_reason": "THE PAPER STATES NO REASONING AT ANY LEVEL for this decision, and this field is where rule 12 asks me to say so. Not an absence of pairs: four matched saturated/unsaturated pairs with three measured endpoints each are recorded below. What is absent is the why. The authors state what was made ('We report now the synthesis of the (E)-dehydro analogues of a-(fluoromethyl)- and a-(difluoromethyl)ornithine (10 and 17) and -putrescine (14 and 7)') and what resulted ('these dehydro derivatives are more potent enzyme-activated irreversible inhibitors of ODC than the corresponding saturated analogues'), and nothing in between. objective would have to be inferred from the result, which the leading rule forbids; strategy would have to name the edit itself, which rule 1b forbids; the one candidate hypothesis is stated after the data and then refuted by the authors, so it is recorded in ep1. See the episode note and `alternative`."
+  },
+  {
+   "episode_id": "doc_7829__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors raise, and then rule out, the possibility that the unsaturation itself takes over the role of the latent reactive grouping that the fluorine substituent plays in the inactivation mechanism, citing a precedent for exactly that mechanism at another pyridoxal-phosphate-dependent enzyme.",
+    "quote": "In theory, the double bond in 10,17,14, and 7 could replace the fluorine atom substituting the a-methyl group in the role of the latent reactive grouping in the inactivation process. ... There is precedent for such a mechanism of irreversible inhibition of a pyridoxal phosphate dependent enzyme in the described inactivation of glutamate decarboxylase by its unsaturated substrate analogue (E) -2-methyl-3,4-dehydroglutamic acid.17 ... This possibility could, however, be ruled out on the basis that (E)-2-methyldehydroornithine (20) (Table I)18 and (£)- ... dehydroornithine and (£)-dehydroputrescine as reported by Relya and Rando19 display only a competitive inhibitory component toward ODC.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A refuted hypothesis, which is why it is worth a record of its own. The test is the fluorine-free control: the unsaturated 2-methyl compound binds ODC 15 times more tightly than its saturated parent yet shows NO time-dependent inhibition at all, so the double bond cannot be the latent reactive group. The authors' hedges are kept verbatim ('In theory', 'could replace', 'could, however, be ruled out'). PROVENANCE (rule 9g): the authors support the refutation with two kinds of evidence - their own Table I entry for 20, which is firsthand, and the behaviour of (E)-dehydroornithine and (E)-dehydroputrescine 'as reported by Relya and Rando', which is reported. source_remove is 'firsthand' for the episode because the compound recorded here and the datum that settles it are the authors' own, and the quote carries the attribution for the other half in its own words.",
+   "pair_changes": [
+    {
+     "before": "Ornithine alpha-CH3",
+     "after": "20",
+     "change_quote": "This possibility could, however, be ruled out on the basis that (E)-2-methyldehydroornithine (20) (Table I)18 and (£)- ... dehydroornithine and (£)-dehydroputrescine as reported by Relya and Rando19 display only a competitive inhibitory component toward ODC. ... The increase of affinity provided by the unsaturation in 17 is in agreement with the findings that (E)-dehydroornithine19 and (E)-2-methyldehydroornithine (Table I) bind ODC 60 and 15 times more tightly than the corresponding saturated analogues.",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In theory, the double bond in 10,17,14, and 7 could replace the fluorine atom substituting the a-methyl group in the role of the latent reactive grouping in the inactivation process. ... This possibility could, however, be ruled out on the basis that (E)-2-methyldehydroornithine (20) (Table I)18 and (£)- ... dehydroornithine and (£)-dehydroputrescine as reported by Relya and Rando19 display only a competitive inhibitory component toward ODC.",
+     "before_inferred": false,
+     "table_ref": "Table I ('Kinetic Constants for the Irreversible Inhibition of Rat Liver ODC by Ornithine and Putrescine Analogues'), the two rows printed in this packet as 'a-CH3' (before) and 'a-CH3-(£)-dehydro (20)' (after) under the 'Ornithine Analogues' section heading; the three data columns are Ki, t50 and the half-life of ODC activity at 10 uM inhibitor, in that order",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The sentence 'bind ODC 60 and 15 times more tightly' lists two compounds against two numbers, so the sides balance, and the order is independently fixed by Table I: 40/2.7 = 14.8, i.e. the 15 belongs to the 2-methyl pair recorded here, leaving the 60 for the literature dehydroornithine, which has no Table I row at all.",
+     "relationship_type": "sar_comparison",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "apparent dissociation constant Ki for rat liver ODC (Kitz-Wilson analysis of time-dependent irreversible inhibition)",
+       "value_before": "40",
+       "value_after": "2.7",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table I",
+       "note": "The packet prints this concentration with an orphan micro sign and no unit letter ('2.7 µ'), one of seven such sites flagged in the repair log. The unit is uM, fixed by the abstract, by Table I's own 'µ' column head and by the third column's '10 µ inhibitor'. Recorded as uM with the damage noted rather than silently repaired inside the quote (rule 5). A 15-fold tighter binding, which the authors state in prose and which Table I confirms (40/2.7 = 14.8). Note what this shows: the double bond helps AFFINITY even with no fluorine present.",
+       "fold_change": "bind ODC ... 15 times more tightly than the corresponding saturated analogues",
+       "column": "Ki: the second column of Table I, headed in this packet only by an orphan micro sign ('µ'), which the abstract identifies as the apparent dissociation constant in uM"
+      },
+      {
+       "endpoint": "time-dependent (enzyme-activated irreversible) inhibition of ODC",
+       "value_before": "no time-dependent inhibn",
+       "value_after": "no time-dependent inhibn",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table I",
+       "note": "Both rows of this pair carry 'no time-dependent inhibn' in Table I's t50 column, and no entry in the 10 uM half-life column. desired_direction is 'increase' because the hypothesis under test predicted that time-dependent inhibition WOULD appear in the fluorine-free unsaturated compound; objective_met is false on the authors' own words, 'This possibility could, however, be ruled out'. This is a refuted prediction recorded as such, not a failed design.",
+       "column": "t50: the third column of Table I, which for both rows of this pair prints 'no time-dependent inhibn' in place of a number, and the fourth column, which is empty for both"
+      }
+     ],
+     "note": "The control pair. Neither side carries a fluorine, so neither can inactivate the enzyme irreversibly, which is exactly the point. PAIR SOURCE: the parent is only ever printed as Table I's row stub 'a-CH3' under the heading 'Ornithine Analogues', and compound_labels fuses the two into 'Ornithine alpha-CH3', a string that appears nowhere; under pair_source='table' the checker would accept it only through the degenerate stem '3'. Recorded as prose, with the table referenced."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_7829__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "In a footnote the authors suggest that affinity for the enzyme may also depend on the nucleophilicity of the amino group that forms the Schiff base with the cofactor, noting that each further fluorine on the adjacent methyl group lowers that group's pKa sharply (by 1.3 units for one fluorine and 2.6 for two, against the unfluorinated compound) and that the unsaturation lowers it by a further 0.5 unit.",
+    "quote": "It is therefore conceivable that the affinity of the inhibitors for ODC depends also upon the nucleophilicity of the a-amino group. The pKa of the  -amino group decreases sharply as the number of fluorine atom substituting the  -methyl group in-creases. In the ornithine series, the pKa drops by 1.3 units for the fluoromethyl derivatives and by 2.6 units for the di-fluoromethyl derivatives as compared with the value of 2-methylornithine. The /3,7-unsaturation decreases further the pKa of the  -amino group by 0.5 unit.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "No pair of its own. This footnote hangs off the sentence about the difluoromethyl ornithine pair (19 -> 10) and explains a trend across the whole fluorine series rather than one change, so recording it against a single pair would misstate its scope; 19 -> 10 stays in ep0 with the rest of the series and this episode is the reasoning that accompanies it.",
+   "note": "Recorded because it is the only quantitative physical-organic reasoning in the paper and it is genuinely explanatory: it accounts for why the double bond buys much less affinity in the difluoromethyl compounds than in the monofluoromethyl ones. Entirely retrospective and explicitly hedged ('It is therefore conceivable'), and the pKa numbers are preserved rather than hedged away (rule 9f). Note the OCR damage quoted verbatim: 'The /3,7-unsaturation' is beta,gamma-unsaturation, and the alpha-amino group prints as a blank gap."
+  }
+ ],
+ "paper_note": "A 1983 paper, and the oldest and most damaged packet in my assignment: alpha prints as 'a', '«' or a blank gap, subscript 2 prints as a comma or a 'j' ('a-CH,F', 'a-CHFj'), E prints as '£' or 'F', t50 prints as 'tbo', 'rB0' and 'r50', Ki prints as 'Kf', tert-butyl as 'ferf-butyl', 'Zerf-butyl' and 'tort-Butyl', and beta,gamma as '/3,7'. Everything is quoted verbatim per rule 5 with the true reading in the notes. THE HEADLINE FINDING IS A NULL. The paper's one design decision - put an E double bond in the chain of four known irreversible ODC inhibitors - comes with NO stated objective, NO stated hypothesis and NO stated strategy. The authors say what they made and that it worked; they never say why they expected it to. I recorded all three levels as null in ep0 and flagged the episode ambiguous, because the one piece of mechanistic speculation in the paper ('In theory, the double bond ... could replace the fluorine atom ... in the role of the latent reactive grouping') could be read as the motivation - but the authors state it only after the data and then REFUTE it with their own fluorine-free control compound 20, so I recorded it as a post hoc hypothesis in ep1 instead. The refutation is the most interesting thing in the paper and it is recorded as a refuted prediction, with objective_met false on the authors' own 'could, however, be ruled out'. Note the consequence: a corpus that keeps only episodes with a stated objective would keep NOTHING from this paper, while the paper contains five clean matched pairs with three measured endpoints each. GOOD NEWS ON THE PACKET: Table I, the paper's only table and the source of every number, was rebuilt completely and correctly - all ten rows, three data columns, both section headings. I checked its reading twice against the prose and it survives both: the authors say 17's Ki is '30 times lower' than 18's, and the table gives 75/2.7 = 28; they say the 2-methyl dehydro compound binds '15 times more tightly', and the table gives 40/2.7 = 14.8. LABELS THAT CANNOT BE NAMED - the same structural problem as my other packet this round, doc_64899. Three of the ten compound_labels are descriptive ('Ornithine alpha-CH3', 'Putrescine alpha-CH2F', 'Putrescine alpha-CHF2') and fuse Table I's section heading with its row stub. None of the three appears anywhere in the packet as a string. I checked all ten labels against the checker's own stem logic: 'Putrescine alpha-CH2F' matches nothing and would be rejected as an invented label under pair_source='table', while 'Ornithine alpha-CH3' and 'Putrescine alpha-CHF2' would PASS that same test only through the degenerate stems '3' and '2', which match almost any text. So the label-presence test both false-fails and false-passes on this packet. All three pairs are recorded with pair_source='prose' and pair_evidence='table_row', with table_ref kept, and the reason written on each pair. SEVEN ORPHAN MICRO SIGNS: every Ki in this paper prints as e.g. '2.7 µ' with the unit letter dropped. The unit is uM beyond doubt (Table I's column head, the abstract, and the third column's '10 µ inhibitor'), so I recorded uM and noted the damage on every outcome rather than setting unit_suspect, which is for a value whose MAGNITUDE is in doubt. The 'fused_numeric_range' flag on '4.1.1.17' is correctly excluded: that is the enzyme's EC number. NOT RECORDED: the whole Chemistry section and the Experimental Section are synthetic route work - Curtius rearrangements, allylic brominations, Gabriel reactions, phthalimide protection - and the intermediates (1-6, 8, 9, 11-13, 15, 16, 21) are not in compound_labels. Rule 9b puts precursor relationships outside the design pairs, and I recorded none. The authors' remark that they changed route because 'the lack of convenient access to FCH2X made this approach unattractive' is a real synthetic-feasibility decision, but it chooses between two routes to the SAME target molecules, so it moves no pair and is noted here rather than given an episode."
+}

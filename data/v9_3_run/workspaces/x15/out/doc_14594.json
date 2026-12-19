@@ -1,0 +1,3047 @@
+{
+ "paper": "doc_14594",
+ "episodes": [
+  {
+   "episode_id": "doc_14594__ep0",
+   "objective": {
+    "text": "Find compounds that are selectively toxic to solid-tumour cell lines rather than to leukaemia or normal cell lines.",
+    "quote": "A screening program designed to identify compounds which are selectively toxic to solid tumor cell lines, as opposed to leukemias or normal cell lines"
+   },
+   "hypothesis": {
+    "text": "If in vitro and in vivo activity correlate, such a screen will return compounds that work against solid tumours in vivo and that a conventional leukaemia screen would have missed.",
+    "quote": "Assuming some correlation between in vitro and in vivo activity, the desired result is that positive responses would be obtained for compounds which are effective versus solid tumors in vivo and which could have been missed in earlier screens",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "This is the premise of the whole programme -- a screening-strategy decision, not a molecular one. It relates no compounds. It is recorded because it is the only place the paper states what the series was FOR, and because the later episodes inherit it: the starting point it produced is hycanthone (1) and the reported series of 4-aminomethylthioxanthenones.",
+   "note": "The lead and its provenance: \"we recently reported3 the curative antisolid tumor activity of a series of 4-aminomethylthioxanthenone derivatives, related to the known antitumor agent hycanthone (1)\" and \"One member of this series, SR 233377 (WIN 33377, 12), a compound that displayed broad spectrum murine solid tumor activity, has completed phase I clinical trials.\" SR 233377 IS compound 12 of this paper, which matters for ep5 and ep9."
+  },
+  {
+   "episode_id": "doc_14594__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The benzothiopyranoindazole ring system is a rigid variant of the parent thioxanthenones, and ring fusion of this kind is an established way to probe the SAR of related antitumour series.",
+    "quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6 ... This structural modification was commonly used to study structure-activity relationships of similar anti- tumor series such as the benzothiopyranoindazole CI 958 (2)6 and the pyrazoloacridine PD 115934 (3).7",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Fuse a pyrazolo ring onto the parent ring system to give a rigidified series.",
+    "quote": "and also discuss a new structurally related ... series incorporating a pyrazolo ring fusion (51-61)",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "51",
+     "change_quote": "Pyrazolo analogues 51-55 of thioxan- thenones 6-8, 12, and 29, respectively, shared the same excellent in vivo efficacy",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Table 1 substituent columns: the thioxanthenones are keyed on R7/R4′ and the benzothiopyranoindazoles on R9/R5′, and each ordered member matches its partner exactly -- 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3 (all R7 = R9 = H). Scheme 6 corroborates independently: 51, 52 and 53 all descend from the same aldehyde 70.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced \"respectively\" list, five against five, and the Table 1 substituent columns confirm the mapping member for member. Direction is thioxanthenone -> benzothiopyranoindazole because the paper calls the thioxanthenones \"the parent 1-aminothioxanthenone derivatives\" and the pyrazolo series the variant of them.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "326",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/3",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.1",
+       "value_after": "3.0",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "9.5",
+       "value_after": "16",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "0.42",
+       "value_after": "0.18",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "52",
+     "change_quote": "Pyrazolo analogues 51-55 of thioxan- thenones 6-8, 12, and 29, respectively, shared the same excellent in vivo efficacy",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Table 1 substituent columns: the thioxanthenones are keyed on R7/R4′ and the benzothiopyranoindazoles on R9/R5′, and each ordered member matches its partner exactly -- 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3 (all R7 = R9 = H). Scheme 6 corroborates independently: 51, 52 and 53 all descend from the same aldehyde 70.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced \"respectively\" list, five against five, and the Table 1 substituent columns confirm the mapping member for member. Direction is thioxanthenone -> benzothiopyranoindazole because the paper calls the thioxanthenones \"the parent 1-aminothioxanthenone derivatives\" and the pyrazolo series the variant of them.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "576",
+       "value_after": "81",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.0",
+       "value_after": "2.4",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "12",
+       "value_after": "0.33",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "17",
+       "value_after": "1.5",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "8",
+     "after": "53",
+     "change_quote": "Pyrazolo analogues 51-55 of thioxan- thenones 6-8, 12, and 29, respectively, shared the same excellent in vivo efficacy",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Table 1 substituent columns: the thioxanthenones are keyed on R7/R4′ and the benzothiopyranoindazoles on R9/R5′, and each ordered member matches its partner exactly -- 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3 (all R7 = R9 = H). Scheme 6 corroborates independently: 51, 52 and 53 all descend from the same aldehyde 70.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced \"respectively\" list, five against five, and the Table 1 substituent columns confirm the mapping member for member. Direction is thioxanthenone -> benzothiopyranoindazole because the paper calls the thioxanthenones \"the parent 1-aminothioxanthenone derivatives\" and the pyrazolo series the variant of them.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "25i",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "270",
+       "value_after": "72",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "4/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "11",
+       "value_after": "5.8",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "90e",
+       "value_after": ">250",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "0.48",
+       "value_after": "0.12",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "54",
+     "change_quote": "Pyrazolo analogues 51-55 of thioxan- thenones 6-8, 12, and 29, respectively, shared the same excellent in vivo efficacy",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Table 1 substituent columns: the thioxanthenones are keyed on R7/R4′ and the benzothiopyranoindazoles on R9/R5′, and each ordered member matches its partner exactly -- 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3 (all R7 = R9 = H). Scheme 6 corroborates independently: 51, 52 and 53 all descend from the same aldehyde 70.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced \"respectively\" list, five against five, and the Table 1 substituent columns confirm the mapping member for member. Direction is thioxanthenone -> benzothiopyranoindazole because the paper calls the thioxanthenones \"the parent 1-aminothioxanthenone derivatives\" and the pyrazolo series the variant of them.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "124",
+       "value_after": "72",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "3/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "2.0",
+       "value_after": "2.3",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "0.30",
+       "value_after": "0.15",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "3.0e",
+       "value_after": ">230",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "18",
+       "value_after": "1.8",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "55",
+     "change_quote": "Pyrazolo analogues 51-55 of thioxan- thenones 6-8, 12, and 29, respectively, shared the same excellent in vivo efficacy",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Table 1 substituent columns: the thioxanthenones are keyed on R7/R4′ and the benzothiopyranoindazoles on R9/R5′, and each ordered member matches its partner exactly -- 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3 (all R7 = R9 = H). Scheme 6 corroborates independently: 51, 52 and 53 all descend from the same aldehyde 70.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced \"respectively\" list, five against five, and the Table 1 substituent columns confirm the mapping member for member. Direction is thioxanthenone -> benzothiopyranoindazole because the paper calls the thioxanthenones \"the parent 1-aminothioxanthenone derivatives\" and the pyrazolo series the variant of them.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "246",
+       "value_after": "78",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "2/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "8.8",
+       "value_after": "2.5",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "0.86",
+       "value_after": "0.5",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "20",
+       "value_after": ">240",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "2.5",
+       "value_after": "2.6",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "44",
+     "after": "56",
+     "change_quote": "The P388 cyto- toxicity data for the benzothiopyranoindazole series (51-56 and 59-61) did not correlate with the cytotox- icity data for similarly substituted thioxanthenone analogues (6-8, 12, 29, 44-46, 49, and 50, respec- tively)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      9,
+      10
+     ],
+     "order_corroboration": "Table 1 substituent columns again, which is also what shows the list does not close as printed: 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3, 56/44 OCH3+NHCHO, then 45 (OCH3/NHSO2CH3) has no partner left on the left because its true partner 58 was omitted from \"51-56 and 59-61\", and the remaining three close: 59/46 OCH3+NHCO2CH3, 60/49 OH+NHSO2CH3, 61/50 OH+NHCO2CH3.",
+     "ambiguous": true,
+     "alternative": "The second list is unbalanced: nine benzothiopyranoindazoles (51-56, 59-61) are named against ten thioxanthenones (6-8, 12, 29, 44-46, 49, 50). I dropped 45 from the thioxanthenone side, because 45 is the 7-OCH3 methanesulfonamide whose benzothiopyranoindazole partner is 58, and 58 is exactly the compound the left-hand list skips (\"51-56 and 59-61\"). Every other member then matches its partner's substituents exactly. A second reader could instead drop 50 and shift the tail, which would pair 59/45, 60/46 and 61/49 -- substituent-mismatched in all three cases -- or could decline the four tail pairs altogether.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "From the nine-against-ten list; see `alternative` for which member was dropped (45) and why. The outcome recorded here is the in vitro comparison the sentence is actually about; the in vivo numbers come from Table 1 for the same two compounds.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "763",
+       "value_after": "231",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "5/5",
+       "value_after": "3/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": ">4.5",
+       "value_after": "3.6",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "106",
+       "value_after": "55",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "3.0",
+       "value_after": "1.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "46",
+     "after": "59",
+     "change_quote": "The P388 cyto- toxicity data for the benzothiopyranoindazole series (51-56 and 59-61) did not correlate with the cytotox- icity data for similarly substituted thioxanthenone analogues (6-8, 12, 29, 44-46, 49, and 50, respec- tively)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      9,
+      10
+     ],
+     "order_corroboration": "Table 1 substituent columns again, which is also what shows the list does not close as printed: 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3, 56/44 OCH3+NHCHO, then 45 (OCH3/NHSO2CH3) has no partner left on the left because its true partner 58 was omitted from \"51-56 and 59-61\", and the remaining three close: 59/46 OCH3+NHCO2CH3, 60/49 OH+NHSO2CH3, 61/50 OH+NHCO2CH3.",
+     "ambiguous": true,
+     "alternative": "The second list is unbalanced: nine benzothiopyranoindazoles (51-56, 59-61) are named against ten thioxanthenones (6-8, 12, 29, 44-46, 49, 50). I dropped 45 from the thioxanthenone side, because 45 is the 7-OCH3 methanesulfonamide whose benzothiopyranoindazole partner is 58, and 58 is exactly the compound the left-hand list skips (\"51-56 and 59-61\"). Every other member then matches its partner's substituents exactly. A second reader could instead drop 50 and shift the tail, which would pair 59/45, 60/46 and 61/49 -- substituent-mismatched in all three cases -- or could decline the four tail pairs altogether.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "From the nine-against-ten list; see `alternative` for which member was dropped (45) and why. The outcome recorded here is the in vitro comparison the sentence is actually about; the in vivo numbers come from Table 1 for the same two compounds.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0i",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "240",
+       "value_after": "170",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "5/5",
+       "value_after": "4/4",
+       "units": "mice/mice",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": ">4.5",
+       "value_after": ">4.5",
+       "units": "log10 cell kill",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "49",
+       "value_after": "45",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">220",
+       "value_after": ">220",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "37",
+       "value_after": "0.79",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "49",
+     "after": "60",
+     "change_quote": "The P388 cyto- toxicity data for the benzothiopyranoindazole series (51-56 and 59-61) did not correlate with the cytotox- icity data for similarly substituted thioxanthenone analogues (6-8, 12, 29, 44-46, 49, and 50, respec- tively)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      9,
+      10
+     ],
+     "order_corroboration": "Table 1 substituent columns again, which is also what shows the list does not close as printed: 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3, 56/44 OCH3+NHCHO, then 45 (OCH3/NHSO2CH3) has no partner left on the left because its true partner 58 was omitted from \"51-56 and 59-61\", and the remaining three close: 59/46 OCH3+NHCO2CH3, 60/49 OH+NHSO2CH3, 61/50 OH+NHCO2CH3.",
+     "ambiguous": true,
+     "alternative": "The second list is unbalanced: nine benzothiopyranoindazoles (51-56, 59-61) are named against ten thioxanthenones (6-8, 12, 29, 44-46, 49, 50). I dropped 45 from the thioxanthenone side, because 45 is the 7-OCH3 methanesulfonamide whose benzothiopyranoindazole partner is 58, and 58 is exactly the compound the left-hand list skips (\"51-56 and 59-61\"). Every other member then matches its partner's substituents exactly. A second reader could instead drop 50 and shift the tail, which would pair 59/45, 60/46 and 61/49 -- substituent-mismatched in all three cases -- or could decline the four tail pairs altogether.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "From the nine-against-ten list; see `alternative` for which member was dropped (45) and why. The outcome recorded here is the in vitro comparison the sentence is actually about; the in vivo numbers come from Table 1 for the same two compounds.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "11",
+       "value_after": "0i",
+       "units": "% of control tumour burden",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "47",
+       "value_after": "31",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "0/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.7",
+       "value_after": "2.0",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "0.025",
+       "value_after": "0.0044",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "0.50",
+       "value_after": "0.55e",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "2.2",
+       "value_after": "2.4",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "50",
+     "after": "61",
+     "change_quote": "The P388 cyto- toxicity data for the benzothiopyranoindazole series (51-56 and 59-61) did not correlate with the cytotox- icity data for similarly substituted thioxanthenone analogues (6-8, 12, 29, 44-46, 49, and 50, respec- tively)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "assignment_by_order": true,
+     "order_counts": [
+      9,
+      10
+     ],
+     "order_corroboration": "Table 1 substituent columns again, which is also what shows the list does not close as printed: 51/6 NHCH3, 52/7 NHCHO, 53/8 NH2, 54/12 NHSO2CH3, 55/29 NHCO2CH3, 56/44 OCH3+NHCHO, then 45 (OCH3/NHSO2CH3) has no partner left on the left because its true partner 58 was omitted from \"51-56 and 59-61\", and the remaining three close: 59/46 OCH3+NHCO2CH3, 60/49 OH+NHSO2CH3, 61/50 OH+NHCO2CH3.",
+     "ambiguous": true,
+     "alternative": "The second list is unbalanced: nine benzothiopyranoindazoles (51-56, 59-61) are named against ten thioxanthenones (6-8, 12, 29, 44-46, 49, 50). I dropped 45 from the thioxanthenone side, because 45 is the 7-OCH3 methanesulfonamide whose benzothiopyranoindazole partner is 58, and 58 is exactly the compound the left-hand list skips (\"51-56 and 59-61\"). Every other member then matches its partner's substituents exactly. A second reader could instead drop 50 and shift the tail, which would pair 59/45, 60/46 and 61/49 -- substituent-mismatched in all three cases -- or could decline the four tail pairs altogether.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "From the nine-against-ten list; see `alternative` for which member was dropped (45) and why. The outcome recorded here is the in vitro comparison the sentence is actually about; the in vivo numbers come from Table 1 for the same two compounds.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "12",
+       "value_after": "13i",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "34",
+       "value_after": "18",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "0/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "0.022",
+       "value_after": "0.011",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "1.6",
+       "value_after": "0.33e",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      }
+     ]
+    },
+    {
+     "before": "45",
+     "after": "58",
+     "change_quote": "For identical R7 and R4 substituents, changing from the thioxanthenone ring system to the benzothiopyranoin- dazole system did not appreciably change in vivo efficacy in most cases",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "table_ref": "Table 1, rows for 45 (R7 = OCH3, R4′ = NHSO2CH3) and 58 (R9 = OCH3, R5′ = NHSO2CH3)",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "This is the pair that the nine-against-ten list leaves out: 58 is missing from \"51-56 and 59-61\". It is recorded as systematic rather than explicit because no sentence names 45 and 58 together; the mapping comes from the authors' own rule, \"For identical R7 and R4 substituents, changing from the thioxanthenone ring system to the benzothiopyranoindazole system\", applied to the Table 1 substituent columns.",
+     "intent_pair_link_quote": "The benzothiopyranoindazole ring system, which can be considered a rigid variant of the parent 1-ami- nothioxanthenone derivatives, was assembled as shown in Scheme 6",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "248",
+       "value_after": "208",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "3/5",
+       "units": "mice/mice",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "6.5",
+       "value_after": "2.2",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "82",
+       "value_after": "30",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">210",
+       "value_after": ">210",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "4.4",
+       "value_after": "1.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    }
+   ],
+   "note": "This is the paper's central comparison and the one place where a parent IS identified for a whole table: the thioxanthenones are \"the parent\" series and 51-61 the rigid variant, mapped by identical substituents. Compound 57 (R9 = OCH3, R5′ = NH2) is the one member with no tabulated partner -- no OCH3/NH2 thioxanthenone appears in Table 1. Its partner is almost certainly 65, \"the 7-methoxy derivative 65\", which is in compound_labels_mined but not in compound_labels and not in Table 1, so 65 -> 57 is left unrecorded rather than asserted. The authors' verdicts are kept whole: in vivo, \"Incorporation of a pyrazolo ring into the thioxanthenone ring provided 51-61 (Table 1) which did not significantly alter the in vivo properties of the series\", though \"The benzothiopyranoindazole derivatives were generally less potent than their corresponding thioxanthenone analogues\"; in vitro the P388 data did NOT track, while \"In general, benzothiopyranoindazole analogues were more potent DNA intercalating agents than their thioxanthenone counterparts. The potency difference was as great as 47-fold as seen with the pair 59 and 46.\""
+  },
+  {
+   "episode_id": "doc_14594__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "An oxygen substituent at the 7-position should be beneficial, as reported for similarly substituted hycanthone and ellipticine derivatives.",
+    "quote": "The benefits of 7-methoxy and 7-hydroxy substitu- tions were suggested by the reported activity of similarly substituted hycanthone4b and ellipticine derivatives.14,15",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Place a methoxy substituent at the 7-position while keeping the 4′ groups already shown to be active.",
+    "quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Keep at the 4′-position the groups that had previously shown good activity.",
+     "quote": "While maintaining groups at the 4′-position that had previously shown good activity"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "43",
+     "change_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "table_ref": "Table 1, rows for 6 (R7 = H) and 43 (R7 = OCH3), identical R4′ = NHCH3",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 7-H compound carrying the SAME 4′ group, which is what the \"While maintaining groups at the 4′-position\" clause establishes; the mapping is read off the Table 1 R7/R4′ columns, not from a sentence naming both compounds.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "880",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/3",
+       "value_after": "1/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.1",
+       "value_after": "5.1",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "9.5",
+       "value_after": "21",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "0.42",
+       "value_after": "0.65",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "44",
+     "change_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "table_ref": "Table 1, rows for 7 (R7 = H) and 44 (R7 = OCH3), identical R4′ = NHCHO",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 7-H compound carrying the SAME 4′ group, which is what the \"While maintaining groups at the 4′-position\" clause establishes; the mapping is read off the Table 1 R7/R4′ columns, not from a sentence naming both compounds.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "576",
+       "value_after": "763",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "5/5",
+       "units": "mice/mice",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.0",
+       "value_after": ">4.5",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "12",
+       "value_after": "106",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "17",
+       "value_after": "3.0",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "45",
+     "change_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "table_ref": "Table 1, rows for 12 (R7 = H) and 45 (R7 = OCH3), identical R4′ = NHSO2CH3",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 7-H compound carrying the SAME 4′ group, which is what the \"While maintaining groups at the 4′-position\" clause establishes; the mapping is read off the Table 1 R7/R4′ columns, not from a sentence naming both compounds.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "124",
+       "value_after": "248",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "3/5",
+       "value_after": "1/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "2.0",
+       "value_after": "6.5",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "0.30",
+       "value_after": "82",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "3.0e",
+       "value_after": ">210",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "18",
+       "value_after": "4.4",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "46",
+     "change_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "table_ref": "Table 1, rows for 29 (R7 = H) and 46 (R7 = OCH3), identical R4′ = NHCO2CH3",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 7-H compound carrying the SAME 4′ group, which is what the \"While maintaining groups at the 4′-position\" clause establishes; the mapping is read off the Table 1 R7/R4′ columns, not from a sentence naming both compounds.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "246",
+       "value_after": "240",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "2/5",
+       "value_after": "5/5",
+       "units": "mice/mice",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "0.86",
+       "value_after": "49",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": "20",
+       "value_after": ">220",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "2.5",
+       "value_after": "37",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "14",
+     "after": "47",
+     "change_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While maintaining groups at the 4′-position that had previously shown good activity (i.e., methylamino, for- mamido, methylsulfonamido, and carbamoyl), incorpo- ration of the 7-methoxy substituent provided compounds 43-47",
+     "table_ref": "Table 1, rows for 14 (R7 = H) and 47 (R7 = OCH3), identical R4′ = NHSO2C6H5",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 7-H compound carrying the SAME 4′ group, which is what the \"While maintaining groups at the 4′-position\" clause establishes; the mapping is read off the Table 1 R7/R4′ columns, not from a sentence naming both compounds.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "6",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "840",
+       "value_after": "382",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "0/3",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      }
+     ]
+    }
+   ],
+   "note": "The constraint is quoted as the authors stated it and is a real design constraint, not a result dressed up as one: it says which 4′ groups were HELD while the 7-position was changed. Five compounds 43-47 are named against four maintained groups (methylamino, formamido, methylsulfonamido, carbamoyl); the fifth, 47, is the 4′-phenylsulfonamide, whose 7-H partner is 14 -- recorded here from the Table 1 columns and flagged in that pair because the prose list of four groups does not cover it. Authors' verdict: \"compounds 43-47 which displayed uniformly high activity and were very well-tolerated with rapid host recovery times\", but in vitro \"The methoxy derivatives 43-46 and 56-59 displayed a very low level of P388 in vitro cytotoxicity and topoisomerase II inhibition.\""
+  },
+  {
+   "episode_id": "doc_14594__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "An oxygen substituent at the 7-position should be beneficial, as reported for similarly substituted hycanthone and ellipticine derivatives -- the hydroxy as well as the methoxy.",
+    "quote": "The benefits of 7-methoxy and 7-hydroxy substitu- tions were suggested by the reported activity of similarly substituted hycanthone4b and ellipticine derivatives.14,15",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Unmask the 7-methoxy compounds to the corresponding phenols.",
+    "quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "43",
+     "after": "48",
+     "change_quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced three-against-three \"corresponding\" list, corroborated both by the Table 1 substituent columns and by a second, pairwise statement in the same paragraph.",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1 substituent columns: 48 OH/NHCH3 against 43 OCH3/NHCH3, 49 OH/NHSO2CH3 against 45 OCH3/NHSO2CH3, 50 OH/NHCO2CH3 against 46 OCH3/NHCO2CH3 -- the 4′ group is unchanged in each. Scheme 2 corroborates pairwise: \"Treatment of 45 and 46 with BBr3 in CH2Cl2 at -78 °C followed by warming to room temperature resulted in the formation of 49 and 50, respectively\", and separately \"Phenol 48 was obtained by heating 43 at 110 °C in 48% HBr for 5 h.\"",
+     "intent_pair_link_quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "880",
+       "value_after": "60",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "5.1",
+       "value_after": "4.6",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "21",
+       "value_after": "0.024",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">500",
+       "value_after": "10e",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "0.65",
+       "value_after": "3.1",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "45",
+     "after": "49",
+     "change_quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced three-against-three \"corresponding\" list, corroborated both by the Table 1 substituent columns and by a second, pairwise statement in the same paragraph. The mechanism quote is the authors' post-hoc prodrug hypothesis, offered in the Conclusions, not a reason given before the compound was made.",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1 substituent columns: 48 OH/NHCH3 against 43 OCH3/NHCH3, 49 OH/NHSO2CH3 against 45 OCH3/NHSO2CH3, 50 OH/NHCO2CH3 against 46 OCH3/NHCO2CH3 -- the 4′ group is unchanged in each. Scheme 2 corroborates pairwise: \"Treatment of 45 and 46 with BBr3 in CH2Cl2 at -78 °C followed by warming to room temperature resulted in the formation of 49 and 50, respectively\", and separately \"Phenol 48 was obtained by heating 43 at 110 °C in 48% HBr for 5 h.\"",
+     "mechanism_quote": "It is likely that this activity is a consequence of metabolism to an active topo II inhibitor, presumed to be the corresponding 7(or 9)-OH derivatives (e.g., 45 → 49 and 59 → 61)",
+     "intent_pair_link_quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "11",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "248",
+       "value_after": "47",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "6.5",
+       "value_after": "3.7",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "82",
+       "value_after": "0.025",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">210",
+       "value_after": "0.50",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "4.4",
+       "value_after": "2.2",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "46",
+     "after": "50",
+     "change_quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced three-against-three \"corresponding\" list, corroborated both by the Table 1 substituent columns and by a second, pairwise statement in the same paragraph.",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1 substituent columns: 48 OH/NHCH3 against 43 OCH3/NHCH3, 49 OH/NHSO2CH3 against 45 OCH3/NHSO2CH3, 50 OH/NHCO2CH3 against 46 OCH3/NHCO2CH3 -- the 4′ group is unchanged in each. Scheme 2 corroborates pairwise: \"Treatment of 45 and 46 with BBr3 in CH2Cl2 at -78 °C followed by warming to room temperature resulted in the formation of 49 and 50, respectively\", and separately \"Phenol 48 was obtained by heating 43 at 110 °C in 48% HBr for 5 h.\"",
+     "intent_pair_link_quote": "Demethylation of the 7-methoxy group of 43, 45, and 46 to give the corresponding phenols 48-50 was effected via standard conditions (Scheme 2)",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "12",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "240",
+       "value_after": "34",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "5/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": ">4.5",
+       "value_after": "3.0",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "49",
+       "value_after": "0.022",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">220",
+       "value_after": "1.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "58",
+     "after": "60",
+     "change_quote": "demethyla- tion of the 7-methoxy substituents of both 58 and 59 was effected in moderate yield with BBr3 in CH2Cl2 to give 60 and 61, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The same decision carried into the benzothiopyranoindazole series, which the authors mark as such: \"Analogous to the preparation of 49 and 50\".",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 1 substituent columns: 60 OH/NHSO2CH3 against 58 OCH3/NHSO2CH3 and 61 OH/NHCO2CH3 against 59 OCH3/NHCO2CH3. The authors also write the same two conversions as arrows in the Conclusions: \"(e.g., 45 → 49 and 59 → 61)\".",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0i",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "208",
+       "value_after": "31",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "3/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "2.2",
+       "value_after": "2.0",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "30",
+       "value_after": "0.0044",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">210",
+       "value_after": "0.55e",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "1.6",
+       "value_after": "2.4",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "59",
+     "after": "61",
+     "change_quote": "demethyla- tion of the 7-methoxy substituents of both 58 and 59 was effected in moderate yield with BBr3 in CH2Cl2 to give 60 and 61, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The same decision carried into the benzothiopyranoindazole series, which the authors mark as such: \"Analogous to the preparation of 49 and 50\". Mechanism quote as for 45 -> 49.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 1 substituent columns: 60 OH/NHSO2CH3 against 58 OCH3/NHSO2CH3 and 61 OH/NHCO2CH3 against 59 OCH3/NHCO2CH3. The authors also write the same two conversions as arrows in the Conclusions: \"(e.g., 45 → 49 and 59 → 61)\".",
+     "mechanism_quote": "It is likely that this activity is a consequence of metabolism to an active topo II inhibitor, presumed to be the corresponding 7(or 9)-OH derivatives (e.g., 45 → 49 and 59 → 61)",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0i",
+       "value_after": "13i",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table. Cell carries footnote i: \"First dose administered 4 days after implantation\", i.e. a different dosing schedule from the rest of the table."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "170",
+       "value_after": "18",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "4/4",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "45",
+       "value_after": "0.011",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">220",
+       "value_after": "0.33e",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "0.79",
+       "value_after": "1.5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "48",
+     "change_quote": "the 7-OH substituent of 48 diminishes the intercalative binding relative to the corresponding 7-OCH3 (43) and 7-H (6) derivatives",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "An explicit three-way comparison in the in vitro section, 7-OH against 7-OCH3 and 7-H at the same 4′ group; the 7-H leg is recorded here because the authors make it themselves. Direction is marked undirected_comparison: this is a retrospective comparison, not the synthetic or design route, which went 6 -> 43 -> 48.",
+     "intent_pair_link_quote": "the 7-OH substituent of 48 diminishes the intercalative binding relative to the corresponding 7-OCH3 (43) and 7-H (6) derivatives",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "60",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/3",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.1",
+       "value_after": "4.6",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "P388 clonogenic cytotoxicity IC50",
+       "value_before": "9.5",
+       "value_after": "0.024",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "cytotoxicity IC50, μM",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "topoisomerase II covalent-complex formation EC50",
+       "value_before": ">270",
+       "value_after": "10e",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "topo II EC50, μM",
+       "desired_direction": "decrease",
+       "note": "Cell carries footnote e: \"Bell-shaped dose-response curve (see ref 20)\"; the trailing \"e\" is a footnote letter, not a range separator."
+      },
+      {
+       "endpoint": "DNA intercalation EC50 (ethidium displacement)",
+       "value_before": "0.42",
+       "value_after": "3.1",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "intercalation EC50, μM",
+       "desired_direction": "decrease"
+      }
+     ]
+    }
+   ],
+   "note": "Recorded as a second episode from the same stated reason, which the contract allows (rule 11 -- repeat the reason rather than merge two decisions): the hypothesis sentence covers 7-methoxy AND 7-hydroxy, but installing the methoxy (ep2) and unmasking it to the phenol are two decisions with two outcomes. This is the one modification the authors say worked: \"the only group that has a substantial impact on structure-cytotoxicity function is the phenolic OH group (7-position for the thioxanthenones or 9-position for the benzothiopyranoindazoles); these compounds (48-50, 60, and 61) displayed greatly enhanced P388 cytotoxicity, topo II inhibition potency, and DNA binding relative to all other analogues.\" It is also a trade: \"however, maximum tolerated doses dropped 4-7-fold, and the agents were poorly tolerated with slow host recovery. None of these phenols were curative\", and \"these phenolic derivatives were clearly less active and less well-tolerated than the corresponding methoxy derivatives.\" The authors leave the cause open: \"It is unclear why the addition of the OH group is so beneficial.\" One attempted member failed in synthesis and has no pair: \"When 43 was allowed to react under these same conditions, no identifiable products were obtained\" (BBr3), so 48 was made by a different route."
+  },
+  {
+   "episode_id": "doc_14594__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "unclear",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "no_change_reason": "No reasoning level is populated, and that is the finding: the authors give NO reason for putting bromine at the 7-position. The only statements about these three compounds are the synthesis sentence and the result, \"Replacement of methoxy at the 7-position with bromine abolished activity in 40-42.\" The pairs are recorded because the paper states the mapping explicitly; the intent is genuinely absent, so intent_class is unclear and objective, hypothesis and strategy are null rather than back-filled from the 7-methoxy rationale of ep2 or from the outcome.",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "40",
+     "change_quote": "Three derivatives (40-42) with a 7-bromo substitu- tion were prepared from the 7-bromo analogue of 4 using methodology4 previously described (Scheme 1) for mak- ing the corresponding 7-H compounds 6, 8, and 12, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1 substituent columns: 40 Br/NHCH3 against 6 H/NHCH3, 41 Br/NH2 against 8 H/NH2, 42 Br/NHSO2CH3 against 12 H/NHSO2CH3 -- ordered and matched member for member.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced three-against-three \"respectively\" list and the Table 1 columns agree. intent_pair_link is unsupported on purpose: there is no stated intent for this change to link the pair to.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "g",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell reads \"g\", footnote g of Table 1: \"Not active, %T/C > 42\"; treated as >42, NOT as a damaged inequality sign."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "345",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      }
+     ]
+    },
+    {
+     "before": "8",
+     "after": "41",
+     "change_quote": "Three derivatives (40-42) with a 7-bromo substitu- tion were prepared from the 7-bromo analogue of 4 using methodology4 previously described (Scheme 1) for mak- ing the corresponding 7-H compounds 6, 8, and 12, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1 substituent columns: 40 Br/NHCH3 against 6 H/NHCH3, 41 Br/NH2 against 8 H/NH2, 42 Br/NHSO2CH3 against 12 H/NHSO2CH3 -- ordered and matched member for member.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced three-against-three \"respectively\" list and the Table 1 columns agree. intent_pair_link is unsupported on purpose: there is no stated intent for this change to link the pair to.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "g",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell reads \"g\", footnote g of Table 1: \"Not active, %T/C > 42\"; treated as >42, NOT as a damaged inequality sign."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "270",
+       "value_after": "967",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "42",
+     "change_quote": "Three derivatives (40-42) with a 7-bromo substitu- tion were prepared from the 7-bromo analogue of 4 using methodology4 previously described (Scheme 1) for mak- ing the corresponding 7-H compounds 6, 8, and 12, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1 substituent columns: 40 Br/NHCH3 against 6 H/NHCH3, 41 Br/NH2 against 8 H/NH2, 42 Br/NHSO2CH3 against 12 H/NHSO2CH3 -- ordered and matched member for member.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "Balanced three-against-three \"respectively\" list and the Table 1 columns agree. intent_pair_link is unsupported on purpose: there is no stated intent for this change to link the pair to.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "g",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell reads \"g\", footnote g of Table 1: \"Not active, %T/C > 42\"; treated as >42, NOT as a damaged inequality sign."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "124",
+       "value_after": "1281",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      }
+     ]
+    }
+   ],
+   "note": "The result sentence describes the change as \"Replacement of methoxy at the 7-position with bromine\", i.e. against the 7-OCH3 compounds, while the synthesis sentence maps 40-42 onto the 7-H compounds 6, 8 and 12. I recorded the pairs the synthesis sentence states (7-H parents), because those are the compounds the authors name alongside 40-42; a second reader could equally record 43 -> 40 and 45 -> 42 from the result sentence, which would also be substituent-matched. 41 (Br/NH2) has no 7-OCH3 partner in Table 1 either way."
+  },
+  {
+   "episode_id": "doc_14594__ep5",
+   "objective": {
+    "text": "Have both a sulfonamide and an amide present at the 4′-position of the thioxanthenone at once.",
+    "quote": "In an effort to incorporate both a sulfonamide and an amide at the 4′-position of the thioxanthenone, the saccharin derivative 32 was assembled"
+   },
+   "hypothesis": {
+    "text": "Since the methylsulfonamide and the acetamide were both excellent on their own, a group carrying both functions should also be active.",
+    "quote": "Since both methylsulfonamide 12 and acetamide 26 displayed excellent activity, a saccharin derivative (32) which incorporates both an amide and a sulfonamide moiety",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "12",
+     "after": "32",
+     "change_quote": "Since both methylsulfonamide 12 and acetamide 26 displayed excellent activity, a saccharin derivative (32) which incorporates both an amide and a sulfonamide moiety",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In an effort to incorporate both a sulfonamide and an amide at the 4′-position of the thioxanthenone, the saccharin derivative 32 was assembled",
+     "ambiguous": true,
+     "alternative": "The sentence names TWO parents, 12 and 26, and 32 is designed to carry both of their 4′ groups. Recording one pair per parent is my reading; a second reader could record only 12 -> 32 (12 is the clinical candidate and the more prominent parent), or only 26 -> 32, or treat 32 as having no single parent.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The sulfonamide leg of a two-parent design.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "g",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell reads \"g\", footnote g of Table 1: \"Not active, %T/C > 42\"; treated as >42, NOT as a damaged inequality sign."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "124",
+       "value_after": "740",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      }
+     ]
+    },
+    {
+     "before": "26",
+     "after": "32",
+     "change_quote": "Since both methylsulfonamide 12 and acetamide 26 displayed excellent activity, a saccharin derivative (32) which incorporates both an amide and a sulfonamide moiety",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In an effort to incorporate both a sulfonamide and an amide at the 4′-position of the thioxanthenone, the saccharin derivative 32 was assembled",
+     "ambiguous": true,
+     "alternative": "As for 12 -> 32: 32 is a hybrid of two named parents, recorded once per parent.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The amide leg of the same two-parent design.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "g",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell reads \"g\", footnote g of Table 1: \"Not active, %T/C > 42\"; treated as >42, NOT as a damaged inequality sign."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "540",
+       "value_after": "740",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      }
+     ]
+    }
+   ],
+   "note": "A clean, fully reasoned, negative result -- the kind rule 9f exists to keep: \"Unfortunately 32 displayed no antitumor activity at its MTD of 740 mg/kg.\" The hypothesis is a result used as a PREMISE for a decision (\"Since both ... displayed excellent activity, a saccharin derivative ... was prepared\"), which is a legitimate hypothesis; it is deliberately NOT recorded as a constraint, since nothing was required to be held (rule 1c)."
+  },
+  {
+   "episode_id": "doc_14594__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Vary the (N,N-dialkylamino)alkylamino side chain at the 1-position while keeping 4′ substituents that are known to be active.",
+    "quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Keep known active substituents at the 4′-position.",
+     "quote": "while maintaining known active substituents at the 4′-position"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "34",
+     "change_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "table_ref": "Table 1, rows for 6 (R1 = NHCH2CH2NEt2) and 34 (R1 = NHCH2CH2CH2NEt2), identical R4′ = NHCH3 and R7 = H",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 1-(2-diethylamino)ethylamino compound carrying the SAME 4′ group, which is the comparison the authors themselves draw (\"less active in vivo than the 1-(2-diethylamino)ethylamino derivatives (6-33)\") combined with the maintained-4′ clause; the mapping is read off the Table 1 R1/R4′ columns.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "17",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "1060",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/3",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.1",
+       "value_after": "1.0",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "35",
+     "change_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "table_ref": "Table 1, rows for 6 (R1 = NHCH2CH2NEt2) and 35 (R1 = NHCH2CH2NMe2), identical R4′ = NHCH3 and R7 = H",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 1-(2-diethylamino)ethylamino compound carrying the SAME 4′ group, which is the comparison the authors themselves draw (\"less active in vivo than the 1-(2-diethylamino)ethylamino derivatives (6-33)\") combined with the maintained-4′ clause; the mapping is read off the Table 1 R1/R4′ columns.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "17",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "608",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/3",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.1",
+       "value_after": "1.6",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "36",
+     "change_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "table_ref": "Table 1, rows for 6 (R1 = NHCH2CH2NEt2) and 36 (R1 = NHCH2CH2CH2NMe2), identical R4′ = NHCH3 and R7 = H",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 1-(2-diethylamino)ethylamino compound carrying the SAME 4′ group, which is the comparison the authors themselves draw (\"less active in vivo than the 1-(2-diethylamino)ethylamino derivatives (6-33)\") combined with the maintained-4′ clause; the mapping is read off the Table 1 R1/R4′ columns.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "16",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "952",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/3",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.1",
+       "value_after": "1.8",
+       "units": "log10 cell kill",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "37",
+     "change_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "table_ref": "Table 1, rows for 12 (R1 = NHCH2CH2NEt2) and 37 (R1 = NHCH2CH2NMe2), identical R4′ = NHSO2CH3 and R7 = H",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 1-(2-diethylamino)ethylamino compound carrying the SAME 4′ group, which is the comparison the authors themselves draw (\"less active in vivo than the 1-(2-diethylamino)ethylamino derivatives (6-33)\") combined with the maintained-4′ clause; the mapping is read off the Table 1 R1/R4′ columns.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "124",
+       "value_after": "160",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "3/5",
+       "value_after": "1/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "2.0",
+       "value_after": "3.0",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "38",
+     "change_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "table_ref": "Table 1, rows for 12 (R1 = NHCH2CH2NEt2) and 38 (R1 = NHCH2CH2CH2NMe2), identical R4′ = NHSO2CH3 and R7 = H",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "Parent is the 1-(2-diethylamino)ethylamino compound carrying the SAME 4′ group, which is the comparison the authors themselves draw (\"less active in vivo than the 1-(2-diethylamino)ethylamino derivatives (6-33)\") combined with the maintained-4′ clause; the mapping is read off the Table 1 R1/R4′ columns.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "124",
+       "value_after": "256",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "3/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "2.0",
+       "value_after": "5.1",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      }
+     ]
+    },
+    {
+     "before": "37",
+     "after": "38",
+     "change_quote": "Only sul- fonamide 37 was curative although 38 (propyl versus ethyl side chain) also gave %T/C",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The authors compare these two directly on the side-chain length, \"propyl versus ethyl\", so the pair is recorded in its own right as well as each against 12. change_quote is cut at \"%T/C\" to keep the outcome value out of it while still naming both compounds and the change.",
+     "intent_pair_link_quote": "Varying the (N,N-dialkylamino)alkylamino side chain at the 1-position, while maintaining known active substituents at the 4′-position, provided compounds 34- 39 that were generally less active in vivo than the 1-(2- diethylamino)ethylamino derivatives (6-33)",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "0",
+       "units": "% of control tumour burden",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "160",
+       "value_after": "256",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      },
+      {
+       "endpoint": "long-term cures (LTC): tumour-free mice at >=86 days / total",
+       "value_before": "1/5",
+       "value_after": "0/5",
+       "units": "mice/mice",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LTCe",
+       "desired_direction": "increase"
+      },
+      {
+       "endpoint": "clonogenic log cell kill (LCK)",
+       "value_before": "3.0",
+       "value_after": "5.1",
+       "units": "log10 cell kill",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LCKf",
+       "desired_direction": "increase"
+      }
+     ]
+    }
+   ],
+   "note": "Two variables move inside this set -- chain LENGTH (ethyl vs propyl) and the terminal amine (NEt2 vs NMe2) -- and the authors treat them as one exploration of the 1-position side chain. Each pair changes only the side chain relative to its parent, so the pairs themselves are clean; 35 and 36 differ from 6 in the amine and in both respectively. Authors' verdict: \"generally less active in vivo\", with only 37 curative. Compound 39 is excluded from this episode: it changes the side-chain NITROGEN (N-methylation) and the authors give it its own reasoning, recorded as ep7."
+  },
+  {
+   "episode_id": "doc_14594__ep7",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The active conformation is held planar by an intramolecular hydrogen bond from the 1-position N-H to the ring carbonyl, so a compound that cannot donate that hydrogen bond loses the conformation.",
+    "quote": "The putative active conformation of these agents is stabilized by an intramolecular H-bond be- tween the N-H (donor) at position 1 and the carbonyl group (acceptor) of the thioxanthenone ring ... The additional methyl group of 39 obviously cannot form such an H-bond",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "39",
+     "change_quote": "N-Methylation of the highly active derivative 6 provided 39 which was",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The additional methyl group of 39 obviously cannot form such an H-bond",
+     "mechanism_quote": "The putative active conformation of these agents is stabilized by an intramolecular H-bond be- tween the N-H (donor) at position 1 and the carbonyl group (acceptor) of the thioxanthenone ring ... The additional methyl group of 39 obviously cannot form such an H-bond",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The sentence names both compounds and the change. change_quote stops before \"inactive\" so the outcome is not inside it; the outcome is recorded from Table 1 below.",
+     "outcomes": [
+      {
+       "endpoint": "%T/C vs murine pancreatic adenocarcinoma 03 (Panc03), at the MTD",
+       "value_before": "0",
+       "value_after": "g",
+       "units": "% of control tumour burden",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "%T/Cc",
+       "desired_direction": "decrease",
+       "note": "Cell reads \"g\", footnote g of Table 1: \"Not active, %T/C > 42\"; treated as >42, NOT as a damaged inequality sign."
+      },
+      {
+       "endpoint": "maximum tolerated dose (MTD), intravenous",
+       "value_before": "800",
+       "value_after": "1506",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MTDd",
+       "note": "No desired direction is recorded for the MTD: in this paper a LOW MTD marks a more potent compound (\"required a higher total dose (i.e., less potent)\") but also a less well-tolerated one (\"the agents were poorly tolerated with slow host recovery\"), and the authors want both potency and tolerability."
+      }
+     ]
+    }
+   ],
+   "note": "hypothesis_role is post_hoc_explanation and intent_class author_interpretation, because the authors are explicit that the reasoning came AFTER the result: \"This observation could be rationalized as follows\". The hypothesis is recorded anyway -- it is a real, falsifiable conformational argument and the only mechanistic statement in the paper -- but it must not be read as the reason 39 was made. Why 39 was made is not stated; the synthesis section shows only that it was hard to make: \"This standard methodology failed, however, when an attempt was made to convert 74 to 39 ... Leuckart conditions resulted in the loss of side chain leaving only NHCH3 at the 1-position\", which was circumvented with neutral Leuckart conditions."
+  },
+  {
+   "episode_id": "doc_14594__ep8",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Substitute the 4′-position nitrogen with a wide variety of functional groups.",
+    "quote": "Substitution of the 4′-position nitrogen of the thiox- anthenone ring system (6-50, Table 1) with a variety of functional groups",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could record roughly twenty pairs from 8 (8 -> 12-20, 8 -> 26-31) and more from 6 and 10, since the synthesis section states those conversions: \"Treatment of 8 with a variety of sulfonyl chlorides afforded 12-20\", \"Amide derivatives 26-28 were prepared from 8\", \"Phthalimide 31 was also obtained cleanly from 8\", \"N-Methylsulfonamide analogues 21, 24, and 25 were prepared ... from 6, while 22 was synthesized from 10\", \"deprotonation of 12 with NaH followed by quenching with n-PrI gave 23\". Those are real relationships and would be recordable as relationship_type synthetic_relationship with direction_basis unknown.",
+   "pair_changes": [],
+   "no_change_reason": "No parent is identified for any row. The authors vary the 4′ group across a shared scaffold and never say which compound any other was designed from, which rule 4e's fourth row excludes explicitly -- \"varying R-groups in a column is not a parent-derivative relationship\". Compound 8 is the SYNTHETIC precursor of most of them (Schemes 2 and 3), and rule 9b forbids promoting a synthetic precursor to a design parent; the paper also never compares 8 with any of its products directly. Where the authors DO single out a pair inside this set, it is recorded: 12/26 -> 32 is ep5, 12 -> 23 is not stated as a design comparison. So this episode keeps the decision and the SAR, and records no pair.",
+   "note": "The SAR is preserved verbatim rather than discarded: \"Particularly effective (%T/C = 0) were sulfonamides 12-14 and 21-25; however, not all sulfonamides (e.g., 15, 16, and 18) were active. While there is no discernible trend in the activity of the sulfonamide derivatives, phenylsulfonamides having a para substituent other than H (e.g., 15-18 and 20) were generally the least active. Formamides 7, 9, and 44 were also highly active. Basic amines 6, 8, and 10 were curative while 11 was inactive. The inactivity of the NHPh derivative 11 is probably not related to steric bulk of the phenyl ring since benzenesulfonamide derivative 14 was highly active. The known tertiary amine 33 was inactive. While the acetamide 26 was curative, the trifluoroacetamido derivative 27 and benzamide 28 displayed only moderate activity (%T/C = 21 and 26, respectively). A methyl carbamate analogue, 29, was also highly active and provided an exceptionally high LCK of 8.8.\" Note the 11-versus-14 argument: that IS a stated pairwise comparison, but it is a comparison of two compounds that differ at more than the phenyl (NHC6H5 against NHSO2C6H5) and is offered as a negative inference about steric bulk, not as a design step, so it is left here rather than recorded as a design pair."
+  },
+  {
+   "episode_id": "doc_14594__ep9",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Stronger intercalative binding should give better antitumour activity, and a basic amine at the pendant 4′-methylene carbon should bind more strongly through electrostatic attraction to the DNA phosphate backbone.",
+    "quote": "Recent molecular dynamics calculations suggest that increased intercalative binding energy enhances anti- tumor activity.18 As might be expected compounds with basic amine substituents attached at the pendant 4′- methylene carbon, 6, 8, 43, 51, and 53, are more potent intercalators than their nonbasic counterparts probably due to the additional site of electrostatic attraction between the phosphate backbone of DNA and the protonated nitrogen atom",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "The comparison is between five named basic compounds (6, 8, 43, 51, 53) and \"their nonbasic counterparts\", which are never named, so no pair has two ends. The hypothesis itself relates no compounds: it is a design rule imported from molecular dynamics calculations reported elsewhere (ref 18).",
+   "note": "source_remove is reported because the calculation is someone else's (\"Recent molecular dynamics calculations suggest\"); the SAR observation attached to it is firsthand. basis is model for the same reason. The authors note one case that the rule does not cover: \"For unknown reasons, the 7-OH substituent of 48 diminishes the intercalative binding relative to the corresponding 7-OCH3 (43) and 7-H (6) derivatives\" -- that one IS a named pair and is recorded in ep3."
+  },
+  {
+   "episode_id": "doc_14594__ep10",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A development decision about one compound, not a change between two: \"This work has led to the clinical development of SR 233377 (12) based on its breadth of in vivo activity and favorable toxicological profile. The selection of SR 233377 was based not only on its in vivo Panc03 and P388 in vitro cytotoxicity data but also on a favorable comparison with adriamycin and cytoxan across a range of in vivo solid tumor models.\" The comparators named are the two reference drugs, not another compound of the series, and adriamycin and cytoxan are reference-drug entries in compound_labels, not designed analogues.",
+   "note": "The breadth evidence is Table 3, which reached the packet CLASSIFIED AS COLLAPSED and whose rows are mangled: the five tumour models arrive as two header fragments (\"Panc02 Mam 16/C Colon 38 Colon 26/A Colon 51\") and the data as \"SR 233377 (12) 23 6 0b 29 14\", \"adriamycin 35 0b 0 7 21\", \"cytoxan 36 0 c 8 c\" -- readable only because the caption text survives with it, and 12 beats adriamycin in two of five models on those numbers. It is also mislabelled: the packet's shipped Table 2 carries the caption \"In Vitro Properties of 4-Aminomethylthioxanthones and Benzothiopyranoindazoles\" immediately above Table 3's solid-tumour rows, so the caption and the rows under it belong to different tables. The paper states the limit of the claim itself: \"As previously reported,21 SR 233377 showed no significant in vivo activity against adriamycin-resistant or adriamycin-sensitive P388.\" No pair is recorded from any of it.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "This is a 1998 whole-series paper, and it is unusually honest about having no SAR: \"In both series there is no discernible relationship between structure and in vivo efficacy\", \"Within the entire series (6-61) the range of %T/C values, MTDs, the number of LTCs, or LCKs did not correlate with structural modifications\", and \"thus no clear relationship evolved between structure and activity\". Most of its 57 compounds were therefore made without a stated per-compound reason, and the episodes reflect that: four of the eleven carry no reasoning level at all or none below the series level, and the 4′-substitution survey (ep8), which is the single largest group of compounds in the paper, has no identified parent for any row and so yields no pair. What the paper DOES state is series-level: the pyrazolo ring fusion against the parent thioxanthenones (ep1), the 7-methoxy and 7-hydroxy work (ep2, ep3), and the 1-position side chain (ep6). TABLES: Tables 1 and 2 both survived with their rows, which is why 33 pairs carry real values; the repaired Table 1 is 72 rows with the substituent columns intact. Table 3 came through COLLAPSED and is unusable as rows (see ep10), and the packet puts Table 2's caption directly above Table 3's data, so the two are crossed. FOOTNOTE LETTERS READ AS INEQUALITIES -- the one thing in this packet that would silently corrupt numbers. The repair log flags ten bare_g_or_e_inequality and six endash_as_e occurrences, and in this paper the SAME two letters mean three different things. (1) In the Table 1 %T/C column, nine cells read \"g\" (compounds 11, 15, 16, 18, 32, 33, 39, 40, 41, 42) and that \"g\" is footnote g, \"Not active, %T/C > 42\" -- NOT a damaged inequality sign. Every one of those rows also has empty LTC and LCK cells, consistent with a compound that was never evaluated further. (2) In the Table 2 topo II column, \"510e\", \"90e\", \"3.0e\", \"10e\", \"0.55e\" and \"0.33e\" carry footnote e, \"Bell-shaped dose-response curve (see ref 20)\" -- these are NOT the en-dash-as-e ranges of rule 9c-ter, and reading \"3.0e18\" as a range would be a fabrication (3.0 is the topo II EC50, 18 is the intercalation EC50 in the next column). (3) In the Conclusions, \"(%T/C e 13)\" IS a genuine damaged \"<=\". And a fourth: \"yield 6 (12.81 g 58%)\" in the Experimental Section is grams. I resolved all four from the footnote definitions, which survived intact, and recorded the resolution in each affected outcome note. LABELS: compound_labels holds 1 and 6-61 plus three reference drugs (Cytoxan, adriamycin, mAMSA); 2, 3, 4 and 5 are absent. 2 and 3 are literature compounds (CI 958, PD 115934) and 4 and 5 are synthetic intermediates, so nothing is lost. compound_labels_mined holds 5 and 65: 65 is \"the 7-methoxy derivative 65\", the 7-OCH3 primary amine, and it is the missing partner of 57 -- the one benzothiopyranoindazole with no tabulated thioxanthenone counterpart. I left 65 -> 57 unrecorded because 65 is not in Table 1 and its substituents can only be inferred from the synthesis prose. One internal inconsistency to note for anyone reusing the numbers: the Conclusions say \"the three 9-OCH3 analogues in the benzothiopyranoindazole series (56-58)\" but Table 1 gives FOUR 9-OCH3 compounds, 56-59, and two sentences later the authors themselves write \"The methoxy derivatives 43-46 and 56-59\". I used Table 1."
+}

@@ -1,0 +1,1159 @@
+{
+ "paper": "doc_46459",
+ "paper_note": "Ten derivatives of one parent, all recorded against the parent itself, so this paper is unusually clean on parentage: compound_labels holds 'Quercetin' and D1-D10 and nothing else, and Table 1 states 'The substituent is an H unless otherwise noted', which makes every D-compound the parent plus one substituent at one position. TWO THINGS A READER SHOULD KNOW. (1) PACKET DEFECT: the reconstructed Table 1 is truncated after the R3/R5/R7 columns -- its R3′, R4′, 'HSP70 inhibition' and 'HSP27 phosphorylation' columns are gone from both `tables` and `tables_original`. The last two survive as a flattened block in paper_text and I have used them (quoted in full in each outcome note); the R3′/R4′ columns do not survive at all, so D2's site rests on one prose sentence and D3's site is NOT recoverable from this packet -- 4′ only by elimination. No pair was lost to this, since pairs are named by label, but the site attribution in the notes is weaker than it looks for D2 and D3. (2) PAPER-INTERNAL CONTRADICTION over a 'respectively' clause, which rule 8c is exactly about: 'The products were debenzylated ... to afford the methyl esters D8 and D1 respectively' maps onto products printed in the order 4 (3′) then 3 (5-OH), which would put D8 at 3′ and D1 at 5 -- the opposite of what Table 1's R5 column and the sentence 'Compound D1, which bears a carbomethoxymethyl group at O3′' both say. The two sides of the list BALANCE (two against two), which is precisely why counting alone does not catch it; 'respectively' here follows the compound numbers, not the sentence's clause order. I followed Table 1 and the explicit prose. The ambiguous_molarity_mM repair flags (8 of them) are false positives for the measured data: all eight are assay-buffer concentrations in the Experimental section and the micro sign survives 21 times elsewhere, so the Table 2 IC50 values in µM are safe. Not recorded as an episode: the CK2/CamKII correlation analysis ('we investigated whether the two might be correlated') is a mechanism-of-action study on compounds already made and directs no pair, so its kinase data appear as outcomes on the pairs instead.",
+ "episodes": [
+  {
+   "episode_id": "doc_46459__ep0",
+   "objective": {
+    "text": "Establish how much each individual hydroxyl of the parent contributes to inhibition of heat-induced HSP70 expression and to its other biological activities.",
+    "quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Mask one hydroxyl at a time, taking each position in turn across the whole molecule, so that the contribution of each individual position can be read off separately -- the previously validated \"methyl scanning\" approach.",
+    "quote": "Systematic methylation (“methyl scanning”) has been previously proposed and validated as a general method for mapping the interactions of biologically active molecules with receptors and for designing affinity probes.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "RULE 1b, declared rather than dodged: the authors' own name for this strategy is 'methyl scanning', and with the parent in hand that phrase plus the stated site leaves exactly one product per position. This is the degree-of-freedom collapse rule 1b describes -- no wording fixes it, and writing the strategy at any vaguer level would misreport what the authors said. Flagged here for the downstream filter rather than disguised. The five positions are 3, 5, 7, 3′ and 4′; Table 1's R3′ and R4′ columns are missing from this packet, so D2's site rests on the prose and D3's on elimination alone.",
+   "pair_changes": [
+    {
+     "before": "Quercetin",
+     "after": "D2",
+     "change_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "0.50 ± 0.01",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "0.91 ± 0.25",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Site: O3′ methyl (prose: 'D2, which bears a methyl group' in the same comparison sentence). compound_labels prints the parent as 'Quercetin' with a capital Q while the paper prints it lowercase throughout, so the label as held never appears verbatim in the quote; the derivative label does."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D3",
+     "change_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": ">100",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "16.4 ± 1.9",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Site: position NOT stated anywhere in this packet; 4′ only by elimination from the five monomethyl positions. compound_labels prints the parent as 'Quercetin' with a capital Q while the paper prints it lowercase throughout, so the label as held never appears verbatim in the quote; the derivative label does."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D4",
+     "change_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "0.83 ± 0.10",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": ">100",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Site: R3 methyl (Table 1, R3 column). compound_labels prints the parent as 'Quercetin' with a capital Q while the paper prints it lowercase throughout, so the label as held never appears verbatim in the quote; the derivative label does."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D6",
+     "change_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": ">100",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "4.0 ± 1.1",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Site: R5 methyl (Table 1, R5 column). compound_labels prints the parent as 'Quercetin' with a capital Q while the paper prints it lowercase throughout, so the label as held never appears verbatim in the quote; the derivative label does."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D7",
+     "change_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To determine the importance of individual hydroxyl groups on the inhibition of heat-induced HSP70 expression and other biological activities, we synthesized the monomethylated quercetin derivatives D2, D3, D4, D6, and D7 according to previously reported procedures.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "9.7 ± 1.4",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "8.9 ± 0.3",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Site: R7 methyl (Table 1, R7 column). compound_labels prints the parent as 'Quercetin' with a capital Q while the paper prints it lowercase throughout, so the label as held never appears verbatim in the quote; the derivative label does."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_46459__ep1",
+   "objective": {
+    "text": "Obtain derivatives of the parent that can later be elaborated into affinity probes, in order to identify the protein target(s) responsible for inhibition of heat induction of HSP70.",
+    "quote": "The original goal of this study was to find derivatives of quercetin that could be elaborated into affinity probes to identify the targets responsible for inhibition of heat induction of HSP70."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Put the handle on a hydroxyl whose loss does not cost activity, so the probe still reports on the same target.",
+    "quote": "to show that the C7 and C3′ hydroxyls on quercetin can be derivatized with a bulky carbomethoxymethyl group without affecting its ability to inhibit heat-induced HSP70, and could therefore be used to attach a biotin affinity probe.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The strategy level could be left null: the sentence it rests on is written in the Discussion as a result ('we have been able to show that the C7 and C3′ hydroxyls ... can be derivatized ... and could therefore be used to attach a biotin affinity probe'), so a stricter reader would call it a finding rather than a stated approach.",
+   "note": "Five carbomethoxymethyl/carboxymethyl derivatives, recorded as one decision because the authors state one reason for the whole set. The objective quote is taken from the Conclusion ('The original goal of this study ...') because it is the plainest statement of the aim; the Chemistry section states the same thing prospectively ('Because we ultimately intend to attach affinity tags such as biotin ...') and is used as the pair-link quote. That sentence is split by a page break in paper_text, so it is quoted as two spans.",
+   "pair_changes": [
+    {
+     "before": "Quercetin",
+     "after": "D1",
+     "change_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1 is the mapping: it lists quercetin and D1-D10 against the same five substitutable positions (R3, R5, R7, R3′, R4′) with 'The substituent is an H unless otherwise noted', so every D-compound is quercetin carrying exactly one named substituent at one named position. Site for this compound: O3′ carbomethoxymethyl (prose: 'Compound D1, which bears a carbomethoxymethyl group at O3′').",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "++",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. objective_met is set against the episode's own objective -- an attachment point that does not cost HSP70 inhibition -- which the authors state they met for the C7 and C3′ positions only.",
+       "desired_direction": "increase",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "53 ± 3.7",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "6.3 ± 1.3",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "The sentence that states the objective does not name this compound, so pair_basis is systematic on Table 1's mapping rather than explicit. PAPER-INTERNAL CONTRADICTION, recorded rather than resolved silently: 'The products were debenzylated with palladium hydroxide and hydrogen to afford the methyl esters D8 and D1 respectively' maps 'D8 and D1' onto products given in the printed order 4 (3′-OH) then 3 (5-OH), which would put D8 at 3′ and D1 at 5. I counted both sides -- two labels against two products, balanced -- and the mapping still fails: Table 1 puts D8's CH2CO2CH3 in the R5 column and the prose says plainly 'Compound D1, which bears a carbomethoxymethyl group at O3′'. So 'respectively' here follows the compound NUMBERS (3->D8, 4->D1), not the sentence's own clause order. I took Table 1 and the explicit prose over the respectively clause. This does not change either pair's labels, only the site recorded in this note."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D5",
+     "change_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1 is the mapping: it lists quercetin and D1-D10 against the same five substitutable positions (R3, R5, R7, R3′, R4′) with 'The substituent is an H unless otherwise noted', so every D-compound is quercetin carrying exactly one named substituent at one named position. Site for this compound: R3 carboxymethyl (Table 1, R3 column; prose: 'reacted with methylbromoacetate under basic conditions at the 3-OH').",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. objective_met is set against the episode's own objective -- an attachment point that does not cost HSP70 inhibition -- which the authors state they met for the C7 and C3′ positions only.",
+       "desired_direction": "increase",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "2.45 ± 0.25",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": ">100",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "The sentence that states the objective does not name this compound, so pair_basis is systematic on Table 1's mapping rather than explicit. D5 and D9 are not the intended esters: the paper reports that the deprotection 'also hydrolyzed the ester' in both routes, so the carboxymethyl acids were what was actually obtained."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D8",
+     "change_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1 is the mapping: it lists quercetin and D1-D10 against the same five substitutable positions (R3, R5, R7, R3′, R4′) with 'The substituent is an H unless otherwise noted', so every D-compound is quercetin carrying exactly one named substituent at one named position. Site for this compound: R5 carbomethoxymethyl (Table 1, R5 column).",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. objective_met is set against the episode's own objective -- an attachment point that does not cost HSP70 inhibition -- which the authors state they met for the C7 and C3′ positions only.",
+       "desired_direction": "increase",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": ">100",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "69 ± 6.0",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "The sentence that states the objective does not name this compound, so pair_basis is systematic on Table 1's mapping rather than explicit. PAPER-INTERNAL CONTRADICTION, recorded rather than resolved silently: 'The products were debenzylated with palladium hydroxide and hydrogen to afford the methyl esters D8 and D1 respectively' maps 'D8 and D1' onto products given in the printed order 4 (3′-OH) then 3 (5-OH), which would put D8 at 3′ and D1 at 5. I counted both sides -- two labels against two products, balanced -- and the mapping still fails: Table 1 puts D8's CH2CO2CH3 in the R5 column and the prose says plainly 'Compound D1, which bears a carbomethoxymethyl group at O3′'. So 'respectively' here follows the compound NUMBERS (3->D8, 4->D1), not the sentence's own clause order. I took Table 1 and the explicit prose over the respectively clause. This does not change either pair's labels, only the site recorded in this note."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D9",
+     "change_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1 is the mapping: it lists quercetin and D1-D10 against the same five substitutable positions (R3, R5, R7, R3′, R4′) with 'The substituent is an H unless otherwise noted', so every D-compound is quercetin carrying exactly one named substituent at one named position. Site for this compound: R7 carboxymethyl (Table 1, R7 column).",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. objective_met is set against the episode's own objective -- an attachment point that does not cost HSP70 inhibition -- which the authors state they met for the C7 and C3′ positions only.",
+       "desired_direction": "increase",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "9.7 ± 3.6",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "9.3 ± 1.8",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "The sentence that states the objective does not name this compound, so pair_basis is systematic on Table 1's mapping rather than explicit. D5 and D9 are not the intended esters: the paper reports that the deprotection 'also hydrolyzed the ester' in both routes, so the carboxymethyl acids were what was actually obtained."
+    },
+    {
+     "before": "Quercetin",
+     "after": "D10",
+     "change_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1 is the mapping: it lists quercetin and D1-D10 against the same five substitutable positions (R3, R5, R7, R3′, R4′) with 'The substituent is an H unless otherwise noted', so every D-compound is quercetin carrying exactly one named substituent at one named position. Site for this compound: R7 carbomethoxymethyl (Table 1, R7 column).",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because we ultimately intend to attach affinity tags such as biotin to quercetin to help in identifying the protein target(s) of quercetin activity, we also synthesized a number of carboxymethylated derivatives by the same ... synthetic route (Scheme 1).",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. objective_met is set against the episode's own objective -- an attachment point that does not cost HSP70 inhibition -- which the authors state they met for the C7 and C3′ positions only.",
+       "desired_direction": "increase",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "5.6 ± 1.2",
+       "value_after": "0.85 ± 0.30",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "3.3 ± 0.6",
+       "value_after": "9.1 ± 0.1",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "The sentence that states the objective does not name this compound, so pair_basis is systematic on Table 1's mapping rather than explicit."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_46459__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A free acid at this position may form a salt at neutral pH that greatly reduces membrane permeability, so an ionisable group there may cost cell activity even when target engagement is retained.",
+    "quote": "Compound D9, which bears a carboxylic acid group at O7, does not inhibit HSP70 like D10, which bears an ester group, presumably because it forms a salt at neutral pH that greatly reduces its membrane permeability.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "The objective stays null. The authors never say they set out to compare an acid with an ester: D9 is an accident of the deprotection, and the permeability reading is introduced with 'presumably', which is kept as 'may' in the hypothesis text. The kinase data are the reason this reading is more than a guess -- D9 inhibits both kinases as well as D10 does (CK2 9.7 vs 0.85, CamKII 9.3 vs 9.1 µM) yet shows no HSP70 inhibition at all, which is exactly the cell-entry signature; the authors make this point themselves ('The only exception was D9 which was a very good inhibitor of both kinases, but showed no ability to inhibit HSP70 induction').",
+   "pair_changes": [
+    {
+     "before": "D9",
+     "after": "D10",
+     "change_quote": "Compound D9, which bears a carboxylic acid group at O7, does not inhibit HSP70 like D10, which bears an ester group, presumably because it forms a salt at neutral pH that greatly reduces its membrane permeability.",
+     "mechanism_quote": "Compound D9, which bears a carboxylic acid group at O7, does not inhibit HSP70 like D10, which bears an ester group, presumably because it forms a salt at neutral pH that greatly reduces its membrane permeability.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Many attempts to methylate D9 to produce D10 were unsuccessful, and so other synthetic routes were investigated.",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "-",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "-",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "9.7 ± 3.6",
+       "value_after": "0.85 ± 0.30",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "9.3 ± 1.8",
+       "value_after": "9.1 ± 0.1",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Both compounds carry their substituent at R7 (Table 1), so this is the free acid against its methyl ester at one position. The paper states the direction twice: D10 was the intended product and D9 the unintended hydrolysis product ('which also unexpectedly hydrolyzed the ester to the carboxymethyl product D9'), and 'Many attempts to methylate D9 to produce D10 were unsuccessful'. The ester-to-acid step is synthetic, but the comparison the authors draw from it is biological, which is why relationship_type is sar_comparison and decision_type synthetic_feasibility."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_46459__ep3",
+   "objective": {
+    "text": "Increase selectivity for inhibition of heat-induced HSP70 expression over the parent's other protein targets.",
+    "quote": "modification of these hydroxyls might also increase the selectivity by interfering with binding to other protein targets"
+   },
+   "hypothesis": {
+    "text": "A position that the crystal structures show to be buried in an off-target complex would not be expected to tolerate substitution, so substituting it should abolish binding to that enzyme; the 7-OH is buried in the Hck kinase and F1-ATPase complexes and the O3′ position is buried in the phosphoinositide 3-kinase complex, while the O7 position is not.",
+    "quote": "inspection of the crystal structures reveals that the 7-OH of quercetin is buried in the Hck kinase complex52 as well as in the F1-ATPase53 and therefore O7 derivatives would not be expected to inhibit these enzymes ... The O7 position of quercetin is not buried, however, in the phosphoinositide 3-kinase complex,54 but the O3′ position is, suggesting that quercetin derivatized at both the O7 and O3′ positions would also not inhibit any of these enzymes, but would still inhibit HSP70 induction.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Substitute at two positions at once rather than one at a time, choosing two whose buried/exposed pattern differs between the off-targets, so that no single off-target has both of them exposed.",
+    "quote": "The O7 position of quercetin is not buried, however, in the phosphoinositide 3-kinase complex,54 but the O3′ position is, suggesting that quercetin derivatized at both the O7 and O3′ positions would also not inhibit any of these enzymes, but would still inhibit HSP70 induction.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "Rule 9d: this decision has an objective, a structure-based hypothesis and a strategy but no product -- the authors state outright that 'This class of doubly derivatized quercetin remains to be synthesized and examined for its ability to inhibit HSP70 induction.' synthesis_status is `proposed` and pair_changes is empty.",
+   "note": "The one genuinely prospective design argument in the paper, and the only episode whose hypothesis rests on experimental structures rather than on this paper's SAR. The crystal structures are other groups' (refs 52-54) but the inference drawn from them is these authors' own, so source_remove stays `firsthand`. Note that the hypothesis cites the positions as buried or exposed in named off-target complexes; those are structural facts about the parent, which rule 9f.1 says to keep, not product names.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_46459__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The 3′ hydroxyl occupies a more sterically constrained site in the target protein than the 7 hydroxyl does, so that position tolerates less bulk.",
+    "quote": "Compound D1, which bears a carbomethoxymethyl group at O3′, is not as good an inhibitor as D2, which bears a methyl group, indicating that the 3′ hydroxyl group occupies a more sterically constrained site in the target protein than does the 7 hydroxyl group.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "Recorded as its own episode under rule 11 because it is a distinct argument -- about the space available at one site -- reached by comparing a member of the methyl set with a member of the carbomethoxymethyl set, so it belongs to neither ep0 nor ep1. The objective is null: the authors draw this conclusion from the data ('indicating that ...') and never say the two compounds were made in order to test it.",
+   "pair_changes": [
+    {
+     "before": "D2",
+     "after": "D1",
+     "change_quote": "Compound D1, which bears a carbomethoxymethyl group at O3′, is not as good an inhibitor as D2, which bears a methyl group, indicating that the 3′ hydroxyl group occupies a more sterically constrained site in the target protein than does the 7 hydroxyl group.",
+     "mechanism_quote": "Compound D1, which bears a carbomethoxymethyl group at O3′, is not as good an inhibitor as D2, which bears a methyl group, indicating that the 3′ hydroxyl group occupies a more sterically constrained site in the target protein than does the 7 hydroxyl group.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compound D1, which bears a carbomethoxymethyl group at O3′, is not as good an inhibitor as D2, which bears a methyl group, indicating that the 3′ hydroxyl group occupies a more sterically constrained site in the target protein than does the 7 hydroxyl group.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "++",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'."
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "-",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note."
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "0.50 ± 0.01",
+       "value_after": "53 ± 3.7",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "0.91 ± 0.25",
+       "value_after": "6.3 ± 1.3",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "Both compounds are substituted at the same position (O3′, per the quoted sentence); they differ only in the size of the group there. Direction is recorded D2 -> D1 because the sentence is written that way round, but neither was made from the other and neither is presented as the other's parent, hence direction_basis=undirected_comparison."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_46459__ep5",
+   "objective": {
+    "text": "Inhibit heat-induced HSP70 expression without at the same time enhancing phosphorylation of HSP27 -- both halves, since the second undoes the first.",
+    "quote": "Thus, it would be highly desirable to inhibit HSP70 without enhancing phosphorylation of HSP27."
+   },
+   "hypothesis": {
+    "text": "Phosphorylated HSP27 has antiapoptotic activity, which would tend to counteract any lethal effect achieved by inhibiting HSP70 induction.",
+    "quote": "Phosphorylated HSP27 has antiapoptotic activity2 which would tend to counteract any lethal effects achieved from inhibiting HSP70 induction.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "A second reader could decline this episode and leave the HSP27 requirement as a constraint on ep0/ep1, or record it with no pairs: the authors state the requirement only AFTER discovering that the parent enhances HSP27 phosphorylation, so it did not constrain any of the compounds that were made, and the two pairs below are a retrospective reading of which already-made compounds happen to satisfy it.",
+   "note": "Kept as an objective rather than as a `constraints` entry because the authors state it in their own words as a requirement ('it would be highly desirable to inhibit HSP70 without enhancing phosphorylation of HSP27') and give the reason themselves, which is what rule 1c asks for; compressing it to 'inhibit HSP70' would lose the two-sided problem. The quote retains the superscript reference marker as printed ('antiapoptotic activity2 which'), per rule 5 -- that is a reference number, not damage, and it is not repaired.",
+   "pair_changes": [
+    {
+     "before": "D7",
+     "after": "D2",
+     "change_quote": "the quercetin analogues D1 and D2 which retain the ability to inhibit HSP70 induction without inducing HSP27 phosphorylation may have superior therapeutic properties to D7 and D10.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1's substituent columns are what pairs these four, not the order they are listed in: D2 and D7 both carry CH3 (D2 at O3′ per the prose, D7 in the R7 column) and D1 and D10 both carry CH2CO2CH3 (D1 at O3′ per the prose, D10 in the R7 column). So the like-for-like comparisons are D7/D2 and D10/D1 -- a change of position at constant group.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "the quercetin analogues D1 and D2 which retain the ability to inhibit HSP70 induction without inducing HSP27 phosphorylation may have superior therapeutic properties to D7 and D10.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "+++",
+       "units": null,
+       "observed_direction": "unchanged",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. The episode's goal is HSP70 inhibition WITHOUT HSP27 enhancement, so objective_met is set on the HSP27 endpoint; HSP70 inhibition is retained at +++ on both sides of D7->D2 and D10->D1.",
+       "desired_direction": "unchanged",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note.",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "9.7 ± 1.4",
+       "value_after": "0.50 ± 0.01",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "8.9 ± 0.3",
+       "value_after": "0.91 ± 0.25",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "RULE 8c, and the reason assignment_by_order is explicitly FALSE: the sentence lists 'D1 and D2' against 'D7 and D10', and taking it in printed order gives D1/D7 and D2/D10 -- which is wrong, because it pairs an ester with a methyl both times. I counted both sides (two against two, balanced) and the counts being equal is exactly what makes the order trap invisible here. The mapping is by substituent identity from Table 1, named in naming_convention, not by order."
+    },
+    {
+     "before": "D10",
+     "after": "D1",
+     "change_quote": "the quercetin analogues D1 and D2 which retain the ability to inhibit HSP70 induction without inducing HSP27 phosphorylation may have superior therapeutic properties to D7 and D10.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table 1's substituent columns are what pairs these four, not the order they are listed in: D2 and D7 both carry CH3 (D2 at O3′ per the prose, D7 in the R7 column) and D1 and D10 both carry CH2CO2CH3 (D1 at O3′ per the prose, D10 in the R7 column). So the like-for-like comparisons are D7/D2 and D10/D1 -- a change of position at constant group.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "the quercetin analogues D1 and D2 which retain the ability to inhibit HSP70 induction without inducing HSP27 phosphorylation may have superior therapeutic properties to D7 and D10.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of heat-induced HSP70 expression (Jurkat cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "++",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP70 inhibition",
+       "note": "Rating, not a measurement: the direction is the direction of the inhibition rating. Table 1's HSP70-inhibition and HSP27-phosphorylation columns are NOT in the reconstructed table object (which stops after R3/R5/R7); they survive only as a flattened block in paper_text reading 'quercetin +++ +++ / D1 CH2CO2CH3 ++ - / D2 CH3 +++ - / D3 CH3 + - / D4 CH3 - - / D5 CH2CO2H - - / D6 CH3 - - / D7 CH3 +++ +++ / D8 CH2CO2CH3 - - / D9 CH2CO2H - - / D10 CH2CO2CH3 +++ +++', read against the header 'compd R3 R5 R7 R3′ R4′ HSP70 inhibition HSP27 phosphorylation'. The episode's goal is HSP70 inhibition WITHOUT HSP27 enhancement, so objective_met is set on the HSP27 endpoint; HSP70 inhibition is retained at +++ on both sides of D7->D2 and D10->D1.",
+       "desired_direction": "unchanged",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "drug-induced HSP27 Ser78 phosphorylation (HeLa cells, Western blot; semi-quantitative rating)",
+       "value_before": "+++",
+       "value_after": "-",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSP27 phosphorylation",
+       "note": "Rating, not a measurement. Same caveat as the HSP70 column: see the HSP70 outcome's note.",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "CK2 inhibition IC50",
+       "value_before": "0.85 ± 0.30",
+       "value_after": "53 ± 3.7",
+       "units": "µM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CK2",
+       "note": "Units are not printed in the reconstructed Table 2; µM is taken from the prose 'poor inhibition (IC50 > 100 µM)'. The packet's repair log raises ambiguous_molarity_mM eight times, but all eight sit in the Experimental section's assay buffers (Tris-HCl, KCl, MgCl2, CaCl2) and the micro sign survives 21 times elsewhere, so rule 9c-bis does NOT apply to these IC50 values. A '>100' entry is a bound, so the direction against it is a direction of a bound, not of a value. The ± sign prints as '(' in tables_original and is repaired in `tables`; I record it as ±, which is what the repaired table shows."
+      },
+      {
+       "endpoint": "CamKII inhibition IC50",
+       "value_before": "9.1 ± 0.1",
+       "value_after": "6.3 ± 1.3",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "CamKII",
+       "note": "See the CK2 outcome's note for units and for the >100 bounds."
+      }
+     ],
+     "note": "RULE 8c, and the reason assignment_by_order is explicitly FALSE: the sentence lists 'D1 and D2' against 'D7 and D10', and taking it in printed order gives D1/D7 and D2/D10 -- which is wrong, because it pairs an ester with a methyl both times. I counted both sides (two against two, balanced) and the counts being equal is exactly what makes the order trap invisible here. The mapping is by substituent identity from Table 1, named in naming_convention, not by order."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,417 @@
+{
+ "paper": "doc_116311",
+ "episodes": [
+  {
+   "episode_id": "doc_116311__ep0",
+   "objective": {
+    "text": "Identify an alternative compound with a similar physicochemical profile but better in vitro potency, such that the maximum tolerated-dose study can be run below 100 mg/kg orally and still give at least a 30-fold window over the efficacious exposure.",
+    "quote": "the objective was the identiﬁcation of an alternative compound with a similar physicochemical proﬁle but with an improvment in vitro potency (2, IC50: 31 nM), leading to a maximum tox-dose below 100 mg/kg upon oral administration to achieve a minimum of a 30-fold window versus the eﬃcacious exposure"
+   },
+   "hypothesis": {
+    "text": "The poor tolerability of the previous compound was attributed to the high dose its potency forced the toxicology study to use, and to a loss of dose-exposure linearity at that dose.",
+    "quote": "The low tolerability of compound 2 was attributed to its relatively high dose required to conduct the toxicological study, 200 mg/kg/day to achieve a calculated 30-fold window versus the eﬃcacious plasma exposure",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "Keep the physicochemical profile similar to that of the previous compound.",
+     "quote": "an alternative compound with a similar physicochemical proﬁle"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [],
+   "no_change_reason": "Compound 2, the parent of the entire optimisation, is NOT in compound_labels (nor is compound 1), so no pair in this paper can be directed from it. The analogues made against this objective are described only collectively -- \"several libraries were prepared to explore the scope of three exit vectors (Figure 2)\" -- and no individual library member is named in the text, so there is nothing to pair even on the product side.",
+   "note": "The numeric targets are kept deliberately (rule 8b): the authors pre-specified a maximum tox dose below 100 mg/kg and a minimum 30-fold window, which is a goal set before the work, not a result. The authors' own verdict on the attempt is recorded without being turned into an objective: \"while all novel compounds were found to be rather potent, none was signiﬁcantly superior than 2\". The packet prints \"improvment\" and \"eﬃcacious\"; quoted as printed."
+  },
+  {
+   "episode_id": "doc_116311__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Reduce the number of aromatic rings in the lead.",
+    "quote": "This initial strategy to reduce the aromaticity by replacing one aromatic ring by an alkoxy moiety",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could populate objective with \"prevent phototoxicity and improve aqueous solubility\": the paper says \"replacing the triﬂuorophenyl moiety by an alkoxy group, hence preventing phototoxicity and improving the aqueous solubility\". I read \"hence\" as a consequence clause describing what the change achieved in earlier, separately published work (refs 15-17) rather than as the aim stated for it, which the leading rule of the contract forbids converting into an intention.",
+   "pair_changes": [],
+   "no_change_reason": "This is the 1 -> 2 step, done in earlier publications and recapitulated here. Neither 1 nor 2 is in compound_labels, so the pair cannot be recorded. It is kept as an episode because the strategy it states (\"reduce the aromaticity\") is the premise of ep2, which is this paper's own work.",
+   "note": "The authors do attribute intent to the programme as a whole -- \"We have recently discovered compound 2, starting from 1, addressing multiple issues\" -- and call this one \"This initial strategy\", which is why intent_class is author_stated_intent even though the objective is left null."
+  },
+  {
+   "episode_id": "doc_116311__ep2",
+   "objective": {
+    "text": "Obtain derivatives that combine a high level of potency with an excellent physicochemical profile.",
+    "quote": "the objective was the identiﬁcation of an alternative compound with a similar physicochemical proﬁle but with an improvment in vitro potency (2, IC50: 31 nM), leading to a maximum tox-dose below 100 mg/kg upon oral administration to achieve a minimum of a 30-fold window versus the eﬃcacious exposure"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Saturate the second ring fused to the triazole; this opens two subseries, differing in which atom sits at the benzylic position.",
+    "quote": "a new approach was considered consisting in the saturation of the second phenyl ring fused with the triazole moiety providing potentially two new subseries",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [],
+   "no_change_reason": "The parent of both subseries is the triazolopyridine compound 2, which is not in compound_labels; the products are named only as examples with no change described per compound (\"e.g rac-5, rac-7, or rac-9, Table 1\"). The tables that would carry the mapping are not in the packet (see paper_note), so no pair is directed.",
+   "note": "The reason for the new approach is the stated failure of the previous one: \"This initial strategy to reduce the aromaticity by replacing one aromatic ring by an alkoxy moiety did not yield derivatives with both a high level of potency and excellent physicochemical properties. Therefore, a new approach was considered\". The objective quote is the programme objective from ep0, which this episode inherits rather than restating."
+  },
+  {
+   "episode_id": "doc_116311__ep3",
+   "objective": {
+    "text": "Establish the effect of the saturated ring size on potency in the C-saturated subseries.",
+    "quote": "We then evaluated the impact of the ring size by preparing the corresponding contracted ﬁve (n = 0) and homologated seven (n = 2) ring analogs"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "Table 1 (\"Ring Size Eﬀect on Potency with C-Saturated Analogs (Subseries A)\") reached the packet as its FOOTNOTE ONLY -- \"aRacemic compounds. bIC50 Aβ42 in nM.\" -- with no rows in either `tables` or `tables_original`. The prose names only three six-membered examples (rac-5, rac-7, rac-9) and never says which compound numbers carry the five- and seven-membered rings, so not one ring-size pair can be directed without reconstructing the table, which rule 4b forbids. The finding itself is preserved in the note.",
+   "note": "The SAR finding is kept verbatim rather than dropped (rule 9f): \"We systematically found that the ﬁve membered ring analogs showed a lower potency and that the highest potency was actually achieved with the seven member ring (tetrahydro-triazoloazepine derivatives)\", and later, in rank-order form, \"[n = 2] > [n = 1] ≫[n = 0] (Table 1)\". Compounds 4-13 are all in compound_labels, so this table is recoverable in full if its rows are ever rebuilt."
+  },
+  {
+   "episode_id": "doc_116311__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Putting a nitrogen at the benzylic position is potentially advantageous, because it suppresses a stereogenic centre.",
+    "quote": "we also investigated the subseries B, which contains a nitrogen atom in the benzylic position, potentially advantageous as it suppresses a stereogenic center",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [],
+   "no_change_reason": "Table 2 (\"Ring Size Eﬀect on Potency with N-Saturated Analogs (Subseries B)\") is ABSENT from the packet entirely -- not even a footnote, in either `tables` or `tables_original`. The prose names 14 and 17 as six-membered examples and no compound at all for the five- and seven-membered analogues, and the parent (compound 2) is not in compound_labels. No pair can be directed.",
+   "note": "The potency finding is preserved: \"here in subseries B we systematically found that the six membered ring analogs provided the highest potency while both the correspond ﬁve and seven membered ring analogs led to lower potency (Table 2)\", in rank-order form \"[n = 1] > [n = 2] ≥[n= 0] (Table 2)\". The advantage claimed for the nitrogen is kept at the strength the authors gave it (\"potentially advantageous\"), and it is a structural rather than a potency argument."
+  },
+  {
+   "episode_id": "doc_116311__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The ring size moves the position of the phenyl moiety, and the analogues whose phenyl sits closest to the position it occupies in the original aromatic core are the more potent ones; the effect is strong in the C-saturated subseries and less pronounced in the N-saturated one.",
+    "quote": "The ring size eﬀect on the potency can be rationalized with our modeling activities using quantum mechanics18 (QM) calculation. For the subseries A (C-saturated), the ring size aﬀects the phenyl moiety position very signiﬁcantly (Figure 4)",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "A retrospective explanation of a measured ring-size trend, offered after both subseries had been made and tested (\"can be rationalized with our modeling activities\"). It relates no pair of named compounds -- the conformational argument is made over ring sizes and shown in Figures 4-6, which are not in the packet.",
+   "note": "Recorded separately from ep3 and ep4 because it is an interpretation, not the decision; it is the reasoning that then DID motivate a decision, namely ep6/ep8's focus on the seven-membered C-saturated and six-membered N-saturated cores: \"We therefore decided to focus on both subseries, with the tetrahydro-triazolo-azepine (in red) and the dihydro-triazolo-pyrimidine (in yellow) being the most potent, which could also be rationalized based on the alignment with the initial aromatic triazolo-pyridine in gray (Figure 6).\" The later crystal structure of (S)-3 is said to agree with it: \"in agreement based on our conformational hypothesis\"."
+  },
+  {
+   "episode_id": "doc_116311__ep6",
+   "objective": {
+    "text": "Improve the overall profile of the best compound in series A by changing the substitution pattern on its aryl ring.",
+    "quote": "Further eﬀorts to improve the overall proﬁle were attempted by modifying the aryl substitution pattern"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could additionally direct seven head-group pairs from rac-3 (3 -> 19, 20, 21, 22, 24, 25, 26). I did not: the authors present those head groups as a set evaluated in parallel and only declare rac-3 the best AFTER listing them (\"At this stage, the methylpyrimidine (e.g., rac-3) appears to be the best headgroup\"), so directing them from rac-3 would impose a progression the paper does not state, which rule 9b prohibits. The two pairs recorded here are different: the authors describe 27 as \"the analogous diﬂuoro derivatives\" and 28 as \"The meta-CF3 substituted derivative\", i.e. explicitly as modifications OF the compound then in hand.",
+   "note": "Table 3 reached the packet as its footnote only, so none of these compounds has a value here; every outcome below is the authors' qualitative statement. The head-group set that yielded no directed pair is nonetheless real evidence and is recorded here: a chloropyrimidine (rac-19, solubility below the limit of measurement), pyridazines (rac-21, rac-22: highest solubility with good clearance and potency \"but at the expense of being strong P-gp transporter substrates\"), a methoxypyridine (rac-20, \"a good compromise\" but hERG IC50/IC20 0.55/0.20 μM), five-membered oxadiazoles and an isoxazole (rac-24, rac-25, rac-26, reduced potency), and the methylpyrimidine rac-3, judged best. compound_labels combines \"8; 19\" and \"12; 25\" as single entries, which is consistent with Table 1 and Table 3 sharing compounds under two numbers each.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "27",
+     "change_quote": "preparing the analogous diﬂuoro derivatives (e.g., rac-27)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Further eﬀorts to improve the overall proﬁle were attempted by modifying the aryl substitution pattern, for instance preparing the analogous diﬂuoro derivatives (e.g., rac-27)",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "The paper names no parent for rac-27; \"the analogous diﬂuoro derivatives\" could be read as analogous to the trifluorophenyl series generally rather than to rac-3 specifically.",
+     "note": "rac-3 is taken as the parent because it is the compound under discussion in the preceding sentence (\"the methylpyrimidine (e.g., rac-3) appears to be the best headgroup\") and the one the authors then keep (\"We therefore focus on the compound rac-3\"); the aryl group being modified is the trifluorophenyl that rac-3 carries.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 Aβ42 (Table 3; table rows absent from the packet)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Authors: \"this led to a slight potency reduction and an increase of clearance\". A potency reduction is a rise in IC50."
+      },
+      {
+       "endpoint": "clearance in human hepatocytes",
+       "value_before": null,
+       "value_after": null,
+       "units": "μL/min/Mcells",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "28",
+     "change_quote": "The meta- CF3 substituted derivative (rac-28)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Further eﬀorts to improve the overall proﬁle were attempted by modifying the aryl substitution pattern, for instance preparing the analogous diﬂuoro derivatives (e.g., rac-27)",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "As for 27: the parent is taken from the paragraph, not named in the sentence.",
+     "note": "Same aryl-pattern decision as 27, a sentence later; the authors report a mixed outcome, which is recorded as three separate endpoints rather than summarised.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 Aβ42 (Table 3; table rows absent from the packet)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors: \"retains potency\"."
+      },
+      {
+       "endpoint": "aqueous solubility (Lysa assay)",
+       "value_before": null,
+       "value_after": null,
+       "units": "μg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Authors: \"improves the solubility\"."
+      },
+      {
+       "endpoint": "clearance in human hepatocytes",
+       "value_before": null,
+       "value_after": null,
+       "units": "μL/min/Mcells",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Authors: \"but the clearance became high\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_116311__ep7",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Separate the two enantiomers of the compound chosen from series A and test them apart.",
+    "quote": "We therefore focus on the compound rac-3 and proceed to a separation of both enantiomers by chiral HPLC",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "isolation_or_resolution",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "relationship_type is isolation_or_resolution: this is a resolution of a racemate, not a new analogue. The absolute configuration was independently established -- \"The absolute conﬁguration was established based on a crystal structure (Figure 7) and in agreement based on our conformational hypothesis\" -- which also ties this back to ep5.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "(S)-3; RO7185876",
+     "change_quote": "We therefore focus on the compound rac-3 and proceed to a separation of both enantiomers by chiral HPLC. It was found that the S enantiomer from 3 was the most potent",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We therefore focus on the compound rac-3 and proceed to a separation of both enantiomers by chiral HPLC",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The racemate's own potency is never given a number -- Table 3, which would hold rac-3's IC50, is absent from the packet -- so the direction is the authors' statement only. (S)-3 is recorded with the full compound_labels entry \"(S)-3; RO7185876\". The eutomer's values from the surviving Table 5 are in the outcome note.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 Aβ42 (potency of the eutomer versus the racemate)",
+       "value_before": null,
+       "value_after": "9/4",
+       "units": "nM, total/free (h IC50 Aβ42 H4)",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "h IC50 Aβ42 H4: total/free [nM], column for (S)-3",
+       "note": "Authors: \"It was found that the S enantiomer from 3 was the most potent.\" value_after is (S)-3's entry in Table 5, one of only two tables whose rows survived; no value exists for rac-3, so this is a direction with one endpoint anchored rather than a difference."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_116311__ep8",
+   "objective": {
+    "text": "Identify the best combination of head group and phenyl substituents in the N-saturated subseries.",
+    "quote": "in subseries B, we prepared a range of additional analogs to identify the best combination of headgroup and phenyl substituents"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could direct three pairs from 32 (32 -> 33, 32 -> 34, 32 -> 35), taking \"The optimal headgroup was also the methylpyrimidine (e.g., 32)\" as an identified parent. I declined for two reasons: the head groups are presented as a parallel set with no stated progression, and 33, 34 and 35 are each used for TWO different compounds in this paper (see paper_note), so a pair recorded on those labels could attach the wrong structure.",
+   "pair_changes": [],
+   "no_change_reason": "Table 4 reached the packet as its footnote only, so no value is available, and the authors identify no parent for any row -- varying head groups against a shared core is not a parent-derivative mapping (rule 4e, fourth row). Compounds present and discussed: 32 (methylpyrimidine, judged optimal), 33 (methoxypyridine-pyridine, hERG IC50/IC20 0.7/1.4), 34 (pyridazine, which notably did NOT raise the P-gp efflux ratio as the series A pyridazines did), and 35 (oxadiazole, the most potent of the five-membered head groups). The label collision described in paper_note is the second reason no pair is recorded on 33, 34 or 35.",
+   "note": "One cross-subseries SAR contrast is stated and is worth keeping: \"Although in this subseries, interestingly, the use of pyridazine (e.g., 34) did not raise the P-gp eﬄux ratio unlike in subseries A, where the potency could not be improved further with the use of alternative phenyl substituents.\""
+  },
+  {
+   "episode_id": "doc_116311__ep9",
+   "objective": {
+    "text": "Select one of the two subseries champions to enter GLP toxicology and human-enabling studies.",
+    "quote": "Hence we proceeded in the 2 weeks dose range ﬁnding studies (DRF) using in addition a nonrodent species"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "A development decision between two compounds from DIFFERENT chemical subseries (32 is N-saturated, (S)-3 is C-saturated); the paper describes no structural change between them and they are not a parent-derivative pair, so recording one would invent a relationship. \"In that study, (S)-3 was evaluated as superior to 32 and was therefore selected as the compound of choice to enter GLP toxicological studies (entry into human enabling studies).\"",
+   "note": "This episode is where the packet's two surviving tables live, and their numbers are kept here because outcomes can only hang off pairs. Table 5 (in vitro, 32 vs (S)-3): h IC50 Aβ42 H4 total/free 9/6 vs 9/4 nM; Hek292 4/3 vs 4/2; mouse N2A 5/3 vs 4/2; h Notch IC50 >10000 for both; LogD 3.5 vs 3.8; Cl heps (h/m/r) 2.4/10/6.4 vs 4.5/6.7/43 μL/min/Mcells; P-gp ER (h/m) 2.7/4.6 vs 2.4/3.3; F.u. (h/m/r) 1.0/0.6/1.4 vs 5.4/1.4/1.4 %; GSH, Ames and MNT clean for both; hERG IC20/IC50 >1/>2 vs 0.3/1.4 μM -- so on the two measures that decided it, (S)-3 is the WEAKER compound (hERG and rat clearance), and the selection rested on the in vivo DRF outcome, not the in vitro profile. Table 6 (SDPK, 32 in rat vs (S)-3 in mice): AUCinf_D 4110 vs 1795 h·kg·ng/mL/mg; Cl(iv) 3.5 vs 5.0 mL/min/kg; terminal t1/2 4.6 vs 3.4 h; Vss 1.1 vs 1.1 L/kg; F 82 vs 53 %; IVIVC clearance 0.65 vs 1.3 -- note these are DIFFERENT species, which the authors state and justify (\"for (S)-3 we used the mice as a rodent species, due to a speciﬁc higher in vitro mice clearance\"), so the two columns are not comparable as a pair. The in vivo free IC50 Aβ42 values, 3.0 nM for 32 and 2.5 nM for (S)-3, are given in the running text."
+  }
+ ],
+ "paper_note": "THE DECISIVE DEFECT: all four SAR tables are gone. Table 1 (ring size, subseries A), Table 3 (head groups and aryl patterns, series A) and Table 4 (the same for series B) arrived as their FOOTNOTES ONLY -- a single row each, reading \"aRacemic compounds. bIC50 Aβ42 in nM.\" and the like -- and Table 2 (ring size, subseries B) is absent altogether, from `tables` and `tables_original` alike. table_selection records it honestly: usable_original 0, usable_rebuilt 0, usable_shipped 0. Only Tables 5 and 6, the two-column in vitro and SDPK profiles of 32 and (S)-3, survived with rows. Everything this paper argues -- which compound number carries which ring size, which head group and which aryl pattern, and every IC50 -- lived in those four tables. Of 32 compound_labels entries the packet can support only three pairs, and 26 compounds (4-18, 20-26, 29-31, 33-35) appear with no recordable relationship at all. This is not a shortfall in the paper: the design reasoning is unusually explicit and the compounds are all registered; the evidence that connects them is simply not in the packet. If any packet in this run is worth rebuilding before a paid extractor sees it, it is this one. LABEL COLLISION, and ambiguous_labels is EMPTY: this paper numbers 33, 34 and 35 twice over. In Table 4 they are final compounds (33 the methoxypyridine-pyridine derivative, 34 a pyridazine, 35 an oxadiazole); in Scheme 1 they are synthetic intermediates on the way to 32 (\"A nucleophilic addition of the diﬂuoro-aniline 33 onto diphenyl cyanocarbonimidate led to 34, which underwent a N-alkylation with 2-(3-bromopropoxy)tetrahydropyran to form 35\"). Rule 7 would require figure_scope on any pair using them, but the packet does not list them in ambiguous_labels, so the checker would not ask for it and a pair recorded on those labels could silently carry the wrong structure. I recorded no pair on 33, 34 or 35 for that reason. The same paper also numbers 36-43 as intermediates in Schemes 1 and 2; those are not in compound_labels, so they cannot be confused. Two compound_labels entries are combined -- \"8; 19\" and \"12; 25\" -- which matches the paper giving the same compounds two numbers in two different tables. Compounds 1 and 2 are not in compound_labels at all. Compound 2 is the parent of the whole optimisation and the comparator for its stated objective, so three episodes (ep0, ep1, ep2) are pair-free purely because of that."
+}

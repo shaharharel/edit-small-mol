@@ -1,0 +1,1881 @@
+{
+ "paper": "doc_60171",
+ "episodes": [
+  {
+   "episode_id": "doc_60171__ep0",
+   "objective": {
+    "text": "Remove the risk that the lead is deacetylated in vivo to a circulating metabolite that is itself a potent inhibitor of the same target and could be re-acetylated back to the lead.",
+    "quote": "However, further investigations revealed that signiﬁcant amounts of the deacetylated metabolite (2-aminobenzothiazole, 2; Figure 1) were formed in both isolated hepatocytes and in vivo.8 ... For example, when 1 was dosed orally in rats for 4 days at 0.3 mg/kg (q.d.), the ratio of N-acylamine 1 to amine 2 was ∼1.2 ([AUC]0\u000124). The development of compound 1 was not desirable as the circulating Received: April 1, 2011 Published: May 25, 2011 r 2011 American Chemical Society dx.doi.org/10.1021/jm200386s | J. Med. Chem. 2011, 54, 4735–4751 metabolite 2 is also a potent PI3K inhibitor (e.g., PI3KR Ki = 5.6 ... To circumvent this deacetylation problem, we investigated two diﬀerent approaches."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Take the whole N-acetylated aminoheterocycle out of the linker-binder position and put in its place a bicyclic heterocycle that carries neither an exocyclic amine nor an acetamide, so that there is nothing left to deacetylate.",
+    "quote": "In this investigation, we examined an alternative approach where we replaced the N-acetyl 2-aminobenzothiazole moiety in 1 with several 6,6-heterocyles that lack the N-acetyl moiety, therefore completely eliminating the potential of deacetylation.10",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The linker binder must contain no N-acetamide group and no free exocyclic amine, since either reintroduces the liability.",
+     "quote": "Designing a linker binder without an N-acetamide group or a free exocyclic amine was crucial to resolving the deacetylation issue."
+    },
+    {
+     "text": "Removing the acetamide must not cost the enzyme potency, which depends on an N-H hydrogen bond donor to the Val 882 backbone carbonyl.",
+     "quote": "To aid in the design of novel inhibitors, we ﬁrst analyzed the crystal structure of compound 1 bound to the active site of the PI3Kγ protein, which is highly homologous to the other class I PI3K isoforms.11 The key interactions of compound 1 to the enzyme are illustrated in Figure 1. The N-acetyl benzothiazole group, also referred to as the linker binder moiety, forms two key hydrogen bonds with the backbone NH and carbonyl of Val 882. In this interaction, the thiazole nitrogen acts as the hydrogen bond acceptor and the NH of the N-acetyl group serves as the hydrogen bond donor. Other key interactions include a hydrogen bond to one of the sulfonamide oxygens from the Lys 833 side chain, and a hydrogen bond network between the nitrogen on the central pyridine ring and a water molecule that is bridged between the Asp 841 carboxylate and the Tyr 867 hydroxyl groups within the aﬃnity pocket. Finally, the para-ﬂuorophenyl group occupies the upper region of the ribose pocket."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "This episode states the programme's objective and its chosen approach; the molecular changes that carry it out are recorded in ep2 onwards, against the particular parent each one is compared with. ONE CHANGE IS DELIBERATELY NOT RECORDED HERE: 1 -> 2 is a metabolic deacetylation observed in hepatocytes and in vivo, not an edit anybody designed, and recording it as a pair_change would present the liability as if it were the solution. Both labels are in compound_labels and the paper gives both potencies (PI3KR Ki = 1 nM for 1, 5.6 nM for 2), so it is recordable; it is left out on the leading rule's logic rather than for want of evidence, and is noted here so the omission is visible.",
+   "note": "basis is experimental_structure because the approach rests on a crystal structure of 1 bound to PI3Kgamma, which the authors analysed before designing anything ('To aid in the design of novel inhibitors, we first analyzed the crystal structure of compound 1'). The hypothesis level is null on purpose: the expectation that the replacement would keep the potency is stated in ep2, against the specific 6,6-heterocycle, not here. The paper also names a first approach it had already published elsewhere (replacing the benzothiazole with 6,5-bicyclic heterocycles, ref 9), which is outside this paper and is not recorded."
+  },
+  {
+   "episode_id": "doc_60171__ep1",
+   "objective": {
+    "text": "Measure how much of the binding comes from the exocyclic amino group of the metabolite, by testing the matched compound that lacks it.",
+    "quote": "To assess the binding contribution of the exocyclic amino group in 2, compound 3 (Figure 2B) was prepared and its inhibitoryactivityagainstPI3KRwasdeterminedtobeKi=12.9nM."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A clean mechanistic probe: the purpose is stated before the number, in the same sentence as the compound's preparation, and the result is then explained structurally. desired_direction is null for both pairs because the authors' stated goal was to measure a contribution, not to improve anything, so there is no direction the result was supposed to take and objective_met does not apply.",
+   "pair_changes": [
+    {
+     "before": "2",
+     "after": "3",
+     "change_quote": "To assess the binding contribution of the exocyclic amino group in 2, compound 3 (Figure 2B) was prepared and its inhibitoryactivityagainstPI3KRwasdeterminedtobeKi=12.9nM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To assess the binding contribution of the exocyclic amino group in 2, compound 3 (Figure 2B) was prepared and its inhibitoryactivityagainstPI3KRwasdeterminedtobeKi=12.9nM.",
+     "before_inferred": false,
+     "mechanism_quote": "The 10-fold decrease in activity was attributed to the diﬀerence in both the strength and orientation of the hydrogen bond interaction between the NH of 1 and CH of 3 with the carbonyl of Val 882 (Figure 2A vs B).",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The change is the removal of the exocyclic amino group from the 2-aminobenzothiazole, leaving the ring CH. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": "5.6",
+       "value_after": "12.9",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "prose",
+       "note": "Both values come from the running text; 5.6 nM is given for 2 in the Introduction and 12.9 nM for 3 here. The paper prints the target as 'PI3KR', which is its rendering of PI3K-alpha throughout. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "3",
+     "change_quote": "To assess the binding contribution of the exocyclic amino group in 2, compound 3 (Figure 2B) was prepared and its inhibitoryactivityagainstPI3KRwasdeterminedtobeKi=12.9nM. ... When tested in the U-87 MG cellular assay, compound 3 showed an IC50 of more than 700 nM. The loss in cellular activity of 3 vs 1 (∼200-fold) was more than the loss in enzyme activity (10-fold), suggesting that changes in the physicochemical properties of the compound led to reduced cell penetration or higher protein binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To assess the binding contribution of the exocyclic amino group in 2, compound 3 (Figure 2B) was prepared and its inhibitoryactivityagainstPI3KRwasdeterminedtobeKi=12.9nM.",
+     "before_inferred": false,
+     "mechanism_quote": "The 10-fold decrease in activity was attributed to the diﬀerence in both the strength and orientation of the hydrogen bond interaction between the NH of 1 and CH of 3 with the carbonyl of Val 882 (Figure 2A vs B).",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "unclear",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The authors compare 3 against the lead 1 as well as against the metabolite 2, and the fold-changes they quote are against 1: 12.9 nM versus 1's 1 nM is the '10-fold decrease', and the cellular loss is 'approximately 200-fold' against 1's IC50 of 6.3 nM. The change from 1 is the loss of the whole N-acetylamino group. The authors read the mismatch between the two losses as a physicochemical, not a binding, effect, which is the observation that motivates the ribose-pocket strategy in ep2.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": "1",
+       "value_after": "12.9",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "prose",
+       "note": "1's Ki values are given in the Introduction as 'Ki values of 1, 2, 5, and 1 nM for PI3KR, beta, delta, gamma, respectively'; the alpha value is the first. RULE 8c applies to that list: four values against four isoforms, order_counts [4, 4], and the mapping is simply positional. Recorded on the pair's assignment_by_order fields below."
+      },
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "The loss in cellular activity of 3 vs 1 (∼200-fold) was more than the loss in enzyme activity (10-fold)",
+        "reference_compound": "1",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "prose",
+       "note": "Only a fold-change is given for the comparison; the absolute values printed are 6.3 nM for 1 and 'more than 700 nM' for 3, which is a censored value, so no clean before/after pair is recorded here. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "'Ki values of 1, 2, 5, and 1 nM for PI3KR, beta, delta, gamma, respectively' maps four numbers onto four named isoforms in order; the counts balance and the isoform names are explicit, so only the alpha value (the first) is used here."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_60171__ep2",
+   "objective": {
+    "text": "Establish whether a 6,6-bicyclic heterocycle can take over the linker-binder role from the benzothiazole, and find where in that bicycle a second hydrogen-bond acceptor is tolerated.",
+    "quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1."
+   },
+   "hypothesis": {
+    "text": "A 6,6-bicycle should keep the key hydrogen bond to the Val 882 backbone NH while bringing its ring C(2)H closer to the Val 882 carbonyl with better geometry than the benzothiazole gives; and because the 3- and 4-positions of such a bicycle point into the ribose pocket, substituting there should let the physicochemical properties be tuned and both the enzyme and the cellular potency improved.",
+    "quote": "We reasoned that by replacing the benzothiazole with a 6,6-heterocycle, such as a quinoline (Figure 2C), the key hydrogen bonding interaction to the NH of Val 882 would be maintained and the C(2)H would be closer to the Val 882 carbonyl.12 Furthermore, the geometry of the C(2)H\u0001carbonyl hydrogen bond appeared to be more optimal with the use of a 6,6-heterocyclic linker binder than with the benzothiazole group (Figure 2C vs B). ... More importantly, we postulated that it would be possible to modulate the physicochemical properties of such inhibitors by accessing the ribose pocket at either the 3- or 4-position of a 6,6-heterocyclic linker binder group thereby providing a means to improve both the enzyme and cellular potencies (Figure 2C; R-group).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Prepare the unsubstituted bicycles first, keep the ring nitrogen of whichever one works, then move a second ring nitrogen systematically to each of the other six positions in turn and test each one.",
+    "quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A textbook systematic scan: one nitrogen walked around a ring, with a stated structural reason for each result. TABLE 1, WHICH HOLDS EVERY Ki AND CELLULAR IC50 FOR THESE EIGHT COMPOUNDS, ARRIVED EMPTY IN THIS PACKET (see paper_note), so every outcome below is a fold-change or a qualifier taken from the running text, and no absolute potency is recorded except the two the authors happened to print (7b's Ki of 375 nM and the '<10 nM' bound on 7a, 7c, 7f and 7g). The parent for the scan pairs is 7a, which the authors name as the reference for each of them; the first pair instead compares 7a against the benzothiazole 3 it replaces.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "7a",
+     "change_quote": "Quinoline 7a was ∼2-fold more potent in both enzyme and cellular assays than benzothiazole 3 and achieved a similar enzyme potency as aminobenzothiazole 2, thereby illustrating the ability of a 6,6-heterocycle to serve as an excellent linker binder moiety.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... Quinoline 7a was ∼2-fold more potent in both enzyme and cellular assays than benzothiazole 3 and achieved a similar enzyme potency as aminobenzothiazole 2, thereby illustrating the ability of a 6,6-heterocycle to serve as an excellent linker binder moiety.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The replacement itself: a benzothiazole linker binder for a quinoline. The authors also note that 7a reached a similar enzyme potency to the aminobenzothiazole 2, which is the point of the exercise, since 7a carries no exocyclic amine to lose.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR inhibition Ki and U-87 MG cellular IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "Quinoline 7a was ∼2-fold more potent in both enzyme and cellular assays than benzothiazole 3",
+        "reference_compound": "3",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The direction recorded is the direction of the NUMBER: 'more potent' means a lower Ki and a lower IC50. One fold-change covers both endpoints because the authors quote it for both. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "7a",
+     "after": "7b",
+     "change_quote": "However, moving the nitrogen to the 2-position, as in isoquinoline 7b, resulted in dramatic loss of potency (Ki = 375 nM), indicating that the position of the hydrogen bond acceptor was extremely important.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... However, moving the nitrogen to the 2-position, as in isoquinoline 7b, resulted in dramatic loss of potency (Ki = 375 nM), indicating that the position of the hydrogen bond acceptor was extremely important.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Moving the ring nitrogen from the 1- to the 2-position. A dramatic negative result, and the authors read it as evidence that the position of the hydrogen-bond acceptor is what matters.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": "375",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "note": "Only the after value is printed. 7a's own Ki is not given in the text and Table 1 arrived empty, so value_before is null rather than reconstructed; the text puts 7a below 10 nM, which makes the drop at least 37-fold. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "7a",
+     "after": "7g",
+     "change_quote": "For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second nitrogen at the 3-position. RULE 8c. 'When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c)' maps three positions onto three compounds. The counts balance and the ring names corroborate the order independently of position in the list: quinazoline is the 1,3-diaza ring, quinoxaline the 1,4-diaza ring, and 1,5-naphthyridine carries its second nitrogen at the 5-position, so 3 -> 7g, 4 -> 7f and 5 -> 7c, exactly as printed.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "similar levels of enzyme activities were obtained",
+        "reference_compound": "7a",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "A qualitative statement, not a number; the authors separately place 7g among the compounds with 'Ki values of <10 nM'. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "RULE 8c. 'When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c)' maps three positions onto three compounds. The counts balance and the ring names corroborate the order independently of position in the list: quinazoline is the 1,3-diaza ring, quinoxaline the 1,4-diaza ring, and 1,5-naphthyridine carries its second nitrogen at the 5-position, so 3 -> 7g, 4 -> 7f and 5 -> 7c, exactly as printed."
+    },
+    {
+     "before": "7a",
+     "after": "7f",
+     "change_quote": "For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second nitrogen at the 4-position. RULE 8c. 'When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c)' maps three positions onto three compounds. The counts balance and the ring names corroborate the order independently of position in the list: quinazoline is the 1,3-diaza ring, quinoxaline the 1,4-diaza ring, and 1,5-naphthyridine carries its second nitrogen at the 5-position, so 3 -> 7g, 4 -> 7f and 5 -> 7c, exactly as printed.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "similar levels of enzyme activities were obtained",
+        "reference_compound": "7a",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "As for 7g; 7f is also named among the '<10 nM' compounds. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "RULE 8c. 'When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c)' maps three positions onto three compounds. The counts balance and the ring names corroborate the order independently of position in the list: quinazoline is the 1,3-diaza ring, quinoxaline the 1,4-diaza ring, and 1,5-naphthyridine carries its second nitrogen at the 5-position, so 3 -> 7g, 4 -> 7f and 5 -> 7c, exactly as printed."
+    },
+    {
+     "before": "7a",
+     "after": "7c",
+     "change_quote": "For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... For the remainder of the derivatives shown in Table 1, we maintained the quinoline nitrogen of 7a and systematically added one additional nitrogen at each of the other six positions of the bicyclic ring. When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second nitrogen at the 5-position. RULE 8c. 'When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c)' maps three positions onto three compounds. The counts balance and the ring names corroborate the order independently of position in the list: quinazoline is the 1,3-diaza ring, quinoxaline the 1,4-diaza ring, and 1,5-naphthyridine carries its second nitrogen at the 5-position, so 3 -> 7g, 4 -> 7f and 5 -> 7c, exactly as printed.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "similar levels of enzyme activities were obtained",
+        "reference_compound": "7a",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "As for 7g; 7c is also named among the '<10 nM' compounds. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "RULE 8c. 'When the additional nitrogen was incorporated at the 3, 4, or 5 positions of the quinoline ring system, similar levels of enzyme activities were obtained (i.e., quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c)' maps three positions onto three compounds. The counts balance and the ring names corroborate the order independently of position in the list: quinazoline is the 1,3-diaza ring, quinoxaline the 1,4-diaza ring, and 1,5-naphthyridine carries its second nitrogen at the 5-position, so 3 -> 7g, 4 -> 7f and 5 -> 7c, exactly as printed."
+    },
+    {
+     "before": "7a",
+     "after": "7d",
+     "change_quote": "On the other hand, adding the additional nitrogen to the 7 or 8 positions gave two isomeric naphthyridines (7d and 7e) that exhibited >100-fold drop in enzyme potency compared to 7a.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... On the other hand, adding the additional nitrogen to the 7 or 8 positions gave two isomeric naphthyridines (7d and 7e) that exhibited >100-fold drop in enzyme potency compared to 7a.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second nitrogen at the 7-position. The authors give it a specific structural reading, that the 7-nitrogen sits against the face of Tyr 867.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": ">100-fold drop in enzyme potency compared to 7a",
+        "reference_compound": "7a",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "A censored fold-change ('>100-fold'), quoted for 7d and 7e together. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "mechanism_quote": "In the case of 7d, ... the nitrogen at the 7 position is adjacent to the face of Tyr 867, which is also a less favorable interaction than the CH of 7a.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "'adding the additional nitrogen to the 7 or 8 positions gave two isomeric naphthyridines (7d and 7e)' maps two positions onto two compounds. The counts balance, and the following sentences corroborate the order explicitly rather than by position: 'the N-8 nitrogen of 7e' and 'In the case of 7d, the nitrogen at the 7 position'."
+    },
+    {
+     "before": "7a",
+     "after": "7e",
+     "change_quote": "On the other hand, adding the additional nitrogen to the 7 or 8 positions gave two isomeric naphthyridines (7d and 7e) that exhibited >100-fold drop in enzyme potency compared to 7a.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... On the other hand, adding the additional nitrogen to the 7 or 8 positions gave two isomeric naphthyridines (7d and 7e) that exhibited >100-fold drop in enzyme potency compared to 7a.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second nitrogen at the 8-position, which the authors say would clash with the Glu 880 backbone carbonyl and also removes a favourable aromatic C-H contact to it.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": ">100-fold drop in enzyme potency compared to 7a",
+        "reference_compound": "7a",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "As for 7d; the fold-change is quoted for the pair of naphthyridines together. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "mechanism_quote": "These results demonstrated that having an additional hydrogen bond acceptor at the same side as N1-nitrogen was detrimental to the molecule’s ability to bind to the enzyme. For example, the N-8 nitrogen of 7e would have an unfavorable interaction with the backbone carbonyl of Glu 880. In addition, the aromatic CH at the 8 position of 7a also can form a favorable interaction to the carbonyl of Glu 880, which is lacking in 7e.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "As for 7d: 'the N-8 nitrogen of 7e' names 7e's nitrogen position directly, so the mapping does not rest on list order."
+    },
+    {
+     "before": "7a",
+     "after": "7h",
+     "change_quote": "Similarly cinnoline 7h, which lacks the CH as hydrogen bond donor to Val 882, also showed a 15-fold drop in potency. It is likely that the nitrogen at the 2-position of the cinnoline core causes an unfavorable interaction with the carbonyl of Val 882 and therefore leads to diminished aﬃnity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To test the hypothesis that 6,6-bicyclic heterocycles could serve as replacements for the benzothiazole linker binder, quinoline, isoquinoline, quinoxaline, quinazoline, cinnoline, and naphthyridine analogues of compound 1 were prepared and evaluated. The results are shown in Table 1. ... Similarly cinnoline 7h, which lacks the CH as hydrogen bond donor to Val 882, also showed a 15-fold drop in potency. It is likely that the nitrogen at the 2-position of the cinnoline core causes an unfavorable interaction with the carbonyl of Val 882 and therefore leads to diminished aﬃnity.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The cinnoline, which puts the second nitrogen at the 2-position and so removes the C(2)H that donates to Val 882. The authors give two reasons at once: the lost donor and an unfavourable contact from the new nitrogen.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "also showed a 15-fold drop in potency",
+        "reference_compound": "7a",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "The endpoint is not named in this sentence; it is read as the enzyme potency from the surrounding discussion, which is about Ki values. TABLE 1 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "mechanism_quote": "Similarly cinnoline 7h, which lacks the CH as hydrogen bond donor to Val 882, also showed a 15-fold drop in potency. It is likely that the nitrogen at the 2-position of the cinnoline core causes an unfavorable interaction with the carbonyl of Val 882 and therefore leads to diminished aﬃnity."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_60171__ep3",
+   "objective": {
+    "text": "Narrow the four viable linker-binder scaffolds down to the ones worth optimising.",
+    "quote": "Having identiﬁed four 6,6-heterocyclic systems that showed Ki values of <10 nM (compounds 7a, 7c, 7f, and 7g), we focused on the quinoline and quinoxaline scaﬀolds (7a and 7f) for further optimization based on the following considerations: (1) We found that quinazoline 7g was unstable in weakly acidic conditions such as 0.1% TFA in water. It is likely that the quinazoline ring undergoes hydrate formation, a phenomenon well-known for this type of system.16,17 (2) Modiﬁcations at either the 3- or 4-position of the 6,6-bicyclic systems were more readily accessible from the quinoline and the quinoxaline derivative (7a and 7f) relative to 1,5-naphthyridine analogue (7c). (3) Furthermore, the additional nitrogen at the 5-position of 7c seemed to oﬀer no signiﬁcant advantage over quinoline 7a."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Drop a scaffold that is chemically unstable under weakly acidic conditions, drop one whose extra ring nitrogen brings no measurable benefit, and keep the two whose 3- and 4-positions are the easiest to substitute.",
+    "quote": "Having identiﬁed four 6,6-heterocyclic systems that showed Ki values of <10 nM (compounds 7a, 7c, 7f, and 7g), we focused on the quinoline and quinoxaline scaﬀolds (7a and 7f) for further optimization based on the following considerations: (1) We found that quinazoline 7g was unstable in weakly acidic conditions such as 0.1% TFA in water. It is likely that the quinazoline ring undergoes hydrate formation, a phenomenon well-known for this type of system.16,17 (2) Modiﬁcations at either the 3- or 4-position of the 6,6-bicyclic systems were more readily accessible from the quinoline and the quinoxaline derivative (7a and 7f) relative to 1,5-naphthyridine analogue (7c). (3) Furthermore, the additional nitrogen at the 5-position of 7c seemed to oﬀer no signiﬁcant advantage over quinoline 7a.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "A scaffold prone to hydrate formation under weakly acidic conditions is not carried forward.",
+     "quote": "Having identiﬁed four 6,6-heterocyclic systems that showed Ki values of <10 nM (compounds 7a, 7c, 7f, and 7g), we focused on the quinoline and quinoxaline scaﬀolds (7a and 7f) for further optimization based on the following considerations: (1) We found that quinazoline 7g was unstable in weakly acidic conditions such as 0.1% TFA in water. It is likely that the quinazoline ring undergoes hydrate formation, a phenomenon well-known for this type of system.16,17 (2) Modiﬁcations at either the 3- or 4-position of the 6,6-bicyclic systems were more readily accessible from the quinoline and the quinoxaline derivative (7a and 7f) relative to 1,5-naphthyridine analogue (7c). (3) Furthermore, the additional nitrogen at the 5-position of 7c seemed to oﬀer no signiﬁcant advantage over quinoline 7a."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "A deselection decision about scaffolds that already exist, not a molecular change: no compound was made as a result, so there is no pair. It is recorded because the authors state all three of their reasons for dropping two of the four viable scaffolds, which is the kind of reasoning this task collects and is rarely written down: chemical instability of the quinazoline in 0.1% TFA, easier access to the 3- and 4-positions on the quinoline and quinoxaline, and no advantage from the 1,5-naphthyridine's extra nitrogen. The compounds dropped are 7g and 7c; the ones kept are 7a and 7f.",
+   "note": "decision_type is 'other' because none of the five values fits a scaffold triage; synthetic_feasibility covers only reason (2) of the three."
+  },
+  {
+   "episode_id": "doc_60171__ep4",
+   "objective": {
+    "text": "Raise the cellular potency of the unsubstituted quinoline by substituting its 4-position.",
+    "quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2."
+   },
+   "hypothesis": {
+    "text": "Substituents at the 4-position reach into the ribose pocket, so varying the polarity there should change the physicochemical properties enough to close the gap between enzyme and cellular potency.",
+    "quote": "More importantly, we postulated that it would be possible to modulate the physicochemical properties of such inhibitors by accessing the ribose pocket at either the 3- or 4-position of a 6,6-heterocyclic linker binder group thereby providing a means to improve both the enzyme and cellular potencies (Figure 2C; R-group).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Work through a range of 4-substituents spanning secondary and tertiary amines, saturated rings of increasing bulk, and aromatic rings, varying how polar each one is and measuring both the enzyme and the cellular potency.",
+    "quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The substituent must not carry a tautomerizable N-H proton, which would compete with the ring nitrogen's role as the hydrogen-bond acceptor to Val 882.",
+     "quote": "The methoxyethylamine derivative 16c showed a 35-fold decrease in the enzyme potency relative to 7a. We postulated this loss of potency was due to the presence of a tautomerizable NH proton on the substituent that would diminish the ability of the quinoline nitrogen to serve as a hydrogen bond acceptor."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The hypothesis quote is the authors' own postulate from the Introduction, restated here because it is what motivates this episode; hypothesis_role is design_motivation rather than prior_knowledge_applied because it is their own, made earlier in the same paper. The constraint is strictly post hoc - it was inferred from 16c's loss of potency, not set beforehand - and is recorded as a constraint because the authors then apply it prospectively to the quinoxaline series in ep5. TABLE 2 ARRIVED EMPTY IN THIS PACKET, so of the twelve compounds in this episode only three carry any number at all in the running text.",
+   "pair_changes": [
+    {
+     "before": "7a",
+     "after": "16c",
+     "change_quote": "The methoxyethylamine derivative 16c showed a 35-fold decrease in the enzyme potency relative to 7a. We postulated this loss of potency was due to the presence of a tautomerizable NH proton on the substituent that would diminish the ability of the quinoline nitrogen to serve as a hydrogen bond acceptor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... The methoxyethylamine derivative 16c showed a 35-fold decrease in the enzyme potency relative to 7a. We postulated this loss of potency was due to the presence of a tautomerizable NH proton on the substituent that would diminish the ability of the quinoline nitrogen to serve as a hydrogen bond acceptor.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A methoxyethylamino group at the 4-position. The authors' explanation, that the substituent's N-H can tautomerize with the ring nitrogen and spoil its hydrogen bond, is the hypothesis they later test against the quinoxaline series.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "a 35-fold decrease in the enzyme potency relative to 7a",
+        "reference_compound": "7a",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Only a fold-change is printed. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "mechanism_quote": "The methoxyethylamine derivative 16c showed a 35-fold decrease in the enzyme potency relative to 7a. We postulated this loss of potency was due to the presence of a tautomerizable NH proton on the substituent that would diminish the ability of the quinoline nitrogen to serve as a hydrogen bond acceptor."
+    },
+    {
+     "before": "7a",
+     "after": "16b",
+     "change_quote": "On the other hand, tertiary amines at the 4-position, such as the dimethyl amino analogue 16b, were well tolerated.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A dimethylamino group at the 4-position, i.e. the tertiary amine that cannot tautomerize. The parent is not named in this sentence; it is the series parent 7a named in the episode objective, hence pair_basis stated_series.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "were well tolerated",
+        "reference_compound": "7a",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Purely qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "7a",
+     "after": "16f",
+     "change_quote": "Even bulkier groups were tolerated in the ribose pocket as shown by the single-digit nanomolar enzyme activity from piperidine 16f.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A piperidine at the 4-position; the authors read it as showing that the ribose pocket will take bulk.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": "single-digit nanomolar",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The after value is a verbatim qualifier, not a number ('single-digit nanomolar enzyme activity'), and is recorded as printed rather than converted to a figure. observed_direction is 'unchanged' because 7a was itself below 10 nM; no comparison is actually stated. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "16f",
+     "after": "16g",
+     "change_quote": "More importantly, introducing polar functionalities on the piperidine ring proved to be fruitful in improving the cellular potency. For example, the 4-hydroxylpiperidine analogue 16g was 3-fold more potent in the cellular assay than 16f and the morpholine derivative 16d was 30-fold more potent, with an IC50 of 16 nM. Compound 16d represented the ﬁrst example of a modiﬁed linker binder derivative showing an IC50 < 20 nM in the cellular assay.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... More importantly, introducing polar functionalities on the piperidine ring proved to be fruitful in improving the cellular potency. For example, the 4-hydroxylpiperidine analogue 16g was 3-fold more potent in the cellular assay than 16f and the morpholine derivative 16d was 30-fold more potent, with an IC50 of 16 nM. Compound 16d represented the ﬁrst example of a modiﬁed linker binder derivative showing an IC50 < 20 nM in the cellular assay.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A hydroxyl added to the piperidine ring of 16f. Explicit and directed: the authors name both compounds and the reference.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the 4-hydroxylpiperidine analogue 16g was 3-fold more potent in the cellular assay than 16f",
+        "reference_compound": "16f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "'More potent' is a lower IC50, so the number decreases. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "16f",
+     "after": "16d",
+     "change_quote": "More importantly, introducing polar functionalities on the piperidine ring proved to be fruitful in improving the cellular potency. For example, the 4-hydroxylpiperidine analogue 16g was 3-fold more potent in the cellular assay than 16f and the morpholine derivative 16d was 30-fold more potent, with an IC50 of 16 nM. Compound 16d represented the ﬁrst example of a modiﬁed linker binder derivative showing an IC50 < 20 nM in the cellular assay.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... More importantly, introducing polar functionalities on the piperidine ring proved to be fruitful in improving the cellular potency. For example, the 4-hydroxylpiperidine analogue 16g was 3-fold more potent in the cellular assay than 16f and the morpholine derivative 16d was 30-fold more potent, with an IC50 of 16 nM. Compound 16d represented the ﬁrst example of a modiﬁed linker binder derivative showing an IC50 < 20 nM in the cellular assay.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The piperidine of 16f exchanged for a morpholine, i.e. a ring oxygen in place of the 4-CH2. The authors single this compound out as the first modified linker binder below 20 nM in cells, and it becomes the lead.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the morpholine derivative 16d was 30-fold more potent",
+        "reference_compound": "16f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Quoted in the same sentence as 16g's 3-fold, both against 16f.",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": "16",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The after value is printed in the text; the before value is not, and Table 2 arrived empty, so it is null rather than back-calculated from the 30-fold. objective_met is author_stated against the authors' own threshold, 'the first example of a modified linker binder derivative showing an IC50 < 20 nM in the cellular assay'."
+      }
+     ]
+    },
+    {
+     "before": "16d",
+     "after": "16h",
+     "change_quote": "The piperazine analogues 16h and 16e also showed cellular potencies comparable to that of 16d, indicating that polar groups were preferred in this region.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... The piperazine analogues 16h and 16e also showed cellular potencies comparable to that of 16d, indicating that polar groups were preferred in this region.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "A piperazine in place of the morpholine. A comparison, not a design step: the authors say only that the potencies are comparable, and do not say which was made from or for which.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "also showed cellular potencies comparable to that of 16d",
+        "reference_compound": "16d",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "16d",
+     "after": "16e",
+     "change_quote": "The piperazine analogues 16h and 16e also showed cellular potencies comparable to that of 16d, indicating that polar groups were preferred in this region.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... The piperazine analogues 16h and 16e also showed cellular potencies comparable to that of 16d, indicating that polar groups were preferred in this region.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The second piperazine of the same comparison. 16e is the pyridin-4-ylmethyl piperidine of Scheme 3; it is dropped later on microsomal instability (ep7).",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "also showed cellular potencies comparable to that of 16d",
+        "reference_compound": "16d",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative, quoted for 16h and 16e together. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "16h",
+     "after": "16i",
+     "change_quote": "As lipophilicity increased, as was the case for the N-benzyl piperazine analogue 16i, so did the enzyme-to-cell shift.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "structural_inference",
+     "direction_basis": "undirected_comparison",
+     "note": "An N-benzyl added to the piperazine. THE PARENT IS INFERRED: the authors name only 'the N-benzyl piperazine analogue 16i' and never say what it is to be compared with, so 16h, the unsubstituted piperazine of the preceding sentence, is read as its parent on structural grounds alone. That is why parent_basis is structural_inference and before_inferred is true; the contract forbids treating structural similarity as evidence of design DIRECTION, and none is claimed here.",
+     "outcomes": [
+      {
+       "endpoint": "ratio of U-87 MG cellular IC50 to PI3KR enzyme Ki (enzyme-to-cell shift)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "As lipophilicity increased, as was the case for the N-benzyl piperazine analogue 16i, so did the enzyme-to-cell shift",
+        "reference_compound": "16h",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "The endpoint is a ratio the authors discuss but never tabulate as such, and no value is printed for it. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "16e, the other piperazine named in the preceding sentence, would serve equally well as the parent on the text alone; with Table 2 empty there is no way to tell which piperazine 16i is the N-benzyl version of."
+    },
+    {
+     "before": "16j",
+     "after": "16m",
+     "change_quote": "This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "First step of a stated progression of decreasing substituent lipophilicity across four aromatic 4-substituents. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "incremental improvements in cellular potencies (127 to 4 nM) were observed",
+        "reference_compound": "16j",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The authors print only the two endpoints of the four-compound progression, 127 nM and 4 nM; they are recorded on the 16j -> 16l pair, not here, and this pair carries the progression statement alone.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "'in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l)' names each substituent beside its own label, so the four-step order does not rest on list position at all."
+    },
+    {
+     "before": "16m",
+     "after": "16k",
+     "change_quote": "This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Second step of the same stated progression. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "incremental improvements in cellular potencies",
+        "reference_compound": "16m",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "No value for either member of this step is printed.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "As for 16j -> 16m: each substituent is named beside its label."
+    },
+    {
+     "before": "16k",
+     "after": "16l",
+     "change_quote": "This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Third step of the same stated progression: 3-pyridyl to 4-pyridyl. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "incremental improvements in cellular potencies",
+        "reference_compound": "16k",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "No value for either member of this step is printed; 16l's endpoint value is carried on the 16j -> 16l pair.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "As for the other two steps: each substituent is named beside its label."
+    },
+    {
+     "before": "16j",
+     "after": "16l",
+     "change_quote": "This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To improve the cellular potency of compound 7a, a variety of 4-substituted quinolines were synthesized and evaluated. The results of the PI3KR enzyme and U-87 MG cellular assays are shown in Table 2. ... This trend also held true for aromatic substituents; as the lipophilicity of the substituents decreased in going from phenyl (16j) to 4-dimethylaminophenyl (16m) to 3-pyridyl (16k) and 4-pyridyl (16l), incremental improvements in cellular potencies (127 to 4 nM) were observed.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "The two ENDS of the same four-compound progression, recorded separately because they are the only members the authors give numbers for: phenyl at 127 nM and 4-pyridyl at 4 nM. The intermediate steps are recorded above without values.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": "127",
+       "value_after": "4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "note": "ASSIGNED, NOT PRINTED SIDE BY SIDE: the text gives the range '(127 to 4 nM)' at the end of the progression sentence, so 127 nM belongs to the first compound named (16j, phenyl) and 4 nM to the last (16l, 4-pyridyl). With Table 2 empty there is no independent check on that assignment, which is why the pair is flagged ambiguous. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "The range '127 to 4 nM' could in principle be a span over all four compounds without the endpoints belonging to 16j and 16l specifically, in which case neither value should be attached to a compound at all."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_60171__ep5",
+   "objective": {
+    "text": "Map the structure-activity relationships around a different part of the ribose pocket, reached from the 3-position of the quinoxaline rather than the 4-position of the quinoline.",
+    "quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3."
+   },
+   "hypothesis": {
+    "text": "A substituent N-H at this position cannot tautomerize with the ring nitrogen that makes the crucial Val 882 hydrogen bond, so the penalty seen for a secondary amine on the quinoline should not appear here.",
+    "quote": "When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c. ... As a result, there was little change in potency in going from a secondary amine to a tertiary amine (18f vs 18g) in this series.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Install the same kinds of group as in the quinoline series - secondary and tertiary amines, bulky saturated rings, polar rings and an aromatic ring - at the 3-position, and compare each against the unsubstituted parent and against its quinoline counterpart.",
+    "quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... Similar to the quinoline series, bulkier groups were tolerated in the quinoxaline series as well, as seen by analogues 18h, 18i, and 18j.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The tautomerization hypothesis is the one real prospective prediction in this half of the paper, and it was confirmed: the secondary amine that cost 35-fold on the quinoline gained potency on the quinoxaline. TABLE 3 ARRIVED EMPTY IN THIS PACKET, so of the seventeen quinoxalines in this episode exactly one (18c) carries an absolute number in the running text, and the substituent on each of 18h to 18s is nowhere named outside the empty table. That is also why the 18m/18n/18o to 18p/18q/18d mapping cannot be checked.",
+   "pair_changes": [
+    {
+     "before": "7f",
+     "after": "18f",
+     "change_quote": "When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A methoxyethylamino group at the 3-position of the quinoxaline: the same substituent that cost 35-fold on the quinoline, and here it gained potency. The authors state the contrast in the same sentence.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the enzymatic activity was increased",
+        "reference_compound": "7f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The authors write 'activity was increased', which for a Ki means the NUMBER went down; observed_direction records the number. No value is printed. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "mechanism_quote": "When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c."
+    },
+    {
+     "before": "16c",
+     "after": "18f",
+     "change_quote": "When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The cross-series comparison the authors draw explicitly in the same sentence: the same 4-/3-substituent on a quinoline versus on a quinoxaline. A comparison, not a design step, since neither was made from the other.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c",
+        "reference_compound": "16c",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative; neither compound's Ki is printed. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "mechanism_quote": "When the 3 position of quinoxaline 7f was substituted by a methoxyethylamine (18f), the enzymatic activity was increased in contrast to the observed decrease in the corresponding quinoline analogue 16c."
+    },
+    {
+     "before": "18f",
+     "after": "18g",
+     "change_quote": "As a result, there was little change in potency in going from a secondary amine to a tertiary amine (18f vs 18g) in this series.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... As a result, there was little change in potency in going from a secondary amine to a tertiary amine (18f vs 18g) in this series.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Secondary amine to tertiary amine at the 3-position - the change that mattered on the quinoline and, as the hypothesis predicted, did not matter here.",
+     "outcomes": [
+      {
+       "endpoint": "PI3KR (p110 alpha) inhibition Ki",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "there was little change in potency in going from a secondary amine to a tertiary amine (18f vs 18g)",
+        "reference_compound": "18f",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18g",
+     "change_quote": "In addition, both 18f and 18g showed more than a 25-fold improvement in the cellular potencies compared to the parent quinoxaline 7f.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... In addition, both 18f and 18g showed more than a 25-fold improvement in the cellular potencies compared to the parent quinoxaline 7f.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The same tertiary amine measured against the unsubstituted parent, which is where the >25-fold cellular gain is quoted.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "both 18f and 18g showed more than a 25-fold improvement in the cellular potencies compared to the parent quinoxaline 7f",
+        "reference_compound": "7f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "A censored fold-change quoted for 18f and 18g together. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18h",
+     "change_quote": "Similar to the quinoline series, bulkier groups were tolerated in the quinoxaline series as well, as seen by analogues 18h, 18i, and 18j.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A bulkier 3-substituent. The substituent itself is named nowhere in paper_text - it lives only in Table 3's structure column, which arrived empty - so what the change actually is cannot be stated. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "bulkier groups were tolerated in the quinoxaline series as well",
+        "reference_compound": "7f",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative; the authors add that these analogues showed relatively large enzyme-to-cell shifts. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "mechanism_quote": "However, these analogues also showed relatively large enzyme-to-cell shifts, which may be attributed to the compounds’ overall increased lipophilicity."
+    },
+    {
+     "before": "7f",
+     "after": "18i",
+     "change_quote": "Similar to the quinoline series, bulkier groups were tolerated in the quinoxaline series as well, as seen by analogues 18h, 18i, and 18j.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "As 18h: the substituent is not named outside the empty Table 3. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "bulkier groups were tolerated in the quinoxaline series as well",
+        "reference_compound": "7f",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "mechanism_quote": "However, these analogues also showed relatively large enzyme-to-cell shifts, which may be attributed to the compounds’ overall increased lipophilicity."
+    },
+    {
+     "before": "7f",
+     "after": "18j",
+     "change_quote": "Similar to the quinoline series, bulkier groups were tolerated in the quinoxaline series as well, as seen by analogues 18h, 18i, and 18j.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "As 18h: the substituent is not named outside the empty Table 3. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "bulkier groups were tolerated in the quinoxaline series as well",
+        "reference_compound": "7f",
+        "direction": "unchanged"
+       },
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ],
+     "mechanism_quote": "However, these analogues also showed relatively large enzyme-to-cell shifts, which may be attributed to the compounds’ overall increased lipophilicity."
+    },
+    {
+     "before": "7f",
+     "after": "18k",
+     "change_quote": "Introducing polar functionalities in this area improved cellular potency, as shown by analogues 18k and 18l.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A polar 3-substituent, unnamed outside the empty Table 3. 18k is dropped later for poor oral exposure (ep7). TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "Introducing polar functionalities in this area improved cellular potency",
+        "reference_compound": "7f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18l",
+     "change_quote": "Introducing polar functionalities in this area improved cellular potency, as shown by analogues 18k and 18l.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second polar 3-substituent of the same statement. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "Introducing polar functionalities in this area improved cellular potency",
+        "reference_compound": "7f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "18h",
+     "after": "18s",
+     "change_quote": "Surprisingly, the 3-piperidine derivative 18s showed a signiﬁcant loss in cellular activity compared to 18h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... Surprisingly, the 3-piperidine derivative 18s showed a signiﬁcant loss in cellular activity compared to 18h.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A free piperidine at the 3-position versus the bulkier group of 18h. The authors flag the result as surprising, which makes it a negative result worth keeping.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the 3-piperidine derivative 18s showed a significant loss in cellular activity compared to 18h",
+        "reference_compound": "18h",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18c",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A dimethylamino group at the 3-position: the quinoxaline counterpart of quinoline 16b, and the only compound in this episode with an absolute number in the text.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": "44",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The after value is printed in the text. The before value is not, and Table 3 arrived empty, so it is null. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here."
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18m",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "One of three highly lipophilic cyclic amines at the 3-position; which ring is not stated outside the empty Table 3. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "ratio of U-87 MG cellular IC50 to PI3KR enzyme Ki (enzyme-to-cell shift)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines",
+        "reference_compound": "7f",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Qualitative, and about the enzyme-to-cell shift rather than the cellular IC50 itself. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18n",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second of the three lipophilic cyclic amines. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "ratio of U-87 MG cellular IC50 to PI3KR enzyme Ki (enzyme-to-cell shift)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "larger cell shifts with highly lipophilic substituents",
+        "reference_compound": "7f",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "7f",
+     "after": "18o",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The third of the three lipophilic cyclic amines. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+     "outcomes": [
+      {
+       "endpoint": "ratio of U-87 MG cellular IC50 to PI3KR enzyme Ki (enzyme-to-cell shift)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "larger cell shifts with highly lipophilic substituents",
+        "reference_compound": "7f",
+        "direction": "increase"
+       },
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "18m",
+     "after": "18p",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o. ... When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A heteroatom introduced into the lipophilic cyclic amine. RULE 8c, UNCORROBORATED. 'When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d' maps the three lipophilic cyclic amines of the previous sentence (18m, 18n, 18o) onto three heteroatom-containing analogues (18p, 18q, 18d). The counts balance at three against three, but NOTHING IN THE PACKET CORROBORATES THE ORDER: neither sentence names any of the six substituents, and Table 3, which carries the structures, arrived empty. The mapping below is positional only and may be wrong in any permutation.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the cellular potencies were improved",
+        "reference_compound": "18m",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "NONE AVAILABLE. Neither sentence names a substituent, and Table 3 arrived empty; the mapping rests on list order alone.",
+     "ambiguous": true,
+     "alternative": "Any of 18q or 18d could be the heteroatom analogue of 18m instead; the three-against-three mapping is positional only. A second reader could equally record all three as 7f -> 18p, 7f -> 18q and 7f -> 18d and claim no parent among the lipophilic amines at all."
+    },
+    {
+     "before": "18n",
+     "after": "18q",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o. ... When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second member of the same uncorroborated mapping. RULE 8c, UNCORROBORATED. 'When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d' maps the three lipophilic cyclic amines of the previous sentence (18m, 18n, 18o) onto three heteroatom-containing analogues (18p, 18q, 18d). The counts balance at three against three, but NOTHING IN THE PACKET CORROBORATES THE ORDER: neither sentence names any of the six substituents, and Table 3, which carries the structures, arrived empty. The mapping below is positional only and may be wrong in any permutation.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the cellular potencies were improved",
+        "reference_compound": "18n",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "NONE AVAILABLE; see the 18m -> 18p pair.",
+     "ambiguous": true,
+     "alternative": "As for 18m -> 18p: the pairing is positional only."
+    },
+    {
+     "before": "18o",
+     "after": "18d",
+     "change_quote": "While dimethylamine at the 3-position in the quinoxaline core was well tolerated (18c; U-87 MG cellular IC50 = 44 nM), larger cell shifts with highly lipophilic substituents tended to be associated with compounds bearing cyclic amines, such as 18m, 18n, and 18o. ... When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The third member of the same uncorroborated mapping. 18d goes on to be the best quinoxaline in the paper and the one modelled into the crystal structure in ep6. RULE 8c, UNCORROBORATED. 'When heteroatoms were introduced to these groups, the cellular potencies were improved, as shown with analogues 18p, 18q, and 18d' maps the three lipophilic cyclic amines of the previous sentence (18m, 18n, 18o) onto three heteroatom-containing analogues (18p, 18q, 18d). The counts balance at three against three, but NOTHING IN THE PACKET CORROBORATES THE ORDER: neither sentence names any of the six substituents, and Table 3, which carries the structures, arrived empty. The mapping below is positional only and may be wrong in any permutation.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "the cellular potencies were improved",
+        "reference_compound": "18o",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "NONE AVAILABLE; see the 18m -> 18p pair. 18d is independently known from the Results to carry a morpholine ('The morpholine ring in 16d occupies the ribose pocket ... the morpholine ring extends toward the solvent front'), which makes a heteroatom-containing ring consistent with the claim, but says nothing about WHICH lipophilic amine it replaced.",
+     "ambiguous": true,
+     "alternative": "As for 18m -> 18p: the pairing is positional only."
+    },
+    {
+     "before": "7f",
+     "after": "18e",
+     "change_quote": "The 4-pyridyl derivative 18e also showed good activity in the cellular assay.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3. ... The 4-pyridyl derivative 18e also showed good activity in the cellular assay.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A 4-pyridyl at the 3-position, the quinoxaline counterpart of quinoline 16l; made by Suzuki coupling rather than amine displacement.",
+     "outcomes": [
+      {
+       "endpoint": "U-87 MG cellular IC50 for inhibition of AKT (Ser 473) phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "fold_change": {
+        "as_printed": "also showed good activity in the cellular assay",
+        "reference_compound": "7f",
+        "direction": "decrease"
+       },
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Qualitative. TABLE 2 AND TABLE 3 ARRIVED EMPTY IN THIS PACKET, so the only numbers available for this pair are the ones the authors printed in the running text; the enzyme Ki and cellular IC50 the table would have supplied are not recoverable here.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "18r",
+     "after": "18s",
+     "change_quote": "Deprotection of the Boc-protected piperidine derivative 18r with triﬂuoroacetic acid (TFA) provided the corresponding piperidine 18s.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "With the success in the 4-substituted quinoline series, we turned our attention to 3-substituted quinoxalines to probe the 4738 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Table 1. Enzyme and Cellular Assay Results of Various 6,6-Bicyclic Heterocyclic Derivativesa Scheme 2. Synthesis of Intermediates 6c, 6d, and 6f a a Reagents and conditions: (a) 3-chloroperoxybenzoic acid, DCM, room temperature; (b) POCl3, 100 °C; (c) NBS, CCl4, reﬂux; (d) KCN, MeOH, room temperature; (e) HBr, AcOH, 0 °C; (f) Pd/C, KOH, H2, room temperature; (g) NaNO2, triﬂuoromethanesulfonic acid, DMF, room temperature; (h) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C. structure activity relationships around a diﬀerent area of the ribose pocket. The results are shown in Table 3.",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A synthetic step, not a design one: Boc removal from the protected piperidine. Recorded with relationship_type synthetic_relationship so it is not read as an SAR change. 18r is in compound_labels_mined only.",
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_60171__ep6",
+   "objective": {
+    "text": "Find out why the 3-substituted quinoxalines are so much less sensitive to what is put on them than the 4-substituted quinolines.",
+    "quote": "In general, the cellular potency in the 3-substituted quinoxaline series was less sensitive to substitution than in the case of the 4-substituted quinoline series. This observation may be rationalized in that substituents in the 3-position of the quinoxalines project away from the binding pocket and more toward the solvent front than do groups on the 4-position of the quinolines. ... To examine this in more detail, we obtained an X-ray crystal structure of quinoline 16d bound to PI3Kγ protein (Figure 3A). The binding mode of 16d was similar to the benzothiazole compound 1. As was observed in the crystal structure of benzothiazole compound 1 (illustrated in Figure 1), the quinoline nitrogen forms a hydrogen bond with the Val 882 backbone NH and a water molecule is bridged between the Asp 841 carboxylate, the Tyr 867 hydroxyl group, and the nitrogen on the center pyridine ring. The morpholine ring in 16d occupies the ribose pocket (the space above the quinoline ring) that was unoccupied in the crystal structure of compound 1."
+   },
+   "hypothesis": {
+    "text": "Groups at the quinoxaline 3-position point away from the binding pocket and out toward the solvent front, whereas groups at the quinoline 4-position sit in the ribose pocket, so only the latter are under structural pressure.",
+    "quote": "The quinoxaline compound 18d was modeled into the X-ray structure of the enzyme (Figure 3B). The space-ﬁlling model on the right shows that the morpholine ring extends toward the solvent front rather than into the ribose pocket. This is consistent with the observation that the cellular potency in the 3 substituted quinoxalines series was less sensitive to substitution than the corresponding quinoline analogues. ... In general, the cellular potency in the 3-substituted quinoxaline series was less sensitive to substitution than in the case of the 4-substituted quinoline series. This observation may be rationalized in that substituents in the 3-position of the quinoxalines project away from the binding pocket and more toward the solvent front than do groups on the 4-position of the quinolines.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "intent_class is author_interpretation: the structure was solved to explain an SAR trend already in hand, not to design anything. The evidence is mixed in kind and the distinction matters - 16d was crystallised with PI3Kgamma, while 18d was only MODELLED into that structure, so the quinoxaline half of the argument is a model and not an experimental structure. basis is recorded as experimental_structure because the structure that anchors the comparison is real; the modelling is stated here rather than hidden.",
+   "pair_changes": [
+    {
+     "before": "16d",
+     "after": "18d",
+     "change_quote": "To examine this in more detail, we obtained an X-ray crystal structure of quinoline 16d bound to PI3Kγ protein (Figure 3A). The binding mode of 16d was similar to the benzothiazole compound 1. As was observed in the crystal structure of benzothiazole compound 1 (illustrated in Figure 1), the quinoline nitrogen forms a hydrogen bond with the Val 882 backbone NH and a water molecule is bridged between the Asp 841 carboxylate, the Tyr 867 hydroxyl group, and the nitrogen on the center pyridine ring. The morpholine ring in 16d occupies the ribose pocket (the space above the quinoline ring) that was unoccupied in the crystal structure of compound 1. ... The quinoxaline compound 18d was modeled into the X-ray structure of the enzyme (Figure 3B). The space-ﬁlling model on the right shows that the morpholine ring extends toward the solvent front rather than into the ribose pocket. This is consistent with the observation that the cellular potency in the 3 substituted quinoxalines series was less sensitive to substitution than the corresponding quinoline analogues.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In general, the cellular potency in the 3-substituted quinoxaline series was less sensitive to substitution than in the case of the 4-substituted quinoline series. This observation may be rationalized in that substituents in the 3-position of the quinoxalines project away from the binding pocket and more toward the solvent front than do groups on the 4-position of the quinolines.",
+     "before_inferred": false,
+     "mechanism_quote": "The quinoxaline compound 18d was modeled into the X-ray structure of the enzyme (Figure 3B). The space-ﬁlling model on the right shows that the morpholine ring extends toward the solvent front rather than into the ribose pocket. This is consistent with the observation that the cellular potency in the 3 substituted quinoxalines series was less sensitive to substitution than the corresponding quinoline analogues.",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "The two compounds carry the same morpholine on different cores, which is what makes them the right comparison for the question; neither was made from the other, so the direction is undirected. The outcomes are the isoform panel of Table 4, which DID survive in this packet.",
+     "outcomes": [
+      {
+       "endpoint": "PI3K alpha IC50",
+       "value_before": "4.6 ± 3",
+       "value_after": "3.1 ± 0.2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "PI3K IC50 (nM), R",
+       "note": "The paper prints the alpha isoform column header as 'R'."
+      },
+      {
+       "endpoint": "PI3K beta IC50",
+       "value_before": "13 ± 10",
+       "value_after": "15 ± 12",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "PI3K IC50 (nM), beta",
+       "note": "13 +/- 10 versus 15 +/- 12: the two overlap entirely within their quoted errors, so the recorded direction is not meaningful."
+      },
+      {
+       "endpoint": "PI3K gamma IC50",
+       "value_before": "8.1 ± 3",
+       "value_after": "2.4 ± 0.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "PI3K IC50 (nM), gamma"
+      },
+      {
+       "endpoint": "PI3K delta IC50",
+       "value_before": "4.3 ± 2",
+       "value_after": "4.4 ± 0.4",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "PI3K IC50 (nM), delta",
+       "note": "4.3 +/- 2 versus 4.4 +/- 0.4."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_60171__ep7",
+   "objective": {
+    "text": "Pick, from the compounds that reached the cellular potency threshold, the ones worth taking into animals, and then one to test for efficacy.",
+    "quote": "The SAR investigations described above enabled the identiﬁcation of several potent PI3K/mTOR dual inhibitors with IC50 4739 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Scheme 3. Synthesis of Compounds with 4-Substituted Quinolinesa a Reagents and conditions: (a) amine, DMF or DMSO, 90\u0001120 °C; (b) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C; (c) PdCl2dppf, potassium or sodium carbonate, 1,4-dioxane, water, 90\u0001100 °C; (d) For 16j: phenylboronic acid, FibreCat, sodium carbonate, 1,4-dioxane, water, 120 °C; for 16k\u000116m: aryl boronic acid or aryl boronic ester, dichlorobis(t-butylphenylphosphine)palladium, potassium acetate, nbutanol, water, 100 °C. a The inhibition of PI3KR activity was determined using a modiﬁed in vitro AlphaScreen assay with human p110R enzyme. Cellular IC50 values were determined by AKT(Ser 473) phosphorylation assay using U-87 MG cells. b The results are reported as average ( SD. The results without SD are from a single measurement. values of e20 nM in the U-87 MG cellular assay (16d, 16e, 16k, 16l, 18d, 18k, and 18q).18 The in vitro proﬁles of these derivatives are reported in Table 4. ... All but one compound, 16e, showed good stability in rat and human liver microsomes, and therefore, they were evaluated in rat in vivo pharmacokinetic studies."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Filter in stages: require a cellular IC50 at or below the stated threshold, then liver-microsome stability in both species before dosing rats, then acceptable rat pharmacokinetics before the mouse pharmacodynamic model, and only then a xenograft study.",
+    "quote": "All but one compound, 16e, showed good stability in rat and human liver microsomes, and therefore, they were evaluated in rat in vivo pharmacokinetic studies. ... Compounds with acceptable pharmokinetic properties (16d, 16k, 16l, 18d, and 18q) were tested in a mouse liver pharmacodynamic (PD) model in which the inhibition of HGF induced AKT (Ser 473) phosphorylation was measured.20 All compounds were dosed orally at 0.3, 1, and 3 mg/kg, and after 3 or 4 h, the mice were injected with 12 μg of hepatocyte growth factor (HGF) to activate PI3K-dependent AKT phosphorylation in the liver. The levels of AKT (Ser 473) phosphorylation were determined ﬁve minutes post HGF administration by a quantitative electrochemiluminescence immunoassay.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "A compound must inhibit the target in cells at or below 20 nM to enter the panel.",
+     "quote": "The SAR investigations described above enabled the identiﬁcation of several potent PI3K/mTOR dual inhibitors with IC50 4739 dx.doi.org/10.1021/jm200386s |J. Med. Chem. 2011, 54, 4735–4751 Scheme 3. Synthesis of Compounds with 4-Substituted Quinolinesa a Reagents and conditions: (a) amine, DMF or DMSO, 90\u0001120 °C; (b) PdCl2dppf, bis(pinacolato)diborane, potassium acetate, 1,4-dioxane, 120 °C; (c) PdCl2dppf, potassium or sodium carbonate, 1,4-dioxane, water, 90\u0001100 °C; (d) For 16j: phenylboronic acid, FibreCat, sodium carbonate, 1,4-dioxane, water, 120 °C; for 16k\u000116m: aryl boronic acid or aryl boronic ester, dichlorobis(t-butylphenylphosphine)palladium, potassium acetate, nbutanol, water, 100 °C. a The inhibition of PI3KR activity was determined using a modiﬁed in vitro AlphaScreen assay with human p110R enzyme. Cellular IC50 values were determined by AKT(Ser 473) phosphorylation assay using U-87 MG cells. b The results are reported as average ( SD. The results without SD are from a single measurement. values of e20 nM in the U-87 MG cellular assay (16d, 16e, 16k, 16l, 18d, 18k, and 18q).18 The in vitro proﬁles of these derivatives are reported in Table 4."
+    },
+    {
+     "text": "A compound unstable in rat and human liver microsomes is not dosed in vivo.",
+     "quote": "All but one compound, 16e, showed good stability in rat and human liver microsomes, and therefore, they were evaluated in rat in vivo pharmacokinetic studies."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "A progression cascade applied to compounds that already exist: nothing was made or modified, so there is no pair to record. It is kept because the authors state each gate and each compound that failed it, which is design-programme reasoning of exactly the kind the leading rule says not to invent from outcomes - here it is stated outright. The gates: seven compounds at or below 20 nM in cells (16d, 16e, 16k, 16l, 18d, 18k, 18q); 16e dropped on microsomal stability (>399 and 247 uL/min/mg in rat and human, Table 5); 18k dropped before the pharmacodynamic model, with 16% bioavailability and an AUC of 271 ng*h/mL against 10750-29560 for the others (Table 5); five compounds into the mouse liver model (16d, 16k, 16l, 18d, 18q); 16d alone into the U-87 MG xenograft.",
+   "note": "CHARACTER DAMAGE QUOTED AS PRINTED: the objective quote contains 'IC50 values of e20 nM', where the letter e is the packet's rendering of the <= sign; the true reading is 'IC50 values of <=20 nM', which is what the constraint text states. The same substitution appears in the quote behind the seven-compound list. This is not the en-dash-as-e range artifact of rule 9c-ter, so no value_suspect flag is set; it is a comparison operator, not a range. A DISCREPANCY INSIDE THE PACKET, recorded and not repaired: the prose names 18k among the seven compounds at or below 20 nM in cells, and Table 5 reports pharmacokinetics for 18k, but the Table 4 in vitro panel instead has a row for 18l, which the prose never includes in that list. One of the two labels is wrong in the published paper or in the extraction, and nothing in the packet settles which; the pairs in ep5 record 18k and 18l only as the two polar analogues the prose names together, which is all the text supports. 16d's own efficacy data are quoted in the Results but are not recorded as pair outcomes because this episode holds no pair: at 3 mg/kg orally it inhibited AKT (Ser 473) phosphorylation 96% at 1 h, 72% at 6 h and 29% at 24 h, and in the PTEN-null xenograft it suppressed growth 62% at 10 mg/kg daily, with regression at 10 mg/kg twice daily or 30 mg/kg daily."
+  }
+ ],
+ "paper_note": "An Amgen PI3K/mTOR dual-inhibitor paper whose design reasoning is unusually explicit: a named metabolic liability in the lead, a crystal structure analysed BEFORE any analogue was designed, a stated prospective hypothesis about the linker binder and the ribose pocket, a systematic one-nitrogen-at-a-time scan around a bicyclic ring with a structural reason given for each result, a scaffold triage with all three reasons written down, a second prospective hypothesis about tautomerization that was tested across two series and confirmed, and a staged progression cascade naming every compound that failed each gate. THE PACKET'S CENTRAL DEFECT IS THAT TABLES 1, 2 AND 3 ARE EMPTY. Those three tables carry the PI3KR Ki and the U-87 MG cellular IC50 for all 38 compounds in the paper, and they are the paper's entire SAR dataset. In both `tables` and `tables_original` they contain only their shared footnote and text from the facing column; not one data row survived, and the repair pass classified Table 1 as 'collapsed' and Tables 2 and 3 as 'fragment' without recovering anything. The consequence runs through every episode: of the roughly forty pairs recorded here, only five carry an absolute number on either side (3's Ki of 12.9 nM, 7b's 375 nM, 16d's cellular 16 nM, 18c's 44 nM and the 127-to-4 nM range across the aromatic quinolines), and the rest carry a verbatim fold-change or a bare qualifier. Tables 4, 5 and 6 DID survive with their data rows intact, so the isoform panel, the pharmacokinetics and the pharmacodynamics are usable; they cover seven compounds, not 38. A second consequence is structural: the substituent on each of 18h, 18i, 18j, 18k, 18l, 18m, 18n, 18o, 18p, 18q and 18s is named nowhere in paper_text, because it lived only in Table 3's structure column. Eleven pairs are therefore recorded with a parent, a direction and an outcome but no statement of what the change actually was, and the three-against-three mapping the authors assert between the lipophilic cyclic amines and their heteroatom analogues cannot be corroborated at all - it is recorded as assignment_by_order with order_corroboration 'NONE AVAILABLE' and flagged ambiguous. Two further things are recorded rather than repaired: 1 -> 2 is a metabolic deacetylation and is deliberately NOT recorded as a pair_change (see ep0's no_change_reason), and the prose's list of compounds at or below 20 nM names 18k while Table 4's panel has a row for 18l, a discrepancy nothing in the packet settles (see ep7's note). QUOTES: line-break hyphenation has been rejoined and newlines replaced by single spaces; the packet's fi/fl ligatures and en dashes are reproduced as printed. The packet renders PI3K-alpha as 'PI3KR' and the alpha isoform column of Table 4 as 'R' throughout - a systematic character substitution left in place by the repair pass - and both are quoted as printed with the true reading stated in the notes. Several spans needed splitting with ' ... ' because running heads, DOI footers, scheme captions and a 'Downloaded from pubs.acs.org' watermark are interleaved mid-sentence in paper_text."
+}

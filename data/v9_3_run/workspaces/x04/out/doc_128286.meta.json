@@ -1,0 +1,17 @@
+{
+  "first_attempt_passed": true,
+  "first_attempt_errors": [],
+  "n_attempts": 1,
+  "contract_questions": [
+    "When every reasoning level of an episode is null - rule 10b's 'molecular comparison with no stated design intention' - the contract gives no guidance on what `intent_pair_link` should be, because there is no reasoning for the pair to be linked to. I used `explicit` (ep2) on the grounds that the one sentence that constitutes the episode does explicitly relate the compounds, and set intent_class to author_interpretation so a reader can see it is retrospective. `unsupported` would read as 'the paper gives no basis', which is false here. A paid extractor will hit this on any SAR-only paper and will have nobody to ask; one line in rule 3 would settle it.",
+    "`basis` has no value for a design argument built from physical-organic reasoning about the molecule itself. Here the hypothesis comes from comparing Eudistomin Y1 with a known fluorophore (Norharman) - not an experimental structure, not a computational model, and not SAR data. I used `unclear` and explained it in the episode note, but `unclear` loses the information that there IS a stated, specific basis. A fifth value such as `literature_or_physicochemical` would capture it.",
+    "Rule 9's `desired_direction` is defined as 'what the objective wanted'. When a pair's outcome is on an endpoint the episode's objective says nothing about (here: antiproliferative IC50 recorded under a fluorescence objective), the honest answer is that there is no desired direction. The field is optional so I omitted it and set objective_met null, but the contract does not say whether such an outcome should be recorded at all. I recorded it, because the measured consequence of each pair seems worth holding."
+  ],
+  "packet_defects": [
+    "Table 1 was reconstructed with only its first numeric column (MDA-MB-231). The other four cell lines (SGC-7901, HepG-2, LS-180, A549) have values in paper_text but their column header block is printed AFTER the data rows, so column identity for those four rests on reading order alone. Cost: no pair lost, but four fifths of the paper's outcome data was not safely attributable and was left unrecorded.",
+    "Table 1's R2 column (the N-9 substituent) is empty for H1h, H1i, H1k, H1l and H3h because the group is a drawn structure. Recovered from the Experimental section's IUPAC names instead; no pair lost.",
+    "A Table 1 fragment (the column header block plus the whole H1l row) is spliced into the middle of a running sentence in section 2.3, so the sentence reporting the fluorescence result had to be quoted as two spans joined by ' ... '. No pair lost."
+  ],
+  "paper_note_summary": "3 episodes, 8 pairs. Three further SAR statements compare SETS of compounds (H1g-H1l vs H1a-H1f etc.) rather than pairs and their members are mostly absent from compound_labels; no directed pairs recorded for them (rule 4e row 4). H3h's parent H2h is not in compound_labels.",
+  "time_minutes": 34
+}

@@ -1,0 +1,402 @@
+{
+ "paper": "doc_128286",
+ "episodes": [
+  {
+   "episode_id": "doc_128286__ep0",
+   "objective": {
+    "text": "Give Eudistomin Y analogs fluorescence, so that their subcellular localization and mode of action can be visualised.",
+    "quote": "we predicted that fluorescent Eudistomin Y analogs could provide insights to reveal their subcellular localization and modes of action, thereby eventually improving the development of cancer therapeutics"
+   },
+   "hypothesis": {
+    "text": "The authors propose that the compounds are non-fluorescent probably because an intramolecular hydrogen bond from the hydrogen at N-9 to the carbonyl at C-1 suppresses the electron-donating (push) effect of N-9, and they predicted that removing that obstacle would recover it.",
+    "quote": "The non-fluorescent characteristic of Eudistomin Y is probably because the formed hydrogen bond between hydrogen at N-9 and the carbonyl group at C-1 completely decreases the push electronic effect of 9-N. ... We predicted that N-alkylation at N-9 could tackle this obstacle to obtain the fluorescent characteristics in Eudistomin Y derivatives.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "Pairs lost to the label floor, per rule 6. The paper reports 31 derivatives in three transformations with explicitly named parents - H1 -> H1a–H1l (12), H2 -> H2a–H2k (11) and H2b–H2i -> H3b–H3i (8, debenzylation) - all of them directed and all of them covered by this stated objective. compound_labels holds only H1h, H1i, H1k, H1l and H2a of the products, and compound_labels_mined is empty, so 8 + 10 = 18 N-alkylation conversions cannot be recorded; the whole debenzylation set of 8 is also lost, because H3h is the only C-14-OH product in the label set and its parent H2h is not. 26 directed conversions lost in total, none of them for want of evidence in the paper.",
+   "note": "Strategy is left null deliberately: the only structural approach the authors state (substituting at N-9) is the same proposition as the hypothesis - block the N-9 donor - and recording it twice would be a restatement, not a second level. Hedges preserved: \"is probably because\", \"We predicted\".",
+   "pair_changes": [
+    {
+     "before": "H1",
+     "after": "H1h",
+     "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(3-methylbenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (H1h)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "in this study, we prepared a novel series of Eudistomin Y fluorescent analogs using N-alkylation to form the electron donor at N-9 based on the special structure of Eudistomin Y1",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "66.1 ± 5.9",
+       "value_after": "56.5 ± 7.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "Antiproliferative potency was not the objective of this decision (fluorescence was), so objective_met is null here. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      }
+     ],
+     "note": "The parent is named explicitly in the Experimental (\"NaH ... was added to a solution of H1 (or H2) ... to yield H1a–H1l and H2a–H2k\"); the member is named inside the range in the Results, so change_quote joins that sentence to the compound’s own Experimental IUPAC name, which fixes which substituent this product carries. No order mapping is involved: there is a single parent and each product’s structure comes from its own Experimental entry."
+    },
+    {
+     "before": "H1",
+     "after": "H1i",
+     "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(3-fluorobenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (H1i)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "in this study, we prepared a novel series of Eudistomin Y fluorescent analogs using N-alkylation to form the electron donor at N-9 based on the special structure of Eudistomin Y1",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "66.1 ± 5.9",
+       "value_after": "33.5 ± 0.5",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "Antiproliferative potency was not the objective of this decision (fluorescence was), so objective_met is null here. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      }
+     ],
+     "note": "The parent is named explicitly in the Experimental (\"NaH ... was added to a solution of H1 (or H2) ... to yield H1a–H1l and H2a–H2k\"); the member is named inside the range in the Results, so change_quote joins that sentence to the compound’s own Experimental IUPAC name, which fixes which substituent this product carries. No order mapping is involved: there is a single parent and each product’s structure comes from its own Experimental entry."
+    },
+    {
+     "before": "H1",
+     "after": "H1k",
+     "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(4-methoxybenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl) methanone (H1k)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "in this study, we prepared a novel series of Eudistomin Y fluorescent analogs using N-alkylation to form the electron donor at N-9 based on the special structure of Eudistomin Y1",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "66.1 ± 5.9",
+       "value_after": "20.5 ± 2.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "Antiproliferative potency was not the objective of this decision (fluorescence was), so objective_met is null here. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      },
+      {
+       "endpoint": "fluorescence under UVA irradiation (365 nm)",
+       "value_before": "not fluorescent",
+       "value_after": "fluorescent",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The authors state \"both H1k and H1l showed fluorescence under UVA irradiation (365 nm) but not the Eudistomin Y1\"; the explicit comparator there is Y1, and H1 is described separately as one of \"two non-fluorescent Eudistomin Y analogs H1 and H2\", which is what makes the before value \"not fluorescent\"."
+      }
+     ],
+     "note": "The parent is named explicitly in the Experimental (\"NaH ... was added to a solution of H1 (or H2) ... to yield H1a–H1l and H2a–H2k\"); the member is named inside the range in the Results, so change_quote joins that sentence to the compound’s own Experimental IUPAC name, which fixes which substituent this product carries. No order mapping is involved: there is a single parent and each product’s structure comes from its own Experimental entry."
+    },
+    {
+     "before": "H1",
+     "after": "H1l",
+     "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(4-nitrobenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (H1l)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "in this study, we prepared a novel series of Eudistomin Y fluorescent analogs using N-alkylation to form the electron donor at N-9 based on the special structure of Eudistomin Y1",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "66.1 ± 5.9",
+       "value_after": "31.4 ± 1.7",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "Antiproliferative potency was not the objective of this decision (fluorescence was), so objective_met is null here. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      },
+      {
+       "endpoint": "fluorescence under UVA irradiation (365 nm)",
+       "value_before": "not fluorescent",
+       "value_after": "fluorescent",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The authors state \"both H1k and H1l showed fluorescence under UVA irradiation (365 nm) but not the Eudistomin Y1\"; the explicit comparator there is Y1, and H1 is described separately as one of \"two non-fluorescent Eudistomin Y analogs H1 and H2\", which is what makes the before value \"not fluorescent\"."
+      }
+     ],
+     "note": "The parent is named explicitly in the Experimental (\"NaH ... was added to a solution of H1 (or H2) ... to yield H1a–H1l and H2a–H2k\"); the member is named inside the range in the Results, so change_quote joins that sentence to the compound’s own Experimental IUPAC name, which fixes which substituent this product carries. No order mapping is involved: there is a single parent and each product’s structure comes from its own Experimental entry."
+    },
+    {
+     "before": "H2",
+     "after": "H2a",
+     "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (4-(benzyloxy)phenyl)(9-methyl-9H-pyrido[3,4-b]indol-1-yl) methanone (H2a)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "in this study, we prepared a novel series of Eudistomin Y fluorescent analogs using N-alkylation to form the electron donor at N-9 based on the special structure of Eudistomin Y1",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "11.2 ± 1.5",
+       "value_after": "19.8 ± 1.5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "Antiproliferative potency was not the objective of this decision (fluorescence was), so objective_met is null here. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      }
+     ],
+     "note": "The parent is named explicitly in the Experimental (\"NaH ... was added to a solution of H1 (or H2) ... to yield H1a–H1l and H2a–H2k\"); the member is named inside the range in the Results, so change_quote joins that sentence to the compound’s own Experimental IUPAC name, which fixes which substituent this product carries. No order mapping is involved: there is a single parent and each product’s structure comes from its own Experimental entry."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_128286__ep1",
+   "objective": {
+    "text": "Determine whether making the substituent at N-9 electron-rich promotes the electron-donor activity of 9-N and thereby increases the fluorescence.",
+    "quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property, a pair of potential fluorescent Eudistomin Y analogs H1k and H1l, wherein the N-alkyl groups are electron-rich 4-methoxybenzyl group and electron-deficient 4-nitrobenzyl group, respectively, were selected to evaluate the fluorescent properties."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Compare two analogues of the same parent that differ only in whether the substituent at that nitrogen is electron-rich or electron-deficient.",
+    "quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property, a pair of potential fluorescent Eudistomin Y analogs H1k and H1l, wherein the N-alkyl groups are electron-rich 4-methoxybenzyl group and electron-deficient 4-nitrobenzyl group, respectively, were selected to evaluate the fluorescent properties.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "A probe of the electronic hypothesis stated in ep0, run on two analogues that already existed - \"were selected to evaluate the fluorescent properties\" - rather than on compounds made for it. Hypothesis is null here because the mechanistic claim it would carry is ep0’s and is recorded there; repeating it would be a restatement.",
+   "pair_changes": [
+    {
+     "before": "H1l",
+     "after": "H1k",
+     "change_quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property, a pair of potential fluorescent Eudistomin Y analogs H1k and H1l, wherein the N-alkyl groups are electron-rich 4-methoxybenzyl group and electron-deficient 4-nitrobenzyl group, respectively, were selected to evaluate the fluorescent properties.",
+     "mechanism_quote": "N-alkylation at N-9 could recover the activity of 9-N on pushing the electronic effect",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property, a pair of potential fluorescent Eudistomin Y analogs H1k and H1l, wherein the N-alkyl groups are electron-rich 4-methoxybenzyl group and electron-deficient 4-nitrobenzyl group, respectively, were selected to evaluate the fluorescent properties.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Balanced 2:2 - two compounds (\"H1k and H1l\") against two groups (\"electron-rich 4-methoxybenzyl group and electron-deficient 4-nitrobenzyl group, respectively\"). Corroborated by the Experimental section, where H1k is the 4-methoxybenzyl compound and H1l the 4-nitrobenzyl compound, so the printed order holds.",
+     "ambiguous": true,
+     "alternative": "The reverse direction (H1k -> H1l) is an equally good reading: the authors present the two as \"a pair\" with no parent, and I put the electron-deficient member first only because their conclusion runs towards the electron-rich one.",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "fluorescence intensity in MeCN (1.5 μM)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "No numbers are given for the intensities: \"However, H1k showed much stronger fluorescence than H1l, which indicated that N-alkylation at N-9 with the ... electron-rich group could increase its fluorescence.\" Both compounds share similar excitation (~300 nm) and emission (455-465 nm) peaks, so the difference is in intensity only."
+      },
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "31.4 ± 1.7",
+       "value_after": "20.5 ± 2.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "Antiproliferative potency was not this decision’s objective. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      }
+     ],
+     "note": "Both compounds are named in the one sentence that also states the electronic difference, so pair_basis is explicit. The sentence is a two-sided \"respectively\" list and is counted as such."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_128286__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "no_change_reason": "No reasoning level is populated. The authors state no objective, hypothesis or strategy for the C-14 variation: H1 and H2 are introduced as \"key intermediates ... obtained by one-pot synthesis from commercial aromatic ketones and tryptamine\", and the only statement about C-14 is retrospective - \"Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1)\". Writing that association up as a design hypothesis is what the leading rule forbids, so it stays in the pair notes and in the outcome instead.",
+   "note": "Y1 is the design parent by the authors’ own words (\"the parental compound Y1\", \"the original Eudistomin Y1\"), although it is not the synthetic precursor of either compound. The C-14 groups look to have been set by the commercial ketones available, but the authors do not say so, so decision_type is exploratory_sar rather than synthetic_feasibility.",
+   "pair_changes": [
+    {
+     "before": "Y1",
+     "after": "H1",
+     "change_quote": "Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "128.9 ± 1.6",
+       "value_after": "66.1 ± 5.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "The authors’ reading of these two numbers is \"the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1)\" - an association they state causally, recorded here at that strength and attributed to them. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      }
+     ],
+     "note": "Table 1 fixes the change: Y1 R1 = OH, H1 R1 = H, H2 R1 = OBn, with R2 = H throughout. The quoted sentence is the only one that relates these compounds and it carries its outcome with it; there is no outcome-free sentence to use instead. \"H1–H2 vs Y1\" is two compounds against one, not a range."
+    },
+    {
+     "before": "Y1",
+     "after": "H2",
+     "change_quote": "Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MDA-MB-231 antiproliferative IC50 (MTT, 72 h)",
+       "value_before": "128.9 ± 1.6",
+       "value_after": "11.2 ± 1.5",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "In vitro antiproliferative activity (IC50, μM), first column MDA-MB-231",
+       "note": "The authors’ reading of these two numbers is \"the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1)\" - an association they state causally, recorded here at that strength and attributed to them. Only the MDA-MB-231 column is recorded. The packet’s Table 1 object kept just that one of the five cell-line columns (the caption still says \"against five cancer cell lines\"), and in paper_text the five values per compound arrive as an unlabelled vertical run whose column order (MDA-MB-231, SGC-7901, HepG-2, LS-180, A549) comes from a header fragment printed on a later page and does NOT match the order in which the prose introduces the cell lines. I did not assign the other four."
+      }
+     ],
+     "note": "Table 1 fixes the change: Y1 R1 = OH, H1 R1 = H, H2 R1 = OBn, with R2 = H throughout. The quoted sentence is the only one that relates these compounds and it carries its outcome with it; there is no outcome-free sentence to use instead. \"H1–H2 vs Y1\" is two compounds against one, not a range."
+    }
+   ]
+  }
+ ],
+ "paper_note": "A natural-product probe paper: the design decision is about FLUORESCENCE (ep0, ep1), not about potency, and the potency discussion is almost entirely retrospective SAR. Three statements that look like design reasoning are not: \"the increased lipophilicity at C-14 increased the antiproliferative activity\", the N-9 aromatic-versus-non-aromatic ranking, and its reversal for the bulky C-14 group are all conclusions drawn from Table 1, so no episode claims them as intentions. The N-9/C-14 ranking sentences cite H1g–H1l vs H1a–H1f, H3g–H3i vs H3c–H3f and H2–H2a vs H2b–H2k; almost none of those compounds are in compound_labels, so no pair could be recorded for them either. The choice of H1k for the subcellular work (\"Therefore, H1k the most potent antiproliferative activity and stronger fluorescence was selected for subcellular target studies\") is a decision about which compound to study, not a molecular design decision, so it is not recorded as an episode. Packet notes: (1) Table 1 survives with only 1 of its 5 cell-line columns, and the other four columns’ values sit in paper_text as an unlabelled vertical run; see the outcome notes. (2) The prose and the table disagree on one value: \"The IC50 values of derivative H1k ... were 20.5 ± 2.6 μM, 2.1 ± 0.7 μM, 9.6 ± 1.6 μM, 2.9 ± 0.9 μM, and 14.8 ± 2.2 μM, respectively\" while the Table 1 row for H1k reads 12.1 ± 0.7 for the second cell line. I recorded neither, since both lie outside the one column I used. (3) The repair flagged four \"mM\" occurrences as possibly a dropped micro sign; they are not - the packet carries 27 intact micro signs, and all four are the autophagy inhibitor 3-MA at 2 mM, a normal millimolar concentration. (4) H1l is a label whose last character is a lower-case L; in several places the text prints it next to H1i and H1k, and it would be easy to mis-read as H11 or H1I."
+}

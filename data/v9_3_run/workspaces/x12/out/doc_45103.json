@@ -1,0 +1,867 @@
+{
+ "paper": "doc_45103",
+ "paper_note": "PACKET DEFECT, and the limiting one: Tables 1 and 2 - the two tables that hold every enzyme Ki and cell EC50 in this paper, for all 38 compounds - did not survive. Neither appears as a table object at all; their captions turn up as lines of running text inside the rebuilt Table 2 and Table 4 objects, and tables_original carries only Tables 3 and 4, so the brief's instruction to fall back on tables_original had nothing to offer. Tables 3 and 4 (the mouse and multispecies pharmacokinetics) DID survive with their data and their footnote units, and are the source of every number in this submission. Consequences: 21 pairs are recorded with directions but no values, and eight further conversions could not be directed at all because the parent's identity rests on the missing tables (the azetidines 11/12/2a/13, the reduced-basicity compound 20, the quaternary-ethyl compounds 21 and 22, and the 6-substituted benzimidazoles 23/24/25). Those are itemised in the notes on ep1 and ep2. One further observation about this paper rather than the packet: its central structural change - the quaternary methyl - carries NO stated design reasoning. The authors say twice that the potency gain was not predicted ('Remarkably and quite unexpected', 'quite to our surprise'), so ep0 is recorded with all three reasoning levels null and intent_pair_link `unsupported` on all nine pairs. That is the paper's own position, not a gap in the extraction. compound_labels also contains two cytotoxic partner agents, Cyclophosphamide and TMZ, which are combination partners in the efficacy models and not analogues, so they appear in no pair; and '3a, ABT-888' is held both as that combined label and as the mined label '3a', which is the spelling the paper uses and the one recorded here.",
+ "episodes": [
+  {
+   "episode_id": "doc_45103__ep0",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "no_change_reason": "Pairs ARE recorded, but every reasoning level is null, and that is the finding. The authors state what they made - 'a methyl substituent has been introduced at the point of attachment of a cyclic amine to the benzimidazole ring system' - and then state outright that the consequence was not predicted: 'Remarkably and quite unexpected, this modiﬁcation resulted in a signiﬁcant improvement in enzyme and cellular potency' and 'quite to our surprise'. Writing an objective or a hypothesis here would be exactly the retrospective rationalisation the leading rule forbids, so intent_pair_link is `unsupported` on every pair: the paper offers no basis for attaching a design reason to these comparisons.",
+   "note": "Table 1 ('Comparison of Methyl and Des-methyl Analogues'), which holds all eighteen compounds' Ki and EC50 values, survives in the packet as its caption alone - it appears as a row of text inside the rebuilt Table 2 object and nowhere else - and tables_original does not carry it at all. The pairs are recoverable because the a/b naming convention is stated in prose; the numbers are not. The PARP-2 'respectively' list was counted: 'all had similar Ki values (i.e., 11, 5, 2, 2, 4, and 2 nM for 2b, 3a, 4a, 6a, 23, and 26, respectively)' is six values against six labels, balanced, giving 2b = 11, 3a = 5, 4a = 2, 6a = 2, 23 = 4 and 26 = 2 nM; it is not recorded as an outcome on any pair because it names only one side of each pair (2b but not 2a, 3a but not 3b), and a one-sided value is not a change. The 3a value agrees with the separately stated '3a was equally potent against the related enzyme PARP-2 (Ki = 5 nM)'.",
+   "pair_changes": [
+    {
+     "before": "2b",
+     "after": "2a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... The azetidine analogues 11, 12, 2a, and 13",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper says only that 'the difference in enzyme potency is relatively small' for most examples; 'unchanged' is the closest available reading and no number survives. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "naming_convention": "Table 1's suffix convention: the same numeral with suffix 'a' carries the quaternary methyl and with suffix 'b' lacks it - 'Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b)'. Members pair by shared numeral, not by list order, so no order assignment is involved. Table 1 itself did not survive in the packet; the convention is established by this sentence in the running text."
+    },
+    {
+     "before": "3b",
+     "after": "3a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... individual enantiomers (14, 3a, 4a)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper says only that 'the difference in enzyme potency is relatively small' for most examples; 'unchanged' is the closest available reading and no number survives. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "naming_convention": "Table 1's suffix convention: the same numeral with suffix 'a' carries the quaternary methyl and with suffix 'b' lacks it - 'Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b)'. Members pair by shared numeral, not by list order, so no order assignment is involved. Table 1 itself did not survive in the packet; the convention is established by this sentence in the running text.",
+     "ambiguous": true,
+     "alternative": "3a and 4a are enantiomers of one another, so a second reader could record the 3b->3a and 4b->4a comparisons as one stereochemically undifferentiated pair rather than two."
+    },
+    {
+     "before": "4b",
+     "after": "4a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... In many examples, the difference in enzyme potency is relatively small, although there are a few examples (i.e., 4a/b, 8a/b, 9a/ b) where the differences are more profound",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper puts this numeral among 'a few examples (i.e., 4a/b, 8a/b, 9a/ b) where the differences are more profound'; the direction (methyl analogue more potent, so a lower Ki) is taken from 'this modiﬁcation resulted in a signiﬁcant improvement in enzyme and cellular potency'. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "pair_basis is explicit because this numeral is one of the three the paper names as an a/b pair in its own right ('4a/b, 8a/b, 9a/ b'); the a/b naming convention gives the same mapping.",
+     "ambiguous": true,
+     "alternative": "3a and 4a are enantiomers of one another, so a second reader could record the 3b->3a and 4b->4a comparisons as one stereochemically undifferentiated pair rather than two."
+    },
+    {
+     "before": "5b",
+     "after": "5a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... N-Methyl analogue 5a",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper says only that 'the difference in enzyme potency is relatively small' for most examples; 'unchanged' is the closest available reading and no number survives. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "naming_convention": "Table 1's suffix convention: the same numeral with suffix 'a' carries the quaternary methyl and with suffix 'b' lacks it - 'Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b)'. Members pair by shared numeral, not by list order, so no order assignment is involved. Table 1 itself did not survive in the packet; the convention is established by this sentence in the running text."
+    },
+    {
+     "before": "6b",
+     "after": "6a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... The unsubstituted 3-pyrrolidine analogue 6a",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper says only that 'the difference in enzyme potency is relatively small' for most examples; 'unchanged' is the closest available reading and no number survives. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "naming_convention": "Table 1's suffix convention: the same numeral with suffix 'a' carries the quaternary methyl and with suffix 'b' lacks it - 'Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b)'. Members pair by shared numeral, not by list order, so no order assignment is involved. Table 1 itself did not survive in the packet; the convention is established by this sentence in the running text."
+    },
+    {
+     "before": "7b",
+     "after": "7a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper says only that 'the difference in enzyme potency is relatively small' for most examples; 'unchanged' is the closest available reading and no number survives. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "naming_convention": "Table 1's suffix convention: the same numeral with suffix 'a' carries the quaternary methyl and with suffix 'b' lacks it - 'Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b)'. Members pair by shared numeral, not by list order, so no order assignment is involved. Table 1 itself did not survive in the packet; the convention is established by this sentence in the running text."
+    },
+    {
+     "before": "8b",
+     "after": "8a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... In many examples, the difference in enzyme potency is relatively small, although there are a few examples (i.e., 4a/b, 8a/b, 9a/ b) where the differences are more profound",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper puts this numeral among 'a few examples (i.e., 4a/b, 8a/b, 9a/ b) where the differences are more profound'; the direction (methyl analogue more potent, so a lower Ki) is taken from 'this modiﬁcation resulted in a signiﬁcant improvement in enzyme and cellular potency'. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "pair_basis is explicit because this numeral is one of the three the paper names as an a/b pair in its own right ('4a/b, 8a/b, 9a/ b'); the a/b naming convention gives the same mapping."
+    },
+    {
+     "before": "9b",
+     "after": "9a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... In many examples, the difference in enzyme potency is relatively small, although there are a few examples (i.e., 4a/b, 8a/b, 9a/ b) where the differences are more profound",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper puts this numeral among 'a few examples (i.e., 4a/b, 8a/b, 9a/ b) where the differences are more profound'; the direction (methyl analogue more potent, so a lower Ki) is taken from 'this modiﬁcation resulted in a signiﬁcant improvement in enzyme and cellular potency'. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "pair_basis is explicit because this numeral is one of the three the paper names as an a/b pair in its own right ('4a/b, 8a/b, 9a/ b'); the a/b naming convention gives the same mapping."
+    },
+    {
+     "before": "10b",
+     "after": "10a",
+     "change_quote": "Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b) ... Unalkylated 4-azepine analogue 10a",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "fold_change": "2-13 times more potent than the corresponding des-methyl analogues",
+       "source": "prose",
+       "note": "the fold range is given for the whole set of methyl/des-methyl pairs, not per pair. EC50 is the named endpoint, so 'more potent' is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper says only that 'the difference in enzyme potency is relatively small' for most examples; 'unchanged' is the closest available reading and no number survives. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "naming_convention": "Table 1's suffix convention: the same numeral with suffix 'a' carries the quaternary methyl and with suffix 'b' lacks it - 'Table 1 shows a comparison of several diverse analogues with the quaternary methyl group present (2a-10a) or absent (2b-10b)'. Members pair by shared numeral, not by list order, so no order assignment is involved. Table 1 itself did not survive in the packet; the convention is established by this sentence in the running text."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45103__ep1",
+   "objective": {
+    "text": "Optimize potency and other pharmaceutical properties within this class of PARP-1 inhibitors.",
+    "quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties"
+   },
+   "hypothesis": {
+    "text": "A basic amine in this class gives good cellular potency and reasonable pharmacokinetic properties - a finding the authors carry over from their earlier series.",
+    "quote": "We also demonstrated the advantages of incorporating a basic amine into this class of molecules for good cellular potency and reasonable pharmacokinetic properties",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "WHAT WAS LOST, and why. Table 2 ('SAR of Quaternary Analogues') holds compounds 11-28 and did not survive in the packet - its caption appears as a line of text inside the rebuilt Table 4 object and tables_original has no Table 2 at all. Four further comparisons the authors do relate could not be directed as a result, because the label-to-structure assignment the table would have given is unavailable: (i) the azetidines - the paper says 13 is an N-alkylated 3-azetidine and that 11 and 2a are unalkylated, but never says WHICH of 11 and 2a is the 3-azetidine, so 13's parent cannot be pinned down; (ii) 12, 'introducing larger groups at N-2 of 2-azetidine analogues', whose parent is likewise one of 11/2a; (iii) 20, 'reducing the basicity of the cyclic amine as in 20', with no parent named; (iv) 21 and 22, 'introduction of slightly larger alkyl substituents at the quaternary center (i.e., ethyl in 21 and 22)', whose parents would be two different methyl analogues, neither named. Rule 4e's fourth row and the rule 9b prohibition on numbering and structural similarity as evidence of direction both say not to manufacture these, so they are recorded here and not as pairs - five conversions lost to a missing table.",
+   "pair_changes": [
+    {
+     "before": "14",
+     "after": "5a",
+     "change_quote": "N-Methyl analogue 5a demonstrated similar potencies to 14",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'N-Methyl analogue 5a demonstrated similar potencies to 14'. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      },
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'demonstrated similar potencies to 14'; the paper says 'potencies' in the plural and does not separate enzyme from cell. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "14 is the unalkylated 2-pyrrolidine analogue and 5a its N-methyl; the paper names both in one sentence.",
+     "ambiguous": true,
+     "alternative": "14, 3a and 4a are all described as 'unalkylated 2-pyrrolidine analogues' and 3a/4a are enantiomers, so 14 is probably the racemate; the paper never says so, and if 14 is instead a single stereoisomer the pair 14 -> 5a also carries a stereochemical change."
+    },
+    {
+     "before": "14",
+     "after": "15",
+     "change_quote": "N-Methyl analogue 5a demonstrated similar potencies to 14 ... larger substituents such as isopropyl and cyclobutyl (15, 16) showed a moderate drop-off in enzyme potency",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'larger substituents such as isopropyl and cyclobutyl (15, 16) showed a moderate drop-off in enzyme potency'. Ki is the named endpoint, so a loss of potency is an increase in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "nothing in the packet to check the order against: Table 2 did not survive, and the paper's Experimental Section carries only assay and tumour-model methods - the per-compound characterisation is in the Supporting Information, which is not part of the packet. Recorded as a finding, per rule 8c.",
+     "ambiguous": true,
+     "alternative": "'larger substituents' reads most naturally as larger than the N-methyl of 5a, so the comparator for 15 and 16 could be 5a rather than the unalkylated 14."
+    },
+    {
+     "before": "14",
+     "after": "16",
+     "change_quote": "N-Methyl analogue 5a demonstrated similar potencies to 14 ... larger substituents such as isopropyl and cyclobutyl (15, 16) showed a moderate drop-off in enzyme potency",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme Ki",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'larger substituents such as isopropyl and cyclobutyl (15, 16) showed a moderate drop-off in enzyme potency'. Ki is the named endpoint, so a loss of potency is an increase in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "nothing in the packet to check the order against: Table 2 did not survive, and the paper's Experimental Section carries only assay and tumour-model methods - the per-compound characterisation is in the Supporting Information, which is not part of the packet. Recorded as a finding, per rule 8c.",
+     "ambiguous": true,
+     "alternative": "'larger substituents' reads most naturally as larger than the N-methyl of 5a, so the comparator for 15 and 16 could be 5a rather than the unalkylated 14."
+    },
+    {
+     "before": "6a",
+     "after": "17",
+     "change_quote": "The unsubstituted 3-pyrrolidine analogue 6a ... N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19) showed a signiﬁcant improvement in cellular potency'. EC50 is the named endpoint, so greater potency is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "6a is named as 'The unsubstituted 3-pyrrolidine analogue' in the preceding sentence, which is why pair_basis is stated_series and not explicit. The paper names two of the four N-substituents ('benzyl and phenethyl') against four labels, so it does not map substituent to label; no order assignment is made and none is needed for the pair itself."
+    },
+    {
+     "before": "6a",
+     "after": "7a",
+     "change_quote": "The unsubstituted 3-pyrrolidine analogue 6a ... N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19) showed a signiﬁcant improvement in cellular potency'. EC50 is the named endpoint, so greater potency is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "7a also appears in ep0 as the methyl member of the 7a/7b pair; the two episodes record different changes on the same compound."
+    },
+    {
+     "before": "6a",
+     "after": "18",
+     "change_quote": "The unsubstituted 3-pyrrolidine analogue 6a ... N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19) showed a signiﬁcant improvement in cellular potency'. EC50 is the named endpoint, so greater potency is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ]
+    },
+    {
+     "before": "6a",
+     "after": "19",
+     "change_quote": "The unsubstituted 3-pyrrolidine analogue 6a ... N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'N-Alkylation of the 3-pyrrolidine (i.e., 17, 7a, 18, 19) showed a signiﬁcant improvement in cellular potency'. EC50 is the named endpoint, so greater potency is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ]
+    },
+    {
+     "before": "8a",
+     "after": "9a",
+     "change_quote": "unalkylated 8a showing excellent enzyme and cell potency and the alkylated analogue 9a demonstrating a slight drop-off in potency",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "potency (the paper does not separate enzyme from cellular here)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "the paper says only 'the alkylated analogue 9a demonstrating a slight drop-off in potency'. The endpoint named is potency itself rather than a measurement, because the paper names neither Ki nor EC50 for this comparison and neither table survived; observed_direction is therefore the direction of potency, not of a number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "One sentence names both 8a and 9a and the change (unalkylated versus alkylated 2-piperidine)."
+    },
+    {
+     "before": "26",
+     "after": "27",
+     "change_quote": "the unalkylated 4-piperidine analogue 26 showed good enzyme potency but very poor cellular potency ... N-alkylation of the 4-piperidine (i.e, 27) restored good cellular potency",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'N-alkylation of the 4-piperidine (i.e, 27) restored good cellular potency'. EC50 is the named endpoint, so greater potency is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "26 is named as 'the unalkylated 4-piperidine analogue' in the preceding sentence. Note the paper prints 'i.e,' without the second period; quoted as printed."
+    },
+    {
+     "before": "10a",
+     "after": "28",
+     "change_quote": "Unalkylated 4-azepine analogue 10a ... while N-alkylation (i.e., 28)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the basis of these results, we undertook a more detailed exploration of this class of PARP-1 inhibitors in order to optimize potency as well as other pharmaceutical properties",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "C41 whole-cell EC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'while N-alkylation (i.e., 28) moderately improved cellular potency'; the word 'improved' is kept out of change_quote and recorded here. EC50 is the named endpoint, so greater potency is a decrease in the number. Tables 1 and 2 - the enzyme Ki and cell EC50 data for this whole series - reached the packet as captions only, with no rows, so no value is available and only the prose's direction is recorded."
+      }
+     ],
+     "note": "One sentence names both 10a and 28 and the change (N-alkylation of the 4-azepine). 10a also appears in ep0 as the methyl member of 10a/10b."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45103__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Small substituents are generally well tolerated at the 6-position of the benzimidazole ring, which the authors report as consistent with their X-ray crystallography data.",
+    "quote": "Consistent with X-ray crystallography data, small substituents were generally well tolerated at the 6-position of the benzimi- dazole ring, with 6-ﬂuoro analogue 23 and 6-chloro analogue 24 demonstrating good potency",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "hypothesis_role could be prior_knowledge_applied rather than post_hoc_explanation: the X-ray data pre-dates this work, so 'Consistent with X-ray crystallography data' may be reporting a design input rather than an after-the-fact agreement. The paper's wording does not decide it.",
+   "no_change_reason": "No directed pair. The paper relates 23, 24 and 25 to each other as 6-fluoro, 6-chloro and 6-trifluoromethyl analogues, but never names the compound they are substituted analogues OF - the 6-unsubstituted parent is not identified anywhere in the running text, and Table 2, which would have shown it, is absent from the packet. Rule 4e's fourth row and rule 9b's prohibition on structural similarity as evidence of direction both apply, so the episode is preserved and no parent is manufactured. Three further conversions lost.",
+   "note": "23's mouse pharmacokinetics DID survive, in Table 3 (%F 100, T1/2 0.5 h, AUC 1.5, Cmax 1.0), and 23's PARP-2 Ki of 4 nM is in the respectively list in the running text; neither can be attached to a pair without a parent. 25 is the counter-example: 'showed essentially no enzyme or cellular activity'.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_45103__ep3",
+   "objective": {
+    "text": "Differentiate between a number of similarly potent compounds on their pharmacokinetics, and carry forward the one with the better oral bioavailability and exposure.",
+    "quote": "To aid in the differentiation of a signiﬁcant number of potent compounds, the pharmacokinetics of several analogues were proﬁled in CD1 mice (Table 3) ... Because of its superior oral bioavailability and exposure, R-enantiomer 3a was identiﬁed for further charac- terization"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "isolation_or_resolution",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "3a and 4a are enantiomers, so neither is a parent of the other; the pair could as well be recorded with before and after swapped, or not directed at all. It is recorded 4a -> 3a only because 3a is the one the authors selected.",
+   "note": "Tables 3 and 4 are the only tables in this packet that survived with their data, and they are the source of every number below. Rule 1b applies to this pair as a degree-of-freedom collapse: with one stereocentre, naming the objective at all leaves exactly one product, and no wording fixes that - the contract says to record it and leave the filtering downstream. The paper also states the enantiomers are not differentiated on target potency ('This lack of enzyme potency differences between enantiomers is supported by X-ray crystallography studies of 3a and 4a'), so the whole decision rests on pharmacokinetics.",
+   "pair_changes": [
+    {
+     "before": "4a",
+     "after": "3a",
+     "change_quote": "enantiomers 3a and 4a were chosen for further pharmacokinetic assessment in Sprague-Dawley rats, beagle dogs, and cynomolgus monkeys (Table 4)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Because of its superior oral bioavailability and exposure, R-enantiomer 3a was identiﬁed for further charac- terization",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "isolation_or_resolution",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "oral bioavailability (%F), mouse",
+       "observed_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "value_before": "66",
+       "value_after": "92",
+       "units": "%",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "%F",
+       "note": "Table 3 gives the same mouse values for 3a and 4a."
+      },
+      {
+       "endpoint": "AUC (po), mouse",
+       "observed_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "value_before": "1.1",
+       "value_after": "2.2",
+       "units": "µg-h/mL",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "AUC (po)c"
+      },
+      {
+       "endpoint": "Cmax (po), mouse",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "0.8",
+       "value_after": "1.6",
+       "units": "µg/mL",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "Cmax (po)d"
+      },
+      {
+       "endpoint": "oral bioavailability (%F), rat",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "72",
+       "value_after": "61",
+       "units": "%",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "%F",
+       "note": "the rat is the one species in which the selected enantiomer is the less bioavailable of the two; recorded because a result that runs against the decision is still data."
+      },
+      {
+       "endpoint": "oral bioavailability (%F), dog",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "48",
+       "value_after": "72",
+       "units": "%",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "%F"
+      },
+      {
+       "endpoint": "oral bioavailability (%F), monkey",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "39",
+       "value_after": "56",
+       "units": "%",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "%F"
+      },
+      {
+       "endpoint": "plasma clearance (CL), mouse",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "6.2",
+       "value_after": "4.1",
+       "units": "L/h/kg",
+       "desired_direction": "decrease",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "CLf"
+      }
+     ],
+     "note": "Units are taken from Table 4's own footnotes (a mg/kg, b h, c µg-h/mL, d µg/mL, e L/kg, f L/h/kg), which did survive. The micro sign is present in the packet, so rule 9c-bis does not apply here."
+    }
+   ]
+  }
+ ]
+}

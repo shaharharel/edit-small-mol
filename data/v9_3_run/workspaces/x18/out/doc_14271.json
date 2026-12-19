@@ -1,0 +1,87 @@
+{
+  "paper": "doc_14271",
+  "paper_note": "Antiulcer Agents 6 is a 3D-QSAR methodology paper (CoMFA and HASL) on a training set assembled from the group's own earlier papers, not a design paper. The compounds were made in refs 1-4 ('The syntheses of several of the compounds investigated in this report (Table 1) have been described previously: 1-5 and 17;1 6, 9, 10, 13, and 21;2 16;3 and 7, 8, 11, 12, 14, and 15.4'); only 18, 19 and 20 have experimental procedures here, and no design reason is given for any of the three. All biological data in Table 2 are likewise taken from elsewhere ('a Data obtained from ref 6. b Data obtained from refs 1-4.'). The paper's own stated purpose is methodological and explicitly not design ('these approaches were not the objective of this study'), and its design-relevant output is a pharmacophore description - sterically favoured regions near the 2-, 3- and 8-positions and a disfavoured region near the 7-position of the imidazo[1,2-a]pyridine ring of 15 - from which NO compound is proposed. I therefore did not open a synthesis_status=proposed episode for the pharmacophore: the authors draw no design conclusion from it and inventing one would be the retrospective rationalisation rule 10b forbids. The two design decisions that ARE stated are both one-sentence summaries of the preceding papers in the series, and both are recorded below. tables_original was the better evidence for Table 2: the repaired Table 2 came back 'collapsed' while the original holds one clean row per compound, so all Table 2 values below are read from tables_original (consistent with the paper_text rendering).",
+  "episodes": [
+    {
+      "episode_id": "doc_14271__ep0",
+      "objective": {
+        "text": "Establish which conformation of this series is the one responsible for antiulcer activity, by relating the series' conformational characteristics to that activity.",
+        "quote": "Definition of the interrelationship between the con- formational characteristics of this series and their antiulcer activity, examined using a variety of experi- mental and theoretical methods, has led to the synthesis of rigid analogues which suggested a bioactive confor- mation for 1."
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {
+        "text": "Reduce the conformational freedom of the analogue, so that the conformation it can present is restricted.",
+        "quote": "has led to the synthesis of rigid analogues",
+        "distinct_from_above": true
+      },
+      "constraints": [],
+      "intent_class": "author_stated_intent",
+      "basis": "model",
+      "source_remove": "firsthand",
+      "decision_type": "mechanistic_probe",
+      "relationship_type": "design_analogue",
+      "parent_basis": "stated_series_parent",
+      "direction_basis": "contextual_progression",
+      "synthesis_status": "synthesized",
+      "ambiguous": false,
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "15",
+          "change_quote": "has led to the synthesis of rigid analogues which suggested a bioactive confor- mation for 1. ... the most potent, in vitro and in vivo, and constrained analogue, 15",
+          "mechanism_quote": null,
+          "pair_evidence": "series_member",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "A second reader could decline this pair on the ground that the paper never says in so many words that 15 is one of the rigid analogues of 1 - it calls 15 'constrained' and calls 1 'the prototype of this series', and the two statements are four pages apart.",
+          "note": "The tie is strong but assembled from three places, which is why intent_pair_link is series_context and not explicit: (a) 1 is named as 'the prototype of this series'; (b) 15 is repeatedly 'the most potent, in vitro and in vivo, and constrained analogue'; (c) the Chemistry section assigns 15's synthesis to reference 4 ('and 7, 8, 11, 12, 14, and 15.4'), which is the conformational paper this episode's objective quote is citing. IMPORTANT LIMITATION: Table 1 gives Y, R2, R3 and R8 for every compound EXCEPT 15, whose row is empty - 15 does not fit the substituent template because it is the conformationally constrained analogue. The actual structural change from 1 to 15 is therefore not recoverable from this packet at all, and no experimental IUPAC name for 15 is given either (its synthesis is in ref 4). I have recorded the change at the only level the paper states it, 'rigid'/'constrained', and flagged the gap rather than guess at a ring closure."
+          ,
+          "outcomes": [
+            {"endpoint": "purified H+/K+-ATPase IC50", "value_before": "1.59 ± 0.4", "value_after": "0.092 ± 0.021", "units": "µmol/L",
+             "observed_direction": "decrease", "desired_direction": null, "objective_met": null,
+             "source": "table", "table_id": "Table 2", "column": "purified H+/K+-ATPase IC50, µmol/L",
+             "note": "Read from tables_original Table 2 (the repaired Table 2 is classified 'collapsed'). The episode's objective is to identify the bioactive conformation, not to raise potency, so desired_direction and objective_met are null rather than inferred from the endpoint - rule 9c forbids taking desired_direction from the endpoint itself. Footnote a: these in vitro data were obtained from ref 6, not measured here."},
+            {"endpoint": "gastric gland H+/K+-ATPase IC50", "value_before": "0.065 ± 0.012", "value_after": "0.064 ± 0.002", "units": "µmol/L",
+             "observed_direction": "unchanged", "desired_direction": null, "objective_met": null,
+             "source": "table", "table_id": "Table 2", "column": "gastric gland H+/K+-ATPase IC50, µmol/L",
+             "note": "The two numbers differ by 0.001 µmol/L, far inside the stated standard errors (±0.012 and ±0.002), and the paper's own pIC50gland column gives both as +7.19. I recorded 'unchanged' on that basis; a reader applying rule 9c strictly to the printed digits would write 'decrease', and both values are given above so the call can be reversed downstream."},
+            {"endpoint": "ED50iv, histamine-stimulated Heidenhain pouch dog", "value_before": "0.09 (0.01-1.19)", "value_after": "0.06 (0.02-0.14)", "units": "mg/kg",
+             "observed_direction": "decrease", "desired_direction": null, "objective_met": null,
+             "source": "table", "table_id": "Table 2", "column": "ED50iv, mg/kg, F = 0.05",
+             "note": "Footnote b: in vivo data obtained from refs 1-4. The column header prints as 'F ) 0.05' in tables_original; the packet repair log records this close-paren-as-equals substitution, and paper_text shows it as 'F = 0.05'."}
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_14271__ep1",
+      "objective": {
+        "text": "Find a successor to 1 as an antiulcer agent, by relating structure jointly to antiulcer activity and to toxicology rather than to activity alone.",
+        "quote": "In addition, an extensive investigation initiated to define the interrelationship between structure, antiulcer activity, and toxicology data3 derived from a series of compounds chosen from our structure-activity studies to identify a successor to 1 has also been described."
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {"text": null, "quote": null},
+      "constraints": [],
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "decision_type": "property_optimization",
+      "relationship_type": "unclear",
+      "parent_basis": "stated_series_parent",
+      "direction_basis": "unknown",
+      "synthesis_status": "synthesized",
+      "ambiguous": true,
+      "alternative": "A second reader could treat 1 ('the prototype of this series') as the stated common parent and this objective as the series objective, and then enumerate Table 1's 20 other compounds as stated_series or systematic pairs 1 -> n, since Table 1 is a complete Y/R2/R3/R8 substituent matrix in which several compounds (2, 4, 5, 9, 17) differ from 1 at exactly one of the four positions.",
+      "pair_changes": [],
+      "no_change_reason": "This objective is stated once, in a one-sentence summary of reference 3, and it is attached to how a set of compounds was CHOSEN ('a series of compounds chosen from our structure-activity studies to identify a successor to 1'), not to any modification of 1. Table 1 holds 21 compounds and an unambiguous substituent matrix (Y, R2, R3, R8), but it identifies no parent for any row, which rule 4e's fourth row says is not a parent-derivative mapping; and nowhere in this paper is a reason given for any individual substituent change - the design history sits in refs 1-4, which are cited but not reproduced. Every pair I could record here would therefore have intent_pair_link 'unsupported' or 'inferred', which is the 'one reason attached to compounds the paper never ties to it' that rule 4 excludes. I have recorded the objective once and left the members unattached, which is the first case rule 4d names, and flagged it as ambiguous accordingly.",
+      "note": "21 compounds in Table 1 (1-21), of which 15's substituent row is empty. 1 is explicitly 'the prototype of this series' and the paper repeatedly writes '1 and its analogues', so the parent is named; what is missing is any tie between this objective and an individual modification. Note also that this paper's own reason for assembling the set is the 3D-QSAR analysis, not design: 'The training set of compounds selected included those that were also chosen for an extensive molecular modeling study initiated, using the active analog approach, to define the pharmacophore'."
+    }
+  ]
+}

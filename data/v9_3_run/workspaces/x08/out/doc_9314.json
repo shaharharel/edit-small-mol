@@ -1,0 +1,348 @@
+{
+ "paper": "doc_9314",
+ "paper_note": "THE BIG PACKET DEFECT: paper_text is CROSS-CONTAMINATED with a neighbouring article from the same issue. It opens mid-sentence in someone else's Experimental section ('of nonradioactive reference compounds and injected directly for HPLC analysis ... the test compounds 4a and 4b ... the 5-halouracil, and the 5-halouridine') and carries that article's Acknowledgment and Registry numbers ('We are grateful to Li Xu for performing the transport study on compound 4b ... the Medical Research Council of Canada ... Registry No. 1, 3736-77-4; ... 4a, 55612-15-2; ... 4b, 72-84-4'). Those authors are not this paper's (Utah / North Carolina / South Carolina), and the Registry block's '1', '4a' and '4b' are NOT this paper's compounds. This matters directly: this paper's compound 4 and the foreign article's 4a/4b sit in the same text, so any quote search for '4' can land in the wrong paper. I have quoted only from the span that begins at the abstract ('Recent demonstrations that deazafolate analogues ...') and ends at this paper's own references. SECOND: the whole packet has lost the M after every micro sign -- Table I's headers read 'IC50, mu' and 'K;, mu', the abstract reads '2.25 and 1.26 mu'. Every value is recorded as printed with unit_suspect set (rule 9c-bis). There is no en-dash-as-e artifact. THIRD: Table I's 10-methylfolate row has one number, 1.06, and the packet's two renderings of the table disagree about whether it is the IC50 or the K column, so that compound's pair carries no outcome. FOURTH: the OCR is heavy throughout -- N10 prints as 'N^' and 'iV^', 'Ki' as 'K;', 'dUMP' as 'dUMF' -- and every quote reproduces the damage verbatim per rule 5, with the true reading given in the note beside it. FIFTH, a label-set point: compound_labels spells three compounds '5,8-deaza...' where the paper spells them '5,8-DIdeaza...'. I used the labels as supplied. Scheme I's substituent key ('5 X - nh2 / 6 X - OH / 8 X - NH* R - Et / 4 X - NHg, / 9 X - OH, R - Et / 3 X - OH, R - H') survives in paper_text and confirms that 3 and 4 differ only at X (OH against NH2), which is what the '4-amino congener' sentence says; I did not use it as a pair source.",
+ "episodes": [
+  {
+   "episode_id": "doc_9314__ep0",
+   "objective": {
+    "text": "Obtain potent inhibitors of thymidylate synthase.",
+    "quote": "Recent demonstrations that deazafolate analogues may act as potent inhibitors of thymidylate synthase (TS) provided a firm rationale for the synthesis of N^-propargyl derivatives of 8-deazafolate (3) and 8-deazaaminopterin (4)."
+   },
+   "hypothesis": {
+    "text": "Folate analogues in which pyrazine-ring nitrogen has been replaced may act as potent inhibitors of thymidylate synthase -- taken from earlier reports, not shown here.",
+    "quote": "Recent demonstrations that deazafolate analogues may act as potent inhibitors of thymidylate synthase (TS)",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "RULE 6 LOSSES. 8-deazaaminopterin is named by the paper as the direct parent of 4 ('Direct alkylation with propargyl bromide was then tried on 8-deazaaminopterin, under the same conditions, as an alternative route to 4') but is NOT in compound_labels, so the one fully stated propargylation pair of the aminopterin series could not be recorded; 3 -> 4 is recorded instead, which crosses the 4-oxo/4-amino axis rather than the N10 axis. Intermediates 5, 6, 7, 8 and 9 are also absent from compound_labels, so no synthetic pair was recorded. Together that is one directed pair lost and several synthetic ones.",
+   "note": "The strategy level is left null deliberately. The paper's 'therefore' does imply an approach -- make the member of the series lying between the potent 5,8-dideaza compound and the poor folate compound -- but the authors never state that approach as such, and writing it would be my reconstruction of their reasoning rather than theirs. The objective quote carries OCR damage that is reproduced verbatim: 'N^-propargyl derivatives', where N^ is N10. Rule 5: not repaired; the true reading is recorded here.",
+   "pair_changes": [
+    {
+     "before": "8-deazafolate",
+     "after": "3",
+     "change_quote": "An alternative approach to 3, involving direct alkylation of 8-deazafolate11-13 by propargyl bromide, was evaluated.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Recent demonstrations that deazafolate analogues may act as potent inhibitors of thymidylate synthase (TS) provided a firm rationale for the synthesis of N^-propargyl derivatives of 8-deazafolate (3) and 8-deazaaminopterin (4).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50 (K562 cells)",
+       "value_before": "55",
+       "value_after": "2.4",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K).",
+       "table_id": "Table I",
+       "column": "IC50"
+      }
+     ],
+     "note": "The quoted sentence is about the synthetic route, but it is also the only sentence that names both the parent and the product together with the change between them. The design direction is stated separately in the abstract's rationale sentence, used here as the pair link. Note that the label '8-deazafolate' is printed in the paper as '8-deazafolate11-13' with reference markers run on, so the label is present but not as a clean token."
+    },
+    {
+     "before": "2",
+     "after": "3",
+     "change_quote": "propargylfolate (2) itself was a poor inhibitor ... preparation and evaluation of the 8-deaza analogue 3 became, therefore, of considerable interest; the 4-amino congener 4 was prepared for comparison purposes.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "preparation and evaluation of the 8-deaza analogue 3 became, therefore, of considerable interest; the 4-amino congener 4 was prepared for comparison purposes.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50 (K562 cells)",
+       "value_before": "5.5",
+       "value_after": "2.4",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K). The authors' own reading of this difference is hedged: '3, which in turn may bind a little more tightly than 10-propargylfolate 2'.",
+       "table_id": "Table I",
+       "column": "IC50"
+      }
+     ],
+     "note": "This is the pair the paper's 'therefore' points at: 1 (the 5,8-dideaza propargyl compound) was known to be very potent and 2 (the folate propargyl compound) known to be poor, so the member lying between them was made. The first quoted span is printed 'Sur-prisingly, iV^-propargylfolate (2)' -- the OCR renders N10 as 'iV^' here and as 'N^' in the abstract; I quote from inside the word to avoid reproducing an invented repair, and the true reading is N10-propargylfolate."
+    },
+    {
+     "before": "3",
+     "after": "4",
+     "change_quote": "preparation and evaluation of the 8-deaza analogue 3 became, therefore, of considerable interest; the 4-amino congener 4 was prepared for comparison purposes.",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "the 4-amino congener 4 was prepared for comparison purposes.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50 (K562 cells)",
+       "value_before": "2.4",
+       "value_after": "1.26",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "text",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. VALUE CONFLICT INSIDE THE PAPER: Table I gives 3 as 2.4 while the abstract gives 'IC50 values of 2.25 and 1.26 µ ... for 8-deaza-10-propargylfolate and 8-deaza-10-propargylaminopterin, respectively'. I counted that respectively list -- two values against two compounds, balanced -- and its second member, 1.26 for compound 4, is corroborated by the Biological Data text ('Aminopterin derivative 4 was much like 3, with an IC50 of 1.26'). So the list holds and the disagreement is between the abstract (2.25) and Table I (2.4) for compound 3 alone. value_before is Table I's figure. Compound 4 has no Table I row at all -- the table lists folates only -- so its value comes from the prose."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "value_before could equally be 2.25, the abstract's figure for compound 3, in which case this pair's ratio changes slightly; the direction does not.",
+     "note": "One sentence names both compounds and the change ('the 4-amino congener 4'), and gives the authors' stated reason for making 4. The reason is a comparison, not a property goal, which is why the episode objective is the deaza rationale and this pair's own decision_type is exploratory_sar."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_9314__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Hydration of the nitrogen at position 5 may sterically hinder the approach of the folate or 8-deazafolate to the tetrahydrofolate binding site of thymidylate synthase, so that removing pyrazine-ring nitrogen raises affinity; the authors offer this only as conceivable, alongside a conformational alternative they say they cannot distinguish from it.",
+    "quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS. ... Alternatively, although it is not easy to see why this should be so, there may be conformational differences separated by significant energy differences among 1,",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "Table I also lays out a second axis -- the N10 substituent, running folate / 10-methylfolate / 10-propargylfolate within each deaza set -- and a second reader could record its six steps as `systematic` on the same naming convention. I excluded them under rule 4e's last row: the authors never relate those compounds to one another anywhere in the text, and the only comparison axis they state is the nitrogen count. Including them would roughly double this episode's pair count on structural similarity alone.",
+   "no_change_reason": "Recorded with pairs but with a null objective, which is the finding: this episode is the paper's central SAR argument and it is entirely retrospective. The nitrogen-count dependence is presented as something the data 'reveals', and the mechanism as something that 'is conceivable', with an explicitly undecidable alternative beside it, so no design objective can be attributed.",
+   "note": "Most of Table I's compounds were not made in this paper -- folate, 10-methylfolate, 8-deazafolate, 8-deaza-10-methylfolate, 5,8-dideazafolate, 5,8-dideaza-10-methylfolate and 1 all carry reference markers (16, 18, 10) -- so these pairs are comparisons this paper assembles, not syntheses it performed. The reasoning drawn from them is the authors' own, so source_remove stays `firsthand`. Only adjacent steps of the nitrogen-count axis are recorded; the two-step comparisons (e.g. folate to 5,8-deazafolate) are left out as they add no evidence the one-step pairs do not carry. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation.",
+   "pair_changes": [
+    {
+     "before": "folate",
+     "after": "8-deazafolate",
+     "change_quote": "why does replacement of the pyrazine ring nitrogens with CH lead to so dramatic an increase in enzyme affinity?",
+     "mechanism_quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table I's own compound names are the mapping, and the authors state the axis they lie on ('a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring'). Within each 10-substituent set the three members differ only in the deaza pattern -- folate / 8-deaza / 5,8-dideaza -- so each step is the replacement of one pyrazine-ring nitrogen, named in the compound's own name rather than inferred from a structure. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Comparison of the data for various folate analogues reveals a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50",
+       "value_before": "290",
+       "value_after": "55",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K).",
+       "table_id": "Table I",
+       "column": "IC50"
+      }
+     ],
+     "note": "One step of the nitrogen-count axis in the unsubstituted-N10 set. folate also carries a K of 406 in Table I, from reference 16 (AML cells), which is a different enzyme source and is not compared here."
+    },
+    {
+     "before": "8-deazafolate",
+     "after": "5,8-deazafolate",
+     "change_quote": "why does replacement of the pyrazine ring nitrogens with CH lead to so dramatic an increase in enzyme affinity?",
+     "mechanism_quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table I's own compound names are the mapping, and the authors state the axis they lie on ('a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring'). Within each 10-substituent set the three members differ only in the deaza pattern -- folate / 8-deaza / 5,8-dideaza -- so each step is the replacement of one pyrazine-ring nitrogen, named in the compound's own name rather than inferred from a structure. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Comparison of the data for various folate analogues reveals a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50",
+       "value_before": "55",
+       "value_after": "2.7",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K).",
+       "table_id": "Table I",
+       "column": "IC50"
+      }
+     ],
+     "note": "Second step of the same axis. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation."
+    },
+    {
+     "before": "10-methylfolate",
+     "after": "8-deaza-10-methylfolate",
+     "change_quote": "why does replacement of the pyrazine ring nitrogens with CH lead to so dramatic an increase in enzyme affinity?",
+     "mechanism_quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table I's own compound names are the mapping, and the authors state the axis they lie on ('a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring'). Within each 10-substituent set the three members differ only in the deaza pattern -- folate / 8-deaza / 5,8-dideaza -- so each step is the replacement of one pyrazine-ring nitrogen, named in the compound's own name rather than inferred from a structure. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Comparison of the data for various folate analogues reveals a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [],
+     "note": "NO OUTCOME RECORDED, and this is a packet defect rather than a judgement: Table I gives 10-methylfolate a single number, 1.06, and the two renderings of the table disagree about which column it sits in. The flattened text runs 'folate / 290 / 406 / competitive6 / 10-methylfolate / 10-propargylfolate (2) / 5.5 / / 1.06 / competitive6', which reads as an empty IC50 cell and a K of 1.06; the reconstructed rows read '10-methylfolate 1.06 competitive6', which could be either column. Since the footnoted K values come from a DIFFERENT enzyme source (reference 16, AML cells) they are not comparable with the K562 IC50 values, so recording a direction here would depend entirely on which column 1.06 is in. The pair itself is sound; only its outcome is unrecoverable."
+    },
+    {
+     "before": "8-deaza-10-methylfolate",
+     "after": "5,8-deaza-10-methylfolate",
+     "change_quote": "why does replacement of the pyrazine ring nitrogens with CH lead to so dramatic an increase in enzyme affinity?",
+     "mechanism_quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table I's own compound names are the mapping, and the authors state the axis they lie on ('a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring'). Within each 10-substituent set the three members differ only in the deaza pattern -- folate / 8-deaza / 5,8-dideaza -- so each step is the replacement of one pyrazine-ring nitrogen, named in the compound's own name rather than inferred from a structure. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Comparison of the data for various folate analogues reveals a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50",
+       "value_before": "2.5",
+       "value_after": "0.29",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K).",
+       "table_id": "Table I",
+       "column": "IC50"
+      }
+     ],
+     "note": "Second step of the nitrogen-count axis in the 10-methyl set. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation."
+    },
+    {
+     "before": "N10-propargylaminopterin",
+     "after": "4",
+     "change_quote": "why does replacement of the pyrazine ring nitrogens with CH lead to so dramatic an increase in enzyme affinity?",
+     "mechanism_quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Table I's own compound names are the mapping, and the authors state the axis they lie on ('a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring'). Within each 10-substituent set the three members differ only in the deaza pattern -- folate / 8-deaza / 5,8-dideaza -- so each step is the replacement of one pyrazine-ring nitrogen, named in the compound's own name rather than inferred from a structure. LABEL-vs-PAPER SPELLING: compound_labels prints '5,8-deazafolate', '5,8-deaza-10-methylfolate' and '1 (5,8-deaza-10-propargylfolate)' where Table I and the prose both print '5,8-DIdeazafolate', '5,8-dideaza-10-methylfolate' and '5,8-dideaza-10-propargylfolate'. I have used the labels exactly as supplied, so these labels do not appear verbatim in any quote; that is a label-set spelling, not a mis-citation.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Comparison of the data for various folate analogues reveals a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50",
+       "value_before": "20",
+       "value_after": "1.26",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "text",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K)."
+      }
+     ],
+     "note": "The same nitrogen-count step in the 4-amino (aminopterin) series. Both values come from the prose, not Table I, which lists folates only: 'Propargylaminopterin has also been prepared and was a very poor inhibitor of the enzyme (IC50 = 20)' and 'Aminopterin derivative 4 was much like 3, with an IC50 of 1.26'. The authors place these two sentences in the argument but never compare the compounds to each other, so this is systematic on the names, not explicit. The paper prints the parent as 'N10-Propargylaminopterin' broken across a line after 'N10-'."
+    },
+    {
+     "before": "3",
+     "after": "1",
+     "change_quote": "The quinazoline analogue 1 is at least 2 orders of magnitude more potent than the pyridopyrimidine 3, which in turn may bind a little more tightly than 10-propargylfolate 2.",
+     "mechanism_quote": "is conceivable that hydration of nitrogen at position 5 sterically hinders the approach of a folate or 8-deazafolate to the tetrahydrofolate binding site of TS.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Comparison of the data for various folate analogues reveals a striking dependence of TS inhibitory potency upon the number of nitrogens in the folate pyrazine ring.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "thymidylate synthase inhibition IC50",
+       "value_before": "2.4",
+       "value_after": "0.037",
+       "units": "µ",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "unit_suspect": true,
+       "note": "UNIT DAMAGED, recorded as printed (rule 9c-bis): Table I's headers read 'IC50, µ' and 'K;, µ' -- the M after the micro sign is dropped throughout this packet, in the table, in the abstract ('IC50 values of 2.25 and 1.26 µ') and in the prose ('an IC50 of 3.9 µ'). The reading is plainly micromolar but it is nowhere printed, so unit_suspect is set and no conversion is made. The direction and any ratio are unaffected. Table I reached this packet only as a text block flattened into the running prose and as a half-column-interleaved reconstruction; the values used here are the ones both renderings agree on: folate 290 (IC50) and 406 (K), 10-propargylfolate (2) 5.5, 8-deazafolate 55, 8-deaza-10-methylfolate 2.5, 8-deaza-10-propargylfolate (3) 2.4, 5,8-dideazafolate 2.7, 5,8-dideaza-10-methylfolate 0.29, 5,8-dideaza-10-propargylfolate (1) 0.037 (IC50) and 0.007 (K).",
+       "table_id": "Table I",
+       "column": "IC50"
+      }
+     ],
+     "note": "The one step of the nitrogen-count axis that a sentence states outright, naming both compounds by their ring types. It is recorded as a comparison rather than a progression: 1 was known from earlier work and 3 was made in this paper, so there is no design direction from one to the other, and direction_basis is undirected_comparison. 'at least 2 orders of magnitude' is the authors' own bound and is kept as a bound -- the Table I ratio (2.4 against 0.037) is not recomputed here. The complementary step of the same chain, 2 -> 3, is recorded in ep0 under the design reasoning that produced 3 and is not duplicated here."
+    }
+   ]
+  }
+ ]
+}

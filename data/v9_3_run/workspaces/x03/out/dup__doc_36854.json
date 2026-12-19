@@ -1,0 +1,37 @@
+{
+ "paper": "doc_36854",
+ "episodes": [
+  {
+   "episode_id": "doc_36854__ep0",
+   "objective": {
+    "text": "Identify which structural features of this ligand set govern binding affinity at the b1 isoform of the thyroid hormone receptor, so that the model can predict activity before a compound is made and give direction for designing further selective ligands of high activity.",
+    "quote": "the model proposed could also identify and provide some insight\ninto what structural features are related to the biological activity of these compounds and provide some instruction for further\ndesigning the new selective ligands for TRb1 with high activity."
+   },
+   "hypothesis": {
+    "text": "From the fitted regression model the authors conclude that binding affinity in this set depends mainly on molecular polarity, size, shape and nucleophilicity; they state this firmly as a conclusion, while cautioning that in a multivariate model only the combination of the selected descriptors models the endpoint and that the combination is not always easy to interpret.",
+    "quote": "we can con-\nclude that the activity of the studied compounds\nmainly depends on molecular polarity, size, shape, and\nnucleophilicity. ... even though the interpretation of the singular molecular\ndescriptor can be useful, only the combination of the\nselected set of descriptors is able to model the studied\nend-point, and this combination is not always easy to\nbe interpreted in a very reduced way for such a complex\nbiological eﬀect",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "exploratory_sar",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could reasonably submit ZERO episodes for this paper: the only reasoning it contains is a descriptor interpretation read off a fitted regression, there is no design decision and no product, and rule 4d names 'zero episodes versus one, for a modelling or re-analysis paper' as exactly this disagreement. I recorded one so that the shape of the paper is inspectable rather than invisible.",
+   "note": "Pure QSAR / re-analysis paper: the authors built and validated an MLR model over 87 (then 85) TRb1 ligands taken from five earlier papers by other groups, and made no compound themselves. source_remove is firsthand because the DESCRIPTOR INTERPRETATION recorded here is the authors' own; the compounds' design reasoning belongs to Malm's group and this paper reports none of it ('Malm's group designed and synthesized new, highly active several series of ligands selective for TRb' is the whole of it, and it states no objective for any individual modification). synthesis_status is 'proposed' under rule 9d because this is a model-derived design statement with no product; it is a judgement call, since what the authors propose is a set of property directions rather than a named compound, and 'unclear' would be the other defensible value. The removal of compounds 28 and 46 as response outliers is a data-curation act, not a design decision, so it is not recorded as an episode. The hypothesis quote's first span also appears earlier in the paper with every space dropped ('Fromtheabovediscussion,wecanconcludethattheactiv-ityofthestudiedcompounds...'); I quoted the clean Conclusion-section wording instead.",
+   "no_change_reason": "No directed pair exists in this paper. The authors never relate any two of the 87 compounds to each other: there is no sentence naming a parent and a derivative, no stated series parent, and no table that maps a parent to derivatives. Table 3, the only compound-level table, is an ID x descriptor x pIC50 matrix with no structural column at all. Table 1, 'Structures of the studied compounds', survives in this packet only as its caption -- the structures are an image -- so even the substituent patterns are absent. Under rule 4e's fifth row, comparisons suggested by structural similarity alone are excluded in any case, and here not even similarity is visible. Compounds 28, 45 and 48 additionally have no entry in compound_labels, so three of the 87 could not have been named even if a pair had been supported.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "One episode, zero pairs. This is a QSAR modelling paper, not a medicinal-chemistry campaign: 87 TRb1 ligands were taken from five references ('The affinity data of 87 ligands to b1 isoform of the human thyroid hormone receptor (TRb1) were taken from five references in terms of IC50 or Ki values'), two were removed as response outliers, and a six-descriptor MLR model was fitted and validated on the remaining 85. The authors designed and synthesised nothing, named no parent for any compound, and proposed no new compound. Grep of the full text for replace / substitute / analogue / introduce / moiety / derivative / modification and for every common group name returns nothing outside the reference list and the word 'series' in a single sentence about Malm's group. So the paper genuinely supports no pair, which the brief says is a real answer.\nPACKET DEFECTS. (1) CHARACTER DAMAGE THAT CHANGES MEANING: the Greek beta is printed as the Latin letter 'b' throughout -- 'thyroid hormone receptor b', 'TRb1', 'the b1 isoform', 'the b-forms of the receptor', and alpha likewise as 'a' ('TRa1', 'TRa2'). The receptor subtype IS the subject of this paper, so a reader who does not notice reads 'TRb1' as a compound-like token. Quoted as printed per rule 5 and flagged here; the true reading is the Greek letters beta and alpha. (2) 15 unresolved control bytes (\\x02) are flagged in repair.flags and left in the text; two of my quote spans sit near them and I quoted the text as it stands. (3) Table 1, 'Structures of the studied compounds' (two pages of drawn structures), reached the packet as caption only -- both the repaired and the original objects at that position hold running prose from section 2.2 and 4.2 instead of table rows, so the structure table was never reconstructed. Costs nothing here because the authors relate no compounds, but on a paper that did it would cost everything. (4) Table 4 (the SOM-versus-random splitting comparison) arrives as a fragment, with its numbers recoverable only from paper_text. (5) Whole-word space loss in one paragraph of section 2.5 ('Fromtheabovediscussion,wecanconcludethat...'). (6) compound_labels omits 28, 45 and 48 while Table 3 numbers compounds 1-87 continuously; 28 and 46 are the two the authors discard as response outliers, but 45 and 48 are ordinary members of the set."
+}

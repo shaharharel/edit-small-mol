@@ -1,0 +1,18 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 4e row 2 says to extract all qualifying analogues when a parent and a series objective are stated. Here that is satisfied for 12a-k and the whole 15 series, but the table that identified each member's substituent is missing, so I recorded pairs whose change I cannot describe beyond the group statement, with empty or direction-only outcomes. The contract does not say whether such a pair is wanted (the parent and the objective ARE stated) or should be dropped as uninformative. I kept them and said so in every note; a reader may prefer the opposite.",
+  "When the running text and a table disagree (25b/25c mislabelled in the text; 25g's IC50 given as 248.2 nM in the text and 348.2 nM in Table 4), nothing in the contract says which wins. I took the table, flagged value_suspect, and recorded the disagreement in the pair note, since these are paper-side errors rather than packet damage and a human needs to see them either way.",
+  "Where the paper quotes a RANGE of values for a group of compounds ('15ai-al ranged from 368.9 to 647.2 nM'), every member is on the same side of the parent, so the direction is certain while no member has a value. I recorded observed_direction with value_after null. Rule 9 does not describe this shape; rule 9c-ter covers damaged values, not genuine group ranges.",
+  "`basis` again cannot express 'docking plus SAR' (ep0/ep1 are docking-driven, ep2-ep7 are SAR-driven on the same programme)."
+ ],
+ "packet_defects": [
+  "BLOCKING-GRADE: three of the four SAR tables have no data rows. Table 1 (12a-k), Table 2 (15a-m and 15aa-au) and Table 3 (20a-i) arrive as footnotes only, in `tables` and `tables_original` alike. Table 1 is labelled a 'fragment', Table 2's body is absent entirely, and the entry labelled 'table 3' in `tables` actually carries TABLE 4's rows, duplicating the 'table 4' entry -- so the packet appears to have four tables while really having one. Consequence: the R-group column for 34 of the 15-series and 11 of the 12-series compounds is unrecoverable, and most of their IC50 values exist nowhere in the packet.",
+  "Nine conversions lost: 20a-i are tied to their parents only by the phrase 'the corresponding targeting compounds', and Table 3, which held both the substituents and the values, has no data rows. The mapping would rest on compound numbering alone, which rule 9b forbids, so ep6 records the episode with zero pairs.",
+  "Compound ranges and value ranges print with U+2212 ('12a−h', '15ag−ar', '238.9−282.1 nM'), which the checker's range-containment helper does not recognise as a range separator (same defect reported on doc_66602). Here it forced several genuinely range-named members onto pair_evidence=series_member, which is defensible under rule 2's own wording but is a different label from what a hyphen would have allowed.",
+  "Download-watermark text ('Downloaded from pubs.acs.org/... by BAR-ILAN UNIV user on 09 November 2026') is interleaved into the reconstructed table rows and into paper_text, and in Table 4's reconstruction it sits between the 25g and 25h rows."
+ ],
+ "time_minutes": 95
+}

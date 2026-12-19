@@ -1,0 +1,1547 @@
+{
+ "paper": "doc_12309",
+ "episodes": [
+  {
+   "episode_id": "doc_12309__ep0",
+   "objective": {
+    "text": "Establish whether the aryl group at the 6-position is needed for affinity at this receptor, before building a series on the scaffold.",
+    "quote": "So, we investigated the relationships between the pyrrolo[2,l-d][l,5]benzothiazepine moiety and MBR, setting our first approach to check whether the phenyl group at the 6-position was important for affinity."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Test compounds already in hand that differ at that position, and compare them with the saturated analogue of the best ligand from the previous paper.",
+    "quote": "Therefore, we tested the pyrrolo- ... [2,1-d] [ 1,5] benzothiazepin-7(6H)-one32 and its 6-phenyl derivative 2332 (Table 2), already synthesized in our laboratory, for MBR binding. The former (IC50 >14 000 nM) showed a 11-fold lower affinity than 23 (IC50 1220 ± ... 110 nM).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "The main pair of this probe CANNOT be recorded: the unsubstituted compound it rests on is named only as \"the pyrrolo[2,1-d][1,5]benzothiazepin-7(6H)-one\" with a reference number and no label, so the comparison the paper actually reports - \"The former (IC50 >14 000 nM) showed a 11-fold lower affinity than 23 (IC50 1220 plus or minus 110 nM)\" - has no before compound in compound_labels. That one sentence is the stated reason the whole series exists.",
+   "note": "The two key structural features of the series are fixed here, in the introduction, on evidence from the authors’ own earlier papers (references 31 and 32): the 6-aryl group and the 6,7-double bond. Only the second comparison can be recorded as a pair. source_remove is firsthand because the same group made and interpreted those compounds, but the data are from prior reports, which the source_remove enum cannot express.",
+   "pair_changes": [
+    {
+     "before": "66",
+     "after": "72",
+     "change_quote": "On the other hand, the 6,7-dihydro analog of 66, cts-7-acetoxy-6,7-dihydro-6-(p-methoxyphe- ... nyl)pyrrolo[2,l-d][l,5]benzothiazepine (72), showed no MBR affinity (IC50 >10^-5 M). ... Encouraged by these preliminary results, which identified the 6,7-double bond and the 6-aryl substitution moieties as the key structural features for MBR affinity and specificity, we turned our attention to the 6-aryl- ... pyrrolo[2,l-d] [l,5]benzothiazepine system.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "NA*",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired. \"NAe\" is the table’s footnote e: \"Not active at the highest concentration tested (KH M)\", where \"KH M\" is itself mojibake for 10 to the minus 5 molar. \"NT\" is not tested. Neither is a number, so no direction can be read and observed_direction is \"unchanged\" only because the field has no null option."
+      }
+     ],
+     "intent_pair_link_quote": "So, we investigated the relationships between the pyrrolo[2,l-d][l,5]benzothiazepine moiety and MBR, setting our first approach to check whether the phenyl group at the 6-position was important for affinity. ... Encouraged by these preliminary results, which identified the 6,7-double bond and the 6-aryl substitution moieties as the key structural features for MBR affinity and specificity, we turned our attention to the 6-aryl- ... pyrrolo[2,l-d] [l,5]benzothiazepine system.",
+     "hypothesis_role": "design_motivation",
+     "note": "The paper names this pair outright - 72 is \"the 6,7-dihydro analog of 66\" - and the conversion is the saturation of the 6,7-double bond, which is why it is the pair that identifies that bond as a requirement. 72 appears in Table 2 as \"NA\" and the introduction gives the bound as IC50 greater than 10 to the minus 5 molar, printed in the packet as \">10^-5 M\". Both compounds come from the earlier paper (reference 31) and 72 was tested as a racemic mixture of the cis form."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep1",
+   "objective": {
+    "text": "Find further structural features that improve affinity at this receptor, one declared axis at a time.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Oxidise the sulfur atom to the sulfoxide and the sulfone and compare with the sulfide.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties. ... (a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Episodes ep1 to ep4 share one stated plan, the sentence quoted as the objective: the authors say the SAR study \"was carried out as a function of\" four named axes, (a) to (d), and each of those four axes is a separate episode here with the same objective quote and its own strategy clause. That makes this paper unusual: the variation axes were declared, not reconstructed afterwards, even though every interpretation of the resulting numbers is post hoc. Axis (a). The result is a clean negative - oxidation \"strongly lowered affinity\" in all eight comparisons the paper lists - and the authors offer no explanation for it anywhere in the paper, so the hypothesis level stays null. Two of the eight afters (34, and the n = 2 member in general) are \"NAe\", inactive at the top concentration, so those directions are bounds rather than measurements.",
+   "pair_changes": [
+    {
+     "before": "23",
+     "after": "33",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "1220 ± 110",
+       "value_after": "14700 • 1660",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent (7-ketone); after = 2-H, 3-H, 4-H, 6-aryl para H, n = 1, 7-substituent (7-ketone). The oxidation state n goes from 0 to 1, which is the change this axis is about."
+    },
+    {
+     "before": "23",
+     "after": "34",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "1220 ± 110",
+       "value_after": "NAe",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "\"NAe\" is the table’s footnote e: \"Not active at the highest concentration tested (KH M)\", where \"KH M\" is itself mojibake for 10 to the minus 5 molar. \"NT\" is not tested. Neither is a number, so no direction can be read and observed_direction is \"unchanged\" only because the field has no null option."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent (7-ketone); after = 2-H, 3-H, 4-H, 6-aryl para H, n = 2, 7-substituent (7-ketone). The oxidation state n goes from 0 to 2, which is the change this axis is about."
+    },
+    {
+     "before": "24",
+     "after": "35",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "2090 * 1610",
+       "value_after": "23000 ± 15700",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent (7-ketone); after = 2-H, 3-H, 4-H, 6-aryl para OCH3, n = 1, 7-substituent (7-ketone). The oxidation state n goes from 0 to 1, which is the change this axis is about."
+    },
+    {
+     "before": "38",
+     "after": "60",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "20*2",
+       "value_after": "690 ± 110",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 1, 7-substituent COCHs. The oxidation state n goes from 0 to 1, which is the change this axis is about."
+    },
+    {
+     "before": "38",
+     "after": "61",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "20*2",
+       "value_after": "1140 ± 330",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 2, 7-substituent coch3. The oxidation state n goes from 0 to 2, which is the change this axis is about."
+    },
+    {
+     "before": "44",
+     "after": "64",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "28 ±3",
+       "value_after": "270 ± 27",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch2ch2ch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 1, 7-substituent coch2ch2ch3. The oxidation state n goes from 0 to 1, which is the change this axis is about."
+    },
+    {
+     "before": "66",
+     "after": "62",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "2090* 140",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 1, 7-substituent COCHs. The oxidation state n goes from 0 to 1, which is the change this axis is about."
+    },
+    {
+     "before": "66",
+     "after": "63",
+     "change_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "640*90",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(a) Oxidation of the sulfur atom to sulfoxide or sulfone strongly lowered affinity (23 vs 33 and 34, 24 vs 35, 38 vs 60 and 61, 44 vs 64, and 66 vs 62 and 63).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 2, 7-substituent coch3. The oxidation state n goes from 0 to 2, which is the change this axis is about."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep2",
+   "objective": {
+    "text": "Find further structural features that improve affinity at this receptor, one declared axis at a time.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Vary the nature and the length of the ester side chain at the 7-position across the series.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties. ... (Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Episodes ep1 to ep4 share one stated plan, the sentence quoted as the objective: the authors say the SAR study \"was carried out as a function of\" four named axes, (a) to (d), and each of those four axes is a separate episode here with the same objective quote and its own strategy clause. That makes this paper unusual: the variation axes were declared, not reconstructed afterwards, even though every interpretation of the resulting numbers is post hoc. Axis (b), and the most consequential one: it produced the two best compounds of the paper. The axis has three findings, kept separate here - the nature of the group matters and follows a stated order, chain homologation does not matter at all, and the aroyloxy esters lose affinity outright. The one explanation offered is late, in the modelling section, and is hedged (\"probably resides in their higher degree of torsional freedom\"). The two pairs that this axis produced BY DESIGN, 38 -> 43 and 38 -> 57, are recorded in ep5 with the design statement that produced them, so they are not repeated here.",
+   "pair_changes": [
+    {
+     "before": "37",
+     "after": "38",
+     "change_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "60 ± 10",
+       "value_after": "20*2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "note": "The ordering statement \"43 > 38 > 37\" puts these two in potency order with the same core, so the conversion is the 7-substituent changing from the mesyloxy to the acetoxy group. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent so2ch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3."
+    },
+    {
+     "before": "67",
+     "after": "66",
+     "change_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "95 ±10",
+       "value_after": "34 ±6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "note": "The p-methoxyphenyl half of the same ordering statement, \"65 > 66 > 67\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent so2ch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3."
+    },
+    {
+     "before": "66",
+     "after": "65",
+     "change_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "9f ± 1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Table 2 footnote f applies to this compound: an earlier stock of 65 and 70 had been reported as inactive, and the authors state that the present data \"substitute previous results\" while admitting \"we have no clear explanation for such discrepancy\"."
+      }
+     ],
+     "intent_pair_link_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "note": "The p-methoxyphenyl half of the same ordering statement, \"65 > 66 > 67\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2."
+    },
+    {
+     "before": "67",
+     "after": "65",
+     "change_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "95 ±10",
+       "value_after": "9f ± 1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Table 2 footnote f applies to this compound: an earlier stock of 65 and 70 had been reported as inactive, and the authors state that the present data \"substitute previous results\" while admitting \"we have no clear explanation for such discrepancy\"."
+      }
+     ],
+     "intent_pair_link_quote": "(Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "note": "The p-methoxyphenyl half of the same ordering statement, \"65 > 66 > 67\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent so2ch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2."
+    },
+    {
+     "before": "38",
+     "after": "39",
+     "change_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "20*2",
+       "value_after": "67*10",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70).",
+     "note": "A consecutive step of the homologous series the paper cites as showing no substantial difference, \"(see 38-42,44,66, and 70)\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch3."
+    },
+    {
+     "before": "39",
+     "after": "40",
+     "change_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70). ... 7- (Butyryloxy)-6-phenylpyrrolo[2,l-tf][l,5]benzo- thiazepine (40). Starting from 1.89 g (6.48 mmol) of compound 23",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "67*10",
+       "value_after": "22 ±5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70).",
+     "note": "A consecutive step of the homologous series the paper cites as showing no substantial difference, \"(see 38-42,44,66, and 70)\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch2ch3. The checker cannot expand this compound out of the range \"38-42\", so the Experimental Section entry for it is appended as a second span, per rule 2. That entry also shows the compound was made from the ketone 23, so this homologous series is a set of siblings from one synthetic parent rather than a chain of successive derivatives; the consecutive order used here is the order of the range the paper writes."
+    },
+    {
+     "before": "40",
+     "after": "41",
+     "change_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70). ... 6- Phenyl-7-(valeryloxy)pyrrolo[2,l-d][l,5]benzo- thiazepine (41). Via 23 (1.16 g, 3.98 mmol) as starting material",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "22 ±5",
+       "value_after": "48*5",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70).",
+     "note": "A consecutive step of the homologous series the paper cites as showing no substantial difference, \"(see 38-42,44,66, and 70)\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch2ch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch2ch2ch3. The checker cannot expand this compound out of the range \"38-42\", so the Experimental Section entry for it is appended as a second span, per rule 2. That entry also shows the compound was made from the ketone 23, so this homologous series is a set of siblings from one synthetic parent rather than a chain of successive derivatives; the consecutive order used here is the order of the range the paper writes."
+    },
+    {
+     "before": "41",
+     "after": "42",
+     "change_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "48*5",
+       "value_after": "23 ±5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "But, among the more active aliphatic acid esters, no substantial ... differences in the affinities were observed in the homo- ... logous derivatives (see 38-42,44,66, and 70).",
+     "note": "A consecutive step of the homologous series the paper cites as showing no substantial difference, \"(see 38-42,44,66, and 70)\". Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch2ch2ch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch2ch2ch2ch3."
+    },
+    {
+     "before": "47",
+     "after": "48",
+     "change_quote": "(b) All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity, whereas all other esters showed micromolar (45, 46, and 59) or nanomolar values (37-44,47,49-53,55-58, 65-67, and 70). ... The high affinity of the latter compounds, in relation to the inactive 7-aroyloxy derivatives 68 and 69, probably resides in their higher degree of torsional freedom.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "290 ± 40",
+       "value_after": "NAe",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "\"NAe\" is the table’s footnote e: \"Not active at the highest concentration tested (KH M)\", where \"KH M\" is itself mojibake for 10 to the minus 5 molar. \"NT\" is not tested. Neither is a number, so no direction can be read and observed_direction is \"unchanged\" only because the field has no null option."
+      }
+     ],
+     "table_ref": "Table 2",
+     "note": "The aroyloxy claim is made for a list of compounds (\"All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity\") without naming any comparator, so this pair is systematic: the two rows agree in every substituent column and differ only in the 7-substituent. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2; after = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COC3H2(OCH3)3."
+    },
+    {
+     "before": "53",
+     "after": "54",
+     "change_quote": "(b) All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity, whereas all other esters showed micromolar (45, 46, and 59) or nanomolar values (37-44,47,49-53,55-58, 65-67, and 70). ... The high affinity of the latter compounds, in relation to the inactive 7-aroyloxy derivatives 68 and 69, probably resides in their higher degree of torsional freedom.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "170 ± 20",
+       "value_after": "NAe",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "\"NAe\" is the table’s footnote e: \"Not active at the highest concentration tested (KH M)\", where \"KH M\" is itself mojibake for 10 to the minus 5 molar. \"NT\" is not tested. Neither is a number, so no direction can be read and observed_direction is \"unchanged\" only because the field has no null option."
+      }
+     ],
+     "table_ref": "Table 2",
+     "note": "The aroyloxy claim is made for a list of compounds (\"All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity\") without naming any comparator, so this pair is systematic: the two rows agree in every substituent column and differ only in the 7-substituent. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2; after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCeH2(OCH3)3."
+    },
+    {
+     "before": "66",
+     "after": "69",
+     "change_quote": "(b) All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity, whereas all other esters showed micromolar (45, 46, and 59) or nanomolar values (37-44,47,49-53,55-58, 65-67, and 70). ... The high affinity of the latter compounds, in relation to the inactive 7-aroyloxy derivatives 68 and 69, probably resides in their higher degree of torsional freedom.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "NAe",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "\"NAe\" is the table’s footnote e: \"Not active at the highest concentration tested (KH M)\", where \"KH M\" is itself mojibake for 10 to the minus 5 molar. \"NT\" is not tested. Neither is a number, so no direction can be read and observed_direction is \"unchanged\" only because the field has no null option."
+      }
+     ],
+     "table_ref": "Table 2",
+     "note": "The aroyloxy claim is made for a list of compounds (\"All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity\") without naming any comparator, so this pair is systematic: the two rows agree in every substituent column and differ only in the 7-substituent. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCeH2(OCH3)3."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep3",
+   "objective": {
+    "text": "Find further structural features that improve affinity at this receptor, one declared axis at a time.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties."
+   },
+   "hypothesis": {
+    "text": "Offered only after the numbers were in, and hedged: that the 4-position \"is sensitive to steric and/or electronic effects\", and later, from the modelling, that the small groups at the 2-position of the ketones and of the esters \"fit into different receptor domains\".",
+    "quote": "On the other hand, the 4-chloro substitution ... caused a moderate increase in affinity (57 vs 38 and 58 vs 66), which might indicate that this position is sensitive to steric and/or electronic effects.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Introduce one small substituent at a time on the ortho-condensed ring, varying both its nature and its position.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties. ... (c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Episodes ep1 to ep4 share one stated plan, the sentence quoted as the objective: the authors say the SAR study \"was carried out as a function of\" four named axes, (a) to (d), and each of those four axes is a separate episode here with the same objective quote and its own strategy clause. That makes this paper unusual: the variation axes were declared, not reconstructed afterwards, even though every interpretation of the resulting numbers is post hoc. Axis (c). The position matters more than the group: 2- and 3-substitution costs affinity with a stated trend, while 4-chloro gains it, and that single observation is what the designed compound 57 in ep5 comes from. The 4-chloro pair 38 -> 57 itself is recorded in ep5. The abstract calls the 4-chloro substitution \"prospective\", but the body reports it as an observed comparison, so it is recorded here as observed and in ep5 as the design it motivated.",
+   "pair_changes": [
+    {
+     "before": "65",
+     "after": "47",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "9f ± 1",
+       "value_after": "290 ± 40",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Table 2 footnote f applies to this compound: an earlier stock of 65 and 70 had been reported as inactive, and the authors state that the present data \"substitute previous results\" while admitting \"we have no clear explanation for such discrepancy\"."
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2; after = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "65",
+     "after": "53",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "9f ± 1",
+       "value_after": "170 ± 20",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Table 2 footnote f applies to this compound: an earlier stock of 65 and 70 had been reported as inactive, and the authors state that the present data \"substitute previous results\" while admitting \"we have no clear explanation for such discrepancy\"."
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2; after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent CON(CH3)2. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "66",
+     "after": "45",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "4530* 1060",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "66",
+     "after": "51",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "650 ±80",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCHa. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "66",
+     "after": "59",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "1810 ± 640",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-och3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "70",
+     "after": "46",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "3<y±5",
+       "value_after": "2950 ± 470",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired. Table 2 footnote f applies to this compound: an earlier stock of 65 and 70 had been reported as inactive, and the authors state that the present data \"substitute previous results\" while admitting \"we have no clear explanation for such discrepancy\"."
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCH2CH3; after = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch2ch3. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "70",
+     "after": "52",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "3<y±5",
+       "value_after": "490*90",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired. Table 2 footnote f applies to this compound: an earlier stock of 65 and 70 had been reported as inactive, and the authors state that the present data \"substitute previous results\" while admitting \"we have no clear explanation for such discrepancy\"."
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCH2CH3; after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCH2CH3. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "66",
+     "after": "56",
+     "change_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "240 ± 55",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(c) In the active ester series, the introduction of one substituent (Cl, CF3, OCH3) at the 2-position, as well as of a chlorine at the 3-position, produced a significant decrease in the affinity, with a trend of CF3 > OCH3 > Cl (65 vs 47 and 53,66 vs 45,51, and 59,70 vs 46 and 52, and 66 vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-H, 3-Cl, 4-H, 6-aryl para och3, n = 0, 7-substituent COCHs. The direction is the one the sentence states - the introduction of the substituent - so the unsubstituted compound is the before."
+    },
+    {
+     "before": "66",
+     "after": "58",
+     "change_quote": "On the other hand, the 4-chloro substitution ... caused a moderate increase in affinity (57 vs 38 and 58 vs 66), which might indicate that this position is sensitive to steric and/or electronic effects.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "34 ±6",
+       "value_after": "20 ±6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "On the other hand, the 4-chloro substitution ... caused a moderate increase in affinity (57 vs 38 and 58 vs 66), which might indicate that this position is sensitive to steric and/or electronic effects.",
+     "note": "The 4-chloro half of the axis, where the effect reverses. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-Cl, 6-aryl para OCHs, n = 0, 7-substituent COCHs."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep4",
+   "objective": {
+    "text": "Find further structural features that improve affinity at this receptor, one declared axis at a time.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Swap the group at the 6-position between the plain aryl and the para-methoxy aryl across matched pairs.",
+    "quote": "To single out further structural requirements capable of improving the MBR affinity of 6-arylpyrrolo[2,l-d]- ... [l,5]benzothiazepine derivatives, the SAR study was carried out as a function of: (a) the oxidation of the sulfur atom, (b) the nature and length of the ester side chain introduced at the 7-position, (c) the nature and position of one substituent on the ortho-condensed phenyl ring, and (d) the change at the 6-position from phenyl to p-methoxyphenyl moieties. ... (d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "Episodes ep1 to ep4 share one stated plan, the sentence quoted as the objective: the authors say the SAR study \"was carried out as a function of\" four named axes, (a) to (d), and each of those four axes is a separate episode here with the same objective quote and its own strategy clause. That makes this paper unusual: the variation axes were declared, not reconstructed afterwards, even though every interpretation of the resulting numbers is post hoc. Axis (d), and a flat one: \"relatively little effect on the affinity\" across all five matched pairs the paper lists. It is recorded because the null is the finding and because this axis is the reason the series exists in two parallel halves, which is what makes so many of the other pairs matchable.",
+   "pair_changes": [
+    {
+     "before": "38",
+     "after": "66",
+     "change_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "20*2",
+       "value_after": "34 ±6",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3. The direction follows the order the sentence uses, \"between phenyl and p-methoxyphenyl\", so the plain phenyl compound is the before; the paper states no preference between them."
+    },
+    {
+     "before": "40",
+     "after": "44",
+     "change_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "22 ±5",
+       "value_after": "28 ±3",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch2ch3; after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch2ch2ch3. The direction follows the order the sentence uses, \"between phenyl and p-methoxyphenyl\", so the plain phenyl compound is the before; the paper states no preference between them."
+    },
+    {
+     "before": "49",
+     "after": "51",
+     "change_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "560 ±80",
+       "value_after": "650 ±80",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-Cl, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCHa. The direction follows the order the sentence uses, \"between phenyl and p-methoxyphenyl\", so the plain phenyl compound is the before; the paper states no preference between them."
+    },
+    {
+     "before": "50",
+     "after": "52",
+     "change_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "820 ± 200",
+       "value_after": "490*90",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "intent_pair_link_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-Cl, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch2ch3; after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCH2CH3. The direction follows the order the sentence uses, \"between phenyl and p-methoxyphenyl\", so the plain phenyl compound is the before; the paper states no preference between them."
+    },
+    {
+     "before": "55",
+     "after": "56",
+     "change_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "230 ± 30",
+       "value_after": "240 ± 55",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES"
+      }
+     ],
+     "intent_pair_link_quote": "(d) Variation at the 6-position between phenyl and p-methoxyphenyl moieties had relatively little effect on the affinity (38 vs 66, 40 vs 44, 49 vs 51, 50 vs 52, and 55 ... vs 56).",
+     "note": "Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-Cl, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-Cl, 4-H, 6-aryl para och3, n = 0, 7-substituent COCHs. The direction follows the order the sentence uses, \"between phenyl and p-methoxyphenyl\", so the plain phenyl compound is the before; the paper states no preference between them."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep5",
+   "objective": {
+    "text": "Combine the features that the SAR had identified as favourable into single compounds, to get the highest affinity the series can reach.",
+    "quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized."
+   },
+   "hypothesis": {
+    "text": "That the favourable features found separately - the double bond, the better side chains at the 7-position and chlorine at the 4-position - are the ones that matter and can be carried over; the abstract itself marks one of them as \"prospective\".",
+    "quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Make the two compounds that each carry one of those features on the plain 6-phenyl core.",
+    "quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized. ... In summary, compounds 43,57, and 65 were the most active with binding values (ICsos 9, 8, and 9 nM, respectively) only about 4 times smaller than that of reference PK 11195 (IC50 2 nM).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The only prospective design step in the paper, and it is stated only in the ABSTRACT: \"Therefore, ... (43 and 57) were synthesized.\" The Results section presents the same two compounds as ordinary members of the SAR tables, with no sentence saying they were made on purpose, so an extractor reading only the body would miss this episode entirely. The third compound of the final trio, 65, is NOT part of it: it comes from the earlier paper (reference 31) and the abstract says the other two were made \"with\" it, so it was not designed here. Note also that 43 and 57 each carry ONE of the three favourable features, not all of them: no compound in this paper combines the (dimethylcarbamoyl)oxy side chain with the 4-chloro substitution, which the conclusion leaves as future work (\"The results allow for the design of novel derivatives with greater MBR affinity\").",
+   "pair_changes": [
+    {
+     "before": "38",
+     "after": "43",
+     "change_quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized. ... (Dimethylcarbamoyl)oxy derivatives had higher inhibition potencies, compared to the acetoxy and mesyloxy derivatives (43 > 38 > 37 and 65 > 66 > 67), suggesting that the nature of the ester side chain is an important structural feature for MBR binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized.",
+     "before_inferred": true,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2 corroborates the distributed naming independently of the sentence order: 43 carries the (dimethylcarbamoyl)oxy group at the 7-position with no chlorine, and 57 carries the acetoxy group with chlorine at the 4-position, which is exactly the order in which the two names are written.",
+     "ambiguous": true,
+     "alternative": "The design sentence names no parent at all, so the before compound is the annotator’s: 38 is used because it is the compound both SAR statements compare this one against (\"43 > 38 > 37\", \"57 vs 38\") and because it differs from it in exactly the one feature the design sentence names. A second reader could record these two as having no parent, or could use 37 for 43.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "20*2",
+       "value_after": "9 ± 1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "objective_met_basis": "author_stated",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired. The paper reports this compound among \"the most active\", with its value \"only about 4 times smaller than that of reference PK 11195 (IC50 2 nM)\"."
+      }
+     ],
+     "note": "One of the two compounds the abstract says were made BECAUSE of the SAR: \"Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,1-d][1,5]benzothiazepine (43 and 57) were synthesized.\" This one comes from the ester-side-chain order. The change itself is also stated in the body’s SAR sentence, which is why the pair is explicit even though its parent is inferred. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent CON(CH3)2."
+    },
+    {
+     "before": "38",
+     "after": "57",
+     "change_quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized. ... On the other hand, the 4-chloro substitution ... caused a moderate increase in affinity (57 vs 38 and 58 vs 66), which might indicate that this position is sensitive to steric and/or electronic effects.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A SAR study on 42 compounds and a molecular modeling approach led to a preliminary structural selectivity profile: the 6,7-double bond, the carbamoyloxy, alcanoyloxy, and mesyloxy side chains at the 7-position, and the prospective chloro substitution at the 4-position seemed to be the most important structural features improving affinity. Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,l-d] [l,5]benzothiazepine (43 and 57) were synthesized.",
+     "before_inferred": true,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2 corroborates the distributed naming independently of the sentence order: 43 carries the (dimethylcarbamoyl)oxy group at the 7-position with no chlorine, and 57 carries the acetoxy group with chlorine at the 4-position, which is exactly the order in which the two names are written.",
+     "ambiguous": true,
+     "alternative": "The design sentence names no parent at all, so the before compound is the annotator’s: 38 is used because it is the compound both SAR statements compare this one against (\"43 > 38 > 37\", \"57 vs 38\") and because it differs from it in exactly the one feature the design sentence names. A second reader could record these two as having no parent, or could use 37 for 43.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "20*2",
+       "value_after": "8 ± 1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "objective_met_basis": "author_stated",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired. The paper reports this compound among \"the most active\", with its value \"only about 4 times smaller than that of reference PK 11195 (IC50 2 nM)\"."
+      }
+     ],
+     "note": "One of the two compounds the abstract says were made BECAUSE of the SAR: \"Therefore, 7-[(dimethylcarbamoyl)oxy]- and 7-acetoxy-4-chloro-6-phenylpyrrolo[2,1-d][1,5]benzothiazepine (43 and 57) were synthesized.\" This one comes from the 4-chloro observation. The change itself is also stated in the body’s SAR sentence, which is why the pair is explicit even though its parent is inferred. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3; after = 2-H, 3-H, 4-Cl, 6-aryl para H, n = 0, 7-substituent COCHs."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep6",
+   "objective": {
+    "text": "Work out why the 7-ketones are weak even though they carry the same pharmacophoric elements as the active esters.",
+    "quote": "Since the compounds considered feature the basic pharmacophoric elements that we postulated as necessary for MBR binding, the reason for their low potency merited further investigation."
+   },
+   "hypothesis": {
+    "text": "That the small 2-substituents of the ketones and of the esters are not oriented the same way at the receptor, so the same substitution costs the two classes different amounts; and, separately, that the ketones’ benzene rings simply fit the template badly, which \"might partly account for\" their low potency.",
+    "quote": "First, in the 7-ketone derivatives, contrary to the 7-alkanoyloxy series, the influence of the 2-substitution does not seem related to a decrease of affinity (compare the binding data of 24, 25, and 27 in Table 2, which are practically equipotent). ... The bad superimposition of the LI and L3 pharmacophoric moieties of compounds 27 and Ro 5-4864 might partly account for the low potency of the 7-ketone derivatives.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Superimpose the models of one ketone and one ester carrying the same substituent on the reference ligand and look at where that substituent points.",
+    "quote": "To check this, we superimposed the molecular models of the 7-ketone derivative 27 and the 7-ester derivative 51, both bearing a chlorine atom at the 2-position, on the template Ro 5-4864.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "A genuine question asked of the data after the fact - \"the reason for their low potency merited further investigation\" - and answered with modelling rather than with new compounds, which is why basis is model and every hedge is preserved (\"does not seem related\", \"probably not oriented\", \"might partly account for\"). The evidence the question starts from is itself a null: 24, 25 and 27 are \"practically equipotent\", so in the ketones the 2-substituent does nothing, unlike in the esters. All the ketones were tested as racemic mixtures. The Experimental Section shows this conversion is also literally synthetic: 38, 39, 40 and 41 were each made \"Starting from 23\", i.e. the 7-ketone is the synthetic precursor of the esters as well as their SAR comparator. relationship_type is kept as sar_comparison because the comparison, not the synthesis, is what the quoted sentences are about.",
+   "pair_changes": [
+    {
+     "before": "27",
+     "after": "51",
+     "change_quote": "To check this, we superimposed the molecular models of the 7-ketone derivative 27 and the 7-ester derivative 51, both bearing a chlorine atom at the 2-position, on the template Ro 5-4864.",
+     "mechanism_quote": "First, in the 7-ketone derivatives, contrary to the 7-alkanoyloxy series, the influence of the 2-substitution does not seem related to a decrease of affinity (compare the binding data of 24, 25, and 27 in Table 2, which are practically equipotent).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "First, in the 7-ketone derivatives, contrary to the 7-alkanoyloxy series, the influence of the 2-substitution does not seem related to a decrease of affinity (compare the binding data of 24, 25, and 27 in Table 2, which are practically equipotent). ... To check this, we superimposed the molecular models of the 7-ketone derivative 27 and the 7-ester derivative 51, both bearing a chlorine atom at the 2-position, on the template Ro 5-4864.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "1410 * 360",
+       "value_after": "650 ±80",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "note": "Named outright as a matched pair and used as one: \"the 7-ketone derivative 27 and the 7-ester derivative 51, both bearing a chlorine atom at the 2-position\". The comparison here is computational, not synthetic - the two were superimposed to test an explanation - but the pair and its change are stated. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent (7-ketone); after = 2-Cl, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent COCHa."
+    },
+    {
+     "before": "23",
+     "after": "38",
+     "change_quote": "The 7-ketone analogs 23-25,27, and 33-35 were poorly active or not active at all; although they were all tested in vitro as racemic mixtures, it is reasonable to assume that both enantiomers have binding affinity values not far from those listed in Table 2. ... (b) All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity, whereas all other esters showed micromolar (45, 46, and 59) or nanomolar values (37-44,47,49-53,55-58, 65-67, and 70).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 2",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "alternative": "The ketone sentence names the ketones as a class and no ester comparator, so the after compound is the annotator’s choice of the acetoxy ester with the same substitution pattern. A reader could choose any other ester of the same row pattern, or decline these pairs and keep only the one the paper names (27 and 51).",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "1220 ± 110",
+       "value_after": "20*2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "note": "The class comparison behind \"The 7-ketone analogs 23-25,27, and 33-35 were poorly active or not active at all\", matched row by row against the corresponding ester. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent (7-ketone); after = 2-H, 3-H, 4-H, 6-aryl para H, n = 0, 7-substituent coch3."
+    },
+    {
+     "before": "24",
+     "after": "66",
+     "change_quote": "The 7-ketone analogs 23-25,27, and 33-35 were poorly active or not active at all; although they were all tested in vitro as racemic mixtures, it is reasonable to assume that both enantiomers have binding affinity values not far from those listed in Table 2. ... (b) All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity, whereas all other esters showed micromolar (45, 46, and 59) or nanomolar values (37-44,47,49-53,55-58, 65-67, and 70).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 2",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "alternative": "The ketone sentence names the ketones as a class and no ester comparator, so the after compound is the annotator’s choice of the acetoxy ester with the same substitution pattern. A reader could choose any other ester of the same row pattern, or decline these pairs and keep only the one the paper names (27 and 51).",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "2090 * 1610",
+       "value_after": "34 ±6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "note": "The class comparison behind \"The 7-ketone analogs 23-25,27, and 33-35 were poorly active or not active at all\", matched row by row against the corresponding ester. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent (7-ketone); after = 2-H, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3."
+    },
+    {
+     "before": "25",
+     "after": "45",
+     "change_quote": "The 7-ketone analogs 23-25,27, and 33-35 were poorly active or not active at all; although they were all tested in vitro as racemic mixtures, it is reasonable to assume that both enantiomers have binding affinity values not far from those listed in Table 2. ... (b) All aroyloxy derivatives (48,54,68,69, and 71) lacked affinity, whereas all other esters showed micromolar (45, 46, and 59) or nanomolar values (37-44,47,49-53,55-58, 65-67, and 70).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 2",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "alternative": "The ketone sentence names the ketones as a class and no ester comparator, so the after compound is the annotator’s choice of the acetoxy ester with the same substitution pattern. A reader could choose any other ester of the same row pattern, or decline these pairs and keep only the one the paper names (27 and 51).",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of [3H]PK 11195 binding to mitochondrial benzodiazepine receptors, IC50",
+       "value_before": "6210 ± 780",
+       "value_after": "4530* 1060",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM) ± ES",
+       "note": "Printed in the packet with a mojibaked plus-minus sign (the packet flags 15 star_plusminus artifacts); quoted exactly as printed rather than repaired."
+      }
+     ],
+     "note": "The class comparison behind \"The 7-ketone analogs 23-25,27, and 33-35 were poorly active or not active at all\", matched row by row against the corresponding ester. Both compounds are rows of Table 2 and the conversion is read from its substituent columns (R at the 2-position, R′ at the 3-position, R″ at the 4-position, R‴ on the pendant aryl, n for the sulfur oxidation state and Riv for the 7-substituent): before = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent (7-ketone); after = 2-cf3, 3-H, 4-H, 6-aryl para och3, n = 0, 7-substituent coch3."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_12309__ep7",
+   "objective": {
+    "text": "Explain the affinity data in structural terms and get a model that can be used to design further compounds.",
+    "quote": "Nine pyrrolobenzothiazepines listed in Figure 1 (namely 39,37,65,68,69,58,27,51, and 72) were selected from the whole data set with the assumption that the sampling of their conformational space could provide information valid for other closely related analogs. ... Structural requirements for the binding affinity are proposed. The results allow for the design of novel derivatives with greater MBR affinity."
+   },
+   "hypothesis": {
+    "text": "That these compounds and the two reference ligands bind the receptor through the same four interactions, with the ester side chain in its extended arrangement; the pharmacophore scheme itself is borrowed from models of the OTHER receptor subtype, published by Cook and by Fryer (references 44 and 45), on the argument that selectivity between the two subtypes comes from modifications that leave those functions intact.",
+    "quote": "Therefore, it seemed reasonable superimposing the MBR ligands investigated by following a pharmacophoric scheme proposed earlier for benzodiazepines binding to CBR.44,45 ... The results of the conformational analysis led us to believe that the extended arrangement of the ester functions might characterize the receptor-bound confor- ... mation of the three potent pyrrolobenzothiazepines 39, 37, and 65.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Search the conformational space of a representative subset, pick the conformer of each that best overlays the reference ligand on four pharmacophoric points, and read the differences between actives and inactives off the overlay.",
+    "quote": "Nine pyrrolobenzothiazepines listed in Figure 1 (namely 39,37,65,68,69,58,27,51, and 72) were selected from the whole data set with the assumption that the sampling of their conformational space could provide information valid for other closely related analogs.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "No compound was made as a result of this modelling: it is entirely an explanation of compounds that already existed, and the conclusion puts the design it enables in the future tense (\"The results allow for the design of novel derivatives with greater MBR affinity\"). The nine compounds it works on are already recorded as members of pairs in ep1 to ep6, so no pair is added here.",
+   "note": "Recorded because it carries reasoning that no pair can hold, and because its assumptions are unusually visible and should be preserved rather than compressed. The template ligand’s model was \"constructed arbitrarily in the S configuration, although the compound was actually tested in vitro as a racemic mixture\"; low-energy conformers that did not fit \"were assumed to be biologically irrelevant\"; a torsion angle was \"rotated about -20 degrees from its energy minimum\" to stop a methyl group interfering with the postulated hydrogen bond; and the whole pharmacophore scheme is taken from published models of the central receptor subtype, i.e. it is other people’s reasoning applied here, which source_remove = firsthand cannot express. The one place the modelling makes contact with a measurement is the aroyloxy series, where the extra volume of 68 and 69 is offered as the reason for their inactivity (\"probably resides in their higher degree of torsional freedom\"), and that is recorded as a mechanism quote on the aroyloxy pairs in ep2.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "A 1994 SAR paper, scanned, with 42 tested compounds in one table and a declared variation plan. What makes it unusual for this dataset: the four SAR axes were STATED in advance (\"the SAR study was carried out as a function of: (a) ... (d) ...\"), and the paper lists its own matched pairs in parentheses after each finding (\"23 vs 33 and 34, 24 vs 35, ...\"), so most pairs here are named by the paper rather than reconstructed. The single prospective design step - the synthesis of 43 and 57 from the features the SAR had identified - appears ONLY in the abstract and is invisible in the body. PACKET DEFECTS. (1) A PHANTOM LABEL: compound_labels contains \"23 analogue\", which occurs nowhere in paper_text, in any table, or anywhere else in the packet - the string appears exactly once in the whole packet file, inside compound_labels itself. Any pair built on it would be unquotable, and an extractor could waste a long time looking for it. (2) The plus-minus sign is mojibaked to \"*\" or a bullet in 15 places, all of them inside the one table that carries every number in the paper: \"20*2\" is 20 plus or minus 2, \"14700 (bullet) 1660\" is 14700 plus or minus 1660. Compound 70's value is printed as \"3<y+-5\" for 30 plus or minus 5, and 65's as \"9f +- 1\" with the footnote letter fused to the number. All values are recorded here exactly as printed. (3) The table footnote that defines inactivity is itself mojibake: \"Not active at the highest concentration tested (KH M)\", where \"KH M\" is 10 to the minus 5 molar; the same bound appears in the introduction as \">10^-5 M\". An extractor who did not decode it would not know what \"NAe\" means. (4) Table 2 rows 63, 64, 68, 69, 71 and 72 are split or shifted across lines in the rebuilt table, so 63's values sit in the row above it and the aroyloxy groups of 68 and 71 are DROPPED entirely - those two structures survive only as the detached fragments \"co^O\" and \"CO-^\", so the two aroyloxy pairs they would support cannot be recorded. (5) A library watermark is interleaved into table cells and the text flow (\"BAR-ILAN\", \"November\", \"14\", \"by\", and a pubs.acs.org article-pdf URL inside a data row). (6) The packet carries 14 original table objects against 4 rebuilt ones, almost all of them fragments of the same two tables, and the structures that define the substituent columns are images, so the substituent identities had to be read from the prose. (7) Greek letters and sub/superscripts are damaged throughout (\"ICsos\" for IC50s, \"irl\" and \"wl\" for the pi-1 pharmacophoric point, \"asp2\" for \"a sp2\", \"cts-\" for \"cis-\", \"4/-deschloro\" for 4-prime-deschloro, \"2 pM\" where micromolar is meant in the lipoxygenase data). DATA CAVEATS THAT AFFECT EVERY PAIR. All the 7-ketones and 72 were tested as racemic mixtures, and 72 as a racemic mixture of one diastereomer, so those labels do not denote single compounds. Table 2 footnote f retracts earlier data on two of the paper's best compounds: \"Different stock of compounds 65 and 70 was previously reported as not active ... Although we have no clear explanation for such discrepancy, the present data, obtained in homogeneous experimental sessions, substitute previous results.\" Several compounds (26, 28-32, 36) were never tested, so whole rows of the substitution matrix are empty. LOST PAIRS. The comparison the whole series rests on - the unsubstituted 7-ketone against its 6-phenyl derivative 23 - cannot be recorded, because the unsubstituted compound is named only by its chemical name and a reference number and carries no label. The five mined labels (4, 9, 15, 17, 18) are synthetic intermediates from Table 1, which is a physicochemical table with no affinity data, so they support no pair with an outcome."
+}

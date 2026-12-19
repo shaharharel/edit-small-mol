@@ -1,0 +1,18 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 7 ties figure_scope to the packet's ambiguous_labels list, but this paper reuses 33, 34 and 35 for BOTH final compounds (Table 4) and synthetic intermediates (Scheme 1) while ambiguous_labels is empty. So the one mechanism the contract has for label ambiguity never fires on the clearest case of it I saw. The contract should say what to do when the extractor finds an ambiguity the packet did not list: add figure_scope anyway, decline the pair, or just note it? I declined the pairs and said why, but a paid extractor told 'rule 7 applies when the label is in ambiguous_labels' will reasonably record them.",
+  "When an episode legitimately has no pairs AND no outcome can therefore be recorded, there is nowhere structured to put values the paper does report. Tables 5 and 6 are the only two tables that survived in this packet, and their numbers (the full in vitro and SDPK profile of the two final compounds) could only go into an episode note as prose. If profile data on a named compound with no pair is worth keeping, it needs a home; if it is not, the contract should say so, because an extractor paid per paper will put it somewhere.",
+  "Same pair_basis gap as my other papers: rac-27 and rac-28 are each discussed in a sentence that names the product and describes the change, with the parent established by the preceding sentence. Recorded as stated_series with before_inferred and ambiguous, which is the closest honest fit."
+ ],
+ "packet_defects": [
+  "ALL FOUR SAR TABLES ARE MISSING. Tables 1, 3 and 4 arrived as their footnote row only ('aRacemic compounds. bIC50 Abeta42 in nM.'); Table 2 is absent from `tables` and `tables_original` alike. table_selection reports usable_original 0, usable_rebuilt 0, usable_shipped 0. Those four tables held every IC50 in the paper and the entire mapping from compound number to ring size, head group and aryl pattern. The result: 3 pairs recorded from a paper with 32 registered compounds and unusually explicit design reasoning, and 26 compounds with no recordable relationship at all. Four episodes (ep3, ep4, ep6's head-group set, ep8) state a clear objective and name their compounds but cannot direct a single pair. This is the packet I would most want rebuilt before a paid extractor is sent at it.",
+  "The label collision above is also a packet defect: ambiguous_labels is empty although 33, 34 and 35 each denote two different compounds in this paper (final compounds in Table 4, intermediates in Scheme 1). Because Table 4's rows are missing, there is no way from inside the packet to tell which structure ChEMBL registered under those numbers.",
+  "Two compound_labels entries are combined ('8; 19', '12; 25'), reflecting the paper numbering the same compound twice across tables. Not harmful here, but it means the bare numbers 19 and 25 that the prose uses ('e.g rac-19', 'rac-25') have no standalone entry.",
+  "Compounds 1 and 2 are absent from compound_labels. Compound 2 is the direct comparator named in the paper's stated objective ('2, IC50: 31 nM') and the parent of both new subseries, so its absence alone costs three otherwise fully reasoned episodes their pairs.",
+  "Minor character damage only: ligatures throughout (quoted verbatim), and the rank-order glyphs survived intact in this packet ('[n = 2] > [n = 1] >> [n = 0]'), unlike doc_48637 where the same construct was destroyed. No repair flags at all were recorded for this packet."
+ ],
+ "time_minutes": 41
+}

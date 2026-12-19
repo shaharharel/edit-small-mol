@@ -1,0 +1,285 @@
+{
+ "paper": "doc_13777",
+ "paper_note": "A short, clearly argued paper with ONE stated design decision (ep0) and one retrospective comparison (ep1). The design decision yields no directed pair, for a reason that is a property of the paper and not of my reading: the parent of the whole series is camptothecin itself, or 10,11-(methylenedioxy)-(20S)-camptothecin, and NEITHER is in compound_labels -- the label set holds only the eleven quaternary salts, the two uncharged imidazolyl compounds, Topotecan and doxorubicin. Compound 1 (camptothecin), 2, 4, 5, 6-10, 14 and 20 are all absent, so the one transformation the paper is actually about (parent camptothecin to 7-substituted quaternary salt) cannot be recorded under rule 6. PACKET DEFECT, and it is the one that decides this paper's yield: Tables 1 and 2 -- the two SAR tables that carry the 7-substituent structures, the solubilities, the topoisomerase I IC50s and the three cell-line cytotoxicities for every analogue -- did not survive into the packet at all. The objects named 'Table 1' and 'Table 2' in `tables` contain ONLY the shared footnote block and spill-over body text; not one data row is present, and paper_text contains the footnotes without the rows too. Rule 4b says to say so and record what the prose supports, which is what this submission does. The consequence is that almost every outcome in this paper is unrecoverable: only the two solubilities the prose happens to quote (11 and 12), the four reference IC50s, and Tables 3 and 4 survive. AUTHOR ERROR, resolved from internal evidence: the Results section calls 17 'the 10,11-ethylenedioxy N-methylimidazolium salt', but the Experimental section titles it '10,11-(Methylenedioxy)-7-[(3′-methylimidazoliumyl)methyl]-(20S)-camptothecin Chloride (17)'. The Experimental section is right: the same paragraph says of the five compounds taken in vivo (11, 17, 18, 19, 21) that 'Four of the compounds were in the 10,11-methylenedioxy series, and only one was in the 10,11-ethylenedioxy class', which holds only if 17 is methylenedioxy (11, 17, 19, 21 methylenedioxy; 18 ethylenedioxy). Every pair here uses the Experimental-section assignment. This is the authors' slip, not a packet defect. TABLE 4 TRAP: in Table 4 the second column is DOSE, so the entries '11', '12' and '14' in that column are doses in mg/kg and NOT compounds 11, 12 and 14 -- the rows group under Topotecan (doses 5, 7, 9, 11), then 17 (9.5, 10.5, 11) and then 18 (8, 12, 14). The prose confirms it ('18 ... had a T/B ratio of 0.7 when dosed at 12 mg/kg', 'Topotecan which had a ratio of 2.9 at a dose of 11 mg/kg'). Read as compound labels those rows would invent three outcomes. BOUND DAMAGE: Table 3's footnote prints 'which caused e30% body weight loss' -- the 'e' is a mangled '<=' (the checker flags this shape), so the MTD is defined as the highest dose causing <=30% body-weight loss, not 'e30%'. The same convention explains 'e30%' wherever it appears. No outcome recorded here depends on it (MTD is reported in the notes, not as an endpoint), but a reader taking 'e30' as a number would misread the whole MTD column.",
+ "episodes": [
+  {
+   "episode_id": "doc_13777__ep0",
+   "objective": {
+    "text": "Discover water soluble camptothecin analogues with enhanced in vivo efficacy against human tumours.",
+    "quote": "Our goal was to discover water soluble camptothecin analogs with enhanced in vivo efficacy against human tumors."
+   },
+   "hypothesis": {
+    "text": "What limited camptothecin in the clinic was its toxicity and its extremely poor solubility rather than its mechanism, and a permanent positive charge will confer the solubility that earlier workers sought with an ionizable salt or a hydrolysable prodrug; the 7-position is where such a group can be carried, since substitution of camptothecin is tolerated at the 7-, 9- and 10-positions but not at the 12-position.",
+    "quote": "The clinical utility of camptothecin as an anticancer agent was limited due to its nonmechanism-related toxicity and an extremely poor solubility profile. ... Substitution of camptothecin is tolerated at the 7-, 9-, and 10-positions but not at the 12-position.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [
+    {
+     "text": "Keep the A-ring 10,11-dioxy substitution, which the authors note greatly enhances topoisomerase I inhibitory activity.",
+     "quote": "it has been noted that substitution of the camptothecin A-ring with a 10,11-methylenedioxy group greatly enhances topoisomerase I inhibitory activity. ... For this reason, we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution and placed the water-solubilizing groups in the 7-position of camptothecin as aromatic quaternary ammonium salts."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "The placement at the 7-position could be recorded as a `strategy` level distinct from the hypothesis, with the hypothesis cut back to the charge alone; I folded the position into the hypothesis because the authors give the positional tolerance as the reason, and a separate strategy level would only restate it.",
+   "note": "This is the paper's design decision and it is stated plainly, with all three things the contract asks for -- a goal, a reason and something preserved. Rule 1 was applied to the text: 'aromatic quaternary ammonium salts' and the individual heterocycles stay in the quotes and in change_quote; the reasoning says only 'a permanent positive charge' and 'the 7-position'. `constraints` HAS one entry, and it is the shape rule 1c permits: the authors state both the fact (they retained the A-ring substitution) and the purpose (that substitution greatly enhances enzyme inhibition), so no purpose clause has been read in. I deliberately did NOT record a second candidate constraint, 'All of the quaternary salts met our solubility criteria for in vivo evaluation': that sentence reports a RESULT against an unstated threshold, and recording it as a requirement is exactly rule 1c shape (a). WHY NO PAIRS: see no_change_reason. The series parent is not in compound_labels.",
+   "no_change_reason": "The decision is real and fully stated, but no directed pair can be recorded under rule 6. The transformation the authors describe runs from camptothecin -- or from 10,11-(methylenedioxy)-(20S)-camptothecin, whose IC50 of 27 nM the prose quotes as the reference -- to a 7-substituted quaternary salt, and NEITHER parent is in compound_labels: the label set begins at 11. Compounds 1 (camptothecin), 2, 4, 5 and the synthetic intermediates 6-10 are all absent. 13 compounds of the series are present (11, 12, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26) and every one of them would take the same absent parent, so rule 4e's fourth row applies as well: a series objective with no parent available. I did not fall back on 13 (the 7-methyl reduction product, a mined label) as a stand-in parent -- the authors call it an unwanted side product, never a parent -- and I did not pair any analogue against Topotecan (3), which is a different A-ring and B-ring compound used as a clinical comparator, not a parent.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_13777__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "alternative": null,
+   "note": "The A-ring ring-size comparison, which the authors draw twice: once on solubility ('In general, the quaternary salts of 10,11-methylenedioxy-substituted camptothecin were more soluble than their 10,11-ethylenedioxy counterparts') and once on multidrug resistance ('while 18 and 19 have the same 7-substitution, same solubilities, and similar potency against topoisomerase I, the susceptibility to MDR is significantly different'). Both are readings of the data, so every reasoning level is null -- the authors never say they made the two series in order to compare the ring sizes, only that they retained both. Six matched pairs are available by name; the seventh ethylenedioxy compound, 26 (the 4-hydroxymethyl pyridinium salt), has no methylenedioxy counterpart in the label set, and 20 is absent from compound_labels entirely. PACKET DEFECT, and it is the one that decides this paper's yield: Tables 1 and 2 -- the two SAR tables that carry the 7-substituent structures, the solubilities, the topoisomerase I IC50s and the three cell-line cytotoxicities for every analogue -- did not survive into the packet at all. The objects named 'Table 1' and 'Table 2' in `tables` contain ONLY the shared footnote block and spill-over body text; not one data row is present, and paper_text contains the footnotes without the rows too. Rule 4b says to say so and record what the prose supports, which is what this submission does. The consequence is that almost every outcome in this paper is unrecoverable: only the two solubilities the prose happens to quote (11 and 12), the four reference IC50s, and Tables 3 and 4 survive.",
+   "no_change_reason": "Carried here because the checker requires no_change_reason whenever no reasoning level is populated, and this episode does carry pairs: it is rule 10b's 'molecular comparison with no stated design intention'.",
+   "pair_changes": [
+    {
+     "before": "11",
+     "after": "12",
+     "change_quote": "10,11-(Methylenedioxy)-7-(pyridiniumylmethyl)-(20S)-camptothecin Chloride (11) ... 10,11-(Ethylenedioxy)-7-(pyridiniumylmethyl)-(20S)-camptothecin Chloride (12)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "naming_convention": "Every compound's Experimental-section title gives its A-ring (10,11-methylenedioxy or 10,11-ethylenedioxy) and its full 7-substituent, so the member of the other series carrying the same 7-substituent is identified unambiguously by name",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In general, the quaternary salts of 10,11-methylenedioxy-substituted camptothecin were more soluble than their 10,11-ethylenedioxy counterparts (compare 11, >4.5 mg/mL, and 12, 1.8 mg/mL).",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair could equally be recorded in the other direction, or not at all: the authors identify no parent between the two A-ring series, so rule 4e's fourth row read strictly would preserve the episode and direct no pair.",
+     "note": "pair_basis=explicit: one sentence names both compounds and the A-ring difference between them -- 'the quaternary salts of 10,11-methylenedioxy-substituted camptothecin were more soluble than their 10,11-ethylenedioxy counterparts (compare 11, >4.5 mg/mL, and 12, 1.8 mg/mL)'. change_quote uses the two Experimental-section titles instead of that sentence so that the solubility values stay out of it (rule 9); the sentence itself is the intent_pair_link_quote. DIRECTION. Neither member of these pairs is a design parent: the authors retained BOTH A-ring variants from the outset ('we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution'), so the comparison is undirected and direction_basis says so. before/after follow the authors' own sentence order, which treats the methylenedioxy salts as the primary series and the ethylenedioxy ones as 'their ... counterparts'. A reader applying rule 4e's fourth row strictly would record NO directed pair here at all, and that reading is recorded in `alternative` on every pair. MAPPING. With Tables 1 and 2 gone, the counterpart mapping comes from the Experimental section's compound titles, each of which states both the A-ring and the 7-substituent in full, so the two members of each pair are identical but for the A-ring ring size. That is the naming_convention given on each pair.",
+     "outcomes": [
+      {
+       "endpoint": "Aqueous solubility (1H NMR integration against a 1,4-dioxane internal standard, in D2O)",
+       "value_before": ">4.5",
+       "value_after": "1.8",
+       "units": "mg/mL",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": null,
+       "column": "quoted in the Results text; Tables 1 and 2, which hold the solubility column, are absent from the packet",
+       "note": "desired_direction is omitted: this episode states no objective. Read against the paper's overall goal, higher solubility is wanted, and the authors note both series cleared their in vivo criterion. The before value is a bound ('>4.5 mg/mL'), recorded as printed."
+      }
+     ]
+    },
+    {
+     "before": "19",
+     "after": "18",
+     "change_quote": "10,11-(Methylenedioxy)-7-pyraziniumyl-(20S)-camptothecin Chloride (19) ... 10,11-(Ethylenedioxy)-7-pyraziniumyl-(20S)-camptothecin Chloride (18)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "naming_convention": "Every compound's Experimental-section title gives its A-ring (10,11-methylenedioxy or 10,11-ethylenedioxy) and its full 7-substituent, so the member of the other series carrying the same 7-substituent is identified unambiguously by name",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "while 18 and 19 have the same 7-substitution, same solubilities, and similar potency against topoisomerase I, the susceptibility to MDR is significantly different",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair could equally be recorded in the other direction, or not at all: the authors identify no parent between the two A-ring series, so rule 4e's fourth row read strictly would preserve the episode and direct no pair.",
+     "note": "The authors relate these two compounds directly -- 'while 18 and 19 have the same 7-substitution, same solubilities, and similar potency against topoisomerase I, the susceptibility to MDR is significantly different' -- but that sentence does NOT state what differs between them, so pair_basis is systematic rather than explicit and the A-ring difference comes from the Experimental titles. The MDR ratio the authors are actually comparing CANNOT BE RECORDED: the SKVLB/SKOV3 quotient lives in Tables 1 and 2, which are absent from the packet, and the prose gives it only as 'significantly different'. That is one real outcome lost to the defect. DIRECTION. Neither member of these pairs is a design parent: the authors retained BOTH A-ring variants from the outset ('we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution'), so the comparison is undirected and direction_basis says so. before/after follow the authors' own sentence order, which treats the methylenedioxy salts as the primary series and the ethylenedioxy ones as 'their ... counterparts'. A reader applying rule 4e's fourth row strictly would record NO directed pair here at all, and that reading is recorded in `alternative` on every pair. MAPPING. With Tables 1 and 2 gone, the counterpart mapping comes from the Experimental section's compound titles, each of which states both the A-ring and the 7-substituent in full, so the two members of each pair are identical but for the A-ring ring size. That is the naming_convention given on each pair.",
+     "outcomes": [
+      {
+       "endpoint": "Tumour growth delay (T/C) in the nude mouse HT-29 colon xenograft, 2-week assay",
+       "value_before": "11",
+       "value_after": "14",
+       "units": "days",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "T/Ca (days)",
+       "note": "NOT DOSE-MATCHED and therefore weak evidence: Table 3 gives 19 at 48 mg/kg and 18 at 80 mg/kg, with maximally tolerated doses of 80 and 100 mg/kg respectively, so the two rows are each near their own MTD rather than at a common dose. Recorded as printed with the doses named here, per the instruction not to compute anything. For scale, Topotecan's T/C in the same table is 10 days at 54 mg/kg."
+      }
+     ]
+    },
+    {
+     "before": "17",
+     "after": "25",
+     "change_quote": "10,11-(Methylenedioxy)-7-[(3′-methylimidazoliumyl)methyl]-(20S)-camptothecin Chloride (17) ... 10,11-(Ethylenedioxy)-7-[(3′-methylimidazoliumyl)methyl]-(20S)-camptothecin Chloride (25)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "naming_convention": "Every compound's Experimental-section title gives its A-ring (10,11-methylenedioxy or 10,11-ethylenedioxy) and its full 7-substituent, so the member of the other series carrying the same 7-substituent is identified unambiguously by name",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "For this reason, we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution and placed the water-solubilizing groups in the 7-position of camptothecin as aromatic quaternary ammonium salts.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair could equally be recorded in the other direction, or not at all: the authors identify no parent between the two A-ring series, so rule 4e's fourth row read strictly would preserve the episode and direct no pair.",
+     "note": "No outcome at all can be recorded for this pair: 25 appears only in the Experimental section and in the missing Tables 1/2, and 17's data are in Table 3 and Table 4, where 25 does not appear. Note that the Results prose misassigns 17 to the ethylenedioxy series; the Experimental title and the in vivo paragraph's own count both make it methylenedioxy, so 17 is the methylenedioxy member of this pair. DIRECTION. Neither member of these pairs is a design parent: the authors retained BOTH A-ring variants from the outset ('we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution'), so the comparison is undirected and direction_basis says so. before/after follow the authors' own sentence order, which treats the methylenedioxy salts as the primary series and the ethylenedioxy ones as 'their ... counterparts'. A reader applying rule 4e's fourth row strictly would record NO directed pair here at all, and that reading is recorded in `alternative` on every pair. MAPPING. With Tables 1 and 2 gone, the counterpart mapping comes from the Experimental section's compound titles, each of which states both the A-ring and the 7-substituent in full, so the two members of each pair are identical but for the A-ring ring size. That is the naming_convention given on each pair.",
+     "outcomes": []
+    },
+    {
+     "before": "23",
+     "after": "22",
+     "change_quote": "10,11-(Methylenedioxy)-7-(pyridaziniumylmethyl)-(20S)-camptothecin Chloride (23) ... 10,11-(Ethylenedioxy)-7-pyridaziniumyl-(20S)-camptothecin Chloride (22)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "naming_convention": "Every compound's Experimental-section title gives its A-ring (10,11-methylenedioxy or 10,11-ethylenedioxy) and its full 7-substituent, so the member of the other series carrying the same 7-substituent is identified unambiguously by name",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "For this reason, we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution and placed the water-solubilizing groups in the 7-position of camptothecin as aromatic quaternary ammonium salts.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair could equally be recorded in the other direction, or not at all: the authors identify no parent between the two A-ring series, so rule 4e's fourth row read strictly would preserve the episode and direct no pair.",
+     "note": "Neither compound appears in Tables 3 or 4 or anywhere in the prose beyond its Experimental title, so no outcome survives the loss of Tables 1 and 2. Both titles drop the 'methyl' from the 7-substituent name for the ethylenedioxy member ('7-pyridaziniumyl' for 22 against '7-(pyridaziniumylmethyl)' for 23); the NMR and high-resolution mass data make them the same 7-substituent, differing only in the A-ring, and the same abbreviation appears for 18 and 19. DIRECTION. Neither member of these pairs is a design parent: the authors retained BOTH A-ring variants from the outset ('we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution'), so the comparison is undirected and direction_basis says so. before/after follow the authors' own sentence order, which treats the methylenedioxy salts as the primary series and the ethylenedioxy ones as 'their ... counterparts'. A reader applying rule 4e's fourth row strictly would record NO directed pair here at all, and that reading is recorded in `alternative` on every pair. MAPPING. With Tables 1 and 2 gone, the counterpart mapping comes from the Experimental section's compound titles, each of which states both the A-ring and the 7-substituent in full, so the two members of each pair are identical but for the A-ring ring size. That is the naming_convention given on each pair.",
+     "outcomes": []
+    },
+    {
+     "before": "21",
+     "after": "24",
+     "change_quote": "7-[[3-(Hydroxymethyl)pyridiniumyl]methyl]-10,11-(methylenedioxy)-(20S)-camptothecin Chloride (21) ... 10,11-(Ethylenedioxy)-7-[[3-(hydroxymethyl)pyridiniumyl]methyl]-(20S)-camptothecin Chloride (24)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "naming_convention": "Every compound's Experimental-section title gives its A-ring (10,11-methylenedioxy or 10,11-ethylenedioxy) and its full 7-substituent, so the member of the other series carrying the same 7-substituent is identified unambiguously by name",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "For this reason, we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution and placed the water-solubilizing groups in the 7-position of camptothecin as aromatic quaternary ammonium salts.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair could equally be recorded in the other direction, or not at all: the authors identify no parent between the two A-ring series, so rule 4e's fourth row read strictly would preserve the episode and direct no pair.",
+     "note": "21 is one of the five compounds taken in vivo; 24 is not. Everything else about this pair lived in Tables 1 and 2. DIRECTION. Neither member of these pairs is a design parent: the authors retained BOTH A-ring variants from the outset ('we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution'), so the comparison is undirected and direction_basis says so. before/after follow the authors' own sentence order, which treats the methylenedioxy salts as the primary series and the ethylenedioxy ones as 'their ... counterparts'. A reader applying rule 4e's fourth row strictly would record NO directed pair here at all, and that reading is recorded in `alternative` on every pair. MAPPING. With Tables 1 and 2 gone, the counterpart mapping comes from the Experimental section's compound titles, each of which states both the A-ring and the 7-substituent in full, so the two members of each pair are identical but for the A-ring ring size. That is the naming_convention given on each pair.",
+     "outcomes": [
+      {
+       "endpoint": "Tumour growth delay (T/C) in the nude mouse HT-29 colon xenograft, 2-week assay",
+       "value_before": "9",
+       "value_after": null,
+       "units": "days",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "T/Ca (days)",
+       "note": "INCOMPLETE, and recorded only so the gap is visible: Table 3 gives 21 at 100 mg/kg a T/C of 9 days, but 24 was not taken in vivo and has no value in any surviving table, so there is nothing to compare it with. observed_direction is forced by the schema, which has no value for 'not determined'; it should be read as unknown, not as unchanged. The pair itself is sound; the outcome is not."
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "16",
+     "change_quote": "7-(Imidazolylmethyl)-10,11-(methylenedioxy)-(20S)-camptothecin (15) ... 10,11-(Ethylenedioxy)-7-(imidazolylmethyl)-(20S)-camptothecin (16)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "naming_convention": "Every compound's Experimental-section title gives its A-ring (10,11-methylenedioxy or 10,11-ethylenedioxy) and its full 7-substituent, so the member of the other series carrying the same 7-substituent is identified unambiguously by name",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "For this reason, we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution and placed the water-solubilizing groups in the 7-position of camptothecin as aromatic quaternary ammonium salts.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair could equally be recorded in the other direction, or not at all: the authors identify no parent between the two A-ring series, so rule 4e's fourth row read strictly would preserve the episode and direct no pair.",
+     "note": "The two UNCHARGED members of the set, and the pair that makes the design argument: 'The solubilities of the uncharged compounds 15 and 16 were below the detection limit of the 1H NMR method', against 0.9 to >4.4 mg/mL for the charged salts. No outcome is recorded because both values are below a detection limit and the A-ring comparison between them is therefore undefined, not unchanged -- recording 'unchanged' would assert a measurement nobody made. DIRECTION. Neither member of these pairs is a design parent: the authors retained BOTH A-ring variants from the outset ('we explored a series of compounds which retained the 10,11-methylenedioxy and 10,11-ethylenedioxy substitution'), so the comparison is undirected and direction_basis says so. before/after follow the authors' own sentence order, which treats the methylenedioxy salts as the primary series and the ethylenedioxy ones as 'their ... counterparts'. A reader applying rule 4e's fourth row strictly would record NO directed pair here at all, and that reading is recorded in `alternative` on every pair. MAPPING. With Tables 1 and 2 gone, the counterpart mapping comes from the Experimental section's compound titles, each of which states both the A-ring and the 7-substituent in full, so the two members of each pair are identical but for the A-ring ring size. That is the naming_convention given on each pair.",
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_13777__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "unclear",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "synthetic_relationship",
+   "hypothesis_role": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "alternative": null,
+   "note": "Recorded so that the mined label is accounted for. The authors describe a competing reduction -- 'When the reaction was carried out using a cosolvent such as DMF, the major reaction product was identified as the 7-methylcamptothecin derivative 13 or 14 (Scheme 3)' -- and then a change of conditions: 'Treatment of 9 with neat 1-(trimethylsilyl)imidazole followed by aqueous acid hydrolysis of the silylated C-20 hydroxyl group afforded a much higher yield of 15.' Every reasoning level is null deliberately: the authors never say they changed the conditions IN ORDER to suppress the reduction, and writing that in would be the leading rule's forbidden conversion of a result ('afforded a much higher yield') into an intention. They are in fact candid that they do not understand it -- 'While the formation of 13 (or 14) is a net reduction, no oxidized products were isolated from the reaction mixture.'",
+   "no_change_reason": "No pair, for two independent reasons. (i) The parent of both 13 and 15 is compound 9, the 7-(chloromethyl) intermediate, which is not in compound_labels, and 14 (the ethylenedioxy reduction product) is absent too. (ii) 13 is a side product, not a designed analogue, so even with its parent available the pair would be a synthetic by-product relationship. The mined label 13 is therefore reported here rather than used: it is correctly recovered from the text (it is titled '7-Methyl-10,11-(methylenedioxy)-(20S)-camptothecin (13)' in the Experimental section) but has no usable partner in the label set.",
+   "pair_changes": []
+  }
+ ]
+}

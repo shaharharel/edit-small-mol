@@ -1,0 +1,566 @@
+{
+ "paper": "doc_82444",
+ "episodes": [
+  {
+   "episode_id": "doc_82444__ep0",
+   "objective": {
+    "text": "Find places on this receptor where a small molecule can bind at all, given that its known structure shows an extended, shallow interaction surface and no deep pocket.",
+    "quote": "Given the strong precedent for CD44 HABD structural biology, we have chosen a fragment-based approach to identify possible sites for small molecules.42"
+   },
+   "hypothesis": {
+    "text": "A computational search over the unliganded structure, run before any screening, had ranked a cavity between two named residues along the binding groove as a candidate site on surface curvature, surface area and residue hydrophilicity - but it could not have predicted the concerted side-chain rearrangement of three other residues that the eventual ligands turned out to require.",
+    "quote": "The binding site of the THIQ inhibitors is one we hoped to target with fragment screening. Prior to screening, a computa- tional method47 was applied to the apo hHABD structure (PDB-ID 1UUH)39 to detect and rank possible small molecule binding sites along the HA binding groove. The method identiﬁed a cavity between Thr-31 and Arg-155 (equivalent to Thr-27 and Arg-150 in human) based on surface curvature, surface area, and residue hydrophilicity, but it could not have predicted the concerted changes in side-chain conformations of Asn-29, Arg-155, and Glu-41 required to establish a favorable site for THIQ binding.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Screen a rule-of-three fragment library by surface plasmon resonance against the immobilised domain, triage the hits on dose-dependent 1:1 binding, and take them into co-crystallisation so that any conformational adjustment the protein makes to accommodate them is observed directly rather than predicted.",
+    "quote": "Fragment screening, when coupled with the crystallographic characterization of low aﬃnity hits and structure-based design, permits a direct empirical observation of conformational adjustments needed to accom- modate speciﬁc bound small molecules and has proven applicable in the search for inhibitors of protein−protein interactions.43,44 Knowledge of the structure of complexes with bound molecules can be exploited to combine individual molecular features of diﬀerent molecular fragments using a well-characterized spatial arrangement that best compliments the altered geometry of a larger protein-binding site, leading to improved ligand design.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The target has no well-formed or deep pocket to aim at, and its interaction surface exceeds 800 square angstroms and is held by many weak contacts - the paper's own reading is that it looks undruggable.",
+     "quote": "The murine HABD−HA complex reveals an extended HA binding site with surface area exceeding 800 Å2 and molecular binding stabilized by a large number of weak interactions involving at least seven consecutive saccharide units of HA. The HABD has no well- formed or deep pockets that would serve as attractive binding sites for small molecule inhibitors and is known to undergo small but important conformational changes upon binding",
+     "kind": "other"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [],
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A library screen produces hits, not pairs: 1000 compounds were screened, 21 passed the dose-response filter, 5 were co-crystallised and 2 (compounds 1 and 2) were carried forward, none of them with a parent. The 21 hits are in Supporting Information Table S3, which is not in the packet, so even their identities are unavailable. Pairs begin at episode 3, where two of the hits are merged.",
+   "note": "The decision that frames the whole paper, and it is a decision about METHOD rather than about a molecule: having judged the target undruggable from its structure, the authors chose empirical fragment screening over design. The computational site prediction is reported in the Discussion but is explicitly dated before the screen ('Prior to screening'), so it is a prior hypothesis reported late, not a post-hoc one - and the authors are careful to say what it could NOT have predicted, which is preserved verbatim."
+  },
+  {
+   "episode_id": "doc_82444__ep1",
+   "objective": {
+    "text": "Check that the new competition assay reports what it should, by measuring interference from fragments of the natural ligand whose effects on the receptor's cell biology are already known.",
+    "quote": "To validate this assay, we quantiﬁed the p-HA binding interference from short HA oligosaccharides (o-HA) varying in length from 4 to 12 saccharide units that are known to impact CD44-mediated cell adhesion,27 presumably by direct com- petition with matrix HA binding. Resulting IC50 values are summarized in Table 1. (Full dose−response curves underlying these values are shown in Figure 6A). Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12. Even HA4 gives rise to quantiﬁable inhibition from a reasonable dose−response curve in this assay, although the IC50 is only in the millimolar range (1.3 mM,"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "HA4",
+     "after": "HA6",
+     "change_quote": "To validate this assay, we quantiﬁed the p-HA binding interference from short HA oligosaccharides (o-HA) varying in length from 4 to 12 saccharide units that are known to impact CD44-mediated cell adhesion,27 presumably by direct com- petition with matrix HA binding. Resulting IC50 values are summarized in Table 1. (Full dose−response curves underlying these values are shown in Figure 6A). Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12. Even HA4 gives rise to quantiﬁable inhibition from a reasonable dose−response curve in this assay, although the IC50 is only in the millimolar range (1.3 mM,",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1",
+     "naming_convention": "The label is the oligosaccharide length: HA4, HA6, HA8, HA10, HA12 are the 4-, 6-, 8-, 10- and 12-saccharide-unit fragments of the same strictly alternating copolymer, so consecutive labels differ by one disaccharide unit and nothing else. The paper states the range explicitly ('varying in length from 4 to 12 saccharide units').",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "245 ± 227",
+       "value_after": "38.8 ± 4.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a hHABD",
+       "note": "Read from the reconstructed Table 1, which did survive with its values."
+      },
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised murine hyaluronan binding domain, by SPR",
+       "value_before": "428 ± 332",
+       "value_after": "58.4 ± 8.7",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a mHABD",
+       "note": "Read from the reconstructed Table 1."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": "1.32",
+       "value_after": "0.108",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (mM)b hHABD",
+       "note": "Read from the reconstructed Table 1. Note the units: this column is in MILLIMOLAR and the KD columns are in micromolar, both printed in the header; the paper carries 19 intact micro signs, so these mM figures are real millimolar and not dropped-micro artefacts (rule 9c-bis)."
+      }
+     ],
+     "note": "These are commercial reference ligands used to validate the two assays, NOT designed analogues: no one made them to test a hypothesis, and the paper's interest in them is that their cell-level effects are already known from the literature. They are recorded because the change between consecutive members is exact and single-valued and the paper draws a conclusion from the resulting trend ('there is a clear trend indicating that the limit in potency is nearly reached with HA12'), which is a genuine structure-activity statement. direction_basis is undirected_comparison: there is no design progression, only a length series."
+    },
+    {
+     "before": "HA6",
+     "after": "HA8",
+     "change_quote": "To validate this assay, we quantiﬁed the p-HA binding interference from short HA oligosaccharides (o-HA) varying in length from 4 to 12 saccharide units that are known to impact CD44-mediated cell adhesion,27 presumably by direct com- petition with matrix HA binding. Resulting IC50 values are summarized in Table 1. (Full dose−response curves underlying these values are shown in Figure 6A). Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12. Even HA4 gives rise to quantiﬁable inhibition from a reasonable dose−response curve in this assay, although the IC50 is only in the millimolar range (1.3 mM,",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1",
+     "naming_convention": "The label is the oligosaccharide length: HA4, HA6, HA8, HA10, HA12 are the 4-, 6-, 8-, 10- and 12-saccharide-unit fragments of the same strictly alternating copolymer, so consecutive labels differ by one disaccharide unit and nothing else. The paper states the range explicitly ('varying in length from 4 to 12 saccharide units').",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "38.8 ± 4.9",
+       "value_after": "16.7 ± 1.2",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a hHABD",
+       "note": "Read from the reconstructed Table 1, which did survive with its values."
+      },
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised murine hyaluronan binding domain, by SPR",
+       "value_before": "58.4 ± 8.7",
+       "value_after": "32.7 ± 3.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a mHABD",
+       "note": "Read from the reconstructed Table 1."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": "0.108",
+       "value_after": "0.065",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (mM)b hHABD",
+       "note": "Read from the reconstructed Table 1. Note the units: this column is in MILLIMOLAR and the KD columns are in micromolar, both printed in the header; the paper carries 19 intact micro signs, so these mM figures are real millimolar and not dropped-micro artefacts (rule 9c-bis)."
+      }
+     ],
+     "note": "These are commercial reference ligands used to validate the two assays, NOT designed analogues: no one made them to test a hypothesis, and the paper's interest in them is that their cell-level effects are already known from the literature. They are recorded because the change between consecutive members is exact and single-valued and the paper draws a conclusion from the resulting trend ('there is a clear trend indicating that the limit in potency is nearly reached with HA12'), which is a genuine structure-activity statement. direction_basis is undirected_comparison: there is no design progression, only a length series."
+    },
+    {
+     "before": "HA8",
+     "after": "HA10",
+     "change_quote": "To validate this assay, we quantiﬁed the p-HA binding interference from short HA oligosaccharides (o-HA) varying in length from 4 to 12 saccharide units that are known to impact CD44-mediated cell adhesion,27 presumably by direct com- petition with matrix HA binding. Resulting IC50 values are summarized in Table 1. (Full dose−response curves underlying these values are shown in Figure 6A). Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12. Even HA4 gives rise to quantiﬁable inhibition from a reasonable dose−response curve in this assay, although the IC50 is only in the millimolar range (1.3 mM,",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1",
+     "naming_convention": "The label is the oligosaccharide length: HA4, HA6, HA8, HA10, HA12 are the 4-, 6-, 8-, 10- and 12-saccharide-unit fragments of the same strictly alternating copolymer, so consecutive labels differ by one disaccharide unit and nothing else. The paper states the range explicitly ('varying in length from 4 to 12 saccharide units').",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "16.7 ± 1.2",
+       "value_after": "11.5 ± 0.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a hHABD",
+       "note": "Read from the reconstructed Table 1, which did survive with its values."
+      },
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised murine hyaluronan binding domain, by SPR",
+       "value_before": "32.7 ± 3.6",
+       "value_after": "21.7 ± 2.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a mHABD",
+       "note": "Read from the reconstructed Table 1."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": "0.065",
+       "value_after": "0.048",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (mM)b hHABD",
+       "note": "Read from the reconstructed Table 1. Note the units: this column is in MILLIMOLAR and the KD columns are in micromolar, both printed in the header; the paper carries 19 intact micro signs, so these mM figures are real millimolar and not dropped-micro artefacts (rule 9c-bis)."
+      }
+     ],
+     "note": "These are commercial reference ligands used to validate the two assays, NOT designed analogues: no one made them to test a hypothesis, and the paper's interest in them is that their cell-level effects are already known from the literature. They are recorded because the change between consecutive members is exact and single-valued and the paper draws a conclusion from the resulting trend ('there is a clear trend indicating that the limit in potency is nearly reached with HA12'), which is a genuine structure-activity statement. direction_basis is undirected_comparison: there is no design progression, only a length series."
+    },
+    {
+     "before": "HA10",
+     "after": "HA12",
+     "change_quote": "To validate this assay, we quantiﬁed the p-HA binding interference from short HA oligosaccharides (o-HA) varying in length from 4 to 12 saccharide units that are known to impact CD44-mediated cell adhesion,27 presumably by direct com- petition with matrix HA binding. Resulting IC50 values are summarized in Table 1. (Full dose−response curves underlying these values are shown in Figure 6A). Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12. Even HA4 gives rise to quantiﬁable inhibition from a reasonable dose−response curve in this assay, although the IC50 is only in the millimolar range (1.3 mM,",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1",
+     "naming_convention": "The label is the oligosaccharide length: HA4, HA6, HA8, HA10, HA12 are the 4-, 6-, 8-, 10- and 12-saccharide-unit fragments of the same strictly alternating copolymer, so consecutive labels differ by one disaccharide unit and nothing else. The paper states the range explicitly ('varying in length from 4 to 12 saccharide units').",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Smaller HA fragments inhibit HABD adsorption less eﬀectively (higher IC50), but there is a clear trend indicating that the limit in potency is nearly reached with HA12.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "11.5 ± 0.9",
+       "value_after": "3.4 ± 0.5",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a hHABD",
+       "note": "Read from the reconstructed Table 1, which did survive with its values."
+      },
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised murine hyaluronan binding domain, by SPR",
+       "value_before": "21.7 ± 2.6",
+       "value_after": "6.4 ± 1.3",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "KD (μM)a mHABD",
+       "note": "Read from the reconstructed Table 1."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": "0.048",
+       "value_after": "0.036",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (mM)b hHABD",
+       "note": "Read from the reconstructed Table 1. Note the units: this column is in MILLIMOLAR and the KD columns are in micromolar, both printed in the header; the paper carries 19 intact micro signs, so these mM figures are real millimolar and not dropped-micro artefacts (rule 9c-bis)."
+      }
+     ],
+     "note": "These are commercial reference ligands used to validate the two assays, NOT designed analogues: no one made them to test a hypothesis, and the paper's interest in them is that their cell-level effects are already known from the literature. They are recorded because the change between consecutive members is exact and single-valued and the paper draws a conclusion from the resulting trend ('there is a clear trend indicating that the limit in potency is nearly reached with HA12'), which is a genuine structure-activity statement. direction_basis is undirected_comparison: there is no design progression, only a length series."
+    }
+   ],
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "note": "An assay-validation episode, included because its pairs are exact and its conclusion is a structure-activity trend; synthesis_status is 'synthesized' only in the sense that these compounds exist and were measured - they were not prepared for this work. Two findings worth keeping: the affinities run 3-4-fold tighter than the published calorimetry for the same two oligosaccharides while preserving the same ranking, and the shortest fragment is sharply weaker than the rest, which matches published whole-cell competition work. The sharply lower aﬃnity of HA4 for either human or murine HABD (KD is 245 μM and 428 μM, respectively) compared to larger oligomers is consistent with monovalent competition analyses conducted in whole cells to evaluate oligosaccharide inﬂuence on cell adhesion.27"
+  },
+  {
+   "episode_id": "doc_82444__ep2",
+   "objective": {
+    "text": "Decide which screening hits to develop, on where they bind rather than on how tightly.",
+    "quote": "Two compounds (compounds 1 and 2; Table 2) were deemed worthy of additional investigation due to the observed binding location. Dissociation constants determined for compounds 1 and 2 to hHABD are 8.5 and 6.9 mM, respectively (Table 2)."
+   },
+   "hypothesis": {
+    "text": "Binding to the domain is not by itself enough to block the natural ligand: only a molecule sitting within or against the ligand's groove, or one that stabilises a protein conformation incompatible with ligand binding, can antagonise it.",
+    "quote": "The presence or absence of HA-binding inhibition by nonglycosidic molecules can be rationalized based on a structural understanding of how these molecules bind in relation to known HA binding. Any molecule that binds within this groove (including o-HA fragments), or that has the capacity to stabilize a protein conformation that is not consistent with this binding mode, can potentially act as an antagonist that interferes with CD44 binding to polymeric HA or the HA-coated surface. Some molecules, such as compound 1, likely have insuﬃcient potency to show detectable inhibition, but these molecules also may not be large enough to prevent simultaneous binding by HA.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [],
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A triage decision over compounds already in hand, so there is no pair. Its content is the negative control the paper supplies for its own criterion: compound 4 binds the domain MORE tightly than either compound carried forward and was still dropped, because co-crystallography put it on the back of the protein, far from the groove, and it has no effect on ligand binding. Compounds 1 and 2 are two unrelated chemotypes and neither is derived from the other, so they cannot be paired with each other either.",
+   "note": "The paper's sharpest methodological point, and it is stated as the reason for the decision rather than discovered afterwards: 'deemed worthy of additional investigation due to the observed binding location'. Measured values: compounds 1 and 2 bind at 8.5 and 6.9 mM respectively; compound 2 interferes only barely (IC50 27 mM) and compound 1 not at all; compound 4 binds better than both and does nothing. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b). It should be noted that HABD binding alone is not suﬃcient to inhibit binding to immobilized HA. One molecule initially identiﬁed by fragment screening (compound 4) binds hHABD with aﬃnity higher than that of either compounds 1 or 2 (Table 2). Cocrystallography shows that it binds on the back side of the HABD far from the HA binding groove in a shallow subsite formed adjacent to Arg-33, Phe-38, Phe-60, Asn-125, Ser-136, and Val-137, ﬂanking the loop between the strand of β7 to β9 (Figure S4, Supporting Information). This amphiphilic molecule interacts with a relatively hydrophobic core of the pocket via a chlorine and a methyl group and forms a hydrogen bond with a carbonyl oxygen of the more solvent- accessible Ser-136. Binding occurs without any signiﬁcant changes to the apo mHABD conformation. Nevertheless, compound 4 has no eﬀect on HABD binding to immobilized HA (Table 2)."
+  },
+  {
+   "episode_id": "doc_82444__ep3",
+   "objective": {
+    "text": "Get a single molecule to make both sets of contacts that the two separate fragments were each seen making at the same site.",
+    "quote": "A direct comparison of the structures of the protein complexes with these two initial hits led us to evaluate compound 3, which combines the tetrahydroisoquinoline of 2 with an exocyclic aryl amine placed on carbon 5 to emulate compound 1."
+   },
+   "hypothesis": {
+    "text": "The two hits occupy the same subsite in their co-crystal structures, one donating a hydrogen bond to a glutamate below the ring and the other reaching a valine main-chain oxygen and ordered waters, so a molecule carrying both features in that spatial arrangement should bind better than either.",
+    "quote": "By high-resolution crystallography (1.6 Å) with murine HABD, the two compounds are shown to occupy the same subsite adjacent to the HA binding groove (Figure 5A,B). Both molecules induce alternate conformations ... of Arg-155, and Asn-29 to create π-stacking above and below the aromatic ring of the small molecule. One exocyclic amine of aniline 1 makes a hydrogen bond with the main chain oxygen of Val-30 and two bound water molecules, while the other amine interacts with another buried water (Figure 5A). The 1,2,3,4- tetrahydroisoquinoline (THIQ) of compound 2 (Table 2) binds with the aromatic ring in the same location beneath Arg- 155. This structure reveals a preferred half-chair conformation for the saturated six-membered ring that positions the endocyclic amine directly above the carboxylate of Glu-41 to which it may donate a hydrogen bond (Figure 5B).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "2",
+     "after": "3",
+     "change_quote": "A direct comparison of the structures of the protein complexes with these two initial hits led us to evaluate compound 3, which combines the tetrahydroisoquinoline of 2 with an exocyclic aryl amine placed on carbon 5 to emulate compound 1.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A direct comparison of the structures of the protein complexes with these two initial hits led us to evaluate compound 3, which combines the tetrahydroisoquinoline of 2 with an exocyclic aryl amine placed on carbon 5 to emulate compound 1.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "6.9",
+       "value_after": "0.9",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "a large 7-fold improvement in affinity for hHABD in relation to compound 2",
+       "note": "Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      },
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised murine hyaluronan binding domain, by SPR",
+       "value_before": null,
+       "value_after": null,
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'A similar improvement is seen for mHABD (Table 2)' - no figure is given in the prose. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": "27",
+       "value_after": "6.7",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "a 4-fold improvement over the minimal activity of the original THIQ fragment (compound 2)",
+       "note": "The value for compound 2 (27 mM) is quoted from the Discussion, not from this paragraph, where the same quantity is given only as 'weaker than 20 mM'. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      }
+     ],
+     "note": "The sentence names compound 3, names both parents and states exactly what was taken from each, including the ring position. This is the pair that turned a barely detectable fragment into a real, if weak, antagonist."
+    }
+   ],
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "Textbook fragment merging, with the structural warrant stated in advance and the result verified by a third co-crystal structure at 1.7 angstrom showing full occupancy of the induced site. Only ONE pair comes out of it: the merge has two parents, but compound 1 is an aniline sharing no scaffold with the product, so 1 is a design source rather than a matched partner, and only the scaffold-carrying parent (compound 2) gives a pair. A cocrystal structure at 1.7 Å resolution has been determined to verify that this compound binds at the same site as the fragment precursors (Figure 5C). The improved aﬃnity can be attributed to the presence of hydrogen bonding to both Val-30 and Glu- dx.doi.org/10.1021/jm5000276 | J. Med. Chem. 2014, 57, 2714−2725 2718 Table 2. Small Molecule CD44 HABD Binding and p-HA- Binding Interference Figure 5. The ligand binding environment from a series of crystal structures with bound small molecules that occupy the same binding site. Hydrogen bonds to ligands are identiﬁed with dashed lines. Bound water molecules are shown as small red spheres. (A) Compound 1 (PDB-ID 4MRE). (B) Compound 2 (THIQ; PDB-ID 4MRF). Side chains of Arg-155 and Glu-41 are found in two discrete conformations of roughly 1/2 occupancy. (C) Compound 3 (PDB-ID 4MRG). (D) An alternate view of the complex with compound 3 shows the close stacking interaction of Arg-155, ligand, and Asn-29 and the H-bond with Glu-41. (E) Compound 5 (PDB-ID 4NP2). (F) Compound 5a (PDB-ID 4NP3). All molecules share a common binding site that permits stacking of the aromatic ring between Arg- 155 and Asn-29. Figure 6. Dose-dependent inhibition of hHABD binding to p-HA immobilized on an SPR chip. Reﬂectivity response is expressed as a percentage of the full response in the absence of small molecules. (A) Competition of hHABD binding by HA oligosaccharides of deﬁned sizes. (B) Small molecules 1−5a are conﬁrmed to bind to hHABD. Plotted values are the mean ± standard error from duplicate measurements. IC50 values calculated from curves are tabulated in Table 1. Compounds 1 and 4 show no concentration-dependent eﬀect on hHABD binding, so no ﬁt curve is shown. 41, as well as eﬀective π-stacking beneath Arg-155 (Figure 5D)."
+  },
+  {
+   "episode_id": "doc_82444__ep4",
+   "objective": {
+    "text": "Find an analogue of the retained scaffold that reaches far enough into the natural ligand's groove, when bound, to compete with it directly.",
+    "quote": "Next we examined a number of commercially available analogues of 2 bearing substitutions on the THIQ scaﬀold (Table S5, Supporting Information). Our purpose was to identify analogues that extend far enough into the HA binding groove when bound to compete directly for HA binding."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "2",
+     "after": "5",
+     "change_quote": "complex. The aﬃnity of compound 5 for hHABD is only marginally improved over that seen for compound 2 (KD = 4.6 mM), but the binding mode positions the exocyclic methyl group adjacent to HA saccharide-binding subsite 4; it is easy to imagine how this molecule could be further modiﬁed to improve p-HA antagonism.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Next we examined a number of commercially available analogues of 2 bearing substitutions on the THIQ scaﬀold (Table S5, Supporting Information). Our purpose was to identify analogues that extend far enough into the HA binding groove when bound to compete directly for HA binding.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "6.9",
+       "value_after": "4.6",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The authors call this 'only marginally improved' and the objective was reach into the groove, not affinity; what made the compound worth keeping was the binding mode, not the number. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": "27",
+       "value_after": null,
+       "units": "mM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No interference value for compound 5 appears in the prose; it is in Table 2, which is an image. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      }
+     ],
+     "note": "The sentence names both compounds and the relation. The structural result is the point: a torsional preference set by an ortho methyl group twists the pendant ring about 90 degrees out of plane, letting a protonated ring NH donate a hydrogen bond to the glutamate below while the methyl points up to within 3.2 angstroms of a sugar atom in the ligand-bound structure - i.e. the molecule now touches the groove. Compound 5 is distinctive in the way that it binds with a well-ordered methylimidazole extending across the CD44 surface toward the HA binding groove (Figure 5E). A torsional preference conferred by the ortho methyl group brings about a desirable 90° twist of the imidazole from the plane of the THIQ, allowing for the protonated NH of the imidazole to donate a hydrogen bond to Glu-41 below, while the methyl group points upward to lie within 3.2 Å of GlcUA residue atoms occupying saccharide subsite 5 in the HA4-bound"
+    }
+   ],
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "no_change_reason": "One pair is recorded below; two more are lost. (i) The analogue set itself - 'a number of commercially available analogues of 2 bearing substitutions on the THIQ scaffold' with 'a number of these compounds' said to bind better than the screening hit - lives entirely in Supporting Information Table S5, which is not in the packet, and the paper says outright that 'not all data is shown'. (ii) The explicit pair 3 against compound 6, the 5-amino and 8-amino analogues at 0.9 and 1.2 mM, cannot be recorded because compound 6 is in Table S5 and is NOT in compound_labels; that pair is the paper's whole evidence that the scaffold binds in either orientation with comparable energy, which is in turn the premise of the next episode.",
+   "note": "The round where the mechanism changed under the authors: the chosen analogue's co-crystal structure showed the scaffold FLIPPED relative to every earlier complex, with the endocyclic nitrogen where a ring carbon had been, and the authors accepted that rather than discounting it - 'The two THIQ orientations likely have comparable binding energies.' Preserved as stated, hedges included. Surprisingly, the crystal structure with compound 5 reveals that the THIQ is ﬂipped over in the binding site, so that the endocyclic nitrogen rests in a position comparable to that occupied by C2 in previous complexes. (A comparison of binding modes observed for compounds 2 and 5 is provided in Figure S6A, Supporting Information). Small conformational changes to Glu-41, coupled with an inversion of the saturated ring pucker and a small rotation of the THIQ scaﬀold within the binding pocket, make it possible for molecules with the endocyclic nitrogen at either position to bind and still preserve similar hydrogen bonding (Figure S6B, Supporting Informa- tion). The two THIQ orientations likely have comparable binding energies. The small diﬀerence in binding aﬃnity of the 5-amino THIQ (0.9 mM) (compound 3) and the 8-amino THIQ (1.2 mM) (compound 6 in Table S5, Supporting Information) supports this assertion. In the course of study of analogues with only diﬀerent alkyl extensions of either the 2 or 3-position of the THIQ core (Table S5, Supporting Information), we have observed binding of molecules in either orientation (not all data shown). The preferred binding mode of any particular compound is likely driven by a need to optimize other interactions."
+  },
+  {
+   "episode_id": "doc_82444__ep5",
+   "objective": {
+    "text": "Gain further potency by recovering, in the new binding orientation, the extra hydrogen bonds that the earlier merged compound had made.",
+    "quote": "Given the binding mode observed for compound 5, we hypothesized that addition of an exocyclic amine to compound 5 at the 8 position (compound 5a; Table 2) would lead to further potency gains."
+   },
+   "hypothesis": {
+    "text": "Because this compound binds in the flipped orientation, the position on the far side of the ring now points where the amine of the earlier compounds pointed, so putting an amine there should pick up the same contacts to a valine and an ordered water on top of the hydrogen bonds already made to the glutamate.",
+    "quote": "Given the binding mode observed for compound 5, we hypothesized that addition of an exocyclic amine to compound 5 at the 8 position (compound 5a; Table 2) would lead to further potency gains.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "5a",
+     "change_quote": "Given the binding mode observed for compound 5, we hypothesized that addition of an exocyclic amine to compound 5 at the 8 position (compound 5a; Table 2) would lead to further potency gains.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Given the binding mode observed for compound 5, we hypothesized that addition of an exocyclic amine to compound 5 at the 8 position (compound 5a; Table 2) would lead to further potency gains.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "equilibrium dissociation constant KD for binding to the immobilised human hyaluronan binding domain, by SPR",
+       "value_before": "4.6",
+       "value_after": "0.42",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'The affinity for hHABD improves significantly, (KD = 0.42 mM)'. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      },
+      {
+       "endpoint": "IC50 for interference with binding of the human hyaluronan binding domain to immobilised polymeric hyaluronan, by SPR",
+       "value_before": null,
+       "value_after": "3.5",
+       "units": "mM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'while the p-HA inteference activity also improves (IC50 = 3.5 mM)' - the source misspells 'interference'; quoted verbatim per rule 5. No interference value is given in the prose for compound 5, so value_before is null even though the authors assert an improvement. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+      }
+     ],
+     "note": "The paper's best compound: 16-fold tighter than the fragment it descends from and the only non-glycosidic molecule here with interference activity in single-figure millimolar. The structure confirms both the retained hydrogen bonds and the new ones. This proved to be true. A crystal structure with 5a (Figure 5F) conﬁrms the expectation of H- bonding to both carboxylate oxygen atoms of Glu-41 as seen in the complex with compound 5, and the additional H-bonds involving the exocyclic amine, Val-30, and bound water previously observed in complexes with compounds 1, 3, and 5. The aﬃnity for hHABD improves signiﬁcantly, (KD = 0.42 mM) while the p-HA inteference activity also improves (IC50 = 3.5 mM). These results conﬁrm that a combination of compound design elements can achieve some measure of additivity desirable for future potency optimization."
+    }
+   ],
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The only episode in the paper where the authors use the word 'hypothesized' and then report the test in the next sentence ('This proved to be true'), confirmed by a fifth co-crystal structure. It is also the paper's additivity claim, and they state it cautiously: 'a combination of compound design elements can achieve SOME MEASURE of additivity desirable for future potency optimization'. Table 2 - the small-molecule table carrying KD for both domains, ligand efficiency and the interference IC50 for compounds 1 to 5a - arrived as FOOTNOTES ONLY: the packet's table 2 object holds its six footnote lines and nothing else, because the grid is an image. Every small-molecule value here is quoted from the running text, so source is prose (rule 4b)."
+  }
+ ],
+ "paper_note": "A fragment-based paper, and its shape is unusual for this corpus: six episodes, THREE of which can carry no pair at all by their nature - a library screen (ep0), a triage of hits on binding location (ep2), and within ep4 an analogue survey whose data is in absent Supporting Information. Only four small-molecule pairs exist in the entire paper, and all four are stated explicitly with a structural warrant given BEFORE the compound: merge the two hits (2->3), survey analogues to reach the groove (2->5), put the amine back in the new orientation (5->5a). The affinities are millimolar throughout - these are fragments, not leads - and the authors say so. PACKET: TABLE 2 ARRIVED AS FOOTNOTES ONLY. It is the small-molecule table - KD against both species' domains, ligand efficiency, and interference IC50 for compounds 1, 2, 3, 4, 5 and 5a - and the packet's table 2 object contains its six footnote lines and nothing else, because the grid is an image. Every small-molecule number here is quoted from running sentences; the ligand-efficiency column, the murine KD values and compound 4's affinity are lost entirely (compound 4 is described only as binding 'with affinity higher than that of either compounds 1 or 2'). Table 1, the oligosaccharide table, DID reconstruct with its values, which is why the four oligosaccharide pairs carry full numbers and the small-molecule pairs mostly do not. PACKET: the Supporting Information is absent and it is load-bearing. Table S3 holds the 21 screening hits; Table S5 holds the whole commercial-analogue survey of episode 4, including compound 6. LABELS: compound 6 is NOT in compound_labels, and that costs a fully determined, explicitly stated pair - '5-amino THIQ (0.9 mM) (compound 3) and the 8-amino THIQ (1.2 mM) (compound 6)' - which is the paper's entire evidence that the scaffold binds in either orientation with comparable energy, and therefore the premise of its final design step. compound_labels_mined is empty and does not recover it. FLAGS: 27 ambiguous_molarity_mM flags, and here they split two ways, UNLIKE the other papers in my assignment. About half (at offsets 16895, 19620, 20065, 22256, 24409, 25407, 25450, 26453, 26519, 28129) sit on REAL millimolar affinities and potencies - this paper's whole point is that fragments bind in the millimolar range - and the rest are buffer and crystallisation concentrations (250 mM arginine, 200 mM Na2SO4, 10 mM HEPES, 50-300 mM soaking solutions). The paper carries 19 intact micro signs, so rule 9c-bis's dropped-micro condition is not met for any of them, but a reader who assumed every mM here was a lost micro sign would make this series look a thousand times more potent than it is. Table 1 prints KD in micromolar and IC50 in millimolar side by side, so the unit must be taken per column. TYPO IN THE SOURCE: 'p-HA inteference activity' in the sentence reporting the best compound's interference IC50; quoted as printed."
+}

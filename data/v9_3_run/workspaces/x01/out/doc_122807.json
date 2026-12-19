@@ -1,0 +1,534 @@
+{
+ "paper": "doc_122807",
+ "episodes": [
+  {
+   "episode_id": "doc_122807__ep0",
+   "objective": {
+    "text": "Improve the lead's oral bioavailability, in vivo anti-tumour efficacy and ADME-T properties, and raise its binding affinity for the target by filling more of the pocket.",
+    "quote": "In this work, we incorporated a seven-membered ring into\nthe tetracyclic quinazoline scaffold for improving the\nbioavailability, in vivo anti-tumor efficacy, and ADME-T\nproperties. ... From the cocrystal structures of SOS1, we\nconjectured that the third and fourth rings of 40a in bound\nstates were exposed to the solvent. Therefore, the enlargement\nof the third ring could possibly increase the occupancy of the\nSOS1 pocket, thus enhancing the binding affinity."
+   },
+   "hypothesis": {
+    "text": "Cocrystal structures indicate that two of the lead's rings are solvent-exposed in the bound state, so enlarging one of them could increase occupancy of the pocket and thereby raise affinity; the position in question is left empty by the lead but is filled by a reference inhibitor whose substituent there is known to help activity, and reaching it should strengthen the contact with one named sidechain. Separately, a larger ring was expected to impose greater molecular flexibility and so fine-tune the fused-ring conformations, for better biological and pharmacokinetic properties.",
+    "quote": "From the cocrystal structures of SOS1, we\nconjectured that the third and fourth rings of 40a in bound\nstates were exposed to the solvent. Therefore, the enlargement\nof the third ring could possibly increase the occupancy of the\nSOS1 pocket, thus enhancing the binding affinity. ... Additionally,\nwe hypothesized that the seven-membered ring could “fine-\ntune” the tetracyclic conformations by imposing greater\nmolecular flexibility, thus generating better biological and PK\nproperties. ... Differently, the methoxy group of BI-3406 was left\nempty compared with 40a. Previous studies have shown that\n\nmethoxy of BI-3406 was beneficial to the inhibitory activity. ... This prompted us to increase the occupancy at this location,\nwhich could strengthen their interactions with the sidechain of\nH905. Based on this assumption, we try to expand the third\nring of 40a to a seven-membered ring (13c, Figure 1A).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Enlarge the solvent-exposed ring of the lead so that it reaches the position the reference inhibitor occupies, and check the predicted pose and affinity by docking before committing to synthesis.",
+    "quote": "This prompted us to increase the occupancy at this location,\nwhich could strengthen their interactions with the sidechain of\nH905. Based on this assumption, we try to expand the third\nring of 40a to a seven-membered ring (13c, Figure 1A). ... To validate the abovementioned theoretical results, com-\npound 13c was synthesized as shown in Scheme 1.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The paper's one real design decision, and it is unusually fully stated: a structural observation (two rings solvent-exposed), a gap identified by comparison with a reference inhibitor (a position 'left empty' in the lead that the reference fills with a substituent previously shown to help), two separate and independent expectations (more occupancy raises affinity; a larger ring raises flexibility and so improves PK), a named residue to reach, a docking check with numbers, and then synthesis -- all before any assay. Because the two expectations are independent and neither is reducible to the other, the hypothesis is quoted as four spans.\nbasis IS model, NOT experimental_structure, although cocrystal structures are the starting premise. The authors write 'From the cocrystal structures of SOS1, we conjectured', which does not say the structures are theirs, they deposit none, and the actual poses in this paper are 'obtained by molecular docking and molecular dynamics simulations' (Figure 1B caption) in AutoDock Vina. What licensed the synthesis was the docking score, so model is the honest value.\nRULE 1. The ring installed is named in all four quoted spans and in the title of the paper, and I have kept the authors' sentences; the reasoning TEXT says only 'enlarging a solvent-exposed ring' and 'a larger ring', which names a change in size at an identified site rather than a drawable product. The docking commentary that names the reference inhibitor's substituent as the thing being matched is in the pair note, not in a reasoning field.\nTHE OUTCOME SPLIT IS THE FINDING. The biochemical objective was met and the cellular one was MISSED, and the authors say so in one word: 'Surprisingly, 13c was less effective than 40a in cellular SOS1 inhibition.' The PK half of the objective, which is what the whole paper is actually about, is never tested against the parent at all -- 40a appears in no PK, ADME or toxicology table in this paper. See the pair's outcomes.",
+   "pair_changes": [
+    {
+     "before": "40a",
+     "after": "13c",
+     "change_quote": "This prompted us to increase the occupancy at this location,\nwhich could strengthen their interactions with the sidechain of\nH905. Based on this assumption, we try to expand the third\nring of 40a to a seven-membered ring (13c, Figure 1A).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "From the cocrystal structures of SOS1, we\nconjectured that the third and fourth rings of 40a in bound\nstates were exposed to the solvent. Therefore, the enlargement\nof the third ring could possibly increase the occupancy of the\nSOS1 pocket, thus enhancing the binding affinity.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "Biochemical SOS1::KRAS(G12C) interaction inhibition IC50 (HTRF binding assay)",
+       "value_before": null,
+       "value_after": "3.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The affinity half of the objective, met: 'A comparison of 13c and 40a proved that the seven-membered ring was favorable for SOS1 inhibition.' value_before is null because 40a's biochemical IC50 appears NOWHERE in this packet -- the comparison lives in Figure 2A, which is an image, and 40a is from the authors' previous paper (ref 8), so rule 4b forbids reconstructing it. observed_direction is the direction of the IC50 number, which falls as potency rises."
+      },
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": null,
+       "value_after": "21",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "THE SAME DESIGN DECISION FAILED ON THE CELLULAR ENDPOINT AND THE AUTHORS SAY SO PLAINLY: 'Surprisingly, 13c was less effective than 40a in cellular SOS1 inhibition (Figure 2B).' value_before is null for the same reason as above -- the comparison is a figure. value_after, 21 nM, is from the Conclusions ('cellular SOS1 inhibition IC50 = 21 nM') and from the Abstract, not from Table 1, which has no data rows in this packet."
+      },
+      {
+       "endpoint": "Predicted binding affinity (AutoDock Vina docking against the SOS1 catalytic pocket)",
+       "value_before": "-9.9",
+       "value_after": "-10.4",
+       "units": "kcal/mol",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The only outcome of this pair with BOTH values present, and it is a prediction, not a measurement: it is the docking score that licensed the synthesis. Recorded because the paper presents it as the result that justified making the compound. NOTE THE PAPER'S OWN WORDING IS BACKWARDS: it says the affinity of 13c 'was higher than that of 40a' while printing -10.4 against -9.9, i.e. the NUMBER is lower and the affinity higher. observed_direction follows the number, per rule 9."
+      }
+     ],
+     "note": "Expansion of one ring of the lead from six-membered to seven-membered, in a tetracyclic scaffold whose other three rings are unchanged. What the enlarged ring was meant to reach is stated through the reference inhibitor: 'the seven-membered ring of 13c could act as an equivalent pharmacophore as methoxy of BI-3406 to occupy the solvent-exposed site adjacent to H905'. This is the compound the whole rest of the paper characterises, and the paper's abstract calls it a clinical drug candidate."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_122807__ep1",
+   "objective": {
+    "text": "Find inhibitors with higher potency against the target and better pharmacokinetic profiles than the compound just made, by exploring the groups attached to the fused rings.",
+    "quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "HYPOTHESIS AND STRATEGY BOTH NULL, AND THE CONTRAST WITH ep0 IS THE POINT OF THIS PAPER'S RECORD. The ring expansion of ep0 is argued from a structure, a named residue, a reference compound and a docking score. The 16-compound series that actually produced both of the paper's final candidates is introduced in one sentence with no expectation of any kind: 'We further performed a structure-activity relationship (SAR) investigation on the groups conjugated to the fused rings to seek for potent SOS1 inhibitors with higher SOS1 inhibition and PK profiles.' No reason is given for choosing that position, for the groups chosen, or for the split between acylated and non-acylated members. Every mechanistic-sounding phrase in the paragraph ('which contained rings in the R-group', 'the acyl moiety seems not essential') comes after the result and reads it, so under the leading rule none of them is a hypothesis here.\nWHAT THIS EPISODE PRODUCED. 13k, which gave the paper's best tumour inhibition (83%, against the reference compound's 45%), came out of this unreasoned series; the reasoned compound 13c was beaten by it in vivo and is the candidate only on ADME and cardiac-safety grounds. The series member with the best reported cellular potency, 13m at 11 nM, was never advanced at all.\nFOURTEEN OF THE FIFTEEN PAIRS HAVE NO value_after. Table 1 is the only place this paper reports the series' potencies and it has no data rows in this packet. The directions are the authors' own words, and for seven of the pairs those words compare the compound with a GROUP of other analogues rather than with the parent, which is why those seven carry ambiguity flags.",
+   "pair_changes": [
+    {
+     "before": "13c",
+     "after": "13a",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Compounds 13a and 13b without rings in the R-\ngroup showed a significantly weaker inhibitory effect than 13c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "increase",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'showed a significantly weaker inhibitory effect than 13c'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13a carries a carboxamide on the ring nitrogen (3-carboxamide), against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13b",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Compounds 13a and 13b without rings in the R-\ngroup showed a significantly weaker inhibitory effect than 13c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "increase",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'showed a significantly weaker inhibitory effect than 13c'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13b carries a pivaloyl group (2,2-dimethylpropan-1-one), against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13d",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Compound 13d and 13f, which contained\nrings in the R-group, possessed a lower IC50 value than 13c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "decrease",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'possessed a lower IC50 value than 13c'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13d carries an oxetane-3-carbonyl group, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13f",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Compound 13d and 13f, which contained\nrings in the R-group, possessed a lower IC50 value than 13c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "decrease",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'possessed a lower IC50 value than 13c'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13f carries an (R)-tetrahydrofuran-3-carbonyl group, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13g",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Additionally, the conjugation of\naromatic rings (13g and 13h) was unfavorable for SOS1\ninhibition.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "increase",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'was unfavorable for SOS1 inhibition'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13g carries a 1-methyl-1H-pyrazole-5-carbonyl group, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13h",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Additionally, the conjugation of\naromatic rings (13g and 13h) was unfavorable for SOS1\ninhibition.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "increase",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'was unfavorable for SOS1 inhibition'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13h carries a pyridine-3-carbonyl group, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13i",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13i carries a methyl group, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13c",
+     "after": "13j",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13j carries an isopropyl group, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13c",
+     "after": "13k",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13k carries a 2,2,2-trifluoroethyl group, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13c",
+     "after": "13l",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13l carries a cyanomethyl group, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13c",
+     "after": "13m",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Compound\n13m with methoxyethyl directly conjugated to the fused ring\npossessed a low IC50 value of 11 nM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": "11",
+       "observed_direction": "decrease",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The one series member with a value anywhere in the packet: 'Compound 13m with methoxyethyl directly conjugated to the fused ring possessed a low IC50 value of 11 nM', in the Results prose. It is also the most potent cellular inhibitor the paper reports, and it was never advanced past the mouse PK screen. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13m carries a 2-methoxyethyl group, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. The paper's sentence names this compound explicitly and states the direction."
+    },
+    {
+     "before": "13c",
+     "after": "13n",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13n carries an oxetan-3-ylmethyl group, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13c",
+     "after": "13o",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13o carries a 1-methyl-1H-pyrazol-5-yl group bonded directly, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13c",
+     "after": "13p",
+     "change_quote": "A series of tetracyclic quinazoline\nderivatives with a seven-membered ring (13a−p) were\nsynthesized in a similar route to 13c (Scheme 1). ... Moreover, the acyl moiety seems not essential for the\ntetracyclic quinazoline derivatives, as compounds 13i−p\ndisplayed comparable inhibitory effects to 13a−h.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": "21",
+       "value_after": null,
+       "observed_direction": "unchanged",
+       "units": "nM",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors' words for this compound are: 'displayed comparable inhibitory effects to 13a-h'. Beyond that the only numeric statement covering it is 'all these derivatives exhibited high inhibitory activities to SOS1 with double-digit nanomolar IC50', and the parent 13c is itself 21 nM -- inside that same double-digit band -- so the band brackets the parent on both sides and cannot settle the direction. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "13p carries an (S)-tetrahydrofuran-3-yl group bonded directly, with no acyl linker, against the parent's own a 1-cyanocyclopropanecarbonyl group. The R-group identity is NOT from Table 1, which has no data rows in this packet; I read it from the compound's full IUPAC name in the Experimental Section, which names every member of the series. This is one of the eight members whose linker is absent altogether, which is the comparison the paper draws as a class ('the acyl moiety seems not essential'); no sentence compares it with the parent individually.",
+     "ambiguous": true,
+     "alternative": "observed_direction here is 'unchanged' on the authors' word ('comparable inhibitory effects'), and the comparison they make is with the group 13a-13h, NOT with the parent 13c. Since 13a and 13b are 'significantly weaker' than the parent while 13d and 13f are better than it, 'comparable to 13a-h' is compatible with this compound being better, worse or equal to the parent. A second reader could decline to record a direction for this pair at all, or decline to record the pair."
+    },
+    {
+     "before": "13d",
+     "after": "13e",
+     "change_quote": "However, the incorporation of an additional oxygen atom to\n13d lead to less activity (13e).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We further performed a structure−activity relationship\n(SAR) investigation on the groups conjugated to the fused\nrings to seek for potent SOS1 inhibitors with higher SOS1\ninhibition and PK profiles.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "Cellular SOS1 inhibition IC50, measured as p-ERK in DLD-1 (KRAS G13D) cells",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "'the incorporation of an additional oxygen atom to 13d lead to less activity (13e)' -- the direction is explicit and NEITHER value exists. TABLE 1 HAS NO DATA ROWS ANYWHERE IN THIS PACKET. Its caption survives in paper_text ('Table 1. SAR of the Groups Conjugated to the Fused Rings') and NOTHING ELSE does: the shipped tables are numbered 2 to 9, tables_original is numbered 2 to 9, and the body text jumps straight from the caption to Table 2's caption. Table 1 is the ONLY place this paper reports the primary endpoint for the 16-compound series, so 14 of my 15 pairs in this episode have no value_after at all and their observed_direction is taken from the authors' own words about the number, quoted in this note. The only two values that survive anywhere are 13c's 21 nM (Conclusions) and 13m's 11 nM (Results prose)."
+      }
+     ],
+     "note": "THE ONE PAIR IN THIS PAPER THAT IS DIRECTED FROM SOMETHING OTHER THAN 13c, and the only one the paper states as a pair rather than as a series member. The change is exactly what the sentence says: an oxygen inserted between the ring nitrogen and the small ring, turning the ketone linkage of 13d into the carbamate linkage of 13e -- confirmed against the two Experimental Section names, '(...quinazolin-3-yl)(oxetan-3-yl)methanone (13d)' and 'Oxetan-3-yl (S)-...quinazoline-3-carboxylate (13e)'. I did NOT also record 13c -> 13e: 13e's only stated comparison is with 13d, and chaining it (13d beats the parent, 13e is worse than 13d) leaves 13e's position relative to the parent genuinely undetermined, so there is no direction to put in the field."
+    }
+   ]
+  }
+ ],
+ "paper_note": "A candidate-selection paper: one designed structural change, one unreasoned analogue series, and then eleven tables of PK, ADME, CYP, permeability, cardiac-safety and cross-species profiling on the two survivors. Only two design decisions produce pairs, and they are at opposite ends of the evidence scale -- ep0 is argued from structures, a named residue, a reference compound and docking scores; ep1, which produced both final candidates, is introduced with no expectation at all.\nTHE PAPER'S OWN RESULT CONTRADICTS ITS DESIGN RATIONALE, TWICE, AND IT SAYS SO BOTH TIMES. The ring expansion was done 'for improving the bioavailability, in vivo anti-tumor efficacy, and ADME-T properties' and to raise affinity; it raised the biochemical affinity and LOST cellular potency ('Surprisingly, 13c was less effective than 40a in cellular SOS1 inhibition'), and the parent 40a then disappears from the paper entirely -- it appears in no PK, ADME, permeability or toxicology table, so the bioavailability and ADME-T half of the stated objective is never tested against the compound it was stated against. Every later comparison is against BI-3406, a different company's compound, instead.\nNOT RECORDED AS EPISODES, DELIBERATELY. (a) The two selection steps, 'Nine compounds with high in vitro potency were selected for PK investigation in ICR mice' and 'Based on the PK properties, compounds 13c, 13f, 13k, and 13o were selected for in vivo tumor suppression', which are triage decisions about which compounds to test, not about what to make; no pair comes from either, and the criterion of the first ('high in vitro potency') cannot even be checked, because the table it would be read from has no data rows. (b) The ADME, CYP, time-dependent-inhibition, permeability and iPSC-cardiomyocyte work, which is the bulk of the paper and tests two already-made compounds. For the record, its findings are real and negative-leaning for the candidate: 13c has a 29.5 efflux ratio and the poorest apical-to-basolateral permeability of the three compounds tested, and its intrinsic clearance is 2-4x the reference compound's in four of five species.\nPAIRS NOT DIRECTED (rule 4e, fourth row), AND THIS IS THE MOST SUBSTANTIVE EXCLUSION IN MY SIX PAPERS. The series contains at least two exact matched pairs across its own halves -- 13f (tetrahydrofuran-3-CARBONYL) against 13p (tetrahydrofuran-3-yl bonded directly), and 13g (1-methylpyrazole-5-CARBONYL) against 13o (1-methylpyrazol-5-yl bonded directly) -- which are precisely the comparison the authors draw when they write 'the acyl moiety seems not essential'. I did not direct them. The authors make the claim at class level (13i-p against 13a-h), name no parent within the series, state no direction between any two members, and rule 9b forbids using the numbering or the structural similarity as evidence of direction. I identified the matched members only by reading the IUPAC names out of the Experimental Section, which is the kind of reconstruction that should not create a directed pair. With Table 1 present, these would be the paper's most informative rows.\nCOMPOUND LABELS. 18 entries, all 18 used: 40a as a parent, 13a-13p as products (13c also as the parent of 15 pairs, 13d also as a parent), and BI-3406 as neither -- it is the comparator throughout and is never presented as a parent of anything here, since 40a was derived from it in the authors' PREVIOUS paper, not this one ('Despite that the amine group has been replaced in 40a compared with BI-3406, the addition of a 2-fluoro moiety contributed to the affinity of SOS1'). I considered recording BI-3406 -> 40a on the strength of that sentence and did not: the decision belongs to ref 8, the paper gives no outcome for it, and it would import another paper's design into this record."
+}

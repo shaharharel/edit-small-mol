@@ -1,0 +1,1098 @@
+{
+ "paper": "doc_99275",
+ "paper_note": "PACKET DEFECTS. (1) Table 2 (\"Optimization of the omega Chain for Functional and Subtype Selectivity\", p.3) has lost its entire numeric body: both `tables[1]` and `tables_original[1]` contain only its two footnote rows, and no row for 8, 11a-e or 18a survives in paper_text either. Every absolute value for the omega-chain length series is therefore unrecoverable, and ep3's outcomes rest on the prose's fold-changes and the authors' own wording instead. (2) Table 3's numeric body DOES survive in paper_text, but it is printed under the \"Table 2. Optimization of the omega Chain...\" heading, while the rebuilt `tables[2]` keeps only the cmpd/R1/R2/R3 columns and has absorbed 23 rows of running prose as table rows. I attribute that numeric block to Table 3 on three independent checks: its 15 row labels (prostaglandin E2, 18a-18n) and their R1/R2/R3 values match `tables[2]`/`tables_original[2]` row for row; its column headers (\"hEP2 / G protein (cAMP) / beta arrestin / cmpd R1 R2 R3 EC50 (nM)a Emax (%)b EC50 (nM)a Emax (%)\") sit in paper_text as a separate fragment; and every fold-change in the prose reproduces exactly from those numbers against 18a's 13 nM and >10,000 nM (3.9x for 18b, >900x for 18c, 3.6x for 18e, 14x for both 18g and 18h, 144x for 18g, 1111x for 18h, 3.3x for 18k). (3) The rebuilt Table 1 dropped two data cells that the original kept - compound 6's hEP2 EC50 (8900) and compound 8's hIP EC50 (2500). Both are present in `tables_original[0]` and in the flattened Table 1 block in paper_text, and were taken from there. No pair was lost to this. OTHER NOTES. The packet has no Experimental section (it is in the Supporting Information), so no IUPAC names were available for order corroboration; Scheme 1's reagents-and-conditions text and Table 3's substituent columns were used instead, and both held. Compounds 1-4 (butaprost 1, the authors' earlier agonist 2, PF-4217329 3, and 4) are literature EP2 agonists discussed in the introduction, are not in compound_labels, and support no pair. The label \"Prostaglandin E2\" is a reference compound in Table 3, not a member of any design pair, and is not recorded as one. No micro-sign artifact (rule 9c-bis): the packet prints a real mu in \"at 10 microM\", and no en-dash-as-e artifact (rule 9c-ter) was seen; no value is flagged suspect. The equimolar comparison of 18a and 18k against PGE2 (Figure S1) is a confirmatory experiment in the Supporting Information with no design decision and no pair of its own, and is not recorded as an episode.",
+ "episodes": [
+  {
+   "episode_id": "doc_99275__ep0",
+   "objective": {
+    "text": "Find EP2 receptor agonists that are highly selective over the other prostanoid receptor subtypes and that activate the receptor's G protein pathway without activating its β arrestin pathway.",
+    "quote": "To identify G protein-biased and highly subtype-selective EP2 receptor agonists, a series of bicyclic prostaglandin\nanalogues were designed and synthesized."
+   },
+   "hypothesis": {
+    "text": "The authors hypothesised that a ligand which stimulates the EP2 receptor's G protein pathway selectively, rather than its β arrestin pathway, has the potential to avoid the clinical problems of earlier EP2 agonists, because published work attributes neuroprotective benefit to G protein-mediated EP2 signalling and deleterious effects such as tumorigenesis and angiogenesis to β arrestin-mediated EP2 signalling.",
+    "quote": "Conversely, activation of β arrestin-mediated EP2\nreceptor signaling led to deleterious eﬀects, like tumorigenesis\nand angiogenesis. ... Therefore, we hypothesized that G\nprotein-biased ligands of EP2 receptor have the potential to be\nnext generation EP2 agonists that will overcome the clinical\nproblems of previously reported EP2 agonists.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Because the in-house agonists already screened all resemble PGE2 and none proved biased, look for bias on a structurally new scaffold rather than by modifying the existing chemotype further.",
+    "quote": "Moreover, we performed\nscreening of our in-house EP2 agonists and failed to identify G\nprotein-biased agonists. ... As the compounds we evaluated have a\nsimilar structure to PGE2, we aimed to discover G protein-\nbiased EP2 agonists by design and investigation of a new\nscaﬀold.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "Therefore, we hypothesized that G\nprotein-biased ligands of EP2 receptor have the potential to be\nnext generation EP2 agonists that will overcome the clinical\nproblems of previously reported EP2 agonists.",
+   "ambiguous": true,
+   "alternative": "A second reader could fold this programme-level objective, hypothesis and strategy into ep1 instead of recording it as an episode of its own, since it directs no pair.",
+   "pair_changes": [],
+   "no_change_reason": "This is the paper's programme-level decision: it states the objective, the hypothesis and the choice to go to a new scaffold, but it identifies no parent compound and no pair of its own. The compounds that implement it are recorded in ep1 (scaffold hybridisation), ep2 (omega-chain hydroxyl removal), ep3 (omega-chain length and double bond) and ep4 (aryl substitution). `basis` is recorded as unclear because the decision rests on published pathway pharmacology (refs 4, 5, 23-27) rather than on an experimental structure, a model or SAR, and the vocabulary has no value for that.",
+   "note": "The bias hypothesis is held firmly as a possibility (\"have the potential to\") and is recorded at that strength (rule 9f). The authors also state, as a fact about their own screening, that they failed to find a biased agonist among existing in-house compounds; that is what makes the new-scaffold strategy a distinct level rather than a restatement of the objective."
+  },
+  {
+   "episode_id": "doc_99275__ep1",
+   "objective": {
+    "text": "Identify novel EP2 agonists that are selective over the other prostanoid receptor subtypes and that sit on a scaffold other than the PGE2-like chemotype already screened.",
+    "quote": "First, to identify novel subtype selective EP2 agonists with a\nnew scaﬀold, we focused on EP2/EP4 dual agonist 5. In our\nprevious study,28 a thiazole group of 5 was one of the key\nsubstructures to increase EP2 agonist activity."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Hybridise a reported, chemically stable prostacyclin-type bicyclic scaffold with the part of the authors' earlier EP2/EP4 dual agonist that had raised EP2 agonist activity in their previous series, instead of modifying the PGE2-like chemotype further.",
+    "quote": "Introduction of a\nthiazole group into various reported scaﬀolds seemed to\ncontribute to the development of novel and potent EP2\nagonists. ... We designed and\nsynthesized compound 7 with a bicyclic scaﬀold by hybrid-\nization of 6 and the thiazole moiety of 5 (Figure 2).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could leave `strategy` null as well as `hypothesis`, on the ground that rule 3b forbids a reasoning statement that points back to an earlier series without giving the scientific rationale for why that part helped - which this paper never gives.",
+   "note": "HYPOTHESIS IS NULL ON PURPOSE. The only thing offered for why the transfer should work is an empirical claim from the authors' own earlier paper - that one substructure of 5 \"was one of the key substructures to increase EP2 agonist activity\" - with no molecular or physicochemical mechanism attached. Writing that as a hypothesis would either name the installed group (rule 1) or reduce to \"carry over what worked in the earlier series\", which rule 3b says to leave null. The installed group is kept in change_quote only. `basis` is sar_only: the decision rests on the authors' earlier SAR plus the reported weak EP2 activity of 6, not on a structure or a model.",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "7",
+     "change_quote": "We designed and\nsynthesized compound 7 with a bicyclic scaﬀold by hybrid-\nization of 6 and the thiazole moiety of 5 (Figure 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "First, to identify novel subtype selective EP2 agonists with a\nnew scaﬀold, we focused on EP2/EP4 dual agonist 5. In our\nprevious study,28 a thiazole group of 5 was one of the key\nsubstructures to increase EP2 agonist activity.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The pair could be recorded as 5 -> 7 instead: 7 is a hybrid of two named parents, and the same sentence names 5 as the source of the transferred moiety.",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 agonist potency (EC50)",
+       "value_before": "8900",
+       "value_after": "7.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hEP2",
+       "note": "6's value is also given in the prose (\"showed very weak EP2 agonist activity (EC50 = 8900 nM)\"). The rebuilt Table 1 dropped this cell; it survives in tables_original and in paper_text. Author statement: \"The resulting 7 exhibited remarkably potent EP2 agonist activity as we expected\"."
+      },
+      {
+       "endpoint": "hEP4 agonist potency (EC50)",
+       "value_before": "4600",
+       "value_after": "33",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hEP4",
+       "note": "The objective wanted subtype selectivity, so a FALL in the off-target EC50 is a failure against it; the authors state it themselves (\"it also showed potent agonist activity toward the other receptor subtypes\")."
+      },
+      {
+       "endpoint": "hIP agonist potency (EC50)",
+       "value_before": "47",
+       "value_after": "11",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hIP",
+       "note": "The authors single out EP1 and EP3, not IP, so the judgement against the selectivity objective is mine."
+      }
+     ],
+     "note": "hEP1, hEP3 and hFP cannot be compared for this pair: Table 1 records them as N.T. (not tested) for compound 6, and they are exactly the subtypes the authors say 7 failed on. The transferred group itself is named only here, in change_quote (rule 1)."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_99275__ep2",
+   "objective": {
+    "text": "Raise the subtype selectivity of the new bicyclic agonist - cut its agonist activity at the other prostanoid receptors while keeping its EP2 agonist activity - by changing its ω chain.",
+    "quote": "To increase the subtype selectivity, we next focused\non the ω chain of 7."
+   },
+   "hypothesis": {
+    "text": "Agonist activity at prostanoid receptors generally is supposed to depend on a hydroxyl at one particular position of the ω chain - position 15 in this series - yet reported non-prostanoid EP2 agonists lacking that hydroxyl are potent; so losing it may cut agonist activity at all the subtypes except EP2.",
+    "quote": "Because all the natural prostanoids (for example, PGE2, PGI2,\nand PGF2α) have a hydroxyl group at a particular position in\nthe ω chain, the hydroxyl group is supposed to be a crucial\nmoiety for exerting agonist activity toward PG receptors.\nHowever, a number of nonprostanoid scaﬀolds of EP2 agonists\nwithout a hydroxyl group have been reported to show potent\nEP2 agonist activity ... We\nhypothesized that removal of the 15-hydroxyl group from\ncompound 7 would be eﬀective for decreasing the agonist\nactivity toward all of the receptor subtypes except for EP2.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "We\nhypothesized that removal of the 15-hydroxyl group from\ncompound 7 would be eﬀective for decreasing the agonist\nactivity toward all of the receptor subtypes except for EP2.",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "STRATEGY IS NULL because the only structural move the authors state (delete that omega-chain hydroxyl) is the second half of the hypothesis sentence itself; recording it as a separate level would be restating the hypothesis in other words. The hypothesis is kept at the authors' own strength - the premise is \"supposed to be\" a crucial moiety and the consequence is a hypothesis, not a claim (rule 9f) - and the position (15) is kept, because 9f corrects certainty, not content. This decision is simultaneously a mechanistic probe of whether that hydroxyl is needed for EP2; decision_type takes the single value property_optimization because the stated goal is a property (selectivity).",
+   "pair_changes": [
+    {
+     "before": "7",
+     "after": "8",
+     "change_quote": "removal of the 15-hydroxyl group from\ncompound 7 ... the dehydroxylated derivative 8",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To increase the subtype selectivity, we next focused\non the ω chain of 7. ... As\nexpected, the dehydroxylated derivative 8 dramatically\nimproved the subtype selectivity without any loss of EP2\nagonist activity.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 agonist potency (EC50)",
+       "value_before": "7.9",
+       "value_after": "3.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "unchanged",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hEP2",
+       "note": "The stated requirement for this endpoint was that EP2 activity not be lost (\"without any loss of EP2 agonist activity\"), so desired_direction is unchanged; the number in fact fell slightly."
+      },
+      {
+       "endpoint": "hEP1 agonist potency (EC50)",
+       "value_before": "1.4",
+       "value_after": "160",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hEP1"
+      },
+      {
+       "endpoint": "hEP3 agonist potency (EC50)",
+       "value_before": "0.8",
+       "value_after": "260",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hEP3"
+      },
+      {
+       "endpoint": "hEP4 agonist potency (EC50)",
+       "value_before": "33",
+       "value_after": "1900",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hEP4"
+      },
+      {
+       "endpoint": "hFP agonist potency (EC50)",
+       "value_before": "32",
+       "value_after": "380",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hFP"
+      },
+      {
+       "endpoint": "hIP agonist potency (EC50)",
+       "value_before": "11",
+       "value_after": "2500",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "hIP",
+       "note": "8's hIP cell is blank in the rebuilt Table 1; 2500 comes from tables_original and from the flattened Table 1 block in paper_text."
+      }
+     ],
+     "note": "objective_met is author_stated across the off-target endpoints on the strength of one sentence covering all of them: \"the dehydroxylated derivative 8 dramatically improved the subtype selectivity without any loss of EP2 agonist activity\". The deletion is described at the level the authors used, including the position; rule 1's note on deletions covers this."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_99275__ep3",
+   "objective": {
+    "text": "Improve the subtype selectivity of the initial lead further by reworking its ω chain.",
+    "quote": "Chemical modiﬁcation of the ω chain was performed to\nfurther improve subtype selectivity of the initial lead compound\n8."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Vary the distance between the cyclopentane scaffold and the terminal aromatic group of the ω chain, and test whether the ω chain's double bond is needed.",
+    "quote": "11a−e and 18a were synthesized to\nadjust the length between the cyclopentane scaﬀold and the ... phenoxy moiety, and to investigate the eﬀect of the double\nbond of the ω chain.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "HYPOTHESIS IS NULL: the authors state no molecular or physicochemical expectation for why chain length or the double bond should matter - the second clause is framed as an investigation (\"to investigate the effect of\"), which is why decision_type is exploratory_sar even though the objective is a property. OUTCOMES ARE CRIPPLED BY A PACKET DEFECT: Table 2 carries every number for 8, 11a-e and 18a in this assay, and its numeric body is absent from the packet (both `tables` and `tables_original` hold only its footnotes). Nothing numeric therefore survives for these six pairs, so the outcomes below carry the prose's fold-changes and the authors' own wording with null values, and no pair was dropped for it. The strategy quote is split because Figure 2's caption and the whole flattened Table 1 block interrupt the sentence in paper_text.",
+   "pair_changes": [
+    {
+     "before": "8",
+     "after": "11a",
+     "change_quote": "Compound 11a, which has a longer linker relative to 8,",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "11a−e and 18a were synthesized to\nadjust the length between the cyclopentane scaﬀold and the",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 agonist potency (EC50)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": "a 3.3-fold decreased EP2 agonist activity",
+       "fold_change_reference": "8",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "observed_direction is the direction of the EC50 NUMBER: a 3.3-fold DECREASE in activity is a 3.3-fold RISE in EC50 (rule 9c). No absolute value can be given - Table 2 is missing from the packet. objective_met is null because this episode's stated objective is selectivity, and a potency loss does not speak to it."
+      },
+      {
+       "endpoint": "subtype selectivity over hEP4 and hFP",
+       "value_before": null,
+       "value_after": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: \"demonstrated improved subtype selectivity to EP4 and FP receptors\". No selectivity ratio can be computed - Table 2's values are absent from the packet."
+      }
+     ],
+     "note": "The authors state the length change and its comparator in one sentence; the two outcomes go in opposite directions, which is why both are recorded."
+    },
+    {
+     "before": "8",
+     "after": "11c",
+     "change_quote": "Conversely, 11c with a shorter linker relative to 8",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "11a−e and 18a were synthesized to\nadjust the length between the cyclopentane scaﬀold and the",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "subtype selectivity over the other prostanoid receptors",
+       "value_before": null,
+       "value_after": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: \"showed potent EP2 agonist activity and improved subtype selectivity\". No numbers survive - Table 2 is missing from the packet."
+      }
+     ],
+     "note": "The authors describe 11c's EP2 potency only in absolute terms (\"potent\"), not as a change relative to 8, so no directed EP2 outcome is recorded for this pair."
+    },
+    {
+     "before": "11a",
+     "after": "11b",
+     "change_quote": "Reduction of the double bond of 11a and 11c gave\n11b and 11d",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "phenoxy moiety, and to investigate the eﬀect of the double\nbond of the ω chain.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Scheme 1 settles the mapping independently of the sentence order: in Scheme 1A, 11a and 11b both descend from intermediate 10b (\"Hydrolysis provided compounds 8 and 11a. Reduction of the double bond of 10b, followed by hydrolysis gave compound 11b\"), and in Scheme 1B, 11c and 11d both descend from 13 (\"Hydrolysis provided compound 11c. Reduction of the double bond of 13 and hydrolysis gave compound 11d\"). Both sides of the list count 2, and the two fold-changes count 2 as well.",
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 agonist potency (EC50)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": "2.2-fold decrease in EP2 agonist activity",
+       "fold_change_reference": "11a",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The paper prints this as \"with 2.2- and 2.6-fold decreases in EP2 agonist activity, respectively\"; the 2.2 belongs to 11b by the same order that pairs 11a with 11b, corroborated by Scheme 1A. A fold-DECREASE in activity is a RISE in the EC50 number (rule 9c). No absolute values - Table 2 is missing."
+      }
+     ],
+     "note": "The saturation is the only change stated; the change_quote is cut before the fold-change clause so that no outcome language sits in it (rule 9)."
+    },
+    {
+     "before": "11c",
+     "after": "11d",
+     "change_quote": "Reduction of the double bond of 11a and 11c gave\n11b and 11d",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "phenoxy moiety, and to investigate the eﬀect of the double\nbond of the ω chain.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Same check as the 11a -> 11b pair: Scheme 1B gives 11c and 11d a common precursor 13 (\"Hydrolysis provided compound 11c. Reduction of the double bond of 13 and hydrolysis gave compound 11d\"), which fixes the second member of the list without relying on its order. Both sides count 2.",
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 agonist potency (EC50)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "fold_change": "2.6-fold decrease in EP2 agonist activity",
+       "fold_change_reference": "11c",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The 2.6 belongs to 11d by the order of \"2.2- and 2.6-fold decreases ... respectively\", corroborated by Scheme 1B. No absolute values - Table 2 is missing."
+      }
+     ]
+    },
+    {
+     "before": "11c",
+     "after": "11e",
+     "change_quote": "Compound 11e, with a shorter linker\nrelative to 11c,",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "11a−e and 18a were synthesized to\nadjust the length between the cyclopentane scaﬀold and the",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 agonist potency (EC50)",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Author statement: 11e \"showed the most potent EP2 agonist activity\" of the series, so its EC50 is below 11c's; no number survives, because Table 2 is missing from the packet. objective_met is null: the episode's objective is selectivity, and on that endpoint 11e did badly (see the pair note)."
+      }
+     ],
+     "note": "The same sentence records a failure against the episode's objective - \"however, it also had a potent EP1 agonist activity\" - but no directed EP1 outcome can be recorded, because Table 2's hEP1 values for 11c and 11e are absent from the packet and the prose gives 11e's EP1 activity in absolute terms only."
+    },
+    {
+     "before": "8",
+     "after": "18a",
+     "change_quote": "11a−e and 18a were synthesized to\nadjust the length between the cyclopentane scaﬀold and the ... The shortest\nω chain derivative 18a",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Chemical modiﬁcation of the ω chain was performed to\nfurther improve subtype selectivity of the initial lead compound\n8.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "11e, not 8, may be the intended comparator for 18a: the prose walks a progressive shortening 8 -> 11c -> 11e -> 18a and calls 18a the shortest, so the immediate parent could be 11e.",
+     "outcomes": [
+      {
+       "endpoint": "subtype selectivity over the other prostanoid receptors",
+       "value_before": null,
+       "value_after": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Author statement: \"The shortest omega chain derivative 18a exhibited an excellent selectivity to all other receptor subtypes with favorable G protein activity\". No ratio can be computed - Table 2's values are absent from the packet."
+      }
+     ],
+     "note": "pair_basis is stated_series, not explicit: the authors name 8 as the series parent and give the series a design objective, but no sentence names the 8/18a pair together with its change. 18a is named inside the range \"11a-e and 18a\" in the series sentence and again as \"The shortest omega chain derivative 18a\"."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_99275__ep4",
+   "objective": {
+    "text": "Improve the G protein agonist activity of the lead compound, and establish how substitution on its terminal aryl ring governs the balance between G protein signalling and β arrestin recruitment.",
+    "quote": "To investigate the structure−functional selectivity relation-\nship20 and improve G protein agonist activity, we performed\nfurther optimization of compound 18a."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could record the paper's steric and electronic generalisations - that bulky ortho and meta substituents enhance beta arrestin recruitment while the electronic character of the substituent does not change functional selectivity - as a hypothesis with hypothesis_role post_hoc_explanation, rather than leaving the level null as I have.",
+   "note": "HYPOTHESIS AND STRATEGY ARE BOTH NULL. Everything the paper says about steric bulk and electronic character is a conclusion drawn FROM Table 3 after the compounds were made (\"introduction of steric hindering substituents to the ortho position ... improved the β arrestin activity\"; \"bulky substituents enhanced beta arrestin recruitment\"; \"These structure-activity relationship studies suggest that ...\"), so converting any of it into an intention would be exactly the retrospective rationalisation the leading rule forbids; it is recorded in `outcomes` instead. The authors likewise never state a plan to scan the ring positions - they only report results position by position - so `strategy` has no quote to rest on, and \"we performed further optimization of compound 18a\" only restates the objective. The same objective sentence states both an optimisation aim and a relationship-mapping aim; decision_type takes the single value exploratory_sar because thirteen analogues covering three ring positions is a scan, not a potency march.",
+   "pair_changes": [
+    {
+     "before": "18a",
+     "after": "18b",
+     "change_quote": "Introduction of 2-Cl substituent to the phenyl moiety aﬀorded\n18b",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As demonstrated in\nTable 3 (18b−d), introduction of steric hindering substituents\nto the ortho position on the phenyl moiety improved the β\narrestin activity, and the electron nature of the ortho\nsubstituents had a small eﬀect on its functional selectivity.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "3.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": "203",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state \"a 3.9-fold increase in G protein activity\"; 13/3.3 reproduces it from Table 3. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18c",
+     "change_quote": "18c, which has a 2-CF3 substituent on the phenyl moiety",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As demonstrated in\nTable 3 (18b−d), introduction of steric hindering substituents\nto the ortho position on the phenyl moiety improved the β\narrestin activity, and the electron nature of the ortho\nsubstituents had a small eﬀect on its functional selectivity.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "0.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": "11",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state \"a more than 900-fold increase in beta arrestin recruitment\"; >10,000/11 reproduces it. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18d",
+     "change_quote": "compound\n18d, which possesses a 2-F substituent",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As demonstrated in\nTable 3 (18b−d), introduction of steric hindering substituents\nto the ortho position on the phenyl moiety improved the β\narrestin activity, and the electron nature of the ortho\nsubstituents had a small eﬀect on its functional selectivity.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "23",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 G protein (cAMP) maximal response (Emax)",
+       "value_before": "118",
+       "value_after": "59",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) Emax (%)",
+       "note": "Emax values are normalised to PGE2 (Table 3 footnote b). This is the number behind the authors' phrase \"a partial G protein activity\"."
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors call this \"a partial G protein activity without any change in beta arrestin recruitment\"; the G protein EC50 rose (13 to 23 nM) and the Emax fell (118 to 59%), so the stated objective of improving G protein agonist activity was not met. The authors do not themselves label it a failure, hence annotator_judgement. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18e",
+     "change_quote": "Compound 18e, which possesses a 3-Me\nsubstituent on the phenyl moiety",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As shown in Table 3 (18e−i), introduction of meta\nsubstituents into the phenyl moiety generally improved G\nprotein activity.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "3.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state it \"was 3.6-fold more potent in G protein activity without increasing beta arrestin activity\"; 13/3.6 reproduces it. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18f",
+     "change_quote": "Introduction of a 3-Cl substituent gave 18f",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As shown in Table 3 (18e−i), introduction of meta\nsubstituents into the phenyl moiety generally improved G\nprotein activity.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "6.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state 18f \"retained both G protein and beta arrestin activity relative to 18a\", so no improvement is claimed even though the EC50 fell from 13 to 6.5 nM; objective_met left null. This pair's own sentence names 18a as the comparator."
+    },
+    {
+     "before": "18a",
+     "after": "18g",
+     "change_quote": "introduction of 3-OCF3 and 3-CF3 substituents gave 18g and\n18h, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As shown in Table 3 (18e−i), introduction of meta\nsubstituents into the phenyl moiety generally improved G\nprotein activity.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "0.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": "69",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state a \"14-fold increase in G protein activity compared with 18a\" and a \"144-fold increase\" in beta arrestin activity for 18g; 13/0.9 and >10,000/69 reproduce both. This pair's own sentence names 18a as the comparator.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 3's substituent columns confirm the mapping independently of the sentence order: the row \"18g H OCF3 H\" and the row \"18h H CF3 H\" (R2 = meta). The prose fold-changes also separate them (144-fold for 18g, 1111-fold for 18h) and match Table 3's β arrestin EC50 values of 69 and 9 nM respectively.",
+     "ambiguous": false
+    },
+    {
+     "before": "18a",
+     "after": "18h",
+     "change_quote": "introduction of 3-OCF3 and 3-CF3 substituents gave 18g and\n18h, respectively",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As shown in Table 3 (18e−i), introduction of meta\nsubstituents into the phenyl moiety generally improved G\nprotein activity.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "0.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": "9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state a \"14-fold increase in G protein activity compared with 18a\" and a \"1111-fold increase\" in beta arrestin activity for 18h; 13/0.9 and >10,000/9 reproduce both. This pair's own sentence names 18a as the comparator.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 3's substituent columns confirm the mapping independently of the sentence order: the row \"18g H OCF3 H\" and the row \"18h H CF3 H\" (R2 = meta). The prose fold-changes also separate them (144-fold for 18g, 1111-fold for 18h) and match Table 3's β arrestin EC50 values of 69 and 9 nM respectively.",
+     "ambiguous": false
+    },
+    {
+     "before": "18a",
+     "after": "18i",
+     "change_quote": "Compound\n18i with a 3-F substituent",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "As shown in Table 3 (18e−i), introduction of meta\nsubstituents into the phenyl moiety generally improved G\nprotein activity.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "5.4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state 18i \"retained both G protein and beta arrestin activity relative to 18a\"; objective_met left null. This pair's own sentence names 18a as the comparator."
+    },
+    {
+     "before": "18a",
+     "after": "18j",
+     "change_quote": "Introduction of a 4-Me\nmoiety (18j)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Introduction of para substituents into the phenyl moiety had\nlittle eﬀect on the functional selectivity, namely, all ﬁve\nsubstituent derivatives were found to be G protein-biased\nEP2 agonists (see Table3, 18j−n).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "27",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state it \"slightly decreased G protein activity with no effect on beta arrestin recruitment\". 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18k",
+     "change_quote": "4-Cl derivative 18k",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Introduction of para substituents into the phenyl moiety had\nlittle eﬀect on the functional selectivity, namely, all ﬁve\nsubstituent derivatives were found to be G protein-biased\nEP2 agonists (see Table3, 18j−n).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "3.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state \"a 3.3-fold more potent G protein activity without an increase in beta arrestin activity\"; 13/3.9 reproduces it. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18l",
+     "change_quote": "Compound 18l, possessing bulky substituents (OCF3)\nat the para position",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Introduction of para substituents into the phenyl moiety had\nlittle eﬀect on the functional selectivity, namely, all ﬁve\nsubstituent derivatives were found to be G protein-biased\nEP2 agonists (see Table3, 18j−n).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "14",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": "4500",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state only \"moderate G protein activity and very weak beta arrestin recruitment\"; the G protein EC50 is essentially unchanged (13 to 14 nM), so objective_met is left null. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18m",
+     "change_quote": "introduction of a CF3 group into the para ... position of the phenyl moiety (18m)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Introduction of para substituents into the phenyl moiety had\nlittle eﬀect on the functional selectivity, namely, all ﬁve\nsubstituent derivatives were found to be G protein-biased\nEP2 agonists (see Table3, 18j−n).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "13",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The G protein EC50 is identical to 18a (13 nM); the authors comment only that 18m \"surprisingly lost the beta arrestin activity\". The change_quote is split because the page footer and the Table 3 caption interrupt the sentence in paper_text. 18a is the unsubstituted parent (Table 3 row \"18a H H H\"); the parent is named in the episode's objective sentence but not in this pair's own sentence, so before_inferred is true."
+    },
+    {
+     "before": "18a",
+     "after": "18n",
+     "change_quote": "Compound 18n, possessing a less hindered\nﬂuoride at the para position",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Introduction of para substituents into the phenyl moiety had\nlittle eﬀect on the functional selectivity, namely, all ﬁve\nsubstituent derivatives were found to be G protein-biased\nEP2 agonists (see Table3, 18j−n).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hEP2 G protein (cAMP) agonist potency (EC50)",
+       "value_before": "13",
+       "value_after": "7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 G protein (cAMP) EC50 (nM)"
+      },
+      {
+       "endpoint": "hEP2 β arrestin recruitment potency (EC50)",
+       "value_before": ">10,000",
+       "value_after": ">10,000",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "hEP2 β arrestin EC50 (nM)",
+       "note": "The episode states no desired direction for β arrestin recruitment: the authors were mapping the structure-functional selectivity relationship, not optimising this endpoint, so desired_direction is omitted rather than taken from the endpoint (rule 9c). The programme-level objective in ep0 wants this activity to stay weak."
+      }
+     ],
+     "note": "The authors state 18n \"showed similar profiles to 18a\"; objective_met left null. This pair's own sentence names 18a as the comparator."
+    }
+   ]
+  }
+ ]
+}

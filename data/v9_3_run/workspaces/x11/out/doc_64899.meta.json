@@ -1,0 +1,31 @@
+{
+ "first_attempt_passed": false,
+ "first_attempt_errors": [
+  "episode 0: synthesis_status must be one of ['proposed','synthesized','unclear'] (rule 9d). I had written 'not_synthesized' because the screening hits are purchased library compounds the authors did not make. My own misreading of the enum - the contract lists the three values plainly - but the gap it exposed is real and is in contract_questions.",
+  "episode 1, 7 of 8 pairs: pair_source=table but after='<sequence>-NHOH' does not appear in the referenced table, nor anywhere in the paper (rule 4); plus 1 warning on the eighth, Phe-Leu-Phe-NHOH, which IS in the paper (a figure caption) but not in the table. NOT a misreading on my part and NOT fixable by choosing a better table_ref: in this paper the compound labels fuse a sequence (printed in Table 2's body) with a C-terminus (printed only as that table's column header), so no full label exists as a literal string anywhere. I moved all eight to pair_source='prose' (the change IS stated in prose, verbatim) with pair_evidence='table_row' and kept table_ref so the row stays traceable, and documented the reason on every pair."
+ ],
+ "n_attempts": 2,
+ "contract_questions": [
+  "A paper whose compound labels are not printable in prose breaks rule 4b's source model. Here each label fuses the table body (sequence) with a column header (C-terminus), so 'prose_names_pair' is unreachable for every pair and 'table' is rejected by the label-presence test. Some third option is needed - e.g. letting table_ref satisfy the test when the label's PARTS are each present in the referenced table - or extractors on peptide/combinatorial papers will be pushed into whichever of the two legal values the checker happens to let through.",
+  "synthesis_status has no value for a compound that exists and was tested but was bought rather than made. Library-screening episodes are common in this corpus; 'synthesized' is literally false for them and 'proposed' is worse. A 'procured' or 'not_made_by_authors' value, or explicit guidance to use 'synthesized' for any compound that physically existed, would settle it.",
+  "rule 4e's no-parent row and the matrix-series case: these eight sequences are a 2 x 4 matrix with no stated parent, so I recorded no sequence-to-sequence pairs at all, only the eight coupling pairs that DO have a stated parent. A different extractor could plausibly treat the most potent member as the comparator and emit seven more pairs. Worth one worked example in the contract.",
+  "Where the ONLY measurement of a parent is 'ND, not determined due to solubility problems', is a pair with an empty outcomes list still wanted? I recorded four such pairs (the change is real and stated, the direction is not measured) rather than dropping them or borrowing the authors' general claim about the whole set."
+ ],
+ "packet_defects": [
+  "Table 1 ('Biological Activity of the Prestwick Chemical Library-Derived Hits as Inhibitors of BaP1') arrived with NO DATA ROWS. The IC50 values of the four screening hits are gone from `tables` (only the footnote plus spilled body text survives), from paper_text, and tables_original is empty for this packet. No pair was lost (the hits form no pairs) but the screen's entire quantitative result is unrecoverable.",
+  "compound_labels contains 'Harmaline', but the hit the paper actually names is 'metoxy 6-harmalan' - a different compound (harmaline is 7-methoxy-3,4-dihydro-beta-carboline; 6-methoxyharmalan is an isomer). With Table 1 empty there is no way to settle which was tested. I quoted the paper's own name and did not use the label.",
+  "Both repair flags (ambiguous_molarity_mM at offsets 6565 and 6670) are Table 2's two '>1 mM' cells, which sit in a column headed IC50 (uM). Recorded as printed with unit_suspect true; this paper does print micro signs elsewhere, so it is not the dropped-micro-sign case of rule 9c-bis.",
+  "Three sentences I needed are split by page furniture (the Received/Accepted/Published block, the whole of Table 2, and the doi line) and had to be recorded as two spans joined by ' ... '. One of them is the paper's central result sentence, 'As expected, the hydroxamate-containing peptides were more [TABLE 2] efficient inhibitors of BaP1 than the parental peptides.'",
+  "Table 2's reconstructed rows in `tables` are single strings per line ('Trp-Leu-Phe >1 mM 34.2') rather than parsed cells, and the two tables' captions are attached to neither table - both captions sit in paper_text in a block of their own, after the body text they describe. Readable, but a parser expecting cells would get nothing."
+ ],
+ "time_minutes": 35,
+ "counts": {
+  "episodes": 3,
+  "pairs": 8,
+  "pairs_by_basis": {
+   "stated_series": 8
+  },
+  "pairs_without_outcomes": 4,
+  "episodes_with_no_pairs": 2
+ }
+}

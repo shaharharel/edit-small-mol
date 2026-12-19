@@ -1,0 +1,1794 @@
+{
+  "paper": "doc_97455",
+  "paper_note": "J. Med. Chem. full paper: phosphopeptide and phosphopeptide-mimetic ligands for the STAT6 SH2 domain, with a fluorescence-polarization affinity assay (IC50, uM) for the phosphates and a Western-blot pSTAT6 readout for the bis-POM prodrugs. CONVENTION USED THROUGHOUT, stated once here rather than repeated on every outcome: desired_direction is taken from the paper's stated aim of finding higher-affinity STAT6 antagonists ('to gain an understanding of the determinants for binding affinity that could be used in the design of STAT6 antagonists'), so it is 'decrease' on every IC50 endpoint and 'increase' on every endpoint named as potency or affinity. objective_met is set only where the authors themselves characterise the change as a gain or a loss, with basis author_stated; where I read the direction off two table values without an authorial verdict the basis is annotator_judgement; where neither is available it is null. PACKET DEFECTS affecting values, not pairs: the data rows of Table 3 (compounds 14, 15, 16), Table 4 (18a, 19a, 20) and Table 7 (24, 25, 26, 27) survive in neither `tables` nor `tables_original` - only their captions do - so those compounds' IC50 values are unavailable and the affected outcomes carry null values plus whatever the prose states. Tables 1, 2, 5 and 6 are intact and were used as the evidence for the systematic pairs. The micro sign survives (22 occurrences) and there is no en-dash-as-'e' artifact, so rules 9c-bis and 9c-ter do not bite; the packet's seven ambiguous_molarity_mM flags all sit on genuine millimolar buffer and DMSO-stock concentrations in Methods and are not suspect units. PAPER ERROR worth flagging to anyone using this record: at 'removing the iodine from 1 resulted in a dramatic increase in potency (28)' the paper writes 1 where it means 17 - compound 1 is the octapeptide and has no iodine, and the preceding sentence says 'Starting with 17, possessing a phenyl, 4-iodophenyl amide, we removed the iodine (28)'. I have recorded the pair as 17 -> 28 and quoted the correct sentence. NOT RECORDED AS EPISODES, deliberately: the STAT1/3/5 selectivity profiling and the pAkt/p85 cross-reactivity section report outcomes for the whole prodrug panel against no design decision and attach no pair, and the Conclusions' explanation of STAT6-over-STAT1/STAT3 selectivity (Phe592 versus tyrosine) is reasoning about the target rather than about an edit.",
+  "episodes": [
+    {
+      "episode_id": "doc_97455__ep0",
+      "objective": {
+        "text": "Understand the basic requirements for phosphopeptide binding to the SH2 domain and find a starting point for peptide mimetic development.",
+        "quote": "To understand basic requirements for phosphopeptide binding to the SH2 domain and to possibly ﬁnd a lead for peptide mimetic development, we screened a series of peptides based on the STAT6 docking site of IL-4Rα, Tyr 631"
+      },
+      "hypothesis": {
+        "text": "SH2 domains typically recognise the phosphotyrosine and only two to four residues on its C-terminal side, so the peptide should tolerate shortening from the C-terminus.",
+        "quote": "As SH2 domains typically recognize phosphotyrosine and two to four residues on its C-terminal side,25,26 we prepared a series of N-terminal pTyr phosphopeptides",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": "Shorten the peptide one residue at a time from the C-terminal end.",
+        "quote": "we report truncation and amino acid substitutions on a phosphopeptide based on the sequence surrounding Tyr631 of IL-4Rα to gain an understanding of the determinants for binding aﬃnity that could be used in the design of STAT6 antagonists",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "ambiguous": true,
+      "alternative": "The truncation series could equally be recorded as a stepwise chain (1 to 2, 2 to 3, 3 to 4, 4 to 5, 5 to 6) rather than as five derivatives of the single parent 1; the table supports either reading and the paper names only the endpoints of the chain.",
+      "note": "Recorded with the full-length octapeptide 1 as the single design parent, because 1 is the sequence actually taken from the IL-4Rα docking site and the others are its truncations; see `alternative` for the other reading. The authors' conclusion for this episode is 'In summary, phosphopeptides based on Tyr631 of the IL-4Rα displayed low aﬃnity for STAT6 protein and were not useful as leads for inhibitor development.' Table 1 is intact in the packet and carries the full sequence of every member, which is what establishes the parent-derivative mapping for the four pairs the prose does not name.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "2",
+          "change_quote": "Table 1, row 1 'Ac-pTyr-Lys-Pro-Phe-Gln-Asp-Leu-Ile-NH2' against row 2 'Ac-pTyr-Lys-Pro-Phe-Gln-Asp-Leu-NH2': one residue removed from the C-terminus.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 1, rows for 1 and 2",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "note": "The direction comes from the authors' description of the series as a truncation of the Tyr631 sequence, not from the compound numbering.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "1.8 ± 0.27",
+              "value_after": "2.4 ± 0.66",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "annotator_judgement",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "1",
+          "after": "3",
+          "change_quote": "Table 1, row 1 'Ac-pTyr-Lys-Pro-Phe-Gln-Asp-Leu-Ile-NH2' against row 3 'Ac-pTyr-Lys-Pro-Phe-Gln-Asp-NH2': two residues removed from the C-terminus.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 1, rows for 1 and 3",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "1.8 ± 0.27",
+              "value_after": "4.5 ± 0.033",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "annotator_judgement",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "1",
+          "after": "4",
+          "change_quote": "Table 1, row 1 'Ac-pTyr-Lys-Pro-Phe-Gln-Asp-Leu-Ile-NH2' against row 4 'Ac-pTyr-Lys-Pro-Phe-Gln-NH2': three residues removed from the C-terminus.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 1, rows for 1 and 4",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "1.8 ± 0.27",
+              "value_after": "4.2 ± 0.25",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "annotator_judgement",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "1",
+          "after": "5",
+          "change_quote": "Peptide length was ... important as aﬃnities decreased from the octapeptide 1 ... to the tetrapeptide 5",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "important as aﬃnities decreased from the octapeptide 1",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "note": "The sentence 'Peptide length was important as aﬃnities decreased from the octapeptide 1 (IC50 = 2 μM) to the tetrapeptide 5 (IC50 = 6 μM).' is split across the Table 1 block in paper_text, so the quote is given as spans joined by ' ... '; the IC50 clauses are also split out so change_quote does not carry the outcome (rule 9).",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "1.8 ± 0.27",
+              "value_after": "6.1 ± 1.2",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "IC50 (μM)",
+              "note": "The prose rounds these to 2 μM and 6 μM; the table values are given here."
+            }
+          ]
+        },
+        {
+          "before": "1",
+          "after": "6",
+          "change_quote": "Table 1, row 1 'Ac-pTyr-Lys-Pro-Phe-Gln-Asp-Leu-Ile-NH2' against row 6 'Ac-pTyr-Lys-Pro-NH2': five residues removed from the C-terminus.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 1, rows for 1 and 6",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "note": "6 is the shortest member and breaks the monotonic trend the prose describes (5.2 against 6.1 μM for the tetrapeptide 5), which the authors do not comment on.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "1.8 ± 0.27",
+              "value_after": "5.2 ± 0.096",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "annotator_judgement",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "IC50 (μM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep1",
+      "objective": {
+        "text": "Determine what the side chain at position pY+1 contributes to binding affinity.",
+        "quote": "we report truncation and amino acid substitutions on a phosphopeptide based on the sequence surrounding Tyr631 of IL-4Rα to gain an understanding of the determinants for binding aﬃnity"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {
+        "text": "Exchange the residue at position pY+1 of the tetrapeptide for others differing in side-chain branching and charge.",
+        "quote": "Substitution of alanine for lysine at position pY+1",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "The authors' conclusion, 'Thus, this position requires at the minimum β substitution and the ε-amino group of lysine does not provide interaction energy', is drawn from these data and is therefore not recorded as a hypothesis (leading rule, rule 1c). Table 2 is intact and its Ybb column is what establishes that 5, 7, 8 and 9 differ only at pY+1, with 5 (Ybb = Lys) as the parent.",
+      "pair_changes": [
+        {
+          "before": "5",
+          "after": "7",
+          "change_quote": "Table 2, row 5 'CH3CO / Lys' against row 7 'CH3CO / Tle': the Ybb residue at pY+1 is exchanged for a β-branched one.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 7",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "note": "The authors read this as no change: 'other amino acids such as tertiary leucine (Tle) and norleucine (Nle) were equipotent to lysine'. observed_direction records what the number did, which is a small fall in IC50 (rule 9c).",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "4.0 ± 1.2",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)",
+              "note": "objective_met is null because the authors call 7 equipotent with the parent rather than improved, and the error bars overlap."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "8",
+          "change_quote": "Table 2, row 5 'CH3CO / Lys' against row 8 'CH3CO / Nle': the Ybb residue at pY+1 is exchanged for one lacking the terminal charge.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 8",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "note": "This is the pair the authors' conclusion about the ε-amino group rests on, since Nle is the uncharged counterpart of Lys at the same length.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "5.2 ± 1.2",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)",
+              "note": "Called equipotent by the authors; the change is within the stated error."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "9",
+          "change_quote": "Substitution of alanine for lysine at position pY+1 resulted in a signiﬁcant reduction in aﬃnity",
+          "mechanism_quote": "Thus, this position requires at the minimum β ... substitution and the ε-amino group of lysine does not provide interaction energy",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 9",
+          "pair_basis": "systematic",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Substitution of alanine for lysine at position pY+1 resulted in a signiﬁcant reduction in aﬃnity",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "note": "The prose describes this change but names neither compound label - only the range '(7−9, Table 2)' - so the pair rests on Table 2's Ybb column, which is intact. The mechanism quote is split across the Table 2 block in paper_text.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "14.9 ± 1.6",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep2",
+      "objective": {
+        "text": "Establish whether a hydrophobic appendage at the N-terminus of the tetrapeptide contributes to binding affinity.",
+        "quote": "A small screen of N-terminal hydrophobic appendages showed no signiﬁcant eﬀect on aﬃnity (10−13, Table 2), and therefore further elaboration of this position was not pursued"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "The only sentence covering this decision states the screen and its result together and names the members only as the range '(10−13, Table 2)', so every pair rests on Table 2's Xaa column, which is intact and carries the N-terminal cap of each member against the parent's acetyl. The authors' decision from the result - 'therefore further elaboration of this position was not pursued' - is recorded here and not as a constraint.",
+      "pair_changes": [
+        {
+          "before": "5",
+          "after": "10",
+          "change_quote": "Table 2, row 5 'CH3CO' against row 10 'PhCH2CH2CO' in the Xaa column: the N-terminal cap is enlarged with a hydrophobic appendage.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 10",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "8.1 ± 2.7",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)",
+              "note": "The authors' verdict for the whole set is 'no signiﬁcant eﬀect on aﬃnity'; the individual numbers move in both directions and all overlap within error."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "11",
+          "change_quote": "Table 2, row 5 'CH3CO' against row 11 'PhCH2CO' in the Xaa column: the N-terminal cap is enlarged with a hydrophobic appendage one carbon shorter than that of 10.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 11",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "4.1 ± 2.3",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)",
+              "note": "The number falls, but the authors' stated verdict for 10-13 is 'no signiﬁcant eﬀect on aﬃnity', which is why objective_met is false on their reading rather than true on mine."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "12",
+          "change_quote": "Table 2, row 5 'CH3CO' against row 12 'PhCO' in the Xaa column: the N-terminal cap is enlarged with a directly attached aromatic appendage.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 12",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "3.5 ± 0.78",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)",
+              "note": "The best of the N-cap set, and still described by the authors as no significant effect."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "13",
+          "change_quote": "Table 2, row 5 'CH3CO' against row 13 'PhCHCHCO' in the Xaa column: the N-terminal cap is enlarged with an unsaturated hydrophobic appendage.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 2, rows for 5 and 13",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": "6.6 ± 0.37",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep3",
+      "objective": {
+        "text": "Raise the affinity of the tetrapeptide for the STAT6 SH2 domain by constraining the conformation of its phosphotyrosine unit.",
+        "quote": "Replacement of pTyr with constrained surrogates 4-phosphoryloxycinnamide (14) and 7-phosphoryloxyindole-2-caboxamide (15)"
+      },
+      "hypothesis": {
+        "text": "Constraining the phosphotyrosine unit had given a notable gain in affinity for inhibitors of a related SH2 domain, so it might do the same here.",
+        "quote": "which provided notable improvement in aﬃnity for phosphopeptide inhibitors of STAT3,28",
+        "distinct_from_above": true
+      },
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "prior_knowledge_applied",
+      "note": "strategy is null because the only candidate wording would restate the hypothesis. PACKET DEFECT: Table 3's data rows ('Eﬀect of Constrained pTyr Surrogates on the Aﬃnity of Xaa-Lys-Pro-Phe-NH2') are absent from both `tables` and `tables_original` - only the caption survives - so no IC50 value is available for 14, 15 or 16 and all three outcomes below carry null values with only the authors' verbal verdict. The parent is compound 5, Ac-pTyr-Lys-Pro-Phe-NH2, identified from Table 3's caption scaffold Xaa-Lys-Pro-Phe-NH2 together with 5's sequence in Table 1; the prose names neither 5 nor the parent explicitly, which is why before_inferred is true on the first two pairs.",
+      "pair_changes": [
+        {
+          "before": "5",
+          "after": "14",
+          "change_quote": "Replacement of pTyr with constrained surrogates 4-phosphoryloxycinnamide (14)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Replacement of pTyr with constrained surrogates 4-phosphoryloxycinnamide (14)",
+          "before_inferred": true,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": null,
+              "units": "μM",
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'provided no signiﬁcant increase in binding to STAT6 in this series of peptides'. Table 3's data rows are absent from the packet, so 14's own value could not be read; value_before is 5's value from the intact Table 1."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "15",
+          "change_quote": "Replacement of pTyr with constrained surrogates ... 7-phosphoryloxyindole-2-caboxamide (15)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "7-phosphoryloxyindole-2-caboxamide (15), which provided notable improvement in aﬃnity for phosphopeptide inhibitors of STAT3,28",
+          "before_inferred": true,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "6.1 ± 1.2",
+              "value_after": null,
+              "units": "μM",
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Covered by the same verdict as 14: 'provided no signiﬁcant increase in binding to STAT6 in this series of peptides'. Table 3's data rows are absent."
+            }
+          ]
+        },
+        {
+          "before": "15",
+          "after": "16",
+          "change_quote": "Interestingly, incorporation of 7-phosphoryloxybenzofuran-2-caboxamide (16)",
+          "mechanism_quote": "This suggests that the NH group of the indole may be close to a hydrogen bond acceptor such as a carbonyl oxygen which would repel the oxygen atom of the benzofuran",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Interestingly, incorporation of 7-phosphoryloxybenzofuran-2-caboxamide (16) led to a substantial decrease in aﬃnity",
+          "before_inferred": true,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "hypothesis_role": "post_hoc_explanation",
+          "ambiguous": true,
+          "alternative": "The comparator could be taken as the parent peptide 5 rather than the indole analogue 15, in which case this is a third member of the Xaa series and not a paired probe of the ring heteroatom.",
+          "note": "Recorded against 15 rather than 5 because the mechanism the authors offer is specifically about exchanging the indole NH for the benzofuran oxygen, which only the 15/16 comparison isolates. Their explanation is hedged ('may be close to', 'would repel') and is kept at that strength (rule 9f). Table 3's data rows are absent, so neither compound's value is available.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": null,
+              "value_after": null,
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'led to a substantial decrease in aﬃnity'; no value survives because Table 3's data rows are absent from the packet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep4",
+      "objective": {
+        "text": "Establish the structural requirements of the phosphate-containing analogues of a reported prodrug for affinity for the STAT6 SH2 domain, in particular at the constrained phosphotyrosine surrogate.",
+        "quote": "We embarked on new studies to test structural requirements of phosphate-containing analogues of prodrug 17 for aﬃnity for the SH2 domain of STAT6"
+      },
+      "hypothesis": {
+        "text": "A substituent at the β position of the constrained phosphotyrosine surrogate had enhanced affinity against a related SH2 domain, and might do so again here.",
+        "quote": "For STAT3 inhibitors, we found that substitution of a methyl group on the β position of the phosphocinnamate pTyr surrogate enhanced aﬃnity 2−3-fold (pCinn vs βMpCinn).31",
+        "distinct_from_above": true
+      },
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "prior_knowledge_applied",
+      "note": "PACKET DEFECT: Table 4's data rows are absent from the packet (only the caption 'Eﬀect of Constrained pTyr Surrogates on Aﬃnity for Phosphodipeptide R-Tle-Pro-N(Ph)(4-I-Phe) for STAT6' survives), so compound 20 has no value at all; 18a and 19a could be recovered only because they recur in the intact Table 5. The four β-position pairs across the two series (18a/19a and 18b/19b, 18c/19c, 18d/19d) are all one decision - exchanging pCinn for βMpCinn - which is why they sit in this episode rather than with the C-terminal amide work; the authors state the trend for the latter three jointly ('although the aﬃnities in this series were higher than those of 18a−d') and Table 5's R1 column is the evidence that pairs them row for row.",
+      "pair_changes": [
+        {
+          "before": "17",
+          "after": "18a",
+          "change_quote": "18a (the phosphate analogue of 17)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "We embarked on new studies to test structural requirements of phosphate-containing analogues of prodrug 17 for aﬃnity for the SH2 domain of STAT6",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "representation_variant",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "18a is the free-phosphate counterpart of the bis-POM phosphonodifluoromethyl prodrug 17, made so that affinity for the isolated domain could be measured at all; it is a representation variant rather than an attempt to change a property, which is why outcomes is empty. The two compounds are not measured on any common endpoint: 17 is assayed in cells and 18a in the fluorescence-polarization assay.",
+          "outcomes": []
+        },
+        {
+          "before": "18a",
+          "after": "19a",
+          "change_quote": "substitution of βMpCinn for pCinn ... 19a vs 18a",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "In keeping with these results, substitution of βMpCinn for pCinn produced a 2-fold increase in aﬃnity 19a vs 18a (Table 4)",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "hypothesis_role": "prior_knowledge_applied",
+          "note": "change_quote is split so it does not carry the fold-change clause (rule 9).",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.044 ± 0.016",
+              "value_after": "0.028 ± 0.006",
+              "units": "μM",
+              "fold_change": "a 2-fold increase in aﬃnity 19a vs 18a",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)",
+              "note": "Values taken from Table 5, which repeats both compounds; Table 4's own data rows are absent from the packet. The prose also gives 18a as 'IC50 = 0.04 μM'."
+            }
+          ]
+        },
+        {
+          "before": "18a",
+          "after": "20",
+          "change_quote": "7-Phosphoryl-indole 2-carboxylate (20) reduced aﬃnity compared to 4-phosphoryloxycinnamate",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "7-Phosphoryl-indole 2-carboxylate (20) reduced aﬃnity compared to 4-phosphoryloxycinnamate, also consistent with our observations of inhibitors of STAT3.28",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "The comparator named is the surrogate class '4-phosphoryloxycinnamate' rather than a compound, so the parent could be the β-methyl member 19a instead of 18a.",
+          "note": "Read as 18a because 18a is the plain cinnamate member of the same Table 4 scaffold R-Tle-Pro-N(Ph)(4-I-Phe). Table 4's data rows are absent from the packet, so 20 has no recorded value anywhere.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.044 ± 0.016",
+              "value_after": null,
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'reduced aﬃnity compared to 4-phosphoryloxycinnamate'; no number for 20 survives in the packet. value_before is 18a's value from Table 5."
+            }
+          ]
+        },
+        {
+          "before": "18b",
+          "after": "19b",
+          "change_quote": "Table 5, rows 18b and 19b: the R1 column goes from H to Me on the constrained phosphotyrosine surrogate while R2 is NPh2 in both rows.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 5, rows for 18b and 19b",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.120 ± 0.04",
+              "value_after": "0.089 ± 0.01",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)",
+              "note": "Covered by 'although the aﬃnities in this series were higher than those of 18a−d'."
+            }
+          ]
+        },
+        {
+          "before": "18c",
+          "after": "19c",
+          "change_quote": "Table 5, rows 18c and 19c: the R1 column goes from H to Me on the constrained phosphotyrosine surrogate while R2 is N(Me)Ph in both rows.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 5, rows for 18c and 19c",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.87 ± 0.03",
+              "value_after": "0.12 ± 0.03",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)",
+              "note": "The largest of the four β-position effects, and larger than the 2-fold the authors describe for 18a to 19a."
+            }
+          ]
+        },
+        {
+          "before": "18d",
+          "after": "19d",
+          "change_quote": "Table 5, rows 18d and 19d: the R1 column goes from H to Me on the constrained phosphotyrosine surrogate while R2 is NHPh in both rows.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 5, rows for 18d and 19d",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "1.25 ± 0.34",
+              "value_after": "0.27 ± 0.07",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep5",
+      "objective": {"text": null, "quote": null},
+      "hypothesis": {
+        "text": "The aryl groups of the mimetics sit closer to the proline than the corresponding side chain of the peptides does, and that proximity is what accounts for their higher affinity.",
+        "quote": "Given that 18a has the cinnamate group of 14 and the Tle-Pro group of 7, we conclude that placing the aryl groups closer to the proline in 18a than that of Phe in the peptides is responsible for the increase in aﬃnity",
+        "distinct_from_above": true
+      },
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_interpretation",
+      "basis": "model",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "relationship_type": "sar_comparison",
+      "hypothesis_role": "post_hoc_explanation",
+      "note": "This is the paper's explanation of why the patent-derived mimetics outbind its own receptor-derived peptides, not a decision that produced a compound: 18a came from the patent literature and was not made from 7 or from 14. It is recorded because the authors reason explicitly about the two comparisons and name all three compounds, and because rule 10b treats a molecular comparison with no stated design intention as a record worth having - but direction_basis is undirected_comparison on both pairs and nothing here should be read as a design progression. intent_class is author_interpretation: the authors explain an observed difference and claim no intention. basis is model because the structural account is carried by a homology model with DINC docking and molecular dynamics, not by a crystal structure - 'our attempts to crystallize STAT6 either alone or in the presence of a phosphopeptide have not been successful'. objective is null: the authors state no goal for this comparison.",
+      "pair_changes": [
+        {
+          "before": "7",
+          "after": "18a",
+          "change_quote": "Given that 18a has the cinnamate group of 14 and the Tle-Pro group of 7",
+          "mechanism_quote": "This hydrophobic surface does not appear to be able to accommodate the side chain benzene ring of Phe at position pY+3 in the peptides, which is extended from the proline by the ... α and β carbons. Thus, the peptides exhibit lower aﬃnity than the mimetics.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "we conclude that placing the aryl groups closer to the proline in 18a than that of Phe in the peptides is responsible for the increase in aﬃnity",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "hypothesis_role": "post_hoc_explanation",
+          "note": "7 contributes the Tle-Pro portion of the comparison. 18a was not derived from 7; the authors decompose 18a against their own peptides after the fact. The mechanism quote is split across a page break in paper_text.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "4.0 ± 1.2",
+              "value_after": "0.044 ± 0.016",
+              "units": "μM",
+              "fold_change": "approximately 100-fold more potent than the phosphopeptides based on the IL-4Rα docking site (1−16)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "IC50 (μM) for 7; 18a's value is from Table 5",
+              "note": "The fold-change the authors give is against the whole peptide set 1-16, not against 7 alone, and is recorded verbatim for that reason. objective_met is null because the authors state no objective for this comparison."
+            }
+          ]
+        },
+        {
+          "before": "14",
+          "after": "18a",
+          "change_quote": "Given that 18a has the cinnamate group of 14 and the Tle-Pro group of 7",
+          "mechanism_quote": "This hydrophobic surface does not appear to be able to accommodate the side chain benzene ring of Phe at position pY+3 in the peptides, which is extended from the proline by the ... α and β carbons. Thus, the peptides exhibit lower aﬃnity than the mimetics.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "we conclude that placing the aryl groups closer to the proline in 18a than that of Phe in the peptides is responsible for the increase in aﬃnity",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "hypothesis_role": "post_hoc_explanation",
+          "note": "14 contributes the constrained phosphotyrosine portion of the comparison. Table 3's data rows are absent from the packet, so 14 has no value to pair against 18a's.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": null,
+              "value_after": "0.044 ± 0.016",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "prose",
+              "note": "14's value is unavailable: Table 3's data rows did not survive into the packet. The direction follows from the authors' statement that 18a is about 100-fold more potent than the phosphopeptides 1-16, of which 14 is one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep6",
+      "objective": {
+        "text": "Establish whether aromatic groups are genuinely required at the C-terminal amide, which the earlier reported series had never tested.",
+        "quote": "To test the requirements of aryl groups, we prepared a series of analogues of 18a and 19a with varying C-terminal amide substitution (Table 5)"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {
+        "text": "Vary the substitution on the C-terminal amide nitrogen in parallel across both constrained-phosphotyrosine series.",
+        "quote": "we prepared a series of analogues of 18a and 19a with varying C-terminal amide substitution",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "The motivation is background about the prior literature - 'The literature describing 17 emphasized C-terminal bis-aryl and aryl,benzyl amides and all of the compounds in the reported structure−aﬃnity relationship studies possessed these structural features' - which states no mechanism, so hypothesis is null rather than filled with it. The two series are recorded differently BECAUSE THE PAPER ARGUES THEM DIFFERENTLY, and this is worth a reader's attention: the 18 series is discussed as a stepwise chain (18a to 18b to 18c to 18d, each sentence naming the previous member), so it is recorded as a chain; the 19 series is covered by one sentence about the whole set with no pairwise statements, so those pairs hang off the stated parent 19a on the evidence of Table 5's R2 column. Table 5 is intact. The episode's conclusion is 'These results show that while aryl groups are important at the C-terminus, reasonable aﬃnity can be achieved with alkyl amides.'",
+      "pair_changes": [
+        {
+          "before": "18a",
+          "after": "18b",
+          "change_quote": "In the cinnamate series, the diphenylamide (18b) ... than 18a",
+          "mechanism_quote": "indicating that the iodine contributed to aﬃnity",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "In the cinnamate series, the diphenylamide (18b) has a 3-fold higher IC50 than 18a, indicating that the iodine contributed to aﬃnity",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.044 ± 0.016",
+              "value_after": "0.120 ± 0.04",
+              "units": "μM",
+              "fold_change": "a 3-fold higher IC50 than 18a",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "18b",
+          "after": "18c",
+          "change_quote": "Methylanilide 18c is 4-fold lower in aﬃnity than diphenylamide 18b",
+          "mechanism_quote": "suggesting that aromatics are indeed important at the C-terminus",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Methylanilide 18c is 4-fold lower in aﬃnity than diphenylamide 18b, suggesting that aromatics are indeed important at the C-terminus",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The authors hedge the inference ('suggesting'), and it is kept at that strength.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.120 ± 0.04",
+              "value_after": "0.87 ± 0.03",
+              "units": "μM",
+              "fold_change": "4-fold lower in aﬃnity than diphenylamide 18b",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)",
+              "note": "The table ratio is about 7-fold, against the 4-fold the prose states."
+            }
+          ]
+        },
+        {
+          "before": "18c",
+          "after": "18d",
+          "change_quote": "Removal of the methyl group (18d) resulted in further loss in aﬃnity",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Removal of the methyl group (18d) resulted in further loss in aﬃnity",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "Only 18d is named; the parent is the methylanilide 18c of the preceding sentence, confirmed by Table 5's R2 column (N(Me)Ph for 18c, NHPh for 18d).",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.87 ± 0.03",
+              "value_after": "1.25 ± 0.34",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19a",
+          "after": "19b",
+          "change_quote": "Table 5, rows 19a and 19b: with R1 = Me held constant, the R2 column goes from NPh(4-I-Ph) to NPh2.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 5, rows for 19a and 19b",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "note": "19a is a stated parent of the series ('analogues of 18a and 19a'). The authors describe this series only as a whole: 'the same trend in aﬃnity loss was observed with reduced aryl and methyl substitution on the C-terminal amide nitrogen (19a−d)'.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.028 ± 0.006",
+              "value_after": "0.089 ± 0.01",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19a",
+          "after": "19c",
+          "change_quote": "Table 5, rows 19a and 19c: with R1 = Me held constant, the R2 column goes from NPh(4-I-Ph) to N(Me)Ph.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 5, rows for 19a and 19c",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.028 ± 0.006",
+              "value_after": "0.12 ± 0.03",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19a",
+          "after": "19d",
+          "change_quote": "Table 5, rows 19a and 19d: with R1 = Me held constant, the R2 column goes from NPh(4-I-Ph) to NHPh.",
+          "mechanism_quote": null,
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "table_ref": "Table 5, rows for 19a and 19d",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.028 ± 0.006",
+              "value_after": "0.27 ± 0.07",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19d",
+          "after": "19e",
+          "change_quote": "No gain in aﬃnity was achieved by adding one or two methylene unit spacers to anilide 19d, see 19e and 19f",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "No gain in aﬃnity was achieved by adding one or two methylene unit spacers to anilide 19d, see 19e and 19f",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [2, 2],
+          "order_corroboration": "Table 5's R2 column settles the order independently of the sentence: 19e is NHCH2Ph (one spacer unit) and 19f is NHCH2CH2Ph (two), matching 'one or two' read against 'see 19e and 19f' in order.",
+          "note": "The sentence maps two spacer lengths onto two compounds by order alone, so rule 8c applies even though the counts balance; Table 5 corroborates the mapping, so no ambiguous flag is needed. This pair is the one-unit spacer.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.27 ± 0.07",
+              "value_after": "0.34 ± 0.07",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19d",
+          "after": "19f",
+          "change_quote": "No gain in aﬃnity was achieved by adding one or two methylene unit spacers to anilide 19d, see 19e and 19f",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "No gain in aﬃnity was achieved by adding one or two methylene unit spacers to anilide 19d, see 19e and 19f",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [2, 2],
+          "order_corroboration": "Table 5's R2 column settles the order independently of the sentence: 19e is NHCH2Ph (one spacer unit) and 19f is NHCH2CH2Ph (two), matching 'one or two' read against 'see 19e and 19f' in order.",
+          "note": "This pair is the two-unit spacer. Note that its number moves the other way from 19e's while the authors' verdict covers both jointly; see the outcome note.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.27 ± 0.07",
+              "value_after": "0.25 ± 0.06",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)",
+              "note": "The IC50 falls very slightly, well within the stated error, while the authors' verdict for both spacer analogues is 'No gain in aﬃnity was achieved'. observed_direction records the number, objective_met records their reading (rule 9)."
+            }
+          ]
+        },
+        {
+          "before": "19c",
+          "after": "19g",
+          "change_quote": "The cyclohexyl,methyl amide (19g) was 2-fold less avid than the phenyl,methyl amide, 19c",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "The cyclohexyl,methyl amide (19g) was 2-fold less avid than the phenyl,methyl amide, 19c",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "This is the pair that tests the objective most directly - a saturated ring of the same size in place of the aromatic one.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.12 ± 0.03",
+              "value_after": "0.23 ± 0.14",
+              "units": "μM",
+              "fold_change": "2-fold less avid than the phenyl,methyl amide, 19c",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19c",
+          "after": "19h",
+          "change_quote": "The dimethyla-mide, 19h, is signiﬁcantly lower in aﬃnity than the phenyl,-methyl amide",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "The dimethyla-mide, 19h, is signiﬁcantly lower in aﬃnity than the phenyl,-methyl amide",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "The comparator is given as 'the phenyl,methyl amide', which the preceding sentence identifies as 19c; the label itself is not repeated, so before_inferred is true and pair_basis is stated_series. change_quote keeps the two line-break hyphens the packet prints inside 'dimethyla-mide' and 'phenyl,-methyl' rather than repairing them (rule 5).",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.12 ± 0.03",
+              "value_after": "0.74 ± 0.34",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19h",
+          "after": "19i",
+          "change_quote": "Aﬃnity is improved with the larger diethylamide, 19i",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Aﬃnity is improved with the larger diethylamide, 19i",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "'the larger' could be read against the phenyl,methyl amide 19c, the comparator of the two preceding sentences, rather than against the dimethylamide 19h.",
+          "note": "Read against 19h because 'larger' only makes sense against the smaller dialkyl amide, and because the IC50 moves in the direction the sentence states only for that pairing (0.74 to 0.38); against 19c it would have worsened.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.74 ± 0.34",
+              "value_after": "0.38 ± 0.09",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "IC50 (μM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep7",
+      "objective": {
+        "text": "Establish what the conformationally constrained residue in the middle of the dipeptide contributes to affinity.",
+        "quote": "Structural requirements of proline were probed (Table 6)"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {
+        "text": "Exchange the central constrained residue for acyclic ones differing in whether the backbone nitrogen carries a substituent, holding the C-terminal amide constant.",
+        "quote": "For these experiments N-methylanilides were employed at the ... C-terminus",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "note": "Table 6 is intact and carries the Xaa column (19c proline, 21 sarcosine, 22 alanine, 23 N-methyl-alanine) against the fixed scaffold βMpCinn-Tle-Xaa-N(Me)Ph, which is the parent evidence for these pairs; 19c is the proline member and the parent. The conformational account the authors give is drawn from these results, so it sits in mechanism_quote and not in the hypothesis level: 'This suggests that the Tle−Pro peptide bond is likely in the trans conformation when bound to STAT6.'",
+      "pair_changes": [
+        {
+          "before": "19c",
+          "after": "21",
+          "change_quote": "Replacing proline with the acyclic, N-methylated amino acid, sarcosine, 21 ... the proline-containing analogue, 19c",
+          "mechanism_quote": "suggesting that relative to sarcosine, the conformational constraint of proline is important",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Replacing proline with the acyclic, N-methylated amino acid, sarcosine, 21, resulted in approximately 2-fold lower aﬃnity than the proline-containing analogue, 19c",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "change_quote is split so it does not carry the fold-change clause (rule 9). The authors hedge the inference ('suggesting'), kept at that strength.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.12 ± 0.03",
+              "value_after": "0.27 ± 0.05",
+              "units": "μM",
+              "fold_change": "approximately 2-fold lower aﬃnity than the proline-containing analogue, 19c",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 6",
+              "column": "IC50 (μM)"
+            }
+          ]
+        },
+        {
+          "before": "19c",
+          "after": "22",
+          "change_quote": "the proline-containing analogue, 19c ... Interestingly, alanine (22) was equipotent to proline",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Interestingly, alanine (22) was equipotent to proline",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "note": "pair_basis is stated_series rather than explicit because no single sentence names both compounds; 19c is named in an earlier sentence of the same paragraph, which is the first span of change_quote. This is the pair that separates ring constraint from N-substitution: 22 is acyclic but, unlike 21, its backbone nitrogen is unsubstituted.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.12 ± 0.03",
+              "value_after": "0.12 ± 0.016",
+              "units": "μM",
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 6",
+              "column": "IC50 (μM)",
+              "note": "Identical central values; the authors call 22 equipotent with proline. objective_met is null because no change was sought or obtained."
+            }
+          ]
+        },
+        {
+          "before": "22",
+          "after": "23",
+          "change_quote": "Interestingly, alanine (22) was equipotent to proline, whereas N-methylation of the alanine (23)",
+          "mechanism_quote": "the lower aﬃnity of 23 relative to 22 may be due to the lower eﬀective concentration of the trans conformer in the former",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "whereas N-methylation of the alanine (23) reduced aﬃnity 4-fold",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "hypothesis_role": "post_hoc_explanation",
+          "note": "The mechanism the authors offer is explicitly tentative ('may be due to') and rests on a general argument about cis/trans sampling by imino acids; it is kept at that strength (rule 9f).",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.12 ± 0.016",
+              "value_after": "0.48 ± 0.094",
+              "units": "μM",
+              "fold_change": "reduced aﬃnity 4-fold",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 6",
+              "column": "IC50 (μM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep8",
+      "objective": {
+        "text": "Establish how much the individual atoms of the C-terminal amide bond contribute to affinity.",
+        "quote": "Inhibitors 24−27 (Table 7) were synthesized to establish the importance of the C-terminal amide bond"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "note": "strategy is null: the only candidate wording ('replacement with conformationally constrained vinyl analogues') restates the objective and adds only the product class, which rule 1 keeps out of the reasoning fields. PACKET DEFECT: Table 7's data rows are absent from both `tables` and `tables_original` - only its caption 'Eﬀect of Modiﬁcations of the C-Terminal Amide Bond' survives - so none of 24, 25, 26 or 27 has a tabulated value and the outcomes below carry only what the prose states, which for three of the four is a fold-change or a verbal verdict. The episode conclusion is 'Thus, the carbonyl and nitrogen atoms of the C-terminal amide contribute to aﬃnity for the SH2 domain of STAT6.'",
+      "pair_changes": [
+        {
+          "before": "19d",
+          "after": "24",
+          "change_quote": "Substituting the CONH group of 19d with a simple carbon−carbon double bond (24)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Substituting the CONH group of 19d with a simple carbon−carbon double bond (24) reduced aﬃnity over 10-fold",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": null,
+              "value_after": null,
+              "units": "μM",
+              "fold_change": "reduced aﬃnity over 10-fold",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Only a fold-change is given and Table 7's data rows are absent, so no absolute values are recorded (rule 9c). For reference, 19d is 0.27 ± 0.07 μM in the intact Table 5, but that is the parent's value in a different table and is not reconstructed into value_before here."
+            }
+          ]
+        },
+        {
+          "before": "24",
+          "after": "25",
+          "change_quote": "Extending the aliphatic chain by two methylene groups (25)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Extending the aliphatic chain by two methylene groups (25) increased aﬃnity to 0.5 μM",
+          "before_inferred": true,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "Only 25 is named; the chain being extended is that of 24, the compound of the preceding sentence. Table 7's data rows are absent, so this could not be checked against a substituent column.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": null,
+              "value_after": "0.5",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'increased aﬃnity to 0.5 μM'. 24 has no recorded value - the prose gives only 'over 10-fold' worse than 19d - so value_before is null."
+            }
+          ]
+        },
+        {
+          "before": "25",
+          "after": "26",
+          "change_quote": "Reduction of the vinyl group of 25 to an alkane (26)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Reduction of the vinyl group of 25 to an alkane (26) resulted in a slight decrease in aﬃnity",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.5",
+              "value_after": null,
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'a slight decrease in aﬃnity'; Table 7's data rows are absent so 26 has no value. The authors keep this weak ('slight') and it is recorded at that strength."
+            }
+          ]
+        },
+        {
+          "before": "19c",
+          "after": "27",
+          "change_quote": "Reduction of the carbonyl group of the methyl,phenyl amide of 19c resulted in a 4-fold loss in aﬃnity ... (27).",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Reduction of the carbonyl group of the methyl,phenyl amide of 19c resulted in a 4-fold loss in aﬃnity",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The label (27) sits after a page break in paper_text, so change_quote is given as two spans. This is the pair that isolates the carbonyl oxygen, the nitrogen being retained.",
+          "outcomes": [
+            {
+              "endpoint": "STAT6 fluorescence-polarization IC50",
+              "value_before": "0.12 ± 0.03",
+              "value_after": null,
+              "units": "μM",
+              "fold_change": "a 4-fold loss in aﬃnity",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "value_before is 19c's value from the intact Table 5; 27's own value is unavailable because Table 7's data rows are absent."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep9",
+      "objective": {
+        "text": "Evaluate how structural modification of the cell-permeable prodrug affects its ability to inhibit STAT6 phosphorylation inside intact cells.",
+        "quote": "A set of analogues of 17 (Chart 1) was synthesized to systematically evaluate the eﬀect of structural modiﬁcations on the ability to inhibit STAT6 phosphosphorylation in intact cells (Figure 4)"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {
+        "text": "Walk down the same C-terminal amide variations already made in the phosphate series, starting from the reported prodrug and removing one feature at a time.",
+        "quote": "was a set of analogues of phosphates 18a−d. Starting with 17, possessing a phenyl, 4-iodophenyl amide, we removed the iodine (28) and then replaced one of the phenyl rings with a methyl group (29) then a hydrogen (30)",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "PAPER ERROR, flagged because it would mislead anyone reading the record: the sentence 'As depicted in Figure 4A, removing the iodine from 1 resulted in a dramatic increase in potency (28)' writes 1 where it means 17 - compound 1 is the octapeptide of Table 1 and carries no iodine, and the preceding sentence states the change as 'Starting with 17, possessing a phenyl, 4-iodophenyl amide, we removed the iodine (28)'. The pair is recorded as 17 to 28 on the strength of that sentence. The cellular readout is a Western-blot concentration series read off Figure 4, not an IC50, so the endpoint is the lowest concentration at which the authors report significant inhibition; the figure itself is not in the packet and these are the numbers the prose states. The authors' own summary of this episode is that cellular potency did not track affinity: 'biochemical aﬃnity of the ligand for the target SH2 domain is not linearly predictive of cellular activity.'",
+      "pair_changes": [
+        {
+          "before": "17",
+          "after": "28",
+          "change_quote": "Starting with 17, possessing a phenyl, 4-iodophenyl amide, we removed the iodine (28)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "A set of analogues of 17 (Chart 1) was synthesized to systematically evaluate the eﬀect of structural modiﬁcations on the ability to inhibit STAT6 phosphosphorylation in intact cells (Figure 4)",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The sentence reporting this pair's result misnumbers the parent as 1; see the episode note.",
+          "outcomes": [
+            {
+              "endpoint": "lowest concentration giving significant inhibition of IL-4-stimulated pSTAT6, Beas-2B cells",
+              "value_before": "≥1 μM",
+              "value_after": "100 nM",
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'a dramatic increase in potency (28). Signiﬁcant inhibition was observed at 100 nM, and complete inhibition occurred at 500 nM.' The before value comes from the earlier paragraph on 17 - 'Signiﬁcant inhibition of pSTAT6 was observed at concentrations ≥1 μM.33' - which is attributed to reference 33 rather than to a table here. The two values are printed in different units and are recorded as printed rather than converted; units is therefore null."
+            }
+          ]
+        },
+        {
+          "before": "28",
+          "after": "29",
+          "change_quote": "we removed the iodine (28) and then replaced one of the phenyl rings with a methyl group (29)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Substitution of one of the phenyl groups with a methyl group (29) produced a further increase in potency with signiﬁcant inhibition at 50 nM and nearly complete inhibition at 100 nM",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The corresponding phosphate pair, 18b to 18c, lost about 7-fold in affinity while this prodrug pair gains in cells; this is the dissociation the authors draw attention to.",
+          "outcomes": [
+            {
+              "endpoint": "lowest concentration giving significant inhibition of IL-4-stimulated pSTAT6, Beas-2B cells",
+              "value_before": "100",
+              "value_after": "50",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'produced a further increase in potency with signiﬁcant inhibition at 50 nM and nearly complete inhibition at 100 nM'."
+            },
+            {
+              "endpoint": "Beas-2B cell viability at concentrations ≤1 μM (MTS, 72 h)",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "unchanged",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'At concentrations ≤1 μM, diphenyl amide 28 and methylanilide 29 did not aﬀect viability although pSTAT6 was completely inhibited.' Neither compound is cytotoxic in this window, so the pair is unchanged on this endpoint; the authors set no viability objective, hence objective_met null."
+            }
+          ]
+        },
+        {
+          "before": "29",
+          "after": "30",
+          "change_quote": "replaced one of the phenyl rings with a methyl group (29) then a hydrogen (30)",
+          "mechanism_quote": "These results suggest that the C-terminal anilide is engaged in an as yet undeﬁned oﬀ-target interaction that produces a cytotoxic eﬀect",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Replacing the methyl group with a hydrogen (30) resulted in approximately 25-fold less potency",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "hypothesis_role": "post_hoc_explanation",
+          "note": "The off-target account the authors offer for 30's cytotoxicity is explicitly undetermined ('an as yet undeﬁned oﬀ-target interaction') and is kept at that strength. 30 is also the one member of the panel that inhibited pAkt potently and the one that was selective for STAT6 over STAT5; both are panel-level observations rather than outcomes of this pair, so they are not recorded here.",
+          "outcomes": [
+            {
+              "endpoint": "potency for inhibition of IL-4-stimulated pSTAT6, Beas-2B cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "fold_change": "approximately 25-fold less potency",
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Only a fold-change is given, against 29, and it is recorded verbatim (rule 9c)."
+            },
+            {
+              "endpoint": "Beas-2B cell viability (MTS, 72 h)",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "unchanged",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'In contrast, for 30, the fraction of viable cells paralleled pSTAT6 inhibition', against 29 which 'did not aﬀect viability' at ≤1 μM. The authors' general statement is 'The trend NPh,PhI < NPh2 < NMePh < NHPh indicates that smaller amides result in greater cytotoxicity.' No viability objective was stated, hence objective_met null."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep10",
+      "objective": {
+        "text": "Test whether the substituent at the β position of the constrained phosphotyrosine surrogate improves cellular activity as it did affinity.",
+        "quote": "A second set of prodrugs was prepared to test the eﬀect of β-methyl substitution on the cinnamate on cellular activity"
+      },
+      "hypothesis": {
+        "text": "The same change had produced a small but significant gain in affinity in the phosphate series, so it might carry over into cells.",
+        "quote": "as this substitution produced a small but signiﬁcant increase in aﬃnity of the phosphate analogues",
+        "distinct_from_above": true
+      },
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "prior_knowledge_applied",
+      "note": "The hypothesis is the authors' own earlier result within this paper (18a to 19a and the three paired rows of Table 5), applied forward to the cellular assay, which is why hypothesis_role is prior_knowledge_applied rather than design_motivation. Its strength is kept as written - 'a small but signiﬁcant increase' - per rule 9f.",
+      "pair_changes": [
+        {
+          "before": "29",
+          "after": "31",
+          "change_quote": "Figure 4B shows that 31, the analogue of 29",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "A second set of prodrugs was prepared to test the eﬀect of β-methyl substitution on the cinnamate on cellular activity",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "This is the prodrug counterpart of the phosphate pair 18c to 19c. The affinity gain seen there did not carry into cells, which is the result this episode exists to report.",
+          "outcomes": [
+            {
+              "endpoint": "potency for inhibition of IL-4-stimulated pSTAT6, Beas-2B cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'31, the analogue of 29, retains potency and the β-methyl group has no noticeable eﬀect on inhibition of pSTAT6'. The readout is a Western-blot concentration series read off Figure 4B, which is not in the packet, and no number is given in the text."
+            },
+            {
+              "endpoint": "Beas-2B cell viability (MTS, 72 h)",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "unchanged",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'Cell viabilities of 31 and 32 were nearly identical to that of 29. Thus, the β-methyl group has no eﬀect on cytotoxicity in this cell line.'"
+            }
+          ]
+        },
+        {
+          "before": "31",
+          "after": "32",
+          "change_quote": "In 32, a cyclo-hexyl,methyl amide group replaced the phenyl,methyl amide of 31",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "In 32, a cyclo-hexyl,methyl amide group replaced the phenyl,methyl amide of 31",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "This change is the prodrug counterpart of the phosphate pair 19c to 19g rather than a further test of the β position, so its link to this episode's reasoning is paragraph context, not the stated objective. change_quote keeps the line-break hyphen the packet prints inside 'cyclo-hexyl' (rule 5).",
+          "outcomes": [
+            {
+              "endpoint": "potency for inhibition of IL-4-stimulated pSTAT6, Beas-2B cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "increase",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'As can be seen, this substitution also resulted in high potency.' No concentration is given and Figure 4B is not in the packet, so no direction can be read beyond the authors' statement that potency was retained. The corresponding phosphate pair lost 2-fold in affinity."
+            },
+            {
+              "endpoint": "Beas-2B cell viability (MTS, 72 h)",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "unchanged",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'Cell viabilities of 31 and 32 were nearly identical to that of 29.'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_97455__ep11",
+      "objective": {
+        "text": "Determine whether blocking the SH2 domain shuts down the downstream transcriptional output as well as the phosphorylation step.",
+        "quote": "Starting prodrug 17 and analogue 31 were tested for their ability to inhibit the expression of the downstream gene, CCL26 (eotaxin-3), a chemokine involved in the recruitment of eosinophils to sites of inﬂammation.45,46"
+      },
+      "hypothesis": {"text": null, "quote": null},
+      "strategy": {"text": null, "quote": null},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "note": "This episode is a target-validation experiment rather than a design decision: no compound was made for it, and the single pair records only that the two prodrugs tested stand in a parent-analogue relationship. It is recorded because the authors reason explicitly about the comparison between them and because the result is the paper's headline claim - 'steric block of the STAT6 SH2 domain with these prodrugs not only inhibits activation (phosphorylation of Tyr641), it inhibits subsequent transcriptional activity'.",
+      "pair_changes": [
+        {
+          "before": "17",
+          "after": "31",
+          "change_quote": "Starting prodrug 17 and analogue 31 were tested for their ability to inhibit the expression of the downstream gene, CCL26 (eotaxin-3)",
+          "mechanism_quote": "The greater potency of 31 reﬂects its greater ability to inhibit STAT6 phosphorylation than 17",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Starting prodrug 17 and analogue 31 were tested for their ability to inhibit the expression of the downstream gene, CCL26 (eotaxin-3)",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "hypothesis_role": "post_hoc_explanation",
+          "note": "31 is three edits away from 17 (iodine removed, one aryl exchanged for methyl, β position substituted); the paper calls it simply 'analogue 31' and the intervening members were not tested on this endpoint, so this pair compresses the whole optimisation rather than isolating one change.",
+          "outcomes": [
+            {
+              "endpoint": "IL-13-stimulated CCL26 (eotaxin-3) mRNA in Beas-2B cells, by quantitative PCR",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'The expression of CCL26 mRNA was inhibited in a dose-dependent manner by both prodrugs. In both cases, >50% inhibition was achieved at 100 nM.' Both compounds reach the same stated threshold, so the >50%-at-100 nM figure does not separate them; the authors' statement that 31 is the more potent of the two rests on the dose-response curves in Figure 5, which is not in the packet."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

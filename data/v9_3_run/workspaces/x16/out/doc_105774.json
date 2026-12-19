@@ -1,0 +1,1804 @@
+{
+ "paper": "doc_105774",
+ "episodes": [
+  {
+   "episode_id": "doc_105774__ep0",
+   "objective": {
+    "text": "Find small-molecule inhibitors of a bacterial enzyme that no approved antibiotic class targets, since analogues of an existing class inevitably meet cross-resistance.",
+    "quote": "Part of our broad program at Novartis to address this urgent, unmet need includes the search for new agents that inhibit novel bacterial targets. Here we report the discovery and hit-to-lead optimization of new inhibitors of phosphopantetheine adenylyltransferase (PPAT) from Gram-negative bacteria."
+   },
+   "hypothesis": {
+    "text": "A small hydrophobic subpocket lined by V135, M105 and L131 sits unfilled next to this fragment, and other ligands were seen reaching into it, so a small lipophilic substituent projected from C5 should pick up additional contacts.",
+    "quote": "Fragment optimization eﬀorts for compound 4 began with the installation of a methyl group at C5 (16, Figure 4) in order to gain additional interactions with V135, M105, and L131 in a small, hydrophobic site in the binding pocket into which several other ligands were observed to project a small, lipophilic group (Figure 5A).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Start from fragments validated by both enzyme inhibition and biophysics and prioritised on ligand efficiency, polarity, expansion vectors and contacts with residues conserved across species, rather than from an optimised screening library.",
+    "quote": "In an eﬀort to circumvent the well-described incompatibil-ities between HTS campaigns and antibacterial drug targets, we placed an emphasis on fragment-based lead discovery to escape the conﬁnes of our optimized compound library and discover smaller hits with lower lipophilicity.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "Fragment optimization eﬀorts for compound 4 began with the installation of a methyl group at C5 (16, Figure 4) in order to gain additional interactions with V135, M105, and L131 in a small, hydrophobic site in the binding pocket into which several other ligands were observed to project a small, lipophilic group (Figure 5A).",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The first of three fragments taken into chemistry. The reasoning is genuinely prospective and structure-based: the subpocket and the three residues lining it are named before the compound is made, and the evidence that it can be reached is other ligands already seen projecting into it. This thread was then ABANDONED for a synthetic reason, not a potency one, which is recorded as the second pair's outcome. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b).",
+   "pair_changes": [
+    {
+     "before": "4",
+     "after": "16",
+     "change_quote": "Fragment optimization eﬀorts for compound 4 began with the installation of a methyl group at C5 (16, Figure 4) in order to gain additional interactions with V135, M105, and L131 in a small, hydrophobic site in the binding pocket into which several other ligands were observed to project a small, lipophilic group (Figure 5A).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Fragment optimization eﬀorts for compound 4 began with the installation of a methyl group at C5 (16, Figure 4) in order to gain additional interactions with V135, M105, and L131 in a small, hydrophobic site in the binding pocket into which several other ligands were observed to project a small, lipophilic group (Figure 5A).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The change_quote is also the hypothesis quote: one sentence carries the parent, the product, the change and the reason, which is why intent_pair_link is explicit.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "fold_change": "15-fold improvement",
+       "fold_change_reference": "compound 4",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). Both absolute values are in Figures 3 and 4, which are images.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "16",
+     "after": "17",
+     "change_quote": "Incorporation of the halogen found in closely related fragment 7 produced m-chlorobenzyl analog 17, which possessed single-digit micromolar inhibitory activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Fragment optimization eﬀorts for compound 4 began with the installation of a methyl group at C5 (16, Figure 4) in order to gain additional interactions with V135, M105, and L131 in a small, hydrophobic site in the binding pocket into which several other ligands were observed to project a small, lipophilic group (Figure 5A).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be read as fragment 4 rather than 16, since the sentence names neither as the starting point and only Figure 4 -- an image -- groups 4, 16 and 17 as one optimisation; 16 is taken as the parent because it is the immediately preceding compound in the same paragraph and carries the C5 substituent that 17 also has.",
+     "note": "The reasoning here is fragment merging: the halogen is taken from a DIFFERENT validated fragment (7) and moved onto this one, which is why hypothesis_role is prior_knowledge_applied rather than design_motivation. No comparative number is given for this pair -- \"single-digit micromolar\" is an absolute, 16's value is in Figure 4, and both are absent -- so the only outcome recorded is the one the authors state, which is a SYNTHETIC failure, not a potency one.",
+     "outcomes": [
+      {
+       "endpoint": "synthetic tractability of further growth at the 2-position",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Not a measured endpoint. The authors state that growing this fragment at the 2-position \"proved challenging due to the substituent at N1, so we deprioritized this fragment\". observed_direction is recorded as unchanged because nothing was measured; the failure is categorical and is the reason the whole azabenzimidazole thread stops here. Recorded rather than dropped because a decision to abandon a scaffold for tractability is exactly the kind of negative result the contract asks to preserve.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep1",
+   "objective": {
+    "text": "Find small-molecule inhibitors of a bacterial enzyme that no approved antibiotic class targets, since analogues of an existing class inevitably meet cross-resistance.",
+    "quote": "Part of our broad program at Novartis to address this urgent, unmet need includes the search for new agents that inhibit novel bacterial targets. Here we report the discovery and hit-to-lead optimization of new inhibitors of phosphopantetheine adenylyltransferase (PPAT) from Gram-negative bacteria."
+   },
+   "hypothesis": {
+    "text": "In this fragment the hydroxyl displaces a conserved water and the whole core sits deeper, which redirects the vector at C5 into a clash with the N106 and L109 side chains, so growth must instead go from the opposite end of the molecule, at C2, while keeping the hydrogen bond that the unsubstituted N1 makes to the E134 side chain.",
+    "quote": "Despite the successful improvement in biochemical activity observed following the installation of a methyl group at C5 of azabenzimidazole 4, the deeper binding and altered vector at C5 of hydroxybenzimidazole 5 suggested that the addition of a methyl group would be unfavorable due to a clash with the N106 side chain, with which the hydroxyl made a key hydrogen bonding interaction, as well as the side chain of L109. ... We turned our attention to the opposite end of the molecule, where the now repositioned and unsubstituted N1 of fragment 5 participated in a hydrogen bond between the benzimidazole NH and the side chain of E134. This glutamate side chain extends from the short α-helix that forms the upper limit of the pantetheine pocket, and it engages the cysteamide NH of the natural substrate. To maintain this interaction and ... explore the new vector at C2, we conducted a survey of our compound archive for analogs diﬀerentiated at the 2-position of the benzimidazole.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Rather than make the analogues, survey the in-house compound archive for compounds already differentiated at that position.",
+    "quote": "explore the new vector at C2, we conducted a survey of our compound archive for analogs diﬀerentiated at the 2-position of the benzimidazole.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "Despite the successful improvement in biochemical activity observed following the installation of a methyl group at C5 of azabenzimidazole 4, the deeper binding and altered vector at C5 of hydroxybenzimidazole 5 suggested that the addition of a methyl group would be unfavorable due to a clash with the N106 side chain, with which the hydroxyl made a key hydrogen bonding interaction, as well as the side chain of L109.",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The best piece of reasoning in the paper: an explicit, prospective argument for NOT repeating the modification that had just worked on fragment 4, grounded in the two fragments' different binding modes, with the alternative vector and the interaction to be preserved both named in advance. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b). The consequence for this episode is severe: Table 1 holds every IC50, LE and MIC for compounds 5 and 18-29, so eight of this episode's pairs carry only a fold-change or a qualitative direction.",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "18",
+     "change_quote": "We were fortunate to discover hydrox-ymethyl analog 18, which displayed improved activity and eﬃciency (Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "explore the new vector at C2, we conducted a survey of our compound archive for analogs diﬀerentiated at the 2-position of the benzimidazole.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "18 was found in the compound archive, not designed from 5, so this is arguably a selection rather than a transformation; it is recorded as a pair because the authors set out the vector first and then went looking for a compound that carried it.",
+     "note": "The quote names 18 but not 5; the parent is fixed by the preceding sentence, which says the survey was for \"analogs differentiated at the 2-position of the benzimidazole\" -- i.e. of fragment 5 -- and that is the intent_pair_link_quote. \"improved activity and efficiency (Table 1)\" is the only outcome statement and Table 1 is absent.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The authors state the direction (\"displayed improved activity and efficiency\") and cite Table 1 for the values. Table 1 is absent from this packet, so no value and no fold-change can be recorded; the direction is the whole of what survives.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "18",
+     "after": "19",
+     "change_quote": "m-chlorophenyl ether 19 was 70-fold more potent than 18, and further gains were realized when we replaced the ether oxygen with a methylene (20).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "explore the new vector at C2, we conducted a survey of our compound archive for analogs diﬀerentiated at the 2-position of the benzimidazole.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The design reason is given in the preceding sentence and is a structural overlay with the abandoned azabenzimidazole 17: \"an overlay with azabenzimidazole 17 (not shown) suggested that we could use the hydroxyl as a handle to similarly position a phenyl group and improve the potency\". So the SAR abandoned in ep0 for synthetic reasons was transferred here, which is the clearest cross-scaffold transfer in the paper.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "fold_change": "70-fold more potent",
+       "fold_change_reference": "compound 18",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c).",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "19",
+     "after": "20",
+     "change_quote": "m-chlorophenyl ether 19 was 70-fold more potent than 18, and further gains were realized when we replaced the ether oxygen with a methylene (20).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "explore the new vector at C2, we conducted a survey of our compound archive for analogs diﬀerentiated at the 2-position of the benzimidazole.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Same sentence as the pair above; it names 18, 19 and 20 and both changes. No reason is given for this one, so hypothesis_role is unclear. \"further gains were realized\" is the only outcome statement.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The authors state only \"further gains were realized\"; no value or fold-change is given and Table 1 is absent. 20 is the compound whose cellular activity is then reported (MIC 32 μg/mL against E. coli dtolC), but 19 has no MIC, so no MIC outcome can be recorded for this pair.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "20",
+     "after": "21",
+     "change_quote": "While our eﬀorts to reinforce a favorable arrangement of the two aromatic groups through the installation of branching methyl groups were only modestly successful, cyclic linkers ... proved to be appropriate biasing elements that also better ﬁlled the surrounding pocket. One such compound, racemic trans-cyclopentane 21, displayed a several-fold improvement in biochemical activity and cellular potency with an MIC of 8 μg/ mL against E. coli",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "explore the new vector at C2, we conducted a survey of our compound archive for analogs diﬀerentiated at the 2-position of the benzimidazole.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "The sentence names 21 but not 20; the parent could be read as the branched-methyl compounds mentioned in the same sentence, which are named nowhere at all.",
+     "note": "The design reason is conformational: a cyclic linker is a \"biasing element\" meant to hold the two aromatic groups in a favourable arrangement, after acyclic branching had only modest effect. The pair carries the one cellular outcome in the episode that has both sides, because 20 and 21 are the only two compounds whose MIC is quoted in the prose.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Stated only as \"a several-fold improvement in biochemical activity\"; values are in the absent Table 1. 21's own E. coli IC50 of 0.051 μM does survive, in Table 5, but 20 has no surviving value, so no before/after pair can be given.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "MIC against efflux-deficient E. coli dtolC",
+       "value_before": "32",
+       "value_after": "8",
+       "units": "μg/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Both values are quoted in the running prose, which is the only reason this cellular outcome survives; the MIC column itself is in the absent Table 1. The strain label is printed as \"E. coli DtolC\" with a Greek capital delta in the paper; it is written here as dtolC to keep this field ASCII, and the quotes carry the real character."
+      }
+     ]
+    },
+    {
+     "before": "21",
+     "after": "22",
+     "change_quote": "From here, we investigated several cyclopentane replacements to correct our tendency toward more lipophilic analogs and to explore new interactions with the enzyme. Exchange of the distal stereogenic methine of 21 for nitrogen gave racemic pyrrolidine 22, which was clearly less active.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "From here, we investigated several cyclopentane replacements to correct our tendency toward more lipophilic analogs and to explore new interactions with the enzyme. Exchange of the distal stereogenic methine of 21 for nitrogen gave racemic pyrrolidine 22, which was clearly less active.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Two reasons are stated together in the same sentence and both are prospective: lower lipophilicity and new enzyme contacts. A clean failed pair.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "The authors say 22 \"was clearly less active\"; the value is in the absent Table 1, so only the direction survives. A failed outcome, recorded rather than dropped.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "21",
+     "after": "23",
+     "change_quote": "From here, we investigated several cyclopentane replacements to correct our tendency toward more lipophilic analogs and to explore new interactions with the enzyme. Exchange of the distal stereogenic methine of 21 for nitrogen gave racemic pyrrolidine 22, which was clearly less active. ... Lactams 23 and 24 were eﬃcient inhibitors (LipE two units more favorable than the corresponding cyclopentane) that showed promising biochemical activity, but these analogs did not address the large shift in potency between E. coli and P. aeruginosa PPAT that was generally observed for this scaﬀold.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "From here, we investigated several cyclopentane replacements to correct our tendency toward more lipophilic analogs and to explore new interactions with the enzyme. Exchange of the distal stereogenic methine of 21 for nitrogen gave racemic pyrrolidine 22, which was clearly less active.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors declare the series and its parent in one sentence -- \"From here, we investigated several cyclopentane replacements\" -- which makes the cyclopentane 21 the stated parent of every replacement that follows, and the second span calls 23 and 24 \"the corresponding cyclopentane\"'s counterparts outright.",
+     "note": "pair_basis is stated_series, not explicit: the sentence naming 23 and 24 does not name 21, and the sentence naming 21 as the parent does not name 23 or 24.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors call 23 and 24 \"efficient inhibitors ... that showed promising biochemical activity\" without giving a value or a comparison to 21; Table 1 is absent. objective_met is null because \"promising\" against an unstated comparator is not a direction the authors committed to. The one quantitative statement -- LipE two units more favourable than the cyclopentane -- is a ligand-efficiency metric, not a potency, and is recorded as a second outcome."
+      },
+      {
+       "endpoint": "lipophilic efficiency, LipE",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The authors state \"LipE two units more favorable than the corresponding cyclopentane\". That is a difference, not a pair of values, and the absolute LipE values are in the absent Table 1, so it is recorded as a direction with a note rather than as a fold_change (a LipE difference is not a fold-change).",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "21",
+     "after": "24",
+     "change_quote": "From here, we investigated several cyclopentane replacements to correct our tendency toward more lipophilic analogs and to explore new interactions with the enzyme. Exchange of the distal stereogenic methine of 21 for nitrogen gave racemic pyrrolidine 22, which was clearly less active. ... Lactams 23 and 24 were eﬃcient inhibitors (LipE two units more favorable than the corresponding cyclopentane) that showed promising biochemical activity, but these analogs did not address the large shift in potency between E. coli and P. aeruginosa PPAT that was generally observed for this scaﬀold.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "From here, we investigated several cyclopentane replacements to correct our tendency toward more lipophilic analogs and to explore new interactions with the enzyme. Exchange of the distal stereogenic methine of 21 for nitrogen gave racemic pyrrolidine 22, which was clearly less active.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "Same as for 23: \"we investigated several cyclopentane replacements\" names 21 as the parent of the whole replacement set, and 23 and 24 are named together as lactams.",
+     "note": "23 and 24 are treated identically by the authors and share one sentence; both are recorded, neither is dropped.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "As for 23: \"promising biochemical activity\", no value, Table 1 absent."
+      },
+      {
+       "endpoint": "lipophilic efficiency, LipE",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "As for 23: a stated two-unit LipE advantage over the cyclopentane, with no absolute values.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep2",
+   "objective": {
+    "text": "Reach the conserved polar residues of the phosphate-binding region next to the pocket already occupied, which hold the substrate's terminal phosphate and the product's phosphate ester.",
+    "quote": "A complementary eﬀort to target interactions with conserved, polar residues in the nearby phosphate binding region of the active site led to the preparation of m-carboxylate 28, which was equipotent to m-chloro analog 21 against E. coli PPAT but suﬀered a 16-fold loss in P. aeruginosa activity (Table 1). ... The E. coli X-ray cocrystal structure conﬁrmed that an interaction with the R88 guanidine was achieved and encouraged further exploration (Figure 6). The phosphate binding region of the enzyme accommodates the terminal phosphate group of the natural substrate, 4′-phosphopantetheine, as well as the phosphate ester linkage of the enzymatic reaction product, dephospho-CoA."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "The E. coli X-ray cocrystal structure conﬁrmed that an interaction with the R88 guanidine was achieved and encouraged further exploration (Figure 6). The phosphate binding region of the enzyme accommodates the terminal phosphate group of the natural substrate, 4′-phosphopantetheine, as well as the phosphate ester linkage of the enzymatic reaction product, dephospho-CoA.",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "Kept separate from ep1 because it is a different, explicitly \"complementary effort\" with its own structural target -- a named region of the active site and a named residue (R88) -- rather than another step along the C2 vector. The hypothesis level is null because the authors name the region to be engaged but state no expectation about what engaging it would do; the confirmation that R88 was reached came afterwards, from the X-ray. The result is the clearest trade-off in the paper: the interaction was achieved and E. coli potency held, while P. aeruginosa potency fell 16-fold. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b).",
+   "pair_changes": [
+    {
+     "before": "21",
+     "after": "28",
+     "change_quote": "A complementary eﬀort to target interactions with conserved, polar residues in the nearby phosphate binding region of the active site led to the preparation of m-carboxylate 28, which was equipotent to m-chloro analog 21 against E. coli PPAT but suﬀered a 16-fold loss in P. aeruginosa activity (Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A complementary eﬀort to target interactions with conserved, polar residues in the nearby phosphate binding region of the active site led to the preparation of m-carboxylate 28, which was equipotent to m-chloro analog 21 against E. coli PPAT but suﬀered a 16-fold loss in P. aeruginosa activity (Table 1).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "One sentence carries the objective, both compounds, the change and both outcomes. The authors themselves call 21 the \"m-chloro analog\", which is what fixes it as the parent.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors state 28 \"was equipotent to m-chloro analog 21 against E. coli PPAT\". objective_met is null: holding potency was not the objective, reaching R88 was, and the authors do not claim this endpoint as a success or a failure. 21's own E. coli IC50 (0.051 μM) survives in Table 5 but 28 has no surviving value, so no pair of numbers can be given."
+      },
+      {
+       "endpoint": "P. aeruginosa PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "fold_change": "16-fold loss in P. aeruginosa activity",
+       "fold_change_reference": "compound 21",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). A failed outcome on the second Gram-negative enzyme, which the paper had declared in advance it would profile against.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep3",
+   "objective": {
+    "text": "Test whether a compound built to mimic the natural substrate, but carrying this programme's own core, can reach cells the way the published substrate mimics do.",
+    "quote": "In an eﬀort to explore a similar potential substrate analog bearing our fragment core, we synthesized hydroxybenzimidazole-modiﬁed pantetheine 29, which showed modest on-target potency."
+   },
+   "hypothesis": {
+    "text": "Published substrate mimics of this cofactor pathway inhibit bacterial growth, and it has been proposed that they act not by inhibiting the biosynthetic enzymes but by being accepted as alternative substrates and converted into a toxic cofactor analogue.",
+    "quote": "Pantetheine substrate analogs such as N-pentylpantothenamide have been reported as CoA pathway inhibitors with the ability to inhibit the growth of certain bacterial strains.29 It has been proposed that N-pentylpantothenamide does not inhibit the CoA biosynthetic enzymes but instead acts as an alternative substrate, forming the CoA analog ethyldethia-CoA, which may be responsible for the observed antibacterial activity by inhibition of the CoA- and acetyl-CoA-utilizing enzymes.30",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "Pantetheine substrate analogs such as N-pentylpantothenamide have been reported as CoA pathway inhibitors with the ability to inhibit the growth of certain bacterial strains.29 It has been proposed that N-pentylpantothenamide does not inhibit the CoA biosynthetic enzymes but instead acts as an alternative substrate, forming the CoA analog ethyldethia-CoA, which may be responsible for the observed antibacterial activity by inhibition of the CoA- and acetyl-CoA-utilizing enzymes.30",
+   "parent_basis": "structural_inference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "This could be folded into ep1 as one more analogue off the hydroxybenzimidazole core rather than a separate mechanistic probe; it is kept separate because its motivation is a published mechanism for a different chemotype, not the C2 vector.",
+   "note": "source_remove is \"reported\", not firsthand: the mechanism this episode rests on is another group's proposal, carried with the authors' own hedge (\"It has been proposed that ...\"), and rule 9f requires that hedge to survive. The experiment then FAILED on its own terms, and the authors say why in two separate ways -- too weak an inhibitor, and probably not accepted by the pathway enzymes -- which is recorded as the pair's second outcome. The parent is weak evidence and is flagged: the authors say 29 bears \"our fragment core\", which is fragment 5's hydroxybenzimidazole, but they never name 5 in that sentence.",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "29",
+     "change_quote": "In an eﬀort to explore a similar potential substrate analog bearing our fragment core, we synthesized hydroxybenzimidazole-modiﬁed pantetheine 29, which showed modest on-target potency.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Pantetheine substrate analogs such as N-pentylpantothenamide have been reported as CoA pathway inhibitors with the ability to inhibit the growth of certain bacterial strains.29 It has been proposed that N-pentylpantothenamide does not inhibit the CoA biosynthetic enzymes but instead acts as an alternative substrate, forming the CoA analog ethyldethia-CoA, which may be responsible for the observed antibacterial activity by inhibition of the CoA- and acetyl-CoA-utilizing enzymes.30",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "structural_inference",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be read as any of the hydroxybenzimidazoles in Table 1 rather than fragment 5 itself, since \"our fragment core\" names a core, not a compound; Table 1 is absent, so the structures cannot be compared to narrow it.",
+     "note": "The name the authors use -- \"hydroxybenzimidazole-modified pantetheine\" -- states the construction: the natural substrate's pantetheine arm joined to this programme's core. Scheme 5 confirms it is built from a protected 2,3-diaminophenol and pantolactone, not from compound 5 itself, so the relationship is a design one and not a synthetic one.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Stated only as \"modest on-target potency\"; the value is in the absent Table 1. objective_met is null because the objective was cellular, not biochemical."
+      },
+      {
+       "endpoint": "cellular activity against E. coli",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "A categorical failure: \"In contrast to N-pentylpantothenamide, compound 29 did not possess any cellular activity\", against a reference compound whose own MICs the paper quotes (16 μg/mL against E. coli dtolC and 64 μg/mL against wild type). observed_direction is recorded as unchanged because no number moved -- no MIC was reached at all.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep4",
+   "objective": {
+    "text": "Close the gap between the two Gram-negative enzymes, which this series kept widening because the structural information driving the design all came from one of them.",
+    "quote": "Further, our reliance on structural information from E. coli PPAT caused us to produce compounds with improved potency against E. coli that tended to lose P. aeruginosa activity. The two enzymes are 76% identical within 8 Å of the binding pocket with 58% overall sequence identity, and the divergence in activity between E. coli and P. aeruginosa was rationalized by the presence of several residue diﬀerences in the vicinity of the inhibitor, namely M74L, V135I, and H138L (E. coli numbering used throughout this discussion). The alterations at positions 74 and 138 may be responsible for the shift in potency through steric clashing with the appended arene and the linker chain of the inhibitor, respectively."
+   },
+   "hypothesis": {
+    "text": "Three residue differences near the bound inhibitor explain the gap, and the two at positions 74 and 138 may cause it by clashing with the appended arene and with the linker chain respectively.",
+    "quote": "Further, our reliance on structural information from E. coli PPAT caused us to produce compounds with improved potency against E. coli that tended to lose P. aeruginosa activity. The two enzymes are 76% identical within 8 Å of the binding pocket with 58% overall sequence identity, and the divergence in activity between E. coli and P. aeruginosa was rationalized by the presence of several residue diﬀerences in the vicinity of the inhibitor, namely M74L, V135I, and H138L (E. coli numbering used throughout this discussion). The alterations at positions 74 and 138 may be responsible for the shift in potency through steric clashing with the appended arene and the linker chain of the inhibitor, respectively.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Strip the linker substituents and vary the nature of the appended aromatic ring, or leave it off altogether.",
+    "quote": "By removing the linker substituents and modifying the nature of the aromatic ring or removing it completely, we identiﬁed compounds with more balanced (benzisoxazole 25) or completely inverted (benzimidazole 26 and acetamide 27) selectivity.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "Further, our reliance on structural information from E. coli PPAT caused us to produce compounds with improved potency against E. coli that tended to lose P. aeruginosa activity. The two enzymes are 76% identical within 8 Å of the binding pocket with 58% overall sequence identity, and the divergence in activity between E. coli and P. aeruginosa was rationalized by the presence of several residue diﬀerences in the vicinity of the inhibitor, namely M74L, V135I, and H138L (E. coli numbering used throughout this discussion). The alterations at positions 74 and 138 may be responsible for the shift in potency through steric clashing with the appended arene and the linker chain of the inhibitor, respectively.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "RULE 4e ROW 4: the authors state the objective, the hypothesis and the strategy, and they name the three products -- benzisoxazole 25, benzimidazole 26 and acetamide 27 -- but they never name the compound or compounds those were changed FROM. \"By removing the linker substituents and modifying the nature of the aromatic ring or removing it completely\" describes a change from the linker-substituted compounds of Table 1 as a class. Table 1 is ABSENT from this packet, so there is no table row and no structure to fix a parent from either. Three real pairs are therefore not recorded, rather than manufacture a parent. The episode is preserved because the reasoning is among the most specific in the paper.",
+   "note": "What is lost is substantial: 25, 26 and 27 are the only compounds in the paper with BALANCED or INVERTED species selectivity, which is the property the whole episode exists to fix, and their outcome statement (\"more balanced ... or completely inverted selectivity\") is attached to each label individually, so the products and their results are unambiguous -- only the parent is missing. If Table 1 were present, its parent column or its structures would almost certainly admit all three as systematic pairs; this is the single clearest case in my six papers of a missing table costing recordable pairs. Separately, the residue hypothesis is corroborated in the paper by reciprocal point mutants rather than by chemistry: \"the single M74L point mutation resulted in a 25-fold loss in potency against E. coli PPAT\" for the peptidic inhibitor 1, and alterations at 135 and 138 made E. coli PPAT MORE susceptible to it, which cuts against the steric reading for those two positions. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_105774__ep5",
+   "objective": {
+    "text": "Find small-molecule inhibitors of a bacterial enzyme that no approved antibiotic class targets, since analogues of an existing class inevitably meet cross-resistance.",
+    "quote": "Part of our broad program at Novartis to address this urgent, unmet need includes the search for new agents that inhibit novel bacterial targets. Here we report the discovery and hit-to-lead optimization of new inhibitors of phosphopantetheine adenylyltransferase (PPAT) from Gram-negative bacteria."
+   },
+   "hypothesis": {
+    "text": "Two of this fragment's peripheral substituents contribute little to its activity and can be stripped off to simplify it, provided the one substituent that makes the key contact with the core is kept.",
+    "quote": "Returning to fragment 6, we hypothesized that the 6-methyl substituent of the bicyclic system and o-ﬂuorine of the benzylamine were not signiﬁcantly contributing to the activity of this fragment; removal of both of these groups while maintaining the key 5-methyl substituent on the triazolopyrimidinone led to compound 31 and only a 2.5-fold drop in potency (Figure 9).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Start from fragments validated by both enzyme inhibition and biophysics and prioritised on ligand efficiency, polarity, expansion vectors and contacts with residues conserved across species, rather than from an optimised screening library.",
+    "quote": "In an eﬀort to circumvent the well-described incompatibil-ities between HTS campaigns and antibacterial drug targets, we placed an emphasis on fragment-based lead discovery to escape the conﬁnes of our optimized compound library and discover smaller hits with lower lipophilicity.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "Returning to fragment 6, we hypothesized that the 6-methyl substituent of the bicyclic system and o-ﬂuorine of the benzylamine were not signiﬁcantly contributing to the activity of this fragment; removal of both of these groups while maintaining the key 5-methyl substituent on the triazolopyrimidinone led to compound 31 and only a 2.5-fold drop in potency (Figure 9).",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The third fragment, and the one that produced both leads. The opening move is SIMPLIFICATION rather than growth -- the authors say outright they \"hypothesized\" the two groups were not contributing -- and they accept a 2.5-fold potency loss for it. The binding mode that justifies working on this chemotype at all comes from a related fragment, 30, whose X-ray showed an extra hydrogen bond to the D72 backbone carbonyl. The second and third pairs then re-apply SAR from elsewhere: \"As before\" points back to the halogen in ep0, and the benzylic substitution was expected from observations on other fragments. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b).",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "31",
+     "change_quote": "Returning to fragment 6, we hypothesized that the 6-methyl substituent of the bicyclic system and o-ﬂuorine of the benzylamine were not signiﬁcantly contributing to the activity of this fragment; removal of both of these groups while maintaining the key 5-methyl substituent on the triazolopyrimidinone led to compound 31 and only a 2.5-fold drop in potency (Figure 9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Returning to fragment 6, we hypothesized that the 6-methyl substituent of the bicyclic system and o-ﬂuorine of the benzylamine were not signiﬁcantly contributing to the activity of this fragment; removal of both of these groups while maintaining the key 5-methyl substituent on the triazolopyrimidinone led to compound 31 and only a 2.5-fold drop in potency (Figure 9).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "One sentence carries the hypothesis, both compounds, the change and the outcome.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "fold_change": "2.5-fold drop in potency",
+       "fold_change_reference": "fragment 6",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). objective_met is null: the loss was accepted deliberately as the price of a simpler starting point, and the authors frame it as \"only a 2.5-fold drop\", so neither success nor failure is the authors' reading."
+      }
+     ]
+    },
+    {
+     "before": "31",
+     "after": "32",
+     "change_quote": "As before, installation of a chlorine atom at the meta-position of the phenyl ring (32) provided a 10-fold boost in activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Returning to fragment 6, we hypothesized that the 6-methyl substituent of the bicyclic system and o-ﬂuorine of the benzylamine were not signiﬁcantly contributing to the activity of this fragment; removal of both of these groups while maintaining the key 5-methyl substituent on the triazolopyrimidinone led to compound 31 and only a 2.5-fold drop in potency (Figure 9).",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The quote names 32 but not 31; \"As before\" is the authors' own pointer to the same move made on the azabenzimidazole fragment in ep0, and 31 is the compound of the immediately preceding sentence. 32's absolute value survives in Table 4; 31's is in Figure 9, an image, so value_before is null and is NOT back-calculated from the fold-change.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": "7.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "10-fold boost",
+       "fold_change_reference": "compound 31",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "E. coli PPAT IC50 (μM)",
+       "note": "32's value is from Table 4, which survived. 31 appears in no surviving table, so value_before stays null; the 10-fold figure is the authors' and is recorded as given rather than used to reconstruct 31."
+      }
+     ]
+    },
+    {
+     "before": "32",
+     "after": "33",
+     "change_quote": "Based on our observations from other fragments, substitution of the benzylic position of the benzylamine was expected to be tolerated; however, the 30-fold improvement observed for α-methyl analog 33 exceeded our expectations.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Returning to fragment 6, we hypothesized that the 6-methyl substituent of the bicyclic system and o-ﬂuorine of the benzylamine were not signiﬁcantly contributing to the activity of this fragment; removal of both of these groups while maintaining the key 5-methyl substituent on the triazolopyrimidinone led to compound 31 and only a 2.5-fold drop in potency (Figure 9).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A rare case where the authors record that the result EXCEEDED the expectation they had stated: substitution at that position was \"expected to be tolerated\" -- i.e. predicted to be neutral -- and instead gave 30-fold. Their explanation (desolvation of the adjacent NH, lipophilic contact, and favouring the bound conformation, supported by a CSD torsion-angle analysis) is post hoc and is recorded in the episode note, not as the motivation. Both absolute values survive, in Table 4, and their ratio is consistent with the stated 30-fold.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": "7.6",
+       "value_after": "0.25",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "E. coli PPAT IC50 (μM)",
+       "note": "Both values survived in Table 4. Read from Table 4, one of only two tables that survived in this packet.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "31",
+     "after": "S-Me-31",
+     "change_quote": "the S-methyl analog of 31 was a weaker inhibitor of E. coli PPAT (IC50 = 120 μM) than the parent methylene compound, while the α-methyl analog again led to improved activity (IC50 = 6.4 μM) (structures not shown).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We believe the stereogenic methyl serves to facilitate desolvation of the adjacent NH, provide lipophilic interactions, and favor the bound conformation. The latter point was supported by a Cambridge Structural Database (CSD) analysis of the dihedral angle of similar molecules, which showed enrichment of the 32° torsion angle that is preferred for the binding of 33 (Figure 10).31",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "LABEL MISMATCH, see paper_note: compound_labels supplies \"S-Me-31\" and \"R-Me-31\", but that spelling appears NOWHERE in paper_text. The paper writes \"the S-methyl analog of 31\" in the prose and \"S-31\" / \"R-31\" once each in the Experimental replicate list. The quote therefore names the parent (31) and describes the product rather than labelling it, and the paper adds \"(structures not shown)\". This pair is the control for the conformational hypothesis: the wrong enantiomer at the new stereocentre is WORSE than having no substituent there at all, which is the strongest single piece of evidence in the paper that the effect is conformational and not just lipophilic.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": "120",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Only the product's value is printed. The authors state the direction explicitly (\"was a weaker inhibitor ... than the parent methylene compound\"); 31 has no surviving value, so value_before is null and is not reconstructed. Deliberately recorded as a FAILED outcome: this is the enantiomer that did not work."
+      }
+     ]
+    },
+    {
+     "before": "31",
+     "after": "R-Me-31",
+     "change_quote": "the S-methyl analog of 31 was a weaker inhibitor of E. coli PPAT (IC50 = 120 μM) than the parent methylene compound, while the α-methyl analog again led to improved activity (IC50 = 6.4 μM) (structures not shown).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We believe the stereogenic methyl serves to facilitate desolvation of the adjacent NH, provide lipophilic interactions, and favor the bound conformation. The latter point was supported by a Cambridge Structural Database (CSD) analysis of the dihedral angle of similar molecules, which showed enrichment of the 32° torsion angle that is preferred for the binding of 33 (Figure 10).31",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The quote calls this one simply \"the alpha-methyl analog\" without a stereodescriptor, so it is assigned to R-Me-31 only by elimination -- the other enantiomer is named in the same sentence as the S one, and the paper's lead compounds in this series are all R; a second reader could decline to assign it to either label.",
+     "note": "The matched enantiomer of the pair above, same sentence. Note the eutomer/distomer gap is roughly 19-fold on the printed numbers (6.4 vs 120 μM), and the paper leaves both to be read off one sentence with no table and no structures.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": "6.4",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Only the product's value is printed (\"again led to improved activity (IC50 = 6.4 μM)\"); 31 has no surviving value."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep6",
+   "objective": {
+    "text": "Work out which bicyclic core gives the strongest hydrogen-bond acceptors at the two ring positions that face the enzyme, and use that to pick the core.",
+    "quote": "It is perhaps misleading to structurally represent the parent inhibitors as triazolopyrimidinones when, in fact, they engage PPAT in the tautomeric 7-hydroxytriazolopyrimidine form (or its ionized state) to satisfy the hydrogen bonding network. In this form, N4 accepts a hydrogen bond from the nearby structural water, which is anchored by interactions with the side chain carbonyl of N106 and the NH of A75. As such, the hydrogen bond acceptor strength of both N3 and N4 is expected to strongly inﬂuence overall binding aﬃnity."
+   },
+   "hypothesis": {
+    "text": "The core does not bind in the form it is drawn in but as its tautomer, in which one ring nitrogen accepts a hydrogen bond from a structural water anchored by the N106 side chain and the A75 NH; the hydrogen-bond acceptor strength at those two ring positions should therefore dominate affinity, and computed electrostatic potential there should rank candidate cores before any is made.",
+    "quote": "It is perhaps misleading to structurally represent the parent inhibitors as triazolopyrimidinones when, in fact, they engage PPAT in the tautomeric 7-hydroxytriazolopyrimidine form (or its ionized state) to satisfy the hydrogen bonding network. In this form, N4 accepts a hydrogen bond from the nearby structural water, which is anchored by interactions with the side chain carbonyl of N106 and the NH of A75. As such, the hydrogen bond acceptor strength of both N3 and N4 is expected to strongly inﬂuence overall binding aﬃnity. ... Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Compute the electrostatic potential for a set of candidate cores, rank them by how negative it is at those two positions, and make compounds across the range.",
+    "quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The strongest reasoning episode in the paper and a real prediction-then-test: the set is described as \"prospective core analogs\", the ranking is computed before the compounds are made, the least favourable member was predicted to be weakest and was, and the authors then say so (\"This was borne out\", \"Our hypothesis was further validated\"). It also contains a deliberate negative control (38) designed to ablate the effect again. LIMITATION the authors state themselves: \"From our limited analysis set\" -- the set is small, and the ESP values that carry the whole argument are labelled on Figure 11, which is an image. The episode's closing generalisation -- that enzyme inhibition improves when the ligand's shape and charge distribution match the protein's -- is recorded as a note and not as the hypothesis, because it is a conclusion drawn after all the data. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b).",
+   "pair_changes": [
+    {
+     "before": "33",
+     "after": "34",
+     "change_quote": "With an optimized benzylamine moiety in place, we explored modiﬁcations to the core heterocycle. The binding pocket surrounding the C5 methyl group was found to be restrictive, as exempliﬁed by the several-fold loss in potency for 34 and 35 (Table 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With an optimized benzylamine moiety in place, we explored modiﬁcations to the core heterocycle. The binding pocket surrounding the C5 methyl group was found to be restrictive, as exempliﬁed by the several-fold loss in potency for 34 and 35 (Table 2).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The sentence names 34 and 35 and the site explored (the pocket around the C5 substituent) but not 33. These two sit BEFORE the electrostatic-potential argument in the paper and are not part of it: the conclusion drawn from them is steric, not electronic, which is why hypothesis_role is post_hoc_explanation here and design_motivation on the pairs below.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Stated as \"the several-fold loss in potency for 34 and 35 (Table 2)\". Table 2 is absent, so no value is recoverable; \"several-fold\" is not a number and is not recorded in fold_change. A failed outcome.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "35",
+     "change_quote": "With an optimized benzylamine moiety in place, we explored modiﬁcations to the core heterocycle. The binding pocket surrounding the C5 methyl group was found to be restrictive, as exempliﬁed by the several-fold loss in potency for 34 and 35 (Table 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With an optimized benzylamine moiety in place, we explored modiﬁcations to the core heterocycle. The binding pocket surrounding the C5 methyl group was found to be restrictive, as exempliﬁed by the several-fold loss in potency for 34 and 35 (Table 2).",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The sentence names 34 and 35 and the site explored (the pocket around the C5 substituent) but not 33. These two sit BEFORE the electrostatic-potential argument in the paper and are not part of it: the conclusion drawn from them is steric, not electronic, which is why hypothesis_role is post_hoc_explanation here and design_motivation on the pairs below.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Stated as \"the several-fold loss in potency for 34 and 35 (Table 2)\". Table 2 is absent, so no value is recoverable; \"several-fold\" is not a number and is not recorded in fold_change. A failed outcome.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "36",
+     "change_quote": "Interestingly, triazolopyrimidine 36 was almost 20-fold less potent than 33, even though 36 would be expected to enjoy similar interactions with the enzyme.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The key pair of the episode and a genuine prediction: 36 was computed to have the least negative electrostatic potential at N3/N4 of the whole prospective set and was therefore PREDICTED to bind more weakly before the number came in -- \"it was predicted to form weaker interactions with PPAT than parent compound 33. This was borne out in the relatively weak biochemical potency observed for 36.\" The authors also note 36 \"would be expected to enjoy similar interactions with the enzyme\" on a naive reading, which is what makes the electronic argument load-bearing.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "fold_change": "almost 20-fold less potent",
+       "fold_change_reference": "compound 33",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c).",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "36",
+     "after": "37",
+     "change_quote": "Our hypothesis was further validated when we found that the introduction of an amine at C7 (37) recaptured most of the lost potency, which could be again ablated by the incorporation of another ring nitrogen to provide the more electron-deﬁcient triazolotriazine 38.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors label this a validation of the hypothesis in the same sentence (\"Our hypothesis was further validated\"), and the direction of the change is electronic: push electron density back into the acceptor surface that 36 had lost.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Stated as \"recaptured most of the lost potency\"; the value is in the absent Table 2 and no fold-change is given.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "37",
+     "after": "38",
+     "change_quote": "Our hypothesis was further validated when we found that the introduction of an amine at C7 (37) recaptured most of the lost potency, which could be again ablated by the incorporation of another ring nitrogen to provide the more electron-deﬁcient triazolotriazine 38.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Same sentence as the pair above. This is the deliberate NEGATIVE control of the electrostatic hypothesis: make the core more electron-deficient still and the potency should be ablated again, which it was. A pair whose purpose was to fail.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Note the desired direction: the authors wanted this one to get WORSE, because that is what their hypothesis predicted. Recorded per rule 9c, which takes desired_direction from the stated goal and not from the endpoint. Stated as \"again ablated\"; value in the absent Table 2.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "39",
+     "after": "40",
+     "change_quote": "Among azolopyridines 39−41, the calculated electrostatic potential at the N3 and N4 surface increased along the series O < S < N, and 4-azabenzoxazole 39, 4-azabenzothiazole 40, and 4-azabenzimidazole 41 were found to be progressively more active against PPAT. From our limited analysis set, 41 was calculated to possess the most negative electrostatic potential at N3 and N4 surfaces, and it also proved to be the most potent inhibitor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "A three-point electronic series in which the calculated ranking (O < S < N) was set out first and the measured potencies came out in the same order -- \"were found to be progressively more active\". The three are ordered by the authors' own calculation, not by compound number, so the direction here is their stated progression.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Stated only as \"progressively more active against PPAT\"; the three values are in the absent Table 2. The ESP values themselves are labelled on Figure 11, an image.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "40",
+     "after": "41",
+     "change_quote": "Among azolopyridines 39−41, the calculated electrostatic potential at the N3 and N4 surface increased along the series O < S < N, and 4-azabenzoxazole 39, 4-azabenzothiazole 40, and 4-azabenzimidazole 41 were found to be progressively more active against PPAT. From our limited analysis set, 41 was calculated to possess the most negative electrostatic potential at N3 and N4 surfaces, and it also proved to be the most potent inhibitor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "A three-point electronic series in which the calculated ranking (O < S < N) was set out first and the measured potencies came out in the same order -- \"were found to be progressively more active\". The three are ordered by the authors' own calculation, not by compound number, so the direction here is their stated progression.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Stated only as \"progressively more active against PPAT\"; the three values are in the absent Table 2. The ESP values themselves are labelled on Figure 11, an image.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "39",
+     "change_quote": "Among azolopyridines 39−41, the calculated electrostatic potential at the N3 and N4 surface increased along the series O < S < N, and 4-azabenzoxazole 39, 4-azabenzothiazole 40, and 4-azabenzimidazole 41 were found to be progressively more active against PPAT. From our limited analysis set, 41 was calculated to possess the most negative electrostatic potential at N3 and N4 surfaces, and it also proved to be the most potent inhibitor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The core replacement relative to the stated parent. Recorded in addition to the 39/40/41 comparisons above, which are a different comparison (within the azolopyridine series) on the same compounds.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No value or direction is stated for any of these three against 33 -- only their ranking among themselves, and separately that 41 \"proved to be the most potent inhibitor\" of the analysis set. observed_direction is recorded as unchanged and objective_met as null because the authors state no comparison with 33 for these; Table 2 held it and is absent."
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "40",
+     "change_quote": "Among azolopyridines 39−41, the calculated electrostatic potential at the N3 and N4 surface increased along the series O < S < N, and 4-azabenzoxazole 39, 4-azabenzothiazole 40, and 4-azabenzimidazole 41 were found to be progressively more active against PPAT. From our limited analysis set, 41 was calculated to possess the most negative electrostatic potential at N3 and N4 surfaces, and it also proved to be the most potent inhibitor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The core replacement relative to the stated parent. Recorded in addition to the 39/40/41 comparisons above, which are a different comparison (within the azolopyridine series) on the same compounds.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No value or direction is stated for any of these three against 33 -- only their ranking among themselves, and separately that 41 \"proved to be the most potent inhibitor\" of the analysis set. observed_direction is recorded as unchanged and objective_met as null because the authors state no comparison with 33 for these; Table 2 held it and is absent."
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "41",
+     "change_quote": "Among azolopyridines 39−41, the calculated electrostatic potential at the N3 and N4 surface increased along the series O < S < N, and 4-azabenzoxazole 39, 4-azabenzothiazole 40, and 4-azabenzimidazole 41 were found to be progressively more active against PPAT. From our limited analysis set, 41 was calculated to possess the most negative electrostatic potential at N3 and N4 surfaces, and it also proved to be the most potent inhibitor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The core replacement relative to the stated parent. Recorded in addition to the 39/40/41 comparisons above, which are a different comparison (within the azolopyridine series) on the same compounds.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No value or direction is stated for any of these three against 33 -- only their ranking among themselves, and separately that 41 \"proved to be the most potent inhibitor\" of the analysis set. observed_direction is recorded as unchanged and objective_met as null because the authors state no comparison with 33 for these; Table 2 held it and is absent."
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "42",
+     "change_quote": "For example, installation of the core from fragment 5 provided 4-hydroxybenzimidazole 42, which was 5− 6-fold less active against E. coli PPAT than both 33 and 41.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "One sentence names 42 and BOTH comparators and gives one fold-change for both, so two pairs are recorded off the same quote. This pair is the cross-chemotype test: the core of fragment 5, the subject of ep1, dropped onto the benzylamine of ep5. The explanation offered afterwards is a post-hoc structural one -- an extra hydrogen bond to the D72 backbone carbonyl rotating the ligand slightly and weakening the other contacts.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "fold_change": "5-6-fold less active",
+       "fold_change_reference": "compound 33",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). The paper prints \"5-6-fold\" with a dash; the dash is reproduced verbatim from the source in the quote. It is a RANGE of fold-changes, not a single figure, and is recorded as printed.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "41",
+     "after": "42",
+     "change_quote": "For example, installation of the core from fragment 5 provided 4-hydroxybenzimidazole 42, which was 5− 6-fold less active against E. coli PPAT than both 33 and 41.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "One sentence names 42 and BOTH comparators and gives one fold-change for both, so two pairs are recorded off the same quote. This pair is the cross-chemotype test: the core of fragment 5, the subject of ep1, dropped onto the benzylamine of ep5. The explanation offered afterwards is a post-hoc structural one -- an extra hydrogen bond to the D72 backbone carbonyl rotating the ligand slightly and weakening the other contacts.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "fold_change": "5-6-fold less active",
+       "fold_change_reference": "compound 41",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). The paper prints \"5-6-fold\" with a dash; the dash is reproduced verbatim from the source in the quote. It is a RANGE of fold-changes, not a single figure, and is recorded as printed.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "43",
+     "change_quote": "We also found that bolder core alterations were not well tolerated. This included analogs such as pyridopyrazine 43 and “reverse” azabenzimidazole 44, both of which were essentially inactive.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The sentence names 43 and 44 and the change as a class (\"bolder core alterations\") but not the parent, so pair_basis is stated_series on the strength of the explicitly named \"parent compound 33\" and Table 2's caption and footnote. Both are recorded because an inactive compound is a result: \"both of which were essentially inactive\".",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "\"essentially inactive\" -- a categorical failure. No value: Table 2 is absent. Whether the IC50 exceeded the top assay concentration is not stated.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "44",
+     "change_quote": "We also found that bolder core alterations were not well tolerated. This included analogs such as pyridopyrazine 43 and “reverse” azabenzimidazole 44, both of which were essentially inactive.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Calculation of the electrostatic potential (ESP) was performed on a set of prospective core analogs, which were then ranked in order of increasingly negative electrostatic potential at the N3 and N4 surface to evaluate potential hydrogen bonding interactions with the enzyme (Figure 11).32",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "The authors name 33 the parent of the whole core-replacement set in so many words -- \"it was predicted to form weaker interactions with PPAT than parent compound 33\" -- and Table 2's surviving caption, \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", scopes the set to 33-44 with 33 at its head. Table 2's footnote, which also survives, reads \"aAr = m-chlorophenyl\", confirming that every row shares 33's appended aryl and differs only in the bicyclic core.",
+     "note": "The sentence names 43 and 44 and the change as a class (\"bolder core alterations\") but not the parent, so pair_basis is stated_series on the strength of the explicitly named \"parent compound 33\" and Table 2's caption and footnote. Both are recorded because an inactive compound is a result: \"both of which were essentially inactive\".",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "\"essentially inactive\" -- a categorical failure. No value: Table 2 is absent. Whether the IC50 exceeded the top assay concentration is not stated.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep7",
+   "objective": {
+    "text": "Carry forward the more polar of the two leads, because the physicochemical properties needed to cross the Gram-negative envelope are expected to be easier to reach from there.",
+    "quote": "From the preceding fragment hit optimization, compounds 33 and 41 emerged as promising leads. We selected triazolopyrimidinone 33 for further optimization primarily due to its greater polarity (LogD7.4 1.1 vs 3.3), which we anticipated would facilitate the discovery of advanced inhibitors with the physicochemical properties expected to be required for wild-type Gram-negative permeability.34 If this hypothesis turned out to be ﬂawed, there would likely be some SAR learnings that could then be applied to the 4-azabenzimidazole scaﬀold."
+   },
+   "hypothesis": {
+    "text": "Starting from the more polar of the two cores will make it easier to arrive at advanced inhibitors with the properties wild-type Gram-negative permeability demands; and if that turns out to be wrong, the SAR learned on it should transfer to the other core anyway.",
+    "quote": "From the preceding fragment hit optimization, compounds 33 and 41 emerged as promising leads. We selected triazolopyrimidinone 33 for further optimization primarily due to its greater polarity (LogD7.4 1.1 vs 3.3), which we anticipated would facilitate the discovery of advanced inhibitors with the physicochemical properties expected to be required for wild-type Gram-negative permeability.34 If this hypothesis turned out to be ﬂawed, there would likely be some SAR learnings that could then be applied to the 4-azabenzimidazole scaﬀold.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "A compound has to be polar enough to cross the Gram-negative outer membrane.",
+     "quote": "The Gram-negative cell envelope presents a formidable barrier to entry for small-molecule drugs,3 and additional, speciﬁc resistance mechanisms have evolved that dramatically decrease the eﬃcacy of many known classes of antibiotics"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "From the preceding fragment hit optimization, compounds 33 and 41 emerged as promising leads. We selected triazolopyrimidinone 33 for further optimization primarily due to its greater polarity (LogD7.4 1.1 vs 3.3), which we anticipated would facilitate the discovery of advanced inhibitors with the physicochemical properties expected to be required for wild-type Gram-negative permeability.34 If this hypothesis turned out to be ﬂawed, there would likely be some SAR learnings that could then be applied to the 4-azabenzimidazole scaﬀold.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A SELECTION between two existing leads, not a change to a molecule: 33 and 41 both already existed and the decision was which to carry forward. There is no parent, no product and no pair. It is recorded because it states the programme's governing constraint (polarity for Gram-negative permeability) with a number attached (LogD7.4 1.1 vs 3.3), states a hypothesis, and -- unusually -- states the fallback in advance.",
+   "note": "The decision is explicitly reversible and the authors say so: \"If this hypothesis turned out to be flawed, there would likely be some SAR learnings that could then be applied to the 4-azabenzimidazole scaffold.\" They then actually did that, in ep8, by making 54. So this episode and the last pair of ep8 are two halves of one argument. basis is prior_art because the permeability property argument is cited to reference 34, not derived here.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_105774__ep8",
+   "objective": {
+    "text": "Pick up additional polar contacts with the residues around the stereocentre that the X-ray showed to be within reach.",
+    "quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3)."
+   },
+   "hypothesis": {
+    "text": "Polar branches off the substituent at the stereocentre can reach the S39 NH; but adding hydrogen-bond donors works against the permeability constraint, so the contact should be made with an acceptor instead.",
+    "quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3). ... Fortunately, a breakthrough was identiﬁed in the form of nitrile analog 53, which engaged in the desired interaction with S39 without increasing the hydrogen bond donor count for the inhibitor (Figure 12).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "A compound has to be polar enough to cross the Gram-negative outer membrane.",
+     "quote": "The Gram-negative cell envelope presents a formidable barrier to entry for small-molecule drugs,3 and additional, speciﬁc resistance mechanisms have evolved that dramatically decrease the eﬃcacy of many known classes of antibiotics"
+    },
+    {
+     "text": "Any validated inhibitor is to be profiled against a second Gram-negative enzyme and checked for selectivity against a Gram-positive one and against the human enzyme.",
+     "quote": "Validated inhibitors would be proﬁled against P. aeruginosa PPAT and evaluated for selectivity against S. aureus PPAT and human CoaSY. Broad biochemical and cellular proﬁling was planned for later in the program once suﬃcient gains in potency had been achieved."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The lead-generation end-game. The structural argument is explicit and prospective (an X-ray showing room for polar contacts around the stereogenic methyl, later confirmed by two more X-rays showing the hydrogen bond to the S39 NH actually formed in 46 and 49), and the permeability constraint is what selects the final answer: the nitrile makes the contact \"without increasing the hydrogen bond donor count\". The matched-pair discipline is unusually good here -- the authors compare racemic analogues against the racemic parent rac-33, not against 33 -- and both labels survive in the packet. PACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b). Table 3 was this episode's own table.",
+   "pair_changes": [
+    {
+     "before": "33",
+     "after": "45",
+     "change_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The four are named only as the range 45-48, so which polar substituent each carries is not fixed by this sentence; a second reader could decline to record the three for which no individual sentence exists.",
+     "note": "pair_basis is stated_series: the sentence names 33 as the parent and gives the design reason, but names the products only as the range 45-48. assignment_by_order is deliberately NOT set: rule 8c maps two ORDERED SETS onto each other, and this is one stated parent against a range of four products, so there is no second ordered set to count and nothing was dropped. What the range leaves open is which polar substituent each member carries, which is what the ambiguous flag records. Two of the four are pinned elsewhere anyway: 46 is the alcohol and 47 the ether (\"the alcohol vs ether matched pair (46 vs 47)\"), and Scheme 9 adds that 48 is the carbamate made from alcohol 45. 46 also has a surviving value in Table 4.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Stated only as \"well tolerated\", which is a statement that potency held rather than a direction; Table 3 held the values and is absent. observed_direction is recorded as unchanged on that reading and objective_met as null."
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "46",
+     "change_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The four are named only as the range 45-48, so which polar substituent each carries is not fixed by this sentence; a second reader could decline to record the three for which no individual sentence exists.",
+     "note": "pair_basis is stated_series: the sentence names 33 as the parent and gives the design reason, but names the products only as the range 45-48. assignment_by_order is deliberately NOT set: rule 8c maps two ORDERED SETS onto each other, and this is one stated parent against a range of four products, so there is no second ordered set to count and nothing was dropped. What the range leaves open is which polar substituent each member carries, which is what the ambiguous flag records. Two of the four are pinned elsewhere anyway: 46 is the alcohol and 47 the ether (\"the alcohol vs ether matched pair (46 vs 47)\"), and Scheme 9 adds that 48 is the carbamate made from alcohol 45. 46 also has a surviving value in Table 4.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": "0.25",
+       "value_after": "0.24",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "E. coli PPAT IC50 (μM)",
+       "note": "Both values survived in Table 4; they are the same within rounding, which matches the authors' \"well tolerated\". Read from Table 4, one of only two tables that survived in this packet."
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "47",
+     "change_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The four are named only as the range 45-48, so which polar substituent each carries is not fixed by this sentence; a second reader could decline to record the three for which no individual sentence exists.",
+     "note": "pair_basis is stated_series: the sentence names 33 as the parent and gives the design reason, but names the products only as the range 45-48. assignment_by_order is deliberately NOT set: rule 8c maps two ORDERED SETS onto each other, and this is one stated parent against a range of four products, so there is no second ordered set to count and nothing was dropped. What the range leaves open is which polar substituent each member carries, which is what the ambiguous flag records. Two of the four are pinned elsewhere anyway: 46 is the alcohol and 47 the ether (\"the alcohol vs ether matched pair (46 vs 47)\"), and Scheme 9 adds that 48 is the carbamate made from alcohol 45. 46 also has a surviving value in Table 4.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Stated only as \"well tolerated\", which is a statement that potency held rather than a direction; Table 3 held the values and is absent. observed_direction is recorded as unchanged on that reading and objective_met as null."
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "48",
+     "change_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The four are named only as the range 45-48, so which polar substituent each carries is not fixed by this sentence; a second reader could decline to record the three for which no individual sentence exists.",
+     "note": "pair_basis is stated_series: the sentence names 33 as the parent and gives the design reason, but names the products only as the range 45-48. assignment_by_order is deliberately NOT set: rule 8c maps two ORDERED SETS onto each other, and this is one stated parent against a range of four products, so there is no second ordered set to count and nothing was dropped. What the range leaves open is which polar substituent each member carries, which is what the ambiguous flag records. Two of the four are pinned elsewhere anyway: 46 is the alcohol and 47 the ether (\"the alcohol vs ether matched pair (46 vs 47)\"), and Scheme 9 adds that 48 is the carbamate made from alcohol 45. 46 also has a surviving value in Table 4.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Stated only as \"well tolerated\", which is a statement that potency held rather than a direction; Table 3 held the values and is absent. observed_direction is recorded as unchanged on that reading and objective_met as null."
+      }
+     ]
+    },
+    {
+     "before": "rac-33",
+     "after": "49",
+     "change_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors are careful to compare the racemic analogues against the racemic parent, which they name \"the parent racemate, rac-33\" -- a matched comparison the packet preserves, since rac-33 is a compound_labels entry in its own right and has its own value in Table 4 (0.76 μM against 33's 0.25 μM, i.e. the single-enantiomer compound is about 3-fold better, as expected for a racemate of an active eutomer).",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Stated as \"showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3)\". Table 3 is absent so no value survives for 49 or 50; rac-33's own 0.76 μM survives in Table 4, but with no value for the product there is no before/after pair to record.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "rac-33",
+     "after": "50",
+     "change_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors are careful to compare the racemic analogues against the racemic parent, which they name \"the parent racemate, rac-33\" -- a matched comparison the packet preserves, since rac-33 is a compound_labels entry in its own right and has its own value in Table 4 (0.76 μM against 33's 0.25 μM, i.e. the single-enantiomer compound is about 3-fold better, as expected for a racemate of an active eutomer).",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Stated as \"showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3)\". Table 3 is absent so no value survives for 49 or 50; rac-33's own 0.76 μM survives in Table 4, but with no value for the product there is no before/after pair to record.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "46",
+     "after": "47",
+     "change_quote": "Similar to the alcohol vs ether matched pair (46 vs 47), terminal methylation of acid 49 and amide 50 led to a >10-fold loss in potency (51−52), perhaps due to size constraints in the vicinity of S39.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The paper calls this one a \"matched pair\" itself. The explanation offered -- size constraints near S39 -- comes after the data and covers all three methylation pairs at once.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "The sentence gives \">10-fold loss in potency\" for the 49->51 and 50->52 pairs and offers this one as the analogy (\"Similar to the alcohol vs ether matched pair (46 vs 47)\"), without attaching a figure to it. 46's own value survives in Table 4 (0.24 μM); 47's was in the absent Table 3. Recorded as a direction only, with no fold_change, because the >10-fold figure belongs to the other two pairs and must not be transferred to this one.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "49",
+     "after": "51",
+     "change_quote": "Similar to the alcohol vs ether matched pair (46 vs 47), terminal methylation of acid 49 and amide 50 led to a >10-fold loss in potency (51−52), perhaps due to size constraints in the vicinity of S39.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Counted both sides: two parents named individually (\"acid 49 and amide 50\") against the two-member range \"(51-52)\". The mapping is corroborated independently by Scheme 9, which identifies each product: \"Ethyl ester 86 provided a convenient precursor for the synthesis of acid 49 by hydrolysis with LiOH; amides 50 and 52 by direct amide formation with ammonia or methylamine, respectively; and methyl ester 51 by transesterification during the amide formation reactions.\" So 51 is the ESTER of acid 49 and 52 is the N-methyl amide of amide 50, which is the order the sentence implies. The scheme footnotes agree: step (g) with ammonia gives 50 and 51, step (h) with methylamine gives 52 and 51.",
+     "note": "The products are named only inside a range, so the assignment rests on order plus Scheme 9; the counts balance 2 against 2.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "fold_change": ">10-fold loss in potency",
+       "fold_change_reference": "compound 49",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). A bound, not a value: recorded verbatim as printed. The authors offer a reason -- \"perhaps due to size constraints in the vicinity of S39\" -- and the hedge is theirs.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "50",
+     "after": "52",
+     "change_quote": "Similar to the alcohol vs ether matched pair (46 vs 47), terminal methylation of acid 49 and amide 50 led to a >10-fold loss in potency (51−52), perhaps due to size constraints in the vicinity of S39.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The X-ray cocrystal structure between 33 and E. coli PPAT suggested that there was an opportunity to explore additional polar interactions with amino acid residues surrounding the stereogenic methyl. Branching oﬀof this methyl group with a number of polar substituents provided a series of optically pure analogs (45−48) that were well tolerated; in the racemic series, both β-amino acid 49 and amide 50 showed an improvement in biochemical potency relative to the parent racemate, rac-33 (Table 3).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Counted both sides: two parents named individually (\"acid 49 and amide 50\") against the two-member range \"(51-52)\". The mapping is corroborated independently by Scheme 9, which identifies each product: \"Ethyl ester 86 provided a convenient precursor for the synthesis of acid 49 by hydrolysis with LiOH; amides 50 and 52 by direct amide formation with ammonia or methylamine, respectively; and methyl ester 51 by transesterification during the amide formation reactions.\" So 51 is the ESTER of acid 49 and 52 is the N-methyl amide of amide 50, which is the order the sentence implies. The scheme footnotes agree: step (g) with ammonia gives 50 and 51, step (h) with methylamine gives 52 and 51.",
+     "note": "The products are named only inside a range, so the assignment rests on order plus Scheme 9; the counts balance 2 against 2.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "fold_change": ">10-fold loss in potency",
+       "fold_change_reference": "compound 50",
+       "source": "prose",
+       "note": "Only a fold-change is given; the absolute values are in a table or figure that is absent from this packet, so value_before and value_after are null and nothing is reconstructed (rule 9c). A bound, not a value: recorded verbatim as printed. The authors offer a reason -- \"perhaps due to size constraints in the vicinity of S39\" -- and the hedge is theirs.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "33",
+     "after": "53",
+     "change_quote": "In addition, 53 also exhibited signiﬁcantly improved solubility relative to descyano analog 33 (>300 μg/mL vs 68 μg/mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Fortunately, a breakthrough was identiﬁed in the form of nitrile analog 53, which engaged in the desired interaction with S39 without increasing the hydrogen bond donor count for the inhibitor (Figure 12).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The paper's first lead compound. The parent is fixed by the authors' own name for it -- \"descyano analog 33\" -- which is the clearest possible statement that 53 is 33 plus the new group. The design reason is explicit and is a property argument as much as a potency one: reach S39 WITHOUT adding a hydrogen-bond donor, the donor count being the thing that had to be contained for permeability. Every one of this pair's four outcomes survives in the packet, which makes it the best-documented pair in the paper -- and the reason is that all four happen to be quoted in the running prose or to sit in Table 5.",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": "0.25",
+       "value_after": "0.037",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "E. coli PPAT IC50 (μM)",
+       "note": "Both values survived in Table 5. Read from Table 5, one of only two tables that survived in this packet.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "aqueous solubility",
+       "value_before": "68",
+       "value_after": ">300",
+       "units": "μg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Quoted directly: \"significantly improved solubility relative to descyano analog 33 (>300 μg/mL vs 68 μg/mL)\". The after value is a bound, recorded as printed."
+      },
+      {
+       "endpoint": "MIC against efflux-deficient E. coli dtolC",
+       "value_before": null,
+       "value_after": "16",
+       "units": "μg/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "53 \"was the first analog in the triazolopyrimidinone series to demonstrate cellular activity with an MIC of 16 μg/mL\", so 33 and every earlier triazolopyrimidinone had none. value_before is left null rather than written as a bound, because the paper gives no top concentration tested for 33."
+      },
+      {
+       "endpoint": "S. aureus PPAT inhibition, IC50 (selectivity counter-screen)",
+       "value_before": null,
+       "value_after": ">500",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "NOTE THE DIRECTION: this is the Gram-positive counter-screen the paper declared it would run, so a HIGH IC50 is the success and desired_direction is increase, the opposite of its sense on the two target enzymes (rule 9c). Only a bound is given and only for 53, so observed_direction is recorded as unchanged -- nothing was observed to move -- and the success is the authors' own reading (\"excellent selectivity\")."
+      }
+     ]
+    },
+    {
+     "before": "53",
+     "after": "54",
+     "change_quote": "To test our earlier hypothesis regarding the relative merits of the more polar triazolopyrimidinone core and the potential for translation of new SAR discoveries to other scaﬀolds, we synthesized a 4-azabenzimidazole analog bearing the cyanomethyl benzylamine (54). ... Consistent with the observations from Table 2, the E. coli and P. aeruginosa PPAT biochemical potencies for lead compounds 53 and 54 were comparable (54 was not tested against S. aureus PPAT); however, 54 showed improved cellular activity with an MIC of 4 μg/mL against E. coli",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "From the preceding fragment hit optimization, compounds 33 and 41 emerged as promising leads. We selected triazolopyrimidinone 33 for further optimization primarily due to its greater polarity (LogD7.4 1.1 vs 3.3), which we anticipated would facilitate the discovery of advanced inhibitors with the physicochemical properties expected to be required for wild-type Gram-negative permeability.34 If this hypothesis turned out to be ﬂawed, there would likely be some SAR learnings that could then be applied to the 4-azabenzimidazole scaﬀold.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The naming is split across two adjacent sentences -- the first names 54 and the change, the second names 53 and 54 together -- rather than one sentence carrying both compounds and the change, so a stricter reader would record this as stated_series rather than explicit. It could also be recorded as 41 -> 54, since 54 carries 41's core, which would make it a cross-over of ep6 and ep8 rather than a core swap on 53.",
+     "note": "This pair is the deliberate test of the ep7 decision, and the authors say so in the quote: it exists to check whether SAR found on the more polar core transfers to the other one. It does -- the biochemical potencies are comparable -- and the azabenzimidazole is actually 4-fold better in cells, so the hypothesis that justified choosing 33 over 41 was half wrong on the endpoint that mattered. Both compounds then fail the real bar: \"Neither compound was active against wild-type E. coli.\"",
+     "outcomes": [
+      {
+       "endpoint": "E. coli PPAT inhibition, IC50",
+       "value_before": "0.037",
+       "value_after": "0.056",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "E. coli PPAT IC50 (μM)",
+       "note": "Both values survived in Table 5. The authors call the potencies \"comparable\", so objective_met is null despite the small rise. Read from Table 5, one of only two tables that survived in this packet."
+      },
+      {
+       "endpoint": "MIC against efflux-deficient E. coli dtolC",
+       "value_before": "16",
+       "value_after": "4",
+       "units": "μg/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Both values are in the running prose. This is the one endpoint on which the core that was NOT selected in ep7 wins."
+      },
+      {
+       "endpoint": "MIC against wild-type E. coli",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "\"Neither compound was active against wild-type E. coli.\" The programme's actual bar, failed by both leads; no concentration is given on either side. Recorded as a failed outcome with null values rather than omitted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_105774__ep9",
+   "objective": {
+    "text": "Establish whether these inhibitors compete with the enzyme's own substrate at the site they were shown to occupy.",
+    "quote": "The ability of the triazolopyrimidinones to interact with the pantetheine site of E. coli PPAT and inhibit enzymatic activity prompted us to brieﬂy explore the mechanism of inhibition. We expected the inhibitory activity of these compounds to be sensitive to an increase in the concentration of 4′-phosphopantetheine employed in the biochemical assay, and this was indeed the case."
+   },
+   "hypothesis": {
+    "text": "If the compounds bind the substrate site, raising the substrate concentration in the assay should shift their apparent potency.",
+    "quote": "The ability of the triazolopyrimidinones to interact with the pantetheine site of E. coli PPAT and inhibit enzymatic activity prompted us to brieﬂy explore the mechanism of inhibition. We expected the inhibitory activity of these compounds to be sensitive to an increase in the concentration of 4′-phosphopantetheine employed in the biochemical assay, and this was indeed the case.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Re-run the biochemical assay at ten times the substrate concentration and compare.",
+    "quote": "With a 10-fold increase in 4′-phosphopantetheine, a shift in potency was observed for all 15 triazolopyrimidinone analogs that were evaluated; the data for compounds disclosed here are shown in Table 4. While not a rigorous kinetic analysis of enzyme inhibition, these data support the characterization of the triazolopyrimidinones as inhibitors competitive with 4′-phosphopantetheine.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "The ability of the triazolopyrimidinones to interact with the pantetheine site of E. coli PPAT and inhibit enzymatic activity prompted us to brieﬂy explore the mechanism of inhibition. We expected the inhibitory activity of these compounds to be sensitive to an increase in the concentration of 4′-phosphopantetheine employed in the biochemical assay, and this was indeed the case.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "No molecule was changed: the variable is the ASSAY, not the compound. The same four compounds were run at 1x and 10x substrate and the shift was read off, so there is no parent, no product and no pair. Recorded because it is a clean stated hypothesis with a stated test and the authors bound their own claim (\"While not a rigorous kinetic analysis of enzyme inhibition, these data support the characterization of ... inhibitors competitive with 4′-phosphopantetheine\"), which rule 9f requires be kept at that strength.",
+   "note": "Table 4, which carries this experiment, is one of only two tables that survived in this packet. Its fold shifts are 32: 5.7, 33: 3.7, rac-33: 4.2, 46: 1.8. Note the denominator: the authors say the shift was seen for \"all 15 triazolopyrimidinone analogs that were evaluated\" but Table 4 shows only the 4 disclosed here, so 15 is the experiment's size and 4 is what is visible.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "QUOTE CONVENTION: every quote was extracted mechanically from paper_text, so the micro sign, the Greek alpha and beta, the Angstrom sign, the degree sign, the prime in 4′-phosphopantetheine and this PDF's fi/ff/ffl ligatures are preserved exactly as printed; only line breaks were closed up. Nothing was repaired.\nPACKET DEFECT: TABLES 1, 2 AND 3 ARE ALL ABSENT. Those three are the paper's SAR tables -- Table 1 \"Biochemical Data of 4-Hydroxybenzimidazole Compounds 5 and 18-29\", Table 2 \"Biochemical Data of Triazolopyrimidinones and Heterocyclic Core Replacements 33-44\", Table 3 \"Biochemical Data of Triazolopyrimidinones 45-53\" -- and between them they hold the E. coli and P. aeruginosa PPAT IC50, LE/LipE and MIC for every compound in this paper. Their captions survive in paper_text; their rows do not. The six objects in `tables` are: three page-prose fragments, Table 4 (1x/10x 4'-phosphopantetheine, 4 rows) and two copies of Table 5 (SPR, 4 rows). Only Tables 4 and 5 survived, so numeric values exist for 21, 32, 33, rac-33, 46, 53 and 54 and for nothing else. Everything else is a fold-change or an isolated figure quoted in the running prose, recorded per rule 9c in `fold_change` with value_before/value_after left null and nothing reconstructed. Figures 3, 4, 8, 9 and 13 also carry inhibition data as images and are not reconstructed either (rule 4b).\nWHAT THE MISSING TABLES COST, COUNTED. Of the 41 pairs recorded, only 5 carry a before-and-after pair of absolute values (32->33 and 33->46 from Table 4, 33->53 and 53->54 from Table 5, and the MIC pair 20->21, which survives only because both MICs happen to be quoted in the running prose). 10 carry a fold-change with both values null, per rule 9c. The remaining 26 carry a direction and nothing else, because the authors stated the direction in words -- \"clearly less active\", \"recaptured most of the lost potency\", \"essentially inactive\", \"well tolerated\" -- and put the number in a table that is gone. A further 3 pairs, for compounds 25, 26 and 27, were NOT recorded at all: they are the only compounds in the paper with balanced or inverted species selectivity, which is the property their whole episode (ep4) exists to fix, and rule 4e row 4 forbids manufacturing the parent that Table 1 was the only thing able to supply. That is the single clearest instance in my six papers of a packet defect costing recordable pairs.\nLABEL DEFECT: compound_labels supplies \"R-Me-31\" and \"S-Me-31\", and NEITHER STRING APPEARS ANYWHERE IN paper_text. The paper writes \"the S-methyl analog of 31\" and \"the alpha-methyl analog\" in the prose -- with \"(structures not shown)\" -- and \"R-31\" and \"S-31\" exactly once each, in the Experimental section's list of which compounds were run in replicate. Both pairs built on those labels are recorded (they are the enantiomer control that carries the paper's conformational argument, and their two IC50 values, 120 and 6.4 μM, are printed in the prose), but an extractor who searched the text for the supplied label would conclude the compounds do not exist. The checker accepts them because they are compound_labels entries; nothing else would have.\nFLAGS: the packet carries exactly one, an `ambiguous_molarity_mM` on \"solubilized at 50 mM in DMSO-d6\" in the fragment-screening description. That is a DMSO stock concentration, where millimolar is correct, and the packet has 56 intact micro signs, so rule 9c-bis does not apply and nothing is marked unit_suspect. No en-dash-as-e and no control-byte damage: of my six papers this is the cleanest text and the worst-hit tables, which is worth noting because the flag set says nothing about table loss.\nTEN EPISODES, THREE OF THEM WITH NO PAIRS. ep0, ep1, ep2, ep3, ep5, ep6 and ep8 are the seven design threads; ep4 (the E. coli / P. aeruginosa selectivity divergence), ep7 (choosing between the two leads on polarity) and ep9 (the competition experiment) carry reasoning but no recordable change -- ep4 because the parent is unnamed, ep7 because it is a selection between two existing compounds, ep9 because the variable is the assay and not the molecule. This paper is unusually rich in prospective reasoning: the authors state a hypothesis BEFORE the result in ep0, ep1, ep3, ep5, ep6, ep7, ep8 and ep9, twice record that the result exceeded or contradicted what they expected (32->33, and 54 beating 53 in cells after 33 was chosen over 41), and once build a deliberate negative control (37->38) whose purpose was to fail. That is the opposite of the retrospective pattern in the other papers in my packet, and it is worth noting that the difference tracks the presence of X-ray structures and a computed ranking, not the journal or the year.\nLABELS THAT ARE NOT SERIES MEMBERS: 1, 2 and 3 are literature compounds (1 a peptidic inhibitor reported previously, 2 and 3 the AstraZeneca cycloalkylpyrimidines), described in the Introduction and drawn in Figure 2; none is a pair member here, and no pair is directed from them even though 1 is the subject of the residue-swap experiment quoted in ep4. \"N-pentylpantothenamide\" is a literature substrate mimic with its own MICs, used in ep3 as the comparator 29 failed against, and is likewise not a pair member. Compounds 7 and 30 are validated fragments used as sources of design information (the halogen in ep0, the binding mode in ep5) but never as parents. Compounds 55-87 are synthetic intermediates from the Schemes and are not in compound_labels; two of them, 86 and 87, carry the mapping evidence for the 49->51 and 50->52 pairs.\nA COMPANION PAPER EXISTS and is cited repeatedly as reference 26 (\"the accompanying manuscript on our lead optimization campaign\"). Several threads here are explicitly continued there -- notably whether an amine at C7 further raises the acceptor strength of the azolopyridine cores -- so some reasoning in this paper has its outcome in a document this packet does not contain."
+}

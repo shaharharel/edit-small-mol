@@ -1,0 +1,1672 @@
+{
+ "paper": "doc_83963",
+ "episodes": [
+  {
+   "episode_id": "doc_83963__ep0",
+   "objective": {
+    "text": "Obtain PARP-1 inhibitors that are structurally novel relative to the authors' two earlier scaffolds and more potent than them, aimed at the NAD+ binding site of the enzyme.",
+    "quote": "With the aims of structural novelty\nand improved potency of these scaﬀolds, we designed the\npreviously unexplored pharmacophores 2,3-dihydrobenzofuran-\n7-carboxamide (DHBF-7-carboxamide) and 2,3-dihydrobenzo-\nfuran-3(2H)-one-7-carboxamide (DHBF-3-one-7-carboxamide)\nthat are targeted to the NAD+ binding site of PARP-1."
+   },
+   "hypothesis": {
+    "text": "The clinical candidates gained potency by restricting the conformation of the carboxamide, either through an intramolecular hydrogen bond or by locking the amide into a ring; a core that can form such an intramolecular hydrogen bond, giving a 6:5:6 pseudotricyclic ring system, should gain potency in the same way.",
+    "quote": "Optimization eﬀorts that gave rise to these clinical candidates\nimproved potency by restricting the amide conformation of the\ncarboxamide through intramolecular hydrogen bonding ... or by locking the amide into a ring. ... With this guiding\nconcept, we hypothesized that the DHBF-7-carboxamide (3) ... would establish an intramolecular hydrogen bond leading to the\nformation of a 6:5:6 pseudotricyclic ring system with improved\npotency.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "ILC is introduced only as a reference standard in Table 1 ('Indazole lead compound (ILC) reported in ref 21 ... included as reference standards for comparative purposes'), and the authors never say in one place that 3 was derived from it; a second reader would exclude this pair under rule 4e's fifth row and record the episode with no directed pair at all.",
+   "note": "basis is 'model': the design rests on the literature pharmacophore plus XP-Glide docking of 3 into PARP-1 (PDB 4L6S), not on a structure of 3 itself -- the cocrystal structures came later and are recorded in ep4 and ep7. The installed cores are named only in the quotes, per rule 1. The link between ILC and 3 is marked `inferred` because I, not the paper, joined the prose's 'these scaffolds' to the label ILC in Table 1's footnote.",
+   "pair_changes": [
+    {
+     "before": "ILC",
+     "after": "3",
+     "change_quote": "Optimization eﬀorts that gave rise to these clinical candidates\nimproved potency by restricting the amide conformation of the\ncarboxamide through intramolecular hydrogen bonding ... or by locking the amide into a ring. ... With this guiding\nconcept, we hypothesized that the DHBF-7-carboxamide (3) ... would establish an intramolecular hydrogen bond leading to the\nformation of a 6:5:6 pseudotricyclic ring system with improved\npotency.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "inferred",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "6.80",
+       "value_after": "9.45",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 6.80 (+-0.57) -> 9.45 (+-0.25). The stated aim was IMPROVED potency over the earlier scaffolds; against the indazole lead compound the new core is in fact 1.4-fold weaker (6.80 -> 9.45 uM). The authors never draw this comparison, which is why objective_met_basis is annotator_judgement."
+      }
+     ],
+     "table_ref": "Table 1, rows for ILC and 3",
+     "relationship_type": "sar_comparison",
+     "decision_type": "property_optimization",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "ambiguous": true,
+     "alternative": "ILC may be only a benchmark rather than the design parent of 3, in which case this pair should not exist.",
+     "note": "ILC is the authors' own earlier indazole lead ('Previously, we reported N-1 substituted indazole-3-carboxamide ... derivatives as PARP-1 inhibitors'), and the stated objective is to improve on 'these scaffolds', so it is the compound whose properties motivated the work. It is recorded here because that is the only parent the label set can supply: the actual synthetic precursors 1 and 2 are not design parents (rule 9b), and 1 is not in the label set at all."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors conclude from these results that the active-site region around the 5-position of the core is sterically restricted. This is read off the data, not stated beforehand.",
+    "quote": "Collectively, this indicates that the\nactive site region around the 5-position of the DHBF scaﬀold\nbears steric restrictions (e.g., compounds 13a vs 13b, Table 1).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Make the first derivatives at the one position of the core that was synthetically accessible.",
+    "quote": "Initially, we synthesized\nderivatives of 3 modiﬁed at the synthetically feasible 5-position.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The only stated reason for this round is synthetic accessibility -- 'the synthetically feasible 5-position' -- which is recorded as the strategy and as decision_type=synthetic_feasibility; no property objective is stated for it, so `objective` is null. Six compounds, all inactive; every outcome is a failure and all six are recorded, per rule 9.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "4",
+     "change_quote": "Substitution with bromo, nitro, and amino at the 5-position of\n3 yielded compounds 4, 5, and 6, which were concluded to be\ninactive with IC50 values above 25 μM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "9.45",
+       "value_after": ">25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 9.45 (+-0.25) -> >25 (+-None)."
+      }
+     ],
+     "intent_pair_link_quote": "Initially, we synthesized\nderivatives of 3 modiﬁed at the synthetically feasible 5-position.",
+     "table_ref": "Table 1, rows for 3 and 4 (column R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's R1 column closes the mapping in the printed order: 4 carries -Br, 5 carries -NO2 and 6 carries -NH2, matching 'bromo, nitro, and amino'. Both sides of the list are three members long.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "synthetic_feasibility",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "3",
+     "after": "5",
+     "change_quote": "Substitution with bromo, nitro, and amino at the 5-position of\n3 yielded compounds 4, 5, and 6, which were concluded to be\ninactive with IC50 values above 25 μM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "9.45",
+       "value_after": ">25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 9.45 (+-0.25) -> >25 (+-None)."
+      }
+     ],
+     "intent_pair_link_quote": "Initially, we synthesized\nderivatives of 3 modiﬁed at the synthetically feasible 5-position.",
+     "table_ref": "Table 1, rows for 3 and 5 (column R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's R1 column closes the mapping in the printed order: 4 carries -Br, 5 carries -NO2 and 6 carries -NH2, matching 'bromo, nitro, and amino'. Both sides of the list are three members long.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "synthetic_feasibility",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "3",
+     "after": "6",
+     "change_quote": "Substitution with bromo, nitro, and amino at the 5-position of\n3 yielded compounds 4, 5, and 6, which were concluded to be\ninactive with IC50 values above 25 μM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "9.45",
+       "value_after": ">25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 9.45 (+-0.25) -> >25 (+-None)."
+      }
+     ],
+     "intent_pair_link_quote": "Initially, we synthesized\nderivatives of 3 modiﬁed at the synthetically feasible 5-position.",
+     "table_ref": "Table 1, rows for 3 and 6 (column R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's R1 column closes the mapping in the printed order: 4 carries -Br, 5 carries -NO2 and 6 carries -NH2, matching 'bromo, nitro, and amino'. Both sides of the list are three members long.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "synthetic_feasibility",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "rac-13a",
+     "after": "13b",
+     "change_quote": "The 5-methyl, 5-nitro,\nand 5-amino derivatives (compounds 13b, 14, and 15,\nrespectively) proved to be inactive, similar to the earlier series\nof compounds (4, 5, and 6).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": ">25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> >25 (+-None)."
+      }
+     ],
+     "intent_pair_link_quote": "Collectively, this indicates that the\nactive site region around the 5-position of the DHBF scaﬀold\nbears steric restrictions (e.g., compounds 13a vs 13b, Table 1).",
+     "table_ref": "Table 1, rows for rac-13a and 13b (column R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's R1 column again closes it: 13b carries -CH3, 14 carries -NO2 and 15 carries -NH2, matching '5-methyl, 5-nitro, and 5-amino'. Both sides of the list are three members long. (No Experimental-section IUPAC name could be used as the second check, because this packet's Experimental section is present but these three compounds' entries could not be matched to the substituent order independently of the table.)",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The parent is recorded as rac-13a, the racemate, because 13b, 14 and 15 are themselves tabulated without a stereochemical prefix and the paper writes the parent as bare '13a' here; compound_labels holds 'rac-13a', '(R)-(-)-13a' and '(S)-(+)-13a' but no bare '13a' (it is in compound_labels_mined)."
+    },
+    {
+     "before": "rac-13a",
+     "after": "14",
+     "change_quote": "The 5-methyl, 5-nitro,\nand 5-amino derivatives (compounds 13b, 14, and 15,\nrespectively) proved to be inactive, similar to the earlier series\nof compounds (4, 5, and 6).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": ">25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> >25 (+-None)."
+      }
+     ],
+     "intent_pair_link_quote": "Collectively, this indicates that the\nactive site region around the 5-position of the DHBF scaﬀold\nbears steric restrictions (e.g., compounds 13a vs 13b, Table 1).",
+     "table_ref": "Table 1, rows for rac-13a and 14 (column R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's R1 column again closes it: 13b carries -CH3, 14 carries -NO2 and 15 carries -NH2, matching '5-methyl, 5-nitro, and 5-amino'. Both sides of the list are three members long. (No Experimental-section IUPAC name could be used as the second check, because this packet's Experimental section is present but these three compounds' entries could not be matched to the substituent order independently of the table.)",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The parent is recorded as rac-13a, the racemate, because 13b, 14 and 15 are themselves tabulated without a stereochemical prefix and the paper writes the parent as bare '13a' here; compound_labels holds 'rac-13a', '(R)-(-)-13a' and '(S)-(+)-13a' but no bare '13a' (it is in compound_labels_mined)."
+    },
+    {
+     "before": "rac-13a",
+     "after": "15",
+     "change_quote": "The 5-methyl, 5-nitro,\nand 5-amino derivatives (compounds 13b, 14, and 15,\nrespectively) proved to be inactive, similar to the earlier series\nof compounds (4, 5, and 6).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": ">25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> >25 (+-None)."
+      }
+     ],
+     "intent_pair_link_quote": "Collectively, this indicates that the\nactive site region around the 5-position of the DHBF scaﬀold\nbears steric restrictions (e.g., compounds 13a vs 13b, Table 1).",
+     "table_ref": "Table 1, rows for rac-13a and 15 (column R1)",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table 1's R1 column again closes it: 13b carries -CH3, 14 carries -NO2 and 15 carries -NH2, matching '5-methyl, 5-nitro, and 5-amino'. Both sides of the list are three members long. (No Experimental-section IUPAC name could be used as the second check, because this packet's Experimental section is present but these three compounds' entries could not be matched to the substituent order independently of the table.)",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The parent is recorded as rac-13a, the racemate, because 13b, 14 and 15 are themselves tabulated without a stereochemical prefix and the paper writes the parent as bare '13a' here; compound_labels holds 'rac-13a', '(R)-(-)-13a' and '(S)-(+)-13a' but no bare '13a' (it is in compound_labels_mined)."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Small substituents are well tolerated at the position equivalent to the 5-position in related carboxamide scaffolds, and adding one there gave 2- to 3-fold improvements in activity in those scaffolds, so a small substituent at the 5-position of this core should improve activity as well -- despite larger substituents at that position being inactive.",
+    "quote": "Examination of previous X-ray crystallography data revealed\nthat small substituents, e.g., ﬂuoro, are well tolerated at the 6-\nposition (5-position equivalent in the DHBF scaﬀold) of the\nbenzimidazole-4-carboxamide scaﬀold. ... Similarly, addition of a\nﬂuoro group at the 5-position of 2H-indazole-7-carboxamide ... and at the 8-position of 1,3,4,5-tetrahydrobenzonaphthyridin-6-\none ... (analogous to the 5-position in the DHBF scaﬀold)\nshowed 2- to 3-fold improvement in activity.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A clean prospective decision taken from OTHER scaffolds' crystallographic data, so hypothesis_role is prior_knowledge_applied and basis is experimental_structure (the structures are real, they are just not of this series). source_remove stays firsthand: the authors are describing their own decision, even though the evidence for it is other groups'. The identity of the small substituent is kept out of the text per rule 1 and carried in the quotes. The authors confirm the prediction in their own words: 'As expected from the previous finding, the 5-fluoro derivative 20 ... was found to be ~5-fold more potent than our initial lead 3'.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "20",
+     "change_quote": "To obtain the 5-\nﬂuoro substituted derivative of compound 3 (5-ﬂuoro-DHBF-\n7-carboxamide, compound 20), we developed a new synthetic\nroute (Scheme 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "9.45",
+       "value_after": "2.12",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 9.45 (+-0.25) -> 2.12 (+-0.37). Author statement: 20 'was found to be ~5-fold more potent than our initial lead 3'."
+      }
+     ],
+     "intent_pair_link_quote": "Examination of previous X-ray crystallography data revealed\nthat small substituents, e.g., ﬂuoro, are well tolerated at the 6-\nposition (5-position equivalent in the DHBF scaﬀold) of the\nbenzimidazole-4-carboxamide scaﬀold. ... Similarly, addition of a\nﬂuoro group at the 5-position of 2H-indazole-7-carboxamide ... and at the 8-position of 1,3,4,5-tetrahydrobenzonaphthyridin-6-\none ... (analogous to the 5-position in the DHBF scaﬀold)\nshowed 2- to 3-fold improvement in activity.",
+     "table_ref": "Table 1, rows for 3 and 20 (column R1)",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "rac-13a",
+     "after": "rac-13c",
+     "change_quote": "To examine the\neﬀect of the 5-ﬂuoro substitution on 2-methyl-DHBF-7-\ncarboxamide (13a), we synthesized rac-13c",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": "2.45",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> 2.45 (+-0.65). Author statement: rac-13c was '4-fold more potent than 13a' (10.44/2.45 = 4.3, so the comparator is the racemate)."
+      }
+     ],
+     "intent_pair_link_quote": "To examine the\neﬀect of the 5-ﬂuoro substitution on 2-methyl-DHBF-7-\ncarboxamide (13a), we synthesized rac-13c",
+     "table_ref": "Table 1, rows for rac-13a and rac-13c (column R1)",
+     "mechanism_quote": "The electron deﬁcit phenyl ring of compound\n(−)-13c (contributed to by the electronegative nature of the\nﬂuorine group) was predicted to generate a stronger π−π\nstacking interaction with the phenyl ring of Tyr907 compared\nto the unsubstituted analogue 13a",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The mechanism_quote is the authors' prediction about the stacking interaction; it is attached here rather than at the episode level because it is specific to this pair's substituent."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep3",
+   "objective": {
+    "text": "Measure the PARP-1 inhibitory activity of each pure enantiomer at the 2-position, separately from the racemate.",
+    "quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers."
+   },
+   "hypothesis": {
+    "text": "The two enantiomers bind differently in the active site, so one of them is presumed to be the more potent of the pair.",
+    "quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "isolation_or_resolution",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "objective_met is null on all six pairs: the decision was to MEASURE the difference between enantiomers, so an IC50 moving either way satisfies it and reading a loss as a failure would misstate the decision. These pairs are rule 1b's degree-of-freedom collapse -- with one stereocentre, 'resolve the racemate' fixes both products completely -- and are left for downstream filtering as rule 1b directs. The objective and the hypothesis share a quote because the authors state both in one two-sentence passage; the hypothesis is the presumption that the two differ, the objective is the measurement.",
+   "pair_changes": [
+    {
+     "before": "rac-13a",
+     "after": "(R)-(-)-13a",
+     "change_quote": "The rac-13a was\nresolved into pure enantiomers by preparative chiral\nchromatography ... Both\n(R)-(−) and (S)-(+) isomers of 13a exhibited comparable IC50\n\nvalues (6.34 and 8.44 μM, respectively).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": "6.34",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> 6.34 (+-1.08)."
+      }
+     ],
+     "intent_pair_link_quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+     "table_ref": "Table 1, rows for rac-13a and (R)-(-)-13a (identical R1, R2, R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The absolute configuration is not assigned by order: the authors determined it directly, from the X-ray structure of the (-)-enantiomer of 12a as its salt with (S)-(-)-alpha-methylbenzylamine -- 'it was revealed that the (-)-enantiomer bears the R-configuration ... On the basis of this finding, the (+)-enantiomer was assigned as the S-enantiomer'. Table 1 then carries (-)-13a at 6.34 and (+)-13a at 8.44 uM, matching the respectively-list's order.",
+     "ambiguous": false
+    },
+    {
+     "before": "rac-13a",
+     "after": "(S)-(+)-13a",
+     "change_quote": "The rac-13a was\nresolved into pure enantiomers by preparative chiral\nchromatography ... Both\n(R)-(−) and (S)-(+) isomers of 13a exhibited comparable IC50\n\nvalues (6.34 and 8.44 μM, respectively).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": "8.44",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> 8.44 (+-1.05)."
+      }
+     ],
+     "intent_pair_link_quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+     "table_ref": "Table 1, rows for rac-13a and (S)-(+)-13a (identical R1, R2, R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The absolute configuration is not assigned by order: the authors determined it directly, from the X-ray structure of the (-)-enantiomer of 12a as its salt with (S)-(-)-alpha-methylbenzylamine -- 'it was revealed that the (-)-enantiomer bears the R-configuration ... On the basis of this finding, the (+)-enantiomer was assigned as the S-enantiomer'. Table 1 then carries (-)-13a at 6.34 and (+)-13a at 8.44 uM, matching the respectively-list's order.",
+     "ambiguous": false
+    },
+    {
+     "before": "rac-13c",
+     "after": "(-)-13c",
+     "change_quote": "The compound\nrac-13c was resolved and enantiomers were evaluated in vitro\nfor PARP-1 inhibition.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "2.45",
+       "value_after": "1.53",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 2.45 (+-0.65) -> 1.53 (+-0.12)."
+      }
+     ],
+     "intent_pair_link_quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+     "table_ref": "Table 1, rows for rac-13c and (-)-13c (identical R1, R2, R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "rac-13c",
+     "after": "(+)-13c",
+     "change_quote": "The compound\nrac-13c was resolved and enantiomers were evaluated in vitro\nfor PARP-1 inhibition.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "2.45",
+       "value_after": "3.62",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 2.45 (+-0.65) -> 3.62 (+-0.76)."
+      }
+     ],
+     "intent_pair_link_quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+     "table_ref": "Table 1, rows for rac-13c and (+)-13c (identical R1, R2, R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "rac-28",
+     "after": "28, enantiomer-1",
+     "change_quote": "Chiral resolution of this racemate yielded individual enan-\ntiomers (compounds 281 and 282) that were discriminated by\nenzymatic activity as evident from their respective IC50 values\nof 2.43 and 5.33 μM (Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "4.65",
+       "value_after": "2.43",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 4.65 (+-0.25) -> 2.43 (+-0.42)."
+      }
+     ],
+     "intent_pair_link_quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+     "table_ref": "Table 1, rows for rac-28 and 28, enantiomer-1 (identical R1, R2, R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing beyond the printed order and Table 1's own rows: Table 1 lists '281 a ... 2.43 +- 0.42' and '282 ... 5.33 +- 0.16' in the same order as the sentence's '2.43 and 5.33 uM', so the two agree, but no configuration was assigned for either enantiomer of 28 and there is no independent check.",
+     "ambiguous": false,
+     "note": "LABEL-FORM MISMATCH, recorded rather than silently resolved: the paper prints these as subscripted 28_1 and 28_2, paper_text renders them '281 a' and '282', and compound_labels holds them as '28, enantiomer-1' and '28, enantiomer-2'. compound_labels_mined additionally contains '282', which is the SAME token as the paper's 28_2 and not a compound numbered 282. I mapped enantiomer-1 to the first-listed (2.43 uM) and enantiomer-2 to the second (5.33 uM); nothing in the packet states that correspondence."
+    },
+    {
+     "before": "rac-28",
+     "after": "28, enantiomer-2",
+     "change_quote": "Chiral resolution of this racemate yielded individual enan-\ntiomers (compounds 281 and 282) that were discriminated by\nenzymatic activity as evident from their respective IC50 values\nof 2.43 and 5.33 μM (Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "4.65",
+       "value_after": "5.33",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 4.65 (+-0.25) -> 5.33 (+-0.16)."
+      }
+     ],
+     "intent_pair_link_quote": "Since the enantiomers bind diﬀerently within the active site,\none of the enantiomers is presumed to be more potent when\ncompared to the other. Therefore, we decided to resolve the 2-\nposition enantiomers resulted during the construction of\nDHBF ring and evaluate the activity of the pure enantiomers.",
+     "table_ref": "Table 1, rows for rac-28 and 28, enantiomer-2 (identical R1, R2, R3)",
+     "relationship_type": "isolation_or_resolution",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "As for enantiomer-1: only the agreement between the sentence's order and Table 1's row order. No configuration was assigned, and compound_labels' 'enantiomer-1'/'enantiomer-2' are assumed to correspond to the paper's subscripted 28_1 and 28_2 in that order.",
+     "ambiguous": false,
+     "note": "LABEL-FORM MISMATCH, recorded rather than silently resolved: the paper prints these as subscripted 28_1 and 28_2, paper_text renders them '281 a' and '282', and compound_labels holds them as '28, enantiomer-1' and '28, enantiomer-2'. compound_labels_mined additionally contains '282', which is the SAME token as the paper's 28_2 and not a compound numbered 282. I mapped enantiomer-1 to the first-listed (2.43 uM) and enantiomer-2 to the second (5.33 uM); nothing in the packet states that correspondence."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "In the cocrystal structure the 4-position of the bound inhibitor sits close to the gamma-carboxylate of Glu988, so a group at that position able to make an electrostatic interaction with that carboxylate should pick one up.",
+    "quote": "From this structure it appeared the 4-\nposition of (−)-13c was in proximity to the γ-carboxylate group\nof Glu988 (an essential residue involved in PAR synthesis).\nTherefore, we chose to synthesize the 4-amino derivative rac-28\nto capture electrostatic interactions with the carboxylate group\nof Glu988.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Structure-driven and explicitly prospective ('Therefore, we chose to synthesize ... to capture electrostatic interactions'). Note the structure used is of (-)-13c while the derivative is built on rac-13a: 28 carries R1=-H and R2=-CH3 like 13a, not the 5-fluoro of 13c, and the authors compare it to rac-13a, so that is the parent recorded.",
+   "pair_changes": [
+    {
+     "before": "rac-13a",
+     "after": "rac-28",
+     "change_quote": "From this structure it appeared the 4-\nposition of (−)-13c was in proximity to the γ-carboxylate group\nof Glu988 (an essential residue involved in PAR synthesis).\nTherefore, we chose to synthesize the 4-amino derivative rac-28\nto capture electrostatic interactions with the carboxylate group\nof Glu988.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "10.44",
+       "value_after": "4.65",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (μM)b",
+       "note": "Reported as mean +- SD: 10.44 (+-0.96) -> 4.65 (+-0.25). Author statement: rac-28 'had a 2-fold increase in inhibition over rac-13a, thus underscoring the positive role of the 4-amino group'."
+      }
+     ],
+     "intent_pair_link_quote": "From this structure it appeared the 4-\nposition of (−)-13c was in proximity to the γ-carboxylate group\nof Glu988 (an essential residue involved in PAR synthesis).\nTherefore, we chose to synthesize the 4-amino derivative rac-28\nto capture electrostatic interactions with the carboxylate group\nof Glu988.",
+     "table_ref": "Table 1, rows for rac-13a and rac-28 (column R3)",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "change_quote names rac-28 but not rac-13a; the comparison sentence that names both ('had a 2-fold increase in inhibition over rac-13a') carries the outcome, which rule 9 keeps out of change_quote, so it is recorded in the outcome note instead. pair_basis is still `explicit` because that second sentence does name both compounds and the change."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep5",
+   "objective": {
+    "text": "Make the 2-position of the core synthetically accessible for elaboration, since substitution there on the original core presented significant synthetic challenges.",
+    "quote": "Since sub-\nstitution at the 2-position of the DHBF scaﬀold presented ... signiﬁcant synthetic challenges, we proposed an alternative\ncore, DHBF-3-one-7-carboxamide (compound 36, IC50 = 16.2\nμM, Table 2), which is analogous to the DHBF-7-carboxamide\nwith a robust synthetic advantage of presenting an electrophilic\n2-position"
+   },
+   "hypothesis": {
+    "text": "The cocrystal structure shows an empty pocket next to the 2-position that could probably accommodate large substitutions, which makes the 2-position the most promising site to elaborate; the 5-position is sterically restricted.",
+    "quote": "Extensive analysis of the substituent eﬀect onto the 2-, 4- and\n5-positions of the DHBF-7-carboxamide core revealed that the\n2-position was the most promising site for various substitutions\nowing to the steric restriction at the 5-position of DHBF-7-\ncarboxamide. ... Cocrystal structure data (Figure 3E) revealed an\nempty pocket adjacent to the 2-position of the DHBF scaﬀold,\nwhich could likely tolerate large substitutions.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The most transferable decision in the paper: the authors knowingly accept a 1.7-fold LOSS of potency (9.45 -> 16.2 uM) to buy synthetic access to the position the structure says matters. decision_type is synthetic_feasibility for that reason, even though the hypothesis behind it is structural.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "36",
+     "change_quote": "Since sub-\nstitution at the 2-position of the DHBF scaﬀold presented ... signiﬁcant synthetic challenges, we proposed an alternative\ncore, DHBF-3-one-7-carboxamide (compound 36, IC50 = 16.2\nμM, Table 2), which is analogous to the DHBF-7-carboxamide\nwith a robust synthetic advantage of presenting an electrophilic\n2-position",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "9.45",
+       "value_after": "16.2",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. objective_met is null, not false: this episode's objective was synthetic access, which an IC50 cannot measure. The potency loss is real and the authors state both numbers, but they never present the change as a potency failure."
+      }
+     ],
+     "intent_pair_link_quote": "Since sub-\nstitution at the 2-position of the DHBF scaﬀold presented ... signiﬁcant synthetic challenges, we proposed an alternative\ncore, DHBF-3-one-7-carboxamide (compound 36, IC50 = 16.2\nμM, Table 2), which is analogous to the DHBF-7-carboxamide\nwith a robust synthetic advantage of presenting an electrophilic\n2-position",
+     "relationship_type": "design_analogue",
+     "decision_type": "synthetic_feasibility",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "pair_basis is stated_series, not explicit: the sentence names 36 and describes the change ('analogous to the DHBF-7-carboxamide with ... an electrophilic 2-position') but refers to the parent by its chemical name rather than by the label 3. 36's IC50 is quoted from the prose because Table 2, which the sentence cites, is absent from the packet."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep6",
+   "objective": {
+    "text": "Establish how much steric bulk the 2-position of the new core will accept.",
+    "quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52)."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": null,
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The authors note a liability of this round that has no endpoint in the packet: 'the added hydrophobicity contributed by these substitutions inevitably increased the magnitude of log P, diminishing the druglike properties of the molecules'. No log P value is reported anywhere in the paper, so it is recorded here rather than as an outcome.",
+   "pair_changes": [
+    {
+     "before": "36",
+     "after": "50",
+     "change_quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "12.02",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. The three IC50 values are given as a 'respectively' list in the prose and Table 2 is absent, so the value-to-compound mapping rests on the printed order; see assignment_by_order."
+      }
+     ],
+     "intent_pair_link_quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52).",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Nothing to check it against. The three compounds are bound to their substituents inline ('phenyl (compound 50), 3-phenoxyphenyl (compound 51), and p-chlorophenyl (compound 52)'), so THAT mapping is explicit; but the three IC50 values arrive as a separate respectively-list and Table 2 is missing from this packet, so there was nothing to check the mapping against except the running prose itself; that is a finding, not a failure to check (rule 8c).",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "36",
+     "after": "51",
+     "change_quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "4.65",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. The three IC50 values are given as a 'respectively' list in the prose and Table 2 is absent, so the value-to-compound mapping rests on the printed order; see assignment_by_order."
+      }
+     ],
+     "intent_pair_link_quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52).",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Nothing to check it against. The three compounds are bound to their substituents inline ('phenyl (compound 50), 3-phenoxyphenyl (compound 51), and p-chlorophenyl (compound 52)'), so THAT mapping is explicit; but the three IC50 values arrive as a separate respectively-list and Table 2 is missing from this packet, so there was nothing to check the mapping against except the running prose itself; that is a finding, not a failure to check (rule 8c).",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "36",
+     "after": "52",
+     "change_quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "6.09",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. The three IC50 values are given as a 'respectively' list in the prose and Table 2 is absent, so the value-to-compound mapping rests on the printed order; see assignment_by_order."
+      }
+     ],
+     "intent_pair_link_quote": "In order to study the steric compliance at the 2-position of\nthe DHBF-3-one-7-carboxamide scaﬀold, initial compounds\nprobed the active site pocket by substituting hydrophobic\ngroups such as phenyl (compound 50), 3-phenoxyphenyl\n(compound 51), and p-chlorophenyl (compound 52).",
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Nothing to check it against. The three compounds are bound to their substituents inline ('phenyl (compound 50), 3-phenoxyphenyl (compound 51), and p-chlorophenyl (compound 52)'), so THAT mapping is explicit; but the three IC50 values arrive as a separate respectively-list and Table 2 is missing from this packet, so there was nothing to check the mapping against except the running prose itself; that is a finding, not a failure to check (rule 8c).",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep7",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The structure shows the ring carried at the 2-position sitting next to polar side chains (Glu763, Asp766 and Tyr889), which indicated to the authors that polar substituents on that ring could favour inhibition.",
+    "quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Put polar substituents on the ring carried at the 2-position, and vary which position of that ring carries them.",
+    "quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring. ... In order to further\ndelineate the contribution of the hydroxyl group at each\nposition of the benzylidene moiety, we synthesized analogues\nbearing hydroxyl groups at 2′-position (55), 3′-position (56),\nand 4′-position (57).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Structure-driven and prospective ('With this hypothesis, we aimed at synthesizing analogues bearing polar groups'). Three of these nine pairs (55, 60, 61) carry NO numeric outcome at all, because the authors describe them only as 'poor inhibition' and their IC50 values exist solely in the missing Table 2. The authors' own later structural explanation is worth keeping with the episode: 'modification of the 5'-position of the benzylidene ring would cause a steric clash with Tyr889, which is consistent with the complete loss of potency observed with compounds containing a 5'-position modification (60 and 61)' -- that is a post-hoc reading and is not recorded as this episode's hypothesis.",
+   "pair_changes": [
+    {
+     "before": "36",
+     "after": "53",
+     "change_quote": "Compound 53 with a vanillyl (4′-hydroxy-3′ ... methoxyphenyl) group was found to exhibit an IC50 value of\n3.62 μM (Table 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "3.62",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": null
+    },
+    {
+     "before": "36",
+     "after": "54",
+     "change_quote": "The moderate inhibition by compound 54\n(IC50 = 3.30 μM) also suggested that substitutions made onto\nthe 4′-position of the benzylidene ring were well tolerated.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "3.30",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": null
+    },
+    {
+     "before": "36",
+     "after": "55",
+     "change_quote": "In order to further\ndelineate the contribution of the hydroxyl group at each\nposition of the benzylidene moiety, we synthesized analogues\nbearing hydroxyl groups at 2′-position (55), 3′-position (56),\nand 4′-position (57).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "NO OUTCOME COULD BE RECORDED. The authors describe 55 only qualitatively ('poor inhibition'), its IC50 lives solely in Table 2, and Table 2 is absent from this packet. The pair is real and its direction is stated in words; the number is lost."
+    },
+    {
+     "before": "36",
+     "after": "56",
+     "change_quote": "In order to further\ndelineate the contribution of the hydroxyl group at each\nposition of the benzylidene moiety, we synthesized analogues\nbearing hydroxyl groups at 2′-position (55), 3′-position (56),\nand 4′-position (57).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "2.14",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": null
+    },
+    {
+     "before": "36",
+     "after": "57",
+     "change_quote": "In order to further\ndelineate the contribution of the hydroxyl group at each\nposition of the benzylidene moiety, we synthesized analogues\nbearing hydroxyl groups at 2′-position (55), 3′-position (56),\nand 4′-position (57).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "0.813",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": null
+    },
+    {
+     "before": "36",
+     "after": "60",
+     "change_quote": "We also synthesized\ndihydroxy substituted analogues, bearing hydroxyl groups at the\n3′-position and either the 4′- (compound 58) or 5′-position\n(compound 60).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "NO OUTCOME COULD BE RECORDED. The authors describe 60 only qualitatively ('poor inhibition'), its IC50 lives solely in Table 2, and Table 2 is absent from this packet. The pair is real and its direction is stated in words; the number is lost."
+    },
+    {
+     "before": "36",
+     "after": "61",
+     "change_quote": "Interestingly, poor inhibition by compounds 60 and 61\nindicated that neither the 3′-position nor 5′-position was a\nsigniﬁcant substituent position for PARP-1 inhibition.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "NO OUTCOME COULD BE RECORDED. The authors describe 61 only qualitatively ('poor inhibition'), its IC50 lives solely in Table 2, and Table 2 is absent from this packet. The pair is real and its direction is stated in words; the number is lost."
+    },
+    {
+     "before": "36",
+     "after": "58",
+     "change_quote": "Among the dihydroxy analogues (compounds\n58, 59, 60, and 61), compound 58 bearing 3′,4′-dihydroxy\nsubstitution and compound 59 with 2′,4′-dihydroxy groups\ndemonstrated IC50 values of 0.531 and 0.753 μM, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "0.531",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Abstract states the mapping independently of this respectively-list: \"3',4'-dihydroxybenzylidene 58 (IC50 = 0.531 uM)\". That fixes 58 to 0.531 and therefore 59 to 0.753, and it agrees with the printed order. This is the one respectively-list in the paper that could be checked against a second, independent statement.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "36",
+     "after": "59",
+     "change_quote": "Among the dihydroxy analogues (compounds\n58, 59, 60, and 61), compound 58 bearing 3′,4′-dihydroxy\nsubstitution and compound 59 with 2′,4′-dihydroxy groups\ndemonstrated IC50 values of 0.531 and 0.753 μM, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "16.2",
+       "value_after": "0.753",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Abstract states the mapping independently of this respectively-list: \"3',4'-dihydroxybenzylidene 58 (IC50 = 0.531 uM)\". That fixes 58 to 0.531 and therefore 59 to 0.753, and it agrees with the printed order. This is the one respectively-list in the paper that could be checked against a second, independent statement.",
+     "ambiguous": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "57",
+     "after": "54",
+     "change_quote": "In addition,\nmethylation of the 4′-hydroxyl group of compound 57 led to\ncompound 54 which showed 4-fold reduced inhibitory activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.813",
+       "value_after": "3.30",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. Author statement: 54 'showed 4-fold reduced inhibitory activity' relative to 57 (0.813 -> 3.30 uM = 4.1-fold)."
+      }
+     ],
+     "intent_pair_link_quote": "Structural\ndata revealed that the benzylidene ring of the DHBF-3-one-7-\ncarboxamide scaﬀold was located in proximity to polar side\ngroups, namely, Glu763, Asp766, and Tyr889 (Figure 3F). This\nindicated that the polar substituents on the benzylidene ring\ncould in turn favor PARP-1 inhibition. With this hypothesis, we\naimed at synthesizing analogues bearing polar groups on the\nbenzylidene ring.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "A deliberate reverse comparison: masking the group the authors had just shown to matter, and it costs 4-fold."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep8",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The structure shows the 4'-substituent pointing into a vacant hydrophilic pocket lined by Asp766, Asn767, Asp770, Ser864, Asn868 and Arg878, so extending from that position with a basic nitrogen-containing ring should reach into the pocket; the hydroxyl already at that position is a convenient synthetic handle.",
+    "quote": "According to the structural data, the 4′-hydroxyl group of\ncompound 59 was found to point toward the vacant\nhydrophilic pocket formed by the side chains of Asp766,\nAsn767, Asp770, Ser864, Asn868, and Arg878 (Figure 3F).\nWith an intention to extend substitutions into this pocket, we\ndecided to attach a basic nitrogen heterocycle at this position,\nwherein the hydroxyl group would act as a good handle for\nsynthetic feasibility.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Contains the paper's clearest failed prospective hypothesis (64 -> 65) and its clearest success (57 -> 66). The 3'-position control (56 -> 62, 63) is explicitly framed as a test -- 'we wanted to test if the above substituents at the 3'-position ... could also bind favorably to this hydrophilic pocket' -- and is recorded even though its numbers are lost with Table 2.",
+   "pair_changes": [
+    {
+     "before": "57",
+     "after": "64",
+     "change_quote": "we synthesized an\nanalogue bearing piperidine (compound 64) linked to the 4′-\nposition of 57 by an ethyl linker",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.813",
+       "value_after": "0.544",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "According to the structural data, the 4′-hydroxyl group of\ncompound 59 was found to point toward the vacant\nhydrophilic pocket formed by the side chains of Asp766,\nAsn767, Asp770, Ser864, Asn868, and Arg878 (Figure 3F).\nWith an intention to extend substitutions into this pocket, we\ndecided to attach a basic nitrogen heterocycle at this position,\nwherein the hydroxyl group would act as a good handle for\nsynthetic feasibility.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "57",
+     "after": "66",
+     "change_quote": "Alkylating the 4′-\nhydroxyl group of compound 57 with the basic heterocycles\nlinked by a two-carbon spacer generated compounds 64 and 66\nwith signiﬁcantly improved PARP-1 inhibitory activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.813",
+       "value_after": "0.114",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "According to the structural data, the 4′-hydroxyl group of\ncompound 59 was found to point toward the vacant\nhydrophilic pocket formed by the side chains of Asp766,\nAsn767, Asp770, Ser864, Asn868, and Arg878 (Figure 3F).\nWith an intention to extend substitutions into this pocket, we\ndecided to attach a basic nitrogen heterocycle at this position,\nwherein the hydroxyl group would act as a good handle for\nsynthetic feasibility.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "mechanism_quote": "the\nelectron rich N-methylpiperazine ring was observed to be in\nproximity to the side chain of Arg878 based on molecular\ndocking (Figure 4A). Further, the terminal nitrogen atom of\nthe piperazine moiety was predicted to undergo an electrostatic\ninteraction with the side chain carboxyl group of Asp770",
+     "note": "The pair-naming sentence is taken from the Conclusions, which is the only place the authors name 57 and 66 together with the change; the Results discuss 66 only by its own number."
+    },
+    {
+     "before": "64",
+     "after": "65",
+     "change_quote": "Our next strategy was aimed\nat incorporation of an electronegative oxygen atom at the C4-\nposition of the piperidine ring, which involved replacing the\npiperidine ring (64) with a morpholine (65).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.544",
+       "value_after": "2.07",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. Author statement: 'this approach did not lead to the desired result, since compound 65 ... was found to be 4-fold less potent compared to 64'. A stated design hypothesis that failed."
+      }
+     ],
+     "intent_pair_link_quote": "Our next strategy was aimed\nat incorporation of an electronegative oxygen atom at the C4-\nposition of the piperidine ring, which involved replacing the\npiperidine ring (64) with a morpholine (65).",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "56",
+     "after": "62",
+     "change_quote": "This was\nexperimentally veriﬁed by synthesizing analogues bearing a\nmorpholine ring (compound 62) or piperidine ring (compound\n63) linked by an ethyl linker to the 3′-position of compound\n56.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "This was\nexperimentally veriﬁed by synthesizing analogues bearing a\nmorpholine ring (compound 62) or piperidine ring (compound\n63) linked by an ethyl linker to the 3′-position of compound\n56.",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "NO OUTCOME COULD BE RECORDED: the authors report only that 'substitution at the 3'-position was found to be detrimental for PARP-1 inhibition (compounds 62 and 63 vs 64 and 65, respectively)', and the IC50 values of 62 and 63 exist solely in the missing Table 2. The direction is stated in words but no number survives, and rule 9c anchors observed_direction to the number, so the outcome list is empty rather than guessed."
+    },
+    {
+     "before": "56",
+     "after": "63",
+     "change_quote": "This was\nexperimentally veriﬁed by synthesizing analogues bearing a\nmorpholine ring (compound 62) or piperidine ring (compound\n63) linked by an ethyl linker to the 3′-position of compound\n56.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [],
+     "intent_pair_link_quote": "This was\nexperimentally veriﬁed by synthesizing analogues bearing a\nmorpholine ring (compound 62) or piperidine ring (compound\n63) linked by an ethyl linker to the 3′-position of compound\n56.",
+     "relationship_type": "design_analogue",
+     "decision_type": "mechanistic_probe",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "NO OUTCOME COULD BE RECORDED: the authors report only that 'substitution at the 3'-position was found to be detrimental for PARP-1 inhibition (compounds 62 and 63 vs 64 and 65, respectively)', and the IC50 values of 62 and 63 exist solely in the missing Table 2. The direction is stated in words but no number survives, and rule 9c anchors observed_direction to the number, so the outcome list is empty rather than guessed."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep9",
+   "objective": {
+    "text": "Establish what the linker between the ring at the 2-position and the terminal basic ring contributes, and reach further into the hydrophilic pocket.",
+    "quote": "In an attempt to evaluate the eﬀect of diﬀerent linkers,\nwe synthesized analogues 67, 68, and 70. ... With an intention to\nextend the substitution deeper into the hydrophilic pocket, we\nextended the linker by one carbon atom (compound 67) to\nbring the oxygen of the morpholine ring in compound 65\ncloser to the side chain of Arg878."
+   },
+   "hypothesis": {
+    "text": "Lengthening the linker by one atom should bring the terminal ring's heteroatom closer to the side chain of Arg878, and putting polar groups on the linker itself should pick up interactions with the polar residues lining the pocket.",
+    "quote": "With an intention to\nextend the substitution deeper into the hydrophilic pocket, we\nextended the linker by one carbon atom (compound 67) to\nbring the oxygen of the morpholine ring in compound 65\ncloser to the side chain of Arg878. ... In order to increase the ligand−PARP-1\ninteractions, we aimed to introduce polar groups onto the\nlinker positions, with the potential for interaction with the polar\namino acid residues present in the hydrophilic pocket.\nIntroduction of a hydroxyl group onto the second carbon\natom of the propyl linker (compound 70) led to a signiﬁcant\nimprovement in the potency with an IC50 of 0.176 μM.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "NO PAIR IS RECORDED FOR COMPOUND 69, deliberately. The authors say only 'we synthesized and tested a truncated analogue with an oxiranylmethoxy moiety (compound 69, IC50 = 1.21 uM)' -- truncated relative to nothing they name. Under rule 4e's fourth row a derivative with no established parent gets no directed pair, and picking 65, 66 or 70 as its parent would be manufacturing one. Compound 71's parent IS inferred (before_inferred: true): the authors state the position and the linker but not the compound it was built from, and 57 is the 4'-hydroxy member the rest of this series is alkylated from.",
+   "pair_changes": [
+    {
+     "before": "65",
+     "after": "67",
+     "change_quote": "With an intention to\nextend the substitution deeper into the hydrophilic pocket, we\nextended the linker by one carbon atom (compound 67) to\nbring the oxygen of the morpholine ring in compound 65\ncloser to the side chain of Arg878.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "2.07",
+       "value_after": "0.718",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. Author statement: 67 'was found to be nearly 3 times more potent ... compared to the corresponding ethyl analogue 65'."
+      }
+     ],
+     "intent_pair_link_quote": "With an intention to\nextend the substitution deeper into the hydrophilic pocket, we\nextended the linker by one carbon atom (compound 67) to\nbring the oxygen of the morpholine ring in compound 65\ncloser to the side chain of Arg878.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "65",
+     "after": "68",
+     "change_quote": "The replacement of the\nethyl group of compound 65 with the acetyl group (compound\n68) led to a 9-fold improvement in potency (IC50 = 0.223 μM).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "2.07",
+       "value_after": "0.223",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. Author statement: a '9-fold improvement in potency' (2.07 -> 0.223 uM = 9.3-fold)."
+      }
+     ],
+     "intent_pair_link_quote": "The replacement of the\nethyl group of compound 65 with the acetyl group (compound\n68) led to a 9-fold improvement in potency (IC50 = 0.223 μM).",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "67",
+     "after": "70",
+     "change_quote": "In order to increase the ligand−PARP-1\ninteractions, we aimed to introduce polar groups onto the\nlinker positions, with the potential for interaction with the polar\namino acid residues present in the hydrophilic pocket.\nIntroduction of a hydroxyl group onto the second carbon\natom of the propyl linker (compound 70) led to a signiﬁcant\nimprovement in the potency with an IC50 of 0.176 μM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.718",
+       "value_after": "0.176",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "In order to increase the ligand−PARP-1\ninteractions, we aimed to introduce polar groups onto the\nlinker positions, with the potential for interaction with the polar\namino acid residues present in the hydrophilic pocket.\nIntroduction of a hydroxyl group onto the second carbon\natom of the propyl linker (compound 70) led to a signiﬁcant\nimprovement in the potency with an IC50 of 0.176 μM.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "The parent is 67 because 'the propyl linker' is the one 67 introduced two sentences earlier; the authors do not name 67 in the sentence about 70, so pair_basis is stated_series rather than explicit."
+    },
+    {
+     "before": "57",
+     "after": "71",
+     "change_quote": "In an\nattempt to check the usefulness of one such fragment known to\ngive signiﬁcant inhibition, we tested the impact of linking 1-(4-\nﬂuorophenyl)piperazine via ethyl bridge at the 4′-position of\nthe benzylidene moiety. This analogue (compound 71) gave a\nsigniﬁcant inhibition with an IC50 value of 0.445 μM",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.813",
+       "value_after": "0.445",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "In an attempt to evaluate the eﬀect of diﬀerent linkers,\nwe synthesized analogues 67, 68, and 70.",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "structural_inference",
+     "direction_basis": "contextual_progression",
+     "note": "before_inferred: the authors state the substituent, the linker and the position ('linking 1-(4-fluorophenyl)piperazine via ethyl bridge at the 4'-position of the benzylidene moiety') but never name the compound it was built on. 57 is the 4'-hydroxy analogue that every other member of this series is alkylated from, which is why parent_basis is structural_inference rather than a stated parent."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_83963__ep10",
+   "objective": {
+    "text": "Improve the enzyme inhibitory activity of the most potent analogue reached so far.",
+    "quote": "In an attempt to improve the enzyme inhibitory activity of\n66, we have successfully replaced the ethoxy linker in 66 with\nethanesulfonamide (compound 72, IC50 = 0.079 μM) and\npropanesulfonamide (compound 73, IC50 = 0.113 μM) linkers."
+   },
+   "hypothesis": {
+    "text": "The replacement linker was expected to impose a sharp angle, to mimic the phosphate group of the enzyme's substrate, and thereby to place the terminal basic ring deeper into the adenine-ribose binding pocket of the active site.",
+    "quote": "It was anticipated that the sulfonamide groups will provide a\nsharp angle, mimic the phosphate group of NAD+ (substrate of\nPARP), and place the piperazine moiety deeper into the\nadenine-ribose binding pocket of PARP-1 active site.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "basis is 'model' because the rationale rests on a docking model of 72 (Figure 4B), not on a crystal structure of it. The authors' own confirmation is post hoc: 'In contrast to compound 66, compound 72 showed three additional hydrogen bonds between the sulfonamide group and the side chains of Asp766, Ser864, and Asn868'; that is recorded as the pairs' mechanism_quote rather than folded into the prospective hypothesis.",
+   "pair_changes": [
+    {
+     "before": "66",
+     "after": "72",
+     "change_quote": "In an attempt to improve the enzyme inhibitory activity of\n66, we have successfully replaced the ethoxy linker in 66 with\nethanesulfonamide (compound 72, IC50 = 0.079 μM) and\npropanesulfonamide (compound 73, IC50 = 0.113 μM) linkers.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.114",
+       "value_after": "0.079",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note."
+      }
+     ],
+     "intent_pair_link_quote": "It was anticipated that the sulfonamide groups will provide a\nsharp angle, mimic the phosphate group of NAD+ (substrate of\nPARP), and place the piperazine moiety deeper into the\nadenine-ribose binding pocket of PARP-1 active site.",
+     "mechanism_quote": "In contrast to\ncompound 66, compound 72 showed three additional hydro-\ngen bonds between the sulfonamide group and the side chains\nof Asp766, Ser864, and Asn868.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    },
+    {
+     "before": "66",
+     "after": "73",
+     "change_quote": "In an attempt to improve the enzyme inhibitory activity of\n66, we have successfully replaced the ethoxy linker in 66 with\nethanesulfonamide (compound 72, IC50 = 0.079 μM) and\npropanesulfonamide (compound 73, IC50 = 0.113 μM) linkers.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "PARP-1 enzyme inhibition IC50",
+       "value_before": "0.114",
+       "value_after": "0.113",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "note": "Read from the running prose, NOT from a table: Table 2 (structures and IC50 values of 36 and 50-73) is absent from this packet. See the paper_note. 0.114 -> 0.113 uM is a change of less than 1%, well inside any assay error; the authors call the replacement successful for the series rather than for this member, so objective_met is null."
+      }
+     ],
+     "intent_pair_link_quote": "It was anticipated that the sulfonamide groups will provide a\nsharp angle, mimic the phosphate group of NAD+ (substrate of\nPARP), and place the piperazine moiety deeper into the\nadenine-ribose binding pocket of PARP-1 active site.",
+     "mechanism_quote": "In contrast to\ncompound 66, compound 72 showed three additional hydro-\ngen bonds between the sulfonamide group and the side chains\nof Asp766, Ser864, and Asn868.",
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression"
+    }
+   ]
+  }
+ ],
+ "paper_note": "Eleven episodes, 41 directed pairs, from a structure-based campaign that runs the whole way from a designed core to a 120-fold more potent lead. Unusually for this corpus, MOST of the reasoning here is genuinely prospective: ep0, ep2, ep4, ep5, ep7, ep8, ep9 and ep10 all state a hypothesis before the compounds, five of them from cocrystal or docking data, and two of them (64 -> 65 in ep8, and ep0's own potency aim) FAILED. Only ep1 and the steric readings are retrospective.\nBIGGEST LOSS, and it is large: TABLE 2 IS ABSENT FROM THE PACKET. Table 2 carries the structures and IC50 values of compound 36 and all 24 target compounds 50-73 -- the entire second half of the campaign. `tables` holds only its footnote fragment and tables_original holds the same footnote plus eleven cells of the publisher's download watermark ('Downloaded', 'from', 'by', 'BAR-ILAN', 'UNIV', 'user', 'on', '14', 'November', '2026'). I recovered 20 of the 25 IC50 values from the running prose and quoted them with source='prose'; FIVE compounds (55, 60, 61, 62, 63) have no number anywhere in the packet and are recorded as pairs whose direction the authors state in words ('poor inhibition', 'detrimental') but whose outcome list is empty, because rule 9c anchors observed_direction to the number. No R-group assignment for any of 50-73 could be checked against a table either, so every substituent in those pairs rests on the prose alone.\nNOT RECORDED AS EPISODES: the BRCA2-deficient DT40 cytotoxicity test of 66, the three crystal structures and the Z-isomer assignment of the exocyclic double bond are characterisation of compounds already made, not decisions about what to make next. The long Synthesis section is route development -- 'two unsuccessful strategies', 'the lithiation-mediated 7-carboxylation of compound 19a did not yield the desired compound', 'we therefore decided to change the synthetic plan' -- and is real decision-making, but about intermediates (16, 18a-c, 19a-c, 21-27, 30-35) rather than about designed analogues; ep1 and ep5 carry the two places where synthetic feasibility drove a DESIGN choice.\nUNITS: repair.flags marks 15 occurrences of 'mM' as possibly a micromolar whose micro sign was dropped. The micro sign IS present in this packet (58 occurrences, including every IC50 in the prose), so by rule 9c-bis's own test these mM readings are probably genuine millimolar -- they sit in the crystal-soaking description ('crystals soaked with 1-5 mM (-)-13c') and the Experimental section, not in any potency value. No unit_suspect flag is set on any outcome for that reason."
+}

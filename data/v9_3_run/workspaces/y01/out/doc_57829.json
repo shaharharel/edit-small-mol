@@ -1,0 +1,668 @@
+{
+ "paper": "doc_57829",
+ "episodes": [
+  {
+   "episode_id": "doc_57829__ep0",
+   "objective": {
+    "text": "Find new aromatase inhibitors that are more potent and selective than the drugs in use and whose core structures differ from every known inhibitor of this enzyme, so as to reduce the risk of resistance and the toxicity and side effects of prolonged treatment.",
+    "quote": "However, the search for new, more potent, and selective AIs still remains necessary to avoid the risk of possible resistances and reduce toxicity and side eﬀects of current available drugs. ... The recent availability of an X-ray structure of human aromatase led us to set up an HTD protocol to identify new chemical scaﬀolds able to inhibit aromatase, thus testing the possibility of previously unexplored interactions within the aromatase binding site."
+   },
+   "hypothesis": {
+    "text": "A heterocyclic nitrogen able to coordinate the heme iron blocks oxygen binding and so the oxidation the enzyme carries out, so compounds carrying such a coordinating nitrogen should inhibit it.",
+    "quote": "This choice was based on the knowledge that aromatic nitrogen heterocycles are able to inhibit P450 enzymes by coordinating the heme iron atom, thus preventing oxygen binding and the subsequent oxidation reaction of the substrate.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Keep the positions flanking the coordinating nitrogen unsubstituted, since anything other than hydrogen at those positions was shown to clash sterically with the heme.",
+    "quote": "Moreover, it was shown that substituents in the R positions with respect to the coordinating nitrogen introduce steric clashes with the heme moiety.29 Therefore, azoles with a substituent diﬀerent from a hydrogen in the R positions were excluded.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Keep ligand flexibility low, because flexibility costs entropy on binding and lowers oral bioavailability.",
+     "quote": "Compounds with more than 10 rotatable bonds were ﬁltered out because a high degree of ligand ﬂexibility causes higher entropic penalties upon inhibitor binding and reduces oral bioavailability."
+    },
+    {
+     "text": "Stay inside Lipinski's rule-of-five, to keep absorption and permeation acceptable.",
+     "quote": "Lipinski’s rule-of-ﬁve11 was used to discard compounds with poor absorption and permeation."
+    },
+    {
+     "text": "Keep the number of stereocentres low, to avoid synthesis and purification difficulties.",
+     "quote": "Compounds with more than two chiral centers ... were excluded as well to avoid synthetic and puriﬁcation issues."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "decision_type": "other",
+   "hypothesis_role": "prior_knowledge_applied",
+   "synthesis_status": "synthesized",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "This decision is a library-selection and docking decision, not a modification of a compound: the 17 compounds it produced were picked out of a commercial collection and have no parent in the paper, so there is no directed parent-derivative pair to record (rule 4e, fourth row). 17 compounds were purchased and tested under it (labels 1-17 of compound_labels); Table 1, which holds their structures and IC50 values, is absent from the packet.",
+   "note": "decision_type is 'other' because a virtual screen for new scaffolds is neither property optimisation nor an SAR exploration of a known series. basis is experimental_structure because the authors say the published X-ray structure is what made the work possible, though the selection itself was made on docked poses - see contract_questions. synthesis_status is 'synthesized' in the sense that the compounds physically exist and were assayed; they were bought, not made ('the tested compounds were purchased from Asinex'). The constraints are recorded because the authors state each filter together with its own purpose in the same sentence (rule 1c is satisfied by the quote, not by me). Table 1 (structures plus IC50 for compounds 1-17 and letrozole) did not survive the PDF conversion in `tables` or in `tables_original`; every IC50 used in this submission is quoted from the running prose instead."
+  },
+  {
+   "episode_id": "doc_57829__ep1",
+   "objective": {
+    "text": "Map the structure-activity relationships around the most active screening hits by testing close relatives of them.",
+    "quote": "Encouraged by these initial results, and with the aim of exploring the SAR of the identiﬁed hits, commercially available analogue compounds of the most actives were searched among Asinex collections (Elite, Gold, Platinum, and Synergy) and docked to aromatase with the SP docking protocol, as described above."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "synthesis_status": "synthesized",
+   "ambiguous": true,
+   "alternative": "The SAR aim is stated once for the whole hit-expansion section, so a second reader could record it as a single episode with no directed pairs and leave the fifteen purchased analogues unattached, or split it into one episode per parent (15, 3, 12, 5) instead of the one episode used here.",
+   "pair_changes": [
+    {
+     "before": "15, SYN 20028567",
+     "after": "18 ,AOP 13801200",
+     "change_quote": "Two analogues of 15 were purchased and tested ... Both compounds diﬀer from the parent compound for the replacement of the piperidine ring with the morpholine and for the substituents of the phenyl ring. ... 15 SYN 20028567",
+     "mechanism_quote": "the absence in 18 and 19 of a lipophilic substituent on the phenyl ring reduces the number of van der Waals contacts with the hydrophobic pocket lined by Ile133, Phe134, Trp224, Val370, Leu372, Val373, Met374, and Leu477 ... The loss of these interactions is apparently not counterbalanced by the presence of a stronger hydrogen bond with Met374 NH, involving the methoxy oxygen of 18 (2.8 Å) and the carbonyl oxygen of the acetophenone moiety of 19 (3.1 Å), respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Two analogues of 15 were purchased and tested.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "9.4",
+       "value_after": "78.8",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The describing sentence covers 18 and 19 together ('Both compounds diﬀer from the parent compound ...'), so the same change_quote serves both pairs; the mechanism quote is the authors' post-hoc reading of the pose and names 18's methoxy oxygen at 2.8 Å. The change_quote carries a third span, the compound's own line from the paper's Table 3 listing (number plus Asinex code), because `compound_labels` glues the paper number to the vendor code and the prose prints only the bare number; the span is the paper's own evidence that the prose label and the compound_labels entry are the same compound. See the meta file."
+    },
+    {
+     "before": "15, SYN 20028567",
+     "after": "19 ,AOP 13848083",
+     "change_quote": "Two analogues of 15 were purchased and tested ... Both compounds diﬀer from the parent compound for the replacement of the piperidine ring with the morpholine and for the substituents of the phenyl ring. ... 15 SYN 20028567",
+     "mechanism_quote": "the absence in 18 and 19 of a lipophilic substituent on the phenyl ring reduces the number of van der Waals contacts with the hydrophobic pocket lined by Ile133, Phe134, Trp224, Val370, Leu372, Val373, Met374, and Leu477 ... The loss of these interactions is apparently not counterbalanced by the presence of a stronger hydrogen bond with Met374 NH, involving the methoxy oxygen of 18 (2.8 Å) and the carbonyl oxygen of the acetophenone moiety of 19 (3.1 Å), respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Two analogues of 15 were purchased and tested.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "9.4",
+       "value_after": "66.5",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Same joint describing sentence as the 15->18 pair. The authors state the change for the two analogues collectively, not per compound, so which of the two phenyl substituent patterns belongs to 19 is not recoverable from the text (Table 2, which would show it, is missing from the packet). The change_quote carries a third span, the compound's own line from the paper's Table 3 listing (number plus Asinex code), because `compound_labels` glues the paper number to the vendor code and the prose prints only the bare number; the span is the paper's own evidence that the prose label and the compound_labels entry are the same compound. See the meta file."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "22 ,BAS 11404029",
+     "change_quote": "Compound 22 (IC50 761 nM) has a bicyclic system connected to the sulfonamide as in 3, although there is a shift in the ring substitution pattern (the sulphonamide is shifted from the β to the R position of the bicyclic ring). Moreover, the bicyclic system is a 4-ethoxynaphtalene instead of a dihydrobenzodioxine. ... 3 BAS 12756136",
+     "mechanism_quote": "The lower aﬃnity of 22 can be explained by steric hindrance caused by the bicyclic system that impedes the formation of the conserved hydrogen bond with Met374 NH.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "761",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "DAMAGED CHARACTER, quoted verbatim: 'shifted from the β to the R position' - the capital R is the alpha of 'the α position' (the same substitution appears in 'substituents in the R positions with respect to the coordinating nitrogen' and in 'lanosterol 14R-demethylase'). The true reading is beta -> alpha. The change_quote also carries the IC50, which the authors print inside the only sentence that names the change. The change_quote carries a third span, the compound's own line from the paper's Table 3 listing (number plus Asinex code), because `compound_labels` glues the paper number to the vendor code and the prose prints only the bare number; the span is the paper's own evidence that the prose label and the compound_labels entry are the same compound. See the meta file."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "23 ,BAS 11404034",
+     "change_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "mechanism_quote": "the hydrogen bond with Met374 is lost in 23, thus accounting for its lower aﬃnity",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "172",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The paper nowhere states how 23 differs structurally from 3; only the parent relationship ('Seven analogues of 3') and the lost Met374 hydrogen bond are stated, so pair_basis is stated_series rather than explicit. The authors state '23 was less active than 3'."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "24 ,BAS 12378719",
+     "change_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "mechanism_quote": "According to the IFD results, all these compounds bind to aromatase in a similar way to that of 3, the hydrogen bond with Ser478 is conserved as well as the good van der Waals contacts with the hydrophobic pocket",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "61.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`."
+      }
+     ],
+     "note": "No structural change relative to 3 is stated. objective_met is null because the authors call 24 'comparable to that of 3' while also naming it one of the two most active of the series: the number falls, but the authors do not claim the objective was met."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "25 ,BAS 12914671",
+     "change_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "mechanism_quote": "According to the IFD results, all these compounds bind to aromatase in a similar way to that of 3, the hydrogen bond with Ser478 is conserved as well as the good van der Waals contacts with the hydrophobic pocket",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "63.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`."
+      }
+     ],
+     "note": "No structural change relative to 3 is stated. objective_met null for the same reason as 24: the authors describe the activity as 'comparable to that of 3'."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "26 ,BAS 12914683",
+     "change_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "mechanism_quote": "the decrease in activity observed when the methyl substituent of 24 is replaced by the bulkier tert-butyl group of 26 may be ascribed to steric bumps with Val373, Leu477, and the heme moiety",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "440",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The change of 26 relative to 3 is not stated; the paper describes 26 against 24 and against 15 instead, and those two comparisons are recorded as their own pairs."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "28 ,BAS 15369430",
+     "change_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "mechanism_quote": "According to the IFD results, all these compounds bind to aromatase in a similar way to that of 3, the hydrogen bond with Ser478 is conserved as well as the good van der Waals contacts with the hydrophobic pocket",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "100",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`."
+      }
+     ],
+     "note": "No structural change relative to 3 is stated, and 28 is discussed only inside the group of four compounds with activity 'comparable to that of 3'."
+    },
+    {
+     "before": "3, BAS 12756136",
+     "after": "32, SYN 15516633",
+     "change_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "mechanism_quote": "The predicted binding mode of 32 (IC50 499 nM) shows that the compound, although conserving the above-mentioned interactions, points the amide NH as well as the ether oxygen, which are not involved in hydrogen bonds, in a hydrophobic region, thus desolvation penalties may arise.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "119",
+       "value_after": "499",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "No structural change relative to 3 is stated. The mechanism quote keeps the authors' hedge ('may arise')."
+    },
+    {
+     "before": "24 ,BAS 12378719",
+     "after": "26 ,BAS 12914683",
+     "change_quote": "the decrease in activity observed when the methyl substituent of 24 is replaced by the bulkier tert-butyl group of 26 may be ascribed to steric bumps with Val373, Leu477, and the heme moiety ... 24 BAS 12378719",
+     "mechanism_quote": "may be ascribed to steric bumps with Val373, Leu477, and the heme moiety. Such bumps are absent in 15 as a result of the partly diﬀerent scaﬀold and, consequently, the partly diﬀerent binding mode.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "61.6",
+       "value_after": "440",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Both compounds are analogues of 3 bought from the same collection; neither was made from the other, so direction_basis is undirected_comparison and parent_basis is sar_comparator. The authors' own sentence fixes the reading direction (24's methyl 'replaced by' 26's tert-butyl), which is why before/after are not flagged ambiguous. The change_quote carries outcome language because the only sentence naming the change opens with 'the decrease in activity observed'. The change_quote carries a third span, the compound's own line from the paper's Table 3 listing (number plus Asinex code), because `compound_labels` glues the paper number to the vendor code and the prose prints only the bare number; the span is the paper's own evidence that the prose label and the compound_labels entry are the same compound. See the meta file."
+    },
+    {
+     "before": "15, SYN 20028567",
+     "after": "26 ,BAS 12914683",
+     "change_quote": "Interestingly, 26 (IC50 440 nM) diﬀers from 15 (IC50 9.4 nM) for the replacement of the piperidine ring with the ﬂexible alkylic chain, characteristic of the parent compound 3. ... 15 SYN 20028567",
+     "mechanism_quote": "In this case, the greater rigidity of 15 reduces entropic penalties.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Seven analogues of 3 ... were purchased and tested (22, 23, 24, 25, 26, 28, 32)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The comparison is undirected: 26 is an analogue of 3, not of 15, so a second reader could record the pair as 26 -> 15 (the direction in which activity improves) or decline to direct it at all.",
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "9.4",
+       "value_after": "440",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "note": "Recorded in the direction of the authors' own sentence ('26 ... diﬀers from 15'). objective_met rests on my comparison of the two IC50 values the authors print, not on a statement of theirs, hence annotator_judgement. The change_quote carries a third span, the compound's own line from the paper's Table 3 listing (number plus Asinex code), because `compound_labels` glues the paper number to the vendor code and the prose prints only the bare number; the span is the paper's own evidence that the prose label and the compound_labels entry are the same compound. See the meta file."
+    },
+    {
+     "before": "12, SYN 19990642",
+     "after": "29 ,LEG 20062047",
+     "change_quote": "Its binding mode is similar to that of 12, being the substitution of the imidazole ring with a triazole and the dimethyl substituent on the propanamide chain the only diﬀerences between the two. ... 12 SYN 19990642",
+     "mechanism_quote": "However, the steric hindrance caused by the dimethyl substituent allows for the formation of only a hydrogen bond with Thr310 OH instead of two with Thr310 OH and the carboxylate of Asp309 as in 12. ... the presence of a free triazole nitrogen atom that does not make hydrogen bonds with a protein residue and remains essentially unsolvated may result in a higher desolvation penalty upon binding.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compound 29 (IC50 13200 nM) was the only analogue of 12 (IC50 248 nM) that was purchased and tested.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "248",
+       "value_after": "13200",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ],
+     "note": "Two changes at once (ring swap and the gem-dimethyl), as the authors state. hypothesis_role is prior_knowledge_applied because the authors explain the loss by citing an earlier observation on other P450 inhibitors; they hedge it ('may be detrimental'), so objective_met=false rests on my reading of the two IC50 values. The change_quote carries a third span, the compound's own line from the paper's Table 3 listing (number plus Asinex code), because `compound_labels` glues the paper number to the vendor code and the prose prints only the bare number; the span is the paper's own evidence that the prose label and the compound_labels entry are the same compound. See the meta file."
+    },
+    {
+     "before": "5, LEG 13848093",
+     "after": "30, SYN 13801197",
+     "change_quote": "Both analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM) and 31 (IC50 46.7 nM), were slightly more potent than the parent compound.",
+     "mechanism_quote": "Therefore, the geometric requirements of the amide group in the six-membered ring of 30 and 31 still allow a strong hydrogen bond interaction with Ser478 OH, as in the case of sulfonamide containing compounds.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Both analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM) and 31 (IC50 46.7 nM), were slightly more potent than the parent compound.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "59.2",
+       "value_after": "34.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The parent is stated ('Both analogues of 5 ... the parent compound') but no structural difference between 5 and 30 is described anywhere in the text, so pair_basis is stated_series. The only sentence that names the pair carries the IC50 values."
+    },
+    {
+     "before": "5, LEG 13848093",
+     "after": "31, SYN 13801198",
+     "change_quote": "Both analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM) and 31 (IC50 46.7 nM), were slightly more potent than the parent compound.",
+     "mechanism_quote": "Therefore, the geometric requirements of the amide group in the six-membered ring of 30 and 31 still allow a strong hydrogen bond interaction with Ser478 OH, as in the case of sulfonamide containing compounds.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Both analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM) and 31 (IC50 46.7 nM), were slightly more potent than the parent compound.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": false,
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "59.2",
+       "value_after": "46.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Value quoted from the running prose. Table 2, which holds the analogue IC50 values and structures, did not survive the PDF conversion in either `tables` or `tables_original`.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "As for 5 -> 30: parent stated, structural change not stated. 30 and 31 are discussed jointly throughout, so no per-compound change is recoverable."
+    }
+   ],
+   "note": "hypothesis is null deliberately: the authors give no mechanistic hypothesis for the expansion itself. Every binding-mode argument in this section is offered after the assay result, to explain it, so those arguments sit in the pairs' mechanism_quote with hypothesis_role=post_hoc_explanation rather than being promoted to an episode hypothesis. Fifteen analogues were purchased; 14 directed pairs are recorded here. Compound 27, 20 and 21 belong to the separate sulfonamide probe (ep2), which establishes no parent. Six pairs are pair_basis=explicit (a sentence names the compounds and the change) and eight are stated_series (the parent is named - 'analogues of 3', 'analogues of 5' - but no structural change is ever stated for those members). All compounds were bought from a commercial collection, so no analogue was literally made from its parent; the parent-derivative direction rests on the authors' own words ('the parent compound', 'analogues of X'), not on numbering or similarity. ONE COMPARISON DECLINED HERE: the authors contrast the two sulfonamide/amide series as groups - 'the presence of a morpholine instead of a piperidine leads in 5, 30, and 31 to an additional hydrogen bond with Thr310 NH, whereas this is not the case in 18 and 19. In fact, as a result of the absence in 18 and 19 of the methylene linker, the molecule adopts a partly diﬀerent binding mode' - but they never relate a specific member of one series to a specific member of the other, and no parent crosses the two, so no cross-series pair (18 against 30, 19 against 31) is recorded. A second reader could record those two."
+  },
+  {
+   "episode_id": "doc_57829__ep2",
+   "objective": {
+    "text": "Establish what the sulfonamide group contributes to inhibitor binding.",
+    "quote": "To examine the role of the sulfonamide group ... where the sulfonamide was replaced by an amide, were tested."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "mechanistic_probe",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "synthesis_status": "synthesized",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "The authors themselves rule the comparison out: 'Direct comparisons between compounds that diﬀer only for the replacement of the sulfonamide with the amide were not possible as a result of the limited chemical space available within the commercial collections.' The three compounds carrying this decision (20, 21 and 27) also differ from 3, 15 and their analogues in the substituents on the phenyl ring, so no parent is established for any of them and no directed pair is recorded (rule 4e, fourth row). Three conversions are lost this way.",
+   "note": "hypothesis is null: the authors' reading - that the hydrogen bond to Ser478 'seems' stronger or geometrically better from the sulfonamide than from the amide - is drawn from the assay results at the end of the paragraph, and the leading rule forbids turning a retrospective explanation into an intention. strategy is null because the only structural approach the authors state is the group swap itself, which rule 1 keeps out of the reasoning levels; it is quoted in the objective instead. basis is sar_only because the decision to test amide analogues rests on the SAR of the series, although the three compounds were also docked."
+  },
+  {
+   "episode_id": "doc_57829__ep3",
+   "objective": {
+    "text": "Obtain more potent inhibitors within this series.",
+    "quote": "more active derivatives also in the series of 15"
+   },
+   "hypothesis": {
+    "text": "Shortening the distance between the second hydrogen-bond acceptor and the Met374 backbone NH could strengthen that hydrogen bond.",
+    "quote": "As shown in Figure 1f, the presence in 30 and 31 of a methylene spacer (X) between the acceptor group that interacts with Ser478 and the phenyl ring bearing the acceptor interacting with Met374 shortens the distance between the second acceptor group and Met374 NH and could lead to a stronger hydrogen bond and, consequently, more active derivatives also in the series of 15.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "decision_type": "property_optimization",
+   "hypothesis_role": "design_motivation",
+   "synthesis_status": "proposed",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "A prospect, not a product: the authors state only that such derivatives 'could' be more active, and no compound embodying it was bought, made or tested, so the decision has no pair (rule 9d).",
+   "note": "The authors' hedge is kept: 'could lead to'. strategy is left null because the only structural prescription they give - a spacer between the two acceptor groups - restates the distance hypothesis in other words. The same paragraph carries a second prospective generalisation, also hedged, which is not recorded as its own episode because it states no objective and proposes no compound: 'Moreover, it could be hypothesized that the steric hindrance on the carbon connected to the azole nucleus as in 29 could be detrimental to activity also in other classes of compounds, as in the case of 8 (IC50 10600 nM) and 9 (IC50 >25000 nM).' Compounds 8 and 9 are cited there as existing evidence, not as products of a decision."
+  },
+  {
+   "episode_id": "doc_57829__ep4",
+   "objective": {
+    "text": "Explore the structure-activity relationships around the most potent screening hit, whose relatives could not be obtained from the commercial collections.",
+    "quote": "Moreover, synthetic eﬀorts will be pursued to yield small sublibraries of the most active inhibitors, particularly analogues of compound 2 that were not commercially available, to further explore their SAR."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "exploratory_sar",
+   "synthesis_status": "proposed",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "Nothing was made: 'Unfortunately, analogues of compound 2 were not available.' The synthesis is stated as future work, so this decision has no product and no pair (rule 9d). This is also why the second most potent hit in the paper carries no pair anywhere in this submission.",
+   "note": "Recorded because it explains a gap in the pair set rather than for yield: 2 is one of the two most potent compounds in the paper and has no analogue at all. The authors also flag an off-target liability for it, which they state as reported from elsewhere: 'Notably, 2 was previously reported as a potential inhibitor of Erg11, which encodes for lanosterol 14R-demethylase' - where '14R' is the packet's damaged rendering of 14-alpha."
+  },
+  {
+   "episode_id": "doc_57829__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "unclear",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "unclear",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "undirected_comparison",
+   "synthesis_status": "synthesized",
+   "ambiguous": true,
+   "alternative": "A second reader could leave this comparison out altogether: it is an observation about what two screening hits have in common, made while describing the output of the screen, and no decision of any kind is attached to it.",
+   "no_change_reason": "No reasoning level is populated because the authors state none: this is a structural comparison between two hits of the screen, printed while describing what the actives have in common, with no design objective, hypothesis or strategy anywhere near it (rule 10b, 'a molecular comparison with no stated design intention'). The pair is recorded because a sentence names both compounds and the difference between them (rule 4e, first row); intent_pair_link is unsupported because there is no reasoning to tie it to.",
+   "pair_changes": [
+    {
+     "before": "5, LEG 13848093",
+     "after": "15, SYN 20028567",
+     "change_quote": "In the same way, 5 and 15 share an imidazole ring connected via a methylene to a six-membered ring, a morpholine in 5, whose nitrogen is part of an amide group, and a piperidine in 15, whose nitrogen is part of a sulfonamide. ... 5 LEG 13848093",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "unclear",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "unknown",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Neither compound is the other's parent - both were bought out of the same screening collection - so the pair could equally be recorded as 15 -> 5, or not directed at all.",
+     "outcomes": [
+      {
+       "endpoint": "aromatase inhibition IC50 (recombinant human CYP19, MFC fluorometric assay)",
+       "value_before": "59.2",
+       "value_after": "9.4",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Both values are quoted from the prose; Table 1, which holds them, is absent from the packet. desired_direction comes from the paper's overall goal of more potent inhibitors, not from this episode, which states no objective - hence objective_met null."
+      }
+     ],
+     "note": "Recorded in the order the sentence prints the two compounds. The authors state the difference between them (two ring/linkage changes at once) but attach no reason to it. The third quote span is the compound's line from the paper's Table 3 listing, for the glued-label reason given in the meta. The immediately preceding sentence compares 3 and 15 in the same way but names only what they SHARE ('both characterized by the presence of an imidazole group, a sulfonamide group, and three carbon atoms that connect the sulfonamide nitrogen to the imidazole nucleus'), so it states no change and yields no pair."
+    }
+   ]
+  }
+ ],
+ "paper_note": "A high-throughput docking paper: every compound was bought from a commercial collection and assayed, none was synthesised by the authors, and the only design reasoning in it concerns which compounds to buy. Five episodes: the virtual screen (no pairs, no parent), the analogue hit expansion (14 pairs), the sulfonamide probe (no pairs, by the authors' own statement), and two prospective decisions with no product.\nPACKET DEFECTS. (1) Tables 1 and 2 - the IC50 tables, with the structures - are absent from both `tables` and `tables_original`; they survive only as their footnotes ('Compounds were tested at a maximum concentration of 25 μM'), so every IC50 here is quoted from the prose and no pair could be read from a table. The three shipped table objects contain prose fragments plus the QikProp Table 3 listing (compound number, Asinex code, MW, QPlogPo/w) - no assay column at all. (2) `compound_labels` glues the paper's compound number to the vendor code ('15, SYN 20028567'), while the prose prints only '15'; see the meta file for how before/after were written. (3) Character damage, quoted verbatim throughout: Greek alpha prints as a capital R ('the R positions', 'from the β to the R position', 'lanosterol 14R-demethylase' - beta itself survived), and the control byte U+0002 stands for an en dash or minus sign ('protein\u0002ligand', 'a pH range of 6\u00028', and every negative QPlogS in Table 3). Ranges elsewhere lost their dash entirely rather than becoming the letter e: the Tanimoto ranges print as '0.210.52' for 0.21-0.52, and '95% of drugs (130/725)' is 130-725. No value recorded in this submission depends on a damaged number.\nMIXTURES (rule 6). No pair here uses a mixture label, but three sit nearby: compound_labels marks 1 as an 'E/Z mixture' (the prose says 67% Z, 33% E), 11 is 'a mixture of trans isomers', and all chiral compounds including 2, 5 and 15 were 'purchased and tested as racemic mixtures'. 1 and 11 appear in no pair. 5 and 15 are used as parents: a racemate is one constitutional compound assayed as its two enantiomers, not two compounds, and the authors treat 15 and 5 as single entities throughout, so I did not read rule 6's regioisomer-mixture prohibition as reaching them - see contract_questions.\nONE PAIR DELIBERATELY NOT RECORDED: letrozole against the hits. Letrozole is in compound_labels and its IC50 is given, but it is the assay's reference drug, not an analogue of anything here, and the authors relate the hits to it only as a potency benchmark ('an activity comparable to letrozole'), which is not a parent-derivative relationship (rule 4e, fifth row).\nNO EXPERIMENTAL CHARACTERISATION EXISTS: the compounds were bought, so the paper has no synthesis section and no IUPAC names. Where an assignment would have needed corroboration there was nothing in the paper to check it against (rule 8c) - none was needed here, since no pair in this submission rests on listing order."
+}

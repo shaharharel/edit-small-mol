@@ -1,0 +1,22 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 4e vs rule 2/pair_evidence: when a naming convention (suffix a/b/c) and a table together establish the mapping, but the Experimental section ALSO has a sentence naming both labels and the conversion, the two axes point different ways. I recorded pair_basis=explicit with pair_evidence=prose_names_pair where such a sentence exists, and pair_basis=systematic with pair_evidence=table_row where it does not. The contract says 'if you record explicit, a sentence names both compounds and the change', which I read as licensing this, but it is the one call in this paper a second reader could make differently throughout.",
+  "Rule 9c and inequality values: Table 3 gives 18a and 18b both as >5000 nM and Table 2 gives 9a as >5000 and 9b as >500. No direction can honestly be read from a pair of lower bounds, and observed_direction has no value for 'indeterminate'. I omitted the outcome entirely and said why in the pair note; a value such as 'unchanged' would have been a fabrication. Worth an explicit instruction, since inequality-bounded rows are common in older SAR tables.",
+  "Rule 11 and a shared objective sentence: one sentence ('In order to determine the scope of this observation, we expanded ... through the preparation of the olefin isomers in a homologous series of cycloalkanone rings, 4-substituted cyclohexanone analogues, and modified amidine derivatives') licenses three separate decisions. I recorded three episodes that quote it, since the decisions differ; the contract does not say whether one objective quote may serve several episodes."
+ ],
+ "packet_defects": [
+  "Experimental heading for the piperidinone series prints '(1a, 11b, and 11c)' where the compound is plainly 11a (the paragraph body says 'gave 2.1 g of 11a'). Quoted verbatim with the damage; cost no pair, because the irradiation sentence names 11a, 11b and 11c correctly.",
+  "A sentence in the molecular-dynamics paragraph is interrupted by page furniture ('... to compare the effect of the' / '5420' / 'Guilford et al.' / 'carboxylate on inhibitor binding to these two proteases.'), so no verbatim quote can span it. I truncated the quote at '... subjected to 500 ps of molecular dynamics'. Cost no pair.",
+  "The repaired `tables` entries are column-truncated for this paper: Table 2 as rebuilt carries 8 columns against the original's 11 and stops before the (Z,Z) block, which is why the checker warns that 8c is not in the referenced table. tables_original carries the complete rows and is what I read every value from. Cost no pair, but a checker run on this packet cannot verify any (Z,Z) label against Table 2.",
+  "Table 1's heading row survives only as the flattened string 'n no. FXa FIIa Trp' and the footnote prints the >= sign as the letter g ('n g 2'); the numeric columns are therefore identified by matching the table values against the prose (1c = 0.66 nM FXa, 8c = 6.9 nM FXa and >50 000 nM FIIa), which agrees in every case I checked."
+ ],
+ "notes_for_reviewers": [
+  "3 conversions were lost to rule 6: 13a->13b, 14a->14b and 15a->15b. For each unsymmetrical analogue, photolysis gives two unique (E,Z)/(Z,E) isomers in ~1:1 ratio and 'these analogues were tested as a mixture', so the b label is a mixture, not a molecule, even though compound_labels supplies it. The three analogues' (E,E)->(Z,Z) conversions are recorded.",
+  "1 conversion does not exist: irradiation of 2a gave no (Z,Z) isomer (2c), attributed to a competing dimerization.",
+  "No pair is directed towards 19c. Table 3 groups the bis-3-amidino analogue with the amidine-modification series, but the authors never relate 19c to 1c or to any other member, so rule 4e's fourth row applies and the episode is preserved without that pair."
+ ],
+ "time_minutes": 52
+}

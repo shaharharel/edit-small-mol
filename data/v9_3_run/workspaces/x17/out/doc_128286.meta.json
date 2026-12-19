@@ -1,0 +1,17 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 2's range worked example only works for purely numeric labels. Here the series labels are H1a-H1l and H2a-H2k, and the only sentence naming a product names it inside such a range. The checker cannot expand an alphanumeric range (it expands '110a-c' but not 'H1a-H1l'), so a quote of that sentence alone fails the rule-2 naming test and the obvious escape is to mislabel the pair as table_row. I followed rule 2's own fix - joined the range sentence to the compound's Experimental IUPAC name as a second span - but the contract should say that explicitly for letter-prefixed series, because the natural reading is that the range sentence is enough.",
+  "Where a transformation's parent is named and its products are named only as a range, is the pair 'explicit' (rule 4e row 1, via rule 2's range example) or 'stated_series' (row 2, a stated common parent plus a series objective)? Both rows fit exactly, and the two map to DIFFERENT downstream classes (explicitly_discussed vs systematically_enumerated). Rule 4e's precedence line resolves it to 'explicit', which is what I used, but it is the kind of call two readers will split on and it changes the training weight.",
+  "When a paper states one objective (here: fluorescence) and reports a different endpoint (potency) for the same pair, desired_direction has no stated goal to come from. Rule 9c forbids taking it from the endpoint. I omitted desired_direction and set objective_met null on those outcomes; the contract does not say whether that or omitting the outcome is wanted."
+ ],
+ "packet_defects": [
+  "Table 1 arrives with only 1 of its 5 cell-line columns (the caption still reads 'against five cancer cell lines'), in both `tables` and `tables_original`. The other four columns' values are in paper_text as an unlabelled vertical run per compound, and the header fragment that names the column order is printed on a later page and in a DIFFERENT order from the one the prose uses to introduce the cell lines. I recorded only the MDA-MB-231 column; four fifths of the outcome data in this paper is effectively unusable.",
+  "No pair lost to packet damage, but 26 directed conversions lost to the compound_labels floor: the paper names the parent and the product range for H1 -> H1a-H1l, H2 -> H2a-H2k and H2b-H2i -> H3b-H3i, and compound_labels holds only 5 of the 31 products and none of the H2b-H2i parents. compound_labels_mined is empty for this packet although the missing labels are all over the Experimental section - the mining step appears not to have fired here, and it is exactly the case it exists for.",
+  "Prose/table disagreement on a recorded value: the H1k sentence gives '2.1 +/- 0.7' for the second cell line where the Table 1 row gives '12.1 +/- 0.7'. Not resolvable from the packet.",
+  "The repair flagged four 'mM' occurrences as a possibly dropped micro sign. All four are the autophagy inhibitor 3-MA at 2 mM, a normal millimolar concentration, and the packet carries 27 intact micro signs, so rule 9c-bis does not apply. An extractor following the flag would wrongly mark them unit_suspect."
+ ],
+ "time_minutes": 55
+}

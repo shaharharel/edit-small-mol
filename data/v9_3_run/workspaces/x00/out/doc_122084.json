@@ -1,0 +1,663 @@
+{
+  "paper": "doc_122084",
+  "paper_note": "ACS Med. Chem. Lett. letter describing the discovery of SHR2415 (compound 8), a pyrrole-fused urea ERK1/2 inhibitor. PACKET DEFECT, and the dominant constraint on this submission: Tables 1, 2 and 3 - the three SAR tables that carry every R-group assignment and every per-compound ERK2/Colo205 value - did not survive into the packet. The shipped objects numbered 1, 2 and 3 contain only running two-column prose and footnote lines (table_selection reports usable_original = 0), and tables_original holds nothing better. Only Table 4 (SHR2415's own profile) and Table 5 (PK for SHR2415 and compound 7) are readable. Every pair below therefore rests on prose, and no pair_source=table pair could be recorded (rule 4b). Compound 14 appears in compound_labels but is never mentioned in the prose, so it could not be placed. Scheme 1's intermediates (24, 26, 27, 29, 30, 31) are synthetic precursors, not design parents (rule 9b), and only 28 of them is held as a label, so no synthetic-relationship pair was recorded. Paper typo worth flagging: the Table 1 footnote prints BVD-523's control value as 'EK2 IC50 = 10.6 nM', meaning ERK2.",
+  "episodes": [
+    {
+      "episode_id": "doc_122084__ep0",
+      "objective": {
+        "text": "Explore alternative central cores for a new series of ERK1/2 inhibitors.",
+        "quote": "we designed and synthesized new derivatives with a focus on core exploration"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Reproduce the central core of a reported clinical ERK1/2 inhibitor using a saturated central ring.",
+        "quote": "a saturated ring, such as piperazinone (1) and proline amide (2), were introduced to mimic the central core of BVD-523",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "One episode for the whole central-core exploration reported under Table 1. The mimicry strategy is stated only for compounds 1 and 2; the later changes in this episode (3 to 4, 5 to 6) are given no rationale of their own, which is why their intent_pair_link is paragraph_context rather than explicit. Compounds 1, 5 and 6 are held in compound_labels as '1, Enantiomeric mixtures', '5, Enantiomeric mixtures' and '6, Enantiomeric mixtures'; Table 1's footnote b reads 'Enantiomer mixtures'. I read this as an annotation that the samples were tested as enantiomeric (racemic) mixtures of one constitution, not as a single database record standing for two different compounds, so rule 6's regioisomer-mixture prohibition does not apply - but see contract_questions, this is a judgement the contract does not settle. One pair in this episode (5 -> 6) had to be dropped for a label-spelling defect rather than for anything in the paper; see no_change_reason.",
+      "pair_changes": [
+        {
+          "before": "BVD-523",
+          "after": "1, Enantiomeric mixtures",
+          "change_quote": "a saturated ring, such as piperazinone (1) and proline amide (2), were introduced to mimic the central core of BVD-523",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "were introduced to mimic the central core of BVD-523",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "hypothesis_role": "prior_knowledge_applied",
+          "ambiguous": true,
+          "alternative": "BVD-523 could be read as a reference compound and positive control rather than the design parent, in which case compounds 1 and 2 have no directed parent and this episode would carry no pairs at all.",
+          "note": "BVD-523 is named as the inhibitor whose central core compound 1 was designed to mimic, which is why it is recorded as the design parent rather than as a comparator. It is not a synthetic precursor.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cellular activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "The paper reports only 'It was found that the cell activity was lost completely.' for compounds 1 and 2 jointly. Table 1, which holds their Colo205 values, is absent from the packet; BVD-523's control value (Colo 205 IC50 = 102.7 nM) survives only in the Table 1 footnote carried in the running text."
+            }
+          ]
+        },
+        {
+          "before": "BVD-523",
+          "after": "2",
+          "change_quote": "a saturated ring, such as piperazinone (1) and proline amide (2), were introduced to mimic the central core of BVD-523",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "were introduced to mimic the central core of BVD-523",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "hypothesis_role": "prior_knowledge_applied",
+          "ambiguous": true,
+          "alternative": "BVD-523 could be read as a reference compound and positive control rather than the design parent, in which case compounds 1 and 2 have no directed parent and this episode would carry no pairs at all.",
+          "note": "Same sentence as the preceding pair; the two compounds are presented together as two saturated-ring mimics of the same reference core.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cellular activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'It was found that the cell activity was lost completely.' is stated for 1 and 2 jointly; no value survives for either."
+            }
+          ]
+        },
+        {
+          "before": "3",
+          "after": "4",
+          "change_quote": "Based on this result, a ﬁve-membered lactam (4) was also being evaluated ... compared with 3",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Based on this result, a ﬁve-membered lactam (4) was also being evaluated",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "The authors give no reason for contracting the lactam ring beyond 'Based on this result', and state no hypothesis, so none is recorded. The second span of change_quote is split out so the quote does not carry the outcome clause (rule 9).",
+          "outcomes": [
+            {
+              "endpoint": "ERK2 IC50",
+              "value_before": "9.2",
+              "value_after": null,
+              "units": "nM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "The paper states only 'the biochemical potency decreased dramatically compared with 3'; compound 4's value is in Table 1, which is absent from the packet. observed_direction is the direction of the IC50 number, which rises as potency falls (rule 9c)."
+            }
+          ]
+        }
+      ],
+      "no_change_reason": "ONE FULLY DETERMINED PAIR WAS LOST TO A LABEL-SPELLING DEFECT, NOT TO THE PAPER. The sentence 'Subsequently, a pyrazole fused with a pyrrole as a central core provided a moderately potent compound (5), which underwent methyl substitution to aﬀord analog 6' names both compounds and the change between them, so 5 -> 6 is a pair_basis=explicit, pair_evidence=prose_names_pair pair by rule 2. It cannot be submitted. compound_labels spells these two compounds '5, Enantiomeric mixtures' and '6, Enantiomeric mixtures', with the number FIRST and the annotation after a comma; rule 6 requires before/after to be a single entry from that list verbatim, but the checker's label-stem logic recovers a bare number only when it is LAST or sits before a semicolon or parenthesis (it gets '8' out of '8; SHR2415' but nothing out of '5, Enantiomeric mixtures'), so the rule-2 naming test can never be satisfied for these labels. Every honest value of pair_evidence fails: the pair is prose-named, not a table row (Table 1 is absent from the packet) and not an undiscussed series member. I dropped it rather than mislabel pair_evidence to clear the error. Compound 6's outcome, had the pair been recordable: Colo205 IC50 = 964 nM, 'showed less potent data in cell based assay', comparator not named. The same defect blocks any prose-named pair on compound 1; the BVD-523 -> 1 pair above survives only because the OTHER side of it, BVD-523, is named in the quote."
+    },
+    {
+      "episode_id": "doc_122084__ep1",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Abandon mimicry of the known central core and adopt a previously unreported fused bicyclic building block as the central template.",
+        "quote": "a new strategy was utilized by introducing a pyrrole-fused urea scaﬀold as a central core ... To our knowledge, this building block was novel",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "The authors state this decision as a strategy ('a new strategy was utilized ...') but state no objective for it, so objective is null. The nearest candidate - 'restoration of cell potency was not being satisﬁed', said of compound 3 - is a report of what the data showed, not a requirement the authors set before they started, so converting it into an objective would be exactly the shape rule 1c forbids. No hypothesis is stated either; 'It appeared that the pyrrole core was very sensitive' is a conclusion drawn after the fact. Table 1, which holds the structures and values for 7-10, is absent from the packet.",
+      "pair_changes": [
+        {
+          "before": "7",
+          "after": "8; SHR2415",
+          "change_quote": "The pyrrole-fused six-membered urea ring (7) ... Then a ﬁve-membered urea ring (8) was therefore prepared",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Then a ﬁve-membered urea ring (8) was therefore prepared",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Table 5 did survive the rebuild and carries compound 7's and SHR2415's pharmacokinetics side by side, so the PK outcomes below are table-sourced. The PK comparison was made retrospectively - 'Considering the high potency compound 7 had similar urea scaﬀold as compound 8, by curiosity, its PK proﬁles have also been investigated' - so no design objective is attached to it and objective_met is null on those two outcomes.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 IC50",
+              "value_before": "77.1",
+              "value_after": "44.6",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'the cellular potency was further enhanced'. Both values are given in the running text because Table 1 is absent."
+            },
+            {
+              "endpoint": "CL (i.v. clearance), mouse",
+              "value_before": "63.1",
+              "value_after": "12.2",
+              "units": "mL/min/kg",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "CL (mL/min/kg), mouse column",
+              "note": "The authors call compound 7's profile 'clearly inferior result to the corresponding ﬁve-membered urea structure (8)', but set no PK objective for the pair, so objective_met is null."
+            },
+            {
+              "endpoint": "t1/2 p.o., mouse",
+              "value_before": "0.82",
+              "value_after": "3.5",
+              "units": "h",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 5",
+              "column": "t1/2 p.o. (h), mouse column",
+              "note": "Rat values in the same table run 1.6 h for 7 against 2.1 h for SHR2415, in the same direction."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "9",
+          "change_quote": "In addition, pyrrole was replaced with imidazole, which yielded compound 9",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "In addition, pyrrole was replaced with imidazole, which yielded compound 9",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "structural_inference",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "The pyrrole-bearing parent is not named, so the pair could equally be 7 to 9 rather than 8 to 9.",
+          "note": "Only compound 9 is named, so this cannot be pair_basis explicit; it is recorded as stated_series on the strength of the stated pyrrole-fused urea template, with the parent taken as the most recently discussed member of it. Table 1 is absent, so the structures cannot be checked.",
+          "outcomes": [
+            {
+              "endpoint": "ERK2 inhibition activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'with potency lost completely'. The sentence does not name which assay, and Table 1 is absent; the table's title is 'ERK2 Inhibition Activity of Central Core Modiﬁcation', which is why the endpoint is recorded as ERK2 inhibition activity."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "10",
+          "change_quote": "minor changes with one ﬂuoride substitution on the pyrrole (10)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "It appeared that the pyrrole core was very sensitive; minor changes with one ﬂuoride substitution on the pyrrole (10)",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "structural_inference",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "The pyrrole-bearing parent is not named, so the pair could equally be 7 to 10 rather than 8 to 10.",
+          "note": "Only compound 10 is named. The sentence it sits in is itself a conclusion about the core's sensitivity, so the reasoning is post hoc; the change it describes is still a real, prose-named modification.",
+          "outcomes": [
+            {
+              "endpoint": "ERK2 inhibition activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'resulted in decreased potency'; no value survives, Table 1 being absent."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_122084__ep2",
+      "objective": {
+        "text": "Carry out SAR studies on the tail group of the selected core template.",
+        "quote": "the ﬁve-membered urea fused with the pyrrole was selected as the core template for further SAR studies (Table 2)"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Vary the substituent on the pyrimidine ring and the amine at R1.",
+        "quote": "the diﬀerent amine groups (R1) on pyrimidine were also screened",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "Table 2, 'ERK2 Inhibition Activity of Tail Group Modiﬁcation', is named in the text but did not survive into the packet: the shipped object numbered 2 holds only running prose and a footnote. No R-group assignment or per-compound value could therefore be read, and compound 14 - present in compound_labels - is never mentioned in the prose and could not be placed in any pair. Compound 8 is treated as the series parent because the authors name it as the core template selected for these studies and use it as the comparator throughout ('compared with compound 8', '8 vs 15'). The SAR conclusion 'The trend was clear that an aromatic R1 was better than the aliphatic group' is a finding drawn from the data, not a stated hypothesis, so the hypothesis level is left null.",
+      "pair_changes": [
+        {
+          "before": "8; SHR2415",
+          "after": "11",
+          "change_quote": "Modiﬁcation of the pyrimidine substitution was achieved by switching the methyl group for the chloride group (compound 11)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Therefore, the ﬁve-membered urea fused with the pyrrole was selected as the core template for further SAR studies (Table 2). Modiﬁcation of the pyrimidine substitution was achieved by switching the methyl group for the chloride group (compound 11)",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "note": "Only compound 11 is named in the sentence, so this is stated_series rather than explicit. The parent is taken to be the stated core template, compound 8, which the following sentences use as the comparator.",
+          "outcomes": [
+            {
+              "endpoint": "ERK2 IC50",
+              "value_before": null,
+              "value_after": "3",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'In so doing, the most potent compound in this series was generated (ERK2 IC50 = 3 nM)'. Compound 8's ERK2 IC50 is reported as 5.93 +- 0.87 nM in Table 4; Table 2, which would put the two side by side in one assay column, is absent, so value_before is left null rather than mixed across tables."
+            }
+          ]
+        },
+        {
+          "before": "11",
+          "after": "12",
+          "change_quote": "Next, the diﬀerent amine groups (R1) on pyrimidine were also screened. The cell potency (12, 13) ... compared with compound 11",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Next, the diﬀerent amine groups (R1) on pyrimidine were also screened. The cell potency (12, 13)",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "The prose does not say which amine 12 carries; Table 2 is absent. The fold-change is stated jointly for 12 and 13 and is recorded verbatim on both pairs. change_quote is split so it does not carry the fold-change clause (rule 9).",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cell potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "fold_change": "decreased approximately 3-fold compared with compound 11",
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Only a fold-change is given, and it is given for 12 and 13 together, so no absolute values are reconstructed (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "11",
+          "after": "13",
+          "change_quote": "Next, the diﬀerent amine groups (R1) on pyrimidine were also screened. The cell potency (12, 13) ... compared with compound 11",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Next, the diﬀerent amine groups (R1) on pyrimidine were also screened. The cell potency (12, 13)",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "As for the preceding pair: the prose does not say which amine 13 carries, and the fold-change is stated for 12 and 13 jointly.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cell potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "fold_change": "decreased approximately 3-fold compared with compound 11",
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Only a fold-change is given, for 12 and 13 together."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "15",
+          "change_quote": "The trend was clear that an aromatic R1 was better than the aliphatic group (8 vs 15)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Next, the diﬀerent amine groups (R1) on pyrimidine were also screened",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "ambiguous": true,
+          "alternative": "The paper writes '8 vs 15' as an undirected comparison; 15 could be read as the parent and 8 as the better analogue, since the sentence states only which class of R1 is better, not which compound came first.",
+          "note": "Recorded with 8 as before purely because 8 is the series parent; the sentence itself establishes no design direction, which is why direction_basis is undirected_comparison.",
+          "outcomes": [
+            {
+              "endpoint": "inhibitory potency (the sentence does not name the assay)",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "The authors state only that an aromatic R1 was better than the aliphatic group. Table 2, which carries the values and would identify the assay column, is absent from the packet."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "16",
+          "change_quote": "Additionally, the tail group from BVD-523 (compound 16) was evaluated at the same time",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Additionally, the tail group from BVD-523 (compound 16) was evaluated at the same time",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "The parent is not named; 16 could be read as an analogue of 11, the most potent tail-group compound, rather than of 8.",
+          "note": "Compound 16 carries the tail group of the reference inhibitor BVD-523 on this paper's own core, so BVD-523 is the source of the transplanted group and not the parent of this pair.",
+          "outcomes": [
+            {
+              "endpoint": "inhibitory potency (the sentence does not name the assay)",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'however, the potency was signiﬁcantly decreased'. No value survives; Table 2 is absent."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_122084__ep3",
+      "objective": {
+        "text": "Screen variation of the head group of the optimized template.",
+        "quote": "we continued screening on the head groups as shown in Table 3"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "Table 3, 'ERK2 Inhibition Activity of Head Group Modiﬁcation', did not survive into the packet - the shipped object numbered 3 is two footnote lines - so no R-group assignment and no per-compound value could be read. COMPOUNDS 20 AND 21 ARE NOT RECORDED AS PAIRS: they appear only in 'Based on the results of 20 and 21, it was clearly shown that the methylene hydroxyl group was important for potency', which states neither what was changed in either compound nor a parent for either. That sentence is a conclusion drawn from the data, so turning it into a design intention is precisely what the leading rule and rule 1c forbid; with Table 3 absent there is nothing else to place them against. Two directed comparisons are lost this way. No strategy level is recorded because the only candidate sentence, 'The bis-halide or methoxy substitution on benzene was prepared and evaluated', states what was made rather than an approach, and naming those groups in a reasoning field is what rule 1 forbids.",
+      "pair_changes": [
+        {
+          "before": "8; SHR2415",
+          "after": "17",
+          "change_quote": "The bis-halide or methoxy substitution on benzene was prepared and evaluated. These compounds (17−19) ... compared with compound 8",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "we continued screening on the head groups as shown in Table 3 ... The bis-halide or methoxy substitution on benzene was prepared and evaluated",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "contextual_progression",
+          "assignment_by_order": false,
+          "ambiguous": true,
+          "alternative": "The surviving text does not say which of 17, 18 and 19 carries which substitution, so a reader holding Table 3 might attach a different change to this member.",
+          "note": "The sentence names compound 8 and the range 17−19 together with the class of change, but not which member carries which substitution; Table 3 is absent. No order-based mapping was attempted, so assignment_by_order is false - and note that the two sides would not balance if one were attempted: two substitution classes are named against three compounds (rule 8c). pair_basis is stated_series rather than explicit because the members are discussed as a group, not individually.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cell potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'possessed slightly lower cell potency compared with compound 8', stated for 17-19 jointly."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "18",
+          "change_quote": "The bis-halide or methoxy substitution on benzene was prepared and evaluated. These compounds (17−19) ... compared with compound 8",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "we continued screening on the head groups as shown in Table 3 ... The bis-halide or methoxy substitution on benzene was prepared and evaluated",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "contextual_progression",
+          "assignment_by_order": false,
+          "ambiguous": true,
+          "alternative": "The surviving text does not say which of 17, 18 and 19 carries which substitution, so a reader holding Table 3 might attach a different change to this member.",
+          "note": "As for 17: the group is named, the member-to-substitution mapping is not, and Table 3 is absent.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cell potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'possessed slightly lower cell potency compared with compound 8', stated for 17-19 jointly."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "19",
+          "change_quote": "The bis-halide or methoxy substitution on benzene was prepared and evaluated. These compounds (17−19) ... compared with compound 8",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "we continued screening on the head groups as shown in Table 3 ... The bis-halide or methoxy substitution on benzene was prepared and evaluated",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "contextual_progression",
+          "assignment_by_order": false,
+          "ambiguous": true,
+          "alternative": "The surviving text does not say which of 17, 18 and 19 carries which substitution, so a reader holding Table 3 might attach a different change to this member.",
+          "note": "As for 17 and 18.",
+          "outcomes": [
+            {
+              "endpoint": "Colo205 cell potency",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'possessed slightly lower cell potency compared with compound 8', stated for 17-19 jointly."
+            }
+          ]
+        },
+        {
+          "before": "8; SHR2415",
+          "after": "22",
+          "change_quote": "Furthermore, replacing the hydroxyl group with methyl amine was also attempted and the biochemical inhibition activity of 22",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Furthermore, replacing the hydroxyl group with methyl amine was also attempted",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "contextual_progression",
+          "ambiguous": true,
+          "alternative": "The hydroxyl-bearing parent is not named, so the pair could be 20 to 22 or 21 to 22 rather than 8 to 22.",
+          "note": "Only compound 22 is named. The parent is taken to be 8, the head-group reference for this section, which carries the methylene hydroxyl the preceding sentence calls important. Table 3 is absent, so this cannot be checked against structures.",
+          "outcomes": [
+            {
+              "endpoint": "ERK2 IC50",
+              "value_before": null,
+              "value_after": "1.5",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'the biochemical inhibition activity of 22 was very high (ERK2 IC50 = 1.5 nM)'. Compound 8's ERK2 IC50 is 5.93 +- 0.87 nM in Table 4, in a different table and assay presentation, so value_before is left null."
+            },
+            {
+              "endpoint": "Colo205 cellular activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'while the cellular activity likely decreased due to permeability'. The decrease is stated; the permeability explanation is hedged by the authors with 'likely' and is recorded here at that strength (rule 9f). No value survives."
+            }
+          ]
+        },
+        {
+          "before": "22",
+          "after": "23",
+          "change_quote": "After removal of the methyl group to produce a primary amine ... (23)",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "After removal of the methyl group to produce a primary amine, the ERK2 inhibition activity decreased further (23)",
+          "before_inferred": true,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "structural_inference",
+          "direction_basis": "contextual_progression",
+          "note": "The parent is compound 22, the only compound in this episode carrying a methylamine, but the sentence does not name it, so pair_basis is stated_series rather than explicit. change_quote is split so it does not carry the outcome clause.",
+          "outcomes": [
+            {
+              "endpoint": "ERK2 inhibition activity",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "increase",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'the ERK2 inhibition activity decreased further'; no value survives, Table 3 being absent."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "`basis` has no value for reasoning that rests on known enzymology rather than on a structure, a model or SAR. Episode doc_15630__ep1 argues from the absence of a glycosidic linkage and the known phosphorylase cleavage of BVaraU; I recorded `unclear` and said why in the note, but a fourth value (e.g. `prior_literature`) would describe it better.",
+  "An episode that carries a fully evidenced pair but states no reasoning level still needs `no_change_reason` to satisfy the checker (rule 12 talks about episodes with no pair). I used no_change_reason to explain why all three levels are null; if that field is meant only for empty pair_changes, a `no_reasoning_reason` would be clearer.",
+  "Rule 6 names regioisomer mixtures but not racemates. Compound 14 here is a racemate by Table 1 footnote c, so its measurement is also not attributable to one molecule. I recorded the pair with ambiguous=true and a note rather than dropping it; the contract does not say which is wanted."
+ ],
+ "packet_defects": [
+  "paper_text interleaves the abstract into the Introduction, splitting the paper's single objective sentence ('Thus, it would be of interest to determine whether 5-substituted uracil nucleosides with a sugar moiety of 1 show VZV-specific antiviral activity.') into two non-contiguous spans. Cost no pair; the quote is joined with ' ... '.",
+  "The repaired Table 2 keeps only the '3a' column and drops the 1, ACV, PCV and BVaraU columns. tables_original keeps them (with '±' printing as '('), so consulting tables_original as the brief instructs recovered the BVaraU comparison; a reader who used `tables` alone would have lost that outcome.",
+  "Both the repaired and the original Table 1/Table 3 reconstructions carry running prose from the adjacent column inside their cells (e.g. 'such as 7, the cis-hydroxymethyl groups were protected' as a row cell). Readable, but a mechanical row reader would treat it as data."
+ ],
+ "time_minutes": 38
+}

@@ -1,0 +1,204 @@
+{
+  "paper": "doc_119429",
+  "paper_note": "RSC Med. Chem. 2021, 12, 804 (10.1039/d1md00086a). One stated design decision: functionalise the 2-position of the HPMP acyclic side chain with a polar group and read the effect on the antiviral spectrum of acyclic nucleoside phosphonates (ANPs). The paper's headline result (14a / CHPMPT, selective anti-HBV) CANNOT be recorded as a pair: its design parent (S)-HPMPT is discussed in prose but is not in compound_labels. The same applies to the uracil congener 14b (parent HPMPU) and the cytosine congener 18 (parent (S)-HPMPC / cidofovir, FDA-approved and discussed at length). Only the adenine and guanine conversions have both sides in compound_labels. Packet defect: both the repaired and the original Table 1 keep only the HCMV half (EC50/EC90/CC50) and drop the VZV columns and both SI50 columns; those values survive only as an unlabelled column dump inside paper_text, so Table 1 column names below are taken from that dump and from the repaired table header.",
+  "episodes": [
+    {
+      "episode_id": "doc_119429__ep0",
+      "objective": {
+        "text": "Determine how an additional polar substituent at the 2-position of the HPMP acyclic side chain influences the antiviral structure-activity relationship of acyclic nucleoside phosphonates, in pursuit of analogues with a differentiated antiviral spectrum.",
+        "quote": "Here, we modified the HPMP side chain by introducing a cyano group at the 2-position (Fig. 2) in order to determine the influence of this additional polar group on the SAR of ANPs through the biological evaluation of a newly synthesized series of racemic 2,2-disubstituted analogues ... synthesis of new ANP analogues with a potentially differentiated antiviral spectrum"
+      },
+      "hypothesis": {
+        "text": "An additional polar substituent at the 2-position of the acyclic side chain may shift the antiviral spectrum towards hepatitis B virus, by analogy with furanose nucleosides, where a polar substituent at the equivalent 4'-C position had previously been reported to enhance anti-HBV activity. The authors state this as an expectation, not as an established effect.",
+        "quote": "The inspiration for the present study was the observation that the previous introduction of a nitrile substituent of the 4′-C-position of furanose nucleosides resulted in enhanced anti-HBV activity ... it was envisaged that HPMPs could provide an attractive platform for endorsing such approach and potentially giving rise to a different antiviral effect",
+        "distinct_from_above": true
+      },
+      "strategy": {"text": null, "quote": null, "distinct_from_above": false},
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "prior_knowledge_applied",
+      "hypothesis_role_quote": "The inspiration for the present study was the observation that the previous introduction of a nitrile substituent of the 4′-C-position of furanose nucleosides resulted in enhanced anti-HBV activity",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "ambiguous": false,
+      "note": "The authors also state a longer-range aim ('Discernment of the factors at the origin of the potential binding to a single enzymatic target would thus provide additional insights to design novel specifically targeted antiviral ANP molecules'), which is the background motivation for this one decision rather than a second decision, so it is not recorded as a separate episode. Strategy is null: any strategy statement here would only restate the hypothesis. The nucleobase was varied across the series (thymine, uracil, adenine, cytosine, guanine) but the authors state no objective for that variation, so it is not recorded as a decision of its own; 'our work demonstrates how distinctive antiviral profiles can arise from the combination of specific pseudosugar scaffolds with nucleobases' is a conclusion drawn from the results, not a stated intention.",
+      "no_change_reason": "Three further conversions that the paper discusses explicitly are not recordable under rule 6 because the parent is not in compound_labels: 14a (CHPMPT) from (S)-HPMPT, 14b (CHPMPU) from HPMPU, and 18 (CHPMPC) from (S)-HPMPC (cidofovir). The 14a conversion is the paper's main result, so this loss is substantial: three of five conversions, including the only one with an improved outcome.",
+      "pair_changes": [
+        {
+          "before": "(S)-HPMPA",
+          "after": "14c",
+          "change_quote": "Here, we modified the HPMP side chain by introducing a cyano group at the 2-position ... In particular, adenine derivative 14c (CHPMPA) ... parent (S)-HPMPA in human embryonic lung cells",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Overall, although the introduction of a 2-cyano group did not significantly affect the anti-HCMV activity of HPMPA and HPMPG",
+          "before_inferred": false,
+          "assignment_by_order": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "hypothesis_role": "prior_knowledge_applied",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "ambiguous": false,
+          "note": "The authors call (S)-HPMPA the 'parent' of 14c in so many words. Both of this pair's before-values are literature values for (S)-HPMPA taken from other papers and other cell lines (ref 1 for HCMV, refs 5-7 for HBV), not measurements made here; only the after-values were measured in this work.",
+          "outcomes": [
+            {
+              "endpoint": "HCMV EC50",
+              "value_before": "1.0",
+              "value_after": "1.1",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": null,
+              "objective_met": null,
+              "objective_met_basis": null,
+              "source": "prose",
+              "table_id": "Table 1",
+              "column": "EC50 a (μM), HCMV block",
+              "note": "The number rises from 1.0 to 1.1, which is what observed_direction records; the authors read the pair as unchanged ('This antiviral response is comparable'). The before-value is from ref 1 in human embryonic lung cells, the after-value from HFF cells in this paper's Table 1, so the comparison is across cell lines and across papers. objective_met is null: the stated objective was to determine the influence of the change on the SAR, not to improve anti-HCMV potency, so there is no threshold to check it against."
+            },
+            {
+              "endpoint": "HBV EC50",
+              "value_before": "around 1.0",
+              "value_after": "3.6",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": null,
+              "objective_met": null,
+              "objective_met_basis": null,
+              "source": "prose",
+              "table_id": "Table 2",
+              "column": "EC50 a (μM)",
+              "note": "Quote: 'adenine containing congener 14c exhibited moderate activity (EC50 = 3.6 μM) against HBV, in agreement with previously reported EC50 values of around 1.0 μM for (S)-HPMPA in different cell lines'. The before-value is literature (refs 5-7, other cell lines) and is given only as 'around 1.0', recorded verbatim. The after-value also appears in Table 2, column EC50 a (μM). The authors read the two as in agreement; the number itself rises."
+            }
+          ]
+        },
+        {
+          "before": "(S)-HPMPG",
+          "after": "20",
+          "change_quote": "Here, we modified the HPMP side chain by introducing a cyano group at the 2-position ... Guanine congener 20 (CHPMPG) ... compared to that of both (S)-HPMPG",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Overall, although the introduction of a 2-cyano group did not significantly affect the anti-HCMV activity of HPMPA and HPMPG",
+          "before_inferred": false,
+          "assignment_by_order": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "hypothesis_role": "prior_knowledge_applied",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "ambiguous": false,
+          "note": "20 is the racemic 2,2-disubstituted guanine analogue; the authors compare it to both enantiopure HPMPGs and describe the CHPMPs as modifications of 'their parent ANPs'. The HCMV before-value is a literature value (ref 19).",
+          "outcomes": [
+            {
+              "endpoint": "HCMV EC50",
+              "value_before": "0.66",
+              "value_after": "2.0",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": null,
+              "objective_met": null,
+              "objective_met_basis": null,
+              "source": "prose",
+              "table_id": "Table 1",
+              "column": "EC50 a (μM), HCMV block",
+              "note": "Quote: 'Guanine congener 20 (CHPMPG) was also endowed with antiviral activity against HCMV (EC50 = 2.0 μM), albeit slightly lower compared to that of both (S)-HPMPG (EC50 = 0.66 μM) and (R)-HPMPG (EC50 = 0.56 μM)'. The before-value is from ref 19; the after-value is also in Table 1."
+            },
+            {
+              "endpoint": "HBV EC50",
+              "value_before": null,
+              "value_after": ">100",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": null,
+              "objective_met": null,
+              "objective_met_basis": null,
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "EC50 a (μM)",
+              "note": "No numeric before-value is given for HPMPG against HBV; the direction here rests on the authors' statement that 'the weak to moderate anti-HBV activities of (S)-HPMPC (cidofovir) and HPMP-guanine (HPMPG) were totally lost owing to the cyano modification', i.e. the EC50 rose past the top of the tested range. This conversion failed on this endpoint, which is why it is recorded."
+            },
+            {
+              "endpoint": "VZV EC50",
+              "value_before": null,
+              "value_after": "2.08",
+              "units": "μM",
+              "observed_direction": "unchanged",
+              "desired_direction": null,
+              "objective_met": null,
+              "objective_met_basis": null,
+              "source": "prose",
+              "table_id": "Table 1",
+              "column": "EC50 a (μM), VZV block",
+              "note": "The authors give no numeric VZV value for HPMPG, only 'the parent compounds HPMPA, HPMPG, and HPMPC are highly potent anti-VZV agents' and that the CHPMPs 'did not retain good potency against VZV with the exception of guanine congener 20'. observed_direction is recorded as unchanged because that is the authors' reading of this one exception and no before-number exists to take a direction from; a second reader could leave this outcome out entirely. The VZV columns are missing from both the repaired and the original Table 1; 2.08 is read from the unlabelled VZV column dump in paper_text."
+            }
+          ]
+        },
+        {
+          "before": "(R)-HPMPG",
+          "after": "20",
+          "change_quote": "Here, we modified the HPMP side chain by introducing a cyano group at the 2-position ... Guanine congener 20 (CHPMPG) ... and (R)-HPMPG",
+          "mechanism_quote": null,
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Overall, although the introduction of a 2-cyano group did not significantly affect the anti-HCMV activity of HPMPA and HPMPG",
+          "before_inferred": false,
+          "assignment_by_order": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "hypothesis_role": "prior_knowledge_applied",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "explicit_design_progression",
+          "ambiguous": true,
+          "alternative": "A second reader could record only the (S)-HPMPG to 20 conversion and leave (R)-HPMPG out, reading the (R) enantiomer as an activity reference point rather than as a parent of the racemic product.",
+          "note": "20 is racemic, so both enantiopure guanine HPMPs are legitimate comparators; the paper cites (R)-HPMPG only as a potency reference in the same sentence, which is why parent_basis is sar_comparator rather than a stated parent.",
+          "outcomes": [
+            {
+              "endpoint": "HCMV EC50",
+              "value_before": "0.56",
+              "value_after": "2.0",
+              "units": "μM",
+              "observed_direction": "increase",
+              "desired_direction": null,
+              "objective_met": null,
+              "objective_met_basis": null,
+              "source": "prose",
+              "table_id": "Table 1",
+              "column": "EC50 a (μM), HCMV block",
+              "note": "Before-value from ref 19, after-value also in Table 1."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_119429__ep1",
+      "objective": {
+        "text": "Obtain the HBV-selective racemic analogue as single enantiomers rather than as a racemate, and develop prodrug forms of it.",
+        "quote": "As compound 14a is a mixture of two enantiomers, additional work is further being conducted to obtain enantiomerically pure compounds and their prodrugs"
+      },
+      "hypothesis": {"text": null, "quote": null, "distinct_from_above": false},
+      "strategy": {"text": null, "quote": null, "distinct_from_above": false},
+      "intent_class": "author_stated_intent",
+      "basis": "unclear",
+      "source_remove": "firsthand",
+      "synthesis_status": "proposed",
+      "decision_type": "other",
+      "ambiguous": true,
+      "alternative": "A second reader could record no episode here at all, reading the sentence as a note about ongoing follow-up work rather than a design decision with a stated objective.",
+      "note": "Recorded under rule 9d: a stated decision with no product. The authors name no compound for the resolved enantiomers or the prodrugs, and give no property objective beyond removing the racemate.",
+      "no_change_reason": "The products of this decision were not made in this paper and are given no labels, so there is no pair to record.",
+      "pair_changes": []
+    }
+  ]
+}

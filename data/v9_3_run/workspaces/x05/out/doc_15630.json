@@ -1,0 +1,584 @@
+{
+ "paper": "doc_15630",
+ "paper_note": "Packet notes. (1) The abstract is interleaved into the Introduction in paper_text, which splits the paper's one objective sentence across two non-contiguous spans; the objective quote is therefore joined with ' ... ' and both halves are verbatim. (2) The repaired Table 2 keeps only the '3a' column and drops the 1, ACV, PCV and BVaraU columns that tables_original and paper_text still carry; values for BVaraU were read from tables_original (where '±' prints as '('). (3) Table 1 prints labels as '14c' and '3bd' (footnote markers) where compound_labels spells them '14' and '3b'. (4) Compound 14 is a racemate by footnote c, so its measurement is not on a single molecule; the pair is recorded but flagged ambiguous under rule 6. (5) No episode is recorded for the choice of 5-substituent: the paper states no reason for any of the eleven substituents, and Table 1 identifies no parent among them, which is rule 4e's fourth row.",
+ "episodes": [
+  {
+   "episode_id": "doc_15630__ep0",
+   "objective": {
+    "text": "Determine whether specific anti-varicella zoster virus activity can be obtained when the pseudo-sugar of the nucleoside is acyclic and flexible rather than a cyclic sugar.",
+    "quote": "it would be of interest to determine\nwhether 5-substituted uracil nucleosides with a sugar ... moiety of 1 show VZV-specific antiviral activity"
+   },
+   "hypothesis": {
+    "text": "Two hydroxyl groups placed so as to mimic the 3′- and 5′-hydroxyls of the 2′-deoxyribose unit of nucleosides may support antiherpetic activity.",
+    "quote": "one of the approaches to improve\nantiherpetic activity is to design a compound with two\nhydroxyl groups mimicking the 3′- and 5′-hydroxyl\ngroups of the 2′-deoxyribose moiety of nucleosides",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could decline to direct any pair from 1 and record the uracil series as an undirected set compared only with the reference drugs, on the grounds that the paper never says a single pair '1 -> X' was made.",
+   "note": "The authors explicitly identify 1 (A-5021) as the compound whose pseudo-sugar the series carries, and state the series objective in the same sentence, so the series pairs are recorded with pair_basis=stated_series and the parent 1. No sentence names an individual pair, which is why every member is pair_source=table on Table 1. The 5-substituent X itself is NOT the subject of a stated hypothesis: the paper gives no reason for choosing H, F, Cl, Br, I, Me, the halovinyls or the alkynyls, so no sub-episode is recorded for the choice of X (rule 10b -- a comparison with no stated reason is permitted, not required). The Discussion's thymidine-kinase binding-pocket sentence is an explicit 'one possible explanation' offered after the results and is therefore not recorded as this episode's hypothesis.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "9",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 9 (X = H): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = H, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 9 (X = H)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": ">100",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "10",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 10 (X = F): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = F, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 10 (X = F)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": ">100",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "11",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 11 (X = Cl): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = Cl, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 11 (X = Cl)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": ">100",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "12",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 12 (X = Br): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = Br, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 12 (X = Br)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": "97",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "13",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 13 (X = I): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = I, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 13 (X = I)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": "9.3",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "14",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 14 (X = Me): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = Me, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 14 (X = Me)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": ">100",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Table 1 prints this label as '14c'; footnote c reads 'Race-' / 'mate.4', i.e. the assayed sample of 14 is a racemate, so the activity cannot be attributed to the single (1'S,2'R) pseudo-sugar enantiomer that the rest of the series carries. Recorded because the label is a compound_labels entry, but see rule 6: a sample that is a mixture of two enantiomers is not one molecule.",
+     "ambiguous": true,
+     "alternative": "A second reader could drop this pair entirely under rule 6, since the Table 1 measurement is on a racemate rather than on a single enantiomer."
+    },
+    {
+     "before": "1",
+     "after": "15",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 15 (X = (E)-2-chloroethenyl): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = (E)-2-chloroethenyl, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 15 (X = (E)-2-chloroethenyl)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": "0.070",
+       "units": "µg/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "3a",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 3a (X = (E)-2-bromoethenyl): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = (E)-2-bromoethenyl, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 3a (X = (E)-2-bromoethenyl)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": "0.027",
+       "units": "µg/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "HSV-1 (Tomioka, Vero cells) IC50",
+       "value_before": "0.020",
+       "value_after": "14.5",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSV-1 IC50a",
+       "note": "The stated goal is VZV-SPECIFIC activity, so a rise in the HSV-1 IC50 is the desired direction here; the authors state it as 'Unlike ACV and 1, 3a showed only marginal activity against HSV-1.'"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "16",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 16 (X = (E)-2-iodoethenyl): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = (E)-2-iodoethenyl, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 16 (X = (E)-2-iodoethenyl)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": "0.054",
+       "units": "µg/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "17",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 17 (X = ethynyl): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = ethynyl, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 17 (X = ethynyl)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": ">100",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "18",
+     "change_quote": "Table 1, row for 1 (A-5021) against the row for 18 (X = 1-propynyl): the guanine base of 1 is carried over to a 5-substituted uracil base bearing X = 1-propynyl, the (1'S,2'R)-[1',2'-bis(hydroxymethyl)cyclopropyl]methyl pseudo-sugar being unchanged.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 1 (A-5021) and 18 (X = 1-propynyl)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "To prepare a series of analogues, the sugar\nmoiety was attached to 5-substituted uracil bases",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.67",
+       "value_after": "19.8",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15630__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A nucleoside analogue that has no glycosidic linkage may be more metabolically stable than an arabinofuranosyl nucleoside and may therefore not release the uracil metabolite that inhibits dihydropyrimidine dehydrogenase.",
+    "quote": "Since 3a has\nno glycosidic linkage, it is expected that 3a is more\nmetabolically stable than BVaraU",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "A second reader could record no objective-bearing episode here at all, since the metabolic-stability argument is made about a compound that already existed and reads as an explanation rather than a design aim.",
+   "note": "objective is null deliberately. The BVU liability is introduced in the Introduction as the reason OTHER groups developed non-halovinyl uracil nucleosides, and the authors' own statement about 3a ('Since 3a has no glycosidic linkage, 3a is expected to be more metabolically stable than BVaraU') is made about a compound already in hand. Converting it into an intention is exactly what the leading rule forbids, so it is recorded as hypothesis / author_interpretation. `basis` is set to 'unclear' because the reasoning rests on the known enzymatic cleavage of the glycosidic bond rather than on a structure, a model or SAR -- none of the three listed values fits.",
+   "pair_changes": [
+    {
+     "before": "BVaraU",
+     "after": "3a",
+     "change_quote": "Since 3a has\nno glycosidic linkage, it is expected that 3a is more\nmetabolically stable than BVaraU",
+     "mechanism_quote": "The release of BVU is catalyzed by pyrimi-\ndine phosphorylase of the enterobacteria.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Since 3a has\nno glycosidic linkage, it is expected that 3a is more\nmetabolically stable than BVaraU",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "3a and BVaraU may be better read as two independently designed agents compared with each other, with no design direction between them.",
+     "note": "Direction recorded as BVaraU -> 3a because BVaraU is the prior agent whose liability is discussed, but the authors never state that 3a was designed FROM BVaraU, so direction_basis is undirected_comparison. The third outcome below is read from Table 2; the packet's repaired Table 2 keeps only the '3a' column, and the BVaraU, 1, ACV and PCV columns survive only in tables_original and in paper_text.",
+     "outcomes": [
+      {
+       "endpoint": "oral bioavailability in rats",
+       "value_before": "47.5",
+       "value_after": "68.5",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "oral bioavailability (%)a"
+      },
+      {
+       "endpoint": "BVU in plasma after oral dosage",
+       "value_before": "detectedd",
+       "value_after": "not detectedc",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "BVDb",
+       "note": "Non-numeric endpoint; 'decrease' records the loss of detectable BVU. The row label prints as 'BVDb' where the paper means BVU (footnote b: 'Presence of BVU in plasma after oral dosage'), and the authors state the result: 'It is noted that, unlike BVaraU, BVU was not detected in the plasma of the rats given 3a orally.'"
+      },
+      {
+       "endpoint": "VZV clinical isolates (MRC-5 cells) IC50",
+       "value_before": "0.00031",
+       "value_after": "0.035",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "BVaraU / 3a, VZV clinical isolates (MRC-5)",
+       "fold_change": "about 100 times more potent than 3a (BVaraU as reference, in favour of BVaraU)",
+       "note": "A failed direction, recorded as such: the authors write 'while BVaraU was about 100 times more potent than 3a'. Values are the means +/- SD printed in Table 2 (0.00031 +/- 0.000072 for BVaraU, 0.035 +/- 0.021 for 3a); the packet's repaired Table 2 dropped the BVaraU column, so the value is taken from tables_original and paper_text."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15630__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "unclear",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "unclear",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "no_change_reason": "Every reasoning level is null on purpose. The paper records only that the enantiomeric pseudo-sugar was made ('The other enantiomer of 3a was prepared by the same procedure using the enantiomer of 4.') and what it did; no objective, hypothesis or strategy is stated for making it, and inferring a stereochemical probe from the fact that the enantiomer exists is the inference the leading rule forbids. The pair itself is fully evidenced, so it is recorded under rule 10b as a molecular comparison with no stated design intention.",
+   "note": "Table 1 prints the label as '3bd' (footnote d: 'With (1′R,2′S)-configuration in the sugar portion'); compound_labels spells it '3b'.",
+   "pair_changes": [
+    {
+     "before": "3a",
+     "after": "3b",
+     "change_quote": "The other enantiomer of 3a was prepared by the\nsame procedure using the enantiomer of 4. ... The\nenantiomer (3b) of 3a",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "note": "The authors qualify the measurement itself: 'The enantiomer (3b) of 3a showed weak activity against VZV, and even this activity may have been due not to 3b but to 3a in the preparation.' The 7.4 value may therefore reflect contamination by 3a rather than activity of 3b.",
+     "outcomes": [
+      {
+       "endpoint": "VZV (Kawaguchi, HEL cells) IC50",
+       "value_before": "0.027",
+       "value_after": "7.4",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "value_suspect": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "VZV IC50",
+       "note": "value_suspect because the authors say this activity 'may have been due not to 3b but to 3a in the preparation'. objective_met is null: no objective is stated for this comparison."
+      },
+      {
+       "endpoint": "HSV-1 (Tomioka, Vero cells) IC50",
+       "value_before": "14.5",
+       "value_after": ">500",
+       "units": "µg/mL",
+       "observed_direction": "increase",
+       "desired_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HSV-1 IC50a",
+       "note": "No objective is stated for this comparison, so desired_direction is not derivable from an author goal; 'unchanged' is recorded only because the series goal was VZV-specific activity and nothing was asked of HSV-1 here."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

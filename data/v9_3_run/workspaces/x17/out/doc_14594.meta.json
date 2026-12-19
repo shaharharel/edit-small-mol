@@ -1,0 +1,17 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 4e row 3 (systematic) versus rule 10b: the contract is clear about which pairs are IN scope, but not about what intent_pair_link to give a pair in an episode where every reasoning level is null. 'unsupported' is defined as 'the paper gives no basis for attaching this pair to this reasoning', which reads oddly when there is no reasoning at all; 'series_context' would overstate it. I used 'unsupported' throughout for null-reasoning episodes (ep5, ep6, ep7) and said so in each no_change_reason, but a paid extractor will guess differently and the two choices are not distinguishable downstream.",
+  "no_change_reason is specified for empty pair_changes (rule 12), but the checker also demands it when no reasoning level is populated, even if the episode carries pairs. That second use is not in the contract text; I used it to explain the nulls. Worth stating in the contract, because an extractor who reads only the contract will hit the error and not know what the field is for.",
+  "Rule 1 versus the authors' own words: the saccharin episode's objective is the authors' phrase 'incorporate both a sulfonamide and an amide at the 4-prime position'. Those are group classes, not a specific installed group, and rule 1 allows a property class - but a reader could call them named groups. The contract's instruction to 'prefer the level of description the authors themselves used' and rule 1's prohibition pull in opposite directions here, and nothing says which wins."
+ ],
+ "packet_defects": [
+  "Rebuilt Table 1 loses or shifts the MTD cell on rows 19, 20, 25, 30, 31, 33, 34, 39 and 42 (the values are intact in paper_text and tables_original). Cost me nothing - I read those MTDs from the text - but an extractor working from `tables` alone would record blanks.",
+  "Two sentences I needed are interrupted in paper_text by interleaved layout: a scheme caption splits 'Since both methylsulfonamide 12 and acetamide 26 ... / was prepared' and a page footer splits 'Amide derivatives 26-28 ... acid / chlorides under the same conditions'. Both quotes had to be given as two spans joined by ' ... '. No pair lost.",
+  "The checker's packet-level '<=' printed as e/g warning fires twice on this packet and both hits are false positives ('6 (12.81 g 58%)', '(1.78 g 62%)' - grams and yields). The genuine instance is '%T/C e 13' in the Conclusions, which the regex misses. No bound of mine is affected.",
+  "Table 2's topo II column carries trailing footnote letters (510e, 90e, 3.0e, 10e, 0.55e, 0.33e) from footnote e, 'Bell-shaped dose-response curve'. These look like the rule 9c-ter en-dash-as-e artifact but are not (there is no second number); an extractor applying 9c-ter mechanically would void six real values. No pair lost."
+ ],
+ "time_minutes": 95
+}

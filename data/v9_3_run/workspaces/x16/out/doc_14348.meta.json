@@ -1,0 +1,16 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 9: `desired_direction` is defined as coming from the authors' stated goal, but an exploratory-SAR episode has no directional goal. I set it null on every outcome (the checker does not validate the field at all, so null passes), but the contract never says explicitly that null is permitted there the way it does for `objective_met`. Worth one sentence.",
+  "Rule 9b says `hypothesis_role` needs its own quote, but no field name is given for it anywhere in the schema example or Appendix A. I invented `hypothesis_role_quote` on the episode; if a canonical name exists it should be in Appendix A, otherwise 20 extractors will invent 20 names.",
+  "Rule 4e row 2 (`stated_series`) versus row 3 (`systematic`): where the authors state the reference point in prose (here, that the 2-substituted isomer is the best of each class) but the parent-derivative mapping itself is only readable off the table's R column, both rows arguably apply. I used `systematic` with both `table_ref` and `naming_convention` and recorded `parent_basis: stated_series_parent`, but the contract's precedence list only resolves ties for pairs admitted by more than one row, not this hybrid."
+ ],
+ "packet_defects": [
+  "Table 1's data columns are GONE from both `tables` and `tables_original`: the reconstruction kept only no./R/mp/formula and dropped pancreas IC50, cortex IC50 and C/P. `table_selection` nevertheless records coverage_by_repair 1.0 and cell_coverage_by_repair 1.0 for this table and marks the original 'superseded_by_repair', which is wrong -- the original is equally stripped. The values survive only as a flat 8-line-per-compound column dump inside paper_text, which is readable, so no pair was lost here; but a `pair_source: table` record whose values cannot be shown in either table object is a verification gap, and a less patient reader would have recorded no outcomes at all.",
+  "Table 2 and the Table 1 footnotes print the plus-minus sign as a bare '(' in `tables_original` ('1l 47 ( 6.3 (6)'), and the Table 1 footnote reads 'within (0.4% of theoretical calculations'. The flat dump in paper_text has the correct '±', so paper_text is the better evidence for the numbers here -- the opposite of the usual direction.",
+  "Flagged-but-unapplied damage, both resolved by reading and not quoted: offset 4412 '(IC50 ) 25 nM)' is 'IC50 = 25 nM'; the `endash_as_e` flag at offset 6360 points into the Table 1 number dump and is a false positive (it sits on the 'e' of a line break near '1e', not on a dropped en dash)."
+ ],
+ "time_minutes": 38
+}

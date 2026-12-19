@@ -1,0 +1,2781 @@
+{
+ "paper": "doc_48493",
+ "paper_note": "A design paper with an unusually explicit structure: one stated objective (better physicochemical and pharmacokinetic properties for a lipophilic, poorly soluble MAO-B inhibitor class), one stated hypothesis (polar character at position 4), one stated constraint (leave position 7 alone) and one purpose-built reference compound, 3, against which the authors say the whole new series is to be compared. That made ep0's 44 pairs a straightforward application of rule 4e's second row. Everything after that is SAR read off the tables: the position-7 halogen comparison (ep1), the steric reading at position 4 (ep2) and the docking study (ep3) are all retrospective, so their objectives are null. Two episodes carry no pair at all, for different reasons - ep4 is a stated goal for compounds not yet made (rule 9d), ep6 is a six-compound rank ordering with no parent among the six (rule 4e, fourth row). Label defects worth flagging: the ChEMBL label set prints '21b, NW-1772', but the paper identifies NW-1772 as 22b, not 21b, so that entry conflates two compounds; bare '21b' exists only in compound_labels_mined and is used from there. The paper's own numbers disagree in one place: Table 3 gives 22b's SI as 457 while the Conclusions say 453. No micro-sign loss in this packet (IC50 values print as uM correctly), but the 'greater than or equal to' sign is lost as the letter g in at least three places, including the potency ranking quoted in ep6.",
+ "episodes": [
+  {
+   "episode_id": "doc_48493__ep0",
+   "objective": {
+    "text": "Obtain selective MAO-B inhibitors of this chemical class with a better physicochemical and pharmacokinetic profile, the class's high lipophilicity and poor aqueous solubility having limited even its preclinical profiling.",
+    "quote": "In fact, most of the potent and selective MAO-B coumarin inhibitors studied so far have generally displayed too high lipophilicity and poor aqueous solubility, and this might strongly limit their investigations even at the level of experimental preclinical profiling."
+   },
+   "hypothesis": {
+    "text": "Adding polar character at position 4, while leaving position 7 as the class requires, would give an improved pharmacokinetic profile and higher druggability if the binding site tolerates the change.",
+    "quote": "Guided by the wealth of information on structure-affinity and structure-selectivity relationships (SAFIRs and SSRs, respectively) deve-loped for coumarinic MAO inhibitors,45-47,51-53 we designed a series of novel MAO-B inhibitors, maintaining the benzyloxy and m-fluorobenzyloxy or m-chlorobenzyloxy substituents at position 7 and introducing adequate polar moieties, that is, cyano, amido, amidoamino, and aliphatic amino groups, at position 4. ... These limited, albeit crucial, structural modifica-tions, if tolerated, would have enabled us to identify new MAO-B inhibitors with an improved pharmacokinetic profile and a higher druggability.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [
+    {
+     "text": "Keep the lipophilic substituent at position 7 unchanged.",
+     "quote": "maintaining the benzyloxy and m-fluorobenzyloxy or m-chlorobenzyloxy substituents at position 7"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "3 is the stated common parent for the whole new series - it was made for that purpose - so every analogue in Tables 1-4 is recorded against it as stated_series (rule 4e, second row); 44 pairs, with no sentence per pair. Two caveats a reader should carry: (i) 3 bears m-chlorobenzyloxy at position 7, so for the analogues whose position 7 differs the pair changes two positions at once, flagged in each pair's note; (ii) the comparison is mostly a potency LOSS, which is the point - 3 is a 7 nM MAO-B inhibitor and almost nothing in the polar series matches it, so these are largely recorded failures against the potency the authors wanted to retain. The nitriles 25a,b were made from amides 11a,b ('Amides 11a,b were converted into the corresponding nitriles 25a,b'), and 8c, 26 and 30a,b likewise come from other members of the series; those are synthetic precursors, not design parents, and are not recorded as pairs here. Compound 3's own MAO-A/MAO-B values are in the prose, not in any table.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "4a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.68",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "4b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.21",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "4c",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4c; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "16.1",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "4d",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4d; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "9.60",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "4e",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4e; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "2.40",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "4f",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4f; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "1.80",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "4g",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4g; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.38",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "4h",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 1, row for 4h; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.85",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "8a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 8a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.040",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "8b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 8b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.090",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "8c",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 8c; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "11a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 11a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.20",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "11b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 11b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.030",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "11c",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 11c; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.050",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "11d",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 11d; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "1.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (OH) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "13a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 13a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "13b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 13b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "19a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 19a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "1.30",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (pyridylmethoxy) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "19b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 19b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "2.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (pyridylmethoxy) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "21a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.015",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "21b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.024",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "21c",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21c; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "21d",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21d; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "5.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "21e",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21e; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.40",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "21f",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21f; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.040",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "21g",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 2, row for 21g; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "22a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.028",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compared to the reference compound 3, the aqueous solubility, lipophilicity, membrane and BBB permeability (log Pe and LogBBB, respectively), and the PSA of 22b suggested a favorable profile for a CNS in vivo activity and prompted its in-depth biopharmacological profiling.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.013",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      },
+      {
+       "endpoint": "octanol-water log P",
+       "value_before": "4.73",
+       "value_after": "2.49",
+       "units": "log unit",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "3's log P is a Bioloom calculation; 22b's was measured by potentiometric titration (2.49 +- 0.03), so the two numbers are not from the same method."
+      },
+      {
+       "endpoint": "PAMPA: % of compound reaching the acceptor compartment (CA(t)/CD(0))",
+       "value_before": "3.7 +- 0.3",
+       "value_after": "33.8 +- 0.3",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "CA(t)/CD(0) b (%)"
+      },
+      {
+       "endpoint": "PAMPA: % retention in the artificial membrane (R)",
+       "value_before": "72 +- 1",
+       "value_after": "10 +- 3",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "R a (%)"
+      },
+      {
+       "endpoint": "effective permeability coefficient (log Pe), HDM-PAMPA",
+       "value_before": "-4.13 +- 0.10",
+       "value_after": "-3.48 +- 0.01",
+       "units": "log cm/s",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "log Pe c"
+      }
+     ],
+     "note": "This is the one pair for which the objective itself - a better physicochemical and pharmacokinetic profile than the lipophilic reference - was actually measured, and the authors state the comparison with 3 explicitly. MAO-B potency is about 2-fold weaker than 3's (0.013 against 0.007 uM) while the permeability and solubility profile is much improved, which is the trade the paper set out to make. The ChEMBL label set prints '21b, NW-1772', but the paper gives NW-1772 as 22b, not 21b."
+    },
+    {
+     "before": "3",
+     "after": "22c",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22c; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.018",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22d",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22d; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.020",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (-OCH2O- (meta-para)) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22e",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22e; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22f",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22f; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "3.80",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22g",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22g; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "3.60",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "22h",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22h; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "1.80",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22i",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22i; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "1.12",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "22j",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22j; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.51",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (F) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "22k",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 22k; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "8.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "24a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 24a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.021",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "24b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 24b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.015",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "25a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 4, row for 25a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.23",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    },
+    {
+     "before": "3",
+     "after": "25b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 4, row for 25b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.016",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "26",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 26; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "30a",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 30a; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.30",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "30b",
+     "change_quote": "4-Methyl-7-(m-chlorobenzyloxy)coumarin 3 was designed and synthesized as the compound bearing the simplest hydro-phobic substituent at position 4. ... It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "It was considered as an appropriate reference compound to which the biochemical, physicochemical, and pharmacokinetic properties of the newly designed 4,7-disubstituted coumarins, bearing polar groups at position 4, were to be compared.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "table_ref": "Table 3, row for 30b; compound 3's own values are given in the prose, not in a table",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.007",
+       "value_after": "0.46",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3 (analogue); prose (compound 3)",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The 7-substituent of this analogue (H) is not the m-chlorobenzyloxy that 3 carries, so the comparison with 3 changes position 7 as well as position 4. The authors nevertheless name 3 as the reference compound for the whole newly designed series, which is the basis recorded here; the position-7 effect is treated on its own in ep1."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48493__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The lipophilicity of the substituent at position 7 is crucial for efficient and selective binding to MAO-B - knowledge the authors brought from their earlier work on this class and kept in the design of this series.",
+    "quote": "findings and confirm that the lipophilicity of the substituent at position 7 plays a crucial role in selective and efficient binding to MAO-B.45,46,72 ... maintaining the benzyloxy and m-fluorobenzyloxy or m-chlorobenzyloxy substituents at position 7",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could record this as author_stated_intent, since the Introduction says the position-7 substituents were maintained deliberately under the guidance of earlier SAFIRs; it is recorded as author_interpretation because the comparison of the individual halogen analogues against their unsubstituted parents is read off the data afterwards ('revealed that ... were generally more active'), and the authors never state that they made the unsubstituted analogues in order to make that comparison.",
+   "note": "objective is null: no property is stated as the thing to improve by varying the meta substituent. The authors' own words identify the parent ('the corresponding benzyl-unsubstituted parent compounds'), and Tables 1-4's R3 column fixes which row is which, which is why the 16 halogen pairs are systematic rather than explicit. 11d (meta-OH) is excluded from this episode: it is in the same R3 column but the authors do not relate it to 11a or to the halogen statement.",
+   "pair_changes": [
+    {
+     "before": "4a",
+     "after": "4b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 4a and 4b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.68",
+       "value_after": "0.21",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "4c",
+     "after": "4d",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 4c and 4d",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "16.1",
+       "value_after": "9.60",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "4g",
+     "after": "4h",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 4g and 4h",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.38",
+       "value_after": "0.85",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "8a",
+     "after": "8b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 8a and 8b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.040",
+       "value_after": "0.090",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "11a",
+     "after": "11b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 11a and 11b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.20",
+       "value_after": "0.030",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      },
+      {
+       "endpoint": "selectivity index SI (IC50 MAO-A / IC50 MAO-B)",
+       "value_before": "40",
+       "value_after": "867",
+       "units": "ratio",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "SIb"
+      }
+     ]
+    },
+    {
+     "before": "11a",
+     "after": "11c",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 11a and 11c",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.20",
+       "value_after": "0.050",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      },
+      {
+       "endpoint": "selectivity index SI (IC50 MAO-A / IC50 MAO-B)",
+       "value_before": "40",
+       "value_after": "1400",
+       "units": "ratio",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "SIb"
+      }
+     ]
+    },
+    {
+     "before": "13a",
+     "after": "13b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 13a and 13b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.10",
+       "value_after": "0.10",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "21a",
+     "after": "21b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 21a and 21b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.015",
+       "value_after": "0.024",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "21e",
+     "after": "21f",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 21e and 21f",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.40",
+       "value_after": "0.040",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22a",
+     "after": "22b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 22a and 22b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.028",
+       "value_after": "0.013",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22a",
+     "after": "22c",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 22a and 22c",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.028",
+       "value_after": "0.018",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22a",
+     "after": "22d",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 22a and 22d",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.028",
+       "value_after": "0.020",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "22d's position-7 substituent is a methylenedioxy spanning the meta and para positions (Table 3 footnote e: 'Rmeta-para = -OCH2O-'), not a meta halogen, so the authors' sentence about m-chloro and -fluoro derivatives does not cover it directly; the pair rests on the R3 column alone and is flagged here for that reason."
+    },
+    {
+     "before": "22h",
+     "after": "22i",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 22h and 22i",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "1.80",
+       "value_after": "1.12",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22h",
+     "after": "22j",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 22h and 22j",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "1.80",
+       "value_after": "0.51",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "24a",
+     "after": "24b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 24a and 24b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.021",
+       "value_after": "0.015",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "25a",
+     "after": "25b",
+     "change_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 4, rows for 25a and 25b",
+     "naming_convention": "Tables 1-4 carry an R3 column giving the meta substituent of the 7-benzyloxy group; within one compound number the rows differ only in that column, so the unsubstituted row (R3 = H) is the parent the authors call 'the corresponding benzyl-unsubstituted parent compound' and the Cl or F row is its derivative.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "A similar comparison of the MAO-B affinity of differently meta-substituted benzyloxy derivatives revealed that inhibi-tors bearing m-chloro and -fluoro substituents were generally more active than the corresponding benzyl-unsubstituted par-entcompounds.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.23",
+       "value_after": "0.016",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "11a",
+     "after": "19a",
+     "change_quote": "Moreover,thereplacement of the7-benzyloxy group with the 3- and 4-pyridylmethoxy isosteric substituents led to a significant decrease of affinity (compare 11a vs 19a and 19b).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Moreover,thereplacement of the7-benzyloxy group with the 3- and 4-pyridylmethoxy isosteric substituents led to a significant decrease of affinity (compare 11a vs 19a and 19b).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.20",
+       "value_after": "1.30",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      },
+      {
+       "endpoint": "MAO-A IC50 (rat brain mitochondria)",
+       "value_before": "8.0",
+       "value_after": "21.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Aa (IC50 (μM))"
+      }
+     ],
+     "note": "The sentence names the pair and the change. Which of 19a/19b is the 3-pyridyl and which the 4-pyridyl isomer rests on the order in 'The introduction of 3- and 4-pyridinylmethoxy moiety at position 7 (compounds 19a,b; Scheme 6)' and on Table 2's X/Y columns, but the pair itself does not depend on that, since both isomers are compared with the same parent."
+    },
+    {
+     "before": "11a",
+     "after": "19b",
+     "change_quote": "Moreover,thereplacement of the7-benzyloxy group with the 3- and 4-pyridylmethoxy isosteric substituents led to a significant decrease of affinity (compare 11a vs 19a and 19b).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Moreover,thereplacement of the7-benzyloxy group with the 3- and 4-pyridylmethoxy isosteric substituents led to a significant decrease of affinity (compare 11a vs 19a and 19b).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.20",
+       "value_after": "2.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      },
+      {
+       "endpoint": "MAO-A IC50 (rat brain mitochondria)",
+       "value_before": "8.0",
+       "value_after": "26.5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Aa (IC50 (μM))"
+      }
+     ],
+     "note": "The sentence names the pair and the change. Which of 19a/19b is the 3-pyridyl and which the 4-pyridyl isomer rests on the order in 'The introduction of 3- and 4-pyridinylmethoxy moiety at position 7 (compounds 19a,b; Scheme 6)' and on Table 2's X/Y columns, but the pair itself does not depend on that, since both isomers are compared with the same parent."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48493__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A steric effect can be hypothesized around position 4: substituents on the nitrogen at that position larger than a single small alkyl group lower MAO-B affinity.",
+    "quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2). ... The presence of N-alkyl groups larger than the methyl group decreased the affinity (compare 22c vs 22e and 22f, and 22b vs 22g).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "A reading drawn from the assay data, kept at the authors' strength ('can be hypothesized', 'might lend support'). The same hypothesis is then tested by docking, which is recorded as ep3 because it is a separate study with its own stated purpose and its own read-outs. The supporting observation that the most hindered members of both classes (22k and 21g) give the lowest MAO-B affinity of either class is part of this episode's evidence.",
+   "pair_changes": [
+    {
+     "before": "22c",
+     "after": "22e",
+     "change_quote": "The presence of N-alkyl groups larger than the methyl group decreased the affinity (compare 22c vs 22e and 22f, and 22b vs 22g).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.018",
+       "value_after": "0.10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22c",
+     "after": "22f",
+     "change_quote": "The presence of N-alkyl groups larger than the methyl group decreased the affinity (compare 22c vs 22e and 22f, and 22b vs 22g).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.018",
+       "value_after": "3.80",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22b",
+     "after": "22g",
+     "change_quote": "The presence of N-alkyl groups larger than the methyl group decreased the affinity (compare 22c vs 22e and 22f, and 22b vs 22g).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.013",
+       "value_after": "3.60",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22a",
+     "after": "22h",
+     "change_quote": "Similarly, N,N-dimethyl deriva-tives were less potent than the corresponding N-methyl analo-gues (compare 22a vs 22h, 22b vs 22i, and 22c vs 22j).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.028",
+       "value_after": "1.80",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22b",
+     "after": "22i",
+     "change_quote": "Similarly, N,N-dimethyl deriva-tives were less potent than the corresponding N-methyl analo-gues (compare 22a vs 22h, 22b vs 22i, and 22c vs 22j).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.013",
+       "value_after": "1.12",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "22c",
+     "after": "22j",
+     "change_quote": "Similarly, N,N-dimethyl deriva-tives were less potent than the corresponding N-methyl analo-gues (compare 22a vs 22h, 22b vs 22i, and 22c vs 22j).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.018",
+       "value_after": "0.51",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "11b",
+     "after": "21b",
+     "change_quote": "MAO-B affinity of 7-m-chlorobenzyloxy derivatives re-mained high and nearly constant going from carboxamido (11b) to N-methylcarboxamido (21b) and to N,N-dimethyl-carboxamido (21f) coumarin derivatives but dramatically diminished as the size of the N-alkyl substituent(s) increased as in compounds 21c,d,g.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.030",
+       "value_after": "0.024",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ]
+    },
+    {
+     "before": "21b",
+     "after": "21f",
+     "change_quote": "MAO-B affinity of 7-m-chlorobenzyloxy derivatives re-mained high and nearly constant going from carboxamido (11b) to N-methylcarboxamido (21b) and to N,N-dimethyl-carboxamido (21f) coumarin derivatives but dramatically diminished as the size of the N-alkyl substituent(s) increased as in compounds 21c,d,g.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.024",
+       "value_after": "0.040",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      },
+      {
+       "endpoint": "MAO-A IC50 (rat brain mitochondria)",
+       "value_before": "0.50",
+       "value_after": ">100",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Aa (IC50 (μM))",
+       "note": "The authors single this out as unexplained: 21b has the highest MAO-A affinity of the whole series while its close N,N-dimethyl analogue 21f is inactive at MAO-A, a difference they call unexpected and very difficult to interpret."
+      }
+     ],
+     "note": "Recorded in the direction the authors read the progression (carboxamido to N-methylcarboxamido to N,N-dimethylcarboxamido). MAO-B affinity is nearly unchanged across it (0.024 to 0.040 uM), while MAO-A affinity collapses - the striking, unexplained difference quoted in the outcome note."
+    },
+    {
+     "before": "21b",
+     "after": "21c",
+     "change_quote": "MAO-B affinity of 7-m-chlorobenzyloxy derivatives re-mained high and nearly constant going from carboxamido (11b) to N-methylcarboxamido (21b) and to N,N-dimethyl-carboxamido (21f) coumarin derivatives but dramatically diminished as the size of the N-alkyl substituent(s) increased as in compounds 21c,d,g.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.024",
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "The parent could equally be taken as the unsubstituted carboxamide 11b rather than the next-smaller N-alkyl analogue: the sentence lists 21c,d,g as a group of larger N-alkyl derivatives without pairing each with a particular smaller one."
+    },
+    {
+     "before": "21b",
+     "after": "21d",
+     "change_quote": "MAO-B affinity of 7-m-chlorobenzyloxy derivatives re-mained high and nearly constant going from carboxamido (11b) to N-methylcarboxamido (21b) and to N,N-dimethyl-carboxamido (21f) coumarin derivatives but dramatically diminished as the size of the N-alkyl substituent(s) increased as in compounds 21c,d,g.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.024",
+       "value_after": "5.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "The parent could equally be taken as the unsubstituted carboxamide 11b rather than the next-smaller N-alkyl analogue: the sentence lists 21c,d,g as a group of larger N-alkyl derivatives without pairing each with a particular smaller one."
+    },
+    {
+     "before": "21f",
+     "after": "21g",
+     "change_quote": "MAO-B affinity of 7-m-chlorobenzyloxy derivatives re-mained high and nearly constant going from carboxamido (11b) to N-methylcarboxamido (21b) and to N,N-dimethyl-carboxamido (21f) coumarin derivatives but dramatically diminished as the size of the N-alkyl substituent(s) increased as in compounds 21c,d,g.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.040",
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "The parent could equally be taken as the unsubstituted carboxamide 11b rather than the next-smaller N-alkyl analogue: the sentence lists 21c,d,g as a group of larger N-alkyl derivatives without pairing each with a particular smaller one."
+    },
+    {
+     "before": "11b",
+     "after": "8c",
+     "change_quote": "Compound 8c, an N-aminoethyl derivative of the 4-carboxamidomethylcou-marin 11b, was found completely inactive at both MAO isoforms.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "A steric effect can be hypothesized around the position 4 as previously observed for the N-alkyl- and the N,N-dialkylcarboxamido derivatives (Table 2).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.030",
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The sentence states the parent relationship outright ('an N-aminoethyl derivative of the 4-carboxamidomethylcoumarin 11b'). The tie to the steric reading is paragraph context, not a statement: the authors report that 8c is completely inactive without attributing that to the size of the N-substituent."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48493__ep3",
+   "objective": {
+    "text": "Locate and characterise the interactions through which substituents at position 4 modulate MAO-B affinity, and account for the marked MAO-B selectivity of several of these compound classes.",
+    "quote": "A modeling study was therefore carried out through homology building and docking simulations for the purpose of (i) gaining insights on the nature and spatial location of the key interactions of the 4-substituents mod-ulating the MAO-B affinity, (ii) explaining the excellent MAO-B selectivity observed for some classes of examined coumarins"
+   },
+   "hypothesis": {
+    "text": "Large groups at position 4 can only be accommodated at the cost of a high-energy inhibitor conformation, which distorts the geometry needed for a strong hydrogen bond between the protonated nitrogen at that position and the bound water molecules in the site; the loss is in hydrogen bonding rather than in van der Waals contact.",
+    "quote": "As unequivocally shown in Figures 2 and 3, inhibitors with large groups at position 4 adopted folded conformations, and this may distort the correct geometry for a strong hydrogen bond interaction ... Taken together, all the above observations clearly indicated that large groups at position 4 can be accommodated only at the expense of high-energy inhibitor conformations unable to engage optimal ligand-protein interactions.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "The objective here is the modelling study's own stated purpose, not a compound design objective; the episode is recorded because it is where the paper's mechanistic reasoning about position 4 sits. The docking model is a rat MAO-B homology model built on the hMAO-B complex 2v60 with eight structural water molecules carried over, and the 7-benzyloxy group was physically constrained to the pose of the cocrystallised 4-FCBC, so the scores are not free dockings. The selectivity half of the stated purpose produced no pair: it compares one inhibitor (11c) in two enzymes rather than two compounds, and is attributed to five residue differences in the rMAO-A entrance cavity, with a GoldScore of 19.92 kJ/mol in rMAO-A.",
+   "pair_changes": [
+    {
+     "before": "22b",
+     "after": "22k",
+     "change_quote": "the presence of bulkier N-alkyl groups such as isopropyl (22f), n-butyl (21c), or benzyl (22k) decreased the capability of establishing valuable binding interactions with specific amino acid side chains and water mole-cules into the protein binding site",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A modeling study was therefore carried out through homology building and docking simulations for the purpose of (i) gaining insights on the nature and spatial location of the key interactions of the 4-substituents mod-ulating the MAO-B affinity, (ii) explaining the excellent MAO-B selectivity observed for some classes of examined coumarins",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "GoldScore of the top-ranked docking pose in the rMAO-B homology model",
+       "value_before": "55.30",
+       "value_after": "44.44",
+       "units": "kJ/mol",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Both scores are given in parenthetical 'respectively' lists - four values against four labels (11b, 22b, 22c, 24b) for the small substituents and three against three (22f, 21c, 22k) for the bulky ones. Both lists balance when counted, but the scores appear nowhere else in the paper, so there is nothing to corroborate the value-to-compound mapping against; it rests on the printed order alone."
+      },
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.013",
+       "value_after": "8.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "These are the two pairs the authors docked against each other and show in Figures 2 and 3. The comparison is undirected: both members are analogues of the same parent in Table 3, and neither is presented as derived from the other."
+    },
+    {
+     "before": "22c",
+     "after": "22f",
+     "change_quote": "the presence of bulkier N-alkyl groups such as isopropyl (22f), n-butyl (21c), or benzyl (22k) decreased the capability of establishing valuable binding interactions with specific amino acid side chains and water mole-cules into the protein binding site",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A modeling study was therefore carried out through homology building and docking simulations for the purpose of (i) gaining insights on the nature and spatial location of the key interactions of the 4-substituents mod-ulating the MAO-B affinity, (ii) explaining the excellent MAO-B selectivity observed for some classes of examined coumarins",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "GoldScore of the top-ranked docking pose in the rMAO-B homology model",
+       "value_before": "53.35",
+       "value_after": "45.38",
+       "units": "kJ/mol",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Both scores are given in parenthetical 'respectively' lists - four values against four labels (11b, 22b, 22c, 24b) for the small substituents and three against three (22f, 21c, 22k) for the bulky ones. Both lists balance when counted, but the scores appear nowhere else in the paper, so there is nothing to corroborate the value-to-compound mapping against; it rests on the printed order alone."
+      },
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.018",
+       "value_after": "3.80",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "These are the two pairs the authors docked against each other and show in Figures 2 and 3. The comparison is undirected: both members are analogues of the same parent in Table 3, and neither is presented as derived from the other."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48493__ep4",
+   "objective": {
+    "text": "Improve inhibitory activity against acetylcholinesterase within this series, towards multipotent ligands for neurological disorders.",
+    "quote": "An improvement of AChE inhibitory activity, while maintaining a sufficiently strong MAO-B inhibitory potency, is an important goal of ... our ongoing research addressing the preparation of multi-potent ligands for the therapy of neurological disorders.54,85"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [
+    {
+     "text": "Keep MAO-B inhibitory potency sufficiently strong while doing so.",
+     "quote": "An improvement of AChE inhibitory activity, while maintaining a sufficiently strong MAO-B inhibitory potency, is an important goal of ... our ongoing research addressing the preparation of multi-potent ligands for the therapy of neurological disorders.54,85"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "A stated goal for work not yet done: the authors report that 22b already has low acetylcholinesterase inhibitory activity and name its improvement, with MAO-B potency held, as a goal of ongoing research. Recorded under rule 9d as proposed, with no product. It is a genuinely two-part objective, which is why the second part is kept as a stated constraint rather than compressed away.",
+   "no_change_reason": "The decision is forward-looking: no compound is reported for it in this paper, so there is no pair. The starting point is 22b, named in the preceding sentence.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_48493__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Lengthen the aliphatic bridge that joins the basic group at position 4 to the coumarin ring by one unit.",
+    "quote": "The elongation of the aliphatic bridge linking the aminic moiety at position 4 to the coumarin ring was pursued accord-ing to the reaction pathway illustrated in Scheme 9.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "unclear",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The authors say plainly what they did - 'The elongation of the aliphatic bridge linking the aminic moiety at position 4 to the coumarin ring was pursued' - and never say why, so objective and hypothesis are null and intent_class is unclear. The change itself is stated, which is why it sits at strategy. All three products lost MAO-B affinity. This is recorded separately from ep0 because its parents are members of the series rather than the reference compound 3.",
+   "pair_changes": [
+    {
+     "before": "24b",
+     "after": "26",
+     "change_quote": "The short elongation of the aliphatic chain at position 4 of 7-m-chlorobenzyloxy derivatives 24b and 22b afforded com-pounds 26 and 30a, respectively, exhibiting significantly lower MAO-B affinities.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The short elongation of the aliphatic chain at position 4 of 7-m-chlorobenzyloxy derivatives 24b and 22b afforded com-pounds 26 and 30a, respectively, exhibiting significantly lower MAO-B affinities.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 3's own columns close the mapping independently: 24b and 26 are the two rows with R1 = R2 = H and R3 = Cl at n = 1 and n = 2, and 22b and 30a are the two rows with R1 = CH3, R2 = H and R3 = Cl at n = 1 and n = 2, so the parent named first maps to the product named first.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.015",
+       "value_after": "0.25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The only sentence describing this change is a 'respectively' list: two parents against two products, 2:2, so it balances, and Table 3's n, R1, R2 and R3 columns corroborate the mapping."
+    },
+    {
+     "before": "22b",
+     "after": "30a",
+     "change_quote": "The short elongation of the aliphatic chain at position 4 of 7-m-chlorobenzyloxy derivatives 24b and 22b afforded com-pounds 26 and 30a, respectively, exhibiting significantly lower MAO-B affinities.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The short elongation of the aliphatic chain at position 4 of 7-m-chlorobenzyloxy derivatives 24b and 22b afforded com-pounds 26 and 30a, respectively, exhibiting significantly lower MAO-B affinities.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 3's own columns close the mapping independently: 24b and 26 are the two rows with R1 = R2 = H and R3 = Cl at n = 1 and n = 2, and 22b and 30a are the two rows with R1 = CH3, R2 = H and R3 = Cl at n = 1 and n = 2, so the parent named first maps to the product named first.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "0.013",
+       "value_after": "0.30",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "The only sentence describing this change is a 'respectively' list: two parents against two products, 2:2, so it balances, and Table 3's n, R1, R2 and R3 columns corroborate the mapping."
+    },
+    {
+     "before": "22h",
+     "after": "30b",
+     "change_quote": "The elongation of the aliphatic bridge linking the aminic moiety at position 4 to the coumarin ring was pursued accord-ing to the reaction pathway illustrated in Scheme 9.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 22h and 30b",
+     "naming_convention": "Table 3's n column gives the length of the aliphatic bridge at position 4 (n = 1 or 2) while R1, R2 and R3 give the rest of the substitution; 22h and 30b share R1 = R2 = CH3 and R3 = H and differ only in n, which is the elongation this episode is about.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The elongation of the aliphatic bridge linking the aminic moiety at position 4 to the coumarin ring was pursued accord-ing to the reaction pathway illustrated in Scheme 9.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "MAO-B IC50 (rat brain mitochondria)",
+       "value_before": "1.80",
+       "value_after": "0.46",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "MAO-Ba (IC50 (μM))"
+      }
+     ],
+     "note": "Unlike 26 and 30a, this n = 1 / n = 2 pair is never named in the prose; it rests on Table 3's n column alone, which is why it is systematic and its link is series context."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48493__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Among the polar groups tried at position 4, the simple small ones are the preferred choices for efficient binding to MAO-B.",
+    "quote": "A comparison of the MAO-B inhibition of 4-CH2X-7-(m-chlorobenzyloxy)coumarins (Tables 1-4) revealed the following order of potency 24b g 25b > 11b > 8b > 4b > 26, suggesting that the simple cyano, primary amino, and amido groups (X = CN, NH2, and CONH2, respectively) are highly preferred polar substituents at position 4 for an effi-cient binding to MAO-B.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "PACKET DAMAGE in the quote: the sentence prints the rank order as '24b g 25b > 11b > 8b > 4b > 26', where the letter g stands for the 'greater than or equal to' sign - the same loss shows up in the table footnotes as '(n g 2)'. The quote is recorded with the damage, as printed. The sentence also carries a 'respectively' list mapping X = CN, NH2 and CONH2 to the cyano, primary amino and amido descriptions, three against three, which balances. Compound numbering note: 25b is the nitrile made from the amide 11b, and both sit in this ranking, so a reader should not take the ranking as independent of the synthetic route.",
+   "no_change_reason": "This is a rank ordering of six compounds that all share the same 7-substituent and differ at position 4. The authors establish no parent among them - none is presented as derived from another, and they are drawn from four different tables - so no directed pair follows (rule 4e, fourth row). Each of the six is recorded against the reference compound 3 in ep0, which is the only parent the paper does establish for them.",
+   "pair_changes": []
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "pair_source has no value for 'the pair comes from a table row but the quote I can verify is prose'. In this paper the a/b suffixes are defined only by Table 1's column headers, so several pairs are established by the table while the sentence I quote is running text. I used pair_evidence: table_row with pair_source: table where the labels appear as tokens, and pair_evidence: prose_names_pair with pair_source: prose where they do not. A paid extractor will read rule 4b's 'pair_source' as being about the pair rather than about the quote and the two readings give different records.",
+  "When a compound label exists in compound_labels but appears NOWHERE in the paper (here '6b' and '7b', because the paper calls those compounds ATP and AMP), the contract does not say whether the pair may be recorded. Rule 6 only says the label must be an entry of compound_labels, which it is. I recorded the pairs, set before_inferred: true and named the inference (Table 1's 'b, riboside' column). If that is wrong, four stability pairs in this submission should be dropped.",
+  "Rule 9c says to anchor observed_direction to the number. Here the prose and the table contradict each other: the authors write that oxidation to the sulfoxide 'reduced tP2Y1 receptor potency by 30-fold' while Table 1 gives 11a as about 30-fold MORE potent than 10a. I followed the table, set ambiguous with an alternative and flagged it. The contract does not say which source wins when prose and table disagree, and a rule for that would help - it is not rare."
+ ],
+ "packet_defects": [
+  "'Cl' prints as 'C1' throughout Table 1's analogue column: '2-C1-ATP', '2-C1-AMP', '2-C1-N6-MeATP'. Quoted as printed where it appears in a naming_convention field. Cost no pair.",
+  "'(+-)' prints as '((' - the Experimental section reads '(()-(S)-methanocarba analogues 6c and 7c' and Tables 3 and 4 read '7c, (S)-(()-methanocarba-AMP'. The packet's repair log confirms the cause: 34 substitutions of '(' standing in for a plus-minus sign and 70 of ')' standing in for an equals sign were applied, and these are the ones it did not catch. Cost no pair, but it means the racemic nature of the Southern isomers is nearly invisible in the text.",
+  "The greater-than-or-equal sign prints as the letter g in two places ('showed g97% purity', 'Purity of each derivative was g97%'), which the checker's packet-level warning picks up. Neither is a value I recorded.",
+  "Sentences are broken across pages by the running header and by table captions, so three quotes had to start mid-sentence or mid-word: 'phate analogue 12a was 240-fold more potent ...', 'thioether to a sulfoxide, in 11a, ...' and the split of 'replac' / 'ing the triphosphate moiety'. Quoted verbatim from where the span actually begins. Cost no pair.",
+  "Table 1 identifies its rows by compound NUMBER with the a/b suffix living only in the column headers, so no pair in this paper can have both of its labels verified inside the reconstructed table; the checker's truncation warning fires on all four table-sourced pairs. The rows themselves are complete in the rebuilt table.",
+  "Two numbering errors in the paper itself, not the packet: the Discussion refers to 12a as 'the (N)-methanocarba analogue of 2-Cl-ATP 13a' (13 is 2-Cl-AMP), and the prose/table potency contradiction for 10a against 11a described above."
+ ],
+ "notes_for_reviewers": [
+  "15 and 16 have no riboside counterpart in Table 1 or in compound_labels, so the main decision yields 8 riboside pairs, not 10; said in ep0's no_change_reason.",
+  "Compounds 6a, 7a, 6c, 7c and 16a were made in earlier papers (refs 39 and 45). The stability experiment put to 6 and 7 here is new, which is why ep1 is recorded as firsthand with its own stated objective.",
+  "The paper's own hedge about its stability claim is recorded in ep1's note: the authors say the hydrolysis resistance 'would at most only make a minor contribution' to the potency differences, which is weaker than the abstract's framing."
+ ],
+ "time_minutes": 41
+}

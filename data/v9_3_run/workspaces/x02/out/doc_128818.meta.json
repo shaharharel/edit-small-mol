@@ -1,0 +1,18 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "`observed_direction` has no value for 'the paper gives no before value, so the direction cannot be determined'. AV-2's hAChE IC50 is given nowhere in this paper, yet the pair AV-2 -> AK-2 is explicitly discussed and its hAChE number is the headline result. I recorded the endpoint with value_before null, observed_direction 'unchanged' and value_suspect true, and said in the note that it is a missing comparison rather than an observation - but a reader scanning the enum will read it as an observation. A `not_determined` value, or permission to omit observed_direction when value_before is null, would fix this.",
+  "Rule 4e's fourth row ('varying R-groups in a column is not a parent-derivative relationship') and its third row ('an unambiguous parent-derivative mapping through a table') meet head-on in a table like this one, where the variable-group column itself names one row as the unsubstituted member ('Phenyl piperazine' beside '4-NO2 phenyl piperazine') and the prose calls that row 'The unsubstituted ... phenyl piperazine'. I read that as row 3 and flagged the episode ambiguous with row 4 as the alternative. Two careful readers will differ here by 12 pairs on this paper alone, which is the same failure mode v9.3 was written to close.",
+  "When a replacement is stated class-to-class ('Replacing these groups [methyl, acetyl] with ... phenyl or pyridinyl rings'), the sentence supports the full cross-product of parents and products. I recorded all four and said so. The contract does not say whether a cross-product counts as four pairs or as one class-level comparison, and the choice doubles or halves the yield of such sentences."
+ ],
+ "packet_defects": [
+  "Fig. 3 ('Design strategy for compound AK-1 to AK-14') and Figs. 1-2 (structures of compounds 1-10 and of the natural quinazolines) are not in the packet, and the structure of the lead compound AV-2 - the explicit parent of all 14 pairs in ep0 - appears in no table and in no sentence. The AV-2 -> AK-n change had to be assembled from two prose descriptions in different sections (piperazine at C2 / phenyl at C4 in the previous work, piperazine at C4 plus 6,7-dimethoxy here). No pair was lost, but the change description for 14 pairs rests on inference the packet cannot corroborate.",
+  "Soft hyphens (U+00AD) sit at every line break in this packet ('Pipera<AD>\\nzine', 'quina<AD>\\nzoline'). Harmless to the checker, but a plain substring search for any quoted sentence fails until you strip them, which is a real trap for an extractor working by eye or by grep.",
+  "Table 1 splits every value from its SEM across two rows ('0.436 \\u00b1' / '0.082'), so a row read literally looks truncated. Readable once noticed.",
+  "Table 2's reconstruction has running prose from the AFM paragraph spliced into its right-hand columns, and Tables 3 and 4 are classified 'collapsed' with body text mixed into the cells. None of these affected a value used here (all the numbers came from Tables 1-2 and the prose), but Table 4's docking scores are only legible because the prose repeats them.",
+  "8 'mM' readings are flagged ambiguous by the repair layer (micro sign possibly dropped). All 8 are in Experimental-section buffer and assay concentrations; the micro sign survives intact throughout Tables 1 and 2, so no recorded value is affected."
+ ],
+ "time_minutes": 42
+}

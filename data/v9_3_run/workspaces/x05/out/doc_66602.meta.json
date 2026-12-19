@@ -1,0 +1,24 @@
+{
+ "first_attempt_passed": false,
+ "first_attempt_errors": [
+  "episode 4 pair 1: pair_evidence=prose_names_pair but change_quote names neither '8' nor '17' (rule 2).",
+  "episode 4 pair 2: pair_evidence=prose_names_pair but change_quote names neither '9' nor '18' (rule 2).",
+  "episode 4 pair 3: pair_evidence=prose_names_pair but change_quote names neither '10' nor '19' (rule 2).",
+  "episode 4 pair 6: pair_evidence=prose_names_pair but change_quote names neither '14' nor '22' (rule 2).",
+  "WARN episode 3 pair 2 / pair 8: change_quote is a 'respectively' list but assignment_by_order is not true (rule 8c)."
+ ],
+ "n_attempts": 2,
+ "contract_questions": [
+  "Rule 2's range allowance did not fire here because this packet prints compound ranges with U+2212 (minus sign): '7−11 and 13−15' and '16−23'. The checker's range helper accepts only '-', en dash or the letter 'e', so eight fully determined conversions errored as 'change_quote names neither X nor Y'. I fixed it the way rule 2 recommends, by appending each compound's Experimental-section IUPAC name as a further span, but a human extractor who did not know that trick would most likely have downgraded them to series_member or dropped them. Worth adding U+2212 to the accepted range separators.",
+  "Rule 8c assumes a 'respectively' list maps two ordered SETS OF STRUCTURES. In 'an N-succinimide ester (18), or conjugated to AZT through a triazole linkage (24) displayed slightly reduced activity (IC50 of 0.13 and 0.10 μM, respectively)' the word assigns two VALUES to two compounds whose structures are named inline, and Table 1 confirms both values. I set assignment_by_order=true with the table as corroboration, but the field then means something different from the case rule 8c describes.",
+  "When the same compound is the product of two stated relationships with different parents (16 is 'a derivative of 2' in the authors' own words and the C-3 succinylation product of 7), I recorded both pairs in two episodes. The contract does not say whether that is wanted or counts as duplication; ep3 and ep4 are the two decisions.",
+  "An episode that carries fully evidenced pairs but states no reasoning still needs `no_change_reason` to pass the checker (ep6, ep7). Same point as on doc_15630."
+ ],
+ "packet_defects": [
+  "Compound ranges print with U+2212 instead of a hyphen or en dash throughout paper_text, which defeats the checker's range-containment helper (see contract_questions). No pair was lost, but only because the Experimental section supplied IUPAC names.",
+  "The repaired Table 1 leaves the TI column empty for 40 and 41 (paper_text gives 1181 and 2237) and for AZT (1248). The IC50 and CC50 columns are intact, so no recorded outcome was affected.",
+  "Both the repaired and the original Table 1 reconstructions continue past the table footnotes into several paragraphs of running Results text as table rows, so a mechanical row reader would ingest prose as data.",
+  "Figures 1 and 2 are not in the packet. Figure 2 holds the structures of 42−49, which is why the mapping of 42−45 onto 46−49 could not be corroborated; four conversions are lost there and the loss is recorded in ep6's note."
+ ],
+ "time_minutes": 74
+}

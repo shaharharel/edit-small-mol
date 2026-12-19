@@ -1,0 +1,32 @@
+{
+ "first_attempt_passed": false,
+ "first_attempt_errors": [
+  "episode 0: pair_changes missing; use [] plus no_change_reason (rule 12)."
+ ],
+ "n_attempts": 2,
+ "first_attempt_error_cause": "My own slip assembling the JSON (ep0's pair list was built but never attached), not a misreading of the contract. The paper's content did not change between attempts.",
+ "contract_questions": [
+  "assignment_by_order / order_counts are PAIR-level fields, but the dangerous 'respectively' list in this paper assigns OUTCOME VALUES, not compounds: 'with 3a, 4, and 7a using D-PheCRF-(12-41) as the standard (IC50 ) 3700, 250, 100, and 200 nM, respectively)' maps four compounds onto four values. I counted both sides (4:4, they balance) and said so in the outcome note, but there is no field for it and a checker cannot see that the count was done. An order_counts on the outcome object would close this.",
+  "An episode that has a fully determined pair but NO stated reasoning at any level can only pass the checker by filling no_change_reason, yet rule 12 presents no_change_reason as the field for an episode that yields NO PAIR. I used it to say 'the paper states no reasoning here' (ep3, ep4) because rule 10b explicitly licenses 'a molecular comparison with no stated design intention' as a record. The contract should say which field carries that sentence.",
+  "relationship_type: 11 and 12 are regioisomers separated from one reaction by flash chromatography AND the authors' SAR comparison for the ring-nitrogen position. isolation_or_resolution and sar_comparison are both true; I chose sar_comparison, which is what the authors use it for, and described the isolation in the note.",
+  "basis has no value for reasoning carried over from the authors' own earlier series in another paper (the triazine work, ref 14). I used sar_only and recorded hypothesis_role=prior_knowledge_applied, which is where the information actually lands."
+ ],
+ "packet_defects": [
+  "Table 1 was not carried as a reconstructed table (table_selection: usable_original=0, usable_rebuilt=0, usable_shipped=0; the v9.2 original was classified 'collapsed'). It is recoverable: the data survive as reflowed text in paper_text, two columns interleaved, with each compound label immediately adjacent to its own Ki value, so no mapping was needed. All Ki values here come from that block.",
+  "Chart 1 and Scheme 1 are figures and are not carried; Scheme 2 and every synthetic procedure sit in Supporting Information the packet does not include. Consequence: 3c (Ki 3.8 nM, named in the Conclusions as one of the five high-affinity antagonists) and 9 (Ki >10000 nM) have Table 1 values but NO sentence anywhere describing how they differ from any other compound. TWO PAIRS LOST, and both would have been informative (3c is one of the paper's five lead compounds).",
+  "Compound 10, the dichloropyrimidine starting material for 11 and 12, is not in compound_labels, so the two conversions that produced the regioisomer pair could not be recorded.",
+  "Character damage: '=' prints as ')' in the cAMP sentence ('IC50 ) 3700'), flagged-not-applied in the packet's own repair log; reference superscripts are fused to compound numbers ('triazine 1314', 'the triazine 13,14'). Quoted verbatim per rule 5 and explained in the notes.",
+  "Paper's own error, carried through faithfully: the starting material is printed as '2,6-dichloro-6-methylpyrimidine (10)', an impossible substitution pattern. Not repaired, not relied on."
+ ],
+ "time_minutes": 30,
+ "counts": {
+  "episodes": 5,
+  "pairs": 10,
+  "pairs_by_basis": {
+   "explicit": 8,
+   "stated_series": 2,
+   "systematic": 0
+  },
+  "episodes_with_no_stated_reasoning": 2
+ }
+}

@@ -1,0 +1,331 @@
+{
+  "paper": "doc_128286",
+  "paper_note": "Eudistomin Y / beta-carboline paper. Three decisions are recorded: (ep0) the design of fluorescent N-9-modified analogues, (ep1) the electron-rich vs electron-deficient N-9 probe pair, and (ep2) a retrospective C-14 lipophilicity SAR comparison with no stated design intention (rule 10b). Three further SAR statements were NOT turned into pairs, under rule 4e row 4 and rule 6: 'N-9 modified groups containing aromatic groups had better potency than those containing non-aromatic groups (H1g-H1l vs H1a-H1f and H3g-H3i vs H3c-H3f)' and 'the smaller groups (H or CH3) modified at N-9 had much better potency (H2-H2a vs H2b-H2k)' compare SETS of compounds against each other rather than naming parent-derivative pairs, and all but H1h, H1i, H1k, H1l, H2, H2a and H3h are absent from compound_labels, so no directed pair could be recorded for them. H3h's own parent (H2h, the compound it was debenzylated from) is likewise not in compound_labels, so no pair was recorded for H3h either. PACKET: Table 1 was reconstructed with only the first numeric column (MDA-MB-231); the other four cell lines' values survive only inside paper_text, where the column header block ('MDA-MB-231 / SGC-7901 / HepG-2 / LS-180 / A549') is printed AFTER the data rows and the row for H1l is spliced into the middle of a running sentence in section 2.3. All outcomes recorded here therefore use the MDA-MB-231 column only. The R2 column of Table 1 is empty for H1h, H1i, H1k, H1l and H3h because the N-9 group is a drawn structure; the N-9 substituents were taken from the Experimental section's IUPAC names instead. PAPER INCONSISTENCY (not a packet defect): section 2.2 prose gives H1k's five IC50 values as '20.5, 2.1, 9.6, 2.9, 14.8' while the Table 1 row reads '20.5, 12.1, 9.6, 2.9, 14.8' - the SGC-7901 value disagrees. Not used here.",
+  "episodes": [
+    {
+      "episode_id": "doc_128286__ep0",
+      "objective": {
+        "text": "Obtain fluorescent analogues of Eudistomin Y, so that the subcellular localization and mode of action of this compound class can be visualised.",
+        "quote": "we predicted that fluorescent Eudistomin Y analogs could provide insights to reveal their subcellular localization and modes of action"
+      },
+      "hypothesis": {
+        "text": "Eudistomin Y is probably non-fluorescent because an intramolecular hydrogen bond between the hydrogen at N-9 and the C-1 carbonyl completely suppresses the electron-pushing effect of N-9; recovering that electron-donating effect at N-9 should make the derivatives fluorescent.",
+        "quote": "The non-fluorescent characteristic of Eudistomin Y is probably because the formed hydrogen bond between hydrogen at N-9 and the carbonyl group at C-1 completely decreases the push electronic effect of 9-N.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": "Modify the N-9 nitrogen so that this position can no longer donate the hydrogen bond that suppresses its electron-donating effect.",
+        "quote": "We predicted that N-alkylation at N-9 could tackle this obstacle to obtain the fluorescent characteristics in Eudistomin Y derivatives.",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "unclear",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "design_motivation",
+      "parent_basis": "stated_series_parent",
+      "direction_basis": "explicit_design_progression",
+      "ambiguous": true,
+      "alternative": "The N-alkylation sentence could be read as a restatement of the hypothesis's own remedy rather than a second level, in which case `strategy` should be null (rule 4d, last bullet).",
+      "note": "`basis` is `unclear` deliberately: the design rests on a physical-organic comparison between Eudistomin Y1 and the fluorescent beta-carboline Norharman ('we analyzed the structural difference between Eudistomin Y1 ... and Norharman'), which is neither an experimental structure, nor a computational model, nor SAR data - none of the four enumerated values fits. The hedge 'probably' in the hypothesis is the authors' own and is preserved (rule 9f). The parent of the H1-series is established explicitly in the Experimental section ('NaH ... was added to a solution of H1 (or H2) ... to yield H1a-H1l and H2a-H2k') and in Scheme 1.",
+      "pair_changes": [
+        {
+          "before": "H1",
+          "after": "H1h",
+          "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(3-methylbenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (H1h)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "Therefore, we synthesized a series of N-alkylated derivatives of Eudistomin Y as shown in Scheme 1.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "note": "The N-9 substituent is taken from the Experimental-section IUPAC name because Table 1's R2 column is empty for this row (the group is drawn). The outcome below is antiproliferative potency, which is NOT the objective of this episode, so objective_met is null and no desired_direction is given.",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "66.1 ± 5.9",
+              "value_after": "56.5 ± 7.9",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        },
+        {
+          "before": "H1",
+          "after": "H1i",
+          "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(3-fluorobenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (H1i)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "Therefore, we synthesized a series of N-alkylated derivatives of Eudistomin Y as shown in Scheme 1.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "66.1 ± 5.9",
+              "value_after": "33.5 ± 0.5",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        },
+        {
+          "before": "H1",
+          "after": "H1k",
+          "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(4-methoxybenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl) methanone (H1k)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "Therefore, we synthesized a series of N-alkylated derivatives of Eudistomin Y as shown in Scheme 1.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "66.1 ± 5.9",
+              "value_after": "20.5 ± 2.6",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        },
+        {
+          "before": "H1",
+          "after": "H1l",
+          "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (9-(4-nitrobenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (H1l)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "Therefore, we synthesized a series of N-alkylated derivatives of Eudistomin Y as shown in Scheme 1.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "66.1 ± 5.9",
+              "value_after": "31.4 ± 1.7",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        },
+        {
+          "before": "H2",
+          "after": "H2a",
+          "change_quote": "Subsequent N-alkylation with halide compounds produced the target derivatives (H1a–H1l and H2a–H2k). ... (4-(benzyloxy)phenyl)(9-methyl-9H-pyrido[3,4-b]indol-1-yl) methanone (H2a)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "Therefore, we synthesized a series of N-alkylated derivatives of Eudistomin Y as shown in Scheme 1.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "note": "Second member of the same stated series, built on the other key intermediate (H2). The antiproliferative outcome went the wrong way for potency; it is recorded because failed outcomes are data (rule 9), and it is not the objective of this episode in any case.",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "11.2 ± 1.5",
+              "value_after": "19.8 ± 1.5",
+              "units": "μM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_128286__ep1",
+      "objective": {
+        "text": "Establish whether making the N-9 substituent more electron-rich increases the fluorescence of these analogues.",
+        "quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property"
+      },
+      "hypothesis": {
+        "text": "An electron-rich substituent at N-9 promotes the electron-donating activity of that nitrogen, and it is this that raises fluorescence.",
+        "quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "unclear",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "relationship_type": "sar_comparison",
+      "hypothesis_role": "design_motivation",
+      "parent_basis": "sar_comparator",
+      "direction_basis": "undirected_comparison",
+      "note": "Objective and hypothesis rest on the same sentence, split by level: the outcome to improve is the fluorescent property, the characteristic to change is the electron-donating activity of N-9. `strategy` is null - the paper states no separate structural approach for this comparison beyond the pair it selected. Same `basis` caveat as ep0.",
+      "pair_changes": [
+        {
+          "before": "H1l",
+          "after": "H1k",
+          "change_quote": "a pair of potential fluorescent Eudistomin Y analogs H1k and H1l, wherein the N-alkyl groups are electron-rich 4-methoxybenzyl group and electron-deficient 4-nitrobenzyl group, respectively, were selected to evaluate the fluorescent properties.",
+          "mechanism_quote": "N-alkylation at N-9 could recover the activity of 9-N on pushing the electronic effect",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "To confirm our assumption and determine whether N-alkylation with an electron-rich group promotes the electronic donor activity of 9-N to increase the fluorescent property, a pair of potential fluorescent Eudistomin Y analogs H1k and H1l",
+          "before_inferred": false,
+          "assignment_by_order": true,
+          "order_counts": [2, 2],
+          "order_corroboration": "The Experimental section's IUPAC names close the 'respectively' mapping in the same order: H1k is (9-(4-methoxybenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (the electron-rich one) and H1l is (9-(4-nitrobenzyl)-9H-pyrido[3,4-b]indol-1-yl)(phenyl)methanone (the electron-deficient one). The prose later confirms it independently: the stronger emitter is the electron-rich one.",
+          "ambiguous": true,
+          "alternative": "The paper designates neither member of this pair as the parent, so the same comparison could equally be recorded in the other direction, as H1k -> H1l.",
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "Direction chosen to match the stated hypothesis (electron-deficient N-9 group as the starting point, electron-rich as the product); the paper itself presents the two as a matched pair rather than as parent and derivative. The outcome is qualitative only - no fluorescence intensities are given, so value_before / value_after are null and observed_direction records the direction of the authors' comparison. The sentence that reports it is interrupted in the packet by a spliced-in Table 1 row, hence the two-span quote.",
+          "outcomes": [
+            {
+              "endpoint": "fluorescence intensity in MeCN at 1.5 μM",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "text",
+              "quote": "However, H1k showed much stronger fluorescence than H1l, which indicated that N-alkylation at N-9 with the ... electron-rich group could increase its fluorescence."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_128286__ep2",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "relationship_type": "sar_comparison",
+      "direction_basis": "contextual_progression",
+      "parent_basis": "sar_comparator",
+      "no_change_reason": "Every reasoning level is null on purpose. The authors state no design objective for the C-14 substituent: the single sentence that relates these compounds - 'Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1-H2 vs Y1)' - explains an observed result and does not claim it was the intention, so under the leading rule the objective stays null and intent_class is author_interpretation. This is rule 10b's 'molecular comparison with no stated design intention'. The pairs themselves are fully determined and are recorded.",
+      "note": "H1 and H2 are not synthetic derivatives of Y1 - all three were made independently by one-pot synthesis from different aromatic ketones - so the relationship is an SAR comparison against the compound the paper repeatedly calls 'the parental compound Y1', not a design progression from it. Table 1's R1 column gives the C-14 substituents directly: Y1 OH, H1 H, H2 OBn.",
+      "pair_changes": [
+        {
+          "before": "Y1",
+          "after": "H1",
+          "change_quote": "Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "hypothesis_role": "post_hoc_explanation",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "note": "No desired_direction is given because the authors state no potency goal for this comparison; objective_met is therefore null.",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "128.9 ± 1.6",
+              "value_after": "66.1 ± 5.9",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        },
+        {
+          "before": "Y1",
+          "after": "H2",
+          "change_quote": "Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Among the non-fluorescent analogs, the increased lipophilicity at C-14 increased the antiproliferative activity (H1–H2 vs Y1).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "hypothesis_role": "post_hoc_explanation",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "outcomes": [
+            {
+              "endpoint": "IC50 against MDA-MB-231 proliferation",
+              "value_before": "128.9 ± 1.6",
+              "value_after": "11.2 ± 1.5",
+              "units": "μM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "MDA-MB-231"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

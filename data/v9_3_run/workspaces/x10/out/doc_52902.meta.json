@@ -1,0 +1,18 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 4e defines `explicit` as 'a sentence names both compounds and the change'. Very often the parent is named in one sentence and the analogue in the next, sometimes linked only by a pronoun ('The 5-methoxy group 12 ... It also served as a growth point for ... compound 14'). Rule 2 explicitly permits joining two spans with ' ... ' for prose_names_pair, which makes it look as though the same should count as explicit. I applied a strict reading throughout - one sentence must name both, otherwise stated_series - and flagged it here because the two readings move a large fraction of pairs between the two downstream classes (explicitly_discussed vs systematically_enumerated). In this paper the strict reading moves 8 of 22 pairs. The contract should say which reading it wants.",
+  "When a figure CAPTION names both compounds and the change ('replacement of the methoxy group by isopropyl as derived from affinities for compound 3 and compound 17'), is that 'a sentence' for pair_basis: explicit? I treated it as one, since the caption is part of paper_text and is verifiable, but the contract talks about prose and tables only.",
+  "Rule 9 requires `units` as a single field per outcome, but a pair's before value often comes from a table in uM and its after value from prose in nM (here 9 -> 10, 0.083 uM -> 12 nM). Converting is forbidden ('Record the values as the paper gives them'), so I left `units` null and named both units in the outcome note. A per-side unit field, or explicit guidance, would stop extractors silently converting."
+ ],
+ "packet_defects": [
+  "Table 2 ('Further SAR around the Upper Phenyl Ring of the Aminopyrimidines') and Table 3 ('Optimization of the Phenol Series') did not survive the reconstruction: both appear only as captions in paper_text plus prose fragments mis-split into the rows of the shipped `tables` entries. tables_original holds Table 1 only, so there was no better version to consult. Cost: every absolute ITC, LE and cell IC50 value for compounds 10-31 is unavailable, so 14 of the 22 pairs carry only the fold-changes the prose states. No pair was lost to this, but most outcomes are weaker than they should be.",
+  "The shipped `tables` entries numbered 1 and 2 are the SAME reconstruction of Table 1 (identical rows), with the real Table 2 absent; the third entry (labelled table 3, classification 'fragment') holds only running text from the phenol section. So n_tables = 4 overstates what is usable: one table is usable, one is a duplicate of it and one is prose.",
+  "Both reconstructed copies of Table 1 have its data rows collapsed into a single cell per row ('5 H H 2 0.56'), so column alignment had to be read from tables_original, which is correctly split. Consulting tables_original was necessary here, exactly as the brief says.",
+  "One control byte where a degree sign was lost survives the repair pass, in '(61<0x01> in compound 18)'; the repair log shows the same rule firing at nine other offsets, so this one was missed. I avoided quoting the span rather than repair it.",
+  "Compounds 2 and 4 are discussed at length (two figures, a cosoak experiment and a stated design proposal) but are not in compound_labels and not in compound_labels_mined, so the fragment-linking decision has no recordable product. Compounds 11 and 13 are in compound_labels but appear nowhere in paper_text."
+ ],
+ "time_minutes": 55
+}

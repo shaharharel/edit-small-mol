@@ -1,0 +1,18 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "decision_type has no value for a RETROSPECTIVE RATIONALISATION. Two episodes here (the docking account of why 3 and 4 differ, and the docking account of 8 and 20) are explanations of compounds that already existed, which rule 10b explicitly says is a record we want ('a molecular comparison with no stated design intention'). intent_class (author_interpretation) and hypothesis_role (post_hoc_explanation) cover it, but decision_type's six values all describe a decision, so I used 'other' twice. Worth either a value or a line saying 'other' is correct there.",
+  "Rule 9d says a proposal is recorded with synthesis_status 'proposed' and empty pair_changes, and the checker enforces exactly that. But the checker ALSO requires no_change_reason for empty pair_changes, so every proposed episode needs a sentence explaining an absence the schema already states. Harmless, but twenty extractors will write twenty different sentences there.",
+  "Same pair_basis gap as my other papers: for a single pair the authors discuss explicitly where only one of the two labels is printed in the describing sentence. Here it did not bite (each quote names the product and the parent was separately named), but it is the same hole."
+ ],
+ "packet_defects": [
+  "Table 1 rows for compounds 19, 21 and 22 are MISALIGNED: their NAD cells hold 74.7 +/- 7.3, 87.9 +/- 1.4 and 79.5 +/- 5.9, which are character-for-character the 'at 300 nM' values of rows 15, 17 and 18. Three exact duplicates in consecutive rows is a reconstruction fault, not a coincidence, so I recorded no NAD value for those three compounds. Compound 20's row survived and is pinned to 20 by the prose rank order, so one of the four analogues of 8 kept its NAD number.",
+  "compound_labels gives compound 1 as the single combined entry '1, FK-866, APO-866'. The paper prints only '1'. The checker's _stems_of() derives 'APO-866' and '866' from that entry but not the bare '1', so a change_quote that names ONLY compound 1 fails the rule-2 prose-naming test even when it is a perfect verbatim quote. It did not cost me a pair (my quotes also name the product), but on a paper whose lead is only ever called '1' it would cost every pair on the lead.",
+  "Compounds 2 (CHS 828 / GMX1777) and 5 (the sulfonamide analogue of 1) are absent from compound_labels and from compound_labels_mined, although 3 was mined successfully. Compound 5 costs a fully specified and fully reasoned pair: '1 -> 5', with a stated hypothesis ('The sulfonamide should theoretically be more prone to form a hydrogen bond due to its higher acidity') and a stated negative result.",
+  "Five unresolved control bytes. Two matter: the multiplication signs in the calculated Kd values ('Kdcalcd = 1.23  10^-9 M') and, worse, the comparison operators in the scaffold rank order, where a much-greater-than sign prints as a full stop and a greater-than-or-equal sign as the letter 'g' inside a word ('1,10-biphenylmethaneg1,10-diphenylethane'). The second is only decodable because the surrounding clause is a rank order; a human extractor would likely mis-read it. The apostrophe in the 1,1'- locant is also gone, printing as '1,10-'.",
+  "tables_original renders every '+/-' as an opening parenthesis ('1.7 ( 0.2'), so for this packet the repaired `tables` is the usable version and the original is not -- the reverse of the brief's default advice to fall back on tables_original."
+ ],
+ "time_minutes": 46
+}

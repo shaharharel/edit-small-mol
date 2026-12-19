@@ -1,0 +1,319 @@
+{
+ "paper": "doc_10058",
+ "paper_note": "A 1989 Wyeth-Ayerst SAR paper: 45 new compounds, one stated design decision (replace the imide carbonyl of their previous polycyclic imide series with the sulfonyl isostere found in ipsapirone), one stated series expectation carried over from the group's own earlier paper, and two retrospective SAR readings. Four episodes, five pairs. The low pair count is a property of the paper, not of the reading: the design argument is stated for the SERIES and essentially never for an individual compound, Table II is an R1 x R2 matrix with no parent column, and the two tables' ditto marks ('cc', 'oc', 'CC', '<x', 'cEC') - which is how the reconstruction renders the repeated-structure drawings in the R1 column - make it impossible to tell which rows share an R1 at all. I have recorded the three pairs the prose states explicitly (29/39/62 -> 30/40/63), the one explicit contrast (39 -> 46), and the one pair that implements the isosteric decision (3 -> 37, by comparison of the two IUPAC names the paper prints, flagged ambiguous). MEASUREMENT CAUTION FOR THE WHOLE PAPER: the numeric columns of Tables II, III, V, VI and VII arrive de-interleaved from their row labels - the values appear as a long contiguous run of bare numbers, with the journal's running head ('Journal / of / Medicinal / Chemistry, / 1989, / Vol. / 32, / No. / 5') and the author line ('Abou-Gharbia / et / al.') interleaved INTO that run. Aligning a value with a compound therefore means counting through a block that has foreign tokens in it, and I have only quoted a value where the prose states it or where the alignment is unambiguous. CHARACTER DAMAGE, as printed and not repaired in my quotes: AB50 prints variously as 'ABso', 'ABsq', 'AB^' and 'AB50'; ED50 as 'ED^', 'EDM' and 'ID^'; Ki as 'K¡' and 'K['; the concentration unit 1 µM loses its M throughout and prints as '1 µ '; 'l' stands for '1' in ring names ('l,2-benzisothiazol-3-one', '-l-piperazinyl'); and compound 37's own name prints the ring-position locant as '3-[4-[4-...' where '2-' would be expected. ALSO NOTED: footnote to Table II says 'Note: compound 44 is identical with 42', and compound_labels contains both 42 and 44 but NOT 44's duplicate status; 44 is absent from my record because no pair uses it. Compound label '44' appears in compound_labels; 2, 4, 5 and the Table I intermediates 11-21 do not, so no pair involving the monocyclic or 2-unsubstituted intermediates could be recorded even where the Diels-Alder chemistry defines one - though those are synthetic relationships, not design decisions, so nothing was lost.",
+ "episodes": [
+  {
+   "episode_id": "doc_10058__ep0",
+   "objective": {
+    "text": "Find out what replacing one of the imide's two carbonyl functions with a non-classical isostere - the one already present in a marketed anxiolytic of this class - does to the receptor binding affinities and the behavioural profile of this series.",
+    "quote": "As an extension of our earlier investigations,6 we examined the effect of substituting the imide carbonyl functionality in 2 with the nonclassical isosteric sulfonyl group that exists in the anxiolytic agent ipsapirone (4), to determine its effect on the receptor binding affinities and behavioral profile of these isothiazolone derivatives."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "synthesis_status": "synthesized",
+   "ambiguous": false,
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "37",
+     "change_quote": "One of these, Wy-47,846 [2-[4-[4-(2-pyrimidinyl)-l-piperazinyl]butyl]hexahydro-4,7-etheno-lH-cyclobut[/]isoindole-1,3-(2fl)-dione (3)], demonstrated high affinity at the 5-HT1A receptor binding site ... Compound 37, 3-[4-[4-(2-pyrimidinyl)-l-piperazinyl]butyl]hexahydro-4,7-etheno-lH-cyclobut[/]-l,2-benzisothiazol-3(2Jf)-one 1,1-dioxide, buspirone, and ipsapirone showed similarities in their neurochemical and behavioral profiles.",
+     "mechanism_quote": null,
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "structural_inference",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "A second reader could record no pair for this episode at all, on the ground that the paper states the isosteric replacement only against the generic series 2 and never writes 3 and 37 in the same sentence, so the one-to-one correspondence rests on the reader comparing two IUPAC names printed five pages apart.",
+     "note": "The one pair that implements this episode's decision, and the only place in my submission where a parent rests on structural inference. The two full IUPAC names the paper prints are identical except for the ring system that carries the change: 3 is '2-[4-[4-(2-pyrimidinyl)-l-piperazinyl]butyl]hexahydro-4,7-etheno-lH-cyclobut[/]isoindole-1,3-(2fl)-dione' (the imide) and 37 is '3-[4-[4-(2-pyrimidinyl)-l-piperazinyl]butyl]hexahydro-4,7-etheno-lH-cyclobut[/]-l,2-benzisothiazol-3(2Jf)-one 1,1-dioxide' (the isostere) - same polycycloalkyl, same piperazinylbutyl chain, same heteroaryl. I worked from the stated decision to the compound that implements it, not from two similar structures to a reason (rule 10b). NO OUTCOMES are recorded: the paper gives no numerical receptor or CAR value for 3 anywhere, only 'high affinity at the 5-HT1A receptor binding site' and a fold-change against a third compound ('was 3 times more potent than buspirone in inhibiting the conditioned avoidance response (CAR)'), so no direction can be recorded without computing a comparison through buspirone, which rule 9 forbids. For the record, 37's own values are 5-HT1A Ki = 10 nM, D2 Ki = 136 nM, AB50 = 39 mg/kg, and buspirone's are 10 nM, 119 nM and 32 mg/kg. Compound 3 reaches me only as a mined label, with no structure held.",
+     "outcomes": []
+    }
+   ],
+   "note": "The paper's defining decision, stated once in the introduction. `hypothesis` is null on purpose: the authors give a PRECEDENT for the replacement (the isostere 'exists in the anxiolytic agent ipsapirone') but never say what molecular or physicochemical characteristic they expected it to change, and inventing one would be exactly the inference rule 1's first caution forbids. The wider programme goal is stated separately and is recorded in ep1: 'Our interest in the development of non-benzodiazepine anxiolytic agents that exhibit weak or moderate activity at the D2 receptor binding sites and display high affinity for 5-HT1A receptor sites'. source_remove is firsthand: reference 6 is this group's own immediately preceding paper (Abou-Gharbia et al., J. Med. Chem. 1988, 31, 1382) and the authors write it as their own work ('our earlier investigations')."
+  },
+  {
+   "episode_id": "doc_10058__ep1",
+   "objective": {
+    "text": "Obtain a favourable receptor binding profile - high affinity at the 5-HT1A site with weak or only moderate activity at D2 - together with reasonably potent activity in the conditioned avoidance response test and a lower potential for side effects.",
+    "quote": "Therefore, it was anticipated that isothiazolone 1,1-dioxides with appropriate R1 and bearing appropriate R2 substituents might demonstrate a favorable receptor binding profile and possess reasonably potent activity in the CAR test with lower potential for side effects."
+   },
+   "hypothesis": {
+    "text": "The authors apply a finding from their own earlier imide series: that the more lipophilic heteroarylpiperazine members hold high affinity for 5-HT1A sites and only weak affinity for D2 sites, and carry a lower potential for extrapyramidal side effects than less lipophilic ones.",
+    "quote": "Our previous structure-activity relationship studies on a series of polycyclic imides6 revealed that lipophilic heteroarylpiperazine derivatives have high affinity for 5-HT1A receptor sites and weak affinity for D2 sites. ... compounds also possessed a lower potential for extrapy- ramidal side effect (EPS) liability than that exhibited by less lipophilic compounds.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "synthesis_status": "synthesized",
+   "ambiguous": true,
+   "alternative": "A second reader could attach this series objective to each member of Table II and record the R1 and R2 variations as systematically enumerated pairs against compound 37 or against 29 as an arbitrary reference; I hold that no parent is established for any row, so rule 4e's fourth row applies.",
+   "pair_changes": [],
+   "no_change_reason": "This is a series objective with NO established parent, which rule 4e's fourth row says to preserve as an episode with no directed pairs. Table II holds 33 2-substituted benzisothiazolone 1,1-dioxides (22-54) and Table III a further 12 (55-66), as an R1 x R2 matrix with no parent column and no compound presented as the reference for any other. The prose attaches a reason to individual compounds only retrospectively, and those retrospective readings are recorded as ep2 and ep3 with their own pairs. `strategy` is null because the only candidate wording - 'isothiazolone 1,1-dioxides with appropriate R1 and bearing appropriate R2 substituents' - restates the objective and names no approach. Two further statements were considered and NOT recorded as pairs: 'Replacement of the piperazinyl moiety with an octahydropyrrolyl or a piperidinyl moiety afforded compounds 56 and 61, respectively' is a balanced 2-against-2 respectively list, but the sentence names no parent compound and I could not determine from the packet which piperazinyl compound each replaces (Table III's R1 cells for 56, 58 and 61 did not survive reconstruction), so under rule 6 neither pair could be given a `before`; and Table IV's log p / 5-HT1A trend across four analogues is explicitly disclaimed by the authors themselves ('Although a correlation between lipophilicity and 5-HT1A receptor affinity cannot be made from only four analogues').",
+   "note": "The hedge is the authors' own and is preserved verbatim in the objective quote: 'it was anticipated that ... might demonstrate' (rule 9f). Note that the lipophilicity claim in the hypothesis is prior knowledge from reference 6, not a result of this paper; this paper's own version of it ('increasing the lipophilicity of the l,2-benzisothiazol-3-one 1,1-dioxides enhanced their affinity for the 5-HT1A receptor binding site') is a RESULT and is deliberately not recorded as a hypothesis or a constraint, per rule 1c shape (a)."
+  },
+  {
+   "episode_id": "doc_10058__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors read their data as showing that putting a chlorinated diazine heteroaryl on the piperazine, in place of the unchlorinated one, introduces or increases oral activity in the conditioned avoidance response test, across both ring systems in this paper.",
+    "quote": "Like polycyclic imides, incorporation of a 6-chloropyrazinyl moiety into the 1,2-benzisothiazol-3-one 1,1-dioxide and the thiadiazinone 1,1-dioxide skeleton produced or enhanced oral activity in the CAR paradigm.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "synthesis_status": "synthesized",
+   "ambiguous": false,
+   "pair_changes": [
+    {
+     "before": "29",
+     "after": "30",
+     "change_quote": "Compounds 29, 39, and 62 containing the 2-pyrimidinyl moiety were orally inactive in the CAR test, but oral activity was introduced by incorporating a 6-chloro-2-pyrazinyl moiety into their structure (30, 40, and 63).",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Like polycyclic imides, incorporation of a 6-chloropyrazinyl moiety into the 1,2-benzisothiazol-3-one 1,1-dioxide and the thiadiazinone 1,1-dioxide skeleton produced or enhanced oral activity in the CAR paradigm.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table II's R2 column, as reconstructed in this packet, confirms the mapping on two of the three pairs: 29 carries 2-pyrimidinyl and 30 carries 6-chloro-2-pyrazinyl, and 39 carries 2-pyrimidinyl and 40 carries 6-chloro-2-pyrazinyl, each pair consecutive with the same R1 ditto mark. For 62 and 63 the R2 cells of Table III did not survive reconstruction, so that third pair rests on the sentence's order alone plus the Chemistry section, which states that both thiadiazinones were made from the same bromobutyl intermediate 67 by reaction with 'the appropriate heteroarylpiperazine'.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": false,
+     "note": "One of three pairs from a 'respectively'-shaped list: three parents named in one order (29, 39, 62) against three products in another (30, 40, 63). Both sides counted and they balance at 3 and 3. Direction is stated by the sentence itself, which says the oral activity was introduced INTO the parents' structure, so this is not merely an undirected comparison - but it is a retrospective SAR reading, not a stated design intention, which is why the episode's intent_class is author_interpretation.",
+     "outcomes": [
+      {
+       "endpoint": "oral activity in the CAR (conditioned avoidance response) test",
+       "value_before": "orally inactive",
+       "value_after": "orally active",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table II",
+       "column": "inhibn of CAR [AB50, mg/kg (95% Cl)]",
+       "note": "The CAR endpoint here is the qualitative one the authors state, because the packet's Table II and Table III data blocks are DE-INTERLEAVED from their row labels - the numeric columns arrive as a long run of bare values several hundred characters away from the compound numbers they belong to - so no AB50 can be attributed to 29, 30, 62 or 63 with confidence. The authors' own threshold is quoted in the episode: inactive means AB50 greater than 40 mg/kg. 'Increase' is the direction of activity, the endpoint named; there is no number to take a direction from (rule 9c)."
+      }
+     ]
+    },
+    {
+     "before": "39",
+     "after": "40",
+     "change_quote": "Compounds 29, 39, and 62 containing the 2-pyrimidinyl moiety were orally inactive in the CAR test, but oral activity was introduced by incorporating a 6-chloro-2-pyrazinyl moiety into their structure (30, 40, and 63).",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Like polycyclic imides, incorporation of a 6-chloropyrazinyl moiety into the 1,2-benzisothiazol-3-one 1,1-dioxide and the thiadiazinone 1,1-dioxide skeleton produced or enhanced oral activity in the CAR paradigm.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table II's R2 column, as reconstructed in this packet, confirms the mapping on two of the three pairs: 29 carries 2-pyrimidinyl and 30 carries 6-chloro-2-pyrazinyl, and 39 carries 2-pyrimidinyl and 40 carries 6-chloro-2-pyrazinyl, each pair consecutive with the same R1 ditto mark. For 62 and 63 the R2 cells of Table III did not survive reconstruction, so that third pair rests on the sentence's order alone plus the Chemistry section, which states that both thiadiazinones were made from the same bromobutyl intermediate 67 by reaction with 'the appropriate heteroarylpiperazine'.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": false,
+     "note": "One of three pairs from a 'respectively'-shaped list: three parents named in one order (29, 39, 62) against three products in another (30, 40, 63). Both sides counted and they balance at 3 and 3. Direction is stated by the sentence itself, which says the oral activity was introduced INTO the parents' structure, so this is not merely an undirected comparison - but it is a retrospective SAR reading, not a stated design intention, which is why the episode's intent_class is author_interpretation.",
+     "outcomes": [
+      {
+       "endpoint": "oral activity in the CAR (conditioned avoidance response) test",
+       "value_before": "orally inactive",
+       "value_after": "orally active",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table II",
+       "column": "inhibn of CAR [AB50, mg/kg (95% Cl)]",
+       "note": "The CAR endpoint here is the qualitative one the authors state, because the packet's Table II and Table III data blocks are DE-INTERLEAVED from their row labels - the numeric columns arrive as a long run of bare values several hundred characters away from the compound numbers they belong to - so no AB50 can be attributed to 29, 30, 62 or 63 with confidence. The authors' own threshold is quoted in the episode: inactive means AB50 greater than 40 mg/kg. 'Increase' is the direction of activity, the endpoint named; there is no number to take a direction from (rule 9c)."
+      },
+      {
+       "endpoint": "AB50, discrete trial CAR test, oral",
+       "value_before": ">40",
+       "value_after": "34",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table II",
+       "column": "inhibn of CAR [AB50, mg/kg (95% Cl)]",
+       "note": "40's AB50 is the one value of this set the prose states outright ('with AB^ values of 39 and 34 mg/kg. respectively', for 37 and 40); '>40' for 39 is the paper's own inactivity threshold, not a measurement. 'AB^' is how the packet prints AB50."
+      }
+     ]
+    },
+    {
+     "before": "62",
+     "after": "63",
+     "change_quote": "Compounds 29, 39, and 62 containing the 2-pyrimidinyl moiety were orally inactive in the CAR test, but oral activity was introduced by incorporating a 6-chloro-2-pyrazinyl moiety into their structure (30, 40, and 63).",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Like polycyclic imides, incorporation of a 6-chloropyrazinyl moiety into the 1,2-benzisothiazol-3-one 1,1-dioxide and the thiadiazinone 1,1-dioxide skeleton produced or enhanced oral activity in the CAR paradigm.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "Table II's R2 column, as reconstructed in this packet, confirms the mapping on two of the three pairs: 29 carries 2-pyrimidinyl and 30 carries 6-chloro-2-pyrazinyl, and 39 carries 2-pyrimidinyl and 40 carries 6-chloro-2-pyrazinyl, each pair consecutive with the same R1 ditto mark. For 62 and 63 the R2 cells of Table III did not survive reconstruction, so that third pair rests on the sentence's order alone plus the Chemistry section, which states that both thiadiazinones were made from the same bromobutyl intermediate 67 by reaction with 'the appropriate heteroarylpiperazine'.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": false,
+     "note": "One of three pairs from a 'respectively'-shaped list: three parents named in one order (29, 39, 62) against three products in another (30, 40, 63). Both sides counted and they balance at 3 and 3. Direction is stated by the sentence itself, which says the oral activity was introduced INTO the parents' structure, so this is not merely an undirected comparison - but it is a retrospective SAR reading, not a stated design intention, which is why the episode's intent_class is author_interpretation.",
+     "outcomes": [
+      {
+       "endpoint": "oral activity in the CAR (conditioned avoidance response) test",
+       "value_before": "orally inactive",
+       "value_after": "orally active",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table II",
+       "column": "inhibn of CAR [AB50, mg/kg (95% Cl)]",
+       "note": "The CAR endpoint here is the qualitative one the authors state, because the packet's Table II and Table III data blocks are DE-INTERLEAVED from their row labels - the numeric columns arrive as a long run of bare values several hundred characters away from the compound numbers they belong to - so no AB50 can be attributed to 29, 30, 62 or 63 with confidence. The authors' own threshold is quoted in the episode: inactive means AB50 greater than 40 mg/kg. 'Increase' is the direction of activity, the endpoint named; there is no number to take a direction from (rule 9c)."
+      }
+     ]
+    }
+   ],
+   "note": "intent_class is author_interpretation: the authors explain an observed difference in oral activity and never claim it was the intention behind making 30, 40 and 63, so under rule 10 this is attribution to a result, not to a design aim. They do present it as consistent with their earlier series ('Like polycyclic imides'), which is why hypothesis_role is post_hoc_explanation rather than prior_knowledge_applied - the generalisation is drawn here, from this data. The activity threshold the qualitative outcome rests on is the authors' own: Compounds were considered to be inactive if ED50 values were greater than 60 mg/kg in the APO-induced stereotyped behavior test (high-dose procedure reported earlier)16 and if ABsq values were greater than 40 mg/kg in the CAR paradigm."
+  },
+  {
+   "episode_id": "doc_10058__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Against their own earlier series, the authors read this data as showing that the unsubstituted diazine heteroaryl on the piperazine gives the LOWEST affinity at D2, so exchanging it for a chlorinated carbocyclic aryl raises D2 affinity - which for this programme is the wrong direction.",
+    "quote": "Contrary to our previous findings with polycyclic imides,6 compounds containing a pyrimidinyl moiety demonstrated the lowest affinity at D2 receptor binding sites.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "synthesis_status": "synthesized",
+   "ambiguous": false,
+   "pair_changes": [
+    {
+     "before": "39",
+     "after": "46",
+     "change_quote": "Compound 39, containing a pyrimidinyl moiety, was inactive at the D2 site, whereas compound 46, containing an m-chlorophenyl group in place of the pyrimidinyl moiety, displayed moderate affinity for D2 receptor sites, producing 55% inhibition at 1 µ .",
+     "mechanism_quote": "Contrary to our previous findings with polycyclic imides,6 compounds containing a pyrimidinyl moiety demonstrated the lowest affinity at D2 receptor binding sites.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Contrary to our previous findings with polycyclic imides,6 compounds containing a pyrimidinyl moiety demonstrated the lowest affinity at D2 receptor binding sites.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": false,
+     "note": "A fully explicit pair: one sentence names 39, names 46 and names the change between them ('in place of'). direction_basis is undirected_comparison because the sentence contrasts the two rather than deriving one from the other, and rule 9b forbids reading direction off numbering. The 5-HT1A value for 39 could not be recovered - its row in the reconstructed Table II carries only two of the three biological values, so the 5-HT1A cell is simply absent and only the D2 endpoint is recorded. I deliberately did NOT record a 5-HT1A outcome row with a null value_before: observed_direction is a required field and any value I put there would be fabricated. For the record, 46's own 5-HT1A Ki is 34 nM (27-42) and 39's is unrecoverable from this packet. The packet also drops the unit: 'at 1 µ .' has lost its M throughout this paper, hence unit_suspect.",
+     "outcomes": [
+      {
+       "endpoint": "accumbens D2 receptor binding, inhibition at 1 micromolar ([3H]spiperone displacement)",
+       "value_before": "0%",
+       "value_after": "55%",
+       "units": "% inhibition at 1 µ",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "table",
+       "table_id": "Table II",
+       "column": "inhibn of accumbens D2 binding [K, (95% Cl) or % inhibn at 1 µ]",
+       "unit_suspect": true,
+       "note": "desired_direction is decrease because the programme's stated goal is agents 'that exhibit weak or moderate activity at the D2 receptor binding sites', not because a rising percentage looks bad (rule 9c). UNIT DEFECT: the packet prints the concentration as '1 µ ' with the M dropped - the micro sign survived but the unit letter did not, in every occurrence in this paper ('1 µ', '3 µ', '10 µ'). The true reading is 1 µM. Recorded as printed per rule 9c-bis. objective_met is annotator_judgement: the authors report the numbers and the contrast but never say the result failed an aim."
+      }
+     ]
+    }
+   ],
+   "note": "A second retrospective reading, kept separate from ep2 under rule 11: ep2 is about oral CAR activity and ep3 about D2 affinity, and the authors state them as two findings. The authors explicitly mark this one as going AGAINST their earlier series ('Contrary to our previous findings with polycyclic imides'), which is itself evidence about how transferable such SAR is and is why the quote is kept at that strength. One further SAR statement in the same paragraph was considered and not recorded as pairs because it names no pair: 'Incorporation of the serotonin mimetic substituted arylpiperazines into the 1,2-benzisothiazol-3-one 1,1-dioxides resulted in an enhancement of the affinity of these compounds for D2 and 5-HT1A receptor sites with little or no change in potency in inhibiting CAR, with the exception of compound 45.'"
+  }
+ ]
+}

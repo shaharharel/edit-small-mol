@@ -1,0 +1,816 @@
+{
+ "paper": "doc_14248",
+ "episodes": [
+  {
+   "episode_id": "doc_14248__ep0",
+   "objective": {
+    "text": "Identify kynurenine 3-hydroxylase inhibitors potent enough in vivo to settle the role of the pathway in models of neurological damage.",
+    "quote": "However these compounds still may not be potent enough in vivo for an unequivocal assessment of the role of QUIN in animal models of delayed neurological damage. Herein, we describe our efforts to identify inhibitors of kynurenine-3-hydroxylase using m-NBA and a screening hit, the sulfonamide 5, as lead structures."
+   },
+   "hypothesis": {
+    "text": "The relatively low affinity of the lead may indicate that not all of its functional groups are involved in binding.",
+    "quote": "Choosing m-NBA as a lead compound our initial attempt to design new inhibitors focused on one question. Is the relatively low affinity of this compound (IC50 = 0.8 µM) an indication that not all functional groups ... are involved in binding?",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "Compound 1's synthesis 'has been described previously', so it may be a pre-existing comparator that the authors interpreted after the fact rather than a compound made to answer their question; on that reading intent_class is author_interpretation and hypothesis_role is post_hoc_explanation.",
+   "note": "The authors pose the question prospectively ('our initial attempt to design new inhibitors focused on one question') but answer it with a compound from earlier work, which is why the episode is flagged. The conclusion they draw - that the amino group is not involved in a salt bridge - is recorded in the pair note, not as an objective: it is a reading of the result.",
+   "pair_changes": [
+    {
+     "before": "m-NBA",
+     "after": "1",
+     "change_quote": "The fact that the desamino analogue 1 of m-NBA shows only 1 order of magnitude lower affinity (IC50 = 5.7 µM) suggested to us that the amino group while improving affinity is not involved in a salt bridge.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Choosing m-NBA as a lead compound our initial attempt to design new inhibitors focused on one question. Is the relatively low affinity of this compound (IC50 = 0.8 µM) an indication that not all functional groups ... are involved in binding?",
+     "before_inferred": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "note": "A deletion pair: 1 is named as 'the desamino analogue ... of m-NBA', so the parent and the change are both explicit. The authors read the small loss of affinity as showing that the amino group improves affinity without forming a salt bridge.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "0.8",
+       "value_after": "5.7",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Both values are quoted from the prose because Table 1, which holds the data for compounds 1, 2, 3 and 5, did not survive into this packet (see packet_defects). Table 2 gives m-NBA as 774 ± 113 nM, consistent with the 0.8 µM quoted here. The authors call the loss 'only 1 order of magnitude', i.e. the affinity did not improve."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_14248__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The binding motif of substrate-type inhibitors may consist simply of a substituted phenyl ring held at the correct orientation and distance from an acidic function, with one or two heteroatoms acting as electron-pair donors between the two.",
+    "quote": "Thus the binding motif of substrate type inhibitors may constitute simply of a substituted phenyl ring in the correct orientation and distance to a carboxylic acid function, with one or two heteroatoms as electron-pair donors between the carboxylic acid and the phenyl ring.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Restrict the rotation between the two ends of the lead, giving a simplified structure that is not an amino acid.",
+    "quote": "1.3-Dipolar cycloaddition of hydroxycarboncyanidimic chloride24 to 3-nitrostyrene yielded the dihydroisoxazole 4, which was oxidized with NBS to afford upon saponification the restricted rotation analogue 2 of m-NBA and upon treatment with sodium azide its restricted rotation tetrazole bioisostere 3. ... Isoxazole 2 (IC50 = 2.7 µM) supported this hypothesis, providing a simplified non-amino acid structure.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "objective is null: the authors state no property goal for this compound, only the binding-motif hypothesis it was made to test and the observation that it supported it. The hedge 'may constitute' is preserved per rule 9f.",
+   "pair_changes": [
+    {
+     "before": "m-NBA",
+     "after": "2",
+     "change_quote": "1.3-Dipolar cycloaddition of hydroxycarboncyanidimic chloride24 to 3-nitrostyrene yielded the dihydroisoxazole 4, which was oxidized with NBS to afford upon saponification the restricted rotation analogue 2 of m-NBA and upon treatment with sodium azide its restricted rotation tetrazole bioisostere 3.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Isoxazole 2 (IC50 = 2.7 µM) supported this hypothesis, providing a simplified non-amino acid structure.",
+     "before_inferred": false,
+     "ambiguous": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The Chemistry section names 2 as 'the restricted rotation analogue 2 of m-NBA', which gives both the parent and the change; the Results section ties it to the hypothesis.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "0.8",
+       "value_after": "2.7",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Affinity fell slightly, but the authors' stated purpose was to test the binding-motif hypothesis, which they report it 'supported'; no affinity target was set, so objective_met is null. Values from the prose - Table 1 is missing from the packet."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_14248__ep2",
+   "objective": {
+    "text": "Remove the limit that the acidic function places on optimizing physicochemical parameters for brain penetration.",
+    "quote": "However, it still contained the carboxylic acid function which limits optimization of physicochemical ... parameters for brain penetration."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Replace the acidic function with a classical bioisostere of it.",
+    "quote": "The finding that the carboxylic acid can be replaced by its tetrazole bioisostere, as in 3 (IC50 = 1.2 µM), without loss of affinity, turned our attention to sulfonamides as the other classical carboxylic acid bioisosters and led ultimately to the rapid identification of the sulfonamide 5 (IC50 = 0.1 µM) from our chemical library.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "do not lose affinity",
+     "quote": "The finding that the carboxylic acid can be replaced by its tetrazole bioisostere, as in 3 (IC50 = 1.2 µM), without loss of affinity, turned our attention to sulfonamides as the other classical carboxylic acid bioisosters and led ultimately to the rapid identification of the sulfonamide 5 (IC50 = 0.1 µM) from our chemical library."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The constraint 'without loss of affinity' is phrased as a finding about compound 3, so a second reader could drop it under rule 1c shape (a); it is kept because the authors use it as the condition that licensed the move to sulfonamides, not merely as a result.",
+   "no_change_reason": "The sulfonamide 5, which this reasoning led to, was not designed from 3: it was found in the company's chemical library ('led ultimately to the rapid identification of the sulfonamide 5 ... from our chemical library'). A library hit has no parent, so no 3 -> 5 pair is recorded.",
+   "note": "The single directed pair here is the carboxylic-acid-to-tetrazole exchange on the conformationally restricted analogue.",
+   "pair_changes": [
+    {
+     "before": "2",
+     "after": "3",
+     "change_quote": "The finding that the carboxylic acid can be replaced by its tetrazole bioisostere, as in 3 (IC50 = 1.2 µM), without loss of affinity, turned our attention to sulfonamides as the other classical carboxylic acid bioisosters and led ultimately to the rapid identification of the sulfonamide 5 (IC50 = 0.1 µM) from our chemical library. ... 1.3-Dipolar cycloaddition of hydroxycarboncyanidimic chloride24 to 3-nitrostyrene yielded the dihydroisoxazole 4, which was oxidized with NBS to afford upon saponification the restricted rotation analogue 2 of m-NBA and upon treatment with sodium azide its restricted rotation tetrazole bioisostere 3.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "However, it still contained the carboxylic acid function which limits optimization of physicochemical ... parameters for brain penetration.",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "'The carboxylic acid can be replaced by its tetrazole bioisostere, as in 3' names the product and the change but not the parent by number; the Chemistry section identifies 2 and 3 as the restricted-rotation acid and its tetrazole bioisostere made from the same intermediate 4, which makes 2 the parent. before_inferred is set for that reason.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "2.7",
+       "value_after": "1.2",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The authors state the exchange happened 'without loss of affinity'. Values from the prose - Table 1 is missing from the packet."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_14248__ep3",
+   "objective": {
+    "text": "Optimize the affinity of the sulfonamide lead further, in a class expected to give better oral bioavailability.",
+    "quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM)."
+   },
+   "hypothesis": {
+    "text": "The substituents that give the highest affinity at this ring may not be targeting a truly lipophilic site in the enzyme.",
+    "quote": "The high affinity of the 3-nitro compound (11) (IC50 = 0.05 µM), however, may indicate that these substituents do not target a truly lipophilic site in the enzyme.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the substituents on the western phenyl ring while holding the other ring fixed.",
+    "quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "The objective and strategy are stated prospectively; the hypothesis is explicitly a reading of the data that followed ('may indicate'), so hypothesis_role is post_hoc_explanation and the hedge is preserved. The lead 5 itself cannot be used as a parent for compound 6: 5 does not appear in Table 2 and its structure is in Table 1 / Chart 1, neither of which is in the packet. Rule 1c note: 'the other ring held fixed' is recorded in the strategy as a fact about the design of the series, which Table 2 shows directly (R′′ = 4-Me throughout 6-11); no purpose clause has been added to it.",
+   "pair_changes": [
+    {
+     "before": "6",
+     "after": "7",
+     "change_quote": "Table 2: compd 6, R′ = H, R′′ = 4-Me, IC50 (nM) = 470 ± 190; compd 7, R′ = 4-OMe, R′′ = 4-Me, IC50 (nM) = 240 ± 41",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 6 and 7",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Admitted by Table 2's two-column layout: R′′ is 4-Me for every member of 6-11, so the series differs only in R′, and 6 is the member carrying R′ = H. The prose groups 6-11 as the western-ring substituent study but names no pair, which is why pair_source is table rather than prose.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "470 ± 190",
+       "value_after": "240 ± 41",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "8",
+     "change_quote": "Table 2: compd 6, R′ = H, R′′ = 4-Me, IC50 (nM) = 470 ± 190; compd 8, R′ = 4-Cl, R′′ = 4-Me, IC50 (nM) = 56 ± 8",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 6 and 8",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Admitted by Table 2's two-column layout: R′′ is 4-Me for every member of 6-11, so the series differs only in R′, and 6 is the member carrying R′ = H. The prose groups 6-11 as the western-ring substituent study but names no pair, which is why pair_source is table rather than prose.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "470 ± 190",
+       "value_after": "56 ± 8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "9",
+     "change_quote": "Table 2: compd 6, R′ = H, R′′ = 4-Me, IC50 (nM) = 470 ± 190; compd 9, R′ = 4-Me, R′′ = 4-Me, IC50 (nM) = 76 ± 14",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 6 and 9",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Admitted by Table 2's two-column layout: R′′ is 4-Me for every member of 6-11, so the series differs only in R′, and 6 is the member carrying R′ = H. The prose groups 6-11 as the western-ring substituent study but names no pair, which is why pair_source is table rather than prose.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "470 ± 190",
+       "value_after": "76 ± 14",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "10",
+     "change_quote": "Table 2: compd 6, R′ = H, R′′ = 4-Me, IC50 (nM) = 470 ± 190; compd 10, R′ = 3-Cl, 4-Cl, R′′ = 4-Me, IC50 (nM) = 56 ± 8",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 6 and 10",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Admitted by Table 2's two-column layout: R′′ is 4-Me for every member of 6-11, so the series differs only in R′, and 6 is the member carrying R′ = H. The prose groups 6-11 as the western-ring substituent study but names no pair, which is why pair_source is table rather than prose.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "470 ± 190",
+       "value_after": "56 ± 8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "11",
+     "change_quote": "Table 2: compd 6, R′ = H, R′′ = 4-Me, IC50 (nM) = 470 ± 190; compd 11, R′ = 3-NO2, R′′ = 4-Me, IC50 (nM) = 48 ± 12",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 6 and 11",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Since sulfonamides were expected to have a superior pharmacological profile with respect to oral bioavailability,28 further optimization was done on the sulfonamide lead 5. Examination of the substituent effects29 in the “western” phenyl ring (compounds 6-11) revealed a preference for lipophilic substituents, one of the best substituents being 3,4-dichloro (10) (IC50 = 0.06 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "Admitted by Table 2's two-column layout: R′′ is 4-Me for every member of 6-11, so the series differs only in R′, and 6 is the member carrying R′ = H. The prose groups 6-11 as the western-ring substituent study but names no pair, which is why pair_source is table rather than prose.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "470 ± 190",
+       "value_after": "48 ± 12",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_14248__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The poor differentiation between these substituents might be due in part to a counterbalancing effect of substituent size.",
+    "quote": "The reason for this poor differentiation is unclear, although it might be due in part to a counterbalancing effect of substituent size, which becomes more evident in the 4-isopropyl compound (18, 1.0 µM).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the substituents on the eastern phenyl ring while holding the other ring fixed.",
+    "quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "objective is null: the authors call this a 'cursory investigation' and state no property goal for it. Both reported regularities - that substituents with negative sigma values gave the most potent compounds, and that size counterbalances the electronic effect - are readings of the measured data, so intent_class is author_interpretation and the 'might be due in part' hedge is preserved.",
+   "pair_changes": [
+    {
+     "before": "12",
+     "after": "11",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 11, R′ = 3-NO2, R′′ = 4-Me, IC50 (nM) = 48 ± 12",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 11",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "48 ± 12",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "13",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 13, R′ = 3-NO2, R′′ = 3-Cl, 4-Cl, IC50 (nM) = 120 ± 36",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 13",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "120 ± 36",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "14",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 14, R′ = 3-NO2, R′′ = 4-Cl, IC50 (nM) = 84 ± 29",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 14",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "84 ± 29",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "15",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 15, R′ = 3-NO2, R′′ = 4-OMe, IC50 (nM) = 51 ± 16",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 15",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "51 ± 16",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "16",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 16, R′ = 3-NO2, R′′ = 3-OMe, 4-OMe, IC50 (nM) = 37 ± 3",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 16",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "37 ± 3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "17",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 17, R′ = 3-NO2, R′′ = 4-NH2, IC50 (nM) = 40 ± 3",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 17",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "40 ± 3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "18",
+     "change_quote": "Table 2: compd 12, R′ = 3-NO2, R′′ = H, IC50 (nM) = 200 ± 35; compd 18, R′ = 3-NO2, R′′ = 4-i-Pr, IC50 (nM) = 990 ± 20",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 12 and 18",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Cursory investigation of the effect of substituents in the “eastern” phenyl ring (compounds 12-17, Table 2) ... revealed that substituents with negative σ-values led to the most potent compounds; however not much difference in IC50’s were found between 4-methyl- (11, 0.05 µM), 4-methoxy- (15, 0.05 µM), 3,4-dimethoxy- (16, 0.04 µM), and 4-amino-substituted compounds (17, 0.04 µM).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "R′ is 3-NO2 for every member of 11-18, so the series differs only in R′′, and 12 is the member carrying R′′ = H. Compound 11 appears in both sub-series (it is the 4-Me eastern member and the 3-NO2 western member) and is recorded here as a derivative of 12 as well; 18 is included although the prose says 'compounds 12-17', because the authors discuss it in the same sentence group as the counterbalancing size effect.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "200 ± 35",
+       "value_after": "990 ± 20",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_14248__ep5",
+   "objective": {
+    "text": "Remove the potential mutagenicity that the nitro-substituted aromatic ring gives the lead.",
+    "quote": "While 16 achieved our initial goal of developing kynurenine 3-hydroxylase inhibitors well suited for assessing the relevance of the kynurenine pathway in models of neurological damage, this compound is a nitroaromat and thus a potential mutagen."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Find a different substitution pattern for the western phenyl ring that does not carry that liability.",
+    "quote": "While searching for potential replacements of the 3-nitrophenyl group, we found that a 2-fluoro-5-(triflouromethyl)phenyl group was a suitable substitute. Compound 20, which features this substitution pattern on the western phenyl ring, is virtually equipotent to 16 both in vitro (Table 2) and ex vivo (Tables 3 and 4).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "No constraint is recorded although retaining potency was plainly wanted: the only sentence that could support one says 20 'is virtually equipotent to 16', which is a measured result, and rule 1c shape (a) forbids re-presenting it as a design requirement. The authors never state the retention of potency as a condition set in advance. The paper spells the liability 'nitroaromat' and the replacement group 'triflouromethyl'; both are quoted as printed.",
+   "pair_changes": [
+    {
+     "before": "16",
+     "after": "19",
+     "change_quote": "Table 2: compd 16, R′ = 3-NO2, R′′ = 3-OMe, 4-OMe, IC50 (nM) = 37 ± 3; compd 19, R′ = 2-F, 5-CF3, R′′ = 3-OMe, 4-OMe, IC50 (nM) = 39 ± 17",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 16 and 19",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While 16 achieved our initial goal of developing kynurenine 3-hydroxylase inhibitors well suited for assessing the relevance of the kynurenine pathway in models of neurological damage, this compound is a nitroaromat and thus a potential mutagen. ... While searching for potential replacements of the 3-nitrophenyl group, we found that a 2-fluoro-5-(triflouromethyl)phenyl group was a suitable substitute. Compound 20, which features this substitution pattern on the western phenyl ring, is virtually equipotent to 16 both in vitro (Table 2) and ex vivo (Tables 3 and 4).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "The single-site version of the replacement the authors describe: R′′ is identical in these two rows (3-OMe, 4-OMe), so the pair isolates the western-ring change. The prose states the change and names only the product 20, so the parent comes from Table 2.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "37 ± 3",
+       "value_after": "39 ± 17",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)",
+       "note": "The authors state 20 is 'virtually equipotent to 16' in vitro; no threshold was set for the replacement, so objective_met is null."
+      }
+     ]
+    },
+    {
+     "before": "17",
+     "after": "20",
+     "change_quote": "Table 2: compd 17, R′ = 3-NO2, R′′ = 4-NH2, IC50 (nM) = 40 ± 3; compd 20, R′ = 2-F, 5-CF3, R′′ = 4-NH2, IC50 (nM) = 19 ± 2",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 2, rows for 17 and 20",
+     "naming_convention": "Table 2 prints R′ (the “western” phenyl ring substituent) and R′′ (the “eastern” phenyl ring substituent) in separate columns for every compound, and the prose names the two rings by those words, so the parent of each sub-series is the row whose varied substituent is H: compd 6 (R′ = H) for the western series 6-11, compd 12 (R′′ = H) for the eastern series 12-18.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While 16 achieved our initial goal of developing kynurenine 3-hydroxylase inhibitors well suited for assessing the relevance of the kynurenine pathway in models of neurological damage, this compound is a nitroaromat and thus a potential mutagen. ... While searching for potential replacements of the 3-nitrophenyl group, we found that a 2-fluoro-5-(triflouromethyl)phenyl group was a suitable substitute. Compound 20, which features this substitution pattern on the western phenyl ring, is virtually equipotent to 16 both in vitro (Table 2) and ex vivo (Tables 3 and 4).",
+     "before_inferred": true,
+     "ambiguous": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "The single-site version of the replacement the authors describe: R′′ is identical in these two rows (4-NH2), so the pair isolates the western-ring change. The prose states the change and names only the product 20, so the parent comes from Table 2.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "40 ± 3",
+       "value_after": "19 ± 2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)",
+       "note": "The authors state 20 is 'virtually equipotent to 16' in vitro; no threshold was set for the replacement, so objective_met is null."
+      }
+     ]
+    },
+    {
+     "before": "16",
+     "after": "20",
+     "change_quote": "While searching for potential replacements of the 3-nitrophenyl group, we found that a 2-fluoro-5-(triflouromethyl)phenyl group was a suitable substitute. Compound 20, which features this substitution pattern on the western phenyl ring, is virtually equipotent to 16 both in vitro (Table 2) and ex vivo (Tables 3 and 4).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "While 16 achieved our initial goal of developing kynurenine 3-hydroxylase inhibitors well suited for assessing the relevance of the kynurenine pathway in models of neurological damage, this compound is a nitroaromat and thus a potential mutagen.",
+     "before_inferred": false,
+     "ambiguous": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The pair the authors actually discuss, and it is NOT a single-site change: Table 2 gives 16 as R′ = 3-NO2 / R′′ = 3-OMe, 4-OMe and 20 as R′ = 2-F, 5-CF3 / R′′ = 4-NH2, so both rings differ. Recorded because the authors name both compounds and present 20 as the replacement for 16's liability; the matched single-site versions are 16 -> 19 and 17 -> 20 above.",
+     "outcomes": [
+      {
+       "endpoint": "IC50 against rat kidney kynurenine 3-hydroxylase in vitro",
+       "value_before": "37 ± 3",
+       "value_after": "19 ± 2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (nM)",
+       "objective_met_basis": "author_stated",
+       "note": "The authors state 20 is 'virtually equipotent to 16' in vitro; the number improved slightly."
+      },
+      {
+       "endpoint": "ED50 for ex vivo inhibition in gerbil brain after oral administration",
+       "value_before": "5.5 (3.3-9.2)",
+       "value_after": "3.0 (1.1-7.8)",
+       "units": "µmol/kg po",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "ED50 (µmol/kg po), brain",
+       "note": "Values in parentheses are the 95% confidence limits, which overlap; the authors describe the two compounds as 'virtually equipotent ... ex vivo' rather than claiming a difference."
+      },
+      {
+       "endpoint": "ED50 for ex vivo inhibition in rat kidney after oral administration",
+       "value_before": "1.2 (0.8-1.3)",
+       "value_after": "1.1 (1.0-1.2)",
+       "units": "µmol/kg po",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "ED50 (µmol/kg po), kidney",
+       "note": "Values in parentheses are the 95% confidence limits."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "paper_note": "Quotes are transcribed with end-of-line hyphenation rejoined and line breaks rendered as single spaces; the packet's own characters are otherwise copied exactly, including the curly quotation marks the authors put around “western” and “eastern”, the prime marks in R′/R′″, the sigma, the micro sign, and the paper's two misspellings ('nitroaromat', 'triflouromethyl'). The design question quote is split by a page break with running heads and table rows between its halves, and is given as two spans joined by ' ... '. PACKET DEFECT, and it is the costly one: Table 1 ('Inhibition of Rat Kidney Kynurenine 3-Hydroxylase by Compounds Related to m-NBA') is NOT in the packet. The repaired table 1 is a one-row fragment holding only the footnote, and tables_original carries no Table 1 at all. Table 1 held the structures and IC50 values of compounds 1, 2, 3 and 5 - the entire first half of this paper's design argument - so every value in ep0, ep1 and ep2 had to be taken from the prose instead, and the structure of the library hit 5 is nowhere available, which is why no 5 -> 6 pair could be recorded. Chart 1 (the known inhibitors m-NBA and FCE 28833) and Schemes 1-3 are images and are also absent. Table 2 is reconstructed completely and correctly; the repair layer fixed 19 cells in it where '(' had been printed for '±' and ')' for '=' (for example '470 ( 190' -> '470 ± 190'), and spot-checking those against tables_original confirms the repair is right in every case. One row, compound 11, still reads '48 12' in the repaired table object with the stray '(' stranded in the row above; paper_text gives it correctly as '48 ± 12' and tables_original as '48 ( 12', so the value is secure. The repair log flags 13 ambiguous 'mM' readings; all sit in the Experimental section's assay and buffer concentrations, and the micro sign survives intact everywhere a potency value is printed."
+}

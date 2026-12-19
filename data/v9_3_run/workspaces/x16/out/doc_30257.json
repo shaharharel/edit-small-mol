@@ -1,0 +1,1652 @@
+{
+ "paper": "doc_30257",
+ "episodes": [
+  {
+   "episode_id": "doc_30257__ep0",
+   "objective": {
+    "text": "Find a potent oxytocin antagonist that works taken by mouth and is highly selective over the vasopressin receptors, able to delay labour for more than seven days.",
+    "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Make and test a set of single, chirally pure isomers spanning a wide range of electronic character, lipophilicity and size at the aryl ring, to find out what the position tolerates.",
+    "quote": "To extend the SAR and find out what functionality was tolerated, an additional set of chirally pure single isomers of the indanyldiketopiperazines with a wide spread of elec-tronic properties, lipophilic properties, and size was prepared and tested for activity against the human oxytocin receptor (Table 1).",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The compound has to be orally bioavailable, which the approved peptide antagonist is not.",
+     "quote": "However, atosiban is a peptide and a mixed oxytocin/vasopressin V1a antagonist that has to be given by iv infusion and is less likely to be suitable for long-term maintenance treatment because it is not orally bioavailable."
+    },
+    {
+     "text": "Selectivity over all three vasopressin receptors has to be high.",
+     "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "A deliberately broad tolerance scan, and the authors say so: the set was chosen for SPREAD, not to test a hypothesis, so the hypothesis level is null and hypothesis_role is unclear on every pair. What prior knowledge there is sits in the template (6-indanyl > 6-phenethyl > 6-benzyl, a four-carbon branched alkyl at the 3-position, cis 3,6 substituents, R at the 7-position) and is carried in from the authors' earlier paper, reference 8. The scan's answer is flat: \"a whole range of substituents at the para position of the aryl ring maintain potency\", with one real exception (the primary carboxamide 29). Table 1 survived intact, so every pair here carries real before and after values. PACKET DEFECT: TABLE 2 (\"Activity of Ring Modified Diketopiperazines\") IS ABSENT. Its caption survives in paper_text and the object numbered 2 in `tables` is two columns of running page text, not the table. Table 2 held the pKi for the three ring-modified compounds 43, 44 and 45 against the parent 15, so those three pairs carry only the fold-changes quoted in the prose. Compounds 43, 44 and 45 appear in NO surviving table, and 45 and 44 are the only direct tests in the paper of the two groups the Conclusions call essential. Tables 1, 3, 4, 5 and 6 all survived intact.",
+   "pair_changes": [
+    {
+     "before": "15",
+     "after": "13",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 13 (R = NHCOMe, pKi 8.8); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 13",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.8",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "19",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 19 (R = F, pKi 8.4); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 19",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.4",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "114",
+       "value_after": "421",
+       "units": "h·ng/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "AUC po",
+       "note": "Rat PK at 5 mg/kg, n = 2, 5% DMSO/95% PEG400 (Table 3 footnote b)."
+      },
+      {
+       "endpoint": "rat plasma clearance, Cl",
+       "value_before": "29",
+       "value_after": "23",
+       "units": "mL min-1 kg-1",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "Cl",
+       "note": "Rat PK, n = 2. The paper states the comparison itself: \"with the exception of the primary amide 27, all the derivatives measured had a higher clearance than 19\". See the paper_note: that sentence calls 27 the primary amide while Tables 1 and 3 give 27 as SO2Me and 29 as CONH2.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat oral bioavailability, F",
+       "value_before": "5",
+       "value_after": "13",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "F, %",
+       "note": "Rat PK, n = 2.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "21",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 21 (R = CF3, pKi 8.3); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 21",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.3",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "114",
+       "value_after": "280",
+       "units": "h·ng/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "AUC po",
+       "note": "Rat PK at 5 mg/kg, n = 2, 5% DMSO/95% PEG400 (Table 3 footnote b)."
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "23",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 23 (R = Me, pKi 8.4); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 23",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.4",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "25",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 25 (R = NMe2, pKi 8.5); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 25",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.5",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "114",
+       "value_after": "287",
+       "units": "h·ng/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "AUC po",
+       "note": "Rat PK at 5 mg/kg, n = 2, 5% DMSO/95% PEG400 (Table 3 footnote b)."
+      },
+      {
+       "endpoint": "rat plasma clearance, Cl",
+       "value_before": "29",
+       "value_after": "48",
+       "units": "mL min-1 kg-1",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "Cl",
+       "note": "Rat PK, n = 2. The paper states the comparison itself: \"with the exception of the primary amide 27, all the derivatives measured had a higher clearance than 19\". See the paper_note: that sentence calls 27 the primary amide while Tables 1 and 3 give 27 as SO2Me and 29 as CONH2.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat oral bioavailability, F",
+       "value_before": "5",
+       "value_after": "5",
+       "units": "%",
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "F, %",
+       "note": "Rat PK, n = 2.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "27",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 27 (R = SO2Me, pKi 8.0); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 27",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.0",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "114",
+       "value_after": "60",
+       "units": "h·ng/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "AUC po",
+       "note": "Rat PK at 5 mg/kg, n = 2, 5% DMSO/95% PEG400 (Table 3 footnote b)."
+      },
+      {
+       "endpoint": "rat plasma clearance, Cl",
+       "value_before": "29",
+       "value_after": "21",
+       "units": "mL min-1 kg-1",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "Cl",
+       "note": "Rat PK, n = 2. The paper states the comparison itself: \"with the exception of the primary amide 27, all the derivatives measured had a higher clearance than 19\". See the paper_note: that sentence calls 27 the primary amide while Tables 1 and 3 give 27 as SO2Me and 29 as CONH2.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat oral bioavailability, F",
+       "value_before": "5",
+       "value_after": "3",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "F, %",
+       "note": "Rat PK, n = 2.",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "29",
+     "change_quote": "Table 1, rows for 15 (R = H, pKi 8.4) and 29 (R = CONH2, pKi 7.5); both are 3R,6R,7R with R1 = CHMe2, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 15 and 29",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "7.5",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "114",
+       "value_after": "44",
+       "units": "h·ng/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "AUC po",
+       "note": "Rat PK at 5 mg/kg, n = 2, 5% DMSO/95% PEG400 (Table 3 footnote b)."
+      }
+     ]
+    },
+    {
+     "before": "17",
+     "after": "31",
+     "change_quote": "Table 1, rows for 17 (R = H, pKi 8.3) and 31 (R = Cl, pKi 8.6); both are 3R,6R,7R with R1 = CMe3, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 17 and 31",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.3",
+       "value_after": "8.6",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      }
+     ]
+    },
+    {
+     "before": "17",
+     "after": "33",
+     "change_quote": "Table 1, rows for 17 (R = H, pKi 8.3) and 33 (R = OMe, pKi 8.6); both are 3R,6R,7R with R1 = CMe3, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 17 and 33",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.3",
+       "value_after": "8.6",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      }
+     ]
+    },
+    {
+     "before": "17",
+     "after": "35",
+     "change_quote": "Table 1, rows for 17 (R = H, pKi 8.3) and 35 (R = OCF3, pKi 8.3); both are 3R,6R,7R with R1 = CMe3, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 17 and 35",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.3",
+       "value_after": "8.3",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      }
+     ]
+    },
+    {
+     "before": "17",
+     "after": "39",
+     "change_quote": "Table 1, rows for 17 (R = H, pKi 8.3) and 39 (R = NHCOMe, pKi 8.7); both are 3R,6R,7R with R1 = CMe3, so the rows differ only in the substituent on the 7-aryl ring.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 17 and 39",
+     "naming_convention": "The parent is named in the prose, not inferred from the table: the authors identify \"the most potent homochiral template ... exemplified by the (3R,6R,7R)-6-indanyl-3-isobutyl-2,5-diketopiperazine-7-phenylisopropylamide 15\" and then say the work is an \"Exploration of the para position of the aryl ring\". 15 is the R = H row of Table 1 for R1 = CHMe2 and 17 is the R = H row for R1 = CMe3, so within each R1 sub-series the unsubstituted member is the parent and every other row is a substituent placed on it. Rule 4e row 3 on that evidence, not on the shared scaffold alone -- varying R groups in a column would not by itself be a mapping.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The parent could be taken as compound 1 from the authors' previous paper, the 7-arylisopropylamide the Introduction calls \"the most potent template\" -- 1 is not in compound_labels, so that reading would make the whole episode parentless.",
+     "note": "The change is a substituent at the para position of the 7-aryl ring; which one is in Table 1's R column, which survived. 17 rather than 15 is used as the parent for the tertiary butylamides because the authors treat the two amides as separate but equivalent sub-series (\"A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39)\"), and mixing them would confound two changes in one pair.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.3",
+       "value_after": "8.7",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs."
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "13",
+     "change_quote": "Exploration of the para position of the aryl ring revealed that the acetamide 13 (NHCOMe) was more potent than carboxamide 29 (CONH2) and was similar in potency to our previous lead,15 the benzoxazine 46 (Scheme 4), while the rest had a similar potency of pKi",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To extend the SAR and find out what functionality was tolerated, an additional set of chirally pure single isomers of the indanyldiketopiperazines with a wide spread of elec-tronic properties, lipophilic properties, and size was prepared and tested for activity against the human oxytocin receptor (Table 1).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Both are substituents placed on the same parent 15, so neither is derived from the other; the pair could equally be recorded reversed, and it is also recorded in both directions off 15 above.",
+     "note": "The one para-position comparison the authors make compound-to-compound rather than through the table. Both are para amides and differ in which way round the amide is attached, which is why the authors single them out.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.5",
+       "value_after": "8.8",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the direction (\"more potent than\"). NOTE A PAPER-INTERNAL DISCREPANCY: Table 1 gives 29 as pKi 7.5 and the very same sentence's continuation gives \"except 29 (CONH2), pKi = 7.6\". The table value is recorded and the discrepancy is flagged rather than averaged.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "17",
+     "change_quote": "A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To extend the SAR and find out what functionality was tolerated, an additional set of chirally pure single isomers of the indanyldiketopiperazines with a wide spread of elec-tronic properties, lipophilic properties, and size was prepared and tested for activity against the human oxytocin receptor (Table 1).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "The direction is weak: the Chemistry section says the bulkier ester \"improved the ratio of (3R,6R,7R)/(3R,6R,7S) isomers from ~1:3 to ~2:3\", which makes the tertiary butylamide a later synthetic choice, but the authors present the pair as an undirected equivalence.",
+     "note": "This is the exocyclic amide axis, not the aryl ring: isopropylamide against tertiary butylamide at the same (unsubstituted) aryl ring. The authors made the change for a SYNTHETIC reason -- it shifts the isomer ratio in favour of the wanted diastereomer -- and report it had no potency cost, so it is a decision whose success criterion was yield, not activity.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.3",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors call these \"a similar level of potency\", and the 0.1 log unit difference is well inside their own stated SD of 0.25, so objective_met is null."
+      }
+     ]
+    },
+    {
+     "before": "13",
+     "after": "39",
+     "change_quote": "A similar level of potency was exhibited by the isopropylamides and tertiary butylamides (15 and 17) and (13 and 39).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To extend the SAR and find out what functionality was tolerated, an additional set of chirally pure single isomers of the indanyldiketopiperazines with a wide spread of elec-tronic properties, lipophilic properties, and size was prepared and tested for activity against the human oxytocin receptor (Table 1).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "As for 15 -> 17: the authors present it as an equivalence, not a progression.",
+     "note": "The same exocyclic amide change carried onto the best para substituent, which is why the authors quote the two pairs together in one sentence.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.8",
+       "value_after": "8.7",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. \"A similar level of potency\"; the 0.1 log unit difference is inside the stated SD."
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "114",
+       "value_after": "59",
+       "units": "h·ng/mL",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "AUC po",
+       "note": "NOTE THE MISMATCH: Table 3 gives an AUC for 39 (59) but none for 13, so this outcome compares 39 against 15, not against its own pair partner 13, and is recorded here only because no cleaner comparison exists. value_before is 15's. objective_met is null for that reason. 39 is also one of the Table 3 rows printed with only four of the eight PK columns filled (pKi, AUC, CHI log D, solubility), so no clearance, volume, half-life or bioavailability exists for it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_30257__ep1",
+   "objective": {
+    "text": "Find a potent oxytocin antagonist that works taken by mouth and is highly selective over the vasopressin receptors, able to delay labour for more than seven days.",
+    "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+   },
+   "hypothesis": {
+    "text": "On this semirigid template the configuration at the exocyclic 7-position controls potency, and only one of the two configurations places the exocyclic amide where the hexapeptide of the natural hormone sits.",
+    "quote": "An aromatic group at the 7-position with R chirality was required for good potency.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Separate the two co-produced diastereomers of every analogue and test both.",
+    "quote": "In the second stage deprotection of the Boc-amine in 12 with TFA followed by cyclization in the presence of Et3N gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively. The minor 3R,6R,7R isomers 13-42 were isolated in e25% yield.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Selectivity over all three vasopressin receptors has to be high.",
+     "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "isolation_or_resolution",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "An aromatic group at the 7-position with R chirality was required for good potency.",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "This could be folded into ep0 -- the same twelve compound pairs and the same table -- rather than split out; it is separate because the authors state it as one of their three numbered conclusions and because the relationship_type genuinely differs (a resolution, not an analogue).",
+   "note": "Twelve matched diastereomer pairs, all with real values from the surviving Table 1, and the single most internally consistent result in the paper: R beats S on every one of the twelve, by 1.1 to 1.8 log units. The structural explanation is given at length and rests on an X-ray of 17 overlaid on the known crystal structure of deamino-oxytocin, so basis is experimental_structure; but the structure came AFTER the SAR, and the hypothesis quote recorded here is the earlier, prior-knowledge statement. Note the cost of the chemistry: the wanted isomer is the MINOR product of a 1:3 mixture, which is why the paper devotes its Chemistry section to raising that ratio and why the companion decision in ep0 (the bulkier ester) is justified on yield rather than potency. PACKET DEFECT: TABLE 2 (\"Activity of Ring Modified Diketopiperazines\") IS ABSENT. Its caption survives in paper_text and the object numbered 2 in `tables` is two columns of running page text, not the table. Table 2 held the pKi for the three ring-modified compounds 43, 44 and 45 against the parent 15, so those three pairs carry only the fold-changes quoted in the prose. Compounds 43, 44 and 45 appear in NO surviving table, and 45 and 44 are the only direct tests in the paper of the two groups the Conclusions call essential. Tables 1, 3, 4, 5 and 6 all survived intact.",
+   "pair_changes": [
+    {
+     "before": "14",
+     "after": "13",
+     "change_quote": "Table 1, the row carrying 14 and 13: both have R = NHCOMe and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 14, 3R,6R,7R for 13); pKi 6.9 and 8.8.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 14 and 13",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "6.9",
+       "value_after": "8.8",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "16",
+     "after": "15",
+     "change_quote": "Table 1, the row carrying 16 and 15: both have R = H and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 16, 3R,6R,7R for 15); pKi 7.3 and 8.4.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 16 and 15",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.3",
+       "value_after": "8.4",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "20",
+     "after": "19",
+     "change_quote": "Table 1, the row carrying 20 and 19: both have R = F and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 20, 3R,6R,7R for 19); pKi 7.0 and 8.4.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 20 and 19",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.0",
+       "value_after": "8.4",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "22",
+     "after": "21",
+     "change_quote": "Table 1, the row carrying 22 and 21: both have R = CF3 and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 22, 3R,6R,7R for 21); pKi 7.1 and 8.3.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 22 and 21",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.1",
+       "value_after": "8.3",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "24",
+     "after": "23",
+     "change_quote": "Table 1, the row carrying 24 and 23: both have R = Me and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 24, 3R,6R,7R for 23); pKi 7.3 and 8.4.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 24 and 23",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.3",
+       "value_after": "8.4",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "26",
+     "after": "25",
+     "change_quote": "Table 1, the row carrying 26 and 25: both have R = NMe2 and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 26, 3R,6R,7R for 25); pKi 7.6 and 8.5.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 26 and 25",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.6",
+       "value_after": "8.5",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "28",
+     "after": "27",
+     "change_quote": "Table 1, the row carrying 28 and 27: both have R = SO2Me and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 28, 3R,6R,7R for 27); pKi 7.0 and 8.0.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 28 and 27",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.0",
+       "value_after": "8.0",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "30",
+     "after": "29",
+     "change_quote": "Table 1, the row carrying 30 and 29: both have R = CONH2 and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 30, 3R,6R,7R for 29); pKi 6.8 and 7.5.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 30 and 29",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "6.8",
+       "value_after": "7.5",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "18",
+     "after": "17",
+     "change_quote": "Table 1, the row carrying 18 and 17: both have R = H and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 18, 3R,6R,7R for 17); pKi 7.1 and 8.3.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 18 and 17",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.1",
+       "value_after": "8.3",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "32",
+     "after": "31",
+     "change_quote": "Table 1, the row carrying 32 and 31: both have R = Cl and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 32, 3R,6R,7R for 31); pKi 6.8 and 8.6.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 32 and 31",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "6.8",
+       "value_after": "8.6",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "34",
+     "after": "33",
+     "change_quote": "Table 1, the row carrying 34 and 33: both have R = OMe and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 34, 3R,6R,7R for 33); pKi 7.4 and 8.6.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 34 and 33",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.4",
+       "value_after": "8.6",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "36",
+     "after": "35",
+     "change_quote": "Table 1, the row carrying 36 and 35: both have R = OCF3 and the same R1, and differ only in the configuration at the 7-position (3R,6R,7S for 36, 3R,6R,7R for 35); pKi 6.8 and 8.3.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 36 and 35",
+     "naming_convention": "Table 1 is laid out in TWO blocks of columns and each printed row carries the 3R,6R,7R isomer on the left and its 3R,6R,7S partner on the right WITH THE SAME R AND R1 -- the pairing is given by the row itself, not by the compound numbering, which rule 9b forbids as evidence. The reconstructed table preserves this: a row reads e.g. 13, NHCOMe, 3R,6R,7R, CHMe2, 8.8, 14, NHCOMe, 3R,6R,7S, CHMe2, 6.9.",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Recorded S -> R because R is the configuration the authors were after, but neither isomer is derived from the other: the Chemistry section says the cyclisation \"gave a 1:3 mixture of the 3R,6R,7R 13-42 and 3R,6R,7S 14-38, isomers, respectively\", so they are co-produced and then separated. The pair could equally be recorded reversed, or as undirected.",
+     "note": "relationship_type is isolation_or_resolution, not design_analogue: this is a separation of co-produced diastereomers, and the WANTED isomer is the MINOR one, isolated in no more than 25% yield. The prior knowledge being applied is the authors' own earlier finding that R beat S \"by an order of magnitude\".",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "6.8",
+       "value_after": "8.3",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the generalisation across all twelve pairs: \"All R isomers were greater in potency in the range of 1.8-1.1 log units compared to the S isomers\", which the individual values bear out.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_30257__ep2",
+   "objective": {
+    "text": "Find a potent oxytocin antagonist that works taken by mouth and is highly selective over the vasopressin receptors, able to delay labour for more than seven days.",
+    "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "Selectivity over all three vasopressin receptors has to be high.",
+     "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+    }
+   ],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "hypothesis_role_quote": "Hence, a whole range of substituents at the para position of the aryl ring maintain potency and the para-substituted aromatic rings are more potent than meta-substituted aromatic rings and the R isomers are more potent than the S isomers.",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "note": "A two-point position scan. intent_class is author_interpretation: no reason is given for making the meta analogues and the conclusion is drawn entirely from the two numbers. Only two of the paper's thirty-odd compounds carry a meta substituent, so this is the thinnest of the paper's findings despite being stated as one of three in the Conclusions.",
+   "pair_changes": [
+    {
+     "before": "39",
+     "after": "40",
+     "change_quote": "The meta-substituted derivatives 40 and 42 were less active than the corresponding para-substituted analogues 39 and 41.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To extend the SAR and find out what functionality was tolerated, an additional set of chirally pure single isomers of the indanyldiketopiperazines with a wide spread of elec-tronic properties, lipophilic properties, and size was prepared and tested for activity against the human oxytocin receptor (Table 1).",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Counted both sides: two meta compounds (\"40 and 42\") against two para compounds (\"39 and 41\"), so the mapping is 40 with 39 and 42 with 41. Corroborated independently by Table 1, which prints 39 as R = NHCOMe and 40 as R = 3′-NHCOMe -- the same substituent at the two positions -- fixing the 39/40 pair outright and leaving 41/42 by elimination. Table 1 leaves the R cell blank for 41 and 42 (their structures are drawn in the table image), so that one member cannot be checked any further.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair is a position comparison between two analogues of the same parent, so neither is derived from the other; it is recorded para -> meta because para is the established position and meta the probe, but it could equally be recorded reversed.",
+     "note": "Recorded para -> meta, which means the outcome is deliberately a FAILURE: moving the substituent off the para position costs potency, and that is the finding. For the 41/42 pair neither substituent is readable in the packet, since Table 1's R cells for those two rows are blank and the structures are in the table image.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.7",
+       "value_after": "8.2",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the direction (\"were less active than\") and the Conclusions repeat it as one of the paper's three findings.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "41",
+     "after": "42",
+     "change_quote": "The meta-substituted derivatives 40 and 42 were less active than the corresponding para-substituted analogues 39 and 41.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "To extend the SAR and find out what functionality was tolerated, an additional set of chirally pure single isomers of the indanyldiketopiperazines with a wide spread of elec-tronic properties, lipophilic properties, and size was prepared and tested for activity against the human oxytocin receptor (Table 1).",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Counted both sides: two meta compounds (\"40 and 42\") against two para compounds (\"39 and 41\"), so the mapping is 40 with 39 and 42 with 41. Corroborated independently by Table 1, which prints 39 as R = NHCOMe and 40 as R = 3′-NHCOMe -- the same substituent at the two positions -- fixing the 39/40 pair outright and leaving 41/42 by elimination. Table 1 leaves the R cell blank for 41 and 42 (their structures are drawn in the table image), so that one member cannot be checked any further.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The pair is a position comparison between two analogues of the same parent, so neither is derived from the other; it is recorded para -> meta because para is the established position and meta the probe, but it could equally be recorded reversed.",
+     "note": "Recorded para -> meta, which means the outcome is deliberately a FAILURE: moving the substituent off the para position costs potency, and that is the finding. For the 41/42 pair neither substituent is readable in the packet, since Table 1's R cells for those two rows are blank and the structures are in the table image.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "7.6",
+       "value_after": "6.8",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. The authors state the direction (\"were less active than\") and the Conclusions repeat it as one of the paper's three findings.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_30257__ep3",
+   "objective": {
+    "text": "Establish which parts of the central ring the activity actually depends on, by taking them away one at a time.",
+    "quote": "The key functionality of the puckered diketopiperazine ring, the lactam carbonyl and NH groups at the 1 and 2 positions, are also ... important for activity. Removal of the 6-carbonyl from 15 to give the monoketopiperazine 45 resulted in a greater than 10-fold loss in potency (Table 2). Similarly, alkylation of 15 with allyl iodide to give the N-allyl lactam 44 resulted in a loss in potency by 10-fold. Interestingly, the tertiary amide 43 retained activity."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "hypothesis_role_quote": "In these diketopiperazine oxytocin antagonists the RRR stereochemistry of the three chiral centers at the 3, 6, and 7 postions and the key functionality (the carbonyl at the 2-position and the NH at the 1-position) of the diketopiperazine ring are essential for high antagonist potency and hence must be crucial elements in binding to the oxytocin receptor.",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "Three single-point deletions or blocks on the same parent, 15, which together carry the paper's mechanistic claim: \"the key functionality (the carbonyl at the 2-position and the NH at the 1-position) of the diketopiperazine ring are essential for high antagonist potency and hence must be crucial elements in binding to the oxytocin receptor\". No reason is given for making them, and the X-ray of 17 that frames the argument came first, so hypothesis_role is post_hoc_explanation throughout. The third pair is the control that makes the claim worth anything: blocking the EXOCYCLIC amide instead of the ring NH costs nothing. PACKET DEFECT: TABLE 2 (\"Activity of Ring Modified Diketopiperazines\") IS ABSENT. Its caption survives in paper_text and the object numbered 2 in `tables` is two columns of running page text, not the table. Table 2 held the pKi for the three ring-modified compounds 43, 44 and 45 against the parent 15, so those three pairs carry only the fold-changes quoted in the prose. Compounds 43, 44 and 45 appear in NO surviving table, and 45 and 44 are the only direct tests in the paper of the two groups the Conclusions call essential. Tables 1, 3, 4, 5 and 6 all survived intact. So the three fold-changes quoted in the prose are all that is left of this episode's data.",
+   "pair_changes": [
+    {
+     "before": "15",
+     "after": "45",
+     "change_quote": "important for activity. Removal of the 6-carbonyl from 15 to give the monoketopiperazine 45 resulted in a greater than 10-fold loss in potency (Table 2). Similarly, alkylation of 15 with allyl iodide to give the N-allyl lactam 44 resulted in a loss in potency by 10-fold. Interestingly, the tertiary amide 43 retained activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "In these diketopiperazine oxytocin antagonists the RRR stereochemistry of the three chiral centers at the 3, 6, and 7 postions and the key functionality (the carbonyl at the 2-position and the NH at the 1-position) of the diketopiperazine ring are essential for high antagonist potency and hence must be crucial elements in binding to the oxytocin receptor.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Chemistry: \"Reduction of 15 with LiAlH4 gave the monoketopiperazine 45 in 31% yield\", so 15 is both the design parent and the synthetic precursor here.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "fold_change": "greater than 10-fold loss in potency",
+       "fold_change_reference": "compound 15",
+       "source": "prose",
+       "note": "45 appears in no surviving table (Table 2 is absent), so value_after is null and is NOT back-calculated from the fold-change. 15's own pKi survives in Table 1 and is given for reference. A deliberate failure: the point of the compound was to show the group is needed."
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "44",
+     "change_quote": "important for activity. Removal of the 6-carbonyl from 15 to give the monoketopiperazine 45 resulted in a greater than 10-fold loss in potency (Table 2). Similarly, alkylation of 15 with allyl iodide to give the N-allyl lactam 44 resulted in a loss in potency by 10-fold. Interestingly, the tertiary amide 43 retained activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "In these diketopiperazine oxytocin antagonists the RRR stereochemistry of the three chiral centers at the 3, 6, and 7 postions and the key functionality (the carbonyl at the 2-position and the NH at the 1-position) of the diketopiperazine ring are essential for high antagonist potency and hence must be crucial elements in binding to the oxytocin receptor.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The regiochemistry matters and the paper establishes it separately: \"Alkylation of 15 with allyl iodide gave 44 selectively in 35% yield. This occurred at the 1-position of the diketopiperazine ring.\" So 44 blocks the ring NH, which is the group the mechanistic claim names.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "fold_change": "a loss in potency by 10-fold",
+       "fold_change_reference": "compound 15",
+       "source": "prose",
+       "note": "44 appears in no surviving table. Another deliberate failure."
+      }
+     ]
+    },
+    {
+     "before": "15",
+     "after": "43",
+     "change_quote": "important for activity. Removal of the 6-carbonyl from 15 to give the monoketopiperazine 45 resulted in a greater than 10-fold loss in potency (Table 2). Similarly, alkylation of 15 with allyl iodide to give the N-allyl lactam 44 resulted in a loss in potency by 10-fold. Interestingly, the tertiary amide 43 retained activity. ... Alkylation of 15 with allyl iodide gave 44 selectively in 35% yield. This occurred at the 1-position of the diketopiperazine ring. In contrast, alkylation of 15 with methyl iodide gave the tertiary amide 43 in 32% yield where the smaller methyl group had preferentially alkylated the exocyclic amide.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "In these diketopiperazine oxytocin antagonists the RRR stereochemistry of the three chiral centers at the 3, 6, and 7 postions and the key functionality (the carbonyl at the 2-position and the NH at the 1-position) of the diketopiperazine ring are essential for high antagonist potency and hence must be crucial elements in binding to the oxytocin receptor.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The control of the set, and the reason it is a control is a regiochemical accident the paper reports honestly: methyl iodide alkylated the EXOCYCLIC amide instead of the ring nitrogen, \"where the smaller methyl group had preferentially alkylated the exocyclic amide\". So 43 and 44 differ in WHERE the nitrogen was blocked, and only the ring one costs potency -- which is what makes the claim about the 1-position NH more than an assertion. Recorded as synthetic_feasibility would be wrong: the compound was wanted, the site was not chosen.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "\"Interestingly, the tertiary amide 43 retained activity.\" No value and no fold-change: 43 appears in no surviving table. objective_met is null -- retaining activity was not the objective, and the authors treat it as informative rather than as a success."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_30257__ep4",
+   "objective": {
+    "text": "Find out which of the potent analogues are absorbed well enough by mouth to be worth taking further.",
+    "quote": "Because the potency was found to be associated with the R isomer of a 4′-substituted phenyl ring, a range of these (3R,6R,7R)-diketopiperazine derivatives were looked at in the rat to estimate their pharmacokinetic profiles (Table 3). These were chosen to give a spread of polarity, lipophiliciy (chro-matographic hydrophobicity index (CHI) log D21), and solubility.22"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Choose the compounds to dose so that they span polarity, lipophilicity and solubility, and read the profiles in the rat.",
+    "quote": "Because the potency was found to be associated with the R isomer of a 4′-substituted phenyl ring, a range of these (3R,6R,7R)-diketopiperazine derivatives were looked at in the rat to estimate their pharmacokinetic profiles (Table 3). These were chosen to give a spread of polarity, lipophiliciy (chro-matographic hydrophobicity index (CHI) log D21), and solubility.22",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The compound has to be orally bioavailable, which the approved peptide antagonist is not.",
+     "quote": "However, atosiban is a peptide and a mixed oxytocin/vasopressin V1a antagonist that has to be given by iv infusion and is less likely to be suitable for long-term maintenance treatment because it is not orally bioavailable."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "No molecule was changed. This is a PROFILING and SELECTION decision over compounds that already existed from ep0: a subset was chosen to span polarity, lipophilicity and solubility, dosed in the rat, and two of them were then taken to the dog. The resulting measurements are recorded as outcomes on the ep0 pairs they belong to, not duplicated here, so this episode carries the reasoning and no pairs.",
+   "note": "Two findings come out of it, both recorded here rather than as pairs because neither attaches to a single change. First, a structure-property generalisation: \"it can be seen from the data that hydrophilic electron-withdrawing groups gave low values for rat oral exposure\". Second, the selection itself: \"The two diketopiperazines with the largest exposure in the rat, the 4′-fluorophenyl derivative 19 and the 4′-dimethylaminophenyl derivative 25, were tested in the dog\", where 25 turned out far better in dog than in rat (F 50% vs 5%) and 19 the same in both (13% vs 13%) -- a species difference that the paper notes and does not explain. CAUTION FOR ANYONE READING TABLE 3 DOWNSTREAM: five of its eleven rows (39, 21, 33, 35, 29) are printed with only four of the eight data columns filled, so in the flattened text those rows read as pKi, AUC, CHI log D and solubility with clearance, volume, half-life and bioavailability absent. I used the short rows for AUC only and took clearance and bioavailability only from the rows printed in full. A reader who assumes a fixed column count will silently assign the CHI log D value to the clearance column.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_30257__ep5",
+   "objective": {
+    "text": "Raise the oral bioavailability of the template without giving up the potency already won.",
+    "quote": "The question of how to improve the bioavailability of this template was addressed by analogy with a previous class of oxytocin antagonists15 where an aromatic fluoro substituent next to the ring junction had a dramatic effect on the bioavailability, increasing it from 46 (16%) to 47 (54%) (Scheme 4)."
+   },
+   "hypothesis": {
+    "text": "In an earlier antagonist class of ours a fluorine next to the ring junction of an aromatic ring raised bioavailability sharply, and it did so through permeability rather than clearance, since clearance was unchanged between the two; the same move on an aromatic ring of a factor Xa series also improved Caco-2 permeability. The equivalent compound in this series should therefore be better absorbed.",
+    "quote": "The question of how to improve the bioavailability of this template was addressed by analogy with a previous class of oxytocin antagonists15 where an aromatic fluoro substituent next to the ring junction had a dramatic effect on the bioavailability, increasing it from 46 (16%) to 47 (54%) (Scheme 4). ... A similar situation was seen recently28 where an ortho fluoro substitution in a aryl ring of factor Xa inhibitors significantly improved Caco-2 permeability. This sug ... gested that the 2′,4′-difluorophenyldiketopiperazine derivative should have increased bioavailability. This proved to be the case; the ortho fluoro effect improved the bioavailability of the diketopiperazine template in the rat (Table 3) where the 13% seen in the 4′-fluorophenyl derivative 19 was increased to 46% in the 2′,4′-difluorophenyl analogue 37 (Scheme 4).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "The compound has to be orally bioavailable, which the approved peptide antagonist is not.",
+     "quote": "However, atosiban is a peptide and a mixed oxytocin/vasopressin V1a antagonist that has to be given by iv infusion and is less likely to be suitable for long-term maintenance treatment because it is not orally bioavailable."
+    },
+    {
+     "text": "Selectivity over all three vasopressin receptors has to be high.",
+     "quote": "Our target was a potent, orally active oxytocin antagonist with high levels of selectivity over vasopressin receptors, which would safely delay labor by greater than 7 days and improve infant outcome."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "The question of how to improve the bioavailability of this template was addressed by analogy with a previous class of oxytocin antagonists15 where an aromatic fluoro substituent next to the ring junction had a dramatic effect on the bioavailability, increasing it from 46 (16%) to 47 (54%) (Scheme 4).",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "THE PAPER'S KEY DESIGN DECISION, and the only one in it that is genuinely prospective: a stated problem, a precedent from two independent sources, a mechanistic reason for the precedent (permeability, not clearance, argued from the two clearances being the same), a prediction made before the compound (\"This suggested that the 2′,4′-difluorophenyldiketopiperazine derivative should have increased bioavailability\") and then the test (\"This proved to be the case\"). It is also the only episode where the reasoning reaches past potency into absorption. PACKET DEFECT THAT COSTS THE EVIDENCE: the precedent pair the whole argument rests on is 46 -> 47, and 47 IS NOT IN compound_labels (the set stops at 46), so a fully quantified pair -- bioavailability 16% to 54%, AUC 1360 to 7901 h·ng/mL, clearance 11 against 10 mL min-1 kg-1, all printed in the running text -- cannot be recorded at all. It is the single most informative pair in the paper for this decision and the only one that is unrecordable. PACKET DEFECT: TABLE 2 (\"Activity of Ring Modified Diketopiperazines\") IS ABSENT. Its caption survives in paper_text and the object numbered 2 in `tables` is two columns of running page text, not the table. Table 2 held the pKi for the three ring-modified compounds 43, 44 and 45 against the parent 15, so those three pairs carry only the fold-changes quoted in the prose. Compounds 43, 44 and 45 appear in NO surviving table, and 45 and 44 are the only direct tests in the paper of the two groups the Conclusions call essential. Tables 1, 3, 4, 5 and 6 all survived intact.",
+   "pair_changes": [
+    {
+     "before": "19",
+     "after": "37",
+     "change_quote": "gested that the 2′,4′-difluorophenyldiketopiperazine derivative should have increased bioavailability. This proved to be the case; the ortho fluoro effect improved the bioavailability of the diketopiperazine template in the rat (Table 3) where the 13% seen in the 4′-fluorophenyl derivative 19 was increased to 46% in the 2′,4′-difluorophenyl analogue 37 (Scheme 4).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The question of how to improve the bioavailability of this template was addressed by analogy with a previous class of oxytocin antagonists15 where an aromatic fluoro substituent next to the ring junction had a dramatic effect on the bioavailability, increasing it from 46 (16%) to 47 (54%) (Scheme 4).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "One sentence names both compounds, the change and the outcome. Every endpoint in the paper is measured on both members of this pair, which makes it the best-documented pair in my six papers: potency, three vasopressin counter-screens, rat PK, dog PK, serum albumin binding, the albumin activity shift, and two in vivo measures. The potency rise of 0.5 log unit is twice the authors' own stated assay SD, so unlike most pairs here it is real.",
+     "outcomes": [
+      {
+       "endpoint": "human oxytocin receptor binding, pKi",
+       "value_before": "8.4",
+       "value_after": "8.9",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "pKi hOT",
+       "note": "Both values from Table 1, which is present and intact in both `tables` and `tables_original`. The paper states its own precision: \"all results were obtained in binding assays with a standard deviation in pKi of less than 0.25\", so a difference below ~0.25 log unit is inside the assay noise, which is why objective_met is null on most of these pairs. Table 1 does not carry 37; this value is from Table 4, which does, and the Abstract and Conclusions repeat it. Recorded with table_id Table 1 would be wrong -- see table_id.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat oral bioavailability, F",
+       "value_before": "13",
+       "value_after": "46",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "F, %",
+       "note": "The headline result, stated in the prose as well as in Tables 3 and 4: \"the 13% seen in the 4′-fluorophenyl derivative 19 was increased to 46% in the 2′,4′-difluorophenyl analogue 37\".",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat oral exposure, AUC po",
+       "value_before": "421",
+       "value_after": "1088",
+       "units": "h·ng/mL",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "AUC po",
+       "note": "Rat PK at 5 mg/kg, n = 2.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat plasma clearance, Cl",
+       "value_before": "23",
+       "value_after": "36",
+       "units": "mL min-1 kg-1",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "Cl",
+       "note": "A failed outcome, recorded rather than dropped: clearance went UP by half. The authors do not mention it, and it matters to their own argument, which attributes the earlier precedent's gain to permeability precisely BECAUSE clearance was unchanged there. Here bioavailability rose despite clearance rising.",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "dog oral bioavailability, F",
+       "value_before": "13",
+       "value_after": "13",
+       "units": "%",
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "F, %",
+       "note": "Dog PK, n = 1, at 0.6 mg/kg in 5% DMSO/95% PEG400. Unchanged on the like-for-like formulation. A second dog value of 33% exists for 37 in the extra Table 4 row marked with footnote e, which is a DIFFERENT formulation (5% DMSO/95% labrafil) and so is not a matched comparison with 19; the prose states it as a formulation effect, not a structural one. See the paper_note on how that row survived the packet."
+      },
+      {
+       "endpoint": "human V1a vasopressin receptor binding, pKi",
+       "value_before": "<5.2",
+       "value_after": "5.2",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "hVIa",
+       "note": "Both values are bounds or at the bound, so the comparison is not meaningful and objective_met is null; recorded because selectivity is a stated constraint and this is the one counter-screen where 37 is measurable rather than inactive. The paper still reports 37 as \">104-fold selective for the human oxytocin receptor over the vasopressin V1a in the SPA receptor assay\", and Table 4's header prints this column as \"hVIa\" -- a capital I where the paper's text has a numeral 1."
+      },
+      {
+       "endpoint": "rat uterine contractility, DR10",
+       "value_before": "0.61",
+       "value_after": "0.44",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 6",
+       "column": "DR10",
+       "note": "In vivo efficacy in the anaesthetised rat: the dose that shifts the oxytocin dose-response ten-fold. Both values survive in Table 6, which also gives atosiban 0.63 mg/kg for comparison. The plasma IC50 column has a value for 19 (50 ng/mL) and atosiban (140 ng/mL) but is BLANK for 37, so that endpoint cannot be paired.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "human serum albumin binding",
+       "value_before": "90.3",
+       "value_after": "93.4",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "% HSA",
+       "note": "Recorded as a failed outcome: the authors treat protein binding as the liability that killed their previous class, so more binding is the wrong direction, and 37 binds more than 19. It did not matter in the end because the ACTIVITY shift in the presence of albumin is what they screened on, and that is identical for the two (2.2 for both), which is the next outcome.",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "hOT IC50 shift in the presence of human serum albumin",
+       "value_before": "2.2",
+       "value_after": "2.2",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "hOT IC50 shift + HSA",
+       "note": "Identical for the two compounds, and the endpoint the programme actually gated on. The authors state the success: \"Human serum albumin showed little effect on the potency of the lead ... derivative 37 with a shift of only 2.2 in its hOT IC50\", against 46 for the previous class lead.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_30257__ep6",
+   "objective": {
+    "text": "Stop losing compounds late to plasma protein binding, as happened to the previous class's lead, by measuring activity in the presence of serum albumin as part of the routine screen.",
+    "quote": "The lead compound 46 in our previous class of oxytocin antagonists had insufficient in vivo activity to be progressed because of the influence of protein binding. Therefore, activity in the presence of human serum albumin (HSA) became an essential part of the screening protocol for the advancement of lead compounds."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A change to the SCREENING CASCADE, not to a molecule: albumin-shifted activity became \"an essential part of the screening protocol for the advancement of lead compounds\". There is no parent, no product and no pair. Recorded because it is a design decision in the real sense -- it changed which compounds could advance -- and because its motivation is a named prior failure rather than a result in this paper.",
+   "note": "The decision also produced a negative methodological result the authors report plainly: binding to purified albumin, measured on an immobilised column for both human and rat serum albumin, \"did not, however, differentiate between the classes of oxytocin antagonists\", so they replaced it with the activity SHIFT in the presence of physiological albumin, which does (2.2 for the diketopiperazines against 46 for the previous class lead, benzoxazine 46). That is a clean example of an assay being discarded for lack of discrimination and is worth preserving. Note the collision of names: the benzoxazine is compound 46 and its albumin activity shift is also 46.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "QUOTE CONVENTION: every quote was extracted mechanically from paper_text, so the primes in 2′,4′-difluorophenyl, the degree signs, the Greek letters, the paper's own typos (\"lipophiliciy\", \"postions\", \"inhibtors\") and the packet's character damage are preserved exactly as printed; only line breaks were closed up. Nothing was repaired.\nPACKET DEFECT: TABLE 2 (\"Activity of Ring Modified Diketopiperazines\") IS ABSENT. Its caption survives in paper_text and the object numbered 2 in `tables` is two columns of running page text, not the table. Table 2 held the pKi for the three ring-modified compounds 43, 44 and 45 against the parent 15, so those three pairs carry only the fold-changes quoted in the prose. Compounds 43, 44 and 45 appear in NO surviving table, and 45 and 44 are the only direct tests in the paper of the two groups the Conclusions call essential. Tables 1, 3, 4, 5 and 6 all survived intact.\nTHE PACKET'S OWN FLAGS: 33 `close_paren_to_equals` and 1 `endash_as_e`. The close-paren flag is REAL and the rule is right -- in this PDF the equals sign prints as \")\" -- but 32 of the 33 are NMR coupling constants in the Experimental section (\"J ) 8.5 Hz\", \"tR ) 3.36 min\"), harmless to extraction. The one that matters is at offset 21642 and sits in the Results, inside the sentence carrying the evidence for the paper's key design decision: \"This is due to the increased permeability of 47 (AUC ) 7901 h‚ng/mL) compared to 46 (AUC = 1360 h‚ng/mL)\". Note that the SAME sentence prints one of the two as \")\" and the other as \"=\", so the damage is not even consistent within a sentence. A further un-flagged instance sits in the prose I quote in ep0: \"the rest had a similar potency of pKi ) 8.6-8.0\". Both are quoted verbatim with the true reading given in the surrounding note.\nTHE `endash_as_e` FLAG IS A FALSE POSITIVE, AND AN EXPENSIVE ONE IF BELIEVED. It lands on \"291e 33e\" in Table 4. Those are not a range: they are the dog AUC (291 h·ng/mL) and dog bioavailability (33%) for compound 37 in the alternative labrafil formulation, each carrying footnote marker e, exactly as Table 4's footnote e says (\"AUC (h ng mL-1) at 0.6 mg/kg, 5% DMSO/95% labrafil formulation\"). The prose confirms the 33% independently. An extractor applying rule 9c-ter literally would read \"291e\" and \"33e\" as damaged ranges and discard the only evidence that the lead's dog exposure is formulation-dependent. This is the second packet in my six where `endash_as_e` fires on a footnote marker or a label suffix rather than on a range; the rule needs a guard for a SINGLE trailing letter that matches a table footnote label.\nA THIRD, UNFLAGGED CHARACTER DEFECT: the centre dot of the AUC unit prints as U+201A (a single low quotation mark) throughout the Results -- \"AUC 421 h‚ng/mL\" is h·ng/mL. It occurs 3 times, always on the unit of the paper's most important property. Quoted verbatim; the unit fields of the outcomes carry the true character.\nTWO PAPER-INTERNAL INCONSISTENCIES, recorded and not silently resolved. (1) The prose says \"except 29 (CONH2), pKi = 7.6\" while Table 1 gives 29 as 7.5, in the same sentence's own citation. I recorded the table value and flagged it on the pair. (2) The Results say \"with the exception of the primary amide 27, all the derivatives measured had a higher clearance than 19\", but Tables 1 and 3 give 27 as SO2Me (a methyl sulfone) and 29 as CONH2 (the primary amide). The NUMBER supports 27 -- it is the only compound in Table 3 with a clearance (21) below 19's (23), and 29 has no clearance value at all -- while the NAME supports 29. I followed the number and flagged the clash; a reader who followed the name would attach the finding to a compound that was never measured for it. (3) A third, milder one: the Abstract and Conclusions both give the dog bioavailability as \"13-31%\" while Table 4 and the Results give 13% and 33%.\nMISSING LABEL THAT COSTS THE PAPER'S BEST PAIR: compound 47 is not in compound_labels (which stops at 46), yet 46 -> 47 is the precedent on which the whole of ep5 -- the paper's one prospective design decision -- rests, and it is fully quantified in the running text (bioavailability 16% to 54%, AUC 1360 to 7901 h·ng/mL, clearance 11 against 10 mL min-1 kg-1). It could not be recorded. Compound 1 (the authors' own previous lead, from reference 8) and atosiban are likewise absent from compound_labels; atosiban is the comparator in Table 6, where it is beaten on all three endpoints. Compound 38, the 3R,6R,7S partner of the lead 37, is also absent, so the lead is the one compound in the paper whose diastereomer pair cannot be recorded -- the other twelve all can. Compounds 2-12 are synthetic intermediates and only 5 is supplied, as a mined label; I used none of them as a pair member, since Schemes 1 and 2 are construction, not design.\nSEVEN EPISODES, THREE WITHOUT PAIRS. ep0 (what the 7-aryl para position tolerates, 14 pairs), ep1 (configuration at the 7-position, 12 pairs), ep2 (para against meta, 2 pairs), ep3 (which parts of the central ring are needed, 3 pairs) and ep5 (the ortho-fluoro move, 1 pair) carry the chemistry; ep4 (choosing which potent analogues to dose) and ep6 (adding an albumin-shifted activity assay to the cascade) are real decisions with no molecular change. The paper is overwhelmingly RETROSPECTIVE: of seven episodes only ep5 states a hypothesis before the compound exists, and it is the only one whose reasoning is about a property rather than potency. Everything else is a tolerance scan read out afterwards, which is why hypothesis_role is unclear, post_hoc_explanation or prior_knowledge_applied on 31 of the 32 pairs. Worth noting against the yield: 32 pairs, 29 of them with real before-and-after values, from a paper that reasons almost not at all.\nONE FURTHER THING THE PACKET CANNOT SHOW: this is explicitly part 2 of a series (\"2. Synthesis, Chirality, and Pharmacokinetics\"), and the template, the 3- and 6-substituent SAR and the starting lead 1 all come from reference 8. The prior findings are stated here in one sentence (\"6-indanyl > 6-phenethyl > 6-benzyl in terms of potency, and a four-carbon branched alkyl was optimal for potency at the 3-position\") with no compounds attached, so none of it is recordable as pairs.\nONE MORE DAMAGED BOUND, which the checker warns about at packet level: \"The minor 3R,6R,7R isomers 13-42 were isolated in e25% yield\" is \"<=25% yield\" -- the same font failure that turns the equals sign into ')' also turned \"<=\" into \"e\" here. It is quoted verbatim in ep1's strategy level and the true reading is given in that episode's note. It is a yield, not a measured endpoint, so no recorded value depends on it."
+}

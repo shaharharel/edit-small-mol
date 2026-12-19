@@ -1,0 +1,33 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 2,
+ "contract_questions": [
+  "Rule 8c again, but for a THREE-term order: 'affinity increased in the order 1-butenyl < 1-pentyl < 1-pentenyl ... (compare 11d, 11g, and 11f)' maps three chain names onto three compounds. I set assignment_by_order=true with order_counts [3,3] on each of the three pairs it produced, even though the PAIR identity does not depend on the mapping (only the change description does). The contract does not say whether assignment_by_order is about the pair or about the change description; if it is only about the pair, I over-declared on about a dozen pairs here.",
+  "pair_basis for a table-read pair whose parent is stated in PROSE but has no row in the table: prototype 10's structure is given in a sentence and its Ki in Table 2, while every analogue's substituents are in Table 1. That is 'stated_series' by rule 4e row 2 and 'systematic' by row 3 at the same time; I took stated_series on the precedence rule and still supplied table_ref. Worth stating explicitly that a stated_series pair may also carry table_ref.",
+  "objective_met when one episode's objective names TWO properties (high CB2 affinity AND selectivity): I recorded it per outcome, true on the endpoint the authors state was met and false on the one they state was not, which is what rule 9's 'a compound can succeed on one endpoint while failing another' implies but does not spell out for a two-part objective.",
+  "The paper computes a selectivity index column (Ki(CB1)/Ki(CB2)). Rule 9 says not to compute ratios, but this ratio is printed BY the paper and the whole structure-selectivity argument runs on it. I recorded it as its own outcome with the paper's own values. Confirming that a ratio the authors printed is a recordable endpoint would help."
+ ],
+ "packet_defects": [
+  "Table 1's rebuilt object keeps only columns R1-R3 of a six-column table and mis-splits them (rows read like ['11a','H','H','','Cl','']), so the rebuilt table alone cannot tell you any compound's N-1 chain or carboxamide group. It cost no pair ONLY because the complete six-column table survives as reflowed text inside paper_text; the reading is corroborated by the prose (the seven compounds whose CB2 Ki I compute as lower than prototype 10's are exactly the seven the authors list).",
+  "'>=' prints as a bare letter 'g' in the two selectivity-ranking brackets: '(2666.6 g SI g 39.9)' and '(38.1 g SI g 1.2)'. Both are in the packet's repair log as bare_g_or_e_inequality, flagged and NOT applied, so the quote I had to record for the selectivity ranking carries a corrupted inequality. Quoted verbatim per rule 5 and explained in the paper_note.",
+  "A control byte (\\x01) stands where beta belongs: 'blocking \\x01-amyloid peptide-induced activation'. The repair log says the glyph could not be pinned down. Not needed for any pair here.",
+  "'=' prints as ')' at three flagged sites; none fell inside a value I recorded.",
+  "The repair log flags 'compounds 11' as a possibly fused label range with 0 candidate splits. FALSE ALARM: the paper uses bare '11' throughout as the name of the general structure of the whole family, so nothing was lost. Worth knowing that this flag fires on a general-structure reference.",
+  "No pair was lost on this paper."
+ ],
+ "time_minutes": 50,
+ "counts": {
+  "episodes": 4,
+  "pairs": 37,
+  "pairs_by_basis": {
+   "stated_series": 15,
+   "explicit": 22
+  },
+  "pairs_by_source": {
+   "table": 15,
+   "prose": 22
+  },
+  "pairs_without_outcomes": 4
+ }
+}

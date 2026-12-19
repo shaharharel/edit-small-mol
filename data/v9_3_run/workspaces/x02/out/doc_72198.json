@@ -1,0 +1,417 @@
+{
+ "paper": "doc_72198",
+ "episodes": [
+  {
+   "episode_id": "doc_72198__ep0",
+   "objective": {
+    "text": "Develop potent inhibitors of this virus-host protein-protein interaction, in vitro and in cell culture, built on a chemical scaffold not previously used against it.",
+    "quote": "We therefore aimed to develop molecules based on a novel chemical scaffold as potent inhibitors of this virus−host interaction in vitro and in cell culture."
+   },
+   "hypothesis": {
+    "text": "Docking suggested that the hydroxylated core forms several hydrogen bonds with two specific residues at the interface, where the unhydroxylated parent ring reaches only one side chain on the other monomer.",
+    "quote": "Using grid-based ligand docking from energetics (Glide), we performed molecular docking of quinoline at the IN−LEDGF/p75 interface (PDB code 2B4J). While quinoline formed hydrogen bond interactions with only the side chain NH of Gln 95 from IN chain B, 8- hydroxyquinoline formed several H-bonds, specifically with His 171 and Glu 170 (Figure 2).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Start from a privileged scaffold of approved drugs and assay commercially available members of it for inhibition of the interaction.",
+    "quote": "We subsequently began to assay 8-hydroxyquinoline fragments for their potency in inhibiting the IN−LEDGF/p75 interaction. We used an AlphaScreen protein−protein interaction assay that has been previously validated for efficacy in identifying specific IN− LEDGF/p75 inhibitors.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "The paper's opening change - from the bare ring to its hydroxylated form - CANNOT be recorded as a pair under rule 6: neither 'quinoline' nor '8-hydroxyquinoline' has a compound label in this paper, and neither appears in compound_labels. The same blocks the three initial fragments: QA, QB and QC are described as 'compounds with minor structural additions to the 8-hydroxyquinoline core', but the core they are additions TO is an unlabelled scaffold, so there is no before-side compound to point at. The episode is preserved with no directed pairs, which is what rule 4e's fourth row asks for when no parent is identified.",
+   "note": "The paper's founding decision, and the only one made from a structure: basis is 'model' because it rests entirely on Glide docking into PDB 2B4J. Note what the paper does NOT claim - the docking is the reason for choosing the scaffold, and the authors say plainly that 'normal quinoline did not dock well'. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_72198__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Move from minor additions to the core on to more divergent and bulkier ones, at both of the two carbons the initial fragments had substituted.",
+    "quote": "Initial MTT analysis in LNCaP cells revealed significant cytotoxicity associated with all three of these fragments (Table 1), which led us to extend our analysis to more divergent and bulky additions to the core fragment. ... Pharmacophore-identified compounds containing substitutions at both the C5 and C7 carbons of the quinoline core were next investigated (Figure 6).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The trigger and the response do not obviously match: cytotoxicity is what 'led us to extend our analysis to more divergent and bulky additions to the core fragment', and the paper never says why bulk should reduce toxicity. A second reader could record the objective as 'reduce cytotoxicity' from the causal 'which led us to'; I have left objective null because the sentence states a consequence, not a goal, and rule 1c forbids turning the measured cytotoxicity into a design requirement.",
+   "no_change_reason": "No pairs: the Q1 compounds were not made from the fragments, they were pulled out of a vendor database by the pharmacophore screen, and the paper names no parent compound for any of them. The SAR the authors give for the cluster is written over substituent classes, not over compounds ('Propan-2-one, butan-2-one, and pentan-2-one were the favored moieties at the C5 carbon position, while longer aliphatic hexan-2-ones and divergent 2-methylthiazole groups decreased activity'), and the compounds carrying each of those groups are identified only in Figure 6, which is not in the packet. Rule 4e's fifth row - structural similarity alone is not enough - excludes guessing the mapping.",
+   "note": "Recorded as a decision because the authors state it as one, but with null objective, null hypothesis and no pairs. This is the first of three episodes in this paper where the reasoning is real and the pair yield is honestly zero. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_72198__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The interaction can be blocked by any molecule that reproduces the two hydrogen-bond acceptors and the one hydrophobic feature that the best fragment's docked pose shows.",
+    "quote": "A structurebased pharmacophore was generated on the basis of the docked poses of most potent fragment, QC. The pharmacophore consisted of two H-bond acceptors (HBA) and a hydrophobic feature (HY, Figure 4A).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Build a structure-based pharmacophore from the docked pose of the best fragment, use it to screen a substructure-filtered subset of a five-million-compound commercial database, cluster what it returns and assay the clusters.",
+    "quote": "This pharmacophore was used to screen approximately 7000 compounds resulting from a substructure search of 5 million druglike commercially available compounds using 8-hydroxyquinoline as a query. The pharmacophore screening resulted in approximately 100 8- hydroxyquinoline compounds with greater than 2.5 fit values. ... Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "This decision produces no molecular change at all: it is a selection method, not an edit. Roughly 7000 compounds were screened in silico, about 100 cleared the fit-value cut, and 36 were active - none of them derived from any compound in the paper. Recorded so that the reasoning survives, with no pairs, rather than dropped or back-fitted onto the compounds it happened to return.",
+   "note": "The decision that actually produced every compound in Table 1, and the reason this paper yields almost no design pairs. decision_type is 'other' because none of the five validated values fits a virtual screen; relationship_type is 'unclear' for the same reason. One honest wrinkle the authors flag themselves: 'Although the pharmacophore identified the neutral form of compounds from the database, we have used the ionized form for the purpose of pharmacophore mapping'. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_72198__ep3",
+   "objective": {
+    "text": "Overcome the cytotoxicity that had followed the whole series so far, while keeping inhibition of the interaction below 5 uM.",
+    "quote": "Consistent cytotoxicity of 8-hydroxyquinoline derivatives was eventually overcome with compounds containing only modifications at the core scaffold C5 carbon rather than both dx.doi.org/10.1021/jm301632e | J. Med. Chem. 2013, 56, 2311−2322 2313 Table 1. Biological Activities of 8-Hydroxyquinoline Derivatives C5 and C7 (Figure 7). ... Most compounds in this group (Q2-1 to Q2-14) inhibited the IN−LEDGF/p75 interaction with IC50 values below 5 μM, and many were noncytotoxic (Table 1). Top compound Q2-1 exhibited an IN−LEDGF/p75 IC50 of 1.4 μM and displayed 0% inhibition of cell growth in the MTT LNCaP assay."
+   },
+   "hypothesis": {
+    "text": "The cytotoxicity comes from off-target activity of this scaffold, and substituting only one of the two carbons reduces non-specific binding.",
+    "quote": "8-Hydroxyquinolines have a broad spectrum of cellular targets, and off-target effects imparted by our initial classes of compounds could have contributed to their cytotoxicity. Reduction in nonspecific binding by certain modifications (i.e., those inherent in our Q2 and Q3 classes of compounds) could explain the decrease in cell growth inhibition observed through the course of our 8-hydroxyquinoline optimization.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Restrict the compounds taken forward to those substituted at only one of the two carbons.",
+    "quote": "Consistent cytotoxicity of 8-hydroxyquinoline derivatives was eventually overcome with compounds containing only modifications at the core scaffold C5 carbon rather than both dx.doi.org/10.1021/jm301632e | J. Med. Chem. 2013, 56, 2311−2322 2313 Table 1. Biological Activities of 8-Hydroxyquinoline Derivatives C5 and C7 (Figure 7).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "Read strictly, this is not a decision at all but a result: 'Consistent cytotoxicity ... was eventually overcome with compounds containing only modifications at the core scaffold C5 carbon rather than both C5 and C7' describes what the screening hits turned out to look like. intent_class is author_interpretation for that reason, and the off-target explanation is explicitly hedged by the authors ('could explain', 'could have contributed').",
+   "note": "Rule 9f: the authors' hedges are preserved in the hypothesis - they write 'could have contributed' and 'could explain', not that the off-target effects did. Rule 1c was the live risk and is respected: the objective quote is the authors' own statement of what they were trying to overcome, and the reduction in non-specific binding is recorded as their interpretation, not as a requirement they set in advance. NOT RECORDED, deliberately: 'quinolin-8-ol and 3-methoxyaniline modifications at the R1 position (Q2-2 and Q2-7) did confer notable cytotoxicity' names two compounds and two substituents but no parent, and 'Q2-1 showed an AlphaScreen potency 3-fold higher than Q2-8' compares two compounds without naming any structural difference at all - neither is a recordable pair. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+   "pair_changes": [
+    {
+     "before": "Q2-8",
+     "after": "Q2-6",
+     "change_quote": "Similarly, the 2,3-dimethylaniline addition (Q2-6) generated a structure almost identical to dx.doi.org/10.1021/jm301632e | J. Med. Chem. 2013, 56, 2311−2322 2317 Figure 7. Structures of 8-hydroxyquinoline analogues containing only C5 carbon substitutions. those of Q2-8 and Q2-13, but it was 3-fold more toxic in MT-4 cells. Therefore, the maximum concentration of Q2-6 amenable to antiviral testing was 13 μM, and no antiviral activity could be detected at this concentration. ... Analogous substitutions of p-toluidine and 3,4- dimethylaniline (Q2-8 and Q2-13) resulted in measurable antiviral activity in vitro.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Consistent cytotoxicity of 8-hydroxyquinoline derivatives was eventually overcome with compounds containing only modifications at the core scaffold C5 carbon rather than both dx.doi.org/10.1021/jm301632e | J. Med. Chem. 2013, 56, 2311−2322 2313 Table 1. Biological Activities of 8-Hydroxyquinoline Derivatives C5 and C7 (Figure 7).",
+     "before_inferred": false,
+     "ambiguous": true,
+     "alternative": "The direction is not given. The authors compare the three compounds without saying which is the reference ('the 2,3-dimethylaniline addition (Q2-6) generated a structure almost identical to those of Q2-8 and Q2-13, but it was 3-fold more toxic'); the pair is recorded pointing at Q2-6 only because Q2-6 is the one the sentence is about. Reversing it is equally defensible, and neither compound is a parent of the other - both were bought.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The identity of the before-side compound rests on 'Analogous substitutions of p-toluidine and 3,4-dimethylaniline (Q2-8 and Q2-13)', two substituents mapped onto two labels in printed order. Independently corroborated by the Conclusions, which give the same two compounds in the same order with their full systematic names: '5-((p-tolylamino)methyl)quinolin-8-ol and 5-(((3,4-dimethylphenyl)amino)methyl)quinolin-8-ol (Q2-8 and Q2-13)'.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "One of only four pairs this paper can support. It survives rule 4e's fifth row because the authors do more than note a resemblance: they name all three compounds, say the structures are 'almost identical', and attach a measured 3-fold difference in cell toxicity and the consequence it had for the antiviral experiment. The change is a positional one on the same substituent, so this is a genuine matched pair - the only regioisomer contrast in the paper. Figure 7, which would show the structures, is not in the packet. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxic concentration in MT-4 cells (CC50)",
+       "column": "CC50 (uM)g (footnote g: cytotoxic concentration reducing MT-4 cell viability by 50%)",
+       "value_before": "36.5 +/- 16.5",
+       "value_after": "13",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "note": "The authors' '3-fold more toxic in MT-4 cells' checks out against the table: 36.5 +/- 16.5 uM against 13 uM. The number falling means the compound got MORE toxic, which is the undesired direction.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "antiviral activity, EC50 in MT-4 cells",
+       "column": "EC50 (uM)f (footnote f: effective concentration required to reduce HIV-1 induced cytopathic effect by 50% in MT-4 cells)",
+       "value_before": "15.41",
+       "value_after": ">13",
+       "units": "uM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "note": "The before-side compound is one of only two in the paper with measurable antiviral activity. For Q2-6 the table prints '>13', and the authors explain why it is a bound and not a measurement: 'the maximum concentration of Q2-6 amenable to antiviral testing was 13 uM, and no antiviral activity could be detected at this concentration'. The apparent direction is therefore an artefact of the toxicity ceiling, not a potency result.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "inhibition of the IN-LEDGF/p75 interaction (IC50, AlphaScreen)",
+       "column": "IN-LEDGF/p75, IC50 (uM)a (footnote a: concentration required to inhibit the in vitro protein-protein interaction by 50%)",
+       "value_before": "3.3 +/- 1.3",
+       "value_after": "3.0 +/- 0.3",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "note": "In the primary assay Q2-6 is marginally the better of the pair; the authors make nothing of it, and the error bars overlap."
+      }
+     ]
+    },
+    {
+     "before": "Q2-13",
+     "after": "Q2-6",
+     "change_quote": "Similarly, the 2,3-dimethylaniline addition (Q2-6) generated a structure almost identical to dx.doi.org/10.1021/jm301632e | J. Med. Chem. 2013, 56, 2311−2322 2317 Figure 7. Structures of 8-hydroxyquinoline analogues containing only C5 carbon substitutions. those of Q2-8 and Q2-13, but it was 3-fold more toxic in MT-4 cells. Therefore, the maximum concentration of Q2-6 amenable to antiviral testing was 13 μM, and no antiviral activity could be detected at this concentration. ... Analogous substitutions of p-toluidine and 3,4- dimethylaniline (Q2-8 and Q2-13) resulted in measurable antiviral activity in vitro.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Consistent cytotoxicity of 8-hydroxyquinoline derivatives was eventually overcome with compounds containing only modifications at the core scaffold C5 carbon rather than both dx.doi.org/10.1021/jm301632e | J. Med. Chem. 2013, 56, 2311−2322 2313 Table 1. Biological Activities of 8-Hydroxyquinoline Derivatives C5 and C7 (Figure 7).",
+     "before_inferred": false,
+     "ambiguous": true,
+     "alternative": "The direction is not given. The authors compare the three compounds without saying which is the reference ('the 2,3-dimethylaniline addition (Q2-6) generated a structure almost identical to those of Q2-8 and Q2-13, but it was 3-fold more toxic'); the pair is recorded pointing at Q2-6 only because Q2-6 is the one the sentence is about. Reversing it is equally defensible, and neither compound is a parent of the other - both were bought.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The identity of the before-side compound rests on 'Analogous substitutions of p-toluidine and 3,4-dimethylaniline (Q2-8 and Q2-13)', two substituents mapped onto two labels in printed order. Independently corroborated by the Conclusions, which give the same two compounds in the same order with their full systematic names: '5-((p-tolylamino)methyl)quinolin-8-ol and 5-(((3,4-dimethylphenyl)amino)methyl)quinolin-8-ol (Q2-8 and Q2-13)'.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "One of only four pairs this paper can support. It survives rule 4e's fifth row because the authors do more than note a resemblance: they name all three compounds, say the structures are 'almost identical', and attach a measured 3-fold difference in cell toxicity and the consequence it had for the antiviral experiment. The change is a positional one on the same substituent, so this is a genuine matched pair - the only regioisomer contrast in the paper. Figure 7, which would show the structures, is not in the packet. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxic concentration in MT-4 cells (CC50)",
+       "column": "CC50 (uM)g (footnote g: cytotoxic concentration reducing MT-4 cell viability by 50%)",
+       "value_before": "33.5 +/- 7.5",
+       "value_after": "13",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "note": "The authors' '3-fold more toxic in MT-4 cells' checks out against the table: 33.5 +/- 7.5 uM against 13 uM. The number falling means the compound got MORE toxic, which is the undesired direction.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "antiviral activity, EC50 in MT-4 cells",
+       "column": "EC50 (uM)f (footnote f: effective concentration required to reduce HIV-1 induced cytopathic effect by 50% in MT-4 cells)",
+       "value_before": "17.85",
+       "value_after": ">13",
+       "units": "uM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "note": "The before-side compound is one of only two in the paper with measurable antiviral activity. For Q2-6 the table prints '>13', and the authors explain why it is a bound and not a measurement: 'the maximum concentration of Q2-6 amenable to antiviral testing was 13 uM, and no antiviral activity could be detected at this concentration'. The apparent direction is therefore an artefact of the toxicity ceiling, not a potency result.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "inhibition of the IN-LEDGF/p75 interaction (IC50, AlphaScreen)",
+       "column": "IN-LEDGF/p75, IC50 (uM)a (footnote a: concentration required to inhibit the in vitro protein-protein interaction by 50%)",
+       "value_before": "4.6 +/- 1.2",
+       "value_after": "3.0 +/- 0.3",
+       "units": "uM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "note": "In the primary assay Q2-6 is marginally the better of the pair; the authors make nothing of it, and the error bars overlap."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72198__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Replace the aromatic substituent at that carbon with saturated nitrogen heterocycles.",
+    "quote": "Replacement of the C5 phenyl substitutions with piperidine- and piperizine-based groups generated a class of compounds with increased potency and reduced cytotoxicity (Figure 8).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "unclear",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "The cluster that gave the paper its best compound (400 nM) and its headline '7-fold increase in potency from initial fragments'. No reason is stated for trying these groups, so objective and hypothesis are null. TWO PAIRS LOST HERE TO THE PACKET: the authors write 'Only the 1-phenylpiperazine (Q3-7) modification yielded a compound with notable cell-growth inhibition ... Close analogue 1-(2-fluorophenyl)piperizine (Q3-10) showed minimal cytotoxicity but also was less potent against IN-LEDGF/p75 with an IC50 of 12.5 uM' - an explicitly named close-analogue pair with both endpoints stated in opposite directions, and it cannot be recorded because Q3-10 is not in compound_labels. It is absent because its IC50 of 12.5 uM put it above the paper's 5 uM cutoff for Table 1, so it lives only in Supporting Information Table 1. The same cutoff removes Q3-7's natural comparator for the bulk argument. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+   "pair_changes": [
+    {
+     "before": "Q3-1",
+     "after": "Q3-2",
+     "change_quote": "The best compound in this series, Q3-1, contained a piperidine moiety and inhibited the IN−LEDGF/p75 interaction with an IC50 of 400 nM. Extension to a 1- methylpiperizine (Q3-2) maintained decent activity at 800 nM, but further added bulk was generally associated with a significant decrease in potency (Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Replacement of the C5 phenyl substitutions with piperidine- and piperizine-based groups generated a class of compounds with increased potency and reduced cytotoxicity (Figure 8).",
+     "before_inferred": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "unclear",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "The cleanest pair in the paper: one sentence names both compounds, the change between them and its direction - 'The best compound in this series, Q3-1, contained a piperidine moiety and inhibited the IN-LEDGF/p75 interaction with an IC50 of 400 nM. Extension to a 1-methylpiperizine (Q3-2) maintained decent activity at 800 nM'. The word 'Extension' is the authors' own and is what gives the pair its direction; neither compound was made from the other. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of the IN-LEDGF/p75 interaction (IC50, AlphaScreen)",
+       "column": "IN-LEDGF/p75, IC50 (uM)a (footnote a: concentration required to inhibit the in vitro protein-protein interaction by 50%)",
+       "value_before": "0.4 +/- 0.1",
+       "value_after": "0.8 +/- 0.6",
+       "units": "uM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "note": "Table 1. A doubling of IC50, which the authors describe as maintaining 'decent activity'; the error on the after value (+/- 0.6 on 0.8) spans most of the difference, so the direction is weakly supported. Rule 9f: the authors' own word 'decent' is kept rather than sharpened.",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "cytotoxic concentration in LNCaP cells (CC50)",
+       "column": "MTT Lncap, CC50 (uM)b (footnote b: cytotoxic concentration reducing Lncap cell viability by 50%)",
+       "value_before": ">10",
+       "value_after": ">10",
+       "units": "uM",
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "note": "Both compounds are censored at the same bound in Table 1, so 'unchanged' here means only that neither reached the assay's ceiling - it is not a measured equality. The authors summarise the pair as showing 'negligible inhibition of cell growth in an MTT assay'.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_72198__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The hydroxyl at the 8-position, which the opening docking study had made to look essential, may not be required for inhibition after all.",
+    "quote": "Finally, we found that the 8-hydroxy substituent itself is not essential for IN−LEDGF/p75 inhibition, as bulky additions (Figure 9) and replacement of the oxygen with sulfur (Figure 10) still yielded active compounds.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Test members of the library in which that position carries a bulky addition, and members in which its heteroatom is exchanged.",
+    "quote": "Finally, we found that the 8-hydroxy substituent itself is not essential for IN−LEDGF/p75 inhibition, as bulky additions (Figure 9) and replacement of the oxygen with sulfur (Figure 10) still yielded active compounds.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "The two halves of this episode - bulky additions at the 8-position (Q4) and exchange of its oxygen (Q5) - could be two decisions rather than one. They are kept together because the paper introduces them in a single sentence and draws a single conclusion from them, that 'the 8-hydroxy substituent itself is not essential'.",
+   "note": "The only episode that tests, rather than assumes, the premise of ep0 - and it finds against it. THREE MORE PAIRS LOST TO THE SAME 5 uM TABLE CUTOFF: Q4-2 ('the second best compound with an added benzaldehyde (Q4-2) showed an IC50 of over 5 uM') and Q5-3 ('An analogous 3-(3,4-dimethoxyphenyl)-1-(furan-2-yl)propan-1-one (Q5-3) substitution generated a compound that was slightly less active, with an IN-LEDGF/p75 IC50 of 5 uM') are both named in the prose, with their structures and their values, and neither is in compound_labels, so Q4-1 -> Q4-2 and Q5-1 -> Q5-3 cannot be recorded. Q5-1 -> Q5-3 is the sharpest structural contrast in the paper, since the authors call it 'analogous' and the two differ at one substituent. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+   "pair_changes": [
+    {
+     "before": "Q5-1",
+     "after": "Q5-2",
+     "change_quote": "Figure 10 presents data for three quinolin-8-thiol derivatives. Interestingly, both 3-(4-(difluoromethoxy)phenyl)-1-(furan-2-yl)- propan-1-one (Q5-1) and 3-(4-fluorophenyl)-1-(thiophen-2- yl)propan-1-one (Q5-2) maintained similar IN−LEDGF/p75 activity with IC50 values of 3 μM, but Q5-1 exhibited markedly increased cytotoxicity with 73% inhibition of cell growth, compared to 21% by Q5-2 (Figure 10). Molecular docking revealed slightly different binding modes for these compounds, presumably due to varied hydrophobic substituent bulkiness and length, but both formed hydrogen bond interactions with Glu 170 and/or His 171 (Supporting Information Figure 2).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Finally, we found that the 8-hydroxy substituent itself is not essential for IN−LEDGF/p75 inhibition, as bulky additions (Figure 9) and replacement of the oxygen with sulfur (Figure 10) still yielded active compounds.",
+     "before_inferred": false,
+     "ambiguous": true,
+     "alternative": "Undirected: the authors present the two together ('both ... maintained similar IN-LEDGF/p75 activity') and then contrast their toxicity, so either could be the reference. Q5-1 is put first here only because the sentence measures Q5-2 against it ('compared to 21% by Q5-2'). Neither was made from the other.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Recorded because the authors name both compounds with their full systematic names, state that the primary activity is matched, and then give a mechanistic reading of the difference - 'The additional Q5-1 furyl oxygen may potentially contribute to off-target effects associated with cytotoxicity' - which is hedged twice over and is preserved that way under rule 9f. The two compounds differ at two sites at once (both the aryl substituent and the heteroaryl ketone), so the authors' attribution of the toxicity to one of them is not isolated by the pair. PAPER-WIDE FACT that governs every record here: not one compound in this paper was made by the authors. 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity' - they were picked out of a 5-million-compound commercial database by a pharmacophore screen. There is no synthesis section. synthesis_status is recorded as 'synthesized' because the compounds physically exist and were assayed, but the enum has no value for 'acquired from a vendor library', which is what actually happened; see the meta file.",
+     "outcomes": [
+      {
+       "endpoint": "inhibition of the IN-LEDGF/p75 interaction (IC50, AlphaScreen)",
+       "column": "IN-LEDGF/p75, IC50 (uM)a (footnote a: concentration required to inhibit the in vitro protein-protein interaction by 50%)",
+       "value_before": "3.0 +/- 1",
+       "value_after": "3.0 +/- 2",
+       "units": "uM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "note": "Table 1. Equal to the precision reported, which is the authors' point ('both ... maintained similar IN-LEDGF/p75 activity with IC50 values of 3 uM')."
+      },
+      {
+       "endpoint": "cytotoxic concentration in LNCaP cells (CC50)",
+       "column": "MTT Lncap, CC50 (uM)b (footnote b: cytotoxic concentration reducing Lncap cell viability by 50%)",
+       "value_before": "0.8 +/- 0.06",
+       "value_after": ">10",
+       "units": "uM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "note": "Table 1. The prose quantifies the same contrast differently, from Figure 10 rather than the table: '73% inhibition of cell growth, compared to 21% by Q5-2'. Figure 10 is not in the packet, so only the table values are recorded here; the two sources agree in direction.",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "paper_note": "THIS IS A VIRTUAL-SCREENING PAPER, NOT A DESIGN PAPER, and that is the single most important thing about this record. Every one of the 41 labelled compounds was PURCHASED: 'Compounds used in this studies were purchased from Asinex and Enamine as solid powder with >95% purity', after a pharmacophore built on one docked fragment was used to screen a five-million-compound commercial database down to about 100 hits. There is no synthesis section and no parent-to-product relationship anywhere in the paper: the clusters Q1 to Q5 are clusters of screening hits, not analogue series. Six decisions are genuinely reasoned and recorded as episodes; only FOUR directed pairs survive the contract, all of them sar_comparison between two purchased compounds that the authors themselves name in one sentence with a structural difference and a measured contrast. Three episodes carry a no_change_reason instead of pairs, including the paper's opening move (bare ring to hydroxylated ring), which rule 6 blocks because neither molecule has a compound label. Zero was very nearly the right answer here and I have not padded it: rule 4e's fifth row (structural similarity alone does not establish a pair) excludes most of the within-cluster comparisons, and the SAR the authors do give is written over substituent CLASSES mapped onto structures in Figures 6-10, none of which are in the packet. Quotes are sliced out of the packet's paper_text with line breaks collapsed to single spaces and end-of-line hyphenation rejoined; unlike my other five submissions it also applies Unicode NFKC, which EXPANDS the fi/fl/ff ligature code points the conversion left behind, because this paper carries them inside almost every design sentence; no value or unit was repaired. The packet flags 3 ambiguous 'mM' readings, all three in the AlphaScreen buffer recipe in the Experimental section (Tris-HCl, NaCl, MgCl2), where millimolar is certainly correct; no assay result in this paper is affected."
+}

@@ -1,0 +1,19 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "`basis` (experimental_structure | model | sar_only | unclear) has no value for a decision whose stated reason is SYNTHETIC ACCESSIBILITY. ep5's objective is literally 'To further manipulate the 3-position of the phenyl ring using simple transformations' - there is a stated basis, it is just neither a structure, a model nor SAR. I recorded `unclear`, which understates what the paper says. `decision_type: synthetic_feasibility` exists, so the gap is only in `basis`.",
+  "Rule 8c asks for order_counts whenever a mapping rests on order, but several mappings here rest on a LETTER SUFFIX convention ('28b-d ... provided the corresponding inhibitors 29b-d') rather than on reading order. That is a stronger kind of evidence than order and the contract has no field for it; I set assignment_by_order=true anyway and explained the suffix in order_corroboration, which may over-flag the risk.",
+  "When several episodes in one paper share the SAME paper-level objective sentence (here 'we sought to enhance the antiviral potency'), is it right to repeat that quote on each episode, or should the objective be null on the later episodes with a note pointing at the first? I repeated it where the paragraph itself is clearly pursuing it (ep3) and left it null where the paragraph states only a hypothesis (ep2, ep4). The contract does not say.",
+  "`relationship_type` has both `design_analogue` and `synthetic_relationship`, and the 28->29->30/31 chain is genuinely both: 29 is made FROM 28 by reduction, and 28 is also what the authors call 'the parent nitrophenyl compounds' and compare potencies against. I chose design_analogue and said so in each pair's note."
+ ],
+ "packet_defects": [
+  "Figure 1 (structures of compounds 1-5) is not in the packet and Table 1 carries no rows for 2, 3, 4 or 5, so the P2 and P2' substituents of the four reference compounds are not recoverable from anything shipped. COST: the two pairs 17a->2 and 17b->3 were not recorded at all (the sentence 'the corresponding unsubstituted analogues (2, 3, and 15c)' names them but nothing fixes which is which), and the pairs 4->27b / 5->27c had to be flagged ambiguous. Net cost: 2 pairs lost, 2 pairs degraded.",
+  "The prime on P2' prints as the digit 0 throughout the packet ('P20 phenylsulfonamide'). Harmless once recognised, but it reads as a compound/position number on first pass; quoted verbatim.",
+  "The PDF conversion deleted inter-word spaces in whole clauses ('Reductionofthenitrogroupprovidedthe3-aminophenyl', '29b-dtothe3-acetamidophenylandmethyl3-phenylcarbamate', 'itedHIV-1viralreplicationwithEC50valuesof14-41nM'). The checker's normaliser absorbs this, but it makes the affected sentences hard to read and a human reviewer should expect to see such quotes verbatim; I used the spaced Scheme-3 wording where one existed.",
+  "7 control bytes (U+0001/U+0002) remain unresolved in the Experimental section, all in reaction temperatures where a degree sign belongs. None sits inside a quote used here.",
+  "The checker's packet-level warning fires on 'found to be g95%' in the HPLC purity sentence (>=95%). Correctly flagged, but it is in boilerplate, not in any value."
+ ],
+ "time_minutes": 48
+}

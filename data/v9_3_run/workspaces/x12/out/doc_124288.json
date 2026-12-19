@@ -1,0 +1,1836 @@
+{
+ "paper": "doc_124288",
+ "paper_note": "PACKET DEFECT, and the dominant limitation on this submission: every SAR table in this paper - Tables 2, 3, 4, 5 and 6 - reached the packet as footnote and spilled-prose rows only, with none of their data cells, in `tables` AND in `tables_original` alike (table_selection reports usable_original = 0, usable_rebuilt = 0, usable_shipped = 0). Only Table 1, the single-compound profile of 4, survived with its values. Rule 4b says to say so and record what the prose supports, so every outcome below except compound 4's own numbers is the prose's qualitative direction with no value, and `objective_met` is null wherever the authors set a threshold (pEC50 >6, FaSSIF >100 μM, Cli <1) that the missing tables would have been needed to check. No episode was lost to this, but roughly 40 pairs carry no measured value that the rendered tables would have given. Two further points: compound 2 (LXE408, a competitor compound shown in Figure 1) is not in compound_labels, which is correct - it is not this paper's compound. And the paper is internally inconsistent in three places that are recorded as printed rather than repaired: 'HBA' versus 'HBD' for the 1- and 8-positions; 'Cli < 1 mg/mL/g' versus '<1 mL/min/g'; and the Experimental section's name for 22 (4-fluoro) against the prose claim that S-15 was made without the fluoro substituent.",
+ "episodes": [
+  {
+   "episode_id": "doc_124288__ep0",
+   "objective": {
+    "text": "Raise FaSSIF solubility above 100 μM, for a compound whose exposure would support rodent toxicology studies.",
+    "quote": "we continued to target compounds with pEC50 values >6 and now aimed for FaSSIF solubilities >100 μM and to maintain Cli < 1 mg/mL/g"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "retain an INMAC pEC50 above 6",
+     "quote": "we continued to target compounds with pEC50 values >6 and now aimed for FaSSIF solubilities >100 μM and to maintain Cli < 1 mg/mL/g"
+    },
+    {
+     "text": "keep mouse liver microsomal intrinsic clearance below 1",
+     "quote": "we continued to target compounds with pEC50 values >6 and now aimed for FaSSIF solubilities >100 μM and to maintain Cli < 1 mg/mL/g"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "The solubility target is stated at programme level, one paragraph above the phenyl-ring work; a second reader could record the objective once and leave the members of Table 2 unattached rather than attaching it to each of 5-13 as series_context.",
+   "note": "Table 2 ('Profile of Analogues 4-13') arrived in this packet as footnote rows only - both `tables` and `tables_original` carry its footnotes and none of its data cells - so every outcome here is the prose's qualitative direction and the only numbers are compound 4's own, from Table 1, which did survive. The paper writes the clearance target as 'Cli < 1 mg/mL/g' here and as '<1 mL/min/g' everywhere else; recorded as printed, unit not trusted. The paper also reports a set-level solubility gain ('modiﬁcations to this part of the scaﬀold led to analogues that maintained stability in mouse liver microsomes and also showed improved solubility in both aqueous (CLND) and FaSSIF media') that is not attributed to individual compounds; only the FaSSIF gains named per compound (8, 10, 11, 12, 13) are recorded.",
+   "pair_changes": [
+    {
+     "before": "4",
+     "after": "5",
+     "change_quote": "these changes, such as moving or removing ﬂuorine (5 and 6, respectively) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two changes ('moving or removing') against two labels (5 and 6); the Experimental section settles the order - 5 is N-(2-Fluoro-5-(6-morpholinoimidazo[1,2-a]pyrimidin-2-yl)phenyl)pyrrolidine-1-carboxamide (fluorine moved) and 6 is N-(3-(6-Morpholinoimidazo[1,2-a]pyrimidin-2-yl)phenyl)pyrrolidine-1-carboxamide (no fluorine), and the modelling section confirms it with 'see compounds 4 and 6'."
+    },
+    {
+     "before": "4",
+     "after": "6",
+     "change_quote": "these changes, such as moving or removing ﬂuorine (5 and 6, respectively) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two changes ('moving or removing') against two labels (5 and 6); the Experimental section settles the order - 5 is N-(2-Fluoro-5-(6-morpholinoimidazo[1,2-a]pyrimidin-2-yl)phenyl)pyrrolidine-1-carboxamide (fluorine moved) and 6 is N-(3-(6-Morpholinoimidazo[1,2-a]pyrimidin-2-yl)phenyl)pyrrolidine-1-carboxamide (no fluorine), and the modelling section confirms it with 'see compounds 4 and 6'."
+    },
+    {
+     "before": "4",
+     "after": "7",
+     "change_quote": "introducing alternative substituents (e.g., OMe analogues 7 and 8) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      }
+     ],
+     "note": "Experimental section: 7 is the 4-methoxy analogue, 8 the 2-methoxy; the prose names both as 'OMe analogues' without mapping the positions, so no order assignment is involved."
+    },
+    {
+     "before": "4",
+     "after": "8",
+     "change_quote": "introducing alternative substituents (e.g., OMe analogues 7 and 8) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "before value is 4's FaSSIF solubility from Table 1; the after value survives only as the prose statement 'well above 100 μM'. objective_met is null because the stated target was >100 μM and Table 2's body is missing, so the threshold cannot be checked per compound."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "9",
+     "change_quote": "replacing phenyl with six-membered heterocycles (e.g., pyridine 9, pyrimidines 10 and 12, pyrazine 11, and pyridazine 13) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "10",
+     "change_quote": "replacing phenyl with six-membered heterocycles (e.g., pyridine 9, pyrimidines 10 and 12, pyrazine 11, and pyridazine 13) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "before value is 4's FaSSIF solubility from Table 1; the after value survives only as the prose statement 'well above 100 μM'. objective_met is null because the stated target was >100 μM and Table 2's body is missing, so the threshold cannot be checked per compound."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "<0.5",
+       "value_after": "<0.5",
+       "units": "mL/min/g",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "CLi mL/min/ga,d",
+       "note": "both sides are reported only as '<0.5 mL/min/g', so no change can be resolved."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "11",
+     "change_quote": "replacing phenyl with six-membered heterocycles (e.g., pyridine 9, pyrimidines 10 and 12, pyrazine 11, and pyridazine 13) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "before value is 4's FaSSIF solubility from Table 1; the after value survives only as the prose statement 'well above 100 μM'. objective_met is null because the stated target was >100 μM and Table 2's body is missing, so the threshold cannot be checked per compound."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "<0.5",
+       "value_after": "<0.5",
+       "units": "mL/min/g",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "CLi mL/min/ga,d",
+       "note": "both sides are reported only as '<0.5 mL/min/g', so no change can be resolved."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "12",
+     "change_quote": "replacing phenyl with six-membered heterocycles (e.g., pyridine 9, pyrimidines 10 and 12, pyrazine 11, and pyridazine 13) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "before value is 4's FaSSIF solubility from Table 1; the after value survives only as the prose statement 'well above 100 μM'. objective_met is null because the stated target was >100 μM and Table 2's body is missing, so the threshold cannot be checked per compound."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "<0.5",
+       "value_after": "<0.5",
+       "units": "mL/min/g",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "CLi mL/min/ga,d",
+       "note": "both sides are reported only as '<0.5 mL/min/g', so no change can be resolved."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "13",
+     "change_quote": "replacing phenyl with six-membered heterocycles (e.g., pyridine 9, pyrimidines 10 and 12, pyrazine 11, and pyridazine 13) ... initially preparing further analogues of 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "We next focused our attention on the core phenyl- substituted bi-cycle. Initially, we investigated changes to the phenyl ring",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "units": null,
+       "desired_direction": "unchanged",
+       "fold_change": ">10-fold loss of potency, relative to 4",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "INMAC pEC50a,b",
+       "note": "4's INMAC pEC50 of 6.2 is from Table 1 / the prose; Table 2 reached this packet as footnote rows only, so no per-compound value is available. The paper gives only a >10-fold loss of potency for the whole set 5-13. desired_direction is 'unchanged' because the stated target was to retain pEC50 >6, not to raise it."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "before value is 4's FaSSIF solubility from Table 1; the after value survives only as the prose statement 'well above 100 μM'. objective_met is null because the stated target was >100 μM and Table 2's body is missing, so the threshold cannot be checked per compound."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "<0.5",
+       "value_after": "<0.5",
+       "units": "mL/min/g",
+       "desired_direction": "decrease",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "CLi mL/min/ga,d",
+       "note": "both sides are reported only as '<0.5 mL/min/g', so no change can be resolved."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_124288__ep1",
+   "objective": {
+    "text": "Improve solubility in both aqueous and FaSSIF media.",
+    "quote": "A key aim of the scaﬀold-hopping exercise was to identify compounds with improved solubility, in both aqueous and FaSSIF media."
+   },
+   "hypothesis": {
+    "text": "Changing the pattern of hydrogen bond acceptors around the core bi-cycle could lead to similar improvements in solubility, and lower lipophilicity was taken to be a key means of improving solubility.",
+    "quote": "surmising that changes to the pattern of hydrogen bond acceptors (HBAs) could lead to similar improvements in solubility ... we had focused on reducing lipophilicity as a key strategy for improving solubility",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Replace the core bi-cycle with an alternative fused bi-cyclic ring system, prioritising those predicted to have a cChromLogD below 4, a higher calculated pKa and a higher predicted aqueous solubility than the current lead.",
+    "quote": "Within the current series which contained three aromatic rings, this would equate to a cChromLogD below 4, so we utilized this as a key property for the designed scaﬀolds. We also targeted scaﬀolds which had a higher predicted solubility than 4 and scaﬀolds which increased cpKa.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "keep a hydrogen bond acceptor in the 8-position of the bi-cycle",
+     "quote": "We therefore focused our scaﬀold-hopping eﬀorts on bi-cycles, which contained a HBA in the 8-position"
+    },
+    {
+     "text": "keep the orientation of the morpholinyl and phenyl substituents correct",
+     "quote": "plus the correct orientation of the morpholinyl and phenyl substituents"
+    },
+    {
+     "text": "synthetic tractability was a prioritisation criterion, since each scaffold needs a bespoke synthesis and chemistry resource was limited",
+     "quote": "We then further prioritized based on the potential synthetic tractability (based on literature precedent and in-house synthetic expertise), as with each scaﬀold requiring a bespoke synthesis, there would be a limited chemistry resource to develop completely novel routes."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "28 scaffolds (S-1 to S-28) were profiled in silico and only 14 were made; the ones that were not (S-4, S-6, S-11, S-16, S-21, S-23, S-25, S-26, S-27, S-28) are proposals under this same decision and are not recorded as a separate `proposed` episode because they would duplicate this episode's reasoning and carry no compound_labels. Of the 14 made, the 10 'synthesized with the same substituents as 4' are recorded as directed pairs from 4; the four made with alternative substituents - 16 (S-5), 17 (S-9), 22 (S-15) and 27 (S-24) - are not substituent-matched, so 16, 17 and 27 are not directed from 4 at all and 22 is directed but flagged ambiguous (its Experimental-section name contradicts the prose). The paper is internally inconsistent about whether positions 1 and 8 carry acceptors or donors: the design section says 'HBA', the SAR summary says 'a HBD was essential in positions 8 (N) and 1 (N or O)' and the sentence about 20-22 says 'replaced the HBD nitrogen with oxygen'. Quoted as printed. Table 4 (the in silico profile) and Table 5 (the scaffold-hop data) both reached this packet as footnote rows only, in `tables` and in `tables_original` alike, so no calculated or measured value could be read from either.",
+   "pair_changes": [
+    {
+     "before": "4",
+     "after": "15",
+     "change_quote": "Scaﬀolds S-1 (compound 15) and S-5 (compound 16) showed that removing the HBA nitrogen from position 1 ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "the paper states the compound is inactive in the INMAC assay; Table 5's body did not survive in this packet, so no value is available. The only value the paper gives for 'inactive' is the set-level 'pEC50 < 4.3'."
+      }
+     ],
+     "note": "Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-[4-Fluoro-3-(7-morpholinoimidazo[1,2-b]pyridazin-2-yl)phenyl]pyrrolidine-1-carboxamide (15)."
+    },
+    {
+     "before": "4",
+     "after": "18",
+     "change_quote": "Scaﬀolds S-9 and S-10 showed that a HBD in position 1 was not tolerated (compounds 17 and 18, respectively) ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "the paper states the compound is inactive in the INMAC assay; Table 5's body did not survive in this packet, so no value is available. The only value the paper gives for 'inactive' is the set-level 'pEC50 < 4.3'."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two scaffolds (S-9, S-10) against two labels (17, 18). The prose fixes the substituents - 'On this basis, S-1 and S-10 were synthesized with the desired substituents ... and S-9 as the phenyl analogue' - and the Experimental section agrees: 18 is N-(4-Fluoro-3-(2-morpholino-5H-pyrrolo[2,3-b]pyrazin-6-yl)phenyl)pyrrolidine-1-carboxamide (4's fluoro + morpholine) while 17 is N-(3-(5-Phenyl-1H-pyrrolo[2,3-b]pyridin-2-yl)phenyl)pyrrolidine-1-carboxamide (no fluorine, phenyl for morpholine). So 18, not 17, is the substituent-matched analogue of 4."
+    },
+    {
+     "before": "4",
+     "after": "19",
+     "change_quote": "Scaﬀold S- 12 (compound 19), with N-Me in the 1-position ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": "6.2",
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "the paper states the compound is inactive in the INMAC assay; Table 5's body did not survive in this packet, so no value is available. The only value the paper gives for 'inactive' is the set-level 'pEC50 < 4.3'."
+      }
+     ],
+     "note": "Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-[4-Fluoro-3-(1-methyl-5-morpholino-pyrrolo[2,3-b]pyridin-2-yl)phenyl]pyrrolidine-1-carboxamide (19)."
+    },
+    {
+     "before": "4",
+     "after": "20",
+     "change_quote": "Scaﬀolds S-13−S-15 (compounds 20−22) which replaced the HBD nitrogen with oxygen ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "three scaffolds (S-13-S-15) against three labels (20-22). The Experimental section names 20, 21 and 22 as 4-fluoro + morpholino furo-fused cores, which CONFLICTS with the prose claim that 'S-15 was synthesized without the ﬂuoro substituent' and with Scheme 4's route to 22 from 3-ethynylaniline. 20 and 21 are recorded as substituent-matched on the strength of the Experimental names and Scheme 5 (both made from 2-ethynyl-1-ﬂuoro-4-nitrobenzene); 22 is flagged ambiguous for the conflict.",
+     "note": "No outcome is recorded: the paper reports only that 20-22 'showed a range of potencies' and that they had poor aqueous and unimproved FaSSIF solubility COMPARED TO 3, not compared to this pair's parent 4, and Table 5's body is missing from the packet. Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-(4-Fluoro-3-(5-morpholinofuro[2,3-b]pyridin-2-yl)phenyl)pyrrolidine-1-carboxamide (20)."
+    },
+    {
+     "before": "4",
+     "after": "21",
+     "change_quote": "Scaﬀolds S-13−S-15 (compounds 20−22) which replaced the HBD nitrogen with oxygen ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "three scaffolds (S-13-S-15) against three labels (20-22). The Experimental section names 20, 21 and 22 as 4-fluoro + morpholino furo-fused cores, which CONFLICTS with the prose claim that 'S-15 was synthesized without the ﬂuoro substituent' and with Scheme 4's route to 22 from 3-ethynylaniline. 20 and 21 are recorded as substituent-matched on the strength of the Experimental names and Scheme 5 (both made from 2-ethynyl-1-ﬂuoro-4-nitrobenzene); 22 is flagged ambiguous for the conflict.",
+     "note": "Outcome omitted for the same reason as 20. Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-[4-Fluoro-3-(2-morpholinofuro[2,3-b]pyrazin-6-yl)phenyl]pyrrolidine-1-carboxamide (21)."
+    },
+    {
+     "before": "4",
+     "after": "22",
+     "change_quote": "Scaﬀolds S-13−S-15 (compounds 20−22) which replaced the HBD nitrogen with oxygen ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "three scaffolds (S-13-S-15) against three labels (20-22). The Experimental section names 20, 21 and 22 as 4-fluoro + morpholino furo-fused cores, which CONFLICTS with the prose claim that 'S-15 was synthesized without the ﬂuoro substituent' and with Scheme 4's route to 22 from 3-ethynylaniline. 20 and 21 are recorded as substituent-matched on the strength of the Experimental names and Scheme 5 (both made from 2-ethynyl-1-ﬂuoro-4-nitrobenzene); 22 is flagged ambiguous for the conflict.",
+     "note": "The paper says S-15 - which by order is 22 - 'was synthesized without the ﬂuoro substituent', and Scheme 4 builds 22 from 3-ethynylaniline, which carries no fluorine; but the Experimental section names 22 N-(4-Fluoro-3-(3-morpholinofuro[2,3-c]pyridazin-6-yl)phenyl)pyrrolidine-1-carboxamide and its 13C data carry C-F couplings. If the prose is right, 22 differs from 4 at two places and is not a directed pair from 4 at all.",
+     "ambiguous": true,
+     "alternative": "If the prose and Scheme 4 are right and 22 lacks the fluorine, 22 is one of the four alternative-substituent compounds and this pair should not be directed from 4."
+    },
+    {
+     "before": "4",
+     "after": "23",
+     "change_quote": "Scaﬀolds S-17−S-20 (compounds 23−26), which retained the HBD nitrogens in positions 1 and 8 ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "6.2",
+       "value_after": "6 or above",
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Scaﬀolds S-17−S-20 (compounds 23−26) ... all maintained good activity, with pEC50 values of 6 or above'; the value is given for the group of four, not per compound, because Table 5's body is missing from the packet."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "improvement relative to 4 is stated ('Of the 10 scaﬀolds synthesized with the same substituents as 4 ...'); objective_met is null because the stated target was >100 μM and Table 5's values are missing."
+      }
+     ],
+     "intent_pair_link_quote": "A key aim of the scaﬀold-hopping exercise was to identify compounds with improved solubility, in both aqueous and FaSSIF media. Of the 10 scaﬀolds synthesized with the same substituents as 4, only three showed an improvement in solubility in both media (24, 25, and 1), with 23 showing an improvement only in FaSSIF solubility",
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "four scaffolds (S-17-S-20) against four labels (23-26); the prose maps them individually elsewhere - 'Scaﬀolds S-17, S-18, and S-19 (compounds 23, 24, and 25 respectively)' and 'S-20 (compound 26)' - and the Experimental section gives all four as 4-fluoro + morpholino analogues.",
+     "note": "Aqueous solubility did not improve: the paper gives 23 as 'showing an improvement only in FaSSIF solubility'. Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-(4-Fluoro-3-(2-morpholinoimidazo[1,2-b][1,2,4]triazin-6-yl)phenyl)pyrrolidine-1-carboxamide (23)."
+    },
+    {
+     "before": "4",
+     "after": "24",
+     "change_quote": "Scaﬀolds S-17−S-20 (compounds 23−26), which retained the HBD nitrogens in positions 1 and 8 ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "6.2",
+       "value_after": "6 or above",
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Scaﬀolds S-17−S-20 (compounds 23−26) ... all maintained good activity, with pEC50 values of 6 or above'; the value is given for the group of four, not per compound, because Table 5's body is missing from the packet."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "improvement relative to 4 is stated ('Of the 10 scaﬀolds synthesized with the same substituents as 4 ...'); objective_met is null because the stated target was >100 μM and Table 5's values are missing."
+      },
+      {
+       "endpoint": "aqueous (CLND) solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "150",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "aqueous solubility (μM)c",
+       "note": "stated as an improvement 'in both media' relative to 4; no value survives for the analogue."
+      }
+     ],
+     "intent_pair_link_quote": "A key aim of the scaﬀold-hopping exercise was to identify compounds with improved solubility, in both aqueous and FaSSIF media. Of the 10 scaﬀolds synthesized with the same substituents as 4, only three showed an improvement in solubility in both media (24, 25, and 1), with 23 showing an improvement only in FaSSIF solubility",
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "four scaffolds (S-17-S-20) against four labels (23-26); the prose maps them individually elsewhere - 'Scaﬀolds S-17, S-18, and S-19 (compounds 23, 24, and 25 respectively)' and 'S-20 (compound 26)' - and the Experimental section gives all four as 4-fluoro + morpholino analogues.",
+     "note": "Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-(4-Fluoro-3-(7-morpholino-[1,2,4]triazolo[1,5-b]pyridazin-2-yl)phenyl)pyrrolidine-1-carboxamide (24)."
+    },
+    {
+     "before": "4",
+     "after": "25",
+     "change_quote": "Scaﬀolds S-17−S-20 (compounds 23−26), which retained the HBD nitrogens in positions 1 and 8 ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "6.2",
+       "value_after": "6 or above",
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Scaﬀolds S-17−S-20 (compounds 23−26) ... all maintained good activity, with pEC50 values of 6 or above'; the value is given for the group of four, not per compound, because Table 5's body is missing from the packet."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "improvement relative to 4 is stated ('Of the 10 scaﬀolds synthesized with the same substituents as 4 ...'); objective_met is null because the stated target was >100 μM and Table 5's values are missing."
+      },
+      {
+       "endpoint": "aqueous (CLND) solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "150",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "aqueous solubility (μM)c",
+       "note": "stated as an improvement 'in both media' relative to 4; no value survives for the analogue."
+      }
+     ],
+     "intent_pair_link_quote": "A key aim of the scaﬀold-hopping exercise was to identify compounds with improved solubility, in both aqueous and FaSSIF media. Of the 10 scaﬀolds synthesized with the same substituents as 4, only three showed an improvement in solubility in both media (24, 25, and 1), with 23 showing an improvement only in FaSSIF solubility",
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "four scaffolds (S-17-S-20) against four labels (23-26); the prose maps them individually elsewhere - 'Scaﬀolds S-17, S-18, and S-19 (compounds 23, 24, and 25 respectively)' and 'S-20 (compound 26)' - and the Experimental section gives all four as 4-fluoro + morpholino analogues.",
+     "note": "Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-(4-Fluoro-3-(6-morpholino-[1,2,4]triazolo[1,5-a]pyrimidin-2-yl)phenyl)pyrrolidine-1-carboxamide (25)."
+    },
+    {
+     "before": "4",
+     "after": "26",
+     "change_quote": "Scaﬀolds S-17−S-20 (compounds 23−26), which retained the HBD nitrogens in positions 1 and 8 ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": "6.2",
+       "value_after": "6 or above",
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Scaﬀolds S-17−S-20 (compounds 23−26) ... all maintained good activity, with pEC50 values of 6 or above'; the value is given for the group of four, not per compound, because Table 5's body is missing from the packet."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      4,
+      4
+     ],
+     "order_corroboration": "four scaffolds (S-17-S-20) against four labels (23-26); the prose maps them individually elsewhere - 'Scaﬀolds S-17, S-18, and S-19 (compounds 23, 24, and 25 respectively)' and 'S-20 (compound 26)' - and the Experimental section gives all four as 4-fluoro + morpholino analogues.",
+     "note": "No solubility outcome: the paper states 26 'showed no improvement in FaSSIF solubility compared to 3', i.e. against 3 and not against this pair's parent 4. Substituent match to 4 is corroborated by the Experimental section's IUPAC name, which carries both the 4-fluoro aniline and the morpholine: N-(4-Fluoro-3-(5-morpholinopyrazolo[1,5-b]pyridazin-2-yl)phenyl)pyrrolidine-1-carboxamide (26)."
+    },
+    {
+     "before": "4",
+     "after": "1",
+     "change_quote": "compounds with a “reversed” bi-cycle (S-22 and S-24, compounds 1 and 27, respectively) ... Of the 10 scaﬀolds synthesized with the same substituents as 4",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "15",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "FaSSIF solubility (μM)a",
+       "note": "from 'However, compound 1 had much better solubility than compound 4, and of these four compounds, it had the highest FaSSIF solubility'; no value for 1 survives, Table 5's body being absent."
+      },
+      {
+       "endpoint": "aqueous (CLND) solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": "150",
+       "value_after": null,
+       "units": "μM",
+       "desired_direction": "increase",
+       "source": "prose",
+       "table_id": "Table 1",
+       "column": "aqueous solubility (μM)c",
+       "note": "1 is one of the three stated to improve 'in both media' relative to 4."
+      },
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": "6.2",
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'it proved possible to reverse the central bi-cycle, a change which had a small detrimental eﬀect on potency'; the paper calls the loss small and says it was compensated by the FaSSIF gain, so objective_met is left null."
+      }
+     ],
+     "intent_pair_link_quote": "A key aim of the scaﬀold-hopping exercise was to identify compounds with improved solubility, in both aqueous and FaSSIF media. Of the 10 scaﬀolds synthesized with the same substituents as 4, only three showed an improvement in solubility in both media (24, 25, and 1), with 23 showing an improvement only in FaSSIF solubility",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "two scaffolds (S-22, S-24) against two labels (1, 27). 'Compound 27 was only synthesized as the phenyl analogue' and 'we only developed a tractable synthetic route to S-24 with phenyl, rather than the morpholine substituent' fix S-24 = 27, so S-22 = 1; the Experimental name N-(3-(7-Phenylimidazo[1,2-b][1,2,4]triazin-3-yl)phenyl)pyrrolidine-1-carboxamide (27) confirms 27 carries phenyl and no fluorine.",
+     "note": "1 is the compound that became the preclinical candidate; it is one of the 10 carrying 4's substituents on a reversed 5,6-fused core."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_124288__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors took a hydrogen bond acceptor at the 8-position of the bi-cycle to be needed for activity in the intramacrophage assay, on the evidence of one early scaffold that lacked it.",
+    "quote": "On comparing with initial hit 3, we noted that a scaﬀold which removed the HBA in the 8-position (e.g., 14) showed no activity in the INMAC assay. We therefore focused our scaﬀold-hopping eﬀorts on bi-cycles, which contained a HBA in the 8-position",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "The 3 -> 14 comparison could equally be recorded as an undirected SAR comparison: 14 came from earlier hit-discovery work and the paper never says it was made in order to remove the 8-position acceptor.",
+   "note": "The objective is null on purpose: the authors give no property goal for making 14, only the retrospective reading of its inactivity, which they then carry forward as a design requirement for the scaffold-hopping set (recorded as a constraint on ep1). hypothesis_role is design_motivation at episode level because the statement motivated the later designs, but post_hoc_explanation for this pair, where it explains a result already in hand. Table 3's body did not survive in the packet, so neither compound's INMAC value is available.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "14",
+     "change_quote": "On comparing with initial hit 3, we noted that a scaﬀold which removed the HBA in the 8-position (e.g., 14) showed no activity in the INMAC assay.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We therefore focused our scaﬀold-hopping eﬀorts on bi-cycles, which contained a HBA in the 8-position",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC activity",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "source": "prose",
+       "note": "the paper states only 'showed no activity in the INMAC assay'; Table 3's data cells are absent from the packet, so neither value can be given. desired_direction is omitted because this episode states no objective."
+      }
+     ],
+     "note": "Both labels are in compound_labels. 14 is a scaffold with no 6-substituent, from the early hit-discovery set in Table 3, so it is not substituent-matched to 3's later analogues either."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_124288__ep3",
+   "objective": {
+    "text": "Re-examine the structure-activity relationship at the 3-position of the bi-cycle.",
+    "quote": "we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)"
+   },
+   "hypothesis": {
+    "text": "Reversing the bi-cyclic core was liable to orient the pendant amine and urea substituents slightly differently.",
+    "quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "note": "basis is sar_only because the paper states the proteasome structure 'was not available until after the chemistry program had ﬁnished'. Table 6 arrived as footnote rows only, in `tables` and `tables_original` alike, so every outcome in this episode is the prose's qualitative direction with no value. The parent for this series is compound 1 (the morpholine-bearing member of the reversed core); the paper writes one comparator as 4 (for 28) and two as bare 'morpholine' (30, 31), and those three pairs are flagged ambiguous. The decisions with their own stated reasoning - the basic centre (32, 33) and the methylmorpholines carried over from other series (38-43) - are recorded as ep4 and ep5.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "28",
+     "change_quote": "The replacement of morpholine of 4 with phenyl (28) ... N-(4-Fluoro-3-(3-phenylimidazo[1,2-a]pyrimidin-7-yl)- phenyl)pyrrolidine-1-carboxamide (28)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'gave an expected increase in potency'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'alongside a decrease in solubility'; the paper does not say which solubility measure. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "The paper states this pair as the replacement of morpholine of 4 with phenyl, but the Experimental section places 28 on the reversed core shared with 1 - N-(4-Fluoro-3-(3-phenylimidazo[1,2-a]pyrimidin-7-yl)phenyl)pyrrolidine-1-carboxamide (28) - whereas 4's series is the 6-morpholinoimidazo[1,2-a]pyrimidin-2-yl one (see the names of 5-13). Taking 4 as the parent would make this a two-change pair (core reversal plus substituent swap), so 1 is recorded as the parent and the paper's own wording is given as the alternative.",
+     "ambiguous": true,
+     "alternative": "The paper itself writes the pair as 4 -> 28 ('The replacement of morpholine of 4 with phenyl (28)'), so a second reader would record before = 4."
+    },
+    {
+     "before": "28",
+     "after": "29",
+     "change_quote": "switching to pyridyl (29) ... compared to 28",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'maintained the improved potency' relative to 28. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'an increase in FaSSIF solubility compared to 28'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'However, the Cli was above our targeted level of <1 mL/min/g for a preclinical candidate', which reads as a statement about 29. No value survives."
+      }
+     ],
+     "note": "28 is the stated comparator for 29, and both sit on the same 3-substituted imidazo[1,2-a]pyrimidin-7-yl core per the Experimental section."
+    },
+    {
+     "before": "1",
+     "after": "30",
+     "change_quote": "We were interested in exploring saturated substituents; isopropyl 30",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'showed a similar potency to morpholine'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'but with poorer FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "The paper's comparator is written only as 'morpholine'; 1 is the morpholine-bearing member of this 3-position series, and the Experimental section puts 30 (3-isopropylimidazo[1,2-a]pyrimidin-7-yl) on the same core.",
+     "ambiguous": true,
+     "alternative": "The 'morpholine' comparator could be read as 4 rather than 1, since the paper nowhere names the compound."
+    },
+    {
+     "before": "1",
+     "after": "31",
+     "change_quote": "We were interested in exploring saturated substituents; isopropyl 30 ... and isobutyl 31",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'showed a small improvement in potency'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'but with poorer metabolic stability'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "Same comparator reading as 30.",
+     "ambiguous": true,
+     "alternative": "The 'morpholine' comparator could be read as 4 rather than 1."
+    },
+    {
+     "before": "1",
+     "after": "34",
+     "change_quote": "We also further explored N-linked amines, where piperidine 34",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'showed good potency'; the paper gives no direction against 1, so recorded as unchanged. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'but with poor FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "'good potency' is an absolute statement rather than a comparison with 1; observed_direction is the weakest reading consistent with it."
+    },
+    {
+     "before": "1",
+     "after": "35",
+     "change_quote": "We also further explored N-linked amines, where piperidine 34 ... Piperazines 35−37 were inactive, although 36 and 37 did show enhanced FaSSIF solubility",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Piperazines 35−37 were inactive'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded.",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "35 is named only inside the range 'Piperazines 35−37', which provably contains it; no two ordered sets are mapped onto each other here - all three members are piperazines - so assignment_by_order is not set."
+    },
+    {
+     "before": "1",
+     "after": "36",
+     "change_quote": "Piperazines 35−37 were inactive, although 36 and 37 did show enhanced FaSSIF solubility",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Piperazines 35−37 were inactive'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'although 36 and 37 did show enhanced FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "37",
+     "change_quote": "Piperazines 35−37 were inactive, although 36 and 37 did show enhanced FaSSIF solubility",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'Piperazines 35−37 were inactive'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded.",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'although 36 and 37 did show enhanced FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "44",
+     "change_quote": "Spiro analogue 44",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'Spiro analogue 44 again was less metabolically stable than 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "45",
+     "change_quote": "secondary amines 45 and 46",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'secondary amines 45 and 46 showed a drop in potency compared to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ]
+    },
+    {
+     "before": "1",
+     "after": "46",
+     "change_quote": "secondary amines 45 and 46",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Because reversing the imidazo[1,2-a]pyrimidine scaﬀold (compounds 1 and 27) was liable to orient the pendant amine and urea substituents slightly diﬀerently, we further explored the SAR around the 3-position of the bi-cycle, where morpholine was substituted (Table 6)",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'secondary amines 45 and 46 showed a drop in potency compared to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_124288__ep4",
+   "objective": {
+    "text": "Improve solubility.",
+    "quote": "In order to improve solubility, we explored the introduction of a basic center with methylene-linked morpholine 32 and directly linked morpholine 33"
+   },
+   "hypothesis": {
+    "text": "A basic centre at the 3-position was expected to raise solubility.",
+    "quote": "In order to improve solubility, we explored the introduction of a basic center with methylene-linked morpholine 32 and directly linked morpholine 33",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "The objective and the hypothesis come from the same sentence; they are kept apart because the property to improve (solubility) and the physicochemical characteristic to change (basicity) are two pieces of information. No constraint is stated.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "32",
+     "change_quote": "we explored the introduction of a basic center with methylene-linked morpholine 32 and directly linked morpholine 33",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In order to improve solubility, we explored the introduction of a basic center with methylene-linked morpholine 32 and directly linked morpholine 33",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'While this was successful in delivering compounds with improved FaSSIF solubility compared to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'it unfortunately led to a loss of potency'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "Parent 1 is named in the following sentence ('improved FaSSIF solubility compared to 1'), not in the sentence that names 32, which is why pair_basis is stated_series rather than explicit. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+    },
+    {
+     "before": "1",
+     "after": "33",
+     "change_quote": "we explored the introduction of a basic center with methylene-linked morpholine 32 and directly linked morpholine 33",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In order to improve solubility, we explored the introduction of a basic center with methylene-linked morpholine 32 and directly linked morpholine 33",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'While this was successful in delivering compounds with improved FaSSIF solubility compared to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'it unfortunately led to a loss of potency'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "The prose calls 33 a 'directly linked morpholine'; the Experimental section names it N-(4-Fluoro-3-(3-(4-methylmorpholin-3-yl)imidazo[1,2-a]pyrimidin-7-yl)phenyl)pyrrolidine-1-carboxamide and Scheme 10 calls 32 and 33 the C-linked morpholine analogues."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_124288__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "intent_class could equally be `unclear`: the authors attribute a motivation (prior success in other series) but state no design objective for these compounds.",
+   "no_change_reason": "Pairs ARE recorded, but no reasoning level is populated. The only stated motivation is that methylmorpholines had succeeded in other series, which rule 3b excludes as a standalone rationale - it names no chemistry that stands on its own, and a reader holding that earlier series would be transcribing an answer rather than designing. Recorded instead as hypothesis_role = prior_knowledge_applied with the sentence as the intent_pair_link_quote.",
+   "note": "'Likewise' ties the dimethylmorpholines 41-43 to the same carried-over rationale, so they sit in this episode rather than in ep3. Table 6's body is absent from the packet, so no value is recorded for any of these six.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "38",
+     "change_quote": "we synthesized rac-2- methyl morpholine 38",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As we had seen success with methylmorpholines in other series,6,7 we synthesized rac-2- methyl morpholine 38 and the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'All of these compounds showed similar potency to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'and improved FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'although all the three were less metabolically stable'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "rac-2-methyl morpholine; Experimental section: N-(4-Fluoro-3-(3-(2-methylmorpholino)imidazo[1,2-a]pyrimidin-7-yl)phenyl)pyrrolidine-1-carboxamide (38)."
+    },
+    {
+     "before": "1",
+     "after": "39",
+     "change_quote": "the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As we had seen success with methylmorpholines in other series,6,7 we synthesized rac-2- methyl morpholine 38 and the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'All of these compounds showed similar potency to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'and improved FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'although all the three were less metabolically stable'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "The prose does not say which enantiomer is 39 and which is 40; the Experimental section does - 39 is the (R)-3-methylmorpholino and 40 the (S)-. The pair itself does not depend on that mapping, so assignment_by_order is not set."
+    },
+    {
+     "before": "1",
+     "after": "40",
+     "change_quote": "the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As we had seen success with methylmorpholines in other series,6,7 we synthesized rac-2- methyl morpholine 38 and the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'All of these compounds showed similar potency to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'and improved FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'although all the three were less metabolically stable'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "See the note on 39: the Experimental section gives 40 as the (S)-3-methylmorpholino analogue."
+    },
+    {
+     "before": "1",
+     "after": "41",
+     "change_quote": "Likewise, dimethylmor- pholines 41, 42, and 43 were synthesized",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As we had seen success with methylmorpholines in other series,6,7 we synthesized rac-2- methyl morpholine 38 and the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'all showing similar potency to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'but with poorer metabolic stability'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "Experimental section: the (2S,6R)-2,6-dimethylmorpholino analogue. No FaSSIF gain is claimed for 41, only for 42 and 43."
+    },
+    {
+     "before": "1",
+     "after": "42",
+     "change_quote": "Likewise, dimethylmor- pholines 41, 42, and 43 were synthesized",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As we had seen success with methylmorpholines in other series,6,7 we synthesized rac-2- methyl morpholine 38 and the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'all showing similar potency to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'although 42 and 43 did show improved FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'but with poorer metabolic stability'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "Experimental section: the 2,2-dimethylmorpholino analogue."
+    },
+    {
+     "before": "1",
+     "after": "43",
+     "change_quote": "Likewise, dimethylmor- pholines 41, 42, and 43 were synthesized",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As we had seen success with methylmorpholines in other series,6,7 we synthesized rac-2- methyl morpholine 38 and the enantiomeric 3-methylmorpho- lines 39 and 40",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "INMAC pEC50",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "unchanged",
+       "source": "prose",
+       "note": "from 'all showing similar potency to 1'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "FaSSIF solubility",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "increase",
+       "source": "prose",
+       "note": "from 'although 42 and 43 did show improved FaSSIF solubility'. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      },
+      {
+       "endpoint": "mouse liver microsomal intrinsic clearance (Cli)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "value_before": null,
+       "value_after": null,
+       "desired_direction": "decrease",
+       "source": "prose",
+       "note": "from 'but with poorer metabolic stability'; the endpoint named is clearance, whose number rises as stability falls. Table 6 reached this packet as footnote rows only, so only the prose's qualitative direction is available; no value is recorded."
+      }
+     ],
+     "note": "Experimental section: the 3,3-dimethylmorpholino analogue."
+    }
+   ]
+  }
+ ]
+}

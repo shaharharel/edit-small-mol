@@ -1359,3 +1359,35 @@ corpus-wide.** My own attempt to verify the label-collision mechanism failed and
 failed check; **three independent readers finding zero true positives is now much stronger evidence than
 my inconclusive script**, and x16's gate (trailing token must not be a `compound_labels` entry or a
 footnote label) is the fix to implement and then measure.
+
+## F-R86 — F3's defect survived in a SECOND argument: `--key` still defaulted to the old corpus
+F3 fixed `--tasks`, which defaulted to the frozen v9.2 packets. **`--key` has the same defect and F3 did
+not touch it**: it defaults to `data/v9_repr100/ANSWER_KEY_DO_NOT_SHIP.json`, which covers only the 50
+existing papers. The sweep loop iterates over the KEY, so the 50 fresh papers were skipped by a bare
+`continue` with **no warning**, and the report printed `papers swept: 50` as though that were the corpus.
+
+Corrected run, same inputs but the run's own merged key: **100 papers swept**, tables 238 -> 461, table
+rows 7,030 -> 12,306, labels confirmed by their own table formula 25 -> 120, `quarantine_pair` 66 -> 134.
+**The automated layer had silently delivered nothing on exactly the cohort whose absolute quality this
+validation exists to measure.**
+
+This is the **silently-wrong class, not the missing class**: a default path that still resolves makes a
+half-corpus run look like a whole-corpus run. Two such defects are now confirmed in the same file, so
+the fix is not a third patch but a rule -- **every corpus-path argument must be asserted against the
+cohort it is being run on, and a paper in the cohort that the sweep cannot reach must be an error, not
+a `continue`.**
+
+Note the adjacent one in the frozen exporter: `answer_key()` returns `{}` for a missing file and the
+export then reported `both endpoints with a SMILES: 0/3021 (0.0%)` as a result. Its own docstring says
+this blanked every structure once before. **Three absent-becomes-silent defects now sit on the answer
+key alone.**
+
+## F-R87 — I nearly froze an EMPTY predictions file as the predictions
+Building the freeze I guessed the quarantine's record key (`records`/`predictions`) instead of reading
+it (`decisions`), got `0 records`, and **wrote the frozen artifact anyway** -- `n_records: 0`,
+`n_removing: 0`, a valid sha256, and nothing in it. Only the printed count caught it.
+
+Recording my own instance of the defect class this log is mostly about: **an absent collection became a
+number, and the number looked like a measurement.** The corrected freeze is 231 records across 31
+papers, 147 removing, sha `db0d25242aa7f0a1`. The freeze script now asserts the list is non-empty
+before writing.

@@ -1,0 +1,35 @@
+{
+  "paper": "doc_36854",
+  "paper_note": "This is a pure QSAR / re-analysis paper, not a medicinal-chemistry design paper. Liu and Gramatica synthesised nothing: the affinity data for all 87 compounds were 'taken from five references' (work by Malm's group and others), and the paper's content is descriptor calculation (DRAGON), variable selection (Genetic Algorithm), Multiple Linear Regression, and model validation. NO compound pair is recorded, for three independent reasons. (1) The paper never relates any two of its compounds to each other - there is no sentence anywhere that names two compounds and a change between them, and the only per-compound statements are that 28 and 46 were response outliers and were removed. (2) It states no design objective for any modification; the structural statements it does make ('the activity ... mainly depends on molecular polarity, size, shape, and nucleophilicity') are interpretations of regression coefficients across all 85 compounds, which is rule 4e's bottom row - structural similarity alone, with no authorial relation between any two compounds. (3) Table 1, 'Structures of the studied compounds', is the only place substituents are given and it did NOT survive the PDF reconstruction: it is an image. Every object the packet ships as 'Table 1' is mis-captured body text from sections 2.2 and 4.2, so even the R-group identity of the 87 labels is unavailable. One episode is recorded for the stated programme-level objective and the model-derived structural conclusion, with no pairs; see its `ambiguous` flag for the zero-episode reading.",
+  "episodes": [
+    {
+      "episode_id": "doc_36854__ep0",
+      "objective": {
+        "text": "Provide guidance for designing new TRb1-selective ligands of high binding affinity, by identifying which structural features are related to activity across this ligand set.",
+        "quote": "the model proposed could also identify and provide some insight into what structural features are related to the biological activity of these compounds and provide some instruction for further designing the new selective ligands for TRb1 with high activity"
+      },
+      "hypothesis": {
+        "text": "Interpreting their own regression model's descriptors, these QSAR authors conclude that activity in the compounds they analysed depends mainly on molecular polarity, size, shape and nucleophilicity.",
+        "quote": "By interpreting the molecular descriptors in the regression model, we can conclude that the activity of the studied compounds mainly depends on molecular polarity, size, shape, and nucleophilicity.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "unclear",
+      "basis": "model",
+      "source_remove": "firsthand",
+      "synthesis_status": "proposed",
+      "decision_type": "exploratory_sar",
+      "hypothesis_role": "post_hoc_explanation",
+      "parent_basis": "unknown",
+      "direction_basis": "unknown",
+      "ambiguous": true,
+      "alternative": "This paper could equally be recorded as yielding zero episodes: it makes no compound, identifies no parent and relates no two of its 87 ligands, so the only decision in it is the methodological one to build and validate a QSAR model.",
+      "no_change_reason": "No pair can be recorded. The authors synthesised nothing - the affinity data for all 87 ligands were taken from five earlier papers - and the paper contains no sentence relating any two of its compounds, no parent compound, and no stated objective for any modification. The two per-compound statements in the paper ('two compounds numbered as 28 and 46 (Table 1) were response outliers' and their removal from the data set) are data-curation decisions, not design decisions. The structural conclusion recorded as the hypothesis above is an interpretation of regression coefficients over all 85 remaining compounds, so under rule 4e's bottom row it licenses no directed pair; and Table 1, the only source of substituent identity, is an image that the packet does not contain. synthesis_status is `proposed` under rule 9d because the only forward-looking recommendation in the paper is a descriptor-level one with no product attached.",
+      "note": "`intent_class` is `unclear` because rule 10 defines the three values by whether the authors attribute a design objective TO A MODIFICATION, and this paper has no modification; the objective quoted above is nevertheless explicitly and prospectively stated by the authors (abstract and conclusion). `hypothesis_role` is `post_hoc_explanation` because the structural statement is read off a model fitted to measured activities, not held before them. Rule 9f: the authors' own strength is preserved - they write 'mainly depends', and they immediately qualify it themselves ('only the combination of the selected set of descriptors is able to model the studied end-point, and this combination is not always easy to be interpreted'), so the statement should not be read as a per-descriptor causal claim. `source_remove` is `firsthand` because the reasoning recorded is these authors' own, about their own model; an arguable alternative is `reviewer_interpretation`, since the compounds being glossed were designed and made by other groups - the hypothesis text names the QSAR authors explicitly either way, per rule 9g.",
+      "pair_changes": []
+    }
+  ]
+}

@@ -1,0 +1,1116 @@
+{
+ "paper": "doc_52902",
+ "episodes": [
+  {
+   "episode_id": "doc_52902__ep0",
+   "objective": {
+    "text": "Explore the structure-activity relationships around very close analogues of the fragment hit, which the authors say may keep more control over molecular size and ligand efficiency as the series develops.",
+    "quote": "In our work, we have used virtual screening in a different manner to explore SAR around very close analogues of identified fragments. ... This more conservative approach may allow more control over the molecular size and ligand efficiency of the developing lead series."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The objective is stated only in the Discussion, as the authors' general account of how they used virtual screening; the Results paragraph states the action without a property goal. CONTRADICTION IN THE PAPER: the Results say compound 5 came from virtual screening of close analogues of fragment 1 ('Optimisation of fragment 1 began with virtual screening of close analogues and resulted in the purchase of the simple chloro analogue, compound 5'), while the Discussion says 'the binding mode of fragment 3 was used to inform a virtual fragment screen culminating in the identification of fragment 5'. Fragment 3 is a phenol amide and 5 is an aminopyrimidine (named in the Experimental section as 4-chloro-(6-phenyl)pyrimidin-2-ylamine), so the Results reading is taken here and the Discussion sentence is recorded as a defect of the paper, not of the packet.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "5",
+     "change_quote": "Optimisation of fragment 1 began with virtual screening of close analogues and resulted in the purchase of the simple chloro analogue, compound 5",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Optimisation of fragment 1 began with virtual screening of close analogues and resulted in the purchase of the simple chloro analogue, compound 5",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "1 is 4-(3-pyridyl)pyrimidin-2-ylamine and 5 is 4-chloro-(6-phenyl)pyrimidin-2-ylamine (Experimental section), so the paper's phrase 'the simple chloro analogue' covers more than one structural change; the authors describe it as one purchase, and it is recorded as they state it.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "250",
+       "value_after": "2",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "ITC (μM)",
+       "fold_change": "approximately 100-fold improvement in affinity (1 -> 5)",
+       "note": "The prose states 'an improvement in affinity of approximately 100-fold'."
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.38",
+       "value_after": "0.56",
+       "units": "kcal/heavy atom",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LE"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep1",
+   "objective": {
+    "text": "Improve the affinity of the aminopyrimidine fragment series for Hsp90.",
+    "quote": "so it should be possible to improve the affinity through stabilization of the protein bound conformation."
+   },
+   "hypothesis": {
+    "text": "The fragment binds in a conformation twisted about the bond joining its two rings, which the authors say is not the most stable geometry in the absence of the protein, and it fills the proximal lipophilic pocket lined by Met98, Leu107, Phe138, Val150 and Val186 poorly; the authors expected that stabilising the protein-bound conformation and improving hydrophobic fit in that pocket might raise affinity.",
+    "quote": "Interestingly, compound 1 is twisted about the bond connecting the pyridine to the pyrimidine. As discussed in more detail below, this is not the most stable geometry in the absence of the protein, so it should be possible to improve the affinity through stabilization of the protein bound conformation. Furthermore, compound 1 is doing a poor job of filling the proximal lipophilic pocket lined by the lipophilic side chains of Met98, Leu107, Phe138, Val150, and Val186 (see Figure 4c), and so improved hydrophobic fit in this region may be advantageous.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Substitute the upper phenyl ring at the 2 and/or 6 positions with small groups.",
+    "quote": "From the crystal structure of fragment 1, the elegant way to achieve this was to substitute the upper phenyl ring at the 2 and/or 6 position with small groups (Figure 4c).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Table 1 identifies 5 (R2 = H, R6 = H) as the unsubstituted parent and gives 6, 7, 8 and 9 as R2/R6 variants, so this table does establish a parent-derivative mapping (rule 4e row 3) as well as the stated series parent. The printed caption in paper_text reads 'Substitution with Small Groups at R1 and R2' while the reconstructed table's own header row reads 'compd R2 R6', a disagreement in the paper/packet that is not resolvable without the drawn structure. Compound 2 and compound 4 are discussed in the text but are not in compound_labels, so no pair involving them is recordable.",
+   "pair_changes": [
+    {
+     "before": "5",
+     "after": "6",
+     "change_quote": "Initial synthesis focused on analogues of compound 5 with the aim of stabilizing the twist observed in the X-ray structure and filling the proximal lipophilic pocket that is formed by lipophilic side chains of Met98, Leu107, Phe138, Val 150, and Val186. ... The first compound synthesized was the 2-methoxy analogue 6",
+     "mechanism_quote": "a crystal structure showed that the compound bound in the desired conformation",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Initial synthesis focused on analogues of compound 5 with the aim of stabilizing the twist observed in the X-ray structure and filling the proximal lipophilic pocket that is formed by lipophilic side chains of Met98, Leu107, Phe138, Val 150, and Val186.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "pair_basis is stated_series, not explicit: no single sentence names both 5 and 6 - the parent is given one sentence earlier ('Initial synthesis focused on analogues of compound 5') and the sentence that names 6 does not repeat it.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "2",
+       "value_after": "0.35",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "ITC (μM)",
+       "fold_change": "5-fold improvement in affinity (5 -> 6)",
+       "note": "prose: 'which showed a 5-fold improvement in affinity'"
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.56",
+       "value_after": "0.55",
+       "units": "kcal/heavy atom",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LE"
+      }
+     ]
+    },
+    {
+     "before": "6",
+     "after": "7",
+     "change_quote": "For example, the 2,6-dimethoxy compound 7 offered a further 5-fold improvement over compound 6 despite the fact that the second methoxy group made no direct contact with the enzyme.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "This reasoning was supported by further SAR. ... For example, the 2,6-dimethoxy compound 7 offered a further 5-fold improvement over compound 6 despite the fact that the second methoxy group made no direct contact with the enzyme.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors present this pair as support for the conformational hypothesis rather than for a contact hypothesis, noting that the added methoxy makes no direct contact with the enzyme.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "0.35",
+       "value_after": "0.068",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "ITC (μM)",
+       "fold_change": "a further 5-fold improvement (6 -> 7)"
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.55",
+       "value_after": "0.54",
+       "units": "kcal/heavy atom",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LE"
+      }
+     ]
+    },
+    {
+     "before": "5",
+     "after": "9",
+     "change_quote": "Additionally the 2-chloro compound 9 was significantly more potent than compound 5.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "This reasoning was supported by further SAR. ... Additionally the 2-chloro compound 9 was significantly more potent than compound 5.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "2",
+       "value_after": "0.083",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "ITC (μM)"
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.56",
+       "value_after": "0.64",
+       "units": "kcal/heavy atom",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LE"
+      },
+      {
+       "endpoint": "HCT116 cell proliferation IC50",
+       "value_before": null,
+       "value_after": "18",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "cell IC50 (μM)",
+       "note": "No cell IC50 is reported for 5 in Table 1, so observed_direction cannot be read off the cell assay; it is given here as the direction of the only value present and should be treated as unusable. Flagged rather than omitted so the gap is visible."
+      }
+     ]
+    },
+    {
+     "before": "5",
+     "after": "7",
+     "change_quote": "Table 1 rows: parent 5 (R2 = H, R6 = H, ITC 2 μM, LE 0.56) and 7 (R2 = OMe, R6 = OMe, ITC 0.068 μM, LE 0.54, cell IC50 7.9 μM).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 1, rows for 5 and 7",
+     "naming_convention": "Table 1 gives an R2 and an R6 column against the compound number, with 5 as the H,H row",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "Admitted by rule 4e row 3: Table 1 identifies the H,H member 5 as the parent of the R2/R6 variants. The prose discusses 7 only against 6, so this directed comparison is the table's, not a sentence's.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "2",
+       "value_after": "0.068",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "desired_direction": "decrease",
+       "table_id": "Table 1",
+       "column": "ITC (μM)"
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.56",
+       "value_after": "0.54",
+       "units": "kcal/heavy atom",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LE"
+      }
+     ]
+    },
+    {
+     "before": "9",
+     "after": "8",
+     "change_quote": "The torsion profile of 9 suggests that mutating the methoxy group with a chloro reduces to only ∼1 kcal/mol ... Finally, the 2-chloro-6-methoxy compound 8 only marginally improves upon this affinity",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Finally, the 2-chloro-6-methoxy compound 8 only marginally improves upon this affinity",
+     "before_inferred": true,
+     "ambiguous": true,
+     "alternative": "Table 1 presents 8 as one of a set of R2/R6 analogues of the H,H parent 5, so the pair could equally be 5 -> 8, in which both the R2 and the R6 substituent change at once.",
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "note": "The parent is implied by the anaphora 'improves upon this affinity', whose referent is the preceding sentence's compound 9. 5 -> 8 is not recorded separately because it is declared here as the alternative reading.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "0.083",
+       "value_after": "0.036",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "desired_direction": "decrease",
+       "table_id": "Table 1",
+       "column": "ITC (μM)",
+       "note": "The authors call this 'only marginally' better and state elsewhere that the ITC error is about 2-fold, so objective_met is left null."
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.64",
+       "value_after": "0.6",
+       "units": "kcal/heavy atom",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "LE"
+      },
+      {
+       "endpoint": "HCT116 cell proliferation IC50",
+       "value_before": "18",
+       "value_after": "6.4",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "cell IC50 (μM)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Further substitution of the upper phenyl ring with small groups at the 4-position might, on the evidence of the crystal structures of this series, make additional lipophilic contacts with the enzyme.",
+    "quote": "Crystal structures on this series indicated that further substitution of the upper phenyl ring with small groups at the 4-position might facilitate additional lipophilic interactions with the enzyme.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "objective is null on purpose: the authors state the molecular hypothesis for this iteration ('additional lipophilic interactions with the enzyme') but do not restate the property goal for it, and inferring 'improve affinity' from the outcome is what the leading rule forbids. The strategy level would only restate the site already given in the hypothesis, so it is null too. Table 2, which carries the data and the drawn substituents for compounds 10-14, did not survive the packet's table reconstruction (it appears only as its caption, 'Table 2. Further SAR around the Upper Phenyl Ring of the Aminopyrimidines'), so no R-group assignment for 10 could be checked.",
+   "pair_changes": [
+    {
+     "before": "9",
+     "after": "10",
+     "change_quote": "Compound 9 was the most ligand efficient molecule from the initial synthesis iteration and was chosen as the basis for the next iteration. ... Methoxy or chlorine substitution significantly increased affinity with compound 10",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Crystal structures on this series indicated that further substitution of the upper phenyl ring with small groups at the 4-position might facilitate additional lipophilic interactions with the enzyme.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The paper says only 'Methoxy or chlorine substitution significantly increased affinity with compound 10' and does not say which of the two 10 carries; Table 2 did not reconstruct, so this could not be resolved.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "0.083",
+       "value_after": "12",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "mixed",
+       "note": "units differ between the two sources and have NOT been converted: the before value is 0.083 μM from Table 1 (column 'ITC (μM)'), the after value is 12 nM from the prose ('compound 10 having an affinity of 12 nM')."
+      },
+      {
+       "endpoint": "Ligand efficiency (kcal per heavy atom)",
+       "value_before": "0.64",
+       "value_after": "0.68",
+       "units": "kcal/heavy atom",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "mixed",
+       "note": "before from Table 1 column 'LE'; after from the prose, 'very high ligand efficiency (0.68)'."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep3",
+   "objective": {
+    "text": "Improve the physical properties and the cell activity of the aminopyrimidine series.",
+    "quote": "Further work on this series was focused on trying to improve the physical properties and the cell activity of compound 10."
+   },
+   "hypothesis": {
+    "text": "The structural work suggested that the 5-position of the upper phenyl ring might serve as a point from which solubilising groups could be grown, with the aim of improving cell activity.",
+    "quote": "The structural work suggested that substitution at the 5 position of the upper phenyl ring might be used to allow the introduction of solubilizing groups with the aim of improving cell activity.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Compounds 11 and 13 are in compound_labels but are never mentioned in paper_text; they belong to Table 2, which did not reconstruct, so nothing can be said about them.",
+   "pair_changes": [
+    {
+     "before": "10",
+     "after": "12",
+     "change_quote": "Further work on this series was focused on trying to improve the physical properties and the cell activity of compound 10. ... The 5-methoxy group 12",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The structural work suggested that substitution at the 5 position of the upper phenyl ring might be used to allow the introduction of solubilizing groups with the aim of improving cell activity.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "12",
+       "value_after": "6.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "after value from the Discussion, 'optimization from fragment 1 (250 μM) to compound 12 (6.3nM)'. desired_direction is deliberately omitted: the stated objective for this episode is physical properties and cell activity, not affinity, and the authors themselves warn that 'the error in ITC determination is approximately 2-fold' against a 2-fold change.",
+       "fold_change": "a 2-fold improvement in measured potency (10 -> 12)"
+      }
+     ]
+    },
+    {
+     "before": "12",
+     "after": "14",
+     "change_quote": "The 5-methoxy group 12 ... It also served as a growth point for the introduction of solubilizing groups such as the morpholine group exemplified in compound 14.",
+     "mechanism_quote": "The crystal structure of compound 14 is shown in Figure 8 and is in good agreement with the design hypotheses;",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The structural work suggested that substitution at the 5 position of the upper phenyl ring might be used to allow the introduction of solubilizing groups with the aim of improving cell activity.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "No outcome is recorded: Table 2 did not reconstruct and the prose gives only 'This compound has low micromolar activity in the cell assay and may be a potential lead molecule versus Hsp90', with no value for 12 to compare against. pair_basis is stated_series because the sentence naming 14 refers to 12 only as 'It'.",
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The fragment's methoxy substituent does not properly fill the proximal lipophilic pocket defined by the side chains of Met98, Leu107, Phe138, Val150 and Val186, and the authors suggested that replacing it with other substituents might be beneficial.",
+    "quote": "The methoxy group of fragment 3 does not properly fill the proximal lipophilic pocket defined by the side chains of Met98, Leu107, Phe138, Val150, and Val186 (Figure 5c), and its replacement with other substituents might also be beneficial.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "objective is null: the authors state the deficiency and that correcting it 'might also be beneficial', but no property goal is stated for this decision, and the 100-fold potency gain is an outcome, not a stated aim. Table 3 ('Optimization of the Phenol Series') did not survive the table reconstruction - it appears in the packet only as prose fragments and a caption - so no absolute ITC values, LE values or cell IC50 values are available for compounds 15-31 and the outcomes below are the fold-changes the prose states. The group-to-label mapping does NOT rest on order: each label is printed in parentheses immediately after its group, 'Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18)'.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "15",
+     "change_quote": "Optimization of Phenols Starting from Fragment 3. The binding mode of fragment 3 indicated that the methoxy ... group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "A failed attempt, kept deliberately: the authors report that this member gave no improvement.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "no improvement (3 -> 15; 'The chloro group showed no improvement')",
+       "note": "Table 3 did not reconstruct, so no absolute values are available."
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "16",
+     "change_quote": "Optimization of Phenols Starting from Fragment 3. The binding mode of fragment 3 indicated that the methoxy ... group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "20-fold improvement (3 -> 16; 'the ethyl group showed a 20-fold improvement')",
+       "note": "Table 3 did not reconstruct, so no absolute values are available."
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "17",
+     "change_quote": "replacement of the methoxy group by isopropyl as derived from affinities for compound 3 and compound 17",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "pair_basis explicit because the caption of Figure 11 names both compounds and the change in one clause; the change_quote is a verbatim sub-span of that caption, taken after the fold figure so that no outcome language sits in it.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "790",
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "110-fold (Figure 11 caption) / 'approximately 100-fold more potent' (text) for 3 -> 17",
+       "note": "value_before 790 is in μM, from 'Compound 3 has an affinity of 790 μM'. No value for 17 is available because Table 3 did not reconstruct; it has deliberately not been back-calculated from the fold-change."
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "18",
+     "change_quote": "Optimization of Phenols Starting from Fragment 3. The binding mode of fragment 3 indicated that the methoxy ... group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "mechanism_quote": "The superior filling of the proximal lipophilic pocket was confirmed by crystallography on compound 18 (data not shown).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "group could be replaced by substituents which filled the proximal lipophilic pocket. Chloro (15), ethyl (16), isopropyl (17), and tert-butyl (18) analogues were initially synthesized (Table 3).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": "790",
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "approximately 100-fold more potent (3 -> 18, shared with 3 -> 17: 'The best groups were tert-butyl and isopropyl, which were approximately 100-fold more potent')",
+       "note": "value_before 790 is in μM. The authors confirmed the pocket-filling hypothesis crystallographically on this compound."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep5",
+   "objective": {
+    "text": "Find out whether a phenol carrying its hydroxyl in the position the natural product uses would have superior affinity.",
+    "quote": "Radicicol (Figure 1) is a resorcinol and contains an additional OH group at the 2-position compared with 4-OH substituted compounds. Given that this 2-OH group in radicicol forms a direct hydrogen bond to Asp93, we were interested to see whether a phenol based on this substitution pattern would have superior affinity."
+   },
+   "hypothesis": {
+    "text": "The natural product's hydroxyl at that ring position makes a direct hydrogen bond to Asp93, which the authors took as a reason a phenol with the same placement might bind more strongly.",
+    "quote": "Radicicol (Figure 1) is a resorcinol and contains an additional OH group at the 2-position compared with 4-OH substituted compounds. Given that this 2-OH group in radicicol forms a direct hydrogen bond to Asp93, we were interested to see whether a phenol based on this substitution pattern would have superior affinity.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "No directed pair can be recorded. The authors compare 19 and 20 only with 'the corresponding 4-OH substituted compounds', which they never name by number, so no parent exists in compound_labels for either; rule 4e's fourth row applies (a stated objective with no established parent). The episode's result, 'Compounds 19 and 20 were prepared, but these were about 10-fold less potent than the corresponding 4-OH substituted compounds', is a negative one and is preserved here rather than attached to an invented pair. Two conversions are lost this way (19 and 20).",
+   "note": "The hypothesis and the objective rest on the same sentence; distinct_from_above is true because the objective states the property question and the hypothesis states the interaction the authors expected to be responsible, but a second reader could reasonably record only one level here.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_52902__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Modelling placed a tertiary amide at this position toward the side chain of Lys58, and the authors' first design idea was that it could form a hydrogen bond with the amine of that side chain.",
+    "quote": "The design therefore focused on tertiary amides, and modeling indicated that they would be directed toward the side chain of Lys58 which is well-defined in the electron density (Lys58 is visible in the upper-left-hand side of Figure 5a and Figure 5b). ... The first design idea was to form a hydrogen bond with the amine on Lys58.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the amide substituents while keeping the amide tertiary, which the authors say is what stabilises the twisted carbonyl-to-ring torsion, and aim them at the Lys58 side chain.",
+    "quote": "The torsion between the carbonyl and phenyl ring is highly twisted ... the torsion is stabilized by the tertiary nature of the amide. ... The design therefore focused on tertiary amides, and modeling indicated that they would be directed toward the side chain of Lys58 which is well-defined in the electron density (Lys58 is visible in the upper-left-hand side of Figure 5a and Figure 5b).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "objective is null: the paper states the interaction to be formed but no property goal for this iteration; the 50-fold affinity gain is reported as the outcome. The authors say 21, 22 and 23 are 'representative of a small number of compounds that test this idea', so the set recorded here is the set the paper names, not the set it made.",
+   "pair_changes": [
+    {
+     "before": "18",
+     "after": "21",
+     "change_quote": "The next synthetic iteration investigated a selection of amides to replace the diethylamide in compound 18. ... Compounds 21, 22, and 23 are representative of a small number of compounds that test this idea",
+     "mechanism_quote": "Figure 9a shows the crystal structure of 21 and confirms the formation of a good hydrogen bond between the morpholine oxygen and Lys58.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The first design idea was to form a hydrogen bond with the amine on Lys58. ... Compounds 21, 22, and 23 are representative of a small number of compounds that test this idea",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "an affinity improvement of about 50-fold (shared by 21, 22 and 23; 'with compound 21 being the best and most ligand efficient')",
+       "note": "Table 3 did not reconstruct, so no absolute values are available for any of 21-23."
+      }
+     ]
+    },
+    {
+     "before": "18",
+     "after": "22",
+     "change_quote": "The next synthetic iteration investigated a selection of amides to replace the diethylamide in compound 18. ... Compounds 21, 22, and 23 are representative of a small number of compounds that test this idea",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The first design idea was to form a hydrogen bond with the amine on Lys58. ... Compounds 21, 22, and 23 are representative of a small number of compounds that test this idea",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The paper gives no individual structure or value for 22; it is named only as one of the representative compounds that test the idea, and Table 3 did not reconstruct.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "an affinity improvement of about 50-fold (stated for 21, 22 and 23 together)"
+      }
+     ]
+    },
+    {
+     "before": "18",
+     "after": "23",
+     "change_quote": "The next synthetic iteration investigated a selection of amides to replace the diethylamide in compound 18. ... Compounds 21, 22, and 23 are representative of a small number of compounds that test this idea",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The first design idea was to form a hydrogen bond with the amine on Lys58. ... Compounds 21, 22, and 23 are representative of a small number of compounds that test this idea",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The paper gives no individual structure or value for 23; it is named only as one of the representative compounds that test the idea, and Table 3 did not reconstruct.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "an affinity improvement of about 50-fold (stated for 21, 22 and 23 together)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep7",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The Lys58 side chain makes no specific contacts with the enzyme and the authors judged it a plausible candidate for displacement by a larger tertiary amide, which might then make good lipophilic interactions with the protein.",
+    "quote": "The second design idea centered on trying to displace the side chain of Lys58 with larger tertiary amides that might then form good lipophilic interactions with the protein. ... The lysine side chain itself forms no specific contacts with the enzyme and seemed a plausible candidate for displacement despite its relatively clear positioning in the electron density.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A separate episode from ep6 under rule 11: the paper itself presents these as 'The first design idea' and 'The second design idea', and they are opposite treatments of the same residue - form a hydrogen bond with Lys58, or push it out of the way. The pair 17 -> 28 is attached here rather than to the isopropyl episode because the Discussion ties that amide change to this reasoning.",
+   "pair_changes": [
+    {
+     "before": "18",
+     "after": "24",
+     "change_quote": "The next synthetic iteration investigated a selection of amides to replace the diethylamide in compound 18. ... Compounds 24, 25, and 26 are representative molecules",
+     "mechanism_quote": "Figure 9b shows the crystal structure of 24 where it can be seen that the side chain of Lys58 has indeed moved away and forms a salt bridge with Glu62. The space formerly occupied by Lys58 accommodates the phenyl ring of the isoindoline which forms good lipophilic contact with Ala55, Lys58, and Ile96.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The second design idea centered on trying to displace the side chain of Lys58 with larger tertiary amides that might then form good lipophilic interactions with the protein. ... Compounds 24, 25, and 26 are representative molecules",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "an affinity improvement of several-hundred-fold (18 -> 24)",
+       "note": "Table 3 did not reconstruct, so no absolute values are available."
+      }
+     ]
+    },
+    {
+     "before": "18",
+     "after": "25",
+     "change_quote": "The next synthetic iteration investigated a selection of amides to replace the diethylamide in compound 18. ... Compounds 24, 25, and 26 are representative molecules",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The second design idea centered on trying to displace the side chain of Lys58 with larger tertiary amides that might then form good lipophilic interactions with the protein. ... Compounds 24, 25, and 26 are representative molecules",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "No individual structure or value is given for 25; it is named only as one of the representative molecules, and Table 3 did not reconstruct. No outcome is recorded.",
+     "outcomes": []
+    },
+    {
+     "before": "18",
+     "after": "26",
+     "change_quote": "The next synthetic iteration investigated a selection of amides to replace the diethylamide in compound 18. ... Compounds 24, 25, and 26 are representative molecules",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The second design idea centered on trying to displace the side chain of Lys58 with larger tertiary amides that might then form good lipophilic interactions with the protein. ... Compounds 24, 25, and 26 are representative molecules",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "No individual structure or value is given for 26; it is named only as one of the representative molecules, and Table 3 did not reconstruct. No outcome is recorded.",
+     "outcomes": []
+    },
+    {
+     "before": "17",
+     "after": "28",
+     "change_quote": "replacement of the diethylamide with the isoindoline amide as derived from affinities for compound 17 and compound 28",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "the second modification (diethylamide to isoindolamide) was the least “efficient” with a net increase of four heavy atoms and was driven by improved lipophilic contact with the enzyme as a result of the conformational movement of Lys58.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The Figure 11 caption names both compounds and the change; the Discussion ties that change to this episode's reasoning ('driven by improved lipophilic contact with the enzyme as a result of the conformational movement of Lys58'). The change_quote is a verbatim sub-span of the caption taken after the fold figure.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "100-fold (Figure 11 caption, 17 -> 28)",
+       "note": "Table 3 did not reconstruct, so no absolute values are available."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep8",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "unclear",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "Recorded as an episode with no reasoning level and no pair. The paper states only that 'The best amides from the previous synthesis iteration were then combined with the isopropyl group', which under rule 3b names no chemistry that stands on its own - it carries over what had already worked - so objective, hypothesis and strategy are all null. No pair is directed either: the paper never says which amide produced 27, which produced 28 and which produced 29. Later sentences identify 27 as 'The morpholine compound' and the Figure 11 caption identifies 28 as the isoindoline, which would imply 21 -> 27 and 24 -> 28, but that mapping is our inference and not a statement of the authors, so it is left out. The one pair the paper does state across this change, 17 -> 28, is recorded in ep7 on the Figure 11 caption. Three conversions (27, 28, 29 from their amide parents) are lost here.",
+   "note": "The only property statement attached to this change is an outcome, 'The change to the isopropyl group also reduced the lipophilicity by about 0.5 unit', and a measured result is not a design requirement (rule 1c).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_52902__ep9",
+   "objective": {
+    "text": "Achieve a large increase in affinity and ligand efficiency.",
+    "quote": "These interactions are common to all known active site inhibitors of Hsp90, and we reasoned that this would yield a large increase in affinity and ligand efficiency."
+   },
+   "hypothesis": {
+    "text": "An additional hydrogen-bond donor on the phenol ring, at the position the natural product radicicol uses, should allow a direct hydrogen bond to Asp93 and a further water-mediated hydrogen bond - interactions the authors state are common to all known active-site inhibitors of Hsp90.",
+    "quote": "Superimposition of the structure on the yeast Hsp90 complex with the natural product, radicicol46 (Figure 5b) indicated that conversion of the phenol to the corresponding resorcinol would allow the formation of a direct hydrogen bond to Asp93 and an additional water-mediated hydrogen bond.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The hypothesis was stated early, on the fragment 3 complex, and acted on last ('The final change was to convert the best phenols into resorcinols'); the two are recorded as one episode because the authors present the late change as executing the early reasoning. strategy is null because the authors' statement of it only restates the hypothesis. Note that ep5 is the same structural idea tested on a different substitution pattern and it failed there, which the authors report.",
+   "pair_changes": [
+    {
+     "before": "27",
+     "after": "30",
+     "change_quote": "The morpholine compound 30 is 40-fold more potent than the corresponding 4-OH compound 27 and has an improved cell activity of 140 nM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The final change was to convert the best phenols into resorcinols driven by the similarity of the binding mode of our compounds to the natural product radicicol (Figure 5b).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "40-fold more potent (27 -> 30)",
+       "note": "Table 3 did not reconstruct, so no absolute affinities are available."
+      },
+      {
+       "endpoint": "HCT116 cell proliferation IC50",
+       "value_before": null,
+       "value_after": "140",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors call it 'an improved cell activity of 140 nM' but give no value for 27, so the direction is theirs and not read off two numbers."
+      }
+     ]
+    },
+    {
+     "before": "28",
+     "after": "31",
+     "change_quote": "the introduction of the 2-OH group as derived from affinities for compound 28 and compound 31",
+     "mechanism_quote": "Figure 9c gives the binding mode of compound 31 in Hsp90, and as anticipated, the additional hydroxyl group forms good hydrogen bonds with Asp93 and a mediating water molecule.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The final change was to convert the best phenols into resorcinols driven by the similarity of the binding mode of our compounds to the natural product radicicol (Figure 5b).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The change_quote is a verbatim sub-span of the Figure 11 caption, taken after the fold figure so no outcome language sits in it.",
+     "outcomes": [
+      {
+       "endpoint": "Hsp90 affinity (ITC Kd)",
+       "value_before": null,
+       "value_after": "0.54",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "fold_change": "130-fold (Figure 11 caption, 28 -> 31)",
+       "note": "after value from the Discussion, 'the resorcinol lead compound 31 (0.54 nM)'. No value for 28 is available because Table 3 did not reconstruct."
+      },
+      {
+       "endpoint": "HCT116 cell proliferation IC50",
+       "value_before": null,
+       "value_after": "31",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "'good cell activity (31 nM)'; no value for 28, so this is a single reading, not a comparison."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52902__ep10",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Two fragments were observed bound to Hsp90 at the same time in a cosoak, with the same binding modes they showed individually, and one of them occupies a region that a protein side chain fills in the other's complex.",
+    "quote": "Figure 6b shows the result of an experiment where compounds 2 and 4 were cosoaked into Hsp90 that resulted in both compounds being observed to bind at the same time. The fragment binding modes in the individual fragment complexes are identical to the binding modes observed in the cosoak.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Join two fragments that were shown to bind simultaneously at adjacent subsites into a single molecule.",
+    "quote": "A valid design approach would be to attempt to link together fragments 2 and 4, but the rest of this paper focuses on a fragment growth strategy starting from either compound 1 or compound 3.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "A design the authors state as valid but did not pursue in this paper ('but the rest of this paper focuses on a fragment growth strategy starting from either compound 1 or compound 3'), so synthesis_status is proposed and there is no product. Independently, neither of the two fragments concerned (the paper's compounds 2 and 4) is in compound_labels, so even a made product could not have been recorded as a pair.",
+   "note": "objective is null: the authors call fragment linking 'A valid design approach' without stating the property it was meant to improve.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "Astex fragment-to-lead paper on Hsp90 with two independent series, so the submission has ten episodes; the authors state their reasoning unusually explicitly and label two of the decisions 'The first design idea' and 'The second design idea' themselves. Two things limited the extraction. (1) Only Table 1 survived the packet's table reconstruction. Table 2 ('Further SAR around the Upper Phenyl Ring of the Aminopyrimidines') and Table 3 ('Optimization of the Phenol Series') appear in the packet only as captions and as prose fragments mis-split into table rows, so every absolute ITC, LE and cell IC50 value for compounds 10-31 is missing and those outcomes are recorded as the fold-changes the prose states. tables_original holds only Table 1 as well, so there was no better version to consult. (2) Compounds 2 and 4 are discussed at length in the Results but are not in compound_labels, and compounds 11 and 13 are in compound_labels but never appear in paper_text. QUOTES: line-break hyphenation in paper_text has been rejoined in quote fields (for example 'ana-' + 'logue' -> 'analogue') and newlines replaced by single spaces; no characters were otherwise changed, added or corrected. The packet still carries one unrepaired control byte where a degree sign was lost, in '(61<ctrl> in compound 18)', and spans containing it were deliberately avoided rather than quoted with a silent repair."
+}

@@ -1,0 +1,933 @@
+{
+ "paper": "doc_72175",
+ "episodes": [
+  {
+   "episode_id": "doc_72175__ep0",
+   "objective": {
+    "text": "Make analogues of the principal neurosteroid that dissolve better in water than it does.",
+    "quote": "In our search for new analogues of allopreganolone, we prepared a number of 5α-pregnane derivatives designed to exert a higher solubility in water than the principal neurosteroid 1a."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [],
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "No pair can be recorded for this objective at all. compound_labels holds neither 1a (allopregnanolone) nor 1b (pregnanolone), the two parent neurosteroids this entire paper is an analogue series of, and compound_labels_mined does not recover them either. Every comparison the authors draw against a parent is therefore unrecordable under rule 6. On top of that, no solubility measurement is reported for any compound in the paper: log P and predicted water solubility were computed and put in Tables S2 and S3 of the Supporting Information, which is not in the packet, so even the endpoint the objective names is absent. The paper's own retrospective verdict on it is a weak correlation: 'The variance of flunitrazepam binding showed a slight correlation with predicted water solubility (average r2 ~0.4 ...)'.",
+   "note": "Recorded because it is the programme objective stated in the Introduction, in the authors' own words, and it is the reason the polar C-ring analogues exist. It is a stated intention, not a result read backwards."
+  },
+  {
+   "episode_id": "doc_72175__ep1",
+   "objective": {
+    "text": "Work out what the receptor requires structurally at the C-ring edge of this steroid - which positions tolerate a polar group and which do not.",
+    "quote": "These analogues were designed to study the structural requirements of the corresponding GABAA receptor."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "44",
+     "after": "12",
+     "change_quote": "Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The introduction of polar groups in the equatorial 12β- position of the 5α-neurosteroid series decreased the activity even more than those in the 12α-position and those in position 11β. Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      2
+     ],
+     "order_corroboration": "Counted both sides and they DO NOT balance: three 12-substituted compounds (12, 24, 19) against two 11-counterparts (44, 48). The two that close are fixed by the substituent names the sentence itself carries, not by order - 12 is the 12-hydroxy and 44 the 11-hydroxy; 24 is the 12-amino and 48 the 11-amino. The acetamido member, 19, has NO counterpart: the paper contains no 11-acetamido analogue (the Scheme 1 route to the 12-acetamino compound has no 11 equivalent), so it is the member dropped, and it is dropped because its partner does not exist rather than to close the list.",
+     "ambiguous": true,
+     "alternative": "If the list is read as balanced, the acetamido compound 19 would have to take one of 44 or 48 as its counterpart, which would shift this pair; the reading here is that 19 simply has no 11-substituted partner in the paper.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "32 ± 7",
+       "value_after": "173 ± 38",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "117 ± 9",
+       "value_after": "28 ± 15",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "A positional comparison between two ring positions carrying the same hydroxy group; there is no design progression between them, so direction_basis is undirected_comparison and before/after follow the sentence's own framing ('less active than their 11-counterparts'). DROPPED MEMBER (rule 8c): the counts are 3 against 2 and do not balance; the member dropped is 19, the 12-acetamido compound, and it is dropped because the paper contains no 11-acetamido analogue for it to pair with - not to make the list close."
+    },
+    {
+     "before": "48",
+     "after": "24",
+     "change_quote": "Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The introduction of polar groups in the equatorial 12β- position of the 5α-neurosteroid series decreased the activity even more than those in the 12α-position and those in position 11β. Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      2
+     ],
+     "order_corroboration": "Counted both sides and they DO NOT balance: three 12-substituted compounds (12, 24, 19) against two 11-counterparts (44, 48). The two that close are fixed by the substituent names the sentence itself carries, not by order - 12 is the 12-hydroxy and 44 the 11-hydroxy; 24 is the 12-amino and 48 the 11-amino. The acetamido member, 19, has NO counterpart: the paper contains no 11-acetamido analogue (the Scheme 1 route to the 12-acetamino compound has no 11 equivalent), so it is the member dropped, and it is dropped because its partner does not exist rather than to close the list.",
+     "ambiguous": true,
+     "alternative": "If the list is read as balanced, the acetamido compound 19 would have to take one of 44 or 48 as its counterpart, which would shift this pair; the reading here is that 19 simply has no 11-substituted partner in the paper.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "5.9 ± 2.8",
+       "value_after": ">300",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "140 ± 33",
+       "value_after": "0",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "A positional comparison between two ring positions carrying the same amino group; there is no design progression between them, so direction_basis is undirected_comparison and before/after follow the sentence's own framing ('less active than their 11-counterparts'). DROPPED MEMBER (rule 8c): the counts are 3 against 2 and do not balance; the member dropped is 19, the 12-acetamido compound, and it is dropped because the paper contains no 11-acetamido analogue for it to pair with - not to make the list close."
+    },
+    {
+     "before": "12",
+     "after": "15",
+     "change_quote": "Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The introduction of polar groups in the equatorial 12β- position of the 5α-neurosteroid series decreased the activity even more than those in the 12α-position and those in position 11β. Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "173 ± 38",
+       "value_after": "46 ± 3",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "28 ± 15",
+       "value_after": "60 ± 4",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "Both compounds and the comparison are named in one clause ('the 12-hydroxy derivative 15 was more active than the corresponding 12-hydroxy 12 and 11-hydroxy 39 derivatives'); the two references pair with the same compound, so nothing rests on order."
+    },
+    {
+     "before": "39",
+     "after": "15",
+     "change_quote": "Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The introduction of polar groups in the equatorial 12β- position of the 5α-neurosteroid series decreased the activity even more than those in the 12α-position and those in position 11β. Thus, 12β-hydroxy, amino, and acetamido derivatives 12, 24, and 19 were less active than their 11β-counterparts analogues 44 and 48, while the 12α-hydroxy derivative 15 was more active than the corresponding 12β-hydroxy 12 and 11α- hydroxy 39 derivatives.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": ">300",
+       "value_after": "46 ± 3",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "28 ± 24",
+       "value_after": "60 ± 4",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "Both compounds and the comparison are named in one clause ('the 12-hydroxy derivative 15 was more active than the corresponding 12-hydroxy 12 and 11-hydroxy 39 derivatives'); the two references pair with the same compound, so nothing rests on order."
+    },
+    {
+     "before": "39",
+     "after": "44",
+     "change_quote": "That is the case of the isomeric pairs 39 and 44 or isomeric pairs 24 and 48, which show activities diﬀering by more than 1 order of magnitude.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "A similar study of the eﬀect of C ring substituents upon the activity of neurosteroid analogues is the subject of this paper, which also takes into account earlier results published by other authors.23−26",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": ">300",
+       "value_after": "32 ± 7",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "28 ± 24",
+       "value_after": "117 ± 9",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The authors call 39 and 44 an 'isomeric pair' and use it as evidence AGAINST a purely lipophilicity-driven explanation: the two are near-identical in calculated log P yet differ in activity by more than an order of magnitude."
+    },
+    {
+     "before": "3, alphaxalone",
+     "after": "34",
+     "change_quote": "The presence of an 11-oxo group had a little eﬀect on the ﬂunitrazepam binding activity in the 5α-series (see alphaxolone, compound 3), but it caused a 80-fold decrease (relative to 1b) in the activity of its 5β-analogue 34.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "A similar study of the eﬀect of C ring substituents upon the activity of neurosteroid analogues is the subject of this paper, which also takes into account earlier results published by other authors.23−26",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "4.6 ± 1.6",
+       "value_after": "94 ± 25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "92 ± 11",
+       "value_after": "42 ± 12",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "A ring-fusion stereochemistry comparison: 34 is named in the sentence as 'its 5-analogue'. The paper spells this compound's trivial name two ways - 'alphaxalone' in the Introduction and Figure 1, 'alphaxolone' in the SAR discussion - and compound_labels carries the first spelling inside the combined entry '3, alphaxalone'; the fold figure the authors give (80-fold decrease) is quoted against 1b, not against compound 3, so it is not recorded here."
+    },
+    {
+     "before": "48",
+     "after": "59",
+     "change_quote": "There are some exceptions to this trend, as evidenced by compounds such as 48, which although having a polar 11β-amino substitution showed similar potency and eﬃciency compared to other more hydrophobic derivatives, like its isosteric 11β-methyl analogue 59.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "A similar study of the eﬀect of C ring substituents upon the activity of neurosteroid analogues is the subject of this paper, which also takes into account earlier results published by other authors.23−26",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "5.9 ± 2.8",
+       "value_after": "8 ± 5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "140 ± 33",
+       "value_after": "97 ± 41",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The authors present this pair as the exception to their own trend: a polar amino substituent performs like its non-polar isosteric methyl analogue, which is what keeps the conclusion hedged."
+    },
+    {
+     "before": "3, alphaxalone",
+     "after": "56",
+     "change_quote": "leno analogue of allopregnanolone 56, which could be considered as an isostere of alphaxolone, was the most active among the 5α-series.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "A similar study of the eﬀect of C ring substituents upon the activity of neurosteroid analogues is the subject of this paper, which also takes into account earlier results published by other authors.23−26",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "representation_variant",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "4.6 ± 1.6",
+       "value_after": "1.2 ± 0.7",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "92 ± 11",
+       "value_after": "102 ± 22",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The authors relate 56 to alphaxalone as an isostere ('which could be considered as an isostere of alphaxolone'), which is a statement about equivalence rather than a design progression; relationship_type is representation_variant for that reason. The sentence names 56 and the trivial name but not the number 3, and the trivial name is spelled differently here than in compound_labels."
+    },
+    {
+     "before": "13",
+     "after": "49",
+     "change_quote": "Another type of allopregnanolone with a polar functionality below the C-ring was obtained from oleﬁn 13 (Scheme 1). Epoxidation of this compound with a peroxy acid yielded 11α,12α-epoxide 49 only.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Another type of allopregnanolone with a polar functionality below the C-ring was obtained from oleﬁn 13 (Scheme 1). Epoxidation of this compound with a peroxy acid yielded 11α,12α-epoxide 49 only.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "7.4 ± 3.5",
+       "value_after": ">300",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "67 ± 27",
+       "value_after": "9 ± 12",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The one pair on this paper where the stated purpose, the parent and the product are all in the same two sentences: a polar function was wanted below the C ring, and the olefin 13 was the thing converted. Also a synthetic step, but the purpose clause is the authors' own."
+    }
+   ],
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "no_change_reason": "Pairs lost to missing labels, all of them stated by the authors: 1a->44 and 1a->48 ('Incorporation of an 11-OH or -NH2 group into the structure of 1a led to compounds (44 and 48, respectively)'), 1a->47 and 1a->39 and 1a->49 ('Inversely, introduction of an 11-OH or -NH2 substituent or an epoxy group into the structure of the 5-steroids led to compounds with much lower (47, 175-fold less active than 1a) or null activity (39, 49)'), 1b->28, 1b->31, 1b->34, 1b->57, 1b->38, and 1a->4. compound_labels holds neither 1a (allopregnanolone) nor 1b (pregnanolone), the two parent neurosteroids this entire paper is an analogue series of, and compound_labels_mined does not recover them either. Every comparison the authors draw against a parent is therefore unrecordable under rule 6. That is at least ten determined, explicitly stated pairs, which is more than this submission records in total for the paper.",
+   "note": "The objective is stated in the abstract as the purpose of the whole series. objective_met is null on every outcome here: the objective is knowledge about the receptor, not a directional improvement, so whether an analogue got more or less active does not answer it. The hypothesis the paper ends with (polarity at the C11-C12 edge is what matters, not specific contacts) is drawn from these results afterwards and is recorded in episode 5, not here."
+  },
+  {
+   "episode_id": "doc_72175__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The two ring-fusion stereoisomer families bind at different sites on the receptor, and those sites differ in how much polarity they will tolerate at the C-ring edge - so adding a non-polar group alongside the polar one may restore activity in one family and not the other.",
+    "quote": "The diﬀerent behavior of these 5α- and 5β-analogues is in agreement with the evidence for diﬀerent binding sites for 5α- and 5β-neurosteroids at the GABAA receptor2,11 and implies diﬀerent tolerance for polar C-ring substituents at each site.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "31",
+     "after": "37",
+     "change_quote": "this sense, the incorporation of a nonpolar 11α-acetylenic or phenylacetylenic group in addition to the 11β-OH group recovered the activity of the 5β-compounds (compounds 37 and 38 vs 31) but left it unchanged for the 5α-analogue (compound 45 vs 44).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The diﬀerent behavior of these 5α- and 5β-analogues is in agreement with the evidence for diﬀerent binding sites for 5α- and 5β-neurosteroids at the GABAA receptor2,11 and implies diﬀerent tolerance for polar C-ring substituents at each site.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": ">300",
+       "value_after": "14 ± 10",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "25 ± 4",
+       "value_after": "91 ± 23",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The sentence pairs 37 and 38 against 31, and 45 against 44, with 'vs' in each case, so the pairing itself is explicit. Which of 37 and 38 carries the acetylenic and which the phenylacetylenic group is settled separately and independently of order: the paper later calls 38 'the 11-phenylethynyl-11-hydroxyl derivative'. The contrast between the 5-series (activity recovered) and the 5-series (unchanged) is the point of the pair set and is kept."
+    },
+    {
+     "before": "31",
+     "after": "38",
+     "change_quote": "this sense, the incorporation of a nonpolar 11α-acetylenic or phenylacetylenic group in addition to the 11β-OH group recovered the activity of the 5β-compounds (compounds 37 and 38 vs 31) but left it unchanged for the 5α-analogue (compound 45 vs 44).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The diﬀerent behavior of these 5α- and 5β-analogues is in agreement with the evidence for diﬀerent binding sites for 5α- and 5β-neurosteroids at the GABAA receptor2,11 and implies diﬀerent tolerance for polar C-ring substituents at each site.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": ">300",
+       "value_after": "1.2 ± 0.7",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "25 ± 4",
+       "value_after": "116 ± 20",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The sentence pairs 37 and 38 against 31, and 45 against 44, with 'vs' in each case, so the pairing itself is explicit. Which of 37 and 38 carries the acetylenic and which the phenylacetylenic group is settled separately and independently of order: the paper later calls 38 'the 11-phenylethynyl-11-hydroxyl derivative'. The contrast between the 5-series (activity recovered) and the 5-series (unchanged) is the point of the pair set and is kept."
+    },
+    {
+     "before": "44",
+     "after": "45",
+     "change_quote": "this sense, the incorporation of a nonpolar 11α-acetylenic or phenylacetylenic group in addition to the 11β-OH group recovered the activity of the 5β-compounds (compounds 37 and 38 vs 31) but left it unchanged for the 5α-analogue (compound 45 vs 44).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The diﬀerent behavior of these 5α- and 5β-analogues is in agreement with the evidence for diﬀerent binding sites for 5α- and 5β-neurosteroids at the GABAA receptor2,11 and implies diﬀerent tolerance for polar C-ring substituents at each site.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "32 ± 7",
+       "value_after": "32.0 ± 16.0",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "117 ± 9",
+       "value_after": "87 ± 7",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "The sentence pairs 37 and 38 against 31, and 45 against 44, with 'vs' in each case, so the pairing itself is explicit. Which of 37 and 38 carries the acetylenic and which the phenylacetylenic group is settled separately and independently of order: the paper later calls 38 'the 11-phenylethynyl-11-hydroxyl derivative'. The contrast between the 5-series (activity recovered) and the 5-series (unchanged) is the point of the pair set and is kept."
+    }
+   ],
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "no_change_reason": "Not an empty episode - three pairs are recorded. Noted here instead: the anchor the authors use for 'recovered the activity' is the parent neurosteroid 1b, which is not in compound_labels, so the recovery is recorded only as the 31->37 and 31->38 numbers and not against the parent.",
+   "note": "objective is left NULL deliberately. The authors nowhere say they set out to compensate polarity with a lipophilic group; the compensation is read off the results afterwards ('In this sense, the incorporation ... recovered the activity'), and the two-binding-site reading is cited to earlier work (references 2 and 11) rather than advanced as a prior aim. Writing an objective here would be exactly the retrospective rationalisation the leading rule forbids. The hypothesis is recorded at the strength the paper gives it ('is in agreement with ... and implies')."
+  },
+  {
+   "episode_id": "doc_72175__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "An auxiliary pocket has been proposed at the binding site of this stereoisomer family, able to accommodate a small lipophilic or an aryl-alkynyl group at the 3-position, which predicts that adding one there should be tolerated.",
+    "quote": "Interestingly, the presence of an additional 3β-acetylene or phenylacetylene substituent in the 5β-compounds led to a decrease of activity (32 and 33 vs 37 and 38). This is in contrast with the proposed existence of an auxiliary binding pocket in the 5β-neurosteroid binding site, which could allocate small lipophilic as well as phenylacetylenic 3β-substituents present in several analogues that have shown a high inhibitory activity in TBPS binding assays.46,47",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "37",
+     "after": "32",
+     "change_quote": "Interestingly, the presence of an additional 3β-acetylene or phenylacetylene substituent in the 5β-compounds led to a decrease of activity (32 and 33 vs 37 and 38). This is in contrast with the proposed existence of an auxiliary binding pocket in the 5β-neurosteroid binding site, which could allocate small lipophilic as well as phenylacetylenic 3β-substituents present in several analogues that have shown a high inhibitory activity in TBPS binding assays.46,47",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Interestingly, the presence of an additional 3β-acetylene or phenylacetylene substituent in the 5β-compounds led to a decrease of activity (32 and 33 vs 37 and 38). This is in contrast with the proposed existence of an auxiliary binding pocket in the 5β-neurosteroid binding site, which could allocate small lipophilic as well as phenylacetylenic 3β-substituents present in several analogues that have shown a high inhibitory activity in TBPS binding assays.46,47",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Two compounds against two, counted and balanced. Corroborated independently of order by the substituent the paper attaches to each: 38 is named in the preceding paragraph as the phenylethynyl-hydroxyl derivative, and 33 is the member of the 31-33 set made with the phenyl Grignard reagent (Scheme 3, condition (g), 'HCCMgBr or C6H5CCMgBr'), so 33 pairs with 38 and 32 with 37.",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "14 ± 10",
+       "value_after": "75 ± 55",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "91 ± 23",
+       "value_after": "61 ± 22",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "A pair that contradicts the hypothesis it tests, which is why it is worth recording: the auxiliary pocket proposed in the earlier literature predicts that this substituent should be accommodated, and activity fell instead."
+    },
+    {
+     "before": "38",
+     "after": "33",
+     "change_quote": "Interestingly, the presence of an additional 3β-acetylene or phenylacetylene substituent in the 5β-compounds led to a decrease of activity (32 and 33 vs 37 and 38). This is in contrast with the proposed existence of an auxiliary binding pocket in the 5β-neurosteroid binding site, which could allocate small lipophilic as well as phenylacetylenic 3β-substituents present in several analogues that have shown a high inhibitory activity in TBPS binding assays.46,47",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Interestingly, the presence of an additional 3β-acetylene or phenylacetylene substituent in the 5β-compounds led to a decrease of activity (32 and 33 vs 37 and 38). This is in contrast with the proposed existence of an auxiliary binding pocket in the 5β-neurosteroid binding site, which could allocate small lipophilic as well as phenylacetylenic 3β-substituents present in several analogues that have shown a high inhibitory activity in TBPS binding assays.46,47",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Two compounds against two, counted and balanced. Corroborated independently of order by the substituent the paper attaches to each: 38 is named in the preceding paragraph as the phenylethynyl-hydroxyl derivative, and 33 is the member of the 31-33 set made with the phenyl Grignard reagent (Scheme 3, condition (g), 'HCCMgBr or C6H5CCMgBr'), so 33 pairs with 38 and 32 with 37.",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "1.2 ± 0.7",
+       "value_after": ">100",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "116 ± 20",
+       "value_after": "0",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "A pair that contradicts the hypothesis it tests, which is why it is worth recording: the auxiliary pocket proposed in the earlier literature predicts that this substituent should be accommodated, and activity fell instead."
+    }
+   ],
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "note": "The hypothesis belongs to other authors (references 46 and 47) and this paper's result CONTRADICTS it: 'This is in contrast with the proposed existence of an auxiliary binding pocket'. Recorded as prior_knowledge_applied with the contradiction left in the outcomes, because a refuted prediction is the most informative kind of record here. source_remove stays firsthand: the compounds and the measurement are this paper's, only the prediction is borrowed, and the hypothesis text marks whose it is (rule 9g)."
+  },
+  {
+   "episode_id": "doc_72175__ep4",
+   "objective": {
+    "text": "Test non-polar C-ring analogues alongside the polar ones, as the counterpart of the polar series.",
+    "quote": "Contrary to the above analogues with polar functional groups in the C ring, some lipophilic analogues were prepared and tested too (see Scheme 5)."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [
+    {
+     "before": "56",
+     "after": "59",
+     "change_quote": "compounds 56−58. These were hydrogenated to aﬀord 11β-methylallopregnanolone and -pregnanolone derivatives 59 and 60, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Contrary to the above analogues with polar functional groups in the C ring, some lipophilic analogues were prepared and tested too (see Scheme 5).",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      2
+     ],
+     "order_corroboration": "Counted both sides and they DO NOT balance: three olefins (56, 57, 58) against two saturated products (59, 60). The two that close are fixed by the product names the sentence itself gives - 'allopregnanolone' is the 5-alpha series, so 59 comes from the 5-alpha olefin 56, and '-pregnanolone' the 5-beta series, so 60 comes from the 5-beta olefin 57. 58 is the dropped member: it is the ring-double-bond isomer of 56 and hydrogenating it would give the same saturated compound, so three starting materials map onto two products. That is a real property of the chemistry, not a list silently closed by discarding a member.",
+     "ambiguous": true,
+     "alternative": "If 58 rather than 56 is taken as the precursor of 59 - both would give the same saturated product - this pair becomes 58->59.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "1.2 ± 0.7",
+       "value_after": "8 ± 5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "102 ± 22",
+       "value_after": "97 ± 41",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "Both a synthesis step and a matched analogue comparison: the exocyclic olefin and the saturated compound differ at one position and both were assayed. Compound 59 is the one the authors later use as the non-polar isostere against 48 (episode 1). DROPPED MEMBER (rule 8c): the counts are 3 against 2 and do not balance; the member dropped is 58, the ring-double-bond isomer, and it is dropped because hydrogenating it gives the same saturated compound as hydrogenating 56, so three olefins genuinely map onto two products."
+    },
+    {
+     "before": "57",
+     "after": "60",
+     "change_quote": "compounds 56−58. These were hydrogenated to aﬀord 11β-methylallopregnanolone and -pregnanolone derivatives 59 and 60, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Contrary to the above analogues with polar functional groups in the C ring, some lipophilic analogues were prepared and tested too (see Scheme 5).",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      2
+     ],
+     "order_corroboration": "Counted both sides and they DO NOT balance: three olefins (56, 57, 58) against two saturated products (59, 60). The two that close are fixed by the product names the sentence itself gives - 'allopregnanolone' is the 5-alpha series, so 59 comes from the 5-alpha olefin 56, and '-pregnanolone' the 5-beta series, so 60 comes from the 5-beta olefin 57. 58 is the dropped member: it is the ring-double-bond isomer of 56 and hydrogenating it would give the same saturated compound, so three starting materials map onto two products. That is a real property of the chemistry, not a list silently closed by discarding a member.",
+     "ambiguous": true,
+     "alternative": "If 58 rather than 56 is taken as the precursor of 59 - both would give the same saturated product - this pair becomes 58->59.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "[3H]flunitrazepam binding EC50 in primary cultures of cortical neurons",
+       "value_before": "37.5 ± 0.05",
+       "value_after": "14 ± 12",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "EC50 (μM)",
+       "note": "Read from the reconstructed Table 1. Values given as '>100' or '>300' are censored bounds, not measurements, and are recorded as printed; observed_direction for a pair involving one of them follows the bound."
+      },
+      {
+       "endpoint": "E100uM, the effect of 100 uM compound as % of the maximum effect of allopregnanolone",
+       "value_before": "28 ± 14",
+       "value_after": "71 ± 23",
+       "units": "% of Emax of allopregnanolone",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "E100μM b",
+       "note": "Read from the reconstructed Table 1."
+      }
+     ],
+     "note": "Both a synthesis step and a matched analogue comparison: the exocyclic olefin and the saturated compound differ at one position and both were assayed. Compound 59 is the one the authors later use as the non-polar isostere against 48 (episode 1). DROPPED MEMBER (rule 8c): the counts are 3 against 2 and do not balance; the member dropped is 58, the ring-double-bond isomer, and it is dropped because hydrogenating it gives the same saturated compound as hydrogenating 56, so three olefins genuinely map onto two products."
+    }
+   ],
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "note": "A thin but real stated decision: 'Contrary to the above analogues with polar functional groups in the C ring, some lipophilic analogues were prepared and tested too.' No hypothesis is stated for it. The analogues it produced (56, 58, 59) are the ones the paper's final conclusion rests on, and 56 is the most active compound in its series."
+  },
+  {
+   "episode_id": "doc_72175__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "For the 5-alpha family, most of the activity differences can be explained by the hydrophobic and electrostatic properties at the C11-C12 ring edge rather than by the presence or absence of specific contacts with the receptor beyond the basic pharmacophore - a 3-hydroxyl and a 20-ketone; on that reading the complementary region of the receptor would be predominantly hydrophobic, tolerating polar substituents only at particular locations.",
+    "quote": "they seem to support the hypothesis that at least for the compounds of the 5α-series most of the changes on their activity can be explained in terms of the diﬀerent hydrophobic and electrostatic properties at the C11−C12 ring edge of the steroid system rather than the existence or absence of speciﬁc interactions with the receptor (other than the basic pharmacophore, i.e., a 3α-hydroxyl group and a 20-ketone",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Build a three-dimensional quantitative structure-activity model over the measured series and read the field contours off it.",
+    "quote": "A 3D-QSAR approach using the CoMFA and CoMSIA methodologies55−57 was devised to gain insight into the observed SAR relations.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "pair_changes": [],
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A modelling and re-analysis episode over compounds already made: it produces no pair of its own, and the compounds it rationalises are paired in episodes 1 to 4. The model covers only the 5-alpha series - it could not be fitted to the 5-beta compounds at all - over 15 compounds, which the authors themselves call preliminary for that reason.",
+   "note": "objective is null: the analysis was 'devised to gain insight into the observed SAR relations', i.e. after the compounds and their activities existed, so nothing here is a design intention. Every hedge is kept ('should be taken as preliminary', 'they seem to support', 'it could be postulated'), and so is the quantitative substance the model reports (q2 0.60 +/- 0.04, r2 0.87, two principal components, Table 2). The paper's own summary of the SAR, which says the same thing without the model, is: In summary, the structure−activity dependence of the compounds analyzed in the present study indicates that modiﬁcations at the C11−C12 C-ring edge of 5ξ-pregnano- lones, which do not imply large local changes of polarity, are relatively well tolerated by the GABAA neurosteroid receptor while introduction of polar groups at C11 or C12 is in general more detrimental for the activity. This negative eﬀect can be compensated in some cases by the introduction of additional lipophilic groups in the same region."
+  }
+ ],
+ "paper_note": "A steroid analogue series with an unusual shape for this corpus: the design decision is stated once, up front and in two parts (make the parent neurosteroid more water-soluble; find out what the receptor requires at the C ring), and then almost nothing in the Results is framed as an intention at all - the C-ring SAR is reported as observation and explained afterwards, first verbally and then with a 3D-QSAR model. Three of the six episodes here therefore carry a hypothesis with a NULL objective, which is the honest shape of the paper. LABELS - THE DOMINANT LOSS ON THIS PAPER: compound_labels contains neither 1a (allopregnanolone) nor 1b (pregnanolone), and compound_labels_mined does not recover them, although it does recover 17 synthetic intermediates. Those two compounds are the parents of the entire series and the comparator in almost every sentence of the SAR discussion. At least ten explicitly stated, fully determined pairs are lost with them (1a->44, 1a->48, 1a->47, 1a->39, 1a->49, 1a->4, 1b->28, 1b->31, 1b->34, 1b->57, plus 1b->38 which the authors highlight as their best 5-beta result). That is more pairs than this submission records in total, and the 16 pairs here are the leftovers: analogue-against-analogue comparisons the authors made in passing. LABELS: compound 3 is held as the combined entry '3, alphaxalone', and the paper spells the trivial name 'alphaxalone' in the Introduction but 'alphaxolone' throughout the SAR discussion, so a quote from the discussion matches neither the number nor the registered spelling; both pairs on it are anchored on the other side's label. PACKET: Table 1 survived WITH its values, which is why most outcomes here carry both numbers. Four of its entries are censored bounds ('>100', '>300') rather than measurements, recorded as printed. Table 2 (the QSAR statistics) also survived. The Supporting Information, which holds the log P and solubility tables the solubility objective would be judged on, is not in the packet. PACKET: all 7 ambiguous_molarity_mM flags are false positives - every one is a buffer component in the Experimental section (136 mM NaCl, 5.4 mM KCl, 1.2 mM CaCl2, 1.4 mM MgCl2, 1.0 mM NaH2PO4, 10 mM HEPES, 9 mM glucose) and the paper carries 19 intact micro signs, so rule 9c-bis does not apply anywhere."
+}

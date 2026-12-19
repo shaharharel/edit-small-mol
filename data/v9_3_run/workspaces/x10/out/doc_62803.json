@@ -1,0 +1,909 @@
+{
+ "paper": "doc_62803",
+ "episodes": [
+  {
+   "episode_id": "doc_62803__ep0",
+   "objective": {
+    "text": "Obtain an orally usable form of a bis-cationic antimalarial whose poor oral bioavailability currently restricts it to parenteral treatment of severe malaria, so that uncomplicated malaria could be treated on a large scale.",
+    "quote": "Currently, albitiazolium is undergoing phase II clinical trials to treat severe malaria by parenteral administration due to its poor oral bioavailability. Most of the infections by malaria parasites occur in tropical or subtropical countries where the medical care systems are not always available. Consequently, the way of administration of albitiazolium limits its therapeutic use to the treatment of severe malaria and highlights the need for an oral form to treat uncomplicated malaria on a large scale."
+   },
+   "hypothesis": {
+    "text": "The two cationic charges are what make these derivatives cross biological barriers, and especially the intestinal epithelium, with difficulty; the authors anticipated that temporarily masking those charges would give a lipophilic prodrug able to cross the intestinal epithelium by passive diffusion.",
+    "quote": "Owing to the presence of two cationic charges, bis-thiazolium derivatives have greater diﬃculty crossing biological barriers, especially the intestinal epithelium. Thus, we devoted our recent eﬀorts to the design of S-acyl prodrug approaches to temporally mask the cationic charges, and it was anticipated that the resulting lipophilic albitiazolium prodrugs would then be able to cross the intestinal epithelium by passive diﬀusion.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Open the thiazolium ring and trap the liberated thiol as a biolabile linkage that can be cleaved back to the parent drug, following the approach that had given orally bioavailable precursors of thiamine.",
+    "quote": "Brieﬂy, it consists of the thiazolium ringopening and concomitant trapping of the resulting thiol function as a disulﬁde linkage (Figure 1).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "No constraint is recorded. The closest candidate, 'The corresponding prodrugs are expected to revert back to the active bis-thiazolium salt through an enzymatic reduction of the disulfide bond', is an expectation about how the design works, not a condition the authors said had to be held while changing something else, and rule 1c warns against promoting it. basis is sar_only: the design rests on charge and lipophilicity arguments and on a precedent from the thiamine literature, with no structure of a target and no model of this series. The four promoieties are one decision, enumerated: 'The different promoieties were chosen to vary the steric and electronic environment in the vicinity of the biolabile linkage, as well as the relative lipophilicity of the resulting prodrugs.'",
+   "pair_changes": [
+    {
+     "before": "1, T3, SAR97276",
+     "after": "2a",
+     "change_quote": "diformamide 2a. According to general procedure A, the title compound (941 mg, 84%) was obtained, as a yellow oil, from 1 (1.18 g, 1.92 mmol), NaOH (4.8 mL), methyl thiosulfate (2.3 g, 7.68 mmol), and CHCl3 (10 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Lipophilic prodrugs of albitiazolium were obtained following a common route used for the synthesis of mixed disulﬁdes and based on the reaction of a Bünte salt (previously prepared from an alkyl halide and sodium thiosulfate) with a mercaptan. ... then addition of the sodium alkyl thiosulfate (Bünte salt) led to the desired disulﬁde prodrugs 2a−d in high yields. ... The diﬀerent promoieties were chosen to vary the steric and electronic environment in the vicinity of the biolabile linkage, as well as the relative lipophilicity of the resulting prodrugs.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "before is given as the full compound_labels entry '1, T3, SAR97276'; the paper itself prints it as 'compound 1' or 'albitiazolium'. The change (the methyl promoiety on the opened thiazolium) is named in the Experimental entry's own compound name and in its reagent list. pair_basis is stated_series, not explicit, because no single sentence names both labels - the product's label sits in the Experimental heading and compound 1 in the sentence after it.",
+     "outcomes": [
+      {
+       "endpoint": "In vivo P. vinckei ED50, oral",
+       "value_before": "13",
+       "value_after": "15",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "note": "The authors describe 15 mg/kg as 'close to that of the parent drug (1, ED50(po) = 13 mg/kg)' and call 2a 'the more active compound after oral administration' within the linear series; against the parent the oral dose did not fall, which is why objective_met is false on annotator judgement rather than author_stated. No individual in vitro IC50 is available for 2a because Table 1 did not reconstruct; the prose gives only 'the linear disulfide prodrugs 2a-c showed an IC50 lower than 10 nM'."
+      },
+      {
+       "endpoint": "clogP (Chemdraw)",
+       "value_before": null,
+       "value_after": "5.3",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No clogP is quoted in the prose for the parent drug (Table 1 did not reconstruct), so the direction is the authors' relative statement 'a relatively low clogP value (5.3)' within the prodrug series, not a two-number comparison. Treat as unusable for a delta."
+      }
+     ]
+    },
+    {
+     "before": "1, T3, SAR97276",
+     "after": "2b",
+     "change_quote": "diformamide 2b. According to general procedure A, the title compound (1.14 g, 94%) was obtained, as a yellow oil, from 1 (1.22 g, 2 mmol), NaOH (5 mL), ethyl thiosulfate (1.57 g, 9.6 mmol), and CHCl3 (10 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Lipophilic prodrugs of albitiazolium were obtained following a common route used for the synthesis of mixed disulﬁdes and based on the reaction of a Bünte salt (previously prepared from an alkyl halide and sodium thiosulfate) with a mercaptan. ... then addition of the sodium alkyl thiosulfate (Bünte salt) led to the desired disulﬁde prodrugs 2a−d in high yields. ... The diﬀerent promoieties were chosen to vary the steric and electronic environment in the vicinity of the biolabile linkage, as well as the relative lipophilicity of the resulting prodrugs.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "before is given as the full compound_labels entry '1, T3, SAR97276'; the paper itself prints it as 'compound 1' or 'albitiazolium'. The change (the ethyl promoiety on the opened thiazolium) is named in the Experimental entry's own compound name and in its reagent list. pair_basis is stated_series, not explicit, because no single sentence names both labels - the product's label sits in the Experimental heading and compound 1 in the sentence after it.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "2.2",
+       "value_after": "5.4",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors give 1's IC50 as 2.2 nM here and as 2.25 nM later in the same section; both are quoted as printed and neither is corrected. objective_met is null because the stated objective was oral bioavailability, not in vitro potency, and the prodrug scaffold is itself inactive, so a low IC50 only shows the prodrug reverted."
+      }
+     ]
+    },
+    {
+     "before": "1, T3, SAR97276",
+     "after": "2c",
+     "change_quote": "diformamide 2c. According to general procedure A, the title compound (1.8 g, 87%) was obtained, as a yellow oil, from 1 (2 g, 3.25 mmol), NaOH (8.5 mL), n-butyl thiosulfate (5.5 g, 19.5 mmol), and CHCl3 (15 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Lipophilic prodrugs of albitiazolium were obtained following a common route used for the synthesis of mixed disulﬁdes and based on the reaction of a Bünte salt (previously prepared from an alkyl halide and sodium thiosulfate) with a mercaptan. ... then addition of the sodium alkyl thiosulfate (Bünte salt) led to the desired disulﬁde prodrugs 2a−d in high yields. ... The diﬀerent promoieties were chosen to vary the steric and electronic environment in the vicinity of the biolabile linkage, as well as the relative lipophilicity of the resulting prodrugs.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "before is given as the full compound_labels entry '1, T3, SAR97276'; the paper itself prints it as 'compound 1' or 'albitiazolium'. The change (the n-propyl promoiety on the opened thiazolium) is named in the Experimental entry's own compound name and in its reagent list. pair_basis is stated_series, not explicit, because no single sentence names both labels - the product's label sits in the Experimental heading and compound 1 in the sentence after it. DEFECT IN THE PAPER: the prose calls 2c 'R1 = n-propyl' and its Experimental compound name reads '2-(propyldisulfanyl)', but the same Experimental entry says it was made from 'n-butyl thiosulfate'. The quote is given as printed and the discrepancy is not resolved here.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "2.2",
+       "value_after": "1.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors give 1's IC50 as 2.2 nM here and as 2.25 nM later in the same section; both are quoted as printed and neither is corrected. objective_met is null because the stated objective was oral bioavailability, not in vitro potency, and the prodrug scaffold is itself inactive, so a low IC50 only shows the prodrug reverted."
+      },
+      {
+       "endpoint": "clogP (Chemdraw)",
+       "value_before": null,
+       "value_after": "7.4",
+       "units": null,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "'The presence of the n-propyl disulfide promoiety leads to a highly lipophilic derivative (clogP = 7.4)'. No parent value is available, so this is a single reading."
+      }
+     ],
+     "mechanism_quote": "The presence of the n-propyl disulﬁde promoiety leads to a highly lipophilic derivative (clogP = 7.4) which can easily penetrate into infected erythrocytes and thereby give rise, after reduction of the disulﬁde bond, to a higher intracellular concentration of the drug."
+    },
+    {
+     "before": "1, T3, SAR97276",
+     "after": "2d",
+     "change_quote": "diformamide 2d. According to general procedure A, the title compound (1.11 g, 94%) was obtained, as a yellow oil, from 1 (1 g, 1.62 mmol), NaOH (4.1 mL), benzyl thiosulfate (1.84 g, 8.13 mmol), and CHCl3 (10 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Lipophilic prodrugs of albitiazolium were obtained following a common route used for the synthesis of mixed disulﬁdes and based on the reaction of a Bünte salt (previously prepared from an alkyl halide and sodium thiosulfate) with a mercaptan. ... then addition of the sodium alkyl thiosulfate (Bünte salt) led to the desired disulﬁde prodrugs 2a−d in high yields. ... The diﬀerent promoieties were chosen to vary the steric and electronic environment in the vicinity of the biolabile linkage, as well as the relative lipophilicity of the resulting prodrugs.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "before is given as the full compound_labels entry '1, T3, SAR97276'; the paper itself prints it as 'compound 1' or 'albitiazolium'. The change (the benzyl promoiety on the opened thiazolium) is named in the Experimental entry's own compound name and in its reagent list. pair_basis is stated_series, not explicit, because no single sentence names both labels - the product's label sits in the Experimental heading and compound 1 in the sentence after it.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "2.2",
+       "value_after": "14.4",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors give 1's IC50 as 2.2 nM here and as 2.25 nM later in the same section; both are quoted as printed and neither is corrected. objective_met is null because the stated objective was oral bioavailability, not in vitro potency, and the prodrug scaffold is itself inactive, so a low IC50 only shows the prodrug reverted."
+      }
+     ],
+     "mechanism_quote": "The prodrug 2c (R1 = n-propyl, IC50 =1.3 nM) exhibited a substantially increased activity compared to 2d (R1 = benzyl, IC50 = 14.4 nM) despite a similar clogP, which may be attributed to an increase in the enzymatic stability of the S-benzyl promoiety (owing to steric hindrance and/or electronic eﬀect) compared to the n-propyl promoiety."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_62803__ep1",
+   "objective": {
+    "text": "Minimise the molecular weight and limit the molecular flexibility of the prodrug.",
+    "quote": "In addition to minimizing the molecular weight and limiting the molecular ﬂexibility, we envisaged the intramolecular cyclization of compound 1, bridging together the two thiol functions of the molecule."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Close a ring inside the molecule by bridging its two existing thiol functions to each other, instead of capping each of them separately.",
+    "quote": "In addition to minimizing the molecular weight and limiting the molecular ﬂexibility, we envisaged the intramolecular cyclization of compound 1, bridging together the two thiol functions of the molecule.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The objective and the strategy are the two halves of one sentence, so a second reader could record the objective only and leave strategy null under the rule that a restatement is not a second level.",
+   "note": "hypothesis is null: the only mechanistic statement attached to the cyclization, 'This reaction is based on the peculiarity of thionitrite which spontaneously decomposes in solution into the corresponding disulfide and nitric oxide', is about how the reaction works, not about what the change should do to the molecule's behaviour. The later statement that cyclization 'freezes' the 3D structure and lowers the rotatable-bond count is explicitly offered after the oral data as something 'One could easily imagine', so it is a post hoc explanation and is recorded as the pair's mechanism_quote rather than as this episode's hypothesis.",
+   "pair_changes": [
+    {
+     "before": "1, T3, SAR97276",
+     "after": "3",
+     "change_quote": "dicarbaldehyde 3. Compound 1 (2 g, 3.27 mmol) was dissolved in a 2 N NaOH aqueous solution (8 mL, 16.33 mmol, 5 equiv) ... Thus, the cyclic disulﬁde prodrug 3 was prepared in a single step (Scheme 1): after thiazolium ring-opening in alkaline media, the thiolate intermediate was activated by means of tertbutyl nitrite, and in situ the thionitrite led to the formation of intra- and intermolecular disulﬁde bonds. To limit the polymerization of the thionitrite intermediate, the reaction was carried under high dilution conditions (10 mM) and compound 3 was isolated in 25% yield.",
+     "mechanism_quote": "One could easily imagine that the intramolecular cyclization of the drug is “freezing” the 3D-structure of the molecule and decreasing the number of the rotatable bounds in comparison to the linear prodrugs.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition to minimizing the molecular weight and limiting the molecular ﬂexibility, we envisaged the intramolecular cyclization of compound 1, bridging together the two thiol functions of the molecule.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "mechanism_quote is the authors' retrospective reading, offered as 'One could easily imagine', and is not evidence that the conformational argument motivated the design; the stated motivation was molecular weight and flexibility.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "2.2",
+       "value_after": "65",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "objective_met is null: the stated objective was molecular weight and flexibility, which this endpoint does not measure."
+      },
+      {
+       "endpoint": "In vivo P. vinckei ED50, oral",
+       "value_before": "13",
+       "value_after": "22",
+       "units": "mg/kg",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "value_suspect": true,
+       "note": "DEFECT IN THE PAPER: the value is printed against 'The cyclic prodrug 6', but 6a and 6b are the aminoacyl pro-prodrugs and the only cyclic prodrug in the series is 3, so '6' is almost certainly a misprint for 3; the next sentence then calls 8 an acetylation of 'this cyclic derivative', which only works if the referent is 3. The quote is given verbatim and the reading is stated here rather than silently repaired. value_suspect is set for that reason, not because the digits are damaged."
+      },
+      {
+       "endpoint": "clogP (Chemdraw)",
+       "value_before": null,
+       "value_after": "4.4",
+       "units": null,
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "value_suspect": true,
+       "note": "Same misprint as above ('The cyclic prodrug 6 was the less lipophilic prodrug in this series (clogP = 4.4)'); direction is the authors' relative statement within the series, not a two-number comparison."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_62803__ep2",
+   "objective": {
+    "text": "Find out what masking the two hydroxyl functions of the cyclic prodrug with the smallest esterase-labile promoiety does.",
+    "quote": "Finally, an O-acylated prodrug (compound 8, Scheme 2) was prepared by treatment of derivative 3 with acetyl chloride. This last prodrug was designed to evaluate the eﬀect of masking the two hydroxyl functions of prodrug 3 with the smallest (size and molecular weight) esterase labile promoiety."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The authors state the purpose as an evaluation ('designed to evaluate the effect of'), with no predicted direction, so hypothesis and strategy are null and the objective is recorded as the question they set rather than as an improvement they expected. The explanation that later appears for the oral result - that lipophilicity rose and that molecular shape matters in absorption - is drawn FROM the data and is recorded as the pair's mechanism_quote.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "8",
+     "change_quote": "Finally, an O-acylated prodrug (compound 8, Scheme 2) was prepared by treatment of derivative 3 with acetyl chloride. This last prodrug was designed to evaluate the eﬀect of masking the two hydroxyl functions of prodrug 3 with the smallest (size and molecular weight) esterase labile promoiety.",
+     "mechanism_quote": "Increasing the lipophilicity of this cyclic derivative by acetylation of the hydroxyl groups (compound 8, clogP = 6.2) led to a remarkable enhancement of the oral activity of the prodrug (ED50(po) = 7.3 mg/kg).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Finally, an O-acylated prodrug (compound 8, Scheme 2) was prepared by treatment of derivative 3 with acetyl chloride. This last prodrug was designed to evaluate the eﬀect of masking the two hydroxyl functions of prodrug 3 with the smallest (size and molecular weight) esterase labile promoiety.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "DEFECT IN THE PAPER: this compound's own Experimental entry, headed '... dicarbaldehyde 8', ends 'to afford 15 (80 mg, 94%)'; there is no compound 15 in this paper and no such entry in compound_labels, so '15' is a misprint for 8. It cost nothing here because the heading identifies the compound.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "65",
+       "value_after": "24",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The authors call this result 'unexpected' given that 8 needs two conversion steps; it is recorded as the observation it is."
+      },
+      {
+       "endpoint": "In vivo P. vinckei ED50, oral",
+       "value_before": "22",
+       "value_after": "7.3",
+       "units": "mg/kg",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "value_suspect": true,
+       "note": "value_before carries the '6'-for-3 misprint described in ep1; value_after and its reading are unambiguous, and the authors call 8 'the best derivative, exhibiting a substantial increase in oral activity (ED50 of 7.3 mg/kg and ratio ED50(ip)/ED50(po) of 13.7%), that is nearly twice more active than the parent drug'."
+      },
+      {
+       "endpoint": "clogP (Chemdraw)",
+       "value_before": "4.4",
+       "value_after": "6.2",
+       "units": null,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "value_suspect": true,
+       "note": "value_before carries the same misprint."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_62803__ep3",
+   "objective": {
+    "text": "Improve the physicochemical properties of the disulfide prodrugs, and especially their aqueous solubility, by putting polar residues on the hydroxyl function of the side chain.",
+    "quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium."
+   },
+   "hypothesis": {
+    "text": "A polar promoiety on the side-chain hydroxyl should be hydrolysed first, by the esterase or alkaline phosphatase activities abundant on the brush border of the gastrointestinal tract, releasing the lipophilic disulfide prodrug close by, which is then expected to cross the intestinal epithelium more easily than the bis-cationic parent drug.",
+    "quote": "Thus, the resulting pro-prodrugs were expected to be converted in vivo in two steps to the active drug. First, the amino acid or phosphate promoieties should be hydrolyzed through esterase or alkaline phosphatase activities present in abundance on the brush border surface of the gastrointestinal tract. The resulting lipophilic disulﬁde prodrug generated nearby is expected to cross the intestinal epithelium more easily than the parent biscationic drug. This kind of approach has already proved its eﬃciency20,21 and may help us to circumvent the low bioavailability of albitiazolium after oral administration.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "strategy is null: the authors' sentence at that level, 'In this respect, aminoacyl or phosphate moieties were selected, as they have been extensively used for this purpose', only names the promoieties, which rule 1 keeps out of the reasoning levels, and adds nothing to the hypothesis above it. The parent compounds were chosen on a stated criterion: 'we selected the ones with the lower molecular weights to prepare the pro-prodrugs'. The phosphate half of this same objective is recorded separately in ep4, because the paper argues it separately and it ran into its own problems.",
+   "pair_changes": [
+    {
+     "before": "2a",
+     "after": "6a",
+     "change_quote": "Between the diﬀerent disulﬁde prodrugs previously obtained, we selected the ones with the lower molecular weights to prepare the pro-prodrugs, i.e., compounds 2a and 3, respectively. Thus, the aminoacylprodrugs were synthesized (Scheme 2) by coupling Boc-Val or (Boc)2-Lys in the presence of DCC or EDC and a catalytic amount of DMAP. Then removal of the Boc protecting groups from intermediates 4a,b and 5a,b aﬀorded compounds 6a,b and 7a,b as hydrochloride salts, respectively. ... butoxycarbonyl)amino)-3-methylbutanoate] 4a. According to general procedure B, the title compound (617 mg, 85%) was obtained, as a white amorphous solid, from 2a (430 mg, 0.742 mmol), Boc-Val (483 mg, 2.22 mmol), N,N′-dicyclohexylcarbodiimide (459 mg, 2.22 mmol), DMAP (45 mg, 0.371 mmol), and CH2Cl2 (8 mL). ... hydrochloride] 6a. According to general procedure C, the title compound (406 mg, 78%) was obtained as a white powder from 4a (597 mg, 0.610 mmol) and 4 N hydrogen chloride solution in 1,4-dioxane (22 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Experimental section fixes the mapping independently of the word 'respectively': 4a and 4b are each made 'from 2a' and 5a and 5b each 'from 3', and 6a comes 'from 4a', 6b 'from 4b', 7a 'from 5a' and 7b 'from 5b'. The suffix is fixed separately by 'disulfide pro-prodrugs incorporating L-valine (6a and 7a), L-lysine (6b and 7b)'. Against this, one sentence in the biology section contradicts the mapping by calling 2a the parent prodrug of all four.",
+     "ambiguous": true,
+     "alternative": "If the 'respectively' in 'compounds 2a and 3, respectively ... afforded compounds 6a,b and 7a,b as hydrochloride salts, respectively' runs the other way, this pair would be 3 -> 6a instead; the biology section's phrase 'the corresponding parent prodrug 2a', applied to all four pro-prodrugs, is the statement that supports that reading.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The recorded pair collapses two synthetic steps: the valine ester was installed on the Boc-protected intermediate 4a and the Boc groups were then removed. 4a is not in compound_labels, so the pair cannot be recorded through it. The counts balance at 2 against 2, but ambiguous is set anyway because the paper contradicts itself about which disulfide prodrug is the parent.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value is available: Table 1 did not reconstruct and the prose gives only the set range, 'the IC50 values of corresponding aminoacyl disulfide prodrugs 6a,b and 7a,b ranged from 120 to 590 nM'. The direction is against the parent prodrugs, which the prose places below 10 nM (2a-c) or at 65 nM (3). objective_met is null because the stated objective was aqueous solubility, and the authors themselves suggest the loss of in vitro potency may be an advantage for oral absorption."
+      },
+      {
+       "endpoint": "Aqueous solubility at the test concentration (27 mg/mL)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'only the L-lysine disulfide prodrugs were soluble in water at the test concentration condition (27 mg/mL)' - so the stated objective was met for the lysine members and not for the valine members. No numeric solubility is reported for any compound, only this pass/fail at one concentration, so the values are null. The quote is cut at '27 mg/' in the packet because a line break falls inside the unit."
+      }
+     ]
+    },
+    {
+     "before": "2a",
+     "after": "6b",
+     "change_quote": "Between the diﬀerent disulﬁde prodrugs previously obtained, we selected the ones with the lower molecular weights to prepare the pro-prodrugs, i.e., compounds 2a and 3, respectively. Thus, the aminoacylprodrugs were synthesized (Scheme 2) by coupling Boc-Val or (Boc)2-Lys in the presence of DCC or EDC and a catalytic amount of DMAP. Then removal of the Boc protecting groups from intermediates 4a,b and 5a,b aﬀorded compounds 6a,b and 7a,b as hydrochloride salts, respectively. ... diamino)hexanoate] 4b. According to general procedure B, the title compound (665 mg, 68%) was obtained, as a white amorphous solid, from 2a (453 mg, 0.78 mmol), (Boc)2-Lys (1.08 g, 3.11 mmol), N,N′-dicyclohexylcarbodiimide (643 mg, 3.11 mmol), DMAP (57 mg, 0.467 mmol), and CH2Cl2 (10 mL). ... dihydrochloride] 6b. According to general procedure C, the title compound (464 mg, 89%) was obtained as a white powder from 4b (660 mg, 0.53 mmol) and 4 N hydrogen chloride solution in 1,4-dioxane (10 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Experimental section fixes the mapping independently of the word 'respectively': 4a and 4b are each made 'from 2a' and 5a and 5b each 'from 3', and 6a comes 'from 4a', 6b 'from 4b', 7a 'from 5a' and 7b 'from 5b'. The suffix is fixed separately by 'disulfide pro-prodrugs incorporating L-valine (6a and 7a), L-lysine (6b and 7b)'. Against this, one sentence in the biology section contradicts the mapping by calling 2a the parent prodrug of all four.",
+     "ambiguous": true,
+     "alternative": "If the 'respectively' in 'compounds 2a and 3, respectively ... afforded compounds 6a,b and 7a,b as hydrochloride salts, respectively' runs the other way, this pair would be 3 -> 6b instead; the biology section's phrase 'the corresponding parent prodrug 2a', applied to all four pro-prodrugs, is the statement that supports that reading.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The recorded pair collapses two synthetic steps: the lysine ester was installed on the Boc-protected intermediate 4b and the Boc groups were then removed. 4b is not in compound_labels, so the pair cannot be recorded through it. The counts balance at 2 against 2, but ambiguous is set anyway because the paper contradicts itself about which disulfide prodrug is the parent.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value is available: Table 1 did not reconstruct and the prose gives only the set range, 'the IC50 values of corresponding aminoacyl disulfide prodrugs 6a,b and 7a,b ranged from 120 to 590 nM'. The direction is against the parent prodrugs, which the prose places below 10 nM (2a-c) or at 65 nM (3). objective_met is null because the stated objective was aqueous solubility, and the authors themselves suggest the loss of in vitro potency may be an advantage for oral absorption."
+      },
+      {
+       "endpoint": "Aqueous solubility at the test concentration (27 mg/mL)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'only the L-lysine disulfide prodrugs were soluble in water at the test concentration condition (27 mg/mL)' - so the stated objective was met for the lysine members and not for the valine members. No numeric solubility is reported for any compound, only this pass/fail at one concentration, so the values are null. The quote is cut at '27 mg/' in the packet because a line break falls inside the unit."
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "7a",
+     "change_quote": "Between the diﬀerent disulﬁde prodrugs previously obtained, we selected the ones with the lower molecular weights to prepare the pro-prodrugs, i.e., compounds 2a and 3, respectively. Thus, the aminoacylprodrugs were synthesized (Scheme 2) by coupling Boc-Val or (Boc)2-Lys in the presence of DCC or EDC and a catalytic amount of DMAP. Then removal of the Boc protecting groups from intermediates 4a,b and 5a,b aﬀorded compounds 6a,b and 7a,b as hydrochloride salts, respectively. ... butoxycarbonyl)amino)-3-methylbutanoate] 5a. According to general procedure B, the title compound (381 mg, 70%) was obtained, as a white amorphous solid, from 3 (300 mg, 0.616 mmol), Boc-Val (401 mg, 1.85 mmol), N,N′-dicyclohexylcarbodiimide (382 mg, 1.85 mmol), 4-(dimethylamino)pyridine (38 mg, 0.31 mmol), and CH2Cl2 (8 mL). ... hydrochloride] 7a. According to general procedure C, the title compound (218 mg, 95%) was obtained as a white powder from 5a (267 mg, 0.301 mmol) and 4 N hydrogen chloride solution in 1,4-dioxane (6 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Experimental section fixes the mapping independently of the word 'respectively': 4a and 4b are each made 'from 2a' and 5a and 5b each 'from 3', and 6a comes 'from 4a', 6b 'from 4b', 7a 'from 5a' and 7b 'from 5b'. The suffix is fixed separately by 'disulfide pro-prodrugs incorporating L-valine (6a and 7a), L-lysine (6b and 7b)'. Against this, one sentence in the biology section contradicts the mapping by calling 2a the parent prodrug of all four.",
+     "ambiguous": true,
+     "alternative": "If the 'respectively' in 'compounds 2a and 3, respectively ... afforded compounds 6a,b and 7a,b as hydrochloride salts, respectively' runs the other way, this pair would be 2a -> 7a instead; the biology section's phrase 'the corresponding parent prodrug 2a', applied to all four pro-prodrugs, is the statement that supports that reading.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The recorded pair collapses two synthetic steps: the valine ester was installed on the Boc-protected intermediate 5a and the Boc groups were then removed. 5a is not in compound_labels, so the pair cannot be recorded through it. The counts balance at 2 against 2, but ambiguous is set anyway because the paper contradicts itself about which disulfide prodrug is the parent.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value is available: Table 1 did not reconstruct and the prose gives only the set range, 'the IC50 values of corresponding aminoacyl disulfide prodrugs 6a,b and 7a,b ranged from 120 to 590 nM'. The direction is against the parent prodrugs, which the prose places below 10 nM (2a-c) or at 65 nM (3). objective_met is null because the stated objective was aqueous solubility, and the authors themselves suggest the loss of in vitro potency may be an advantage for oral absorption."
+      },
+      {
+       "endpoint": "Aqueous solubility at the test concentration (27 mg/mL)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'only the L-lysine disulfide prodrugs were soluble in water at the test concentration condition (27 mg/mL)' - so the stated objective was met for the lysine members and not for the valine members. No numeric solubility is reported for any compound, only this pass/fail at one concentration, so the values are null. The quote is cut at '27 mg/' in the packet because a line break falls inside the unit."
+      }
+     ]
+    },
+    {
+     "before": "3",
+     "after": "7b",
+     "change_quote": "Between the diﬀerent disulﬁde prodrugs previously obtained, we selected the ones with the lower molecular weights to prepare the pro-prodrugs, i.e., compounds 2a and 3, respectively. Thus, the aminoacylprodrugs were synthesized (Scheme 2) by coupling Boc-Val or (Boc)2-Lys in the presence of DCC or EDC and a catalytic amount of DMAP. Then removal of the Boc protecting groups from intermediates 4a,b and 5a,b aﬀorded compounds 6a,b and 7a,b as hydrochloride salts, respectively. ... hexanoate] 5b. According to general procedure B, the title compound (479 mg, 70%) was obtained, as a white amorphous solid, from 3 (290 mg, 0.517 mmol), (Boc)2-Lys (829 mg, 2.39 mmol), 1-ethyl-3-(3-dimethylaminopropyl)-carbodiimide (423 μL, 2.39 mmol), DMAP (37 mg, 0.30 mmol), and CH2Cl2 (8 mL). ... dihydrochloride] 7b. According to general procedure C, the title compound (138 mg, 85%) was obtained as a white powder from 5b (207 mg, 0.181 mmol) and 4 N hydrogen chloride solution in 1,4-dioxane (6 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Experimental section fixes the mapping independently of the word 'respectively': 4a and 4b are each made 'from 2a' and 5a and 5b each 'from 3', and 6a comes 'from 4a', 6b 'from 4b', 7a 'from 5a' and 7b 'from 5b'. The suffix is fixed separately by 'disulfide pro-prodrugs incorporating L-valine (6a and 7a), L-lysine (6b and 7b)'. Against this, one sentence in the biology section contradicts the mapping by calling 2a the parent prodrug of all four.",
+     "ambiguous": true,
+     "alternative": "If the 'respectively' in 'compounds 2a and 3, respectively ... afforded compounds 6a,b and 7a,b as hydrochloride salts, respectively' runs the other way, this pair would be 2a -> 7b instead; the biology section's phrase 'the corresponding parent prodrug 2a', applied to all four pro-prodrugs, is the statement that supports that reading.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The recorded pair collapses two synthetic steps: the lysine ester was installed on the Boc-protected intermediate 5b and the Boc groups were then removed. 5b is not in compound_labels, so the pair cannot be recorded through it. The counts balance at 2 against 2, but ambiguous is set anyway because the paper contradicts itself about which disulfide prodrug is the parent.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value is available: Table 1 did not reconstruct and the prose gives only the set range, 'the IC50 values of corresponding aminoacyl disulfide prodrugs 6a,b and 7a,b ranged from 120 to 590 nM'. The direction is against the parent prodrugs, which the prose places below 10 nM (2a-c) or at 65 nM (3). objective_met is null because the stated objective was aqueous solubility, and the authors themselves suggest the loss of in vitro potency may be an advantage for oral absorption."
+      },
+      {
+       "endpoint": "Aqueous solubility at the test concentration (27 mg/mL)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'only the L-lysine disulfide prodrugs were soluble in water at the test concentration condition (27 mg/mL)' - so the stated objective was met for the lysine members and not for the valine members. No numeric solubility is reported for any compound, only this pass/fail at one concentration, so the values are null. The quote is cut at '27 mg/' in the packet because a line break falls inside the unit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_62803__ep4",
+   "objective": {
+    "text": "Improve the physicochemical properties of the disulfide prodrugs, and especially their aqueous solubility, by putting polar residues on the hydroxyl function of the side chain.",
+    "quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium."
+   },
+   "hypothesis": {
+    "text": "A polar promoiety on the side-chain hydroxyl should be hydrolysed first, by the esterase or alkaline phosphatase activities abundant on the brush border of the gastrointestinal tract, releasing the lipophilic disulfide prodrug close by, which is then expected to cross the intestinal epithelium more easily than the bis-cationic parent drug.",
+    "quote": "Thus, the resulting pro-prodrugs were expected to be converted in vivo in two steps to the active drug. First, the amino acid or phosphate promoieties should be hydrolyzed through esterase or alkaline phosphatase activities present in abundance on the brush border surface of the gastrointestinal tract. The resulting lipophilic disulﬁde prodrug generated nearby is expected to cross the intestinal epithelium more easily than the parent biscationic drug. This kind of approach has already proved its eﬃciency20,21 and may help us to circumvent the low bioavailability of albitiazolium after oral administration.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The phosphate and the amino-acid promoieties are introduced in one sentence under one objective, so a second reader could record ep3 and ep4 as a single episode with six pairs rather than two episodes; they are split here because the paper argues them in separate sections, with separate chemistry problems and separate outcomes.",
+   "note": "Same objective and hypothesis as ep3, acted on with a phosphate rather than an amino acid. The authors describe both 9 and 13b/13d as designed ('We also designed and synthesized O-phosphorylated derivatives 9, 13b, and 13d'), but 9 is a phosphate on the drug itself rather than on a disulfide prodrug and the paper introduces it as a required synthetic intermediate, so it is recorded in ep5.",
+   "pair_changes": [
+    {
+     "before": "2b",
+     "after": "13b",
+     "change_quote": "However, phosphorylated disulﬁde prodrugs 13b and 13d (which involved two enzymatic conversion steps presumably mediated by alkaline phosphatase and reductase) showed very low activity in vitro with an IC50 of 5.7 and 4.4 μM, respectively. We hypothesized that in the presence of the highly polar phosphate groups, the conversion of the proprodrugs into the parent prodrugs 2b or 2d occurred very slowly. ... phosphate) 13b. According to procedure E, the title compound (72 mg, 75%) was obtained as a white powder from derivative 12b (115 mg, 0.12 mmol), LiOH·H2O (25.5 mg, 0.6 mmol) and acetonitrile/water (1.5 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium. ... We also designed and synthesized O-phosphorylated derivatives 9, 13b, and 13d, which led to much contrasted results. Only, the bis-O-phosphorylated drug 9 (IC50 = 6.6 nM) exhibited activity similar to that of the parent drug 1 (IC50 = 2.25 nM), proving that the phosphate group is eﬃciently hydrolyzed in biological media to release the active parent drug.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The IC50 values are assigned by 'respectively' to 13b and 13d in that order. The compound-to-parent mapping does not rest on order: the suffix tracks the S-alkyl promoiety of the parent, which the Experimental section confirms ('12b ... from ... the disulfide prodrug 2b', '12d ... from ... the disulfide prodrug 2d', '13b ... from derivative 12b', '13d ... from derivative 12d') and the prose corroborates by calling 12d the 'protected S-benzyl prodrug', benzyl being 2d's promoiety.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The recorded pair collapses the protection and deprotection steps through 12b, which is recorded as its own pair in ep5.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "5.4",
+       "value_after": "5.7",
+       "units": null,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "units differ between the two sides and have NOT been converted: the parent value is in nM ('related prodrugs 2b and 2d exhibited an IC50 of 5.4 and 14.4 nM, respectively') and the pro-prodrug value in uM ('an IC50 of 5.7 and 4.4 uM, respectively'). objective_met is false on the authors' own summary, 'improvement of the aqueous solubility for the studied disulfide prodrugs has no significant benefits', taken with their statement that the phosphate pro-prodrugs were not water-soluble at the test concentration."
+      },
+      {
+       "endpoint": "Aqueous solubility at the test concentration (27 mg/mL)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'only the L-lysine disulfide prodrugs were soluble in water at the test concentration condition', which excludes the phosphate pair - so the stated objective was not met here."
+      }
+     ]
+    },
+    {
+     "before": "2d",
+     "after": "13d",
+     "change_quote": "However, phosphorylated disulﬁde prodrugs 13b and 13d (which involved two enzymatic conversion steps presumably mediated by alkaline phosphatase and reductase) showed very low activity in vitro with an IC50 of 5.7 and 4.4 μM, respectively. We hypothesized that in the presence of the highly polar phosphate groups, the conversion of the proprodrugs into the parent prodrugs 2b or 2d occurred very slowly. ... phosphate) 13d. According to procedure E, the title compound (83 mg, 12%) was obtained as a white powder from derivative 12d (783 mg, 0.73 mmol) and LiOH·H2O (153 mg, 3.65 mmol) and acetonitrile/water (9 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In addition, to improve the physicochemical properties of the albitiazolium disulﬁde prodrugs and especially their aqueous solubility, we introduced various polar residues on the hydroxyl function of the side chain of albitiazolium. ... We also designed and synthesized O-phosphorylated derivatives 9, 13b, and 13d, which led to much contrasted results. Only, the bis-O-phosphorylated drug 9 (IC50 = 6.6 nM) exhibited activity similar to that of the parent drug 1 (IC50 = 2.25 nM), proving that the phosphate group is eﬃciently hydrolyzed in biological media to release the active parent drug.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The IC50 values are assigned by 'respectively' to 13b and 13d in that order. The compound-to-parent mapping does not rest on order: the suffix tracks the S-alkyl promoiety of the parent, which the Experimental section confirms ('12b ... from ... the disulfide prodrug 2b', '12d ... from ... the disulfide prodrug 2d', '13b ... from derivative 12b', '13d ... from derivative 12d') and the prose corroborates by calling 12d the 'protected S-benzyl prodrug', benzyl being 2d's promoiety.",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The recorded pair collapses the protection and deprotection steps through 12d, which is recorded as its own pair in ep5.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "14.4",
+       "value_after": "4.4",
+       "units": null,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "units differ between the two sides and have NOT been converted: the parent value is in nM ('related prodrugs 2b and 2d exhibited an IC50 of 5.4 and 14.4 nM, respectively') and the pro-prodrug value in uM ('an IC50 of 5.7 and 4.4 uM, respectively'). objective_met is false on the authors' own summary, 'improvement of the aqueous solubility for the studied disulfide prodrugs has no significant benefits', taken with their statement that the phosphate pro-prodrugs were not water-soluble at the test concentration."
+      },
+      {
+       "endpoint": "Aqueous solubility at the test concentration (27 mg/mL)",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "'only the L-lysine disulfide prodrugs were soluble in water at the test concentration condition', which excludes the phosphate pair - so the stated objective was not met here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_62803__ep5",
+   "objective": {
+    "text": "Obtain the phosphorylated disulfide prodrugs, which first required preparing the O-phosphorylated derivative of the drug as an intermediate.",
+    "quote": "To obtain the disulﬁde prodrugs bearing a phosphate moiety, we ﬁrst adapted the synthetic pathway already described in the literature for the preparation of benfotiamine (S-benzoylthiamine O-monophosphate).23"
+   },
+   "hypothesis": {
+    "text": "Once the thiolate is generated, the authors proposed that an intramolecular nucleophilic attack onto the phosphorylated side chain happens quickly, and in preference to formation of the intended bond, which is why phosphorylating before ring-opening gave only the cyclic by-product.",
+    "quote": "We hypothesized that once the thiolate is generated, the intramolecular nucleophilic attack onto the phosphorylated side chain occurs rapidly, and preferentially, compared to the disulﬁde bond formation.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Carry out the two steps in the reverse order, putting the polar group on after the prodrug linkage has already been formed rather than before.",
+    "quote": "Consequently, we envisaged the two previous steps in the reverse order, i.e., the introduction of the phosphate group on the preformed disulﬁde prodrug (Scheme 4).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "synthetic_relationship",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A route decision rather than a design decision, kept because the authors state a mechanistic hypothesis for it and because the intermediate was itself assayed. The by-product that forced the change, 'the cyclic derivative, bisthietane 10', is not in compound_labels, so the failed conversion 9 -> 10 cannot be recorded as a pair; one conversion is lost that way, and it is a negative result the authors report in full ('attempts to obtain the desired phosphorylated disulfide prodrugs by treatment of 9 ... were not successful').",
+   "pair_changes": [
+    {
+     "before": "1, T3, SAR97276",
+     "after": "9",
+     "change_quote": "The two hydroxyl groups of starting material 1 were phosphorylated using the Yoshikawa method.24,25 Thus, albitiazolium was reacted with an excess of POCl3, leading to a bis-phosphorodichloridate intermediate which was hydrolyzed in situ with 1 M TEAB. The bis-phosphate intermediate 9 (Scheme 3) was isolated by reverse phase chromatography with moderate to good yields.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To obtain the disulﬁde prodrugs bearing a phosphate moiety, we ﬁrst adapted the synthetic pathway already described in the literature for the preparation of benfotiamine (S-benzoylthiamine O-monophosphate).23",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "background_only",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "This compound has a double role: the paper introduces it as a required synthetic intermediate but also lists it among the derivatives it 'designed and synthesized' and reports its antimalarial activity, which the authors read as evidence that the phosphate is cleaved in biological media. No Experimental entry for 9 appears in paper_text, so its preparation could be checked only against the Results narrative and Scheme 3's caption.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": "2.25",
+       "value_after": "6.6",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "The parent's IC50 is printed as 2.25 nM here and as 2.2 nM earlier in the same section; both are quoted as printed. The authors read the near-equality as proof 'that the phosphate group is efficiently hydrolyzed in biological media to release the active parent drug', which is an interpretation of the number rather than a goal that was met."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_62803__ep6",
+   "objective": {
+    "text": "Find a protecting group for the phosphate that can be taken off these disulfide derivatives under mild conditions.",
+    "quote": "Unfortunately, all attempts to convert the phosphate diester 11 to its free acid using Me3SiBr failed. Therefore, we turned our attention to the “CycloSal” protecting group, derived from salicylic acid, which is described to be very labile when exposed to smooth basic conditions and thereby could be eliminated under soft conditions."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "synthetic_relationship",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A protecting-group decision, recorded because the authors reason about it explicitly, from literature precedent, and because the protected intermediates were themselves assayed. The reasoning for each choice is taken from earlier literature rather than from this series, so hypothesis_role is prior_knowledge_applied on the pairs. These pairs are synthetic relationships, not design analogues: the design parent of 13b and 13d is the disulfide prodrug 2b or 2d (ep4), and 12b and 12d are only what they were made from.",
+   "pair_changes": [
+    {
+     "before": "2b",
+     "after": "11",
+     "change_quote": "phosphate] 11. In a dried round-bottom ﬂask, the prodrug 2b (0.26 g, 0.43 mmol) was dissolved in CH2Cl2 (10 mL). Diethyl chlorophosphate (0.15 mL, 1.07 mmol, 2.5 equiv), previously dried under vacuum, was added slowly at 0 °C under neutral atmosphere, followed by TEA (0.17 mL, 1.20 mmol, 2.8 equiv)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "At ﬁrst we chose to investigate the diethylphosphoryl protecting group, which is one of the most widely used for phosphate protection and is usually cleaved with bromotrimethylsilane (Me3SiBr).27,28 Thus, the disulﬁde prodrug 2b was converted to its phosphorylated analogue 11, by reaction of diethyl chlorophosphate in the presence of triethylamine (TEA) and a catalytic amount of DMAP (Scheme 4).",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The first choice of protecting group, taken from the literature; it failed, since 'all attempts to convert the phosphate diester 11 to its free acid using Me3SiBr failed'. A negative result, kept.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value: Table 1 did not reconstruct and the prose gives only the set bound, 'Phosphorylated prodrug intermediates 11, 12b, and 12d were also screened and showed a modest to low ability to inhibit P. falciparum growth (60 nM < IC50 < 900 nM)'. Direction is against the parent disulfide prodrugs, which the prose places at 5.4 nM (2b) and 14.4 nM (2d)."
+      }
+     ]
+    },
+    {
+     "before": "2b",
+     "after": "12b",
+     "change_quote": "phosphate] 12b. According to procedure D, the title compound (0.92 g, 53%) was obtained as a clear yellow oil from 2-hydroxybenzoic acid (3.43 g, 27.6 mmol), POCl3 (2.53 mL, 27.6 mmol), TEA (7.7 mL, 55.3 mmol), the disulﬁde prodrug 2b (1.12 g, 1.84 mmol), TEA (3.84 mL, 27.66 mmol), and DMAP (0.25 g, 1.84 mmol).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Unfortunately, all attempts to convert the phosphate diester 11 to its free acid using Me3SiBr failed. Therefore, we turned our attention to the “CycloSal” protecting group, derived from salicylic acid, which is described to be very labile when exposed to smooth basic conditions and thereby could be eliminated under soft conditions. ... A large excess of the chlorophosphate of CycloSal was necessary to observe the conversion of the disulﬁde prodrug to its phosphorylated analogue 12b or 12d.",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The second choice of protecting group, chosen because the literature describes it as very labile under mild basic conditions. pair_basis is stated_series because the sentence naming 12b ('the conversion of the disulfide prodrug to its phosphorylated analogue 12b or 12d') does not name 2b; the Experimental entry does.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value: Table 1 did not reconstruct and the prose gives only the set bound, 'Phosphorylated prodrug intermediates 11, 12b, and 12d were also screened and showed a modest to low ability to inhibit P. falciparum growth (60 nM < IC50 < 900 nM)'. Direction is against the parent disulfide prodrugs, which the prose places at 5.4 nM (2b) and 14.4 nM (2d)."
+      }
+     ]
+    },
+    {
+     "before": "2d",
+     "after": "12d",
+     "change_quote": "phosphate] 12d. According to procedure D, the title compound (1.26 g, 77%) was obtained as a clear yellow oil from 2-hydroxybenzoic acid (3 g, 24.1 mmol), POCl3 (2.21 mL, 24.1 mmol), TEA (6.72 mL, 48.33 mmol), the disulﬁde prodrug 2d (1.24 g, 1.53 mmol), TEA (3.36 mL, 24.16 mmol) and DMAP (0.39 g, 3.22 mmol).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Unfortunately, all attempts to convert the phosphate diester 11 to its free acid using Me3SiBr failed. Therefore, we turned our attention to the “CycloSal” protecting group, derived from salicylic acid, which is described to be very labile when exposed to smooth basic conditions and thereby could be eliminated under soft conditions. ... A large excess of the chlorophosphate of CycloSal was necessary to observe the conversion of the disulﬁde prodrug to its phosphorylated analogue 12b or 12d.",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "As for 12b. The prose corroborates the suffix independently by calling it the 'protected S-benzyl prodrug 12d', benzyl being the promoiety of 2d.",
+     "outcomes": [
+      {
+       "endpoint": "In vitro P. falciparum growth inhibition IC50",
+       "value_before": null,
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No per-compound value: Table 1 did not reconstruct and the prose gives only the set bound, 'Phosphorylated prodrug intermediates 11, 12b, and 12d were also screened and showed a modest to low ability to inhibit P. falciparum growth (60 nM < IC50 < 900 nM)'. Direction is against the parent disulfide prodrugs, which the prose places at 5.4 nM (2b) and 14.4 nM (2d)."
+      }
+     ]
+    },
+    {
+     "before": "12b",
+     "after": "13b",
+     "change_quote": "phosphate) 13b. According to procedure E, the title compound (72 mg, 75%) was obtained as a white powder from derivative 12b (115 mg, 0.12 mmol), LiOH·H2O (25.5 mg, 0.6 mmol) and acetonitrile/water (1.5 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The ﬁrst attempt to remove the CycloSal protecting group from compound 12b was carried out following the conditions described by Meier’s group and using a mixture of TEA/water in acetonitrile.34 After 48 h at room temperature, the reaction did not go further. Partially deprotected intermediates were isolated and their structure assigned by 1H and 31P NMR (data not shown). The selectivity of this reaction (P−O or C−O bond cleavage) was rather poor, and increasing the reaction time or the amount of TEA did not allow shifting the reaction dx.doi.org/10.1021/jm3000328 | J. Med. Chem. 2012, 55, 4619−4628 4622 Table 1. In Vitro and in Vivo Antimalarial Activities and Oral Absorption Index after Administration in the Mousea in favor of the ﬁnal compound 13b. ... To optimize the deprotection step, we tested various bases such as lithium hydroxide, and compound 13b was then isolated with 75% yield. When the same procedure was applied to protected Sbenzyl prodrug 12d, lower yields were observed (12%).",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Removal of the protecting group, which took two attempts: the literature conditions stalled and lithium hydroxide gave 75%. pair_basis is stated_series because no single sentence names both labels - the Experimental heading names 13b and the sentence after it names 12b.",
+     "outcomes": []
+    },
+    {
+     "before": "12d",
+     "after": "13d",
+     "change_quote": "phosphate) 13d. According to procedure E, the title compound (83 mg, 12%) was obtained as a white powder from derivative 12d (783 mg, 0.73 mmol) and LiOH·H2O (153 mg, 3.65 mmol) and acetonitrile/water (9 mL).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To optimize the deprotection step, we tested various bases such as lithium hydroxide, and compound 13b was then isolated with 75% yield. When the same procedure was applied to protected Sbenzyl prodrug 12d, lower yields were observed (12%).",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Removal of the protecting group under the same conditions, in 12% yield. The prose sentence says only 'When the same procedure was applied to protected S-benzyl prodrug 12d, lower yields were observed (12%)' without naming 13d, so the product label comes from the Experimental heading.",
+     "outcomes": []
+    }
+   ]
+  }
+ ],
+ "paper_note": "A prodrug paper: one parent drug (albitiazolium, printed throughout as 'compound 1' and held in compound_labels as the combined entry '1, T3, SAR97276') and fifteen prodrugs and pro-prodrugs built from it in two or three steps. The reasoning is stated plainly and at the right level, so seven episodes carry an objective and five a hypothesis. Three things shaped the extraction. (1) TABLE 1 IS GONE. It is the paper's only table and it holds every IC50, ED50(ip), ED50(po), clogP and ip/po ratio for all eighteen rows; the packet ships only its five footnotes, and tables_original has the same five footnotes and nothing else. Every outcome below therefore comes from the prose, which quotes values for some compounds and only set-level ranges for others (120-590 nM for the four aminoacyl pro-prodrugs, 60-900 nM for the three phosphorylated intermediates), so eleven of the eighteen pairs carry an outcome with no number on at least one side. No pair was lost to this. (2) The paper contradicts itself three times and each is flagged where it bites: 'The cyclic prodrug 6' where only 3 is cyclic; 'to afford 15' in compound 8's own Experimental entry; and 'the corresponding parent prodrug 2a' applied to all four aminoacyl pro-prodrugs when the Experimental section derives 7a and 7b from 3. The parent drug's IC50 is also printed as both 2.2 and 2.25 nM. (3) Compounds 4a, 4b, 5a and 5b (Boc-protected intermediates) and 10 (the bisthietane by-product) are discussed but are not in compound_labels, so the aminoacyl pairs are recorded as two-step conversions and the failed 9 -> 10 conversion could not be recorded at all. QUOTES: line-break hyphenation has been rejoined and newlines replaced by single spaces; the packet's fi/fl ligatures, its U+2212 minus signs and its micro signs are reproduced as printed and nothing was transliterated or corrected."
+}

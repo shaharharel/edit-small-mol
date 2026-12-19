@@ -1,0 +1,33 @@
+{
+ "first_attempt_passed": false,
+ "first_attempt_errors": [
+  "episode 0: 'no reasoning level is populated; if the paper states none, say so in no_change_reason (rule 12)'. My submission was already deliberate - this 1983 paper states no objective, hypothesis or strategy for its one design decision - but I had put that finding in the episode note and in `alternative` rather than in no_change_reason, which is where rule 12 directs it. Fixed by writing it there as well; no content changed.",
+  "14 warnings, all one kind: 'read from a table without naming the column (rule 9)'. Table I's column heads are destroyed in this packet (the Ki column is headed by a bare orphan micro sign, t50 prints as 'T50>>', the third data column as '^1/2' over '10 micro'), so I had identified the columns in each outcome's prose note and in table_ref instead of filling the `column` field. Fixed by filling `column` on all 14 outcomes with the column's position plus its damaged printed form."
+ ],
+ "n_attempts": 2,
+ "contract_questions": [
+  "The same label-naming problem as doc_64899, and now I can state it precisely. Three of this paper's ten compound_labels are descriptive strings that fuse a table's section heading with its row stub ('Putrescine alpha-CH2F'), and none of the three exists as a string anywhere in the packet. Run against the checker's own stem logic: 'Putrescine alpha-CH2F' matches nothing (pair_source='table' would reject the pair as invented), while 'Ornithine alpha-CH3' and 'Putrescine alpha-CHF2' PASS the identical test only through the degenerate stems '3' and '2'. The test therefore false-fails and false-passes on the same packet, and the difference between the two outcomes is whether the label happens to end in a digit. Either exempt descriptive labels or test their parts.",
+  "Rule 12 says a reasoning-free paper is a real answer, and the checker enforces a no_change_reason when no level is populated - but no_change_reason is documented as the field for 'no pairs'. Here I needed it for 'pairs but no reasoning'. Worth either a second field or one sentence saying the field carries both.",
+  "An episode whose three reasoning levels are all null forces every pair's intent_pair_link to 'unsupported', because there is no intent to link to. That is correct but indistinguishable from 'the link was searched for and not found'. A value such as 'no_intent_stated' would separate the two, which matters because the two mean opposite things downstream.",
+  "A refuted prediction has no clean encoding. I recorded the fluorine-free control (Ornithine alpha-CH3 -> 20) with desired_direction 'increase' for the appearance of time-dependent inhibition and objective_met false on the authors' own 'could, however, be ruled out'. Read without the note, that looks like a failed design rather than a hypothesis the authors deliberately killed. One worked example would settle how to encode it."
+ ],
+ "packet_defects": [
+  "Pervasive 1983-era OCR damage, all quoted verbatim per rule 5: alpha prints as 'a', 'ab' or a blank gap; subscript 2 prints as a comma or a 'j' ('a-CH,F' for alpha-CH2F, 'a-CHFj' for alpha-CHF2); E prints as a pound sign or an 'F'; t50 prints as 'tbo', 'rB0' and 'r50'; Ki prints as 'Kf'; tert-butyl as 'ferf-butyl', 'Zerf-butyl' and 'tort-Butyl'; beta,gamma as '/3,7'. Table I's row stubs are damaged in exactly the way that makes the descriptive compound_labels unmatchable.",
+  "Seven orphan micro signs: every Ki in the paper prints as e.g. '2.7 micro' with the unit letter dropped, including in the abstract and in Table I's own column head. The unit is uM beyond doubt from three independent places in the paper, so I recorded uM and noted the damage on every outcome rather than setting unit_suspect (which is for a value whose magnitude is in doubt, not its typography).",
+  "Table I's column heads survive only as fragments ('^', 'T50>>', '^1/2', 'micro', 'min', '10 micro') spread over three header rows, so the heads cannot be read without reconstructing them from the abstract and the prose. The DATA rows, by contrast, are complete and correct - I verified the reading twice against the authors' own fold-changes (75/2.7 = 28 against their 'Ki 30 times lower'; 40/2.7 = 14.8 against their 'bind ODC 15 times more tightly').",
+  "Two sentences I needed are split by footnote blocks and had to be recorded as two spans joined by ' ... ', including the sentence that refutes the paper's central mechanistic hypothesis.",
+  "No defect cost me a pair in this packet. Every pair the paper supports is recorded."
+ ],
+ "time_minutes": 45,
+ "counts": {
+  "episodes": 3,
+  "pairs": 5,
+  "pairs_by_basis": {
+   "explicit": 4,
+   "stated_series": 1
+  },
+  "pairs_without_outcomes": 0,
+  "episodes_with_no_pairs": 1,
+  "episodes_with_all_reasoning_null": 1
+ }
+}

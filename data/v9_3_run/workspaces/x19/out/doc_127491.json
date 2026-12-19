@@ -1,0 +1,626 @@
+{
+ "paper": "doc_127491",
+ "paper_note": "RSC Med. Chem. 2024, 15, 10-54 (10.1039/d3md00511a) is a REVIEW, not a primary paper: 143,738 characters cataloguing some 240 references' worth of coumarin hybrids, 171 compound_labels, one table. Two consequences dominate this submission. (1) Provenance: almost all of the reasoning in it belongs to the review's own authors, written years later with every outcome in hand, so it is recorded as reviewer_interpretation and marked as such in the text (rule 9g); the handful of aims attributed to the original workers are recorded as reported. (2) Yield: the review's unit of discussion is a series and its best member, not a pair. Searching the full text for comparative sentences that name two labelled compounds returns none except comparisons against reference drugs (doxorubicin, cisplatin, sorafenib, celecoxib) or between cell lines, so 14 of the 16 episodes carry no pair at all, each with its own no_change_reason. The intent markers are correspondingly thin: 'in order to' 0 hits, 'with the aim' 0, 'aimed' 0, 'rationally' 0, 'rational design' 0, 'sought' 0, 'hypothes-' 0 in the whole document; 'was/were designed' 16, almost all of them in the bare form 'a novel series of X was designed and their cytotoxicity examined', which states no objective. The 15 'Hence/Thus, hybridisation of <ring> with coumarin is a strategy' sentences are the review's substantive reasoning and are recorded as episodes 0, 2-8. Rule 1 tension: a hybridisation strategy's entire content IS the identity of the partner pharmacophore, so the reasoning levels name its property and mechanism and leave the partner itself to the quotes; see contract_questions in the meta file. Packet repair: one substitution applied (a superscript power of ten at offset 56436, '10-5 ' -> '10^-5 '), which does not touch any quote used here; four ambiguous_molarity_mM flags, none in a quoted span.",
+ "episodes": [
+  {
+   "episode_id": "doc_127491__ep0",
+   "objective": {
+    "text": "The review authors suggest a route to anticancer agents more effective than the coumarin scaffold on its own: carry the scaffold into a single molecule together with a second pharmacophore that is already active against cancer in vivo.",
+    "quote": "Hence, the hybridization of coumarin with artemisinin is a useful strategy to design anticancer drugs with enhanced effectiveness."
+   },
+   "hypothesis": {
+    "text": "The review authors attribute the partner natural product's antitumour activity to a cyclic peroxide function that raises oxidative stress and damages cancer cells; the implied premise is that a molecule carrying both that function and the coumarin scaffold brings that oxidative mechanism alongside whatever the scaffold contributes. The review authors state this as prior knowledge drawn from refs 28-30, not as a result of their own.",
+    "quote": "The activity of artemisinin and its derivatives is attributed to the presence of the endoperoxide 1,2,4-trioxane ring, which can cause RSC Medicinal Chemistry Review oxidative stress and damage to cancer cells.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two pharmacophores covalently in one molecule - as the way to do it.",
+    "quote": "Hence, the hybridization of coumarin with artemisinin is a useful strategy to design anticancer drugs with enhanced effectiveness.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "The activity of artemisinin and its derivatives is attributed to the presence of the endoperoxide 1,2,4-trioxane ring, which can cause RSC Medicinal Chemistry Review oxidative stress and damage to cancer cells.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "This is the review's own 'Hence ... is a useful strategy' sentence (rule 9g: marked in the text as the review authors' reading). The compounds that follow it are other groups' (refs 31-33, 38); the review never says that any of those groups reasoned this way, which is why intent_class is author_interpretation and ambiguous is true (rule 4d).",
+   "no_change_reason": "No pair is recordable. The one sentence in this section that names a pair and its structural difference - 'It was also reported that hybrid 1a is more potent than hybrids 1b and c, which has a linker between the piperazinyl and carbonyl groups' - cannot be used because 1b and 1c are absent from compound_labels and compound_labels_mined (rule 6). Series 6a-e and 7a-e, discussed in the same section, are likewise absent.",
+   "pair_changes": [],
+   "alternative": "If the groups who made compounds 1a-11g stated this same rationale in their own papers, this is `reported` rather than `reviewer_interpretation`, and `author_stated_intent` rather than `author_interpretation`; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep1",
+   "objective": {
+    "text": "The workers of ref 38, as the review reports them, set out to measure what the attachment position of the connecting chain on the coumarin ring is worth: they moved it from one ring position to another across a fresh set of thirty hybrids and compared the resulting cytotoxicity against two reference agents.",
+    "quote": "The potential activity of the hybrids when the linker is moved from the C-7 position to the C-4 position of the coumarin moiety was also examined and compared to doxorubicin (DOX) and DHA."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "unknown",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "Recorded as a stated aim rather than a retrospective gloss because the review says the activity of the moved-linker hybrids 'was also examined', i.e. the comparison was the point of the work. The finding that followed - 'indicating that the 4-oxygen group in the coumarin ring as a part of the linker can enhance the potency' - is an outcome read off the results and is NOT recorded as the objective (leading rule); it is quoted here only: 'It was proven that the series of compounds 10 (IC50 = 1.282 > 100 μM) and 11 (IC50 = 0.039– 93.53 μM) showed a better cytotoxicity effect than the others, indicating that the 4-oxygen group in the coumarin ring as a part of the linker can enhance the potency (Fig. 5).'. Hypothesis and strategy are null: the review states no mechanism and no further means.",
+   "no_change_reason": "The review compares SERIES, not members: series 10 and 11 against series 8, 9, 6 and 7, with one IC50 range per series and no structure for any individual compound (the structures are in Fig. 5, an image, which the packet does not carry). Rule 4e row 4 applies - a series-level objective with no parent compound - so the episode is preserved and no pair is recorded. Members of series 6 and 7 are also missing from compound_labels.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep2",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of a five-membered nitrogen heterocycle that recurs in antibacterial, antifungal and antitumour drugs.",
+    "quote": "Thus, these two triazoles have emerged as common choices for hybridization by medicinal chemists together with the coumarin moiety to design more potent anticancer agents."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: the partner's activities are put down to its various non-covalent interactions, which improve solubility and binding ability, and the isomeric form is said to be able to act favourably on a drug's parameters. This is offered as prior knowledge about the partner fragment (refs 40-41), not as a result of the review.",
+    "quote": "Their activities are due to their various non-covalent interactions, which enhance their solubility and binding ability.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Thus, these two triazoles have emerged as common choices for hybridization by medicinal chemists together with the coumarin moiety to design more potent anticancer agents.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "Their activities are due to their various non-covalent interactions, which enhance their solubility and binding ability.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g).",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep3",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of a five-membered two-nitrogen heterocycle.",
+    "quote": "Thus, it can be a promising strategy to tag pyrazole with the coumarin moiety to design new anticancer agents with increased potential."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: the partner ring is an important scaffold in marketed drugs, two of which the review names. This is offered as prior knowledge about the partner fragment (no reference given for the premise sentence), not as a result of the review.",
+    "quote": "Pyrazole, another sophisticated heterocyclic moiety, is an important scaffold in various drugs, e.g., celecoxib and anabolic steroid stanozolol.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Thus, it can be a promising strategy to tag pyrazole with the coumarin moiety to design new anticancer agents with increased potential.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "Pyrazole, another sophisticated heterocyclic moiety, is an important scaffold in various drugs, e.g., celecoxib and anabolic steroid stanozolol.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g).",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep4",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of a five-membered nitrogen-sulfur heterocycle.",
+    "quote": "Hence, hybridization of the thiazole moiety with coumarin is a suitable strategy to design potential anticancer drugs."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: numerous drugs built on the partner ring are already in use across seven named therapeutic areas, cancer among them. This is offered as prior knowledge about the partner fragment (refs 82-85), not as a result of the review.",
+    "quote": "There are numerous thiazole-based systems present that exhibit anticancer (tiazofurin), antimicrobial (sulfathiazole), antileukemia (dasatinib), immunomodulator (Fentizol), antiretroviral (ritonavir), and antifungal (ravuconazole), antiparasitic (nitazoxanide) activities.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Hence, hybridization of the thiazole moiety with coumarin is a suitable strategy to design potential anticancer drugs.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "There are numerous thiazole-based systems present that exhibit anticancer (tiazofurin), antimicrobial (sulfathiazole), antileukemia (dasatinib), immunomodulator (Fentizol), antiretroviral (ritonavir), and antifungal (ravuconazole), antiparasitic (nitazoxanide) activities.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g).",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep5",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of a nitric-oxide-donating heterocycle.",
+    "quote": "Hence, the hybridization of coumarin and furoxan may be a lead for generating new anticancer agents."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: the partner is a nitric oxide donor, and a high concentration of nitric oxide is said to have potentially significant anticancer effects. This is offered as prior knowledge about the partner fragment (section 2.3, no reference on the premise sentence), not as a result of the review.",
+    "quote": "and a high concentration of nitric oxide has potentially significant anticancer effects.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Hence, the hybridization of coumarin and furoxan may be a lead for generating new anticancer agents.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "and a high concentration of nitric oxide has potentially significant anticancer effects.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g). The donor property and ring identity are given one sentence earlier: 'Furoxan (1,2,5-oxadiazole-2-oxide), a nitric oxide donor, is a heterocycle of the isoxazole family and an amine oxide derivative of furazan (Fig. 54).'",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep6",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of an alpha,beta-unsaturated ketone scaffold found in natural products.",
+    "quote": "Therefore, the chalcone skeleton can be considered a useful scaffold, and its hybridization with the coumarin moiety may lead to the discovery of new potent anticancer drugs."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: the partner scaffold has been linked with eight named activities, antiproliferative among them, and is therefore considered a useful building block. This is offered as prior knowledge about the partner fragment (refs 154-160), not as a result of the review.",
+    "quote": "Chalcone derivatives have been linked with anti-inflammatory, analgesic, antipyretic, antimutagenic, antileishmanial, antiproliferative, and antifungal effects.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Therefore, the chalcone skeleton can be considered a useful scaffold, and its hybridization with the coumarin moiety may lead to the discovery of new potent anticancer drugs.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "Chalcone derivatives have been linked with anti-inflammatory, analgesic, antipyretic, antimutagenic, antileishmanial, antiproliferative, and antifungal effects.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g).",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep7",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of an aromatic amine fragment.",
+    "quote": "Thus, designing anilinocoumarin hybrids is an important strategy for the synthesis of new anticancer drugs."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: it has been observed that when the partner fragment is tagged to a coumarin scaffold the anticancer property of the hybrid increases - an observation about outcomes, offered without a mechanism and without a reference. This is offered as prior knowledge about the partner fragment (no reference given), not as a result of the review.",
+    "quote": "it has been observed that when the aniline moiety is tagged with a coumarin scaffold, the anticancer property of the hybrid increases.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Thus, designing anilinocoumarin hybrids is an important strategy for the synthesis of new anticancer drugs.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "it has been observed that when the aniline moiety is tagged with a coumarin scaffold, the anticancer property of the hybrid increases.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g). The premise here is itself an SAR generalisation over earlier results rather than a mechanism, which is the weakest of the review's hybridisation arguments; it is recorded as stated.",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep8",
+   "objective": {
+    "text": "The review authors suggest that anticancer agents of greater potency than the coumarin scaffold alone can be reached by carrying it into one molecule together with a second fragment of an organometallic sandwich compound.",
+    "quote": "Thus, the strategy of the hybridization of the ferrocene moiety with the coumarin scaffold may be fruitful for better pharmacological and pharmacokinetic effects."
+   },
+   "hypothesis": {
+    "text": "The review authors' stated premise: the partner shows structural and mechanistic diversity, stability to air, heat and light, low toxicity, low cost, reversible redox, ligand exchange and catalytic properties. This is offered as prior knowledge about the partner fragment (ref 195), not as a result of the review.",
+    "quote": "Ferrocene derivatives show excellent structural and mechanistic diversity, inherent stability towards air, heat, and light, low toxicity, low cost, reversible redox, ligand exchange, and catalytic properties.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "The review authors suggest hybridisation - joining the two fragments covalently in a single molecule - as the means.",
+    "quote": "Thus, the strategy of the hybridization of the ferrocene moiety with the coumarin scaffold may be fruitful for better pharmacological and pharmacokinetic effects.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "hypothesis_role_quote": "Ferrocene derivatives show excellent structural and mechanistic diversity, inherent stability towards air, heat, and light, low toxicity, low cost, reversible redox, ligand exchange, and catalytic properties.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "note": "The review's own 'Hence/Thus ... strategy' sentence, marked in the text as the review authors' reading (rule 9g). The aim stated here is broader than potency - 'better pharmacological and pharmacokinetic effects' - and is recorded as such.",
+   "no_change_reason": "No pair is recordable for this decision. The section that follows is a catalogue of other groups' series - which compound of each was most potent, against which cell lines - with no parent compound named, no comparison between two named members, and the structures only in figures the packet does not carry.",
+   "pair_changes": [],
+   "alternative": "If the groups whose compounds the section catalogues stated this rationale themselves, the record is `reported` / `author_stated_intent` instead; the review does not say."
+  },
+  {
+   "episode_id": "doc_127491__ep9",
+   "objective": {
+    "text": "As the review reports the workers of ref 173, their series was aimed at improving two biological activities at once: inhibition of the inflammatory cyclooxygenase isoform and anticancer activity.",
+    "quote": "A novel series of coumarin sulfonamide derivatives was designed to improve the biological activities of COX-2 inhibition and anticancer."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "A one-sentence report of another group's aim; the review gives no hypothesis and no means. The best compound of the series (103) is discussed at length.",
+   "no_change_reason": "Compound 103 is not in compound_labels or compound_labels_mined, and no parent compound is named for it, so no pair exists to record (rule 6).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep10",
+   "objective": {
+    "text": "As the review reports the workers of ref 131, their series was designed for a specific mechanism - inhibition of the enzyme that maintains telomeres - and then screened for antiproliferative activity against three cell lines.",
+    "quote": "A series of 2-phenylpyrimidine coumarin derivatives with potential telomerase-inhibiting activity was designed and synthesized and all the compounds were screened for their antiproliferative activity against the CNE2, KB, and Cal27 cell lines in vitro."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "'with potential telomerase-inhibiting activity was designed' attributes the target to the original workers, so the objective is recorded; the review supplies no mechanism or means beyond that.",
+   "no_change_reason": "Compound 72, the only member named, is absent from compound_labels and compound_labels_mined, and no parent is named (rule 6).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep11",
+   "objective": {
+    "text": "As the review reports the workers of ref 174, this compound was made to obtain a dual inhibitor - one molecule blocking both of the two named oxygenase enzymes of the arachidonic acid cascade.",
+    "quote": "Coumarin-sulfonamide hybrid 104 (Fig. 102) was designed to obtain novel dual inhibitors of COX-2 and 5-LOX."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "The clearest single statement of a reported design objective in the whole review: 'was designed to obtain novel dual inhibitors'. No hypothesis or means is given.",
+   "no_change_reason": "Compound 104 is absent from compound_labels and compound_labels_mined (the packet's label set jumps 102 -> 105a), and the review names no parent for it, so the episode carries no pair (rule 6).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep12",
+   "objective": {
+    "text": "As the review reports the workers of ref 178, their series was prepared to inhibit the sulfatase that releases active steroid hormones, and was tested both on the isolated enzyme and on hormone-receptor-positive and -negative cells.",
+    "quote": "A novel series of coumarin-sulfamate hybrids was prepared as potential STS inhibitors."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "'was prepared as potential STS inhibitors' names the enzyme target as the aim of the series.",
+   "no_change_reason": "The review names no member of this series and no parent compound, so there is nothing to pair (rule 6).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep13",
+   "objective": {
+    "text": "As the review reports the workers of ref 133, a family of low-molecular-weight analogues was developed by changing the carbonyl of the scaffold's lactone function, in order to obtain tools for light-activated cancer therapy.",
+    "quote": "family of low-molecular-weight coumarins (COUPYs) was developed, in which the carbonyl group of the lactone function of the classical coumarin scaffold was replaced by cyano(4-pyridine/pyrimidine)methylene moieties, and investigated as potential photodynamic therapy (PTT) anticancer tools."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The only reported decision in the review that names both a starting scaffold and the site changed on it. The identity of the replacing group is deliberately left to the change-side of the record (rule 1) and sits in the quote. No mechanism is given for why the change should suit light-activated therapy.",
+   "no_change_reason": "The parent is 'the classical coumarin scaffold', a scaffold and not a labelled compound: it has no entry in compound_labels, so the conversion has no before-side to record (rule 6). Of the three products the review names, 74b and 74c are in compound_labels and 74a is not.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep14",
+   "objective": {
+    "text": "As the review reports the workers of ref 189, eighteen compounds were designed to be selective modulators of one nuclear hormone receptor, and were then tested on two cell lines carrying it.",
+    "quote": "Eighteen selective ERα modulators (SERMs) were designed and their biological activity investigated against MCF-7 and Ishikawa cell lines."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "background_only",
+   "hypothesis_role_quote": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "Recorded because 'selective ... modulators ... were designed' states the design target (selectivity for the named receptor), not merely the outcome.",
+   "no_change_reason": "The two members named, 119a and 119b, are both absent from compound_labels and compound_labels_mined, and no parent is named (rule 6).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127491__ep15",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The review authors' claim, made about another group's work (ref 213/214) with the results in hand: a slight modification in the coumarin moiety can significantly enhance a coumarin-based hybrid's antiproliferative property. It is a reading of outcomes, not an aim anyone is said to have held.",
+    "quote": "An interesting fact can be nicely shown from the work by Zwergel et al.213 The antiproliferative property of a particular coumarin-based hybrid can be significantly enhanced by slight modification in the coumarin moiety (Fig. 140, Table 1).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "reviewer_interpretation",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "hypothesis_role_quote": "An interesting fact can be nicely shown from the work by Zwergel et al.213 The antiproliferative property of a particular coumarin-based hybrid can be significantly enhanced by slight modification in the coumarin moiety (Fig. 140, Table 1).",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "note": "objective is null on purpose (leading rule): the review explains what the change achieved, not why it was attempted, and no stated aim is attributed to anyone. The hypothesis level carries the review authors' generalisation, marked as theirs (rule 9g). This is the only place in 143,738 characters of review text where two compounds that are both in compound_labels are related by a structural difference, so it is the paper's only pair.",
+   "no_change_reason": "",
+   "pair_changes": [
+    {
+     "before": "144a; 3-SC1",
+     "after": "144b; 7-SC2",
+     "change_quote": "The styryl coumarin hybrids 3-SC1 (144a), 7-SC2 (144b), and 7-SC3 (144c) (Fig. 141) decreased the cell viability of SW480 in a time- and concentration-dependent manner (IC50-SW480/48 h = 6.92; 1.01 and 5.33 μM, respectively) with high selectivity indices after 48 h of treatment (>400; 67.8 and 7.2, respectively).",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "The review prints each compound's own code beside its number - 3-SC1 (144a), 7-SC2 (144b), 7-SC3 (144c) - and compound_labels carries both halves of each code. The leading numeral of the code is the substitution position on the coumarin ring, so 144a is the 3-substituted styryl coumarin and 144b and 144c are the 7-substituted ones.",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "An interesting fact can be nicely shown from the work by Zwergel et al.213 The antiproliferative property of a particular coumarin-based hybrid can be significantly enhanced by slight modification in the coumarin moiety (Fig. 140, Table 1).",
+     "before_inferred": true,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "The review calls 7-SC2 the most active of the three, which agrees with the by-order assignment of the lowest IC50 (1.01 uM) to 144b.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "If 144a is not the design parent of the 7-substituted compounds - the review states no synthetic or design order, only that all three are styryl coumarins - the pair is an undirected comparison in the other direction, 144b/144c -> 144a.",
+     "note": "Both compounds are in compound_labels with their codes. The difference between them is the ring position carried in the codes (3- vs 7-); the review does not spell it out in prose, and Fig. 141 is an image the packet does not carry, so before_inferred is true and pair_basis is systematic rather than explicit. The three IC50 values are assigned to the three compounds by printed order ('respectively'); order_counts is [3, 3]. The assignment is corroborated: the review goes on to call 7-SC2 'the most active' molecule, and by order 7-SC2 receives 1.01 uM, the lowest of the three values. Table 1 of the packet holds biochemical data for 143a and 143b, not for these compounds, so no table check is possible.",
+     "outcomes": [
+      {
+       "endpoint": "SW480 cell viability IC50, 48 h",
+       "value_before": "6.92",
+       "value_after": "1.01",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "table_id": null,
+       "column": null,
+       "note": "Values taken from the 'respectively' list in prose; see order_counts. observed_direction records the number, which falls (the compound gets more potent). The review's own reading of the set is that a slight modification in the coumarin moiety can significantly enhance the antiproliferative property."
+      },
+      {
+       "endpoint": "selectivity index, 48 h",
+       "value_before": ">400",
+       "value_after": "67.8",
+       "units": "fold",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "table_id": null,
+       "column": null,
+       "note": "Same 'respectively' list, second half: '>400; 67.8 and 7.2'. The before-value is a bound, recorded as printed. Selectivity falls sharply in both pairs while potency rises, which the review does not comment on."
+      }
+     ]
+    },
+    {
+     "before": "144a; 3-SC1",
+     "after": "144c; 7-SC3",
+     "change_quote": "The styryl coumarin hybrids 3-SC1 (144a), 7-SC2 (144b), and 7-SC3 (144c) (Fig. 141) decreased the cell viability of SW480 in a time- and concentration-dependent manner (IC50-SW480/48 h = 6.92; 1.01 and 5.33 μM, respectively) with high selectivity indices after 48 h of treatment (>400; 67.8 and 7.2, respectively).",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "The review prints each compound's own code beside its number - 3-SC1 (144a), 7-SC2 (144b), 7-SC3 (144c) - and compound_labels carries both halves of each code. The leading numeral of the code is the substitution position on the coumarin ring, so 144a is the 3-substituted styryl coumarin and 144b and 144c are the 7-substituted ones.",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "An interesting fact can be nicely shown from the work by Zwergel et al.213 The antiproliferative property of a particular coumarin-based hybrid can be significantly enhanced by slight modification in the coumarin moiety (Fig. 140, Table 1).",
+     "before_inferred": true,
+     "assignment_by_order": true,
+     "order_counts": [
+      3,
+      3
+     ],
+     "order_corroboration": "The review calls 7-SC2 the most active of the three, which agrees with the by-order assignment of the lowest IC50 (1.01 uM) to 144b.",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "If 144a is not the design parent of the 7-substituted compounds - the review states no synthetic or design order, only that all three are styryl coumarins - the pair is an undirected comparison in the other direction, 144b/144c -> 144a.",
+     "note": "Same comparison for the third member. 144b and 144c share the 7-position and differ in something the review never states, so only the 144a-to-7-substituted direction is recorded, not 144b vs 144c. The three IC50 values are assigned to the three compounds by printed order ('respectively'); order_counts is [3, 3]. The assignment is corroborated: the review goes on to call 7-SC2 'the most active' molecule, and by order 7-SC2 receives 1.01 uM, the lowest of the three values. Table 1 of the packet holds biochemical data for 143a and 143b, not for these compounds, so no table check is possible.",
+     "outcomes": [
+      {
+       "endpoint": "SW480 cell viability IC50, 48 h",
+       "value_before": "6.92",
+       "value_after": "5.33",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "table_id": null,
+       "column": null,
+       "note": "Values taken from the 'respectively' list in prose; see order_counts. observed_direction records the number, which falls (the compound gets more potent). The review's own reading of the set is that a slight modification in the coumarin moiety can significantly enhance the antiproliferative property."
+      },
+      {
+       "endpoint": "selectivity index, 48 h",
+       "value_before": ">400",
+       "value_after": "7.2",
+       "units": "fold",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "table_id": null,
+       "column": null,
+       "note": "Same 'respectively' list, second half: '>400; 67.8 and 7.2'. The before-value is a bound, recorded as printed. Selectivity falls sharply in both pairs while potency rises, which the review does not comment on."
+      }
+     ]
+    }
+   ],
+   "alternative": "If the workers of ref 214 set out to compare the two ring positions, this is a reported exploratory-SAR objective rather than a reviewer's retrospective gloss; the review gives no sign either way."
+  }
+ ]
+}

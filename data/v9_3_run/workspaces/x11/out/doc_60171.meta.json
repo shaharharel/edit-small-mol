@@ -1,0 +1,30 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 2,
+ "contract_questions": [
+  "The contract's own rule 8c example sentence is in this paper ('at the 3, 4, or 5 positions ... quinazoline 7g, quinoxaline 7f, and 1,5-naphthyridine 7c'), and it shows the ambiguity I raised on doc_44206: the ORDER determines which position each compound carries, not which compounds the pair joins. I set assignment_by_order=true with order_counts [3,3] and named the corroboration (the ring names themselves fix it), but a reader who takes assignment_by_order to be about pair identity would say it should be false here.",
+  "A pair that two stated decisions both direct, from two different parents, is not addressed. Compounds 7a-h are 'analogues of compound 1' under one stated decision and derivatives of 7a under another; I recorded both sets (different `before`, so no identical pair repeats) and flagged the overlap in paper_note. If the intent is one record per ordered pair of compounds, that should be said.",
+  "Where one piece of mechanistic reasoning explains one pair in each of two series (the tautomerizable-NH argument here), the reasoning cannot be attached to both pairs without either duplicating the pairs across episodes or lifting them out of the series episodes they belong to. I did the latter (ep5 holds 7a->16c and 7f->18f, and ep4/ep6 omit them) and said so in the notes, but the contract gives no guidance and a different extractor would plausibly duplicate.",
+  "Recording a pair with an empty `outcomes` list is normal here because the outcome tables are missing, but the contract never says whether an outcome-less pair is wanted or should be dropped. I kept them (rule 4e requires the pair; outcomes are optional) - worth confirming."
+ ],
+ "packet_defects": [
+  "TABLES 1, 2 AND 3 ARRIVED WITH NO DATA ROWS. They are the paper's three SAR tables and hold every PI3K-alpha Ki and every U-87 MG cellular IC50 for 7a-h, 16b-m and 18c-s, i.e. the measured outcome of nearly every pair in this paper. Only the footnotes survive, in both `tables` and `tables_original`, and the rows are nowhere in paper_text. Tables 4, 5 and 6 did survive with their rows. No pair was lost (the prose names every tested analogue) but 20 of 55 pairs carry only a fold-change or a qualitative direction, and several carry no outcome at all.",
+  "Table 4 lists a row for 18l while the running text and Table 5 both say 18k when naming the compounds with cellular IC50 <= 20 nM. One of the three is wrong and the packet cannot settle it. I used no Table 4 value, so nothing here depends on it.",
+  "'<=' and '>=' print as bare letters at two sites: 'IC50 values of e20 nM' (= <= 20 nM) and 'estimated to give g50% target coverage' (= >= 50%). Neither bound is used in this submission.",
+  "187 unresolved control bytes in the repair log, and Greek alpha printed as capital R throughout ('PI3KR', 'p110R').",
+  "Whole passages have lost their word spaces: 'its inhibitoryactivityagainstPI3KRwasdeterminedtobeKi=12.9nM', 'derivativesarereportedinTable4andintheSupportingInformation', 'theenzymecanbeeffectivelyutilizedinoptimizingboththepotency'. One of them is the only sentence stating a design objective (ep2), so it had to be quoted in that state.",
+  "Several needed sentences are split by page furniture (running heads, the doi line, scheme captions) and had to be recorded as two spans joined by ' ... '."
+ ],
+ "time_minutes": 75,
+ "counts": {
+  "episodes": 8,
+  "pairs": 55,
+  "pairs_by_basis": {
+   "stated_series": 29,
+   "explicit": 26
+  },
+  "pairs_without_outcomes": 9,
+  "episodes_with_no_pairs": 2
+ }
+}

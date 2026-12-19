@@ -1,0 +1,1545 @@
+{
+ "paper": "doc_73823",
+ "episodes": [
+  {
+   "episode_id": "doc_73823__ep0",
+   "objective": {
+    "text": "Obtain better biological activity, and in particular better antibacterial activity, than the established antibacterial agents give on their own, against bacteria that have become resistant to them.",
+    "quote": "Sul-\nfonamides have pharmacological properties and antibacterial\nactivity but bacteria have become resistant. ... it was planned that if biological\nactivity of sulfonamides is combined with curcumin than it can\nlead to better activity"
+   },
+   "hypothesis": {
+    "text": "Bacteria will not have resistance to a molecule that is new to them, so carrying the activity of both parents in one new molecule can escape the resistance that has already developed.",
+    "quote": "as bacteria will not be resistant to new\nmolecule.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The hybrid has two parents and the paper names both: 'its biological activity increases as compared to curcumin and parent sulfonamide molecule'. A second reader could direct these pairs from the five sulfonamide parents, which are also in compound_labels, instead of from curcumin.",
+   "note": "STRATEGY LEFT NULL, DELIBERATELY, AND THIS IS THE ONE PLACE THE CONTRACT BINDS AGAINST ITSELF ON THIS PAPER. The whole design is 'attach the antibacterial partner to the natural product', so the only faithful statement of the strategy names the installed moiety, which rule 1 forbids, while every wording that avoids naming it ('join the two active agents into one molecule') fails rule 3b because it does not stand alone. Rule 3b's own instruction in that situation is to leave the level null, so that is what I did; the chemistry is carried by change_quote on all 15 pairs. Raised as a contract question.\nPARENT. 'The known starting compound curcumin was isolated according to our previously reported procedure [22].' makes curcumin the explicit starting compound, and compound_labels holds 'Curcumin', so all 15 pairs are directed from it.\nWHY 6 AND 7 ARE NOT HERE. Sections 4.2.4 and 4.2.5 make 6a-6e and 7a-7e from compound (5), not from curcumin, so they are one step further out and sit in ep1 with 5 as their parent (rule 9b: the design parent is distinguished from the synthetic precursor, and here the two coincide).\nNO CONSTRAINTS RECORDED. The paper states none. The SAR section's conclusion that 'enolic group and active methylene group are necessary' is a result read off the data afterwards, which rule 1c shape (a) forbids re-presenting as a design requirement, so it is recorded as a post-hoc hypothesis in ep1 instead.\nENDPOINTS. Each compound carries eleven measured endpoints (zone of inhibition and MIC against five bacteria in Table 2, the same against four fungi in Table 3, four cell-line IC50s in Table 4, and the oedema series in Table 5). I recorded two per pair: the S. aureus MIC, because the stated objective is antibacterial, and the 3 h oedema inhibition, because it is the only endpoint with a clean single number for all 25 compounds. The other nine are in the packet and were not transcribed.",
+   "pair_changes": [
+    {
+     "before": "Curcumin",
+     "after": "3a",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3a,4a: R = H",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "29.0",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 3 member 3a. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "4a",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3a,4a: R = H",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "annotator_judgement",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "12.9",
+       "units": "%",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 4 member 4a. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "5a",
+     "change_quote": "The sulfonamides were\ndiazotized and coupled to curcumin. ... 5a,6a,7a: R = H",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "e",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "16.1",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 5 member 5a. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 2's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1)."
+    },
+    {
+     "before": "Curcumin",
+     "after": "3b",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3b,4b: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "20",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "33.8",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 3 member 3b. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "4b",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3b,4b: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "8.0",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 4 member 4b. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "5b",
+     "change_quote": "The sulfonamides were\ndiazotized and coupled to curcumin. ... 5b,6b,7b: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "annotator_judgement",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "14.5",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 5 member 5b. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 2's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1)."
+    },
+    {
+     "before": "Curcumin",
+     "after": "3c",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3c,4c: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "20",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "37.0",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 3 member 3c. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "4c",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3c,4c: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "9.6",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 4 member 4c. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "5c",
+     "change_quote": "The sulfonamides were\ndiazotized and coupled to curcumin. ... 5c,6c,7d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "e",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "9.6",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 5 member 5c. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 2's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1)."
+    },
+    {
+     "before": "Curcumin",
+     "after": "3d",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3d,4d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "20",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "35.4",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 3 member 3d. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "4d",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3d,4d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "33.8",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 4 member 4d. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "5d",
+     "change_quote": "The sulfonamides were\ndiazotized and coupled to curcumin. ... 5d,6d,7d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "annotator_judgement",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "29.0",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 5 member 5d. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 2's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1)."
+    },
+    {
+     "before": "Curcumin",
+     "after": "3e",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3e,4e: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "20",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "38.7",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 3 member 3e. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "4e",
+     "change_quote": "3-Sulfonamide curcumin\nand 3,5-disulfonamide curcumin derivatives were prepared by\ncondensation of one molecule of sulfonamide and two molecules of\nsulfonamide respectively (Scheme 1). ... 3e,4e: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "author_stated",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "40.3",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 4 member 4e. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 1's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1).",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two products with two stoichiometries, and both sides count two, so the list balances. Corroborated independently by the Experimental section: 4.2.1 (compounds 3a-3e) uses curcumin 1.0 mmol with substituted sulfonamide 1.0 mmol, 4.2.2 (compounds 4ae4e) uses curcumin 1.0 mmol with substituted sulfonamide 2.0 mmol, and 4.3.1/4.3.3 name 3a as '3-Sulfanilamide curcumin' and 4a as '3,5-Disulfanilamide curcumin'. The order printed is therefore the right one."
+    },
+    {
+     "before": "Curcumin",
+     "after": "5e",
+     "change_quote": "The sulfonamides were\ndiazotized and coupled to curcumin. ... 5e,6e,7e: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Thus synthesis and characterization of ﬁve new series\nof compounds was carried out",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number.",
+       "objective_met_basis": "annotator_judgement",
+       "desired_direction": "decrease"
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "12.9",
+       "value_after": "33.8",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "Series 5 member 5e. The change itself is given by the Chemistry paragraph and the R-group is fixed by Scheme 2's legend line quoted as the second span; the installed group is therefore in change_quote only, never in the reasoning (rule 1)."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_73823__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors state that the biological results make it clear that the enolic group and the active methylene group of the parent are necessary for the antibacterial, antifungal, cytotoxic and anti-inflammatory activities measured.",
+    "quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could record no reasoning episode here and keep these ten comparisons as a purely synthetic relationship with no design intention (rule 10b), since the paper gives no reason for making the heterocycles and states only what happened afterwards.",
+   "note": "OBJECTIVE DELIBERATELY NULL. Nowhere does the paper say why the diazotised products were converted to the pyrazoles and oxazoles; the Chemistry section states only that they were, and the SAR section states only what the conversion cost. Under the leading rule that retrospective explanation is not intention, the objective stays null and the authors' structural reading is recorded as a post-hoc hypothesis, at the firm strength they used it ('it is very clear that').\nThe hypothesis is the authors' own words about the enolic and active methylene groups; it is kept firm because they state it firmly (rule 9f), not because I agree with it. Their own Table 5 contradicts the inflammation half of it on all ten pairs, which is recorded in each pair's note.",
+   "pair_changes": [
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5a",
+     "after": "6a",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5a,6a,7a: R = H",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "e",
+       "value_after": "e",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "16.1",
+       "value_after": "22.5",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5a is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 6a was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 16.1% inhibition for 5a against 22.5% for 6a, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5a",
+     "after": "7a",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5a,6a,7a: R = H",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "e",
+       "value_after": "e",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "16.1",
+       "value_after": "24.1",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5a is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 7a was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 16.1% inhibition for 5a against 24.1% for 7a, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5b",
+     "after": "6b",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5b,6b,7b: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": ">80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "14.5",
+       "value_after": "25.8",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5b is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 6b was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 14.5% inhibition for 5b against 25.8% for 6b, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5b",
+     "after": "7b",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5b,6b,7b: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": ">80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "14.5",
+       "value_after": "22.5",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5b is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 7b was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 14.5% inhibition for 5b against 22.5% for 7b, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5c",
+     "after": "6c",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5c,6c,7d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "e",
+       "value_after": "e",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "9.6",
+       "value_after": "20.9",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5c is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 6c was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 9.6% inhibition for 5c against 20.9% for 6c, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5c",
+     "after": "7c",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5c,6c,7d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "e",
+       "value_after": "e",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "9.6",
+       "value_after": "27.4",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5c is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 7c was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 9.6% inhibition for 5c against 27.4% for 7c, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal.\nPAPER/PACKET DEFECT. Scheme 2's R-group legend prints '5c,6c,7d: R =' and then '5d,6d,7d: R =': 7d is listed twice and 7c is never listed at all. I read the first as a typographic error for '5c,6c,7c', which is the reading the other four legend lines and the a/b/c/d/e convention of all five series support, but the legend as printed contradicts it, and Table 1's reconstruction of the 7 series is misaligned (six data rows against five compound labels), so there is nothing in the packet to check the R-group assignment against. Flagged ambiguous rather than dropped.",
+     "ambiguous": true,
+     "alternative": "If Scheme 2's legend is read as printed rather than as a typo, 7d carries the R-group of 5c and this pair is 5c->7d, leaving 7c with no stated R-group at all."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5d",
+     "after": "6d",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5d,6d,7d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": ">80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "29.0",
+       "value_after": "45.1",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5d is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 6d was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 29.0% inhibition for 5d against 45.1% for 6d, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5d",
+     "after": "7d",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5d,6d,7d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": ">80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "29.0",
+       "value_after": "48.3",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5d is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 7d was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 29.0% inhibition for 5d against 48.3% for 7d, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal.\nPAPER/PACKET DEFECT. Scheme 2's R-group legend prints '5c,6c,7d: R =' and then '5d,6d,7d: R =': 7d is listed twice and 7c is never listed at all. I read the first as a typographic error for '5c,6c,7c', which is the reading the other four legend lines and the a/b/c/d/e convention of all five series support, but the legend as printed contradicts it, and Table 1's reconstruction of the 7 series is misaligned (six data rows against five compound labels), so there is nothing in the packet to check the R-group assignment against. Flagged ambiguous rather than dropped.",
+     "ambiguous": true,
+     "alternative": "If Scheme 2's legend is read as printed rather than as a typo, 7d carries the R-group of 5c and this pair is 5c->7d, leaving 7c with no stated R-group at all."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5e",
+     "after": "6e",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5e,6e,7e: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": ">80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "33.8",
+       "value_after": "37.0",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5e is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 6e was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 33.8% inhibition for 5e against 37.0% for 6e, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "5e",
+     "after": "7e",
+     "change_quote": "The products so formed were\nconverted to pyrazoles and oxazoles by treating with phenyl-\nhydrazine\nand\nhydroxylamine\nhydrochloride\nrespectively\nin\nethanol using chitosan as catalyst (Schemes 1 & 2) at 60 °C. ... 5e,6e,7e: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The pyrazoles and oxazoles synthesized\nfrom the diazotized curcumin, exhibited decrease in the biological\nactivity, against bacteria, fungi, cell lines and inﬂammation. Hence,\nfrom biological results, it is very clear that enolic group and active\nmethylene group are necessary for antibacterial, antifungal, cyto-\ntoxic and anti-inﬂammatory activities.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The 'respectively' pairs two reagents with two product classes, both sides count two, so the list balances. Corroborated by the Experimental section: 4.2.4 reacts compound (5) with phenyl hydrazine to give 6a-6e and 4.2.5 reacts compound (5) with hydroxylamine hydrochloride to give 7a-7e, and 4.3.7/4.3.9 name 6a as '4-Sulfanilamide curcumin pyrazole' and 7a as '4-Sulfanilamide curcumin oxazole'.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": ">80",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "33.8",
+       "value_after": "41.9",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "5e is both the stated comparator for this pair ('the diazotized curcumin') and the literal synthetic precursor from which 7e was made; relationship_type is recorded as sar_comparison because that is how the paper relates the two, and the synthetic relationship is stated here rather than silently chosen.\nTHE AUTHORS' STATED SAR IS CONTRADICTED BY THEIR OWN TABLE 5 ON THIS PAIR. They write that the pyrazoles and oxazoles 'exhibited decrease in the biological activity, against bacteria, fungi, cell lines and inﬂammation', but Table 5 gives 33.8% inhibition for 5e against 41.9% for 7e, an increase. The S. aureus MIC cannot adjudicate it: every compound in series 5, 6 and 7 is at or beyond the top of the tested range, so the MIC outcome is unchanged for all ten pairs in this episode and carries no signal."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_73823__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The authors read the slightly lower biological activity of the doubly-condensed compounds as showing that the free enolic group of the parent contributes to the activities measured.",
+    "quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "These five pairs duplicate compounds that ep0 already reaches from curcumin. A second reader could fold them into ep0 and record only Curcumin->4x, losing the matched one-versus-two comparison the SAR section actually makes.",
+   "note": "OBJECTIVE DELIBERATELY NULL. The SAR section states the consequence of blocking the enolic group, not a prior aim to block it; converting that into an intention is what the leading rule forbids. The design aim for making 4a-4e at all is in ep0, where their parent is curcumin; this episode holds the matched 3x-versus-4x comparison, which is a different relationship and has a different parent.\nThe suffix convention makes these five the cleanest matched pairs in the paper: the R-group is held constant and the only variable is the second condensation.",
+   "pair_changes": [
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "3a",
+     "after": "4a",
+     "change_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased. ... 3a,4a: R = H",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Scheme 1's legend fixes the R-group by suffix across both series ('3a,4a: R = H', '3b,4b: R =', '3c,4c: R =', '3d,4d: R =', '3e,4e: R ='), so 3x and 4x carry the same R and differ only in whether one or both carbonyls of the parent were condensed. The Chemistry section states the one-versus-two difference and the Experimental section gives the matching 1.0 and 2.0 mmol stoichiometries.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "40",
+       "value_after": ">80",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "29.0",
+       "value_after": "12.9",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "The two are matched on R, so the only difference is the second condensation. Table 5 agrees with the authors' 'slightly decreased': 29.0% for 3a against 12.9% for 4a."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "3b",
+     "after": "4b",
+     "change_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased. ... 3b,4b: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Scheme 1's legend fixes the R-group by suffix across both series ('3a,4a: R = H', '3b,4b: R =', '3c,4c: R =', '3d,4d: R =', '3e,4e: R ='), so 3x and 4x carry the same R and differ only in whether one or both carbonyls of the parent were condensed. The Chemistry section states the one-versus-two difference and the Experimental section gives the matching 1.0 and 2.0 mmol stoichiometries.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "20",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "33.8",
+       "value_after": "8.0",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "The two are matched on R, so the only difference is the second condensation. Table 5 agrees with the authors' 'slightly decreased': 33.8% for 3b against 8.0% for 4b."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "3c",
+     "after": "4c",
+     "change_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased. ... 3c,4c: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Scheme 1's legend fixes the R-group by suffix across both series ('3a,4a: R = H', '3b,4b: R =', '3c,4c: R =', '3d,4d: R =', '3e,4e: R ='), so 3x and 4x carry the same R and differ only in whether one or both carbonyls of the parent were condensed. The Chemistry section states the one-versus-two difference and the Experimental section gives the matching 1.0 and 2.0 mmol stoichiometries.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "20",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "37.0",
+       "value_after": "9.6",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "The two are matched on R, so the only difference is the second condensation. Table 5 agrees with the authors' 'slightly decreased': 37.0% for 3c against 9.6% for 4c."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "3d",
+     "after": "4d",
+     "change_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased. ... 3d,4d: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Scheme 1's legend fixes the R-group by suffix across both series ('3a,4a: R = H', '3b,4b: R =', '3c,4c: R =', '3d,4d: R =', '3e,4e: R ='), so 3x and 4x carry the same R and differ only in whether one or both carbonyls of the parent were condensed. The Chemistry section states the one-versus-two difference and the Experimental section gives the matching 1.0 and 2.0 mmol stoichiometries.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "20",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "35.4",
+       "value_after": "33.8",
+       "units": "%",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "The two are matched on R, so the only difference is the second condensation. Table 5 agrees with the authors' 'slightly decreased': 35.4% for 3d against 33.8% for 4d."
+    },
+    {
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "before": "3e",
+     "after": "4e",
+     "change_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased. ... 3e,4e: R =",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Scheme 1's legend fixes the R-group by suffix across both series ('3a,4a: R = H', '3b,4b: R =', '3c,4c: R =', '3d,4d: R =', '3e,4e: R ='), so 3x and 4x carry the same R and differ only in whether one or both carbonyls of the parent were condensed. The Chemistry section states the one-versus-two difference and the Experimental section gives the matching 1.0 and 2.0 mmol stoichiometries.",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "When enolic group\npresent in curcumin molecule is blocked by condensing with\nanother sulfonamide molecule as shown in compounds 4aee, the\nbiological activity got slightly decreased.",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "MIC against Staphylococcus aureus (ATCC 11632)",
+       "value_before": "20",
+       "value_after": "40",
+       "units": "mM",
+       "unit_suspect": true,
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MIC, S. aureus (ATCC 11632)",
+       "note": "Read from Table 2. Rule 9c-bis: Table 2's footnote b says 'MIC (Minimum inhibitory concentrations) were measured in mM' and the packet's repair flags mark every one of these as an ambiguous millimolar; millimolar MICs for a curcumin conjugate are not credible, so the unit is almost certainly micromolar or a mass concentration. Recorded exactly as printed. The value 'e' is Table 2's resistance marker: its footnote reads 'e, Resistant', which is itself the en-dash-as-e artifact (rule 9c-ter) for a printed dash, so 'e' means resistant, not a number. desired_direction is left unset: this episode has no stated objective, and rule 9c says the desired direction is taken from the authors' stated goal and never from the endpoint itself."
+      },
+      {
+       "endpoint": "Inhibition of carrageenan-induced paw oedema at 3 h",
+       "value_before": "38.7",
+       "value_after": "40.3",
+       "units": "%",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "Percentage inhibition (after 3 h)",
+       "note": "Read from Table 5, percentage inhibition of carrageenan-induced paw oedema 3 h after a 200 mg/kg dose. A higher percentage is more inhibition."
+      }
+     ],
+     "note": "The two are matched on R, so the only difference is the second condensation. NOTE: Table 5 CONTRADICTS the authors' 'slightly decreased' on this pair: 38.7% inhibition for 3e against 40.3% for 4e, an increase. The S. aureus MIC does go the way they describe."
+    }
+   ]
+  }
+ ],
+ "paper_note": "Twenty-five conjugates of a natural product with five antibacterial agents, in five series of five, assayed against five bacteria, four fungi, four cell lines and in a mouse oedema model. The paper states exactly ONE design decision, in the Introduction, and it states both an objective and a hypothesis for it; everything in section 2.2.5 ('Structure activity relationship') is read off the results afterwards and is recorded as author_interpretation with hypothesis_role post_hoc_explanation, never as intention.\nRULE 8c -- THE LIST THAT CANNOT BE CLOSED, AND IT IS NOT THE ONE THAT LOOKS DANGEROUS. The two 'respectively' lists in the Chemistry section both balance 2-against-2 and both are corroborated twice over by the Experimental section, so they are safe. The unsafe list is the one with no 'respectively' in it: the Introduction names the five agents as 'sulfanilamide, sulfamethoxypyridazine, sulfamethoxazole, sulfapyridine and sulfadimidine', but the Experimental section names 3a/4a/5a/6a/7a as the sulfanilamide compounds and 3b/4b/5b/6b/7b as the sulfamethoxazole compounds -- so the suffix order is a, sulfanilamide; b, sulfamethoxazole, which is NOT the order the Introduction prints. Taking the Introduction's order would make b sulfamethoxypyridazine and get every R-group after the first wrong. Suffixes c, d and e are never named anywhere in the packet: only 'some selected derivatives' are characterised (4.3.1-4.3.10, a and b only). This costs me nothing on the pairs, which are matched by suffix and need no agent name, but it makes the paper's own SAR ranking ('Antibacterial activity decreases from sulfamethoxazole, sulfamethoxypyridazine, sulfadimidine, sulfapyridine and sulfanilamide') unmappable onto compound labels, so I did not record it as pairs.\nPAIRS NOT DIRECTED (rule 4e, fourth row). Within each series the five members differ only in R and the paper identifies no parent among them, so the 20 within-series comparisons are exactly the 'varying R-groups in a column is not a parent-derivative relationship' case and none is recorded. The five sulfonamide parents (compound_labels spells one of them 'Sulfonilamide' where the paper writes 'sulfanilamide') are named as parents by the SAR section, so 25 further pairs could be directed from them; I did not, because the edit would then be the whole of the natural product, and I have flagged that as the alternative on ep0 rather than deciding it silently.\nWHAT THE DATA SAYS BACK TO THE AUTHORS. Their central SAR claim, that the pyrazoles and oxazoles decreased activity 'against bacteria, fungi, cell lines and inﬂammation', is contradicted by their own Table 5 on all ten of those pairs: the 3 h oedema inhibition RISES from 5x to 6x and to 7x in every case, 7d at 48.3%% being the second-best compound in the paper. Their 'slightly decreased' for the doubly-condensed series also fails on 3e->4e (38.7%% to 40.3%%). Recorded in the pair notes with objective_met null, because the episodes those pairs sit in have no objective to meet.\nPACKET CHARACTER DAMAGE, quoted verbatim and never repaired (rule 5). The en-dash-as-e artifact is pervasive (the packet flags 109 of them) and it reaches COMPOUND LABELS, not just values: '3ae3e' is 3a-3e, '3aee' is 3a-e, '6ae\\ne' is 6a-e, '20e40' is 20-40, '110e112' is a melting range, '3e4 h' is 3-4 h, and Table 2's resistance footnote 'e, Resistant' is a printed dash. The same conversion dropped the micro sign everywhere, so Table 2 and Table 3 report MICs 'in mM' and Table 4 reports IC50 in the impossible unit 'mM/mL'; every concentration outcome carries unit_suspect. 25 bare-g-or-e inequalities and 28 unresolved control bytes are also flagged in the packet.\nARITHMETIC. Table 5's curcumin row does not add up: 0.66 to 1.20 is an increase of 0.54, but the row prints 0.45 and the percentage 12.9 matches the printed 0.45 rather than the difference. The derivative rows are self-consistent. Curcumin is the comparator for all 15 ep0 pairs, so this affects the reference value of every one of them; recorded as printed and flagged here."
+}

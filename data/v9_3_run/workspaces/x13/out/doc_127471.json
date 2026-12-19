@@ -1,0 +1,762 @@
+{
+ "paper": "doc_127471",
+ "paper_note": "A bifunctional-degrader (ATTEC) paper, which strains the pair schema in a way worth recording. The designed molecule is built from three parts - a ligand of the target protein, a linker and a ligand of the autophagy protein - so its natural 'parent' is a ligand that is itself a compound, and three of the four relevant ligands (inhibitor 3, warhead 1/GW5074, warhead 2/ispinesib) are not in compound_labels. That costs 8 conversions outright. What remains is 6 pairs from the one parent the packet does hold, inhibitor 4, plus 6 matched sibling pairs that differ only in which target-protein ligand was used; the matching for those rests on the synthesis schemes, not on the table, because Table 1 lists the 13 compounds down two columns so that 11d sits next to 16a with no pairing implied. Two episodes carry no pairs for structural reasons rather than for lack of reasoning (ep1, ep4) and one carries a stated trend that Table 1's own numbers appear to contradict (ep2) - flagged, not resolved, because resolving it needs the structures an extractor does not see. One more defect in the paper itself: late in the Results it says 'we used PDE-delta inhibitor 1 and LC3 ligand 4 to verify whether the degradation effect of 12c can be reversed', which swaps the two roles - compound 1 is the LC3 ligand and compound 4 the PDE-delta inhibitor throughout the rest of the paper. The competition experiment it describes is not recorded as a pair.",
+ "episodes": [
+  {
+   "episode_id": "doc_127471__ep0",
+   "objective": {
+    "text": "Act on PDEδ more effectively than an inhibitor can: inhibitors block the KRAS-PDEδ interaction but give poor antitumor activity because an endogenous partner releases them from the protein quickly.",
+    "quote": "Although these inhibitors effectively blocked the KRAS-PDEδ PPI, they were limited by poor antitumor activity due to the rapid release of inhibitors from PDEδ induced by endogenous Arl2.23 Thus, it is critical to develop novel strategies that target PDEδ more effectively."
+   },
+   "hypothesis": {
+    "text": "Removing the protein instead of blocking it should carry the advantage over inhibition that the authors had already seen for this target, and bringing the protein into proximity with the autophagy machinery should bring about that removal through the lysosome.",
+    "quote": "Previously, using the PROTAC approach, we have designed and synthesized the first PDEδ degrader with improved antitumor activity over the corresponding inhibitor, demon-strating the distinct advantages of PDEδ degradation over inhibition.28 ... The PDEδ ATTEC functions by inducing proximity between PDEδ and LC3 through the formation of a ternary complex, leading to the recruitment and engulfment of PDEδ into an autophagosome and ultimately promoting lysosome-mediated degradation.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Join a ligand of the target protein to a ligand of the autophagy protein through a flexible linker, attaching it at a position on each ligand that the structures show facing solvent, so neither binding interaction is disturbed.",
+    "quote": "Herein, the ATTEC strategy was applied to construct novel PDEδ autophagic degraders by coupling PDEδ inhibitors and LC3 ligands with suitable linkers (Figure 1A). ... group pointed toward the solvent region of PDEδ (Figure 3A), providing a tethering site for introducing the linker and LC3 ligand. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The three levels are unusually clean here and they come from three different places: the objective from the problem statement about Arl2-driven release, the hypothesis from the authors' earlier PROTAC work plus the stated mechanism of the modality, and the strategy from the two structure-based attachment-site arguments (a cocrystal structure for inhibitor 3, PDB 5ML4, and a predicted binding model for inhibitor 4). basis is recorded as experimental_structure because the tethering site on inhibitor 3 was read off a crystal structure, although the site on 4 - the parent of every pair recorded here - rests on a docked model, which is the weaker of the two. No constraint is recorded: the authors never state that affinity had to be retained. The sentence 'SAR studies confirmed that labeling of compound 3 at the carboxylic acid with a long length linker was tolerated without affecting its binding affinity' is prior knowledge from reference 23 about a compound this packet does not hold, not a requirement set here.",
+   "no_change_reason": "Half the series cannot be paired with its parent: 11a-d and 15a-c are built on PDEδ inhibitor 3, and compound 3 is not in compound_labels (nor in compound_labels_mined), so those seven degraders have no recordable parent on the binder side. The LC3 warheads 1 (GW5074) and 2 (ispinesib) are likewise absent from compound_labels - 2 appears only in compound_labels_mined - so no pair can be recorded from a warhead to a degrader either. That is 7 conversions lost to missing labels, plus one more in ep1.",
+   "pair_changes": [
+    {
+     "before": "4",
+     "after": "12a",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment. ... To facilitate the synthesis of ATTECs, the 2-phenylpropyl scaffold in compound 4 was removed and the remaining amide group was served as a handle for linker installation.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Consistent with protein degradation activity, compound 12c exhibited the best antiproliferative activity (Capan-1 IC50 = 0.8 μM; MiaPaCa-2 IC50 = 1.4 μM), which was significantly more potent than the corresponding PDEδ inhibitor 4.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "9.3 ± 0.5",
+       "value_after": "116 ± 56",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      },
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": null,
+       "value_after": "51%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "note": "Table 1 records no degradation value for the inhibitor 4, which is monofunctional and is not expected to degrade anything; the before value is therefore null rather than zero, and the direction is read against the absence of any degrading activity in the parent."
+      },
+      {
+       "endpoint": "antiproliferative IC50, MiaPaCa-2 cells (CCK8)",
+       "value_before": ">100",
+       "value_after": "25 ± 15",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MiaPaCa-2"
+      },
+      {
+       "endpoint": "antiproliferative IC50, Capan-1 cells (CCK8)",
+       "value_before": ">100",
+       "value_after": "3.5 ± 0.7",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "Capan-1"
+      },
+      {
+       "endpoint": "DC50 for PDEδ degradation in MiaPaCa-2 cells",
+       "value_before": null,
+       "value_after": "18.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No DC50 exists for the parent inhibitor, which does not degrade the protein."
+      }
+     ],
+     "note": "The parent is the PDEδ inhibitor itself: compound 4's ligand is one of the three pieces of the bifunctional molecule, the 2-phenylpropyl part of it having been removed to make the attachment point. The binding affinity falls about 6- to 12-fold on conversion, which the authors treat as acceptable - all the degraders stay in the nanomolar range - rather than as a failure."
+    },
+    {
+     "before": "4",
+     "after": "12b",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment. ... To facilitate the synthesis of ATTECs, the 2-phenylpropyl scaffold in compound 4 was removed and the remaining amide group was served as a handle for linker installation.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "9.3 ± 0.5",
+       "value_after": "82 ± 38",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      },
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": null,
+       "value_after": "60%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "note": "Table 1 records no degradation value for the inhibitor 4, which is monofunctional and is not expected to degrade anything; the before value is therefore null rather than zero, and the direction is read against the absence of any degrading activity in the parent."
+      }
+     ],
+     "note": "The parent is the PDEδ inhibitor itself: compound 4's ligand is one of the three pieces of the bifunctional molecule, the 2-phenylpropyl part of it having been removed to make the attachment point. The binding affinity falls about 6- to 12-fold on conversion, which the authors treat as acceptable - all the degraders stay in the nanomolar range - rather than as a failure."
+    },
+    {
+     "before": "4",
+     "after": "12c",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment. ... To facilitate the synthesis of ATTECs, the 2-phenylpropyl scaffold in compound 4 was removed and the remaining amide group was served as a handle for linker installation.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Consistent with protein degradation activity, compound 12c exhibited the best antiproliferative activity (Capan-1 IC50 = 0.8 μM; MiaPaCa-2 IC50 = 1.4 μM), which was significantly more potent than the corresponding PDEδ inhibitor 4.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "9.3 ± 0.5",
+       "value_after": "56 ± 4.3",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      },
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": null,
+       "value_after": "85%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "note": "Table 1 records no degradation value for the inhibitor 4, which is monofunctional and is not expected to degrade anything; the before value is therefore null rather than zero, and the direction is read against the absence of any degrading activity in the parent."
+      },
+      {
+       "endpoint": "antiproliferative IC50, MiaPaCa-2 cells (CCK8)",
+       "value_before": ">100",
+       "value_after": "1.4 ± 0.4",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "MiaPaCa-2"
+      },
+      {
+       "endpoint": "antiproliferative IC50, Capan-1 cells (CCK8)",
+       "value_before": ">100",
+       "value_after": "0.8 ± 0.1",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "Capan-1"
+      },
+      {
+       "endpoint": "DC50 for PDEδ degradation in MiaPaCa-2 cells",
+       "value_before": null,
+       "value_after": "1.7",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No DC50 exists for the parent inhibitor, which does not degrade the protein."
+      }
+     ],
+     "note": "The parent is the PDEδ inhibitor itself: compound 4's ligand is one of the three pieces of the bifunctional molecule, the 2-phenylpropyl part of it having been removed to make the attachment point. The binding affinity falls about 6- to 12-fold on conversion, which the authors treat as acceptable - all the degraders stay in the nanomolar range - rather than as a failure. This is the pair that carries the paper's claim: the degrader is active against both KRAS mutant cell lines at low micromolar concentrations where the inhibitor is inactive above 100 μM, which the authors read as the advantage of degradation over inhibition."
+    },
+    {
+     "before": "4",
+     "after": "16a",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment. ... To facilitate the synthesis of ATTECs, the 2-phenylpropyl scaffold in compound 4 was removed and the remaining amide group was served as a handle for linker installation.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "9.3 ± 0.5",
+       "value_after": "74 ± 6.1",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      },
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": null,
+       "value_after": "33%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "note": "Table 1 records no degradation value for the inhibitor 4, which is monofunctional and is not expected to degrade anything; the before value is therefore null rather than zero, and the direction is read against the absence of any degrading activity in the parent."
+      }
+     ],
+     "note": "The parent is the PDEδ inhibitor itself: compound 4's ligand is one of the three pieces of the bifunctional molecule, the 2-phenylpropyl part of it having been removed to make the attachment point. The binding affinity falls about 6- to 12-fold on conversion, which the authors treat as acceptable - all the degraders stay in the nanomolar range - rather than as a failure."
+    },
+    {
+     "before": "4",
+     "after": "16b",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment. ... To facilitate the synthesis of ATTECs, the 2-phenylpropyl scaffold in compound 4 was removed and the remaining amide group was served as a handle for linker installation.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "9.3 ± 0.5",
+       "value_after": "94 ± 13",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      },
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": null,
+       "value_after": "13%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "note": "Table 1 records no degradation value for the inhibitor 4, which is monofunctional and is not expected to degrade anything; the before value is therefore null rather than zero, and the direction is read against the absence of any degrading activity in the parent."
+      }
+     ],
+     "note": "The parent is the PDEδ inhibitor itself: compound 4's ligand is one of the three pieces of the bifunctional molecule, the 2-phenylpropyl part of it having been removed to make the attachment point. The binding affinity falls about 6- to 12-fold on conversion, which the authors treat as acceptable - all the degraders stay in the nanomolar range - rather than as a failure."
+    },
+    {
+     "before": "4",
+     "after": "16c",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous. ... The predicted binding model of compound 4 with PDEδ indicated that the terminal benzyl group was exposed to the solvent (Figure 3B), making it a suitable site for linker attachment. ... To facilitate the synthesis of ATTECs, the 2-phenylpropyl scaffold in compound 4 was removed and the remaining amide group was served as a handle for linker installation.",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "9.3 ± 0.5",
+       "value_after": "82 ± 2.0",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      },
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": null,
+       "value_after": "42%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "note": "Table 1 records no degradation value for the inhibitor 4, which is monofunctional and is not expected to degrade anything; the before value is therefore null rather than zero, and the direction is read against the absence of any degrading activity in the parent."
+      }
+     ],
+     "note": "The parent is the PDEδ inhibitor itself: compound 4's ligand is one of the three pieces of the bifunctional molecule, the 2-phenylpropyl part of it having been removed to make the attachment point. The binding affinity falls about 6- to 12-fold on conversion, which the authors treat as acceptable - all the degraders stay in the nanomolar range - rather than as a failure."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_127471__ep1",
+   "objective": {
+    "text": "Find a position on the autophagy-protein ligand at which a linker can be attached without disturbing the interactions that matter for that binding.",
+    "quote": "The key step in designing a bifunctional molecule is to identify a suitable site to attach the linker without disrupting the critical interactions with LC3."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A real, separately stated decision with a real experiment behind it: a fluorescent probe was made from the warhead at the candidate position and shown to reach the lysosomes, after which the authors state that 'the hydroxyl group of compound 1 was used as a favorite site for attaching the linkers'. The reasoning is recorded at the level of the position rather than of the group installed; the group attached was a fluorescein label, which belongs in the change quote, and that is also why this episode's product is a probe rather than a degrader. basis is unclear because the site was not chosen from a structure of this ligand's complex - the authors cite their earlier probe work on the other warhead and then test this one empirically. A later sentence notes that 'recent research suggests that compound 1 may not interact with LC3', which the authors address with a separate binding measurement on 12c rather than by revisiting this decision.",
+   "no_change_reason": "The pair this decision produced is compound 1 -> compound 5, and compound 1 (GW5074) is not an entry of compound_labels, so the pair cannot be recorded (rule 6). Compound 5, the probe, is in compound_labels but has no recordable parent. 1 conversion lost.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127471__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Degradation potency falls as the linker between the two ligands is lengthened.",
+    "quote": "The degradation potency decreased with the extension of linker length.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "The stated trend may be the reverse of what Table 1 shows. If the suffixes a, b, c, d run from the shortest linker to the longest - which is how the linkers 6a-d are introduced and how such series are normally numbered - then degradation RISES with linker length in three of the four series (11a 0% to 11d 66%, 12a 51% to 12c 85%, 15a 24% to 15c 35%), the opposite of the sentence. Either the suffix order runs the other way or the sentence is wrong; an extractor who cannot see the structures cannot tell, and the two readings give opposite SAR.",
+   "note": "Recorded as a statement with no pairs. The authors never identify a parent within any linker series - the members differ only in the linker and none is presented as derived from another - so rule 4e's fourth row applies and no directed pair follows. 13 compounds are in the four series: 11a-d (4), 12a-c (3), 15a-c (3), 16a-c (3). The contradiction with Table 1 is flagged on the episode rather than resolved, since resolving it needs the structures.",
+   "no_change_reason": "A linker-length trend across 13 compounds in four series, with no parent established in any of them and a direction that Table 1's own numbers appear to contradict. The episode is preserved and no pair is directed (rule 4e, fourth row).",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_127471__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Which of the two target-protein ligands is built into the bifunctional molecule changes how well it degrades the protein, the second of the two being the better choice.",
+    "quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "These are the only matched pairs in the paper: pairs that differ in one component while the linker and the other component are held fixed. The matching rests on the synthesis schemes rather than on any table layout - Table 1 simply runs the compounds down two columns, so that 11d sits beside 16a and the columns carry no pairing. One of the six pairs contradicts the stated trend and is recorded as such. The same reasoning cannot be applied to the LC3 warhead comparison, which is ep4.",
+   "pair_changes": [
+    {
+     "before": "11a",
+     "after": "12a",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 11a and 12a",
+     "naming_convention": "Scheme 1's text fixes the mapping: compound 7 was coupled with linkers 6a-d to give the intermediates 10a-d, and those SAME intermediates were then carried two ways - 10a-d with compound 8 to give 11a-d, and 10a-c with intermediate 9 to give 12a-c. So 11a and 12a come from one intermediate, 11b and 12b from another, and so on: within Scheme 1 the suffix denotes the same linker and the pair differs only in the PDE-delta binder (8 is built on inhibitor 3, 9 on inhibitor 4, as the prose states).",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": "0%",
+       "value_after": "51%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "57 ± 10",
+       "value_after": "116 ± 56",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      }
+     ],
+     "note": "Direction follows the authors' own comparison, which treats the inhibitor-4-based degrader as the improvement over the 'corresponding compound 3-based analogous'. Neither compound is the other's parent - they are siblings from a common intermediate - so the parent basis is the comparator the authors use."
+    },
+    {
+     "before": "11b",
+     "after": "12b",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 11b and 12b",
+     "naming_convention": "Scheme 1's text fixes the mapping: compound 7 was coupled with linkers 6a-d to give the intermediates 10a-d, and those SAME intermediates were then carried two ways - 10a-d with compound 8 to give 11a-d, and 10a-c with intermediate 9 to give 12a-c. So 11a and 12a come from one intermediate, 11b and 12b from another, and so on: within Scheme 1 the suffix denotes the same linker and the pair differs only in the PDE-delta binder (8 is built on inhibitor 3, 9 on inhibitor 4, as the prose states).",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": "46%",
+       "value_after": "60%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "153 ± 65",
+       "value_after": "82 ± 38",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      }
+     ],
+     "note": "Direction follows the authors' own comparison, which treats the inhibitor-4-based degrader as the improvement over the 'corresponding compound 3-based analogous'. Neither compound is the other's parent - they are siblings from a common intermediate - so the parent basis is the comparator the authors use."
+    },
+    {
+     "before": "11c",
+     "after": "12c",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 11c and 12c",
+     "naming_convention": "Scheme 1's text fixes the mapping: compound 7 was coupled with linkers 6a-d to give the intermediates 10a-d, and those SAME intermediates were then carried two ways - 10a-d with compound 8 to give 11a-d, and 10a-c with intermediate 9 to give 12a-c. So 11a and 12a come from one intermediate, 11b and 12b from another, and so on: within Scheme 1 the suffix denotes the same linker and the pair differs only in the PDE-delta binder (8 is built on inhibitor 3, 9 on inhibitor 4, as the prose states).",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": "59%",
+       "value_after": "85%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "52 ± 12",
+       "value_after": "56 ± 4.3",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      }
+     ],
+     "note": "Direction follows the authors' own comparison, which treats the inhibitor-4-based degrader as the improvement over the 'corresponding compound 3-based analogous'. Neither compound is the other's parent - they are siblings from a common intermediate - so the parent basis is the comparator the authors use."
+    },
+    {
+     "before": "15a",
+     "after": "16a",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 15a and 16a",
+     "naming_convention": "Scheme 2 is described only as 'similar reactions in Scheme 1', and its reagent footnotes repeat the same two-way split - step (b) couples compound 8 to give 15a-c and step (c) couples intermediate 9 to give 16a-c - so the suffix is read as denoting the same linker on both sides, by analogy with Scheme 1. Scheme 2's intermediates are not given labels in the text.",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": "24%",
+       "value_after": "33%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "51 ± 19",
+       "value_after": "74 ± 6.1",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      }
+     ],
+     "note": "Direction follows the authors' own comparison, which treats the inhibitor-4-based degrader as the improvement over the 'corresponding compound 3-based analogous'. Neither compound is the other's parent - they are siblings from a common intermediate - so the parent basis is the comparator the authors use.",
+     "ambiguous": true,
+     "alternative": "If the suffixes in Scheme 2 do not denote the same linker on the 15 and 16 sides - the scheme's intermediates are unlabelled in the text and only its reagent footnotes imply the parallel - then this pair changes the linker as well as the binder, and only the three Scheme 1 pairs are matched comparisons."
+    },
+    {
+     "before": "15b",
+     "after": "16b",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 15b and 16b",
+     "naming_convention": "Scheme 2 is described only as 'similar reactions in Scheme 1', and its reagent footnotes repeat the same two-way split - step (b) couples compound 8 to give 15a-c and step (c) couples intermediate 9 to give 16a-c - so the suffix is read as denoting the same linker on both sides, by analogy with Scheme 1. Scheme 2's intermediates are not given labels in the text.",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": "32%",
+       "value_after": "13%",
+       "units": "% degradation",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "objective_met_basis": "author_stated",
+       "note": "This pair CONTRADICTS the generalisation it is recorded under: 16b degrades less (13%) than its compound-3-based counterpart 15b (32%). The authors state the trend without exceptions; the exception is recorded here rather than dropped."
+      },
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "71 ± 0.9",
+       "value_after": "94 ± 13",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      }
+     ],
+     "note": "Direction follows the authors' own comparison, which treats the inhibitor-4-based degrader as the improvement over the 'corresponding compound 3-based analogous'. Neither compound is the other's parent - they are siblings from a common intermediate - so the parent basis is the comparator the authors use. Recorded as a failure of the stated trend.",
+     "ambiguous": true,
+     "alternative": "If the suffixes in Scheme 2 do not denote the same linker on the 15 and 16 sides - the scheme's intermediates are unlabelled in the text and only its reagent footnotes imply the parallel - then this pair changes the linker as well as the binder, and only the three Scheme 1 pairs are matched comparisons."
+    },
+    {
+     "before": "15c",
+     "after": "16c",
+     "change_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, rows for 15c and 16c",
+     "naming_convention": "Scheme 2 is described only as 'similar reactions in Scheme 1', and its reagent footnotes repeat the same two-way split - step (b) couples compound 8 to give 15a-c and step (c) couples intermediate 9 to give 16a-c - so the suffix is read as denoting the same linker on both sides, by analogy with Scheme 1. Scheme 2's intermediates are not given labels in the text.",
+     "pair_basis": "systematic",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the other hand, ATTEC degraders with compound 4 as the PDEδ binder (compounds 12a−c and 16a−c) showed better protein degradation activities than corresponding compound 3-based analogous.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "PDEδ degradation at 20 μM in MiaPaCa-2 cells (Western blot)",
+       "value_before": "35%",
+       "value_after": "42%",
+       "units": "% degradation",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ degradation (%, 20 μM)",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "PDEδ binding affinity KD (fluorescence polarization)",
+       "value_before": "73 ± 3.3",
+       "value_after": "82 ± 2.0",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "PDEδ (KD, nM)"
+      }
+     ],
+     "note": "Direction follows the authors' own comparison, which treats the inhibitor-4-based degrader as the improvement over the 'corresponding compound 3-based analogous'. Neither compound is the other's parent - they are siblings from a common intermediate - so the parent basis is the comparator the authors use.",
+     "ambiguous": true,
+     "alternative": "If the suffixes in Scheme 2 do not denote the same linker on the 15 and 16 sides - the scheme's intermediates are unlabelled in the text and only its reagent footnotes imply the parallel - then this pair changes the linker as well as the binder, and only the three Scheme 1 pairs are matched comparisons."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_127471__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Which ligand of the autophagy protein is used plays a crucial part in how well the target protein is degraded, and of the two used here the first is the better on that measure.",
+    "quote": "LC3 warhead play a crucial role in PDEδ degradation. PDEδ ATTECs with compound 1 as the LC3 warhead (compounds 11b−c and 12a−c) showed the best activity in reducing the PDEδ protein level in MiaPaCa-2 cells, with maximum degradation rates in the range of 46−85%.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "The claim is real and the data support it - the six compounds built on the first warhead occupy the top of Table 1's degradation column - but it cannot be turned into matched pairs. The compounds built on the two warheads come from two different schemes, and nothing in the text says that, for instance, 11a and 15a carry the same linker: Scheme 1 names its linker intermediates (6a-d, 10a-d) while Scheme 2 names none, and Table 1's two columns are a continuation rather than a pairing. Without the structures an extractor cannot establish the correspondence, so no pair is directed here. A reader who can see the structures should revisit this episode first.",
+   "no_change_reason": "A warhead-against-warhead comparison across two synthetic series whose suffixes cannot be shown to denote the same linker, and whose warheads (compounds 1 and 2) are not in compound_labels in any case. The episode is preserved with no directed pairs; up to six matched comparisons (11a-c against 15a-c, 12a-c against 16a-c) are lost this way.",
+   "pair_changes": []
+  }
+ ]
+}

@@ -1,0 +1,521 @@
+{
+ "paper": "doc_110994",
+ "episodes": [
+  {
+   "episode_id": "doc_110994__ep0",
+   "objective": {
+    "text": "Improve potency against the mutant protein by optimising the inhibitor's contacts with it.",
+    "quote": "A crystal structure of prototype compound 4 was used ... to optimize the interactions with the protein for enhanced potency."
+   },
+   "hypothesis": {
+    "text": "An additional hydrogen bond may be formed to the carboxylate side chain of Asp69, which the crystal structure of the prototype places about 3.3 Å from the aryl group occupying that part of the pocket.",
+    "quote": "The side-chain carboxylate of Asp69 is ... positioned ca. 3.3 Å from the naphthyl ring of 4. Whereas Asp69 forms a salt bridge with Arg102, it may be possible to form an additional H-bond to this carboxylate.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Carry a hydrogen-bond donor on the aryl group that occupies that part of the pocket, in place of the prototype's donor-free group.",
+    "quote": "Table 1 describes a series of analogs that were synthesized in an attempt to make an H-bond to Asp69; the POC data at 3 h/ 5 μM as well as the H358 cell IC50 data are presented. Compound 4 with no H-bond donor is included for reference.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "Keep the contacts made in that highly lipophilic region of the pocket while the polar contact is added.",
+     "quote": "As noted above, the ... naphthyl region of the binding pocket is highly lipophilic, suggesting that loss of contacts in this region would lead to signiﬁcant potency decreases"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "The side-chain carboxylate of Asp69 is ... positioned ca. 3.3 Å from the naphthyl ring of 4. Whereas Asp69 forms a salt bridge with Arg102, it may be possible to form an additional H-bond to this carboxylate.",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "Two readings of this episode are defensible and were both close. (i) The objective level could be left null: the authors state a molecular aim for Table 1 (\"in an attempt to make an H-bond to Asp69\") but the only property-level statement of purpose -- \"to optimize the interactions with the protein for enhanced potency\" -- sits in the Conclusion and is written retrospectively. (ii) The strategy level could be read as a restatement of the hypothesis and left null.",
+   "note": "The constraint is recorded because the authors state the expectation BEFORE the data and then test it (\"This result was borne out experimentally\"), so it is not a result re-presented as a requirement (rule 1c shape a). Its quote is hedged (\"suggesting that ... would lead to\") and the text keeps that strength. PACKET DEFECT, decisive for this paper: TABLE 1 AND TABLE 2 -- the two SAR tables that carry the structures and the POC / cell IC50 data for compounds 4-13 -- ARE NOT IN THE PACKET AT ALL. They survive only as their captions and footnotes. `tables_original` holds only Tables 3, 4 and 5 (the ADME/PK of 13), and the objects numbered \"1\" and \"2\" in `tables` are mis-numbered page-text fragments, not those tables. Per rule 4b nothing is reconstructed from a figure: every value below is quoted from the running prose, and where the prose gives none -- compounds 10, 11 and 12 have NO numeric value anywhere in the packet -- the outcome is recorded with a direction and null values. Note also that the POC assay conditions CHANGE between the two tables: Table 1 is \"measured at the 3 h time point with 5 μM compound\" and Table 2 \"at the 15 min time point with 3 μM compound\", so POC values are not comparable across the two episodes. Compound 8 appears in both tables and only its Table 1 value (99%) is in the prose.",
+   "pair_changes": [
+    {
+     "before": "4",
+     "after": "5",
+     "change_quote": "Indazole 5 was equipotent to naphthyl in the POC assay and had no activity in the cellular assay.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Table 1 describes a series of analogs that were synthesized in an attempt to make an H-bond to Asp69; the POC data at 3 h/ 5 μM as well as the H358 cell IC50 data are presented. Compound 4 with no H-bond donor is included for reference.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The parent is 4, which the authors name as the reference with no hydrogen-bond donor; the sentence names 5 and contrasts it with the parent's group by name (\"equipotent to naphthyl\"), but does not name compound 4, so the basis is stated_series, not explicit.",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": "13",
+       "value_after": null,
+       "units": "% protein + adduct",
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "POC protein modification",
+       "note": "The prose says only that 5 was \"equipotent to naphthyl in the POC assay\"; no number is given for 5, and Table 1 is not in the packet. Value quoted from the running prose, not from Table 1: Table 1 is absent from the packet (see the episode note)."
+      },
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": ">16",
+       "value_after": null,
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "H358 cell assay IC50",
+       "note": "4 \"showed no suppression of ERK phosphorylation at the top 16 μM drug concentration\", so its IC50 is a BOUND, not a measurement; 5 \"had no activity in the cellular assay\", also unquantified. Both sides are bounds and the direction is recorded as unchanged."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "6",
+     "change_quote": "the two phenol compounds 6 and 7 show 2% protein modiﬁcation in the 3 h/5 μM conditions",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Table 1 describes a series of analogs that were synthesized in an attempt to make an H-bond to Asp69; the POC data at 3 h/ 5 μM as well as the H358 cell IC50 data are presented. Compound 4 with no H-bond donor is included for reference.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "6 and 7 are given one shared value (\"show 2% protein modification\"), so the same number is recorded for both; which of the two is which cannot be told apart from the prose, and the table that would say is absent. The authors had predicted this loss in advance (see the episode constraint).",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": "13",
+       "value_after": "2",
+       "units": "% protein + adduct",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "POC protein modification",
+       "note": "Value quoted from the running prose, not from Table 1: Table 1 is absent from the packet (see the episode note)."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "7",
+     "change_quote": "the two phenol compounds 6 and 7 show 2% protein modiﬁcation in the 3 h/5 μM conditions",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Table 1 describes a series of analogs that were synthesized in an attempt to make an H-bond to Asp69; the POC data at 3 h/ 5 μM as well as the H358 cell IC50 data are presented. Compound 4 with no H-bond donor is included for reference.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "6 and 7 are given one shared value (\"show 2% protein modification\"), so the same number is recorded for both; which of the two is which cannot be told apart from the prose, and the table that would say is absent. The authors had predicted this loss in advance (see the episode constraint).",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": "13",
+       "value_after": "2",
+       "units": "% protein + adduct",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "POC protein modification",
+       "note": "Value quoted from the running prose, not from Table 1: Table 1 is absent from the packet (see the episode note)."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "8",
+     "change_quote": "Naphthol compound 8 was the most potent compound in this series ... The replacement of the naphthyl with a naphthol",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Table 1 describes a series of analogs that were synthesized in an attempt to make an H-bond to Asp69; the POC data at 3 h/ 5 μM as well as the H358 cell IC50 data are presented. Compound 4 with no H-bond donor is included for reference.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The change itself is named only in the Conclusion (\"The replacement of the naphthyl with a naphthol\"), which is why the change_quote is two spans from different sections; the first span identifies 8 as the naphthol.",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": "13",
+       "value_after": "99",
+       "units": "% protein + adduct",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "POC protein modification",
+       "note": "Value quoted from the running prose, not from Table 1: Table 1 is absent from the packet (see the episode note)."
+      },
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": ">16",
+       "value_after": "7.6",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "H358 cell assay IC50",
+       "note": "4's value is a BOUND (no suppression at the top 16 μM tested), 8's is a measurement (\"measurable cell activity with an IC50 = 7.6 μM\"). Value quoted from the running prose, not from Table 1: Table 1 is absent from the packet (see the episode note)."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "9",
+     "change_quote": "Finally, compound 9 showed 0% modiﬁcation under these assay conditions, presumably due to poor positioning of the hydroxyl group.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Table 1 describes a series of analogs that were synthesized in an attempt to make an H-bond to Asp69; the POC data at 3 h/ 5 μM as well as the H358 cell IC50 data are presented. Compound 4 with no H-bond donor is included for reference.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors' reading of the failure -- \"presumably due to poor positioning of the hydroxyl group\" -- is hedged (\"presumably\") and is kept at that strength; it is a post-hoc explanation of this pair, not part of the decision that produced it.",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": "13",
+       "value_after": "0",
+       "units": "% protein + adduct",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1 (absent)",
+       "column": "POC protein modification",
+       "note": "Value quoted from the running prose, not from Table 1: Table 1 is absent from the packet (see the episode note)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_110994__ep1",
+   "objective": {
+    "text": "Improve potency against the mutant protein by optimising the inhibitor's contacts with it.",
+    "quote": "A crystal structure of prototype compound 4 was used ... to optimize the interactions with the protein for enhanced potency."
+   },
+   "hypothesis": {
+    "text": "Substituting at the C-2 position of the central ring should give access to the carboxylate side chain of Glu62, allowing an ionic interaction with it.",
+    "quote": "We hypothesized that substitution at the C-2 position of the pyrimidine ring would aﬀord access to the carboxylate of Glu62.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the length of the chain carried at that position so that a basic centre is placed near the carboxylate.",
+    "quote": "potential ionic interactions with ... Glu62 were tested with compounds 10 and 11 by varying the chain length to place a basic amine near the carboxylate.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "We hypothesized that substitution at the C-2 position of the pyrimidine ring would aﬀord access to the carboxylate of Glu62.",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "This is the clearest stated design decision in the paper: an explicit hypothesis (\"We hypothesized that ...\"), an explicit strategy for testing it, an explicitly named parent (8, \"included in Table 2 for comparison\") and compounds made to test it. The hypothesis names only the SITE (the C-2 position) and the contact sought, not the group installed, which is how the authors themselves wrote it. PACKET DEFECT, decisive for this paper: TABLE 1 AND TABLE 2 -- the two SAR tables that carry the structures and the POC / cell IC50 data for compounds 4-13 -- ARE NOT IN THE PACKET AT ALL. They survive only as their captions and footnotes. `tables_original` holds only Tables 3, 4 and 5 (the ADME/PK of 13), and the objects numbered \"1\" and \"2\" in `tables` are mis-numbered page-text fragments, not those tables. Per rule 4b nothing is reconstructed from a figure: every value below is quoted from the running prose, and where the prose gives none -- compounds 10, 11 and 12 have NO numeric value anywhere in the packet -- the outcome is recorded with a direction and null values. Note also that the POC assay conditions CHANGE between the two tables: Table 1 is \"measured at the 3 h time point with 5 μM compound\" and Table 2 \"at the 15 min time point with 3 μM compound\", so POC values are not comparable across the two episodes. Compound 8 appears in both tables and only its Table 1 value (99%) is in the prose.",
+   "pair_changes": [
+    {
+     "before": "8",
+     "after": "10",
+     "change_quote": "potential ionic interactions with ... Glu62 were tested with compounds 10 and 11 by varying the chain length to place a basic amine near the carboxylate. ... Both of these compounds were more active in the protein modiﬁcation assay, under the 15 min/3 μM conditions, and cell assay compared with compound 8 (included in Table 2 for comparison).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We hypothesized that substitution at the C-2 position of the pyrimidine ring would aﬀord access to the carboxylate of Glu62.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Both members and the change are named, across two adjacent sentences joined as two spans: the first names 10 and 11 and the change, the second names the parent 8. No value is available for 10 or 11 anywhere in the packet -- Table 2 is absent -- so only the authors' stated direction is recorded.",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": null,
+       "value_after": null,
+       "units": "% protein + adduct",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "POC protein modification",
+       "note": "Direction only: \"Both of these compounds were more active in the protein modification assay, under the 15 min/3 μM conditions ... compared with compound 8\". No numbers for 10, 11, or for 8 under these conditions. NOTE the conditions differ from Table 1, so 8's 99% from Table 1 is NOT the comparator here."
+      },
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "H358 cell assay IC50",
+       "note": "Direction only, from the same sentence (\"and cell assay compared with compound 8\"). observed_direction is given as decrease because the endpoint is an IC50 and the authors say the compounds were MORE active; no value is reported for either compound."
+      }
+     ]
+    },
+    {
+     "before": "8",
+     "after": "11",
+     "change_quote": "potential ionic interactions with ... Glu62 were tested with compounds 10 and 11 by varying the chain length to place a basic amine near the carboxylate. ... Both of these compounds were more active in the protein modiﬁcation assay, under the 15 min/3 μM conditions, and cell assay compared with compound 8 (included in Table 2 for comparison).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We hypothesized that substitution at the C-2 position of the pyrimidine ring would aﬀord access to the carboxylate of Glu62.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Both members and the change are named, across two adjacent sentences joined as two spans: the first names 10 and 11 and the change, the second names the parent 8. No value is available for 10 or 11 anywhere in the packet -- Table 2 is absent -- so only the authors' stated direction is recorded.",
+     "outcomes": [
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": null,
+       "value_after": null,
+       "units": "% protein + adduct",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "POC protein modification",
+       "note": "Direction only: \"Both of these compounds were more active in the protein modification assay, under the 15 min/3 μM conditions ... compared with compound 8\". No numbers for 10, 11, or for 8 under these conditions. NOTE the conditions differ from Table 1, so 8's 99% from Table 1 is NOT the comparator here."
+      },
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "H358 cell assay IC50",
+       "note": "Direction only, from the same sentence (\"and cell assay compared with compound 8\"). observed_direction is given as decrease because the endpoint is an IC50 and the authors say the compounds were MORE active; no value is reported for either compound."
+      }
+     ]
+    },
+    {
+     "before": "11",
+     "after": "12",
+     "change_quote": "The rigidiﬁed α-methyl analog 12 showed a further increase in cell potency.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "We hypothesized that substitution at the C-2 position of the pyrimidine ring would aﬀord access to the carboxylate of Glu62.",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "unknown",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "12 may rigidify 10's chain rather than 11's; the parent is 10 on that reading.",
+     "note": "THE PARENT CANNOT BE FIXED FROM THE PACKET. 10 and 11 differ only in chain length, 12 is described only as \"the rigidified α-methyl analog\", and no structure is supplied to extractors for any of the three while Table 2, which draws them, is absent. 11 is recorded as the parent because it is the last compound named before 12, which is positional reasoning and not evidence -- hence parent_basis unknown and ambiguous true. A reader holding the structures should re-direct this pair.",
+     "outcomes": [
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": null,
+       "value_after": null,
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "H358 cell assay IC50",
+       "note": "Direction only: \"showed a further increase in cell potency\". No value for 11 or 12 anywhere in the packet."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_110994__ep2",
+   "objective": {
+    "text": "Improve potency against the mutant protein by optimising the inhibitor's contacts with it.",
+    "quote": "A crystal structure of prototype compound 4 was used ... to optimize the interactions with the protein for enhanced potency."
+   },
+   "hypothesis": {
+    "text": "Removing one rotatable bond from the C-2 side chain and making more hydrophobic contact with His95 was the authors' aim; docking suggested the side chain's basic centre would still make the same salt bridge to Glu62 and the same cation-pi interaction with His95.",
+    "quote": "On the basis of this X-ray structure and the observed amine interactions with Glu62 and His95, we designed compound 13 with the aim of eliminating one rotatable bond and the introduction of more hydrophobic contacts with His95. ... Docking studies of compound 13 suggested that the pyrrolidine ring amine would make the same salt-bridge interaction with Glu62 and cation−π interaction with His95.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "On the basis of this X-ray structure and the observed amine interactions with Glu62 and His95, we designed compound 13 with the aim of eliminating one rotatable bond and the introduction of more hydrophobic contacts with His95.",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "`basis` could be recorded as model rather than experimental_structure: the design rests on the X-ray structure of 12 AND on docking of 13, and the authors name both (\"On the basis of this X-ray structure ...\"; \"Docking studies of compound 13 suggested ...\"). experimental_structure was chosen because the X-ray is the stated basis and the docking is a check on the proposal.",
+   "note": "Strategy is left null: the only candidate wording would be \"rigidify the C-2 side chain into a ring\", which both restates the hypothesis and names the ring the authors installed (rule 1). The measured interactions the design was built on are given in the paper as a 2.65 Å H-bond to Asp69, an N-O salt-bridge distance of 2.80 Å to Glu62 and a 5.21 Å His95 centroid-to-nitrogen distance; those distances are preserved here rather than hedged away (rule 9f). PACKET DEFECT, decisive for this paper: TABLE 1 AND TABLE 2 -- the two SAR tables that carry the structures and the POC / cell IC50 data for compounds 4-13 -- ARE NOT IN THE PACKET AT ALL. They survive only as their captions and footnotes. `tables_original` holds only Tables 3, 4 and 5 (the ADME/PK of 13), and the objects numbered \"1\" and \"2\" in `tables` are mis-numbered page-text fragments, not those tables. Per rule 4b nothing is reconstructed from a figure: every value below is quoted from the running prose, and where the prose gives none -- compounds 10, 11 and 12 have NO numeric value anywhere in the packet -- the outcome is recorded with a direction and null values. Note also that the POC assay conditions CHANGE between the two tables: Table 1 is \"measured at the 3 h time point with 5 μM compound\" and Table 2 \"at the 15 min time point with 3 μM compound\", so POC values are not comparable across the two episodes. Compound 8 appears in both tables and only its Table 1 value (99%) is in the prose.",
+   "pair_changes": [
+    {
+     "before": "12",
+     "after": "13",
+     "change_quote": "A high-resolution crystal structure of compound 12 bound to KRAS-G12C is shown in Figure 2. ... On the basis of this X-ray structure and the observed amine interactions with Glu62 and His95, we designed compound 13 with the aim of eliminating one rotatable bond and the introduction of more hydrophobic contacts with His95.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "On the basis of this X-ray structure and the observed amine interactions with Glu62 and His95, we designed compound 13 with the aim of eliminating one rotatable bond and the introduction of more hydrophobic contacts with His95.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The design parent is named through its crystal structure (\"On the basis of this X-ray structure\", where \"this\" is 12's), and the aim is stated for the new compound in the same sentence. 12's own POC and cell IC50 are in the absent Table 2, so only 13's values can be given and the POC direction cannot be computed at all.",
+     "outcomes": [
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": null,
+       "value_after": "0.070",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "H358 cell assay IC50",
+       "note": "Only 13's value is available (\"cell IC50 = 0.070 μM\"; the Conclusion restates it as 70 nM). 12's value is in the absent Table 2. The direction is the authors' (\"displayed a dramatic boost in potency\")."
+      },
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": null,
+       "value_after": "84",
+       "units": "% protein + adduct",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 2 (absent)",
+       "column": "POC protein modification",
+       "note": "13's POC is given in the prose as 84%; 12's is NOT reported anywhere in the packet, so the direction rests only on the authors' word \"boost in potency\" and not on two numbers. Recorded as increase on that basis and flagged here."
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "13",
+     "change_quote": "A crystal structure of prototype compound 4 was used ... to optimize the interactions with the protein for enhanced potency. ... The replacement of the naphthyl with a naphthol and the substitution at C-2 of the pyrimidine ring resulted in compound 13 possessing a cell IC50 = 70 nM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "A crystal structure of prototype compound 4 was used ... to optimize the interactions with the protein for enhanced potency.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "This pair could legitimately be left out: it is the authors' own summary of the whole campaign rather than a decision, and the two intervening compounds 8 and 12 already carry the same ground as single-change pairs.",
+     "note": "NOT A SINGLE-CHANGE PAIR. The Conclusion states it as two changes at once -- the naphthyl-to-naphthol replacement of ep0 and the C-2 substitution of ep1/ep2 -- so this record spans three separate decisions and must not be treated as one edit. It is included because the authors name it as their lead-optimisation result and give the end-to-end numbers, and flagged so a consumer can exclude it.",
+     "outcomes": [
+      {
+       "endpoint": "H358 cell IC50 for suppression of ERK phosphorylation",
+       "value_before": ">16",
+       "value_after": "0.070",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "table_id": "Table 1 and Table 2 (both absent)",
+       "column": "H358 cell assay IC50",
+       "note": "4's side is a BOUND (\"no suppression of ERK phosphorylation at the top 16 μM drug concentration\"), 13's is a measurement. The Conclusion gives 13 as 70 nM and the body as 0.070 μM; the same number."
+      },
+      {
+       "endpoint": "KRAS-G12C protein modification, percent of control (POC)",
+       "value_before": "13",
+       "value_after": "84",
+       "units": "% protein + adduct",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "table_id": "Table 1 and Table 2 (both absent)",
+       "column": "POC protein modification",
+       "note": "THE TWO VALUES ARE NOT COMPARABLE: 4's 13% was measured at 3 h with 5 μM compound (Table 1 conditions) and 13's 84% at 15 min with 3 μM compound (Table 2 conditions), a deliberately harder assay -- \"As the program progressed and compounds became more potent, the incubation time was shortened and the concentration of compound was reduced.\" The direction is therefore an annotator judgement across two assay formats, not a like-for-like measurement, and is flagged as such."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "paper_note": "QUOTE CONVENTION: every quote was extracted mechanically from paper_text, so ligatures, the micro sign, Angstrom signs, the minus sign used for en dashes and the Greek letters are preserved exactly as printed; only line breaks were closed up. Nothing was repaired.\nPACKET DEFECT, decisive for this paper: TABLE 1 AND TABLE 2 -- the two SAR tables that carry the structures and the POC / cell IC50 data for compounds 4-13 -- ARE NOT IN THE PACKET AT ALL. They survive only as their captions and footnotes. `tables_original` holds only Tables 3, 4 and 5 (the ADME/PK of 13), and the objects numbered \"1\" and \"2\" in `tables` are mis-numbered page-text fragments, not those tables. Per rule 4b nothing is reconstructed from a figure: every value below is quoted from the running prose, and where the prose gives none -- compounds 10, 11 and 12 have NO numeric value anywhere in the packet -- the outcome is recorded with a direction and null values. Note also that the POC assay conditions CHANGE between the two tables: Table 1 is \"measured at the 3 h time point with 5 μM compound\" and Table 2 \"at the 15 min time point with 3 μM compound\", so POC values are not comparable across the two episodes. Compound 8 appears in both tables and only its Table 1 value (99%) is in the prose.\nUNIT FLAGS ARE FALSE POSITIVES. The packet flags two occurrences of \"mM\" as possibly a micro sign dropped by the PDF converter (offsets 13518 and 15007). Both are \"10% captisol and 50 mM sodium citrate, pH 5\" -- the dosing vehicle, where 50 millimolar is the correct and ordinary reading -- and this packet carries the micro sign intact throughout (5 μM, 16 μM, 7.6 μM, 0.070 μM, 0.59 μg/mL), so rule 9c-bis does not apply and no value is marked unit_suspect.\nTHREE EPISODES, one per stated design decision: the Asp69 hydrogen bond (ep0), the Glu62 ionic interaction at C-2 (ep1), and the structure-based design of 13 (ep2). All three share one objective-level quote, from the Conclusion, because the paper states its property-level aim only there; each episode is flagged ambiguous on that account.\nNOT RECORDED. (1) The discovery of compound 4 itself: \"The Array BioPharma covalent fragment collection was screened against KRAS-G12C ... Primary observations from this exercise were incorporated into a structure-based drug design effort, which led to the discovery of compound 4.\" No precursor is named and compound_labels holds no fragment or hit, so there is no pair; Scheme 1's compounds 1, 2 and 3 are synthetic intermediates, not design parents, and are not in compound_labels either. (2) The wild-type selectivity requirement -- \"it is of critical importance for a KRAS-G12C inhibitor to spare wild-type (WT) KRAS\" -- is a genuine, explicitly stated programme requirement, but NO compound in this paper was made to meet it: 13 was tested against three non-G12C lines after the fact. Recording it as a constraint on any episode would attach a requirement to a decision the authors never tied it to, so it is recorded here instead. 13 was inactive in all three lines with IC50 > 16 μM. (3) The PK, ADME, target engagement and tumour-growth work on 13 (Tables 3-5, Figures 3-4) concerns one compound and supports no pair; the dose-selection decisions there are decisions about dosing, not about which compound to make.\nONE FURTHER OBSERVATION FOR THE DATASET: the enantiomer question is raised and left open. \"even though the KRAS protein was reacted with racemic compound 12 in solution, only the (R)-enantiomer was seen in the crystal structure. Docking studies suggested that the (S)-enantiomer would display more strain energy in the bound conformation.\" No resolved enantiomer of 12 was made or assayed, so this produces no pair, but it means compound 12 -- and so the parent of the 12 -> 13 pair -- is a racemate."
+}

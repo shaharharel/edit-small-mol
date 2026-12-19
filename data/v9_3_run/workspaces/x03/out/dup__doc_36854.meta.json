@@ -1,0 +1,19 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "synthesis_status for a modelling paper whose model-derived output is a set of PROPERTY DIRECTIONS rather than a named compound. Rule 9d describes 'a model-derived recommendation that was never made' and tells me to use 'proposed' with empty pair_changes, which is where this record belongs downstream (kept apart from the training pairs). But nothing here was proposed as a molecule -- only 'molecular polarity, size, shape, and nucleophilicity' as the features that govern activity. I used 'proposed'; 'unclear' is equally defensible. Rule 9d should say whether a property-level design direction counts.",
+  "Rule 4d names 'zero episodes versus one, for a modelling or re-analysis paper' as a case to flag with ambiguous=true -- but `ambiguous` and `alternative` live on an EPISODE, so an extractor who takes the zero-episode reading has nowhere to record the flag except a free-text paper_note the checker ignores. That makes the two readings asymmetric: only the 'one episode' reader can comply with rule 4d. A top-level `ambiguous`/`alternative` pair, or an instruction to use paper_note, would fix it.",
+  "`parent_basis` and `direction_basis` on an episode with no pairs. I set both to 'unknown' because that value exists and is informative; omitting them is equally correct per Appendix A ('everything else is optional'). Which the schema prefers for a pairless episode is not stated, and the two choices are not distinguishable downstream."
+ ],
+ "packet_defects": [
+  "CHARACTER DAMAGE THAT CHANGES MEANING, and this paper's whole subject. Greek beta is printed as the Latin letter 'b' and alpha as 'a' throughout: 'thyroid hormone receptor b', 'TRb1', 'the b1 isoform', 'the b-forms of the receptor', 'TRa1', 'TRa2'. The brief warns that alpha may print as capital R; this is the lower-case form and it is pervasive. I quoted as printed per rule 5 and recorded the true reading in the paper_note. A human extractor who silently repairs it to the Greek letters will fail the checker on every quote and will not be told why.",
+  "Table 1, 'Structures of the studied compounds' -- two pages of drawn structures and the ONLY structural information about the 87 ligands -- reached the packet as a caption only. Both the repaired object and the original object at that position hold running prose (sections 2.2 and 4.2) instead of table rows, so the structures were never reconstructed and nothing in the packet distinguishes that failure from a table with no rows. It cost no pair here, because the authors relate no two compounds to each other, but on a paper where the structure table IS the SAR it would cost every pair.",
+  "repair.flags lists 15 unresolved control bytes (\\x02) left in paper_text, with the note that measured readings across the cohort include the degree sign, minus, multiplication, accented e, alpha, beta and phi. Two of my quote spans sit near them.",
+  "Table 4 (the SOM-versus-random-splitting comparison) is shipped as a fragment; its numbers are recoverable only from paper_text, where they appear as a bare column of digits.",
+  "Whole-word space loss in a paragraph of section 2.5: 'Fromtheabovediscussion,wecanconcludethattheactiv-ityofthestudiedcompoundsmainlydependsonmolecularpolarity, size, shape, and nucleophilic reactivity.' The checker's whitespace-stripping normalisation hides this, so a quote taken from there passes while reading as gibberish to a human. I used the Conclusion section's clean wording instead.",
+  "compound_labels omits 28, 45 and 48 although Table 3 numbers the compounds 1-87 continuously. 28 is one of the two response outliers the authors discard, but 45 and 48 are ordinary members of the modelled set and simply have no label."
+ ],
+ "time_minutes": 24
+}

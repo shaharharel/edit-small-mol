@@ -1,0 +1,501 @@
+{
+ "paper": "doc_13664",
+ "episodes": [
+  {
+   "episode_id": "doc_13664__ep0",
+   "objective": {
+    "text": "Obtain high-affinity, selective non-peptide antagonists of this receptor, because the available ligands are all large peptides.",
+    "quote": "We report the design and synthesis of high affinity and selective non-peptide CRF1 receptor antagonists, 4-anilino-6-aminopyrimidines (illustrated by 3b), targeted for the treatment of CRF-mediated disorders. ... Treatments for these disorders have been hampered by the fact that ligands for these receptors have thus far been large peptides."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Change which nitrogens the lead's central six-membered ring carries, and where they sit.",
+    "quote": "Removal of the 1- or 5-nitrogen from triazine 13 (Ki = 57 nM), optimized by rapid microscale synthesis (RMS),14 gave pyrimidine 11 (Ki = 70 nM) or 3a (Ki = 30 nM), respectively.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could leave `strategy` null and record only the objective: the nitrogen removal is reported as something that was done and 'optimized by rapid microscale synthesis', with no stated reason for removing a ring nitrogen, so its status as a stated design approach is arguable.",
+   "note": "No hypothesis is recorded: the authors give no reason for removing or moving a ring nitrogen before the fact. The pharmacophore model that explains these three results is explicitly derived FROM them ('This CRF1 receptor binding data led to a proposed pharmacophore model'), so it is recorded in ep1 with hypothesis_role=post_hoc_explanation rather than as this episode's hypothesis (leading rule). Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it.",
+   "pair_changes": [
+    {
+     "before": "13",
+     "after": "11",
+     "change_quote": "Removal of the 1- or 5-nitrogen from triazine 13 (Ki = 57 nM), optimized by rapid microscale synthesis (RMS),14 gave pyrimidine 11 (Ki = 70 nM) or 3a (Ki = 30 nM), respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The design of 3b starting from triazine 1314 and the structure-activity relationship of related pyrimidines 11, 3a, and 12 with regard to CRF1 receptor binding activity is outlined in Chart 1.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing in the packet to check the mapping against: Chart 1 is a figure, Scheme 2 and all synthetic procedures are in the Supporting Information, which the packet does not carry, and no table gives a substituent column. Recorded as unchecked, per rule 8c. The identity of the two pairs does not depend on the mapping (both are 13 -> a pyrimidine); only which nitrogen was removed in each does.",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "57",
+       "value_after": "70",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "both values are given in this sentence; 13 and 11 have no row in Table 1. objective_met is null: the authors report the numbers without calling either outcome a success or a failure."
+      }
+     ],
+     "note": "The sentence maps two removals onto two products by order alone ('the 1- or 5-nitrogen ... gave 11 or 3a, respectively'); both sides count 2, so the mapping balances. On this reading the nitrogen removed to give this compound is the 1-nitrogen. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    },
+    {
+     "before": "13",
+     "after": "3a",
+     "change_quote": "Removal of the 1- or 5-nitrogen from triazine 13 (Ki = 57 nM), optimized by rapid microscale synthesis (RMS),14 gave pyrimidine 11 (Ki = 70 nM) or 3a (Ki = 30 nM), respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The design of 3b starting from triazine 1314 and the structure-activity relationship of related pyrimidines 11, 3a, and 12 with regard to CRF1 receptor binding activity is outlined in Chart 1.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Nothing in the packet to check the mapping against: Chart 1 is a figure, Scheme 2 and all synthetic procedures are in the Supporting Information, which the packet does not carry, and no table gives a substituent column. Recorded as unchecked, per rule 8c. The identity of the two pairs does not depend on the mapping (both are 13 -> a pyrimidine); only which nitrogen was removed in each does.",
+     "relationship_type": "design_analogue",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "57",
+       "value_after": "30",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "both values are given in this sentence; 13 and 11 have no row in Table 1. objective_met is null: the authors report the numbers without calling either outcome a success or a failure."
+      }
+     ],
+     "note": "The sentence maps two removals onto two products by order alone ('the 1- or 5-nitrogen ... gave 11 or 3a, respectively'); both sides count 2, so the mapping balances. On this reading the nitrogen removed to give this compound is the 5-nitrogen. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    },
+    {
+     "before": "11",
+     "after": "12",
+     "change_quote": "However, changing the position of the 3-nitrogen (i.e. 12) resulted in complete loss of activity. ... separating the anilinopyrimidines 11 and 12 by flash chromatography",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The design of 3b starting from triazine 1314 and the structure-activity relationship of related pyrimidines 11, 3a, and 12 with regard to CRF1 receptor binding activity is outlined in Chart 1.",
+     "before_inferred": true,
+     "ambiguous": true,
+     "alternative": "The comparator for 12 could be 3a, the other pyrimidine that carries the 3-nitrogen, or triazine 13 itself, rather than 11.",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "70",
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "note": "'complete loss of activity'; 12 has no row in Table 1 and no value anywhere in the packet, so value_after is null."
+      }
+     ],
+     "note": "11 and 12 are the two anilinopyrimidine regioisomers separated from one reaction by flash chromatography, so their relationship is as much an isolation product as a designed pair; the authors nevertheless use it as the SAR comparison for the ring-nitrogen position. before_inferred is true: the sentence names only 12. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_13664__ep1",
+   "objective": {
+    "text": "Obtain high-affinity, selective non-peptide antagonists of this receptor.",
+    "quote": "We report the design and synthesis of high affinity and selective non-peptide CRF1 receptor antagonists, 4-anilino-6-aminopyrimidines (illustrated by 3b), targeted for the treatment of CRF-mediated disorders."
+   },
+   "hypothesis": {
+    "text": "In the authors' proposed model the bound conformation requires the anilino group to sit orthogonal to and below the central ring, and the ring nitrogen at the 3-position provides a critical hydrogen-bonding site.",
+    "quote": "In this model the bound conformation of the molecule requires the anilino group to be orthogonal to and below the pyrimidine (or triazine) ring. ... In addition, the nitrogen at the 3-position of 3a, 3b, 11, and 13, but absent in 12, provides a critical hydrogen-bonding site.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "Chart 1 is captioned 'Sequence Followed in the Design of CRF1 Receptor Antagonists', so a second reader could take the 5-substitution to have been designed from the model and set intent_class to author_stated_intent; the text itself introduces it only as 'Consistent with the model, addition of a substituent ... resulted in'.",
+   "note": "basis is 'model' because the reasoning rests on a proposed pharmacophore model (Figure 1), not on an experimental structure. hypothesis_role is post_hoc_explanation because the paper says the model was derived from the binding data: 'This CRF1 receptor binding data led to a proposed pharmacophore model for binding to the CRF1 receptor illustrated in Figure 1.'. strategy is left null deliberately: the only statement of the structural approach - 'Consistent with the model, addition of a substituent at the 5-position of the pyrimidine ring resulted in a 30-50-fold increase in activity' - is a RESULT sentence, and recording it as a strategy would convert a retrospective finding into an intention (leading rule). The epistemic strength of the model is kept: 'proposed', 'In this model ... requires'. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it.",
+   "pair_changes": [
+    {
+     "before": "3a",
+     "after": "3b",
+     "change_quote": "Thus, addition of a methyl group (3b) or halogen (chloro, 7a, or bromo, 7b) provided compounds with Ki values in the 2 nM range (see Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Consistent with the model, addition of a substituent at the 5-position of the pyrimidine ring resulted in a 30-50-fold increase in activity.",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "30",
+       "value_after": "2.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "values read from the Table 1 block as it survives in paper_text; the authors' own summary is 'Ki values in the 2 nM range'. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      }
+     ],
+     "note": "Each group named in this sentence is followed immediately by its own compound label, so no order-based mapping is involved. before_inferred is true: the sentence names the 5-substituted products but not the unsubstituted parent; 3a is taken as the parent because it is the 5-unsubstituted pyrimidine of this series and Scheme 1's footnote ('(c) NBS or NCS, CHCl3, reflux') is the halogenation that gives 7a and 7b. DISCREPANCY WORTH A HUMAN EYE: the authors' '30-50-fold increase' does not match 3a's 30 nM against these 2 nM values (about 13-18x); it matches 11's 70 nM. The parent assignment above rests on the chemistry, not on the fold figure, and the fold figure is not recorded as an outcome. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    },
+    {
+     "before": "3a",
+     "after": "7a",
+     "change_quote": "Thus, addition of a methyl group (3b) or halogen (chloro, 7a, or bromo, 7b) provided compounds with Ki values in the 2 nM range (see Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Consistent with the model, addition of a substituent at the 5-position of the pyrimidine ring resulted in a 30-50-fold increase in activity.",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "30",
+       "value_after": "1.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "values read from the Table 1 block as it survives in paper_text; the authors' own summary is 'Ki values in the 2 nM range'. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      },
+      {
+       "endpoint": "inhibition of CRF-stimulated cAMP production (membranes from CRF1-transfected cells)",
+       "value_before": "3700",
+       "value_after": "100",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "from a 'respectively' list whose two sides balance 4:4 - the compounds 3a, 4, 7a and the standard D-PheCRF(12-41) against the values 3700, 250, 100 and 200 nM. The packet prints '=' as ')' here ('IC50 ) 3700'), an unrepaired mojibake the packet's own repair log flags. objective_met is null: the authors present these as a demonstration of antagonism, not as a potency target being met."
+      }
+     ],
+     "note": "Each group named in this sentence is followed immediately by its own compound label, so no order-based mapping is involved. before_inferred is true: the sentence names the 5-substituted products but not the unsubstituted parent; 3a is taken as the parent because it is the 5-unsubstituted pyrimidine of this series and Scheme 1's footnote ('(c) NBS or NCS, CHCl3, reflux') is the halogenation that gives 7a and 7b. DISCREPANCY WORTH A HUMAN EYE: the authors' '30-50-fold increase' does not match 3a's 30 nM against these 2 nM values (about 13-18x); it matches 11's 70 nM. The parent assignment above rests on the chemistry, not on the fold figure, and the fold figure is not recorded as an outcome. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    },
+    {
+     "before": "3a",
+     "after": "7b",
+     "change_quote": "Thus, addition of a methyl group (3b) or halogen (chloro, 7a, or bromo, 7b) provided compounds with Ki values in the 2 nM range (see Table 1).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Consistent with the model, addition of a substituent at the 5-position of the pyrimidine ring resulted in a 30-50-fold increase in activity.",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "30",
+       "value_after": "2.0",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "values read from the Table 1 block as it survives in paper_text; the authors' own summary is 'Ki values in the 2 nM range'. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      }
+     ],
+     "note": "Each group named in this sentence is followed immediately by its own compound label, so no order-based mapping is involved. before_inferred is true: the sentence names the 5-substituted products but not the unsubstituted parent; 3a is taken as the parent because it is the 5-unsubstituted pyrimidine of this series and Scheme 1's footnote ('(c) NBS or NCS, CHCl3, reflux') is the halogenation that gives 7a and 7b. DISCREPANCY WORTH A HUMAN EYE: the authors' '30-50-fold increase' does not match 3a's 30 nM against these 2 nM values (about 13-18x); it matches 11's 70 nM. The parent assignment above rests on the chemistry, not on the fold figure, and the fold figure is not recorded as an outcome. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_13664__ep2",
+   "objective": {
+    "text": "Obtain high-affinity, selective non-peptide antagonists of this receptor.",
+    "quote": "We report the design and synthesis of high affinity and selective non-peptide CRF1 receptor antagonists, 4-anilino-6-aminopyrimidines (illustrated by 3b), targeted for the treatment of CRF-mediated disorders."
+   },
+   "hypothesis": {
+    "text": "Optimal activity needs substituents at all three of the 2-, 4- and 6-positions of the aryl ring, a pattern that also favours the orthogonal relationship between the two rings; this was carried over from the earlier triazine and related series.",
+    "quote": "2,4,6-Trichloroanilinopyrimidines were synthesized (3a-c, 4, 6, 8, and 9) on the basis of the 2,4,6-trisubstituted aryl group required for optimal activity for triazine 13 (Chart 1), the preference for trichloro over other substituents in related series (see Chart 1 and 3a vs 6), and the preference for an orthogonal relationship between the phenyl and pyrimidine rings with this substitution pattern.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "This is the one place in the paper where a design basis is stated BEFORE the compounds ('were synthesized on the basis of ...'), which is why the hypothesis is recorded at full strength and attributed as prior knowledge carried over from the triazine series. The text names positions and a conformational consequence, not the substituents themselves, which stay in the quote and in change_quote. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it.",
+   "pair_changes": [
+    {
+     "before": "3a",
+     "after": "5",
+     "change_quote": "2,4,5-Trisubstituted aryl compound 5 was over 10-fold less active than the corresponding 2,4,6-trisubstituted aryl compound 3a.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "2,4,6-Trichloroanilinopyrimidines were synthesized (3a-c, 4, 6, 8, and 9) on the basis of the 2,4,6-trisubstituted aryl group required for optimal activity for triazine 13 (Chart 1), the preference for trichloro over other substituents in related series (see Chart 1 and 3a vs 6), and the preference for an orthogonal relationship between the phenyl and pyrimidine rings with this substitution pattern.",
+     "before_inferred": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "30",
+       "value_after": "253",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "table",
+       "objective_met_basis": "author_stated",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "'over 10-fold less active'; values from the Table 1 block in paper_text. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      }
+     ],
+     "note": "The sentence names both compounds and states the change as a substitution pattern on the aryl ring. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    },
+    {
+     "before": "3a",
+     "after": "6",
+     "change_quote": "2,4,6-Trichloroanilinopyrimidines were synthesized (3a-c, 4, 6, 8, and 9) on the basis of the 2,4,6-trisubstituted aryl group required for optimal activity for triazine 13 (Chart 1), the preference for trichloro over other substituents in related series (see Chart 1 and 3a vs 6), and the preference for an orthogonal relationship between the phenyl and pyrimidine rings with this substitution pattern.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "2,4,6-Trichloroanilinopyrimidines were synthesized (3a-c, 4, 6, 8, and 9) on the basis of the 2,4,6-trisubstituted aryl group required for optimal activity for triazine 13 (Chart 1), the preference for trichloro over other substituents in related series (see Chart 1 and 3a vs 6), and the preference for an orthogonal relationship between the phenyl and pyrimidine rings with this substitution pattern.",
+     "before_inferred": false,
+     "ambiguous": true,
+     "alternative": "The direction could be the reverse, 6 -> 3a, since the sentence cites '3a vs 6' as evidence FOR the trichloro pattern, which would make 3a the improvement over 6.",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "30",
+       "value_after": "1390",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "values from the Table 1 block in paper_text; the authors state no judgement on this comparison beyond citing it as evidence for the trichloro preference, so objective_met is null. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      }
+     ],
+     "note": "PAPER-INTERNAL CONTRADICTION, not a packet defect: the same sentence cites '3a vs 6' as the evidence for 'the preference for trichloro over other substituents', which requires 6 to carry something other than trichloro, yet its own parenthesis lists 6 among the 2,4,6-trichloroanilinopyrimidines that were synthesized. Without structures (Chart 1 is a figure the packet does not carry) the change between 3a and 6 cannot be pinned down, and the direction is flagged. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_13664__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "unclear",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "unclear",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "no_change_reason": "A molecular comparison with NO stated design intention (rule 10b). The paper reports only that methylating the anilino nitrogen of 3b gave 8 and that activity fell over 100-fold; it states no objective, hypothesis or strategy for the change. The pharmacophore model's requirement on the anilino group would supply an attractive post-hoc rationale, and that is exactly why none is recorded. The pair itself is fully determined and is recorded.",
+   "pair_changes": [
+    {
+     "before": "3b",
+     "after": "8",
+     "change_quote": "N-Methylation of the anilino nitrogen on 3b with excess methyl iodide and 1 equiv of sodium hydride in THF gave 8. ... Interestingly, addition of a methyl group on the anilino nitrogen (8) resulted in over 100-fold loss in activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "inferred",
+     "before_inferred": false,
+     "relationship_type": "sar_comparison",
+     "decision_type": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "2.3",
+       "value_after": "150",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "'over 100-fold loss in activity'; values from the Table 1 block in paper_text. objective_met is null because this episode has no stated objective to meet. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      }
+     ],
+     "note": "intent_pair_link is 'inferred': there is no reasoning in the paper for this pair to be linked to, so no link quote exists either. The first span is the synthetic sentence, which names both compounds and the change; the second is the activity sentence. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_13664__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "No reasoning level is populated, under rule 3b. The only statement here is 'As in the triazine 13, N-propyl-N-cyclopropylmethyl was optimal for the N6 amino group, but unlike the triazine series N,N-dipropyl was equally active (4)' - a carry-over from an earlier series with no chemical rationale that stands on its own, which rule 3b says to leave null rather than record as 'use what worked in the earlier series'. The pair is still recorded.",
+   "pair_changes": [
+    {
+     "before": "3b",
+     "after": "4",
+     "change_quote": "As in the triazine 13,14 N-propyl-N-cyclopropylmethyl was optimal for the N6 amino group, but unlike the triazine series N,N-dipropyl was equally active (4).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "inferred",
+     "before_inferred": true,
+     "ambiguous": true,
+     "alternative": "The N-propyl-N-cyclopropylmethyl counterpart of 4 could be 3a rather than 3b; both carry that N6 group and the text names neither as 4's comparator.",
+     "relationship_type": "sar_comparison",
+     "decision_type": "exploratory_sar",
+     "parent_basis": "unknown",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "CRF1 receptor binding Ki ([125I]CRF displacement in cells expressing the human CRF1 receptor)",
+       "value_before": "2.3",
+       "value_after": "2.5",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Ki (nM)",
+       "note": "'equally active'; values from the Table 1 block in paper_text. objective_met is null because this episode has no stated objective. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+      },
+      {
+       "endpoint": "inhibition of CRF-stimulated cAMP production (membranes from CRF1-transfected cells)",
+       "value_before": null,
+       "value_after": "250",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "prose",
+       "note": "from the four-item 'respectively' list (3a, 4, 7a, standard : 3700, 250, 100, 200 nM; both sides count 4). observed_direction records only that 4's functional IC50 is reported; no value is given for 3b, so this direction rests on nothing numerical for the before side and should be treated as unusable - recorded here only so the measured value is not lost."
+      }
+     ],
+     "note": "PARENT NOT DETERMINED BY THE TEXT. Scheme 1 shows 3a, 3b and 3c all made with N-cyclopropylmethyl-N-propylamine, so both 3a and 3b carry the group that 4 replaces, and the sentence names neither as the comparator. 3b is recorded as the better single reading only because 4's Ki (2.5 nM) sits with 3b's (2.3 nM) under 'equally active' - which is reasoning from the outcome, and is why parent_basis and direction_basis are 'unknown' and the pair is flagged ambiguous. Table 1 was NOT reconstructed in this packet (table_selection: usable_shipped=0); its data survive only as reflowed text inside paper_text, where each compound label is immediately followed by its own Ki value, so no order-based mapping was needed to read it."
+    }
+   ]
+  }
+ ],
+ "paper_note": "PACKET DEFECT: Table 1 was not carried as a reconstructed table (table_selection: usable_original=0, usable_rebuilt=0, usable_shipped=0, the original classified 'collapsed'). Its contents do survive as reflowed text inside paper_text, interleaved two columns at a time, but with every compound label immediately adjacent to its own Ki value, so the values were readable without any order-based mapping. All Ki values in this submission come from that block or from the prose. FIGURES NOT CARRIED, AND THIS COST PAIRS: Chart 1 ('Sequence Followed in the Design of CRF1 Receptor Antagonists') and Scheme 1 are figures, and Scheme 2 plus all synthetic procedures are in Supporting Information the packet does not include. As a result 3c (Ki 3.8 nM, named in the Conclusions as one of the high-affinity antagonists) and 9 (Ki >10000 nM) have Table 1 values but no sentence anywhere saying how they differ from any other compound - TWO PAIRS LOST. Compound 10, the dichloropyrimidine starting material for 11 and 12, is not in compound_labels, so the 10 -> 11 and 10 -> 12 conversions could not be recorded either. CHARACTER DAMAGE: '=' prints as ')' after IC50 in the cAMP sentence (flagged but not applied by the packet's repair log); reference superscripts are fused to compound numbers ('triazine 1314' = triazine 13 plus ref 14, 'the triazine 13,14'), and I quoted those verbatim rather than repairing them. PAPER ERROR: the starting material is printed as '2,6-dichloro-6-methylpyrimidine (10)', which cannot be a real substitution pattern; I did not repair it and did not rely on it. SUMMARY OF WHAT THE PAPER SUPPORTS: five decisions, three of which carry stated reasoning and two of which carry none at all - the two with none (ep3, ep4) are recorded with every reasoning level null, which is the honest answer for a four-page communication whose design argument is almost entirely in a chart we cannot see."
+}

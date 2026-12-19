@@ -1,0 +1,65 @@
+{
+  "paper": "doc_7409",
+  "paper_note": "This is a QSAR / molecular shape analysis (MSA) re-analysis of a literature data base (the 104-quinazoline set of Fukunaga et al., ref 7, itself largely from Hynes and Ashton, ref 9). No compounds were made or assayed here: 35 compounds were selected from the parent data base by conformational class and regressed. Accordingly there are no synthesised design pairs in this paper at all, and both episodes are model/structure-derived prescriptions for FUTURE design (rule 9d, synthesis_status=proposed). Table I - the only table carrying the 35 compounds, their substituents and their activities - was NOT reconstructed in this packet (tables holds only Tables II and III, both classified 'collapsed'), and in paper_text Table I survives only as unreadable OCR (a long block of '&copy;'/'ti'/'cd' fragments around the 'fi cfl' heading). Even the substituent identities of the 35 labelled compounds are therefore unrecoverable from this packet, so no systematic table mapping could be checked even if the paper had established one. PACKET DEFECT 1: paper_text contains the first page of the FOLLOWING article in the same issue (Hopfinger, '2,4-Diamino-5-benzylpyrimidines ... Molecular Shape Analysis', starting '0022-2623/81/1824-0818'), including its abstract, its own eq 1 and its own references 1-12. Its design statement ('it is preferable to substitute at the meta position of the benzyl ring rather than at the para position') belongs to that paper, not this one, and I have deliberately NOT recorded it here. PACKET DEFECT 2: 'table III' is listed both in compound_labels and in ambiguous_labels; it is a table caption mis-mined as a compound label, not a compound. The repair log also flags 'C1' at offset 25169 (chlorine vs ring-closure) and the fused token '6.73.4' at offset 7665, which reads as 'log (1/I50) = 6.73' followed by reference marker '4' - not a range; neither affected anything I recorded.",
+  "episodes": [
+    {
+      "episode_id": "doc_7409__ep0",
+      "objective": {
+        "text": "Obtain more potent in vitro inhibitors of dihydrofolate reductase by addressing both of the enzyme's binding sites rather than one.",
+        "quote": "The design of more active in vitro inhibitors of DHFR must be thought of in terms of a two-site binding model."
+      },
+      "hypothesis": {
+        "text": "The authors hold that the compounds in these two data bases reach only one of the two sites that methotrexate occupies, because their substituents are not long enough to mimic the second site; potency is therefore limited by what the correlation equations optimise.",
+        "quote": "Most of the compounds in our triazine and quinazoline data bases do not contain substituents “long” enough to mimic the second binding site of methotrexate as denoted by B in Figure 4. ... Thus, eq 1-5 are prescriptions for optimizing binding to DHFR at one site.",
+        "distinct_from_above": true
+      },
+      "strategy": {"text": null, "quote": null},
+      "constraints": [],
+      "intent_class": "author_stated_intent",
+      "basis": "experimental_structure",
+      "source_remove": "firsthand",
+      "decision_type": "property_optimization",
+      "relationship_type": "unclear",
+      "hypothesis_role": "design_motivation",
+      "parent_basis": "unknown",
+      "direction_basis": "unknown",
+      "synthesis_status": "proposed",
+      "ambiguous": true,
+      "alternative": "A second reader could record zero episodes for this paper on the ground that a QSAR re-analysis states prescriptions for future work rather than design decisions it made, and that rule 4d explicitly contemplates zero-versus-one for a modelling paper.",
+      "pair_changes": [],
+      "no_change_reason": "Nothing was synthesised in this paper, and the prescription is prospective. The lead the authors name for this purpose is structure IV (a figure structure, not a Table I compound); it is not in compound_labels and has no label, so no directed pair exists. Their stated next step is methodological rather than structural - 'the next logical step in our studies would be to cheat a little and use the methotrexate structure' ... 'bound to DHFR6 as the shape reference compound for designing substituents on IV when in its active conformation' (the sentence is split in paper_text by the Table III and Figure 4 captions) - so I left `strategy` null rather than promote a modelling plan to a structural approach.",
+      "note": "The two-site reading rests on the DHFR-methotrexate crystal complex (ref 6) and Figure 4, hence basis=experimental_structure rather than model. The authors also observe that 'Those substituents which are long enough do not contain realistic end groups to strongly interact with the enzyme', but that is a diagnosis of the existing data base, not a stated requirement, so under rule 1c it is not recorded as a constraint. Figure 4 itself is not in the packet."
+    },
+    {
+      "episode_id": "doc_7409__ep1",
+      "objective": {
+        "text": "Specify new dihydrofolate reductase inhibitors with greater inhibitory potency from the shape descriptors.",
+        "quote": "Some perspectives should be put upon the molecular shape descriptors with regard to physical meaning and predictive potential for specifying new DHFR inhibitors."
+      },
+      "hypothesis": {
+        "text": "The authors interpret the five correlation equations as showing that the active site geometry, together with the limited shape flexibility of these two series, fixes an optimum occupied steric volume of about 710 cubic angstroms for an inhibitor of either series.",
+        "quote": "Our interpretation is that the combined restrictions in shape flexibility of the triazines and quinazolines, along with the geometry of the active site, require the optimum inhibitor in both series to occupy about 710 A3.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": "Make the groups that fill that prescribed volume hydrophobic.",
+        "quote": "The substituent groups selected to comprise part of this prescribed volume should be hydrophobic.",
+        "distinct_from_above": true
+      },
+      "constraints": [],
+      "intent_class": "author_stated_intent",
+      "basis": "model",
+      "source_remove": "firsthand",
+      "decision_type": "property_optimization",
+      "relationship_type": "unclear",
+      "hypothesis_role": "design_motivation",
+      "parent_basis": "unknown",
+      "direction_basis": "unknown",
+      "synthesis_status": "proposed",
+      "ambiguous": false,
+      "pair_changes": [],
+      "no_change_reason": "A prescription derived from the regression equations, for compounds not yet made. No compound in this paper was designed against it, and the 35 Table I compounds are a pre-existing literature data base the authors only re-analysed, so there is no directed parent-derivative pair to record (rule 4e, fourth row: an objective with no established parent).",
+      "note": "Recorded as a separate episode from ep0 under rule 11: the volume/lipophilicity prescription and the two-site binding argument are two distinct arguments, made in different paragraphs, and the authors themselves separate them ('Firstly, each of the structure-activity correlation equations can be optimized for a particular value of S0(opt)' vs 'The design of more active in vitro inhibitors of DHFR must be thought of in terms of a two-site binding model'). Per rule 9f the number 710 is kept; paper_text prints the unit as 'A3' with the angstrom sign lost, and I have quoted it as printed."
+    }
+  ]
+}

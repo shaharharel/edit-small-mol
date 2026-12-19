@@ -1,0 +1,20 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "When BOTH SAR tables are missing their data rows (see packet_defects), rule 4b says to say so in the episode note and record what the prose supports. I did that, but the contract does not say what `source` and `table_id` should then be: I used source='prose' with table_id naming the table the paper puts the value in, so a reader can see where it would have been checked.",
+  "`basis` allows one value, and this paper's design rests on an X-ray structure AND on Glide docking at every step. I used experimental_structure where a crystal structure drove the decision and model where docking did, and said which in the note, but the field cannot express both.",
+  "The paper writes '10a', '17a', '17b' and '17c' with no stereodescriptor while compound_labels holds only (R)- and (S)- forms, and names '10a,b' as the parent of 10c/10d -- three label entries at once. Rule 6 wants one entry per side; rule 7's figure_scope is for ambiguous_labels, which is empty here, so there is no field that records 'the paper names a parent that maps to several labels'. I picked a member, flagged ambiguous=true and explained the choice in the pair note.",
+  "Where the authors state a requirement to RETAIN a property ('while retaining high MMP-13 activity'), I set desired_direction='unchanged' on that endpoint and objective_met against the retention. The rule-9c table only covers directional improvement, so 'unchanged' as a desired direction is my reading of the stated goal.",
+  "An episode that carries fully evidenced pairs but states no reasoning still needs `no_change_reason` to pass the checker (ep7). Raised on all three papers so far."
+ ],
+ "packet_defects": [
+  "BLOCKING-GRADE: Table 1 (IC50, Ki and selectivity for 5 and 10a-f) and Table 2 (IC50 and selectivity for 17a-c) arrive with their footnotes ONLY -- no data rows at all, in `tables` and `tables_original` alike; the packet marks both 'collapsed'. These two tables are the paper's entire SAR. Nothing was lost from the recorded pairs because the running text quotes most MMP-13 IC50 values, but every per-isozyme selectivity value except those in the prose is unrecoverable, and compound 5's own activity is nowhere in the text, so no pair from 5 has a numeric value_before.",
+  "Both reconstructed tables continue past their footnotes into several paragraphs of running Results text as table rows.",
+  "Table 3 and the prose disagree on the MMP-12 IC50 values (prose: 470 and 1800 nM for 10d and (S)-17b; Table 3: 467 nM and 1.8 μM). Not used in a recorded outcome.",
+  "Figures 1-5 and Schemes 1-2 are absent, as expected for this task, but here the design argument is fragment overlap shown in Figure 2D and Figure 4A, so the observation the whole design rests on cannot be checked against anything in the packet."
+ ],
+ "time_minutes": 66,
+ "source_packet": "in/dup__doc_104622.json (duplicate reading; submitted as doc_104622.json per the brief's out/<doc_id>.json rule)"
+}

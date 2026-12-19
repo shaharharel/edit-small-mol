@@ -1,0 +1,15 @@
+{
+  "first_attempt_passed": true,
+  "first_attempt_errors": [],
+  "n_attempts": 1,
+  "contract_questions": [
+    "Rule 9c anchors observed_direction to the number, but several of this paper's before-values are literature values for the parent taken from OTHER papers and other cell lines (1.0 uM for (S)-HPMPA vs 1.1 uM for 14c, measured in different cells by different workers). Recording 'increase' is literally correct and substantively misleading, and the authors themselves call the two 'comparable'. The contract does not say whether a cross-paper comparator value should be recorded as an outcome at all, or whether observed_direction should follow the authors' reading when the two numbers are not commensurable.",
+    "When the authors state that an activity was 'totally lost' but give no numeric before-value, the direction of the NUMBER cannot be read from the numbers. I recorded observed_direction from the prose with value_before null. Rule 9c's only stated exception is the fold-change case, so it is unclear whether a prose-only direction is admissible.",
+    "A racemic product has two enantiopure comparators (here (S)- and (R)-HPMPG, both in compound_labels and both cited in one sentence). The contract does not say whether both count as parents of the racemate or only the one the authors call the parent of the series. I recorded both, with the (R) pair flagged ambiguous."
+  ],
+  "packet_defects": [
+    "COST ME THREE PAIRS, including the paper's headline result. The design parents named in prose -- (S)-HPMPT, HPMPU and (S)-HPMPC (cidofovir) -- are absent from compound_labels, and compound_labels_mined is EMPTY for this packet even though the prose names all three repeatedly ('Early studies demonstrated that (S)-HPMPT was largely inactive against HBV', 'the weak to moderate anti-HBV activities of (S)-HPMPC (cidofovir)'). The mining step that is supposed to recover prose-named design parents below ChEMBL's label floor recovered none here. Three of the paper's five conversions are therefore unrecordable, and the one that matters (14a / CHPMPT, the selective anti-HBV compound the paper exists to report) is among them.",
+    "Table 1 is a two-block table (HCMV and VZV, four columns each). Both the repaired table and tables_original keep only the HCMV EC50/EC90/CC50 columns and drop both SI50 columns and the whole VZV block. The VZV and SI50 numbers survive only as an unlabelled column dump inside paper_text, so a column name for them has to be reconstructed by the reader. It did not cost a pair here, but any claim resting on the SI50 > 302 figure has no table to cite."
+  ],
+  "time_minutes": 14
+}

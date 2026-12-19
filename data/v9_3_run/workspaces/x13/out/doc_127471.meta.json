@@ -1,0 +1,24 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "The contract has no provision for bifunctional molecules (PROTAC/ATTEC/degrader papers), and they are common in recent medicinal chemistry. The designed compound's 'parent' is one of the two ligands it is built from, which is a far larger change than a matched pair, and the other ligand and the linker are co-varied components rather than substituents. I recorded ligand -> degrader as a pair with relationship_type design_analogue because the paper itself makes that comparison (the inhibitor is the positive control in both assay tables), but a rule saying whether these count as pairs - and if so which component defines before - would stop extractors splitting on it.",
+  "An outcome whose endpoint does not exist for the parent has no value_before. Degradation percentage and DC50 are only defined for a degrader; the inhibitor is not a degrader, so Table 1 leaves its cell empty. I recorded value_before: null with observed_direction increase and a note, because the comparison is the whole point of the paper. The contract does not say whether a null before is allowed in an outcome or whether such outcomes should be dropped.",
+  "Rule 4e's 'systematic' basis asks for a table_ref or a naming_convention. Here the parent-derivative mapping comes from the SYNTHESIS SCHEME text (two target series made from one set of shared intermediates), which is neither: it is stronger evidence than a table layout, since it says the two compounds differ in exactly one component, but the schema has no slot for it. I used naming_convention with the scheme sentences written out. A 'scheme' option, or explicit permission to put the scheme in naming_convention, would help."
+ ],
+ "packet_defects": [
+  "Compound 3 (a PDE-delta inhibitor), compound 1 (GW5074) and compound 2 (ispinesib) are all designated by number in this paper and all three are missing from compound_labels; 2 appears only in compound_labels_mined. Those three are the parents of 8 of the paper's conversions: 1 -> 5 (the fluorescent probe, a fully stated design decision with its own experiment) and 7 degraders built on inhibitor 3 or on warheads 1 and 2. This cost more pairs than anything else in my six packets. The labels are not missing from the text - the paper names 'compound 1', 'compound 2' and 'compound 3' repeatedly - so the ChEMBL-derived label list, not the packet text, is the limitation.",
+  "Table 1 is reconstructed as a flat two-column continuation, so the rows read '11a 57 +- 10 0% 15a 51 +- 19 24%'. A reader can recover it, but the adjacency is NOT semantic (11d sits beside 16a), and an extractor could easily mistake the layout for a matched-pair table. I relied on the synthesis schemes instead and said so on each pair.",
+  "Table 1's header block is emitted before the rows and partly duplicated ('PDE-delta degradation (%, 20 uM) cpds PDE-delta (KD, nM)' twice), so column-to-value alignment has to be inferred from the pattern of the rows.",
+  "Several sentences are interrupted by figure captions, the running header and the DOI line, so three quotes start mid-sentence or mid-word ('group pointed toward the solvent region ...', and the probe sentence truncated at '(Figure 2A, Scheme'). Cost no pair.",
+  "The structures are only in figures, so nothing in the packet says how long each linker is or which suffix is the longest. Two of the paper's three SAR claims (linker length, LC3 warhead) therefore cannot be turned into directed pairs by an extractor who sees only the packet - see the contract questions and ep2/ep4.",
+  "Not a packet defect but a paper error worth recording: late in the Results the paper writes 'we used PDE-delta inhibitor 1 and LC3 ligand 4 to verify whether the degradation effect of 12c can be reversed', swapping the two roles - compound 1 is the LC3 ligand and compound 4 the PDE-delta inhibitor everywhere else. The following sentences then use the swapped names too, so the competition experiment cannot be read reliably and is not recorded."
+ ],
+ "notes_for_reviewers": [
+  "ep2 records a stated SAR trend ('The degradation potency decreased with the extension of linker length') that Table 1's own numbers appear to contradict in three of four series; ambiguous with an alternative, not resolved, because resolving it needs the structures.",
+  "One recorded pair (15b -> 16b) contradicts the generalisation it sits under: 16b degrades 13% against 15b's 32%, while the authors state the compound-4-based degraders are better than their compound-3-based counterparts without exception. Kept and flagged rather than dropped.",
+  "Two episodes carry no pairs for structural reasons (ep1, missing parent label; ep4, unmatchable suffixes across schemes) and one for rule 4e's fourth row (ep2). All three carry no_change_reason."
+ ],
+ "time_minutes": 37
+}

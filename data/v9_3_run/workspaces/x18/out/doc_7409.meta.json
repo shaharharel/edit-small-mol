@@ -1,0 +1,16 @@
+{
+  "first_attempt_passed": true,
+  "first_attempt_errors": [],
+  "n_attempts": 1,
+  "contract_questions": [
+    "Rule 9d / rule 4e interaction for a pure QSAR re-analysis paper: the contract tells me synthesis_status=proposed is for 'a model-derived recommendation that was never made', but it does not say whether a prescription aimed at a whole compound CLASS ('the optimum inhibitor should occupy about 710 cubic angstroms', 'the substituent groups should be hydrophobic') counts as a design decision at all, or whether such a paper should simply return zero episodes. Rule 4d lists 'zero episodes versus one, for a modelling or re-analysis paper' as a case to flag, which implies both are acceptable, but the choice changes the episode count by 2 on this paper and nothing tells me which way a second reader should go. I recorded two episodes and set ambiguous=true on ep0.",
+    "When a prospective next step is methodological rather than structural ('use the methotrexate structure bound to DHFR as the shape reference compound for designing substituents on IV'), the contract gives no home for it: `strategy` is defined as 'what general structural approach accomplishes that', and this is a modelling plan. I left strategy null and put the sentence in no_change_reason. A field or an explicit instruction for method-level plans would stop this being a judgement call."
+  ],
+  "packet_defects": [
+    "paper_text contains the first page of the FOLLOWING article in the same issue (Hopfinger, '...2,4-Diamino-5-benzylpyrimidines Based upon Molecular Shape Analysis', '0022-2623/81/1824-0818'), with its own abstract, its own eq 1 and its own reference list 1-12. That page carries a quotable design statement ('it is preferable to substitute at the meta position of the benzyl ring rather than at the para position') which a less careful reader would attribute to this paper. It cost me no pair, but it is a live mis-attribution risk and the checker cannot catch it, because the sentence genuinely IS in paper_text.",
+    "'table III' appears in compound_labels AND in ambiguous_labels. It is the caption of Table III mis-mined as a compound label. Harmless here but it inflates n_compound_labels and would make rule 7's figure_scope requirement fire on a non-compound.",
+    "Table I - the table that holds all 35 compounds, their 5- and 6-substituents and their log(1/I50) values - was not reconstructed (tables holds only Tables II and III, both 'collapsed' with prose rows), and in paper_text it survives only as unreadable OCR. The substituents of compounds 1-35 are therefore unrecoverable from this packet. No pair was lost to this, because the paper establishes no parent-derivative mapping in the first place, but the packet could not have supported a systematic table extraction if it had.",
+    "Tables II and III were both rebuilt as 'collapsed' - their rows are running prose from the surrounding page, not table cells (e.g. Table II's rows include 'quality as eq 1-3. The preferred shape descriptor is'). tables_original is empty (n_tables_original=0), so there is no verbatim pre-repair version to fall back on, contrary to the brief's advice to consult tables_original when a repaired table looks thin."
+  ],
+  "time_minutes": 26
+}

@@ -1,0 +1,600 @@
+{
+  "paper": "doc_129493",
+  "paper_note": "ACS Med. Chem. Lett. letter from Haihe Biopharma: a scaffold hop from the quinazoline SOS1 inhibitor chemotype to a 1,7-naphthyridine series, ending in the lead compound 10f (HH0043). 25 compound labels, 8 episodes, 9 pairs. PACKET STATE: table_selection reports usable_original 0, usable_rebuilt 0, usable_shipped 0, and THE TWO SAR TABLES ARE ABSENT - Table 1 (quinoline derivatives, holding compound 8 and 9a to 9l) and Table 2 (naphthyridine derivatives, 10a to 10j) survive as captions only. Tables 3 and 4 DID survive, as flat one-cell-per-line blocks inside paper_text, and they are what makes episodes 4 and 7 quantitative. The paper is unusually generous with inline prose values, so much of the SAR survives the loss of Table 1 in words even where it does not survive in numbers. THE FINDING THAT MATTERS MOST HERE is an internal numeric contradiction: three sentences disagree about compound 9b's p-ERK IC50, two implying 497 nM and one 212 nM, and Table 1's absence makes it unresolvable. It is laid out in episode 3's note and in the order_corroboration of the two pairs it touches, and both are flagged ambiguous. A second, smaller paper error: 'all three compounds achieved much lower CL than 9c/9l' cites 9c, which has no PK data; it should read 9e. A third, in reported work: 7b is called 'slightly reduced' against 7a while the printed values differ eightfold. UNIT AND RANGE FLAGS: the packet's two endash_as_e flags (offsets 7231 and 7297) are BOTH FALSE POSITIVES of the same kind found on doc_83976 - they fire on '9e' and '10e' in the Table 3 block, where the 'e' is the compound-label suffix, not a dropped en dash. Rule 9c-ter warns against reading '121e123' as the label '121e'; this is the inverse error and the repair layer makes it twice in this packet alone. No value is recorded as a range anywhere. The micro sign survives (6 occurrences, all uM), so rule 9c-bis does not apply. One real unit defect: the AUC unit prints as 'ng h/mL', having lost its middle dot; recorded as printed. CONVENTIONS: desired_direction is decrease on every IC50 and on clearance, increase on bioavailability, exposure and tumour growth inhibition, taken from the authors' stated aims. objective_met carries basis author_stated throughout - this paper pronounces on nearly every change itself - and is null where the authors call a result 'similar' or 'comparable' without judging it. Fold changes go in fold_change with both values null where only a fold is reported, per rule 9c.",
+  "episodes": [
+    {
+      "episode_id": "doc_129493__ep0",
+      "objective": {
+        "text": "Obtain a SOS1 inhibitor on a core distinct from the one the field had settled on, with differentiated activity and a differentiated drug-metabolism and pharmacokinetic profile.",
+        "quote": "this quinazoline core could possibly be substituted by other\nbicyclic rings to afford a novel scaffold with differentiated\nactivity and drug metabolism and pharmacokinetics (DMPK)\nprofile (this hypothesis was also confirmed by compound\nMRTX-090221)."
+      },
+      "hypothesis": {
+        "text": "The core of the benchmark inhibitor makes a pi-stacking interaction with His905 that contributes significantly to binding affinity, so a different bicyclic ring in that position could preserve the interaction while changing everything else about the series.",
+        "quote": "The available cocrystal structure of BI-3406 bound with\nSOS1 (PDB: 6SCM) revealed that the quinazoline core forms\na π−π stacking interaction with His905, which contributes ... this quinazoline core could possibly be substituted by other\nbicyclic rings to afford a novel scaffold with differentiated\nactivity and drug metabolism and pharmacokinetics (DMPK)\nprofile (this hypothesis was also confirmed by compound\nMRTX-090221).",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": "Hop the scaffold: keep the binding interaction the cocrystal identifies and put a different bicyclic ring in the core position.",
+        "quote": "we employed a scaffold hopping strategy to\ndesign, synthesize, and optimize a series of novel binary ring\nderivatives as SOS1 inhibitors.",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "experimental_structure",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "design_motivation",
+      "ambiguous": true,
+      "alternative": "A second reader could decline to direct a pair here and treat BI-3406 purely as the benchmark the authors measure against, since HH0043 is not one edit away from it; this pair spans the whole campaign (episodes 3 to 7) rather than a single modification.",
+      "note": "basis is experimental_structure, the only episode here where it is: the hypothesis rests on the published BI-3406/SOS1 cocrystal (PDB 6SCM) and its pi-stacking contact with His905, not on SAR. The pair below is the campaign-level record, the equivalent of a lead-to-candidate pair - the authors position HH0043 explicitly as the differentiated successor to BI-3406 and benchmark it against BI-3406 in the biochemical, 3D proliferation and xenograft experiments. The intermediate steps are ep3, ep5 and ep6.",
+      "pair_changes": [
+        {
+          "before": "2; BI-3406",
+          "after": "10f; HH0043",
+          "change_quote": "When evaluated in NCI-H358 (human nonsmall lung cancer\ncell line) cells harboring KRASG12C mutation, compound 10f\n(HH0043) was demonstrated to be 3−4 times more potent\nthan BI-3406 using 3D proliferative assay (IC50: 90 vs 322\nnM). ... After 28 days\nof treatment, HH0043 showed superior antitumor efficacy\n(total growth inhibition, TGI = 76%) compared with BI-3406\n(TGI = 49%), and no obvious body weight loss was observed\n(Figure 3A).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "NCI-H358 antiproliferation, 3D assay",
+              "value_before": "322",
+              "value_after": "90",
+              "units": "nM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'3-4 times more potent than BI-3406 using 3D proliferative assay'."
+            },
+            {
+              "endpoint": "NCI-H358 xenograft tumour growth inhibition, 28 days",
+              "value_before": "49",
+              "value_after": "76",
+              "units": "% TGI",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Both at 50 mg/kg twice daily by oral gavage; 'no obvious body weight loss was observed'."
+            },
+            {
+              "endpoint": "mouse oral bioavailability",
+              "value_before": null,
+              "value_after": "81",
+              "units": "% F",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 3",
+              "column": "F (%)",
+              "note": "From Table 3's surviving rows. No value is reported for BI-3406 anywhere in the packet, so value_before is null rather than reconstructed."
+            }
+          ],
+          "intent_pair_link_quote": "this quinazoline core could possibly be substituted by other\nbicyclic rings to afford a novel scaffold with differentiated\nactivity and drug metabolism and pharmacokinetics (DMPK)\nprofile (this hypothesis was also confirmed by compound\nMRTX-090221).",
+          "mechanism_quote": "The available cocrystal structure of BI-3406 bound with\nSOS1 (PDB: 6SCM) revealed that the quinazoline core forms\na π−π stacking interaction with His905, which contributes",
+          "decision_type": "property_optimization",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "contextual_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "The 3D proliferation values are a bare 'IC50: 90 vs 322 nM' with both compounds named earlier in the sentence; mention order gives HH0043 = 90 and BI-3406 = 322, corroborated by the same sentence's '3-4 times more potent than BI-3406' (322/90 = 3.6). The TGI figures need no order reading - each is printed beside its own compound name.",
+          "note": "Spans the entire paper rather than one edit, hence direction_basis contextual_progression. Both labels are reachable by the checker: compound_labels uses the SEMICOLON form here ('2; BI-3406', '10f; HH0043'), from which bare '2' and '10f' stems are derived - unlike the comma-separated composite labels that blocked pairs on two other papers in this run."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_129493__ep1",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "The authors of reference 16 had found, and this paper reports, that the ring nitrogen's position governs activity in this core: the N1 position of their hit faces the solvent region and favours a polar atom there, which their cocrystal structures support.",
+        "quote": "Hillig et al. had explored limited biaryl rings\nfrom their initial hit compound 7a.16 The SOS1 inhibitory\nactivity of quinoline 7b was slightly reduced compared with 7a\n(IC50: 2590 vs 320 nM), whereas switching to the isoquinoline\nanalogue 7c was detrimental (IC50: 12 200 nM). The\ndifferences in the activity of compounds 7a, 7b, and 7c\ncorrelated well with cocrystal structures (PDB: 5OVE) in\nwhich the N1 position of 7a facing the solvent region favored a\npolar atom.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "experimental_structure",
+      "source_remove": "reported",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "hypothesis_role": "prior_knowledge_applied",
+      "pair_changes": [],
+      "no_change_reason": "Two pairs lost to a label gap. This episode is someone else's work - Hillig et al.'s biaryl exploration from reference 16 - which this paper reports and uses to pick its own starting point, so source_remove is `reported` and the hypothesis text names the source as rule 9g requires. The reported comparisons are fully quantified in prose (7a IC50 320 nM, 7b 2590 nM, 7c 12 200 nM) and would give the pairs 7a to 7b and 7a to 7c, but COMPOUNDS 7A, 7B AND 7C ARE ABSENT FROM compound_labels, so rule 6 forbids them as pair sides. Also flagged: the paper calls 7b 'slightly reduced' against 7a while printing an eightfold difference (2590 vs 320 nM), so either the adverb or a number is wrong; '12 200' uses a space thousands separator, consistent with 2590 being printed as it stands. The decision this episode produced IS recorded - 'We chose the quinoline core as our starting point' - and episodes 2 and 3 build on it."
+    },
+    {
+      "episode_id": "doc_129493__ep2",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "A benzylic amine side chain that had proved itself in other programmes was expected to serve here too; the authors mark the result as a pleasant surprise rather than a prediction.",
+        "quote": "and to our delight, simply replaced (R)-1-(naphthalen-1-\nyl)ethan-1-amine with privileged (R)-1-[3-(difluoromethyl)-2-\nfluorophenyl]ethan-1-amine25 to afford compound 8 with\ncomparable potency as BI-3406 in biochemical assay (Table\n1).",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "prior_knowledge_applied",
+      "pair_changes": [],
+      "no_change_reason": "One pair lost to the same label gap as ep1. The authors state the change completely - they 'simply replaced (R)-1-(naphthalen-1-yl)ethan-1-amine with privileged (R)-1-[3-(difluoromethyl)-2-fluorophenyl]ethan-1-amine25 to afford compound 8' - and 8 IS in compound_labels, but the compound the replacement was made ON is the quinoline starting point taken from reference 16, which has no label. BI-3406 is not that parent: the sentence invokes it only as a potency benchmark ('comparable potency as BI-3406 in biochemical assay'), and recording 2 to 8 would mean treating a comparator as a design parent, which rule 4e's prohibition rules out. Table 1, which held compound 8's value, is absent, so even the benchmark comparison carries no number."
+    },
+    {
+      "episode_id": "doc_129493__ep3",
+      "objective": {
+        "text": "Work out what the R1 group should be, at a position reaching from the SOS1 binding pocket out to the SOS1/KRAS interaction surface.",
+        "quote": "Inspired by this finding, we initiated our SAR exploration at\nthe R1 group of 9, which extended from the SOS1 binding\npocket to the interaction surface of SOS1 and KRAS."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "THE PAPER CONTRADICTS ITSELF ON COMPOUND 9B'S p-ERK IC50 AND THE CONFLICT CANNOT BE RESOLVED FROM THIS PACKET, because Table 1 is absent. Three sentences bear on it. (1) 'Compared with 9a, 9b with a basic (S)-pyrrolidin-3-olyl\nsubstitution maintained a similar biochemical activity but was\n2-fold weaker in p-ERK inhibition (IC50: 212 vs 497 nM).' - mention order and the word 'weaker' both give 9b = 497. (2) 'Furthermore,\nN-methylation of the pyrrolidine of 9b led to 9d with\ndecreased biochemical activity (IC50 = 15 nM) but slightly\nbetter p-ERK inhibition potency (IC50 = 295 nM).' - 9d at 295 nM is 'slightly better' than 9b, which again requires 9b = 497, since 295 is worse than 212. (3) 'While\nacetylation of the pyrrolidine afforded a potent SOS1 inhibitor\n9e with 5-fold improved cellular activity compared with 9b (45\nvs 212 nM)' - assigns 212 to 9b and calls the improvement 5-fold, which is arithmetically right for 212/45 and wrong for 497/45. Two sentences against one, so I recorded 9b = 497 in the 9a-to-9b and 9b-to-9d pairs and the printed 212 in the 9b-to-9e pair, flagged both ambiguous, and set the conflict out in each order_corroboration rather than quietly picking one. The most likely single error is that sentence (3)'s comparator should read 9a, whose p-ERK IC50 is 212 on this reading. ALSO: compound 9a's own rationale is prior knowledge rather than SAR - 'As shown in Table 1, 9a containing a (S)-tetrahydrofuran-3-\nolyl group, a preferred moiety used in BI-3406, gave a single-\ndigit nanomolar biochemical activity against SOS1 (IC50 = 6.7\nnM).' calls its group 'a preferred moiety used in BI-3406' - but no pair is recorded for it, because the moiety was carried over from a different scaffold rather than installed on a named parent in this series. Compounds 9h, 9i and 9l carry no individual evidence beyond the range sentence and are not paired; 9l's PK is in ep4.",
+      "pair_changes": [
+        {
+          "before": "9a",
+          "after": "9b",
+          "change_quote": "Compared with 9a, 9b with a basic (S)-pyrrolidin-3-olyl\nsubstitution maintained a similar biochemical activity but was\n2-fold weaker in p-ERK inhibition (IC50: 212 vs 497 nM).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "SOS1 biochemical inhibition, HTRF assay",
+              "value_before": "6.7",
+              "value_after": null,
+              "units": "nM (IC50)",
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'maintained a similar biochemical activity'; 9a's 6.7 nM is stated, 9b's is not."
+            },
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": "212",
+              "value_after": "497",
+              "units": "nM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "Recorded on the mention-order reading, which two of the paper's three relevant sentences support."
+            }
+          ],
+          "intent_pair_link_quote": "Compared with 9a, 9b with a basic (S)-pyrrolidin-3-olyl\nsubstitution maintained a similar biochemical activity but was\n2-fold weaker in p-ERK inhibition (IC50: 212 vs 497 nM).",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Two values against two compounds in a bare 'IC50: 212 vs 497 nM'. Mention order ('Compared with 9a, 9b ...') gives 9a = 212 and 9b = 497, and the sentence's own direction word '2-fold weaker' agrees (497/212 = 2.3). A SECOND, INDEPENDENT CORROBORATION comes two sentences later, where 9d at a p-ERK IC50 of 295 nM is called 'slightly better' than 9b, which only works if 9b is 497, since 295 is worse than 212. BUT A THIRD SENTENCE CONTRADICTS BOTH: '9e with 5-fold improved cellular activity compared with 9b (45 vs 212 nM)' assigns 212 to 9b. Unresolvable because Table 1 is absent; see the episode note.",
+          "ambiguous": true,
+          "alternative": "If the 'vs' lists are ordered subject-first rather than mention-first, this pair is 9a = 497 and 9b = 212, making 9b two-fold BETTER in p-ERK and the authors' word 'weaker' the error; that is what the later 9e sentence implies."
+        },
+        {
+          "before": "9b",
+          "after": "9c",
+          "change_quote": "Introduction of a larger piperidine ring (9c) caused a loss of\nactivity in both biochemical and cellular assays.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "SOS1 biochemical inhibition, HTRF assay",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'caused a loss of activity in both biochemical and cellular assays'; no values."
+            },
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose"
+            }
+          ],
+          "intent_pair_link_quote": "Inspired by this finding, we initiated our SAR exploration at\nthe R1 group of 9, which extended from the SOS1 binding\npocket to the interaction surface of SOS1 and KRAS.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "structural_inference",
+          "direction_basis": "contextual_progression",
+          "note": "The parent is not named in this sentence; it is read from the authors' own comparative word, 'a LARGER piperidine ring', which presupposes the smaller ring of the immediately preceding compound 9b. The direction is therefore the authors' statement rather than my inference from structure, which is why direction_basis is contextual_progression while parent_basis stays structural_inference."
+        },
+        {
+          "before": "9b",
+          "after": "9d",
+          "change_quote": "Furthermore,\nN-methylation of the pyrrolidine of 9b led to 9d with\ndecreased biochemical activity (IC50 = 15 nM) but slightly\nbetter p-ERK inhibition potency (IC50 = 295 nM).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "SOS1 biochemical inhibition, HTRF assay",
+              "value_before": null,
+              "value_after": "15",
+              "units": "nM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "9b's own biochemical value is never printed - only called similar to 9a's 6.7 nM - so value_before is null rather than reconstructed."
+            },
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": "497",
+              "value_after": "295",
+              "units": "nM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'slightly better p-ERK inhibition potency (IC50 = 295 nM)'. Second corroboration that 9b's p-ERK IC50 is 497 and not 212: 295 is better than 497 and worse than 212."
+            }
+          ],
+          "intent_pair_link_quote": "Furthermore,\nN-methylation of the pyrrolidine of 9b led to 9d with\ndecreased biochemical activity (IC50 = 15 nM) but slightly\nbetter p-ERK inhibition potency (IC50 = 295 nM).",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Names the parent, the product and the change in one clause, which is what pair_basis explicit requires."
+        },
+        {
+          "before": "9b",
+          "after": "9e",
+          "change_quote": "While\nacetylation of the pyrrolidine afforded a potent SOS1 inhibitor\n9e with 5-fold improved cellular activity compared with 9b (45\nvs 212 nM)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": "212",
+              "value_after": "45",
+              "units": "nM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "fold_change": "5-fold improved cellular activity compared with 9b (improvement)",
+              "note": "The printed comparator value 212 is 9a's on the reading the rest of the paragraph supports."
+            },
+            {
+              "endpoint": "SOS1 biochemical inhibition, HTRF assay",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "prose",
+              "note": "Described only as 'a potent SOS1 inhibitor'; Table 1 is absent."
+            }
+          ],
+          "intent_pair_link_quote": "While\nacetylation of the pyrrolidine afforded a potent SOS1 inhibitor\n9e with 5-fold improved cellular activity compared with 9b (45\nvs 212 nM)",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Mention order gives 9e = 45 and 9b = 212, and the sentence's own '5-fold improved' agrees (212/45 = 4.7). THE PROBLEM IS THAT 212 IS 9A'S VALUE on the reading the other two sentences force. Either this sentence's comparator label should read 9a, or its value should read 497 (in which case the fold should be 11, not 5). The arithmetic inside this sentence is self-consistent; the compound it names is not.",
+          "ambiguous": true,
+          "alternative": "This pair may be 9a to 9e rather than 9b to 9e: the printed 212 matches 9a's p-ERK IC50 and the printed 5-fold matches 212/45, so the comparator label is the more likely error.",
+          "note": "value_before is recorded as the printed 212 rather than left null because the sentence is internally consistent and rule 5 forbids repairing what the paper prints; the conflict with the 9a-to-9b and 9b-to-9d records is documented rather than silently smoothed. The improvement itself is not in doubt under any reading."
+        },
+        {
+          "before": "9e",
+          "after": "9f",
+          "change_quote": "While\nacetylation of the pyrrolidine afforded a potent SOS1 inhibitor\n9e with 5-fold improved cellular activity compared with 9b (45\nvs 212 nM) ... no further benefit in p-ERK inhibition capability\nwas observed in both 9f and 9g with a bulkier amide group.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'no further benefit in p-ERK inhibition capability was observed' - stated for 9f and 9g together. observed_direction is unchanged because 'no further benefit' is what the authors claim, not a loss; objective_met is false because the goal was improvement."
+            }
+          ],
+          "intent_pair_link_quote": "no further benefit in p-ERK inhibition capability\nwas observed in both 9f and 9g with a bulkier amide group.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The parent is identified by the authors' comparative 'a BULKIER amide group', which refers back to the acetylated 9e named in the same sentence, so both compounds and the change sit inside the quoted span."
+        },
+        {
+          "before": "9e",
+          "after": "9g",
+          "change_quote": "While\nacetylation of the pyrrolidine afforded a potent SOS1 inhibitor\n9e with 5-fold improved cellular activity compared with 9b (45\nvs 212 nM) ... no further benefit in p-ERK inhibition capability\nwas observed in both 9f and 9g with a bulkier amide group.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'no further benefit in p-ERK inhibition capability was observed' - stated for 9f and 9g together. observed_direction is unchanged because 'no further benefit' is what the authors claim, not a loss; objective_met is false because the goal was improvement."
+            }
+          ],
+          "intent_pair_link_quote": "no further benefit in p-ERK inhibition capability\nwas observed in both 9f and 9g with a bulkier amide group.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The parent is identified by the authors' comparative 'a BULKIER amide group', which refers back to the acetylated 9e named in the same sentence, so both compounds and the change sit inside the quoted span."
+        },
+        {
+          "before": "9j",
+          "after": "9k",
+          "change_quote": "Cyclic substituents at R1 (9h to 9l) were all well tolerated for\nbiochemical potency but had variable p-ERK inhibition\nactivities, as N-linked 9k and 9l performed significantly better\nthan the C-linked analogue (34-fold p-ERK inhibition IC50\nimprovement from 9j to 9k) in cellular assay, which indicated\nthe necessity to have the R1 ring coplanar with the quinoline\nring for optimal p-ERK inhibition in cells.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "p-ERK cellular inhibition, PC-9 cells",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "fold_change": "34-fold p-ERK inhibition IC50 improvement from 9j to 9k (improvement)",
+              "note": "Only the fold change is reported, so both values stay null per rule 9c. Table 1 held them and is absent."
+            },
+            {
+              "endpoint": "SOS1 biochemical inhibition, HTRF assay",
+              "value_before": null,
+              "value_after": null,
+              "units": null,
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "prose",
+              "note": "'Cyclic substituents at R1 (9h to 9l) were all well tolerated for biochemical potency'."
+            }
+          ],
+          "intent_pair_link_quote": "Cyclic substituents at R1 (9h to 9l) were all well tolerated for\nbiochemical potency but had variable p-ERK inhibition\nactivities, as N-linked 9k and 9l performed significantly better\nthan the C-linked analogue (34-fold p-ERK inhibition IC50\nimprovement from 9j to 9k) in cellular assay, which indicated\nthe necessity to have the R1 ring coplanar with the quinoline\nring for optimal p-ERK inhibition in cells.",
+          "mechanism_quote": "Cyclic substituents at R1 (9h to 9l) were all well tolerated for\nbiochemical potency but had variable p-ERK inhibition\nactivities, as N-linked 9k and 9l performed significantly better\nthan the C-linked analogue (34-fold p-ERK inhibition IC50\nimprovement from 9j to 9k) in cellular assay, which indicated\nthe necessity to have the R1 ring coplanar with the quinoline\nring for optimal p-ERK inhibition in cells.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "The cleanest pair in the episode: both compounds, the change (C-linked to N-linked) and the fold improvement sit in one clause, and the authors draw a structural conclusion from it."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_129493__ep4",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "The authors speculated that the basic amino quinoline scaffold itself caused the poor DMPK, through low permeability and inferior metabolic stability.",
+        "quote": "We speculated the basic amino\nquinoline scaffold caused the suboptimal DMPK profile\nbecause of its low permeability and inferior metabolic stability.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "hypothesis_role": "post_hoc_explanation",
+      "pair_changes": [],
+      "no_change_reason": "A decision to STOP, not to modify, so there is no pair to direct - rule 10b's 'a decision with no identifiable parent', in the form of a series being dropped. Two compounds went into mouse PK and both failed: 'shown in Table 3, both 9e and 9l exhibited very high clearance\n(107 and 127 mL/min/kg, respectively) and low oral\nbioavailability (19% and 5%).' This is a textbook rule-8c 'respectively' list, two values against two compounds in each of two endpoints, AND IT IS THE ONLY ONE IN MY SIX PACKETS THAT A SURVIVING TABLE CORROBORATES OUTRIGHT - Table 3's rows reached paper_text as running text and read 9e: CL 107, F 19 and 9l: CL 127, F 5, confirming the order reading exactly. The hERG liability that sealed the decision is 'data not shown', so nothing can be recorded for it beyond the authors' words. Their causal account is hedged ('We speculated') and kept at that strength. Full Table 3 rows: 9e Cmax 77 ng/mL, AUC 152 ng h/mL, F 19%, CL 107 mL/min/kg, t1/2 0.45 h; 9l Cmax 10, AUC 29, F 5%, CL 127, t1/2 1.75 h."
+    },
+    {
+      "episode_id": "doc_129493__ep5",
+      "objective": {
+        "text": "Fix the metabolic instability and the hERG liability that had just stopped the previous series, by lowering the lipophilicity and the basicity of its core.",
+        "quote": "To address metabolic instability and hERG issues, we\nattempted to lower lipophilicity and basicity of the quinoline\ncore by introducing heteroatoms into the biaryl ring.26"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": "Put additional ring nitrogens into the bicyclic core, and accept only a core that delivers a real drop in both calculated lipophilicity and basicity.",
+        "quote": "To address metabolic instability and hERG issues, we\nattempted to lower lipophilicity and basicity of the quinoline\ncore by introducing heteroatoms into the biaryl ring.26 ... comparison with quinoline, the 1,7-naphthyridine scaffold met ... the requirement (−0.6 in cLogP and −1.1 log in pKa) and was\nselected for the next round of SAR exploration at the C6\nposition (Table 2).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "note": "The core-change episode, and the one pair in the paper the authors label a matched pair themselves. The property target is quantified and met: the chosen core gives '-0.6 in cLogP and -1.1 log in pKa' against the previous one, a pre-specified requirement under rule 8b ('met the requirement') rather than a result read backwards. THE SERIES-WIDE CLAIM CANNOT BE TURNED INTO PAIRS: the authors say C-linked cyclic substituents 'were much better tolerated compared with those in quinoline scaffold', which implies a matched pair for every C-linked member of both series, but the only correspondence they state is 10a to 9a, and Tables 1 and 2 - which held the R-group assignments needed for the rest - are both absent. Somewhere between three and eight further matched pairs are lost that way.",
+      "pair_changes": [
+        {
+          "before": "9a",
+          "after": "10a",
+          "change_quote": "Compound 10a, as a matched pair of 9a,\nshowed 2-fold decreased activity against SOS1, but C-linked\ncyclic substituents in naphthyridine were much better tolerated\ncompared with those in quinoline scaffold, which is readily\nexplained by better alignment of the R1 group with the\nnaphthyridine ring because of this 7-N atom.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "SOS1 biochemical inhibition, HTRF assay",
+              "value_before": "6.7",
+              "value_after": null,
+              "units": "nM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "fold_change": "2-fold decreased activity against SOS1 relative to 9a (loss)",
+              "note": "Only the fold is given for 10a, so value_after stays null per rule 9c; 9a's 6.7 nM is stated earlier. The loss is small and the authors treat the change as a success on other grounds."
+            },
+            {
+              "endpoint": "calculated lipophilicity of the core",
+              "value_before": null,
+              "value_after": null,
+              "units": "cLogP units",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "'met the requirement (-0.6 in cLogP and -1.1 log in pKa)' - a difference, not two absolute values, and a property of the scaffolds rather than of this pair specifically."
+            },
+            {
+              "endpoint": "calculated basicity of the core",
+              "value_before": null,
+              "value_after": null,
+              "units": "log units (pKa)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "prose",
+              "note": "-1.1 log, as above."
+            }
+          ],
+          "intent_pair_link_quote": "Compound 10a, as a matched pair of 9a,\nshowed 2-fold decreased activity against SOS1, but C-linked\ncyclic substituents in naphthyridine were much better tolerated\ncompared with those in quinoline scaffold, which is readily\nexplained by better alignment of the R1 group with the\nnaphthyridine ring because of this 7-N atom.",
+          "mechanism_quote": "Compound 10a, as a matched pair of 9a,\nshowed 2-fold decreased activity against SOS1, but C-linked\ncyclic substituents in naphthyridine were much better tolerated\ncompared with those in quinoline scaffold, which is readily\nexplained by better alignment of the R1 group with the\nnaphthyridine ring because of this 7-N atom.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "'as a matched pair of 9a' is as explicit as rule 4e's first row gets. The authors' structural explanation - 'better alignment of the R1 group with the naphthyridine ring because of this 7-N atom' - is recorded as the mechanism; it interprets SAR, not a structure, since no cocrystal of this series is reported."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_129493__ep6",
+      "objective": {
+        "text": "Explore the substituent at the C6 position of the new core.",
+        "quote": "comparison with quinoline, the 1,7-naphthyridine scaffold met ... the requirement (−0.6 in cLogP and −1.1 log in pKa) and was\nselected for the next round of SAR exploration at the C6\nposition (Table 2)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "pair_changes": [],
+      "no_change_reason": "Rule 4e's fourth row, with ten compounds in scope. The objective is stated and 10a to 10j are all in compound_labels, but NO PARENT IS IDENTIFIED within the series and Table 2, which held every structure and value, is absent - only its caption survives. The authors' findings here are group-level, not pairwise: 'Additionally, the\nN-linked cyclic substituents with various polar functional\ngroups at the 4-position all displayed excellent potency in\nKRAS/SOS1 binding inhibition and p-ERK inhibition assays\nexcept 10i with a slightly larger acetamide group.' The one compound singled out, 10i, is described only as having 'a slightly larger acetamide group' than the others, with no named comparator. 10a's one directed comparison is in ep5, where the authors supply the matched parent. The selection decision this round produced is quoted in ep7."
+    },
+    {
+      "episode_id": "doc_129493__ep7",
+      "objective": {
+        "text": "Pick the member of the new series with the most balanced pharmacokinetics, having expected the core change to fix the clearance problem that stopped the previous series.",
+        "quote": "With the expectation to mitigate undesired in vivo clearance\nissues in quinoline series, pharmacokinetic profiles of\ncompounds 10c, 10e, and 10f were first assessed in CD-1\nmice (Table 3). Gratifyingly all three compounds achieved\nmuch lower CL than 9c/9l, and 10f demonstrated the most\nbalanced pharmacokinetics (PK) profile with moderate\nsystemic clearance (CL = 35 mL/min/kg), high oral exposure\n(AUC = 1953 ng h/mL), and high bioavailability (F = 81%)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "pair_changes": [],
+      "no_change_reason": "A selection among compounds already made, so there is nothing to direct: rule 10b's 'an experimental result with no associated decision'. The three candidates differ at R1, but no correspondence between them is stated and Table 2 is absent, so no pair among 10c, 10e and 10f can be established; nor can a cross-series pair to 9e or 9l, since the authors relate the series only as a group ('all three compounds achieved much lower CL than 9c/9l'). THAT SENTENCE CONTAINS A PAPER ERROR: it cites 9c, which has no PK data anywhere - Table 3's quinoline rows are 9e and 9l, the two the previous paragraph says were selected for PK. '9c' should read '9e'. Values recorded for completeness, from Table 3's surviving rows: 10c Cmax 424 ng/mL, AUC 578 ng h/mL, F 25%, CL 40 mL/min/kg, t1/2 0.88 h; 10e 136, 406, 36%, 67, 1.18; 10f 714, 1953, 81%, 35, 1.53. From Table 4's surviving row for 10f: plasma protein binding fu 6.75% mouse, 5.29% rat, 5.45% dog, 4.81% human; CYP IC50 17.50 uM 1A2, 5.69 2C9, 3.16 2C19, 11.10 2D6, >50 3A4-M; hERG IC50 2.45 uM. The authors nominate 10f as the lead while naming the liability that remains - the unbound Cmax at the efficacious dose is 1.66 uM against a hERG IC50 of 2.45 uM, 'which suggests a limited cardiac safety window' - and that hedge is preserved, not dropped."
+    }
+  ]
+}

@@ -1,0 +1,887 @@
+{
+ "paper": "doc_16418",
+ "paper_note": "A nucleotide-analogue paper whose central 'edit' is conformational: each compound number carries an (N)-methanocarba analogue (suffix a), its ribose-containing counterpart (suffix b) and, for the two simplest members, a Southern-constrained isomer (suffix c), and Table 1's column headers are the only place that convention is defined. That makes the b labels awkward: '6b' and '7b' appear NOWHERE in the paper text - the compounds are called ATP and AMP - so the two stability pairs that use them are marked before_inferred, with the inference named. Three decisions are stated outright (combine the ring constraint with known potency-enhancing substitutions; test the enzymatic stability of the constrained rings; test whether the charged phosphate chain can be replaced by a neutral group) and the within-series comparisons are retrospective, so ep2's objective is null. Two numbering problems in the paper itself: the Discussion calls 12a 'the (N)-methanocarba analogue of 2-Cl-ATP 13a' when 13 is 2-Cl-AMP, and the prose says the sulfoxide 11a is 30-fold LESS potent than 10a while Table 1's numbers make it about 30-fold MORE potent. Both are flagged where they bear on a pair rather than silently corrected. Character damage: 'Cl' prints as 'C1' throughout Table 1's analogue column (2-C1-ATP, 2-C1-AMP, 2-C1-N6-MeATP) and '(±)' prints as '((' in the Experimental section and in Tables 3 and 4; quotes keep both as printed. The packet's repair log shows 34 cases of '(' standing in for a plus-minus sign and 70 of ')' for an equals sign, so every number in this packet should be read with that in mind.",
+ "episodes": [
+  {
+   "episode_id": "doc_16418__ep0",
+   "objective": {
+    "text": "Obtain adenine nucleotide agonists of higher potency, and of greater selectivity between P2Y subtypes, at the P2Y1 receptor.",
+    "quote": "Given the high potencies observed with (N)-metha-nocarba analogues of ATP and UTP and the much greater potency of the (N)-methanocarba as opposed to (S)-methanocarba conformation, we extended our stud-ies to (N)-methanocarba derivatives synthesized con-taining various functionalities that we and others have shown to produce potent or receptor-selective adenine nucleotide analogues."
+   },
+   "hypothesis": {
+    "text": "Holding the pseudo-sugar ring in the Northern envelope conformation that these receptors prefer should add to the potency already conferred by substitutions on the purine base and on the phosphate chain, so the two kinds of change should combine.",
+    "quote": "In the present study we combined the ring-con-strained (N)-methanocarba modification of adenine nucleotides with other functionalities known to enhance potency at P2 receptors. ... Preference for the Northern (N) ring conformation of the ribose moiety of nucleoside 5′-triphosphate agonists at P2Y1, P2Y2, P2Y4, and P2Y11 receptors, but not P2Y6 receptors, was established using a constrained methanocarba (bicyclic) ring.39",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The design is a combination: a conformational constraint known from the authors' earlier study (ref 39) applied to nucleotides already known to be potent. Direction is from the ribose-containing nucleotide to the ring-constrained analogue in every pair, which the paper states repeatedly ('the corresponding (N)-methanocarba analogue', 'the corresponding riboside'); the ribosides were measured alongside 'for comparison purposes' and three of them were synthesised for that purpose alone. The conformational preference itself is prior knowledge from the earlier paper, not a finding of this one. 6 (ATP) and 7 (AMP) are the unsubstituted baseline from that earlier study and carry no second functionality, so they are not pairs of this decision; they appear in ep1, where this paper does put them to a new question. 15a and 16a have no riboside counterpart in compound_labels and none in Table 1, so no riboside pair is recorded for them.",
+   "no_change_reason": "Two of the twelve compound numbers in Table 1 yield no riboside pair here: 15 (2-C1-N6-MeATP) and 16, for which the riboside column is empty and no 15b or 16b label exists. Their within-series pairs are in ep2 and ep3.",
+   "pair_changes": [
+    {
+     "before": "8b",
+     "after": "8a",
+     "change_quote": "Thus, the high P2Y1 potency of 2-MeSATP 8b (Figure 1) was preserved in the corresponding (N)-methanocarba analogue 8a.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As has been observed for adenine nucleotides, substitution at the 2-position, such as 2-methylthio, in the (N)-methanocarba-nucleotide series enhanced P2Y1 receptor potency.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "8 ± 2",
+       "value_after": "3.7 ± 1.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))"
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "34 ± 11",
+       "value_after": "23 ± 11",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))"
+      }
+     ],
+     "note": "Table 1 cites ref 40 for this row's riboside values, so 8b's potency was not first measured here."
+    },
+    {
+     "before": "9b",
+     "after": "9a",
+     "change_quote": "The most potent P2Y1 agonist in this series was the 2-methylthio diphosphate analogue 9a (Figure 2), which displayed an EC50 of 0.88 nM at the turkey P2Y1 receptor and was 7-fold more potent than the corre-sponding ribose analogue 9b and 26-fold more potent than 8a.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As has been observed for adenine nucleotides, substitution at the 2-position, such as 2-methylthio, in the (N)-methanocarba-nucleotide series enhanced P2Y1 receptor potency.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "6 ± 3",
+       "value_after": "0.88 ± 0.37",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "6.4 ± 3.5",
+       "value_after": "0.40 ± 0.23",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "The most potent compound of the paper. The same sentence also compares 9a with 8a (26-fold), which is a diphosphate-against-triphosphate comparison inside the methanocarba series and is recorded in ep2."
+    },
+    {
+     "before": "10b",
+     "after": "10a",
+     "change_quote": "The (N)-methanocarba-2-methylthio monophosphate analogue 10a and the (N)-methanocarba-2-chloro monophosphate analogue 13a were full agonists exhibiting micromolar potency at the turkey and human P2Y1 receptors. ... The corresponding 5′-monophosphate ribosides 10b, 11b, and 13b were inactive at P2Y1 receptors.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Three riboside 5′-monophosphates 10b, 11b, and 13b were prepared using methods shown in Scheme 3 for comparison to the corresponding (N)-methanocarba derivatives.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "15% at 100 μM",
+       "value_after": "1190 ± 500",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated",
+       "note": "The parent shows only 15% of maximal effect at 100 µM, so its EC50 is not measurable; the direction is still unambiguous."
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "d",
+       "value_after": "590 ± 20",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated",
+       "note": "Table 1 footnote d: 'No effect as either agonist or antagonist at 10 µM', so the parent's EC50 is only bounded (above 10 000 nM), not measured."
+      }
+     ],
+     "note": "The riboside monophosphates were made expressly for this comparison, which is the clearest statement of intent for a pair in the paper: 'for comparison to the corresponding (N)-methanocarba derivatives'."
+    },
+    {
+     "before": "11b",
+     "after": "11a",
+     "change_quote": "The corresponding 5′-monophosphate ribosides 10b, 11b, and 13b were inactive at P2Y1 receptors.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Three riboside 5′-monophosphates 10b, 11b, and 13b were prepared using methods shown in Scheme 3 for comparison to the corresponding (N)-methanocarba derivatives.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "d",
+       "value_after": "36.6 ± 12.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated",
+       "note": "Table 1 footnote d: 'No effect as either agonist or antagonist at 10 µM', so the parent's EC50 is only bounded (above 10 000 nM), not measured."
+      }
+     ],
+     "note": "11a is the sulfoxide of 10a and was not designed: it 'was isolated as a byproduct' during the synthesis of the 2-methylthio monophosphate. The riboside 11b, however, was prepared deliberately for the comparison. Table 1 leaves the human P2Y1 cell for 11a blank, so only the turkey value is recorded."
+    },
+    {
+     "before": "12b",
+     "after": "12a",
+     "change_quote": "phate analogue 12a was 240-fold more potent at the turkey P2Y1 receptor than the corresponding riboside 12b.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "As has been observed for adenine nucleotides, substitution at the 2-position, such as 2-methylthio, in the (N)-methanocarba-nucleotide series enhanced P2Y1 receptor potency.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "720 ± 20",
+       "value_after": "3 ± 1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "770 ± 120",
+       "value_after": "7 ± 1",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "EC50, human P2Y2 (stimulation of phospholipase C)",
+       "value_before": "2300 ± 300",
+       "value_after": "1900b",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "Table 1 footnote b: average of two determinations."
+      }
+     ],
+     "note": "The quote begins mid-word because the sentence is broken across a page by the running header and a table caption: the packet prints '... The (N)-methanocarba-2-chloro 5′-triphos' then 'Table 2 ... 2094 Ravi et al.' then 'phate analogue 12a was 240-fold more potent ...'. The quoted span is the second half, verbatim. The Discussion refers to this same comparison as 'the (N)-methanocarba analogues of 2-Cl-ATP 13a', which is a numbering error in the paper: 13 is 2-Cl-AMP and 12 is 2-Cl-ATP."
+    },
+    {
+     "before": "13b",
+     "after": "13a",
+     "change_quote": "The (N)-methanocarba-2-methylthio monophosphate analogue 10a and the (N)-methanocarba-2-chloro monophosphate analogue 13a were full agonists exhibiting micromolar potency at the turkey and human P2Y1 receptors. ... The corresponding 5′-monophosphate ribosides 10b, 11b, and 13b were inactive at P2Y1 receptors.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Three riboside 5′-monophosphates 10b, 11b, and 13b were prepared using methods shown in Scheme 3 for comparison to the corresponding (N)-methanocarba derivatives.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "d",
+       "value_after": "3900 ± 2900",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "Table 1 footnote d: 'No effect as either agonist or antagonist at 10 µM', so the parent's EC50 is only bounded (above 10 000 nM), not measured."
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "d",
+       "value_after": "1890 ± 770",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "Table 1 footnote d: 'No effect as either agonist or antagonist at 10 µM', so the parent's EC50 is only bounded (above 10 000 nM), not measured."
+      }
+     ]
+    },
+    {
+     "before": "14b",
+     "after": "14a",
+     "change_quote": "The N6-methyl 5′-triphosphate analogue 14a was a potent agonist at the turkey and human P2Y1 receptors and was 5-fold more potent as a full agonist at the hP2Y1 than at the hP2Y2 receptor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Given the high potencies observed with (N)-metha-nocarba analogues of ATP and UTP and the much greater potency of the (N)-methanocarba as opposed to (S)-methanocarba conformation, we extended our stud-ies to (N)-methanocarba derivatives synthesized con-taining various functionalities that we and others have shown to produce potent or receptor-selective adenine nucleotide analogues.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "19000 ± 6000",
+       "value_after": "92 ± 32",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "Table 1 gives no riboside value for the human P2Y1 or P2Y2 rows of this compound, so only the turkey comparison is recorded. The Discussion groups this pair with 2-Cl-ATP as the two cases of a >200-fold potency increase on ring constraint."
+    },
+    {
+     "before": "17b",
+     "after": "17a",
+     "change_quote": "β,γ-Me-ATP 17b was inactive as an agonist at the P2Y1 receptor.46,47 ... In contrast, and consistent with the potency enhancement observed for other nucleotide analogues, the (N)-metha-nocarba-β,γ-methylene analogue 17a was a relatively potent (EC50 = 11 µM) full agonist at the turkey P2Y1 receptor and a very potent (EC50 = 160 nM) agonist at the hP2Y1 receptor (Figure 3).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Given the high potencies observed with (N)-metha-nocarba analogues of ATP and UTP and the much greater potency of the (N)-methanocarba as opposed to (S)-methanocarba conformation, we extended our stud-ies to (N)-methanocarba derivatives synthesized con-taining various functionalities that we and others have shown to produce potent or receptor-selective adenine nucleotide analogues.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "d",
+       "value_after": "158b",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated",
+       "note": "Table 1 footnote d: 'No effect as either agonist or antagonist at 10 µM', so the parent's EC50 is only bounded (above 10 000 nM), not measured. Footnote b: average of two determinations. This is the comparison the Discussion calls the most remarkable enhancement in the paper."
+      },
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "d",
+       "value_after": "11,300 ± 1700",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "Both sides are effectively inactive at the turkey receptor on this scale: the parent shows no effect at 10 µM and the analogue's EC50 is 11.3 µM, so no direction can honestly be read from the turkey data. The enhancement the authors emphasise is at the human receptor."
+      }
+     ],
+     "note": "The authors note they cannot account for the size of the turkey-versus-human difference for this analogue: 'An explanation for the relatively large difference in apparent potency of the (N)-methanocarba analogue of β,γ-Me-ATP at the turkey versus human P2Y1 receptor is not readily apparent.'"
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_16418__ep1",
+   "objective": {
+    "text": "Establish how far the ring-constrained analogues resist the enzymatic hydrolysis that makes nucleotide analogues unreliable in pharmacological studies.",
+    "quote": "Because of the well-established lability of nucleotide analogues in pharmacological studies, the enzymatic ... stability of the simple (N)-methanocarba and (S)-metha-nocarba analogues of AMP and ATP was investigated (Tables 3 and 4)."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A separate question put to the two simplest members: the compounds were made in the earlier study (ref 39), but the hydrolysis experiment is new here and has its own stated reason. The Northern and Southern isomers are both compared against the natural nucleotide, which is also the 'b' entry of that compound number, so the four pairs are two parents against two products each. The authors themselves limit what this buys: they state that resistance to hydrolysis 'would at most only make a minor contribution to the very large difference in potencies' between the constrained compounds and their ribose counterparts, and that more work is needed - recorded here because the honest reading of the stability result is weaker than the abstract's.",
+   "pair_changes": [
+    {
+     "before": "7b",
+     "after": "7a",
+     "change_quote": "Neither the (N)-methanocarba nor (S)-methanocarba 5′-monophosphate derivatives 7a and 7c, respectively, were substrates for recombinant rat ecto-5′-nucleotidase (Table 3).48",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Because of the well-established lability of nucleotide analogues in pharmacological studies, the enzymatic ... stability of the simple (N)-methanocarba and (S)-metha-nocarba analogues of AMP and ATP was investigated (Tables 3 and 4).",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hydrolysis rate as a substrate of purified recombinant rat ecto-5′-nucleotidase, relative to the natural nucleotide (100%)",
+       "value_before": "100",
+       "value_after": "0.14",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "activitya (%)"
+      }
+     ],
+     "note": "The parent is named in the prose and in Tables 3 and 4 as the natural nucleotide itself (AMP, ATP) rather than by a label. '7b' is the label the packet supplies for it, fixed by Table 1's 'b, riboside' column for that compound number; the token '7b' appears nowhere in the paper text, which is why before_inferred is set. The describing sentence is a 'respectively' list of two conformations against two labels, 2:2, which balances.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Tables 3 and 4 spell the mapping out rather than leaving it to the order of the sentence: their rows read '7a, (N)-methanocarba-AMP' and '7c, (S)-(()-methanocarba-AMP', and '6a, (N)-methanocarba-ATP' and '6c, (S)-(()-methanocarba-ATP'. The Experimental section repeats the same assignment. '(()' there is a damaged '(±)'."
+    },
+    {
+     "before": "7b",
+     "after": "7c",
+     "change_quote": "Neither the (N)-methanocarba nor (S)-methanocarba 5′-monophosphate derivatives 7a and 7c, respectively, were substrates for recombinant rat ecto-5′-nucleotidase (Table 3).48",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Because of the well-established lability of nucleotide analogues in pharmacological studies, the enzymatic ... stability of the simple (N)-methanocarba and (S)-metha-nocarba analogues of AMP and ATP was investigated (Tables 3 and 4).",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "hydrolysis rate as a substrate of purified recombinant rat ecto-5′-nucleotidase, relative to the natural nucleotide (100%)",
+       "value_before": "100",
+       "value_after": "0.0",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "activitya (%)"
+      }
+     ],
+     "note": "The parent is named in the prose and in Tables 3 and 4 as the natural nucleotide itself (AMP, ATP) rather than by a label. '7b' is the label the packet supplies for it, fixed by Table 1's 'b, riboside' column for that compound number; the token '7b' appears nowhere in the paper text, which is why before_inferred is set. The Southern isomer is the conformational control rather than a design product, which is why its direction basis is an undirected comparison.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Tables 3 and 4 spell the mapping out rather than leaving it to the order of the sentence: their rows read '7a, (N)-methanocarba-AMP' and '7c, (S)-(()-methanocarba-AMP', and '6a, (N)-methanocarba-ATP' and '6c, (S)-(()-methanocarba-ATP'. The Experimental section repeats the same assignment. '(()' there is a damaged '(±)'."
+    },
+    {
+     "before": "6b",
+     "after": "6a",
+     "change_quote": "Hydrolysis of the (N)-metha-nocarba and (S)-methanocarba derivatives of ATP 6a and 6c, respectively, by recombinant rat ecto-apyrase (NTPDase1) and ecto-ATPase (NTPDase2)49 stably ex-pressed in CHO cells was also examined (Table 4).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Because of the well-established lability of nucleotide analogues in pharmacological studies, the enzymatic ... stability of the simple (N)-methanocarba and (S)-metha-nocarba analogues of AMP and ATP was investigated (Tables 3 and 4).",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "hydrolysis rate as a substrate of NTPDase1, relative to the natural nucleotide (100%)",
+       "value_before": "100",
+       "value_after": "52",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "NTPDase1"
+      },
+      {
+       "endpoint": "hydrolysis rate as a substrate of NTPDase2, relative to the natural nucleotide (100%)",
+       "value_before": "100",
+       "value_after": "4",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "NTPDase2"
+      }
+     ],
+     "note": "The parent is named in the prose and in Tables 3 and 4 as the natural nucleotide itself (AMP, ATP) rather than by a label. '6b' is the label the packet supplies for it, fixed by Table 1's 'b, riboside' column for that compound number; the token '6b' appears nowhere in the paper text, which is why before_inferred is set. The two enzymes give opposite answers, which is the point of the experiment: both constrained isomers remain good substrates for NTPDase1 at about half the rate of ATP, while only the Northern isomer escapes NTPDase2.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Tables 3 and 4 spell the mapping out rather than leaving it to the order of the sentence: their rows read '7a, (N)-methanocarba-AMP' and '7c, (S)-(()-methanocarba-AMP', and '6a, (N)-methanocarba-ATP' and '6c, (S)-(()-methanocarba-ATP'. The Experimental section repeats the same assignment. '(()' there is a damaged '(±)'."
+    },
+    {
+     "before": "6b",
+     "after": "6c",
+     "change_quote": "Hydrolysis of the (N)-metha-nocarba and (S)-methanocarba derivatives of ATP 6a and 6c, respectively, by recombinant rat ecto-apyrase (NTPDase1) and ecto-ATPase (NTPDase2)49 stably ex-pressed in CHO cells was also examined (Table 4).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Because of the well-established lability of nucleotide analogues in pharmacological studies, the enzymatic ... stability of the simple (N)-methanocarba and (S)-metha-nocarba analogues of AMP and ATP was investigated (Tables 3 and 4).",
+     "before_inferred": true,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "hydrolysis rate as a substrate of NTPDase1, relative to the natural nucleotide (100%)",
+       "value_before": "100",
+       "value_after": "57",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "NTPDase1"
+      },
+      {
+       "endpoint": "hydrolysis rate as a substrate of NTPDase2, relative to the natural nucleotide (100%)",
+       "value_before": "100",
+       "value_after": "34",
+       "units": "%",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 4",
+       "column": "NTPDase2"
+      }
+     ],
+     "note": "The parent is named in the prose and in Tables 3 and 4 as the natural nucleotide itself (AMP, ATP) rather than by a label. '6b' is the label the packet supplies for it, fixed by Table 1's 'b, riboside' column for that compound number; the token '6b' appears nowhere in the paper text, which is why before_inferred is set. The Southern isomer is the control for the conformational question.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Tables 3 and 4 spell the mapping out rather than leaving it to the order of the sentence: their rows read '7a, (N)-methanocarba-AMP' and '7c, (S)-(()-methanocarba-AMP', and '6a, (N)-methanocarba-ATP' and '6c, (S)-(()-methanocarba-ATP'. The Experimental section repeats the same assignment. '(()' there is a damaged '(±)'."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_16418__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Substitution on the purine base, at the 2-position in particular, enhances P2Y1 potency inside the ring-constrained series just as it does in the ribose series - knowledge carried over from the adenine nucleotides rather than established here.",
+    "quote": "As has been observed for adenine nucleotides, substitution at the 2-position, such as 2-methylthio, in the (N)-methanocarba-nucleotide series enhanced P2Y1 receptor potency.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "These are the comparisons the authors draw between members of the constrained series itself, as opposed to each member against its riboside (ep0). No objective is stated for them: the paper reports what the comparisons showed. One of them contains an internal contradiction between the prose and Table 1 (10a against 11a), flagged on that pair.",
+   "pair_changes": [
+    {
+     "before": "8a",
+     "after": "9a",
+     "change_quote": "The most potent P2Y1 agonist in this series was the 2-methylthio diphosphate analogue 9a (Figure 2), which displayed an EC50 of 0.88 nM at the turkey P2Y1 receptor and was 7-fold more potent than the corre-sponding ribose analogue 9b and 26-fold more potent than 8a.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The most potent P2Y1 agonist in this series was the 2-methylthio diphosphate analogue 9a (Figure 2), which displayed an EC50 of 0.88 nM at the turkey P2Y1 receptor and was 7-fold more potent than the corre-sponding ribose analogue 9b and 26-fold more potent than 8a.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "3.7 ± 1.7",
+       "value_after": "0.88 ± 0.37",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "23 ± 11",
+       "value_after": "0.40 ± 0.23",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "note": "A triphosphate-against-diphosphate comparison within the constrained 2-methylthio series; the authors state the 26-fold difference directly. Direction follows their sentence, which reads 9a against 8a, not the reverse. For the ribose series the same order is known prior knowledge (2-MeSADP > 2-MeSATP at P2Y1), quoted in the Introduction."
+    },
+    {
+     "before": "10a",
+     "after": "11a",
+     "change_quote": "thioether to a sulfoxide, in 11a, reduced tP2Y1 receptor potency by 30-fold.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "thioether to a sulfoxide, in 11a, reduced tP2Y1 receptor potency by 30-fold.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "1190 ± 500",
+       "value_after": "36.6 ± 12.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "The authors describe this as a 30-fold REDUCTION in potency, which does not match Table 1's own numbers: 11a's turkey EC50 (36.6 nM) is about 30-fold LOWER - that is, more potent - than 10a's (1190 nM). The direction recorded here is the direction of the tabulated number, per rule 9c, and the discrepancy is flagged rather than resolved."
+      }
+     ],
+     "note": "11a was isolated as a byproduct of the synthesis of the 2-methylthio monophosphate rather than designed, so this pair is a comparison the authors drew afterwards.",
+     "ambiguous": true,
+     "alternative": "If the authors' sentence is right and Table 1's two rows are transposed or mislabelled, the pair runs the other way and the oxidation costs 30-fold of potency; a reader with the original figures could settle it."
+    },
+    {
+     "before": "14a",
+     "after": "15a",
+     "change_quote": "Combination of N6-methyl and 2-chloro modifications in 15a resulted in a very potent agonist for the turkey and human P2Y1 receptors and selectivity for the hP2Y1 receptor versus hP2Y2 receptor of 930-fold.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Combination of N6-methyl and 2-chloro modifications in 15a resulted in a very potent agonist for the turkey and human P2Y1 receptors and selectivity for the hP2Y1 receptor versus hP2Y2 receptor of 930-fold.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "92 ± 32",
+       "value_after": "6 ± 3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "33b",
+       "value_after": "9 ± 1",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "Footnote b: average of two determinations. The human value moves the other way from the turkey value for this pair, which the authors do not comment on."
+      },
+      {
+       "endpoint": "EC50, human P2Y2 (stimulation of phospholipase C)",
+       "value_before": "197 ± 2",
+       "value_after": "8400 ± 3600",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "objective_met_basis": "author_stated",
+       "note": "Against the off-target subtype a rise in EC50 is the desired direction; this is the 930-fold hP2Y1-versus-hP2Y2 selectivity the authors report for 15a. desired_direction is recorded as increase for this endpoint alone."
+      }
+     ],
+     "note": "The sentence states the combination but names only the product, so the two parents come from Table 1's 'analogue' column: 15 is 2-C1-N6-MeATP, the union of 14 (N6-Me-ATP) and 12 (2-C1-ATP). desired_direction on the hP2Y2 outcome is reversed because that receptor is the off-target. Note for a checker: Table 1 identifies its rows by compound NUMBER (6, 7, 8 ...) with the a/b suffix supplied by the column headers, so the tokens '14a' and '15a' do not appear in the reconstructed table even though both rows are present and complete.",
+     "table_ref": "Table 1, rows for compound 14 (N6-Me-ATP) and compound 15 (2-C1-N6-MeATP)",
+     "naming_convention": "Table 1's column headers fix the convention used throughout the paper: for each compound number the 'a, methanacarba' column is the (N)-methanocarba analogue and the 'b, riboside' column is the corresponding ribose-containing nucleotide, with the parent nucleotide named in the 'analogue' column (ATP, AMP, 2-MeSATP, 2-MeSADP, 2-MeSAMP, 2-MeS(O)AMP, 2-C1-ATP, 2-C1-AMP, N6-Me-ATP, 2-C1-N6-MeATP and β,γ-Me-ATP). 'C1' there is a damaged 'Cl'."
+    },
+    {
+     "before": "12a",
+     "after": "15a",
+     "change_quote": "Combination of N6-methyl and 2-chloro modifications in 15a resulted in a very potent agonist for the turkey and human P2Y1 receptors and selectivity for the hP2Y1 receptor versus hP2Y2 receptor of 930-fold.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Combination of N6-methyl and 2-chloro modifications in 15a resulted in a very potent agonist for the turkey and human P2Y1 receptors and selectivity for the hP2Y1 receptor versus hP2Y2 receptor of 930-fold.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "EC50, turkey P2Y1 (stimulation of phospholipase C)",
+       "value_before": "3 ± 1",
+       "value_after": "6 ± 3",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))"
+      },
+      {
+       "endpoint": "EC50, human P2Y1 (stimulation of phospholipase C)",
+       "value_before": "7 ± 1",
+       "value_after": "9 ± 1",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))"
+      },
+      {
+       "endpoint": "EC50, human P2Y2 (stimulation of phospholipase C)",
+       "value_before": "1900b",
+       "value_after": "8400 ± 3600",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba / b, riboside (EC50 (nM))",
+       "note": "Footnote b: average of two determinations."
+      }
+     ],
+     "note": "The second half of the same combination. Measured against the 2-chloro parent rather than the N6-methyl one, adding the second modification does not improve P2Y1 potency - the gain the authors report for 15a is relative to 14a and in the hP2Y1/hP2Y2 ratio. Note for a checker: Table 1 identifies its rows by compound NUMBER, the a/b suffix coming from the column headers, so '12a' and '15a' are not tokens in the reconstructed table although both rows are there.",
+     "table_ref": "Table 1, rows for compound 12 (2-C1-ATP) and compound 15 (2-C1-N6-MeATP)",
+     "naming_convention": "Table 1's column headers fix the convention used throughout the paper: for each compound number the 'a, methanacarba' column is the (N)-methanocarba analogue and the 'b, riboside' column is the corresponding ribose-containing nucleotide, with the parent nucleotide named in the 'analogue' column (ATP, AMP, 2-MeSATP, 2-MeSADP, 2-MeSAMP, 2-MeS(O)AMP, 2-C1-ATP, 2-C1-AMP, N6-Me-ATP, 2-C1-N6-MeATP and β,γ-Me-ATP). 'C1' there is a damaged 'Cl'."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_16418__ep3",
+   "objective": {
+    "text": "Test whether the charged phosphate chain of this agonist can be dispensed with in favour of a neutral group at that position.",
+    "quote": "Since the 2-chloro-N6-methyl 5′-triphosphate analogue 15a was a potent P2Y1 receptor agonist, compound 16a45 was designed to evaluate the feasibility of replac ... ing the triphosphate moiety with an uncharged moiety. However, it was inactive either as an agonist or as an antagonist at the turkey P2Y1 receptor."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A clean, separately stated decision with its parent named in the same sentence ('Since ... 15a was a potent P2Y1 receptor agonist, compound 16a was designed to evaluate the feasibility of ...'), and a clean negative result. The objective is deliberately written at the level of the charge rather than of the group installed; Table 1 names the compound as 2-C1-N6-MeAdo-5′-CONH-Me, which is where the actual replacement belongs. 16a itself was prepared as described in ref 45, not here. The quote is given as two spans because the word 'replacing' is broken across a page by the running header.",
+   "pair_changes": [
+    {
+     "before": "15a",
+     "after": "16a",
+     "change_quote": "Since the 2-chloro-N6-methyl 5′-triphosphate analogue 15a was a potent P2Y1 receptor agonist, compound 16a45 was designed to evaluate the feasibility of replac ... ing the triphosphate moiety with an uncharged moiety. However, it was inactive either as an agonist or as an antagonist at the turkey P2Y1 receptor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Since the 2-chloro-N6-methyl 5′-triphosphate analogue 15a was a potent P2Y1 receptor agonist, compound 16a45 was designed to evaluate the feasibility of replac",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "agonist or antagonist activity at the turkey P2Y1 receptor",
+       "value_before": "6 ± 3",
+       "value_after": "d",
+       "units": "nM (EC50) for the parent; no effect for the product",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "a, methanacarba (EC50 (nM))",
+       "note": "Table 1 footnote d: 'No effect as either agonist or antagonist at 10 µM'. The product is inactive, so the EC50 can only be bounded above 10 000 nM; the direction is unambiguous and the attempt failed."
+      }
+     ],
+     "note": "A failed attempt, recorded as one: the authors tested whether the triphosphate could be dispensed with and it could not."
+    }
+   ]
+  }
+ ]
+}

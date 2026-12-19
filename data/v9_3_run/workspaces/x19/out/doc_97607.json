@@ -1,0 +1,863 @@
+{
+ "paper": "doc_97607",
+ "paper_note": "J. Med. Chem. 2015, 58, 9601 (10.1021/acs.jmedchem.5b01183). DISeBAs as NCp7 inhibitors. Seven decisions are recorded. Three of them (the Mekler-Idlis amino-acid selection, the acidic side chains and the disubstituted-amide sample) carry NO directed pair: the authors state the objective and the compounds, but establish no parent for any member, which is rule 4e row 4. The design parent of the amino-acid series is the diselenobisbenzoic synthon 11, which is a synthetic precursor and is not in compound_labels at all. The mined label 12 (the nicotinic diacid) is likewise a synthetic precursor and supports no design pair. NOTE ON RULE 8C: the Mekler-Idlis sentence is the unbalanced \"respectively\" list this contract warns about - four compounds against three residues - and I did not resolve it; see episode doc_97607__ep2.",
+ "episodes": [
+  {
+   "episode_id": "doc_97607__ep0",
+   "objective": {
+    "text": "Identify new anti-HIV agents that act on the retroviral nucleocapsid protein NCp7, a conserved target that no anti-HIV agent in clinical use reaches, in the hope of activity that drug resistance does not abolish.",
+    "quote": "Given our interest in selenium chemistry22−26 and in the identiﬁcation of anti-HIV agents,27−34 we have planned the syn- thesis of a series of organoselenium compounds with the aim to identify novel anti-HIV agents. ... NCp7 represents an attractive target to complement the cART in the hope to overcome the growing concern on drug resistance selection."
+   },
+   "hypothesis": {
+    "text": "A heavier chalcogen in place of the sulfur of the parent chemotype's dichalcogenide bridge also coordinates bivalent zinc, so the bridge should still be attacked by the zinc-finger cysteine and still eject the zinc; the resulting dichalcogenides are in addition strong antioxidants, so the compounds may act both by inhibiting the protein and by protecting the cell against oxidative stress.",
+    "quote": "considering the ability of selenium to coordinate bivalent zinc cations ... This simple modiﬁcation permits obtaining of diselenides that are strong antioxidants that have been poorly explored in medicinal chemistry so far. ... DISeBAs should exert anti-HIV activity by both NCp7 inhibition and antioxidant cell protection.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Apply bioisosteric replacement to an already characterised inhibitor chemotype of this target, chosen for its structure and for its mechanism of action, rather than build a new chemotype.",
+    "quote": "With the general principle of bioisosterism in mind ... To this purpose, DIBA compounds appeared particularly suitable due to their structure and, most importantly, peculiar anti-HIV mechanism of action.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "ambiguous": true,
+   "alternative": "A second reader could leave `strategy` null, reading \"with the general principle of bioisosterism in mind\" as a restatement of the hypothesis rather than a separate level.",
+   "note": "The three levels are populated from three different sentences. Rule 1 keeps the identity of the replacing element out of the level texts; it is in the change_quotes (\"replacing the sulfur atom with the selenium one\"). This is a one-atom isosteric swap, so with the parent in hand the reasoning plus the parent narrows the product hard - a degree-of-freedom collapse of exactly the kind rule 1b says not to write around.",
+   "pair_changes": [
+    {
+     "before": "DIBA-1",
+     "after": "1",
+     "change_quote": "Starting from DIBAs, we decided to synthesize a series of variously functionalized diselenides by replacing the sulfur atom with the selenium one (compounds 1−10, Figure 1). ... The sulfonamide derivative 1 was prepared as a strict analogue of DIBA-1, the hit compound of the DIBA series.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The sulfonamide derivative 1 was prepared as a strict analogue of DIBA-1, the hit compound of the DIBA series.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "3.04 ± 0.29",
+       "value_after": "2.82 ± 0.38",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "The authors read the pair as unchanged: \"Both the antiretroviral activity and cytotoxicity of 1 are superimposable to those measured in MT-4 cells for the resynthesized DIBA-1.\" objective_met is null because they claim no improvement."
+      },
+      {
+       "endpoint": "HIV-2(ROD) EC50 in MT-4 cells",
+       "value_before": "0.56 ± 0.09",
+       "value_after": "3.03 ± 0.22",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-2(ROD) EC50 (μM)a,c",
+       "note": "On HIV-2 the number moves the wrong way by a factor of about five, which the authors do not comment on; the judgement that this endpoint was not met is mine, not theirs."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "10.48 ± 2.56",
+       "value_after": "17.43 ± 0.84",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Table 1; the authors call the cytotoxicity superimposable."
+      }
+     ],
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "1 is the strict Se analogue of the DIBA series hit. Both values below are measured in this paper in MT-4 cells (DIBA-1 was resynthesized), so this is the one sulfur/selenium comparison here that is not across cell lines or across papers."
+    },
+    {
+     "before": "DIBA-4",
+     "after": "4",
+     "change_quote": "Starting from DIBAs, we decided to synthesize a series of variously functionalized diselenides by replacing the sulfur atom with the selenium one (compounds 1−10, Figure 1). ... Concerning the amino acids derivatives, the design ﬁrst entailed the use of the isoleucine residue (compound 4) as strict analogue of DIBA-4.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Concerning the amino acids derivatives, the design ﬁrst entailed the use of the isoleucine residue (compound 4) as strict analogue of DIBA-4.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1 EC50 (DIBA-4 in CEM cells, ref 36; 4 in MT-4 cells)",
+       "value_before": "9",
+       "value_after": "13.83 ± 1.63",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "table_id": null,
+       "column": null,
+       "note": "Quote: \"while the antiviral proﬁle of isoleucine derivative 4 is superimposable to that of its sulfur analogue DIBA-4 (EC50 = 9 μM; CC50 > 120 μM; SI > 13.3)\". The number rises from 9 to 13.83 but the two were measured in different cell lines, so the direction is not a like-for-like comparison; the authors call them superimposable, hence objective_met null."
+      },
+      {
+       "endpoint": "CC50 (DIBA-4 in CEM cells, ref 36; 4 in MT-4 cells)",
+       "value_before": ">120",
+       "value_after": "164.37 ± 13.41",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "table_id": null,
+       "column": null,
+       "note": "Both bounds are consistent with each other rather than distinguishable."
+      }
+     ],
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The DIBA-4 values are literature values measured in CEM cells (ref 36) and are quoted in the prose, while 4 was measured here in MT-4 cells, so the comparison crosses cell lines and papers; the authors make it anyway and call the profiles superimposable."
+    },
+    {
+     "before": "20",
+     "after": "7",
+     "change_quote": "Starting from DIBAs, we decided to synthesize a series of variously functionalized diselenides by replacing the sulfur atom with the selenium one (compounds 1−10, Figure 1). ... To make a direct comparison possible, we resynthesized and tested in MT-4 cells the glycine DIBA derivative 20, the analogue of our best selenorganic compound 7.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To make a direct comparison possible, we resynthesized and tested in MT-4 cells the glycine DIBA derivative 20, the analogue of our best selenorganic compound 7.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": ">58.07",
+       "value_after": "3.15 ± 0.45",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both from Table 1 and both measured here. The authors state the improvement: \"the other DISeBAs show an improved ability to reduce viral replication when compared with the corresponding DIBAs for which no appreciable anti-HIV activities was measured in CEM cells.\" 20 has no measurable activity below its cytotoxic concentration, so the before-value is a bound."
+      },
+      {
+       "endpoint": "HIV-2(ROD) EC50 in MT-4 cells",
+       "value_before": ">58.07",
+       "value_after": "3.50 ± 0.15",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-2(ROD) EC50 (μM)a,c",
+       "note": "Table 1."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "58.07 ± 2.72",
+       "value_after": "117.02 ± 15.40",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Table 1; the selenium compound is also the less cytotoxic."
+      }
+     ],
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "note": "20 is the sulfur (DIBA) analogue of 7 and was resynthesized LATER, specifically so that the sulfur/selenium comparison could be made in one cell line; so the pair runs in the stated design direction (DIBA to DISeBA) but its `before` was made after its `after`. parent_basis is sar_comparator for that reason rather than a design parent. This is the cleanest S/Se pair in the paper."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_97607__ep1",
+   "objective": {
+    "text": "Determine how the identity of the heteroatom neighbouring the reactive chalcogen affects that atom's electrophilicity, on which the covalent mechanism of action depends.",
+    "quote": "To explore the eﬀect of oxygen instead of nitrogen in this intramolecular interaction, the ester derivative 2 was prepared."
+   },
+   "hypothesis": {
+    "text": "One chalcogen of the bridge has to act as the electrophile when the target's cysteine attacks it, and its electrophilicity is considerably affected by nonbonded interactions with neighbouring heteroatoms, so changing which heteroatom sits next to it should change how readily it reacts.",
+    "quote": "On the basis of the putative mechanism of action, one of the selenium atoms should act as an electrophile once nucleophili- cally attacked by the cysteine residue of NCp7. ... Selenium electrophilicity is considerably aﬀected by nonbonding 9602 Figure 1. Structure of DISeBAs synthesized in this study along with sulfur analogues DIBA-1 and DIBA-4. interactions established with neighboring heteroatoms.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "structural_inference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "basis is `unclear` because the reasoning rests on physical-organic knowledge of chalcogen bonding taken from ref 42 - neither an experimental structure, nor a model, nor SAR of this series. The ring change in compound 3 is recorded under this episode because it sits in the same paragraph and installs another heteroatom next to the same reactive centre; the authors never say that is why, so its link is paragraph_context, not explicit.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "2",
+     "change_quote": "The sulfonamide derivative 1 was prepared as a strict analogue of DIBA-1, the hit compound of the DIBA series. ... To explore the eﬀect of oxygen instead of nitrogen in this intramolecular interaction, the ester derivative 2 was prepared.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "To explore the eﬀect of oxygen instead of nitrogen in this intramolecular interaction, the ester derivative 2 was prepared.",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "2.82 ± 0.38",
+       "value_after": ">18.62",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Table 1. 2 has no activity below its cytotoxic concentration, so the after-value is a bound. objective_met is null because this episode's objective was to determine an effect, not to reach a threshold: the probe answered the question while the compound failed."
+      },
+      {
+       "endpoint": "HIV-2(ROD) EC50 in MT-4 cells",
+       "value_before": "3.03 ± 0.22",
+       "value_after": ">18.62",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-2(ROD) EC50 (μM)a,c",
+       "note": "Table 1."
+      }
+     ],
+     "mechanism_quote": "Selenium electrophilicity is considerably aﬀected by nonbonding 9602 Figure 1. Structure of DISeBAs synthesized in this study along with sulfur analogues DIBA-1 and DIBA-4. interactions established with neighboring heteroatoms.",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "structural_inference",
+     "direction_basis": "contextual_progression",
+     "note": "The parent is named only as \"this intramolecular interaction\": 2 is the ester counterpart of the amide 1, which the Experimental section confirms - 1 is 2,2′-Diselanediylbis(N-(4-sulfamoylphenyl)benzamide) from sulfanilamide and 2 is the corresponding benzoate from 4-hydroxybenzenesulfonamide, both made from the same acid chloride (\"coupled with sulphanilamide in dry THF or 4-hydroxybenzenesulfonamide in dry DMF using Et3N as base to give 1 and 2, respectively\" - a balanced two-against-two list). The outcome interpretation is retrospective and is kept out of the mechanism_quote: \"The ester derivative 2 is devoid of any antiviral activity at concentrations lower than those cytotoxic, plausibly indicating that the nonbonded interaction between chalcogens is detrimental for target recognition.\""
+    },
+    {
+     "before": "1",
+     "after": "3",
+     "change_quote": "Benzene ring was then replaced by a pyridine moiety in compound 3. ... Nicotinic derivative 12 was converted to the corresponding acid chloride that was then coupled with sulphanilamide to give compound 3.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Selenium electrophilicity is considerably aﬀected by nonbonding 9602 Figure 1. Structure of DISeBAs synthesized in this study along with sulfur analogues DIBA-1 and DIBA-4. interactions established with neighboring heteroatoms. ... Benzene ring was then replaced by a pyridine moiety in compound 3.",
+     "before_inferred": true,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "2.82 ± 0.38",
+       "value_after": "3.77 ± 0.63",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Table 1; the two are close and the authors treat them together."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "17.43 ± 0.84",
+       "value_after": "19.16 ± 1.30",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Table 1."
+      }
+     ],
+     "mechanism_quote": null,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "structural_inference",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "The authors state no reason at all for this ring change, so a second reader could record it as a separate decision with every reasoning level null and no tie to the electrophilicity argument, giving intent_pair_link `unsupported`.",
+     "note": "\"Benzene ring was then replaced by a pyridine moiety in compound 3\" names only the product; the parent is 1, which the Experimental section corroborates - 1 is the bis(N-(4-sulfamoylphenyl))benzamide and 3 the corresponding nicotinamide, both coupled with sulphanilamide - and the Discussion groups them: \"The sulfonamidic derivatives 1 and 3 showed good antiviral activity albeit coupled with an increased toxicity if compared to amino acid derivatives.\" The paper gives the reasoning only after the fact, as an NMR observation: \"In compounds 12 and 3, 77Se chemical shift resulted to be strongly deshielded (530 ppm) by the presence of the aromatic nitrogen\" - a result, not a stated intention, so it is not recorded as a hypothesis."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_97607__ep2",
+   "objective": {
+    "text": "Increase the likelihood that the reactive dichalcogenide reacts with the target's most reactive cysteine, the covalent step the compounds' mechanism of action requires.",
+    "quote": "On the basis of the MI theory, the introduction of valine (compound 5) as well as isoleucine (compound 4), alanine (compound 6), or glycine (compound 7), would allow a better interaction with D48, C49, or T50, respectively, thus increasing the likelihood for the diselenide moiety to properly react with the cysteine sulphydryl group."
+   },
+   "hypothesis": {
+    "text": "Side chains that a pairing theory predicts preferentially interact with the residues flanking that cysteine should interact better with those residues and so hold the reactive centre where it can react.",
+    "quote": "The selection of the other amino acid substituents on the diselenobisbenzoic core was made mainly applying the Mekler−Idlis (MI) amino acids pairing theory43 that investigates how amino acids are able to select residues they preferentially interact with. ... It is well-known that C49 is most reactive cysteine residue of NCp737 that is surrounded by D48 (N-terminal side) and ... T50 (C-terminal side), as shown in Figure 2.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could treat compound 4 as the series parent - it is \"first\" and is the strict analogue of the series hit - and direct three pairs 4 to 5, 4 to 6 and 4 to 7 under this decision with pair_basis stated_series.",
+   "note": "RULE 8C, UNRESOLVED AND DELIBERATELY SO. The one sentence that assigns side chains to residues is \"the introduction of valine (compound 5) as well as isoleucine (compound 4), alanine (compound 6), or glycine (compound 7), would allow a better interaction with D48, C49, or T50, respectively\": FOUR compounds on the left against THREE residues on the right, order_counts [4, 3]. The list does not balance, so no member-to-residue mapping is determined by order, and nothing in the packet closes it: Figure 2's caption says \"The complementary amino acids suggested by Mekler-Idlis theory are given\" but the figure is an image and its content is not in the packet, and the Experimental section confirms only which amino acid each compound carries (4 isoleucine, 5 valine, 6 alanine, 7 glycine), not which residue it was meant to pair with. The most likely reading is that isoleucine and valine (compounds 4 and 5) both pair with D48, since the sentence sets them apart with \"as well as\", but that is a guess and I have not recorded it as fact. FOUR compounds (4, 5, 6, 7) were selected under this decision; no pair is directed because the authors establish no parent for any of them - the shared diselenobisbenzoic core is a synthetic synthon (compound 11, which is not in compound_labels), not a design parent, and Table 1 is a list of analogues with no parent column.",
+   "no_change_reason": "The authors state the objective and name the four compounds that implement it, but identify no parent and no direction among them: each amino acid was chosen for a different residue, not derived from another member. Rule 4e row 4 - the episode is preserved and no pair is manufactured. The one S-to-Se pair this decision does support, DIBA-4 to 4, is recorded under episode doc_97607__ep0.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_97607__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "An acidic side chain should be complementary to the strong overall basicity of the target protein.",
+    "quote": "Taking in consideration the strong overall basicity of the target protein,37 acidic side chain featured amino acids were also introduced by synthesizing compounds 8 and 9.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "The objective level is null on purpose: the authors give the consideration (the target is strongly basic) and the action, but never say which property of the compounds was to improve. The related statement \"due to the strong basicity of the protein, it is known that neutral or basic derivatives are generally less NCp7-speciﬁc\" appears much later, as a retrospective explanation of the esters' toxicity, and is not written back here as an objective. basis is `unclear`: the reasoning rests on a stated property of the target protein (ref 37), not on a structure, a model or SAR of this series.",
+   "no_change_reason": "Two compounds (8, glutamic; 9, aspartic) implement this decision and the authors identify no parent for either, so no pair is directed (rule 4e row 4). Their ester-to-acid conversions, 17 to 8 and 18 to 9, are recorded under episode doc_97607__ep5, which is a synthetic relationship and not this decision.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_97607__ep4",
+   "objective": {
+    "text": "Include one derivative in which the amide at the side-chain attachment point is disubstituted, as a sample of that substitution pattern.",
+    "quote": "Finally, proline derivative 10 was prepared as disubstituted amide sample."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could fold this into the amino-acid series decision (doc_97607__ep2) rather than record it as a decision of its own, since its whole statement is half a sentence.",
+   "note": "This is the entire stated reasoning: \"Finally, proline derivative 10 was prepared as disubstituted amide sample.\" No property objective, no hypothesis, no parent. It is recorded because it is a distinct stated decision, and because what the literature does NOT say is part of what this exercise measures.",
+   "no_change_reason": "One compound (10) implements this decision and no parent is identified for it, so no pair is directed. Its ester-to-acid conversion, 19 to 10, is recorded under episode doc_97607__ep5.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_97607__ep5",
+   "objective": {
+    "text": "Collect further structure-activity information by also testing the ester intermediates of the target acids, not only the acids themselves.",
+    "quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "synthetic_relationship",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "Seven ester/acid pairs, mapped across the two ranges 13-19 and 4-10 by printed order and confirmed one by one against the Experimental-section IUPAC names (see order_corroboration on each pair). hypothesis_role is post_hoc_explanation and hypothesis itself is null: the permeability and acidity arguments are offered after the numbers, not before them, and the leading rule forbids converting them into an intention.",
+   "pair_changes": [
+    {
+     "before": "13",
+     "after": "4",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... ((2S,3S)-methyl 2-(2-((2-(((2S,3S)-1-methoxy-3-methyl-1-oxo- pentan-2-yl) carbamoyl) phenyl) diselanyl)benzamido)-3- methylpentanoate (13)) ... ((2S,3S)-2-(2-((2-(((1S,2S)-1-Carboxy-2-methylbutyl)- carbamoyl)phenyl)diselanyl)benzamido)-3-methylpentanoic Acid (4))",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "0.84 ± 0.14",
+       "value_after": "13.83 ± 1.63",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "2.99 ± 0.41",
+       "value_after": "164.37 ± 13.41",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    },
+    {
+     "before": "14",
+     "after": "5",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... (2S,2′S)-Diethyl 2,2′-((2,2′-Diselanediylbis(benzoyl)) bis (azanediyl))bis(3-methylbutanoate) (14). ... (2S,2′S)-2,2′-((2,2′-Diselanediylbis(benzoyl))bis(azanediyl))bis(3- methylbutanoic Acid) (5).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "≥3.07",
+       "value_after": "13.91 ± 2.64",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "3.07 ± 0.50",
+       "value_after": "135.90 ± 16.49",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    },
+    {
+     "before": "15",
+     "after": "6",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... (2S,2′S)-Dimethyl 2,2′-((2,2′-Diselanediylbis(benzoyl))bis- (azanediyl))dipropanoate (15). ... (2S,2′S)-2,2′-((2,2′-Diselanediylbis(benzoyl))bis(azanediyl))- dipropanoic Acid (6).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "3.17 ± 0.16",
+       "value_after": "10.27 ± 1.29",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "15.75 ± 8.18",
+       "value_after": "138.17 ± 18.69",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    },
+    {
+     "before": "16",
+     "after": "7",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... Diethyl 2,2′-((2,2′-Diselanediylbis(benzoyl))bis(azanediyl))- diacetate (16). ... Diselanediylbis(benzoyl))bis(azanediyl))diacetic Acid (7).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "0.91 ± 0.14",
+       "value_after": "3.15 ± 0.45",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "6.26 ± 1.79",
+       "value_after": "117.02 ± 15.40",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    },
+    {
+     "before": "17",
+     "after": "8",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... (2S,2′S)-Tetraethyl 2,2′-((2,2′-Diselanediylbis(benzoyl))bis- (azanediyl))dipentanedioate (17). ... (2S,2′S)-2,2′-((2,2′-Diselanediylbis(benzoyl))bis(azanediyl))- dipentanedioic Acid (8).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "≥0.67",
+       "value_after": "3.31 ± 0.07",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "2.80 ± 0.39",
+       "value_after": "107.2 ± 3.86",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    },
+    {
+     "before": "18",
+     "after": "9",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... (2S,2′S)-Tetramethyl 2,2′-((2,2′-Diselanediylbis(benzoyl))bis- (azanediyl))disuccinate (18). ... (2S,2′S)-2,2′-((2,2′-Diselanediylbis(benzoyl))bis(azanediyl))- disuccinic Acid (9).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "≥3.17",
+       "value_after": ">150.95",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "9.74 ± 5.72",
+       "value_after": "150.95 ± 11.10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    },
+    {
+     "before": "19",
+     "after": "10",
+     "change_quote": "Basic hydrolysis under mild conditions of the ester intermediates 13−19 aﬀorded the target acids 4−10. ... (2S,2′S)-Dimethyl 1,1′-(2,2′-Diselanediylbis(benzoyl))bis- (pyrrolidine-2-carboxylate) (19). ... (2S,2′S)-1,1′-(2,2′-Diselanediylbis(benzoyl))bis(pyrrolidine-2-car- boxylic Acid) (10).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "All the intermediate ester derivatives of compounds 4−10 were also tested to collect additional SAR clues.",
+     "before_inferred": false,
+     "outcomes": [
+      {
+       "endpoint": "HIV-1(IIIB) EC50 in MT-4 cells",
+       "value_before": "≥4.32",
+       "value_after": ">151.89",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "HIV-1(IIIB) EC50 (μM)a,c",
+       "note": "Both values from Table 1. The ester is the more potent of the two, as the authors state for the whole set. objective_met is null: this episode's stated objective was to collect additional SAR information, not to move an endpoint in a stated direction, so there is nothing to meet."
+      },
+      {
+       "endpoint": "CC50 in mock-infected MT-4 cells",
+       "value_before": "10.13 ± 4.90",
+       "value_after": "151.89 ± 23.76",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CC50 (μM)b,c",
+       "note": "Both values from Table 1; the acid is the less cytotoxic of the two. The authors state no cytotoxicity target, so desired_direction is null."
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      7,
+      7
+     ],
+     "order_corroboration": "The Experimental section gives the full IUPAC name of every member of both ranges, and they map one-to-one in printed order: 13/4 3-methylpentanoate-pentanoic (isoleucine), 14/5 3-methylbutanoate-butanoic (valine), 15/6 dipropanoate-dipropanoic (alanine), 16/7 diacetate-diacetic (glycine), 17/8 dipentanedioate-dipentanedioic (glutamic), 18/9 disuccinate-disuccinic (aspartic), 19/10 pyrrolidine-2-carboxylate-carboxylic (proline). Both ranges hold exactly seven members, so the list balances and each assignment is independently confirmed by the side chain in the name.",
+     "ambiguous": true,
+     "alternative": "The direction could be read the other way round: the acids are the designed targets and the esters the intermediates tested afterwards, so a reader could record the acid as `before` and the ester as `after`, which is the direction of the SAR comparison the authors actually make (\"always more potent than the acid counterparts\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "naming_convention": "The ester intermediate and its target acid are related one-to-one by printed order across the two ranges 13-19 and 4-10, corroborated compound by compound by the Experimental-section IUPAC names.",
+     "note": "before is the ester intermediate and after the target acid, which is the direction the quoted sentence states; it is a SYNTHETIC direction (hydrolysis), not a design direction, which is why direction_basis is unknown and relationship_type is synthetic_relationship. The authors give no design reason for preferring either side; the esters were tested opportunistically. The only mechanistic comment is retrospective: \"The higher activity could be explained by an improved cellular permeability that in part could also explain the concomitant more pronounced cytotoxicity\", and \"An additional cause for the esters toxicity could be their minor acidity\" - neither was stated as a design hypothesis beforehand, so hypothesis is null for this episode."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_97607__ep6",
+   "objective": {
+    "text": "Improve the molecular recognition between the target protein and this compound class, and so its efficacy as a drug.",
+    "quote": "Despite the encouraging results obtained with the MI-based design, docking results highlight how the design of next- generation DISeBAs will have to account not only for the interaction with C49 bound residues. The optimization of nonbonded interaction with further residues, such as K38, H44, M46, K47, and R52, might in fact facilitate the molecular recognition between NCp7 and DISeBAs, leading to a higher drug eﬃcacy."
+   },
+   "hypothesis": {
+    "text": "Engaging further residues of the target, beyond those flanking the most reactive cysteine, through better nonbonded interactions might facilitate recognition of this class; the docking models put those residues in contact with the bound compounds.",
+    "quote": "Despite the encouraging results obtained with the MI-based design, docking results highlight how the design of next- generation DISeBAs will have to account not only for the interaction with C49 bound residues. The optimization of nonbonded interaction with further residues, such as K38, H44, M46, K47, and R52, might in fact facilitate the molecular recognition between NCp7 and DISeBAs, leading to a higher drug eﬃcacy.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": false
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "Recorded under rule 9d: a design decision for compounds that do not exist, derived from the covalent docking and MD work on 4, 7 and 8. The authors hedge it (\"might in fact facilitate\"), and that hedge is kept. The objective and hypothesis quotes are the same passage because the authors state both in one sentence pair.",
+   "no_change_reason": "These compounds were never made - \"the design of next-generation DISeBAs will have to account...\" - so there is no product and no pair.",
+   "pair_changes": []
+  }
+ ]
+}

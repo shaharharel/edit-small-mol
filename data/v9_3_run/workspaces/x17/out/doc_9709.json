@@ -1,0 +1,950 @@
+{
+ "paper": "doc_9709",
+ "episodes": [
+  {
+   "episode_id": "doc_9709__ep0",
+   "objective": {
+    "text": "Establish how much protonation at N-1 contributes to alpha1-adrenoceptor binding, in order to substantiate the proposed model of receptor recognition.",
+    "quote": "In order to substantiate these proposals, the quinazoline nucleus has now been replaced by isosteric heteroaromatic systems that allow critical assessment of the contribution of N-l protonation to cq-adrenoceptor binding interactions."
+   },
+   "hypothesis": {
+    "text": "The authors had proposed that this bicyclic nucleus acts as a conformationally restricted bioisostere of norepinephrine, and suggested that in its N-1 protonated form it is suited to charge-reinforced hydrogen bonding with a carboxylate counterion in the ground-state conformation of the receptor.",
+    "quote": "In order to rationalize the exceptional cq-adrenoceptor affinity displayed by doxazosin, prazosin, and related derivatives, it was proposed that the 2,4-di- amino-6,7-dimethoxyquinazoline nucleus acted as a con- formationally restricted, bioisosteric replacement for norepinephrine. ... A second key feature of this model was the suggestion that the N-l protonated quinazoline (la) was exquisitely suited for effective charge-reinforced hy- drogen bonding with a carboxylate counterion in the ground-state conformation of the cq-adrenoceptor.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Exchange the heteroaromatic nucleus for an isosteric one, so that the basicity at the ring position in question changes while the rest of the molecule is kept.",
+    "quote": "In order to substantiate these proposals, the quinazoline nucleus has now been replaced by isosteric heteroaromatic systems that allow critical assessment of the contribution of N-l protonation to cq-adrenoceptor binding interactions.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The model being tested was proposed in the authors’ own earlier work (refs 1, 6, 7) and is stated here in the passive (\"it was proposed\", \"the suggestion that\"); the decision to test it by changing the nucleus is this paper’s own, so source_remove is firsthand and hypothesis_role is prior_knowledge_applied. Hedging preserved throughout: \"it was proposed\", \"the suggestion that\", \"might be expected\", \"may support a trend\". The accompanying paper’s 1,3-diaminoisoquinolines (ref 8) are cited as the other arm of the same test, but none of those compounds is in compound_labels and the paper gives no label for them, so no pair could be recorded from that comparison.",
+   "pair_changes": [
+    {
+     "before": "Prazosin",
+     "after": "14",
+     "change_quote": "In order to substantiate these proposals, the quinazoline nucleus has now been replaced by isosteric heteroaromatic systems that allow critical assessment of the contribution of N-l protonation to cq-adrenoceptor binding interactions. ... 4-Amino-2-[4-(2-furoyl)piperazin-l-yl]-6,7- dimethoxyquinoline (14) proved to be the most potent member",
+     "mechanism_quote": "A second key feature of this model was the suggestion that the N-l protonated quinazoline (la) was exquisitely suited for effective charge-reinforced hy- drogen bonding with a carboxylate counterion in the ground-state conformation of the cq-adrenoceptor.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "At physiological pH, 14 (pK&, 8.18 ± 0.03) will exist mainly (86%) as the N-l protonated form whereas for prazosin (pK& = 6.84 ± 0.04), approximately 20% pro- tonation will occur. ... Thus 14 might be expected to display higher affinity than prazosin for «j-adrenoceptors, and the data in Table III may support a trend in the expected direction.",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "alternative": "A second reader could decline this pair altogether: no sentence states the structural relation between prazosin and 14, and reading it as a one-atom nucleus swap needs prazosin’s own structure, which the paper never draws.",
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "0.19 ± 0.02",
+       "value_after": "0.14 ± 0.07",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)",
+       "desired_direction": "decrease",
+       "note": "The authors are explicitly hedged about this comparison: \"Thus 14 might be expected to display higher affinity than prazosin ... and the data in Table III may support a trend in the expected direction.\" objective_met is therefore null."
+      },
+      {
+       "endpoint": "pA2 against the noradrenaline-mediated vasoconstrictor response (rabbit pulmonary artery)",
+       "value_before": "8.37 ± 0.24",
+       "value_after": "9.76 ± 0.26",
+       "units": "pA2",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "The authors state 14 \"is approximately 20 times more active\" than prazosin in this assay."
+      },
+      {
+       "endpoint": "pKa (N-1 protonation; % protonated at physiological pH)",
+       "value_before": "6.84 ± 0.04 (about 20% protonated)",
+       "value_after": "8.18 ± 0.03 (86% protonated)",
+       "units": "pKa units",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "This is the property the decision was designed to change, and it is the one the authors treat as settled: \"pKa measurements confirmed that, at physiological pH, N-l protonation of series 2 would efficiently provide lb\". The packet prints pKa as \"pK&\" in this sentence."
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 1 h (3 mg/kg po)",
+       "value_before": "24",
+       "value_after": "32",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 1 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "15",
+       "value_after": "25",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "14 is named in full in the abstract (\"4-Amino-2-[4-(2-furoyl)piperazin-l-yl]-6,7-dimethoxyquinoline (14)\") and prazosin is the named reference compound throughout, including in Table III. The change - the nucleus itself - is stated for the series, not for this pair, which is why pair_basis is stated_series rather than explicit: the authors state the common parent nucleus and the objective, and 14 is the series member that matches prazosin’s 2-substituent. The paper also compares 15 with doxazosin (\"15 unexpectedly proved inferior to doxazosin\"), but doxazosin is not in compound_labels, so that conversion is lost."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_9709__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "no_change_reason": "No reasoning level is populated for the variation of the piperazine substituent, which is where all 15 compounds of this paper differ. The authors state an objective for that axis only for their EARLIER quinazoline work - \"attention was concentrated on modification of the quinazoline 2-substituent in order to optimize both in vitro and in vivo performance\" - and that sentence is background about previous reports, not a statement of intent for the compounds made here. Everything said about these substituents in this paper is a reading of Table III after the fact (\"N-Phenylation (10) or N-acetylation (12) returned affinity into the nanomolar range\"), so the levels stay null and every pair carries intent_pair_link = unsupported.",
+   "note": "The pairs themselves are well evidenced: the chemistry section names 9 as the common starting material for routes C, D and E, and the two SAR paragraphs name compound pairs directly. Where the parent is the free-NH piperazine 9 the relationship is synthetic as well as structural, and the paper states no design direction for it, so direction_basis is unknown there. The mined label 22 is NOT usable as a design parent: it is the open-chain acetamidine precursor that is cyclized to the quinoline ring of 7 (Table II), i.e. a ring-closure precursor, not an analogue, so no 22 -> 7 pair is recorded.",
+   "pair_changes": [
+    {
+     "before": "7",
+     "after": "8",
+     "change_quote": "Moderate cq-affinity (10~8 M) was displayed by the parent 2-dimethylamino derivative 7 (2, R\\R2 = CH3), and activity was enhanced some 4-fold with ... the cyclized analogue 8 (2, R1,!!2",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "11.37 ± 2.0",
+       "value_after": "2.93 ± 0.05",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "11",
+       "value_after": "6",
+       "units": "% reduction",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "7 is called \"the parent 2-dimethylamino derivative\" in the same sentence, which is what makes this pair directed. The sentence is broken in paper_text by an interleaved footnote block, so change_quote is given as two spans; the second ends in OCR damage (\"R1,!!2\", for R1,R2) which is quoted as printed."
+    },
+    {
+     "before": "8",
+     "after": "9",
+     "change_quote": "the cyclized analogue 8 (2, R1,!!2 ... corporation of an additional basic center (9) was detri-",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "2.93 ± 0.05",
+       "value_after": "30.06 ± 7.14",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "alternative": "The comparator for 9 is not named; 7 rather than 8 could be intended, since the sentence runs from 7 through 8 to 9.",
+     "note": "\"although incorporation of an additional basic center (9) was detrimental\" follows directly on the clause about 8, so 8 is the nearer comparator, but the sentence does not say so. Quoted with its line-break hyphenation as printed."
+    },
+    {
+     "before": "9",
+     "after": "10",
+     "change_quote": "N-Phenylation (10) or N-acetylation (12) returned affinity into the nanomolar range, and further increases in activity could be achieved by introduction of aroyl (13) or heteroaroyl functions (14,15).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": true,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "1.72 ± 0.11",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "14",
+       "value_after": "24",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "The change is named as \"N-Phenylation (10)\", which identifies the parent as the compound carrying the free piperazine NH, i.e. 9; 9 itself is not in this sentence, hence before_inferred. Table I shows 10 was made by route A (cyclization), not from 9, so this is an SAR comparison and not a synthetic relationship."
+    },
+    {
+     "before": "9",
+     "after": "12",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "1.17 ± 0.77",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route C; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "13",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.49 ± 0.22",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route C; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "14",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.14 ± 0.07",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route C; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "15",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.81 ± 0.36",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route C; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "16",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.44 ± 0.08",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route D; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "17",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.29 ± 0.10",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route D; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "18",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.34 ± 0.16",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route D; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "19",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.63 ± 0.24",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route E; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "20",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.42 ± 0.06",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route E; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "9",
+     "after": "21",
+     "change_quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "30.06 ± 7.14",
+       "value_after": "0.46 ± 0.13",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "note": "9 is named as the common starting material for route E; the product is named inside the range for that route. This is the synthetic parent-derivative relation the chemistry section states. No design direction is stated for it, so direction_basis is unknown. Table I gives this compound’s own R substituent."
+    },
+    {
+     "before": "12",
+     "after": "13",
+     "change_quote": "N-Phenylation (10) or N-acetylation (12) returned affinity into the nanomolar range, and further increases in activity could be achieved by introduction of aroyl (13) or heteroaroyl functions (14,15).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "1.17 ± 0.77",
+       "value_after": "0.49 ± 0.22",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "alternative": "\"further increases\" is measured against the level reached by N-phenylation (10) and N-acetylation (12) together, so 10 is an equally good comparator for this pair.",
+     "note": "One sentence names 12 and this compound and states the change in group class."
+    },
+    {
+     "before": "12",
+     "after": "14",
+     "change_quote": "N-Phenylation (10) or N-acetylation (12) returned affinity into the nanomolar range, and further increases in activity could be achieved by introduction of aroyl (13) or heteroaroyl functions (14,15).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "1.17 ± 0.77",
+       "value_after": "0.14 ± 0.07",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "alternative": "\"further increases\" is measured against the level reached by N-phenylation (10) and N-acetylation (12) together, so 10 is an equally good comparator for this pair.",
+     "note": "One sentence names 12 and this compound and states the change in group class."
+    },
+    {
+     "before": "12",
+     "after": "15",
+     "change_quote": "N-Phenylation (10) or N-acetylation (12) returned affinity into the nanomolar range, and further increases in activity could be achieved by introduction of aroyl (13) or heteroaroyl functions (14,15).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "1.17 ± 0.77",
+       "value_after": "0.81 ± 0.36",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      }
+     ],
+     "alternative": "\"further increases\" is measured against the level reached by N-phenylation (10) and N-acetylation (12) together, so 10 is an equally good comparator for this pair.",
+     "note": "One sentence names 12 and this compound and states the change in group class."
+    },
+    {
+     "before": "16",
+     "after": "17",
+     "change_quote": "The propylurea (16) proved to be poorly active, but introduction of an alkenyl (17) or aryl (18)   -system substantially enhanced antihypertensive activity at both time points.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "0.44 ± 0.08",
+       "value_after": "0.29 ± 0.10",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 1 h (3 mg/kg po)",
+       "value_before": "3",
+       "value_after": "15",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 1 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "8",
+       "value_after": "17",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "The sentence names both compounds and the change. It also carries OCR damage: the pi symbol of \"pi-system\" has been dropped, leaving \"(18)   -system\", quoted as printed."
+    },
+    {
+     "before": "16",
+     "after": "18",
+     "change_quote": "The propylurea (16) proved to be poorly active, but introduction of an alkenyl (17) or aryl (18)   -system substantially enhanced antihypertensive activity at both time points.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "0.44 ± 0.08",
+       "value_after": "0.34 ± 0.16",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 1 h (3 mg/kg po)",
+       "value_before": "3",
+       "value_after": "20",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 1 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "8",
+       "value_after": "25",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "Same sentence; the aryl member of the pair. The dropped pi symbol is quoted as printed."
+    },
+    {
+     "before": "19",
+     "after": "20",
+     "change_quote": "Finally, the alkylpyrimidine derivative 19 had moderate effects on rat blood pressure, but both efficacy and duration of action were markedly improved in the ethoxy (20) and dimethylamino (21) analogues.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "0.63 ± 0.24",
+       "value_after": "0.42 ± 0.06",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 1 h (3 mg/kg po)",
+       "value_before": "10",
+       "value_after": "19",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 1 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "8",
+       "value_after": "22",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "The sentence names 19 and this compound and states the change in substituent class."
+    },
+    {
+     "before": "19",
+     "after": "21",
+     "change_quote": "Finally, the alkylpyrimidine derivative 19 had moderate effects on rat blood pressure, but both efficacy and duration of action were markedly improved in the ethoxy (20) and dimethylamino (21) analogues.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "0.63 ± 0.24",
+       "value_after": "0.46 ± 0.13",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)"
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 1 h (3 mg/kg po)",
+       "value_before": "10",
+       "value_after": "16",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 1 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "8",
+       "value_after": "19",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "The sentence names 19 and this compound and states the change in substituent class."
+    },
+    {
+     "before": "11",
+     "after": "9",
+     "change_quote": "Debenzylation (H2/Pd/C) of the above product (6.2 g, 13 mmol) in ethanol (300 mL) at 50 psi/50 °C followed by standard workup procedure gave 9 (2.42 g, 65%), identical with the product from route A",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "ambiguous": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "unknown",
+     "outcomes": [
+      {
+       "endpoint": "alpha1-adrenoceptor binding affinity, Ki for displacement of [3H]prazosin",
+       "value_before": "NT",
+       "value_after": "30.06 ± 7.14",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "binding affinity, Ki (nM) (footnote b)",
+       "note": "One side is \"NT\" (not tested), so no direction can be read; observed_direction is recorded as unchanged only because the field has no null option."
+      },
+      {
+       "endpoint": "reduction in systolic blood pressure in SHR at 4.5 h (3 mg/kg po)",
+       "value_before": "10",
+       "value_after": "14",
+       "units": "% reduction",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table III",
+       "column": "% reduction in SHR blood pressure, 4.5 h",
+       "note": "Table III footnote: \"Falls in blood pressure below 10% are not physiologically significant.\""
+      }
+     ],
+     "note": "A deprotection, not a design step: 11 is the benzyl-protected precursor and 9 the product, \"identical with the product from route A\". Recorded because both labels exist and the conversion is explicitly stated, with direction_basis unknown."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_9709__ep2",
+   "objective": {
+    "text": "Obtain the piperazine-substituted targets whose direct ring-closure route had failed.",
+    "quote": "However, cyclization of 3 proceeded poorly when the NRW moiety provided alternative sites for proton abstraction or Lewis acid coordination. ... For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II)."
+   },
+   "hypothesis": {
+    "text": "The authors attribute the poor ring closure to the substituent offering competing sites for proton abstraction or for coordination of the Lewis acid.",
+    "quote": "However, cyclization of 3 proceeded poorly when the NRW moiety provided alternative sites for proton abstraction or Lewis acid coordination.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Build the ring first with the nitrogen unsubstituted, then substitute it afterwards.",
+    "quote": "For these cases, reaction of 9, prepared via route A or by de- benzylation of 11, with an acid chloride (route C, 12-15), an isocyanate (route D, 16-18), or a 2-chloropyrimidine (route E, 19-21) provided the functionalized piperazines 4 (Scheme II).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "synthetic_relationship",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could leave this episode out as a route decision rather than a design decision, or could merge it into ep1 as the reason those particular compounds exist.",
+   "no_change_reason": "The products of this decision are 12-21 and their pairs are already recorded in ep1 against the same parent (9); recording them again here would double-count the same ten conversions. The episode is kept because the reasoning is genuinely stated and is about synthesis, not about the molecules’ properties - a distinction the dataset should be able to see.",
+   "note": "\"NRW\" in the quote is OCR damage for NR1R2, quoted as printed. This decision explains WHY routes C/D/E exist, not why those particular substituents were chosen.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "A 1988 scanned paper with heavy OCR damage. All quotes are copied from the packet verbatim, with newlines replaced by spaces and nothing else changed: so alpha prints as \"cq\", \"«\", \"aq\" or \"ar\" (\"cq-adrenoceptor\"), pKa prints as \"pK&\", R1,R2 as \"R\\R2\" and \"R1,!!2\", NR1R2 as \"NRW\", the pi of \"pi-system\" is dropped to blanks (\"aryl (18)   -system\"), and line-break hyphenation is left in place (\"detri- mental\", \"de- benzylation\"). My own prose uses the proper characters. SERIOUS PACKET DEFECT: paper_text opens with roughly 165 lines belonging to a DIFFERENT article - the X-ray crystallography experimental, acknowledgment, \"Registry No. Tiazofurin\" and references 25-29 of the preceding paper in the issue - before this paper’s title appears. Nothing from that block is used here, but it is upstream of every character offset, and a reader who trusted the opening would extract the wrong paper. The design reasoning in this paper is about the RING NUCLEUS (ep0), not about the substituents that actually vary across its 15 compounds (ep1), and the only cross-series pair that can be recorded at all is prazosin -> 14. The quinazoline counterparts of the other members are never named, \"the corresponding quinazoline analogues\" being as specific as the paper gets, so roughly a dozen further nucleus-swap conversions are unrecordable. Table III cell damage: compound 13’s Ki prints as \"0.49 0.22\" in the rebuilt table (the +/- landed in a neighbouring row) and compound 17’s row is split the same way; I read both from paper_text, where they are intact. The rebuilt Table III also carries the running prose of the article in its left-hand columns."
+}

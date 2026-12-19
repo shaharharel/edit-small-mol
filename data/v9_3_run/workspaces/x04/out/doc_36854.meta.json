@@ -1,0 +1,18 @@
+{
+  "first_attempt_passed": false,
+  "first_attempt_errors": [
+    "episode 0: pair_changes missing; use [] plus no_change_reason (rule 12)."
+  ],
+  "n_attempts": 2,
+  "contract_questions": [
+    "Rule 4d names 'zero episodes versus one, for a modelling or re-analysis paper' as a case to flag with ambiguous=true - but if the best reading IS zero episodes there is no episode to carry the flag, and the submission has no top-level `ambiguous`/`alternative`. Here I recorded one episode and flagged it, which keeps the judgement inspectable, but a paid extractor reading rule 4d literally cannot flag the zero reading at all. A top-level `ambiguous`/`alternative` pair, or one sentence saying to put it in paper_note, would close this.",
+    "The output skeleton in 'What to produce' does not show `pair_changes: []` and the Appendix A required-fields list does not mention it either; it is only implied by rule 12. This is what my first attempt failed on, on an episode that legitimately has no pairs - i.e. exactly the case rule 12 exists for. Adding `pair_changes` to Appendix A's required list would prevent a round-trip on every zero-pair paper."
+  ],
+  "packet_defects": [
+    "FATAL for pairs, but not caused by this paper being thin: Table 1, 'Structures of the studied compounds', is an image and did not survive reconstruction. The packet ships three objects labelled 'Table 1' and all three are mis-captured body text (sections 2.2, 2.2 cont. and 4.2), not the structure table. tables_original has the same defect. Consequence: the substituent identity of all 87 compound_labels is unavailable from the packet. No pair was lost by this, because the paper relates no two compounds in prose either - but on a paper that did, this defect alone would cost every pair.",
+    "The control byte U+0002 appears 15 times and is a MINUS SIGN in this paper, not one of the readings the repair flag lists (degree, multiplication, accented e, alpha, beta, phi). It carries the sign of four of the six regression coefficients in Table 2 (GATS1e -7.683, standardized -0.262; EEig08x -2.906, -1.399) and the leading minus of '-logIC50'. Any reader using Table 2 to decide the DIRECTION in which a descriptor drives activity would get it exactly backwards for those descriptors without resolving this byte.",
+    "Greek letters are lost throughout: the receptor subtypes print as 'TRb1', 'TRa1', 'TRb2' with beta and alpha rendered as the plain letters b and a. Quotes here are kept verbatim ('TRb1') per rule 5. Also, two sentences in section 2.6 arrive with all interword spaces removed ('Fromtheabovediscussion,wecanconcludethattheactiv-ityofthestudiedcompoundsmainlydependsonmolecular...'); I quoted the Conclusion's correctly spaced restatement of the same sentence instead."
+  ],
+  "paper_note_summary": "1 episode, 0 pairs. QSAR re-analysis of 87 literature ligands; nothing synthesised, no two compounds related to each other anywhere in the paper, no parent, no stated objective for any modification. The one episode holds the stated programme objective plus the model-derived structural conclusion, and is flagged ambiguous for the zero-episode reading.",
+  "time_minutes": 26
+}

@@ -1,0 +1,1534 @@
+{
+ "paper": "doc_52754",
+ "episodes": [
+  {
+   "episode_id": "doc_52754__ep0",
+   "objective": {
+    "text": "Find more potent and more selective anticancer candidates in this series by establishing how the substituents on its core affect activity.",
+    "quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "A candidate must act on tumour cells and spare normal somatic cells.",
+     "quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "unclear",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "note": "This episode covers the construction of the side chain at C11: carbonyl to oxime, then oxime to O-aminoalkyl oxime, in each of the two series for which the unalkylated oxime has data. No hypothesis is recorded: the authors state a goal (\"to identify more potent and selective anticancer drug candidates\") but no molecular-level expectation before the data, and every structural statement in the Results is a conclusion drawn from the numbers. The constraint IS stated as a requirement in advance and is attached to a reason in the same sentence, so it is not a result re-presented as a requirement (rule 1c). PACKET DEFECT: TABLE 1 -- the antiproliferative table holding the GI50 values for all six cell lines plus the selectivity index for every compound -- IS ABSENT. It survives only as its caption and the single footnote \"a SI: selectivity index = (GI50 of Detroit-551)/(GI50 of cancer cell line)\", and the object numbered \"2\" in `tables` is running page prose, not Table 2 (the DNA binding and topoisomerase table), which is also absent. Per rule 4b nothing is reconstructed: the HeLa potency for every pair is taken from Table 3, which DID survive and whose \"exptl pGI50\" column is the HeLa value, and every other endpoint is quoted from the running prose, which gives numbers for only a handful of compounds. NOT RECORDED HERE: the pair 6 -> 7 (the C6-OH ketone to its oxime, the exact counterpart of 3 -> 4) is described in Scheme 2 but Table 3 lists both as \"NAa\" and the text says \"except compounds 6 and 7 without GI50 values\", so the pair has no outcome on any endpoint and no SAR statement is made about it; 6 and 7 are the two mined labels in this packet.",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "4",
+     "change_quote": "derivative 4 is more active than its carbonyl precursor 3 with the exception of A549, in which compound 3 is fairly active with a GI50 value of 13.50 μM.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors call 3 the \"carbonyl precursor\" of 4, which makes it both the synthetic precursor and, here, the compound 4 is compared against; the comparison is drawn on activity, so it functions as an SAR parent as well. The A549 exception the sentence names cannot be recorded as an outcome: only 3's A549 value (13.50 μM) is in the prose and 4's is in the absent Table 1.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.76",
+       "value_after": "4.94",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "5a",
+     "change_quote": "Introduction of an aminoalkyl side chain on the C11-hydroxyimino moiety improves antiproliferative activities (5a > 4).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The sentence names both members -- as the inequality \"(5a > 4)\" -- and the change.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.94",
+       "value_after": "6.38",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "5b",
+     "change_quote": "Introduction of an aminoalkyl side chain on the C11-hydroxyimino moiety improves antiproliferative activities (5a > 4). ... itsO-3-(dimethylamino)propyloximecounter-part 5b",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "Scheme 1 makes 5a-e from the oxime 4 by alkylation (\"compounds 5b-e respectively were obtained by the treatment of 4 with the respective alkyl halides\"), so 4 is the common parent of the whole 5 series; the prose names each member's own side chain individually, which is the second span of the change_quote.",
+     "note": "The parent is named in the first span and the derivative in the second. The Scheme 1 sentence that would name all four at once is a \"respectively\" list whose right-hand side (\"the respective alkyl halides\") is NOT enumerated, so it cannot be counted under rule 8c and is deliberately not used as the change_quote; each member is instead tied to its own side chain by its own naming sentence.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.94",
+       "value_after": "5.95",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "5c",
+     "change_quote": "Introduction of an aminoalkyl side chain on the C11-hydroxyimino moiety improves antiproliferative activities (5a > 4). ... O-2-(pyrrolidin-1-yl)ethyl oxime 5c",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "Scheme 1 makes 5a-e from the oxime 4 by alkylation (\"compounds 5b-e respectively were obtained by the treatment of 4 with the respective alkyl halides\"), so 4 is the common parent of the whole 5 series; the prose names each member's own side chain individually, which is the second span of the change_quote.",
+     "note": "The parent is named in the first span and the derivative in the second. The Scheme 1 sentence that would name all four at once is a \"respectively\" list whose right-hand side (\"the respective alkyl halides\") is NOT enumerated, so it cannot be counted under rule 8c and is deliberately not used as the change_quote; each member is instead tied to its own side chain by its own naming sentence.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.94",
+       "value_after": "6.35",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "5d",
+     "change_quote": "Introduction of an aminoalkyl side chain on the C11-hydroxyimino moiety improves antiproliferative activities (5a > 4). ... O-2-(piperdin-1-yl)ethyl oxime 5d",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "Scheme 1 makes 5a-e from the oxime 4 by alkylation (\"compounds 5b-e respectively were obtained by the treatment of 4 with the respective alkyl halides\"), so 4 is the common parent of the whole 5 series; the prose names each member's own side chain individually, which is the second span of the change_quote.",
+     "note": "The parent is named in the first span and the derivative in the second. The Scheme 1 sentence that would name all four at once is a \"respectively\" list whose right-hand side (\"the respective alkyl halides\") is NOT enumerated, so it cannot be counted under rule 8c and is deliberately not used as the change_quote; each member is instead tied to its own side chain by its own naming sentence.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.94",
+       "value_after": "5.57",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "4",
+     "after": "5e",
+     "change_quote": "Introduction of an aminoalkyl side chain on the C11-hydroxyimino moiety improves antiproliferative activities (5a > 4). ... O-2-mor-pholinoethyl oxime 5e",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "naming_convention": "Scheme 1 makes 5a-e from the oxime 4 by alkylation (\"compounds 5b-e respectively were obtained by the treatment of 4 with the respective alkyl halides\"), so 4 is the common parent of the whole 5 series; the prose names each member's own side chain individually, which is the second span of the change_quote.",
+     "note": "The parent is named in the first span and the derivative in the second. The Scheme 1 sentence that would name all four at once is a \"respectively\" list whose right-hand side (\"the respective alkyl halides\") is NOT enumerated, so it cannot be counted under rule 8c and is deliberately not used as the change_quote; each member is instead tied to its own side chain by its own naming sentence.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.94",
+       "value_after": "4.77",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "9",
+     "after": "10c",
+     "change_quote": "Accordingly, 9-methoxy-6-(piperazin-1-yl)-11H-indeno[1,2-c]-quinolin-11-one O-2-(pyrrolidin-1-yl)ethyl oxime (10c) was prepared from 9 by the treatment with 1-(2-chloroethyl)-pyrrolidine 3 HCl.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "before_inferred": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The quote contains the packet's middot-as-digit damage: \"1-(2-chloroethyl)pyrrolidine 3 HCl\" is \"... pyrrolidine · HCl\". Quoted verbatim; the true reading is stated here and nothing is repaired. 9 is both the synthetic precursor and a compound with its own HeLa pGI50, so the comparison is a real one.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.63",
+       "value_after": "6.24",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "9",
+     "after": "10a",
+     "change_quote": "Table 3, rows for 9 (exptl pGI50 5.63) and 10a (exptl pGI50 6.04); Scheme 2 step (v) makes 10a-e from 9 by alkylation with the respective alkyl halides.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 9 and 10a",
+     "naming_convention": "10a-e are the O-alkyl oximes of 9, which is the unalkylated oxime of the same 9-methoxy-6-(piperazin-1-yl) core; Scheme 2 step (v) (NaH, alkyl halides) makes them from 9, and the a/b/c/d/e suffix denotes the same five terminal amines in all three series.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "10a, 10b, 10d and 10e were made in the authors' PREVIOUS report (\"Preparation of compounds 10a, 10b, 10d, and 10e had been described in our previous report\"), not here; their data are carried into this paper's tables. The pair is still the same side-chain introduction as 4 -> 5a, applied in the C6-piperazine series.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.63",
+       "value_after": "6.04",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "9",
+     "after": "10b",
+     "change_quote": "Table 3, rows for 9 (exptl pGI50 5.63) and 10b (exptl pGI50 6.43); Scheme 2 step (v) makes 10a-e from 9 by alkylation with the respective alkyl halides.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 9 and 10b",
+     "naming_convention": "10a-e are the O-alkyl oximes of 9, which is the unalkylated oxime of the same 9-methoxy-6-(piperazin-1-yl) core; Scheme 2 step (v) (NaH, alkyl halides) makes them from 9, and the a/b/c/d/e suffix denotes the same five terminal amines in all three series.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "10a, 10b, 10d and 10e were made in the authors' PREVIOUS report (\"Preparation of compounds 10a, 10b, 10d, and 10e had been described in our previous report\"), not here; their data are carried into this paper's tables. The pair is still the same side-chain introduction as 4 -> 5a, applied in the C6-piperazine series.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.63",
+       "value_after": "6.43",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "9",
+     "after": "10d",
+     "change_quote": "Table 3, rows for 9 (exptl pGI50 5.63) and 10d (exptl pGI50 6.11); Scheme 2 step (v) makes 10a-e from 9 by alkylation with the respective alkyl halides.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 9 and 10d",
+     "naming_convention": "10a-e are the O-alkyl oximes of 9, which is the unalkylated oxime of the same 9-methoxy-6-(piperazin-1-yl) core; Scheme 2 step (v) (NaH, alkyl halides) makes them from 9, and the a/b/c/d/e suffix denotes the same five terminal amines in all three series.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "10a, 10b, 10d and 10e were made in the authors' PREVIOUS report (\"Preparation of compounds 10a, 10b, 10d, and 10e had been described in our previous report\"), not here; their data are carried into this paper's tables. The pair is still the same side-chain introduction as 4 -> 5a, applied in the C6-piperazine series.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.63",
+       "value_after": "6.11",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "9",
+     "after": "10e",
+     "change_quote": "Table 3, rows for 9 (exptl pGI50 5.63) and 10e (exptl pGI50 6.11); Scheme 2 step (v) makes 10a-e from 9 by alkylation with the respective alkyl halides.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 9 and 10e",
+     "naming_convention": "10a-e are the O-alkyl oximes of 9, which is the unalkylated oxime of the same 9-methoxy-6-(piperazin-1-yl) core; Scheme 2 step (v) (NaH, alkyl halides) makes them from 9, and the a/b/c/d/e suffix denotes the same five terminal amines in all three series.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "unclear",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "note": "10a, 10b, 10d and 10e were made in the authors' PREVIOUS report (\"Preparation of compounds 10a, 10b, 10d, and 10e had been described in our previous report\"), not here; their data are carried into this paper's tables. The pair is still the same side-chain introduction as 4 -> 5a, applied in the C6-piperazine series.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.63",
+       "value_after": "6.11",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52754__ep1",
+   "objective": {
+    "text": "Find more potent and more selective anticancer candidates in this series by establishing how the substituents on its core affect activity.",
+    "quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "This could be folded into ep0 as one episode rather than split out: the authors state a single objective for the whole paper and this thread is one of the three findings their own abstract enumerates, not a separately motivated decision.",
+   "note": "intent_class is author_interpretation, not author_stated_intent: the authors explain what the terminal amine does to activity (\"the terminal amine preferred to be a tertiary or the cyclic five-membered pyrrolidino ring\") entirely from the data, and never claim they set out to test ring size. No level below objective is populated for that reason. The five terminal amines are compared within each of the three C6 series; the direction of every pair here is the annotator's orientation, since the compounds are siblings made in parallel and the authors present rankings, not progressions. PACKET DEFECT: TABLE 1 -- the antiproliferative table holding the GI50 values for all six cell lines plus the selectivity index for every compound -- IS ABSENT. It survives only as its caption and the single footnote \"a SI: selectivity index = (GI50 of Detroit-551)/(GI50 of cancer cell line)\", and the object numbered \"2\" in `tables` is running page prose, not Table 2 (the DNA binding and topoisomerase table), which is also absent. Per rule 4b nothing is reconstructed: the HeLa potency for every pair is taken from Table 3, which DID survive and whose \"exptl pGI50\" column is the HeLa value, and every other endpoint is quoted from the running prose, which gives numbers for only a handful of compounds.",
+   "pair_changes": [
+    {
+     "before": "5a",
+     "after": "5b",
+     "change_quote": "For the C6-unsubstituted indeno[1,2-c]-quinolines 5a-e, the O-2-(dimethylamino)ethyl oxime 5a is moreactivethenitsO-3-(dimethylamino)propyloximecounter-part 5b against HeLa, SAS, and PC-3.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.38",
+       "value_after": "5.95",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "5a",
+     "after": "5c",
+     "change_quote": "Comparable activities of 5a vs 5c indicated that the terminal aminoalkyl side chain can be a tertiary amine or the cyclic five-membered pyrrolidino ring.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.38",
+       "value_after": "6.35",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": null
+      }
+     ],
+     "note": "The authors call these comparable (\"Comparable activities of 5a vs 5c\"), so objective_met is null even though the pGI50 moves by 0.03 log unit."
+    },
+    {
+     "before": "5c",
+     "after": "5d",
+     "change_quote": "However, the cyclic six-membered rings such as piperidino and morpholino are unfavorable in which the antiproliferative activities decreased in the order of 5c > 5d > 5e.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.35",
+       "value_after": "5.57",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "5d",
+     "after": "5e",
+     "change_quote": "However, the cyclic six-membered rings such as piperidino and morpholino are unfavorable in which the antiproliferative activities decreased in the order of 5c > 5d > 5e.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.57",
+       "value_after": "4.77",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "8a",
+     "after": "8b",
+     "change_quote": "Thus, compounds 8a, 8b, and 8c, which are approximately equipotent, are more active than 8d which in turn is more active than 8e.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.64",
+       "value_after": "6.70",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": null
+      }
+     ],
+     "note": "Declared \"approximately equipotent\", so objective_met is null."
+    },
+    {
+     "before": "8a",
+     "after": "8c",
+     "change_quote": "Thus, compounds 8a, 8b, and 8c, which are approximately equipotent, are more active than 8d which in turn is more active than 8e.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.64",
+       "value_after": "6.64",
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": null
+      }
+     ],
+     "note": "Declared \"approximately equipotent\"; the two pGI50 values are in fact identical (6.64)."
+    },
+    {
+     "before": "8a",
+     "after": "8d",
+     "change_quote": "Thus, compounds 8a, 8b, and 8c, which are approximately equipotent, are more active than 8d which in turn is more active than 8e.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.64",
+       "value_after": "6.08",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "8d",
+     "after": "8e",
+     "change_quote": "Thus, compounds 8a, 8b, and 8c, which are approximately equipotent, are more active than 8d which in turn is more active than 8e.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.08",
+       "value_after": "5.30",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "10a",
+     "after": "10b",
+     "change_quote": "Comparable antiproliferative activity, DNA binding affinity, and topoisomerases exhibited by 10a, 10b, and 10c indicated that the terminal aminoalkyl side chain can be a tertiary amine or the cyclic five-membered pyrrolidino ring.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.04",
+       "value_after": "6.43",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": null
+      }
+     ],
+     "note": "Declared comparable, so objective_met is null."
+    },
+    {
+     "before": "10a",
+     "after": "10c",
+     "change_quote": "Comparable antiproliferative activity, DNA binding affinity, and topoisomerases exhibited by 10a, 10b, and 10c indicated that the terminal aminoalkyl side chain can be a tertiary amine or the cyclic five-membered pyrrolidino ring.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.04",
+       "value_after": "6.24",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": null
+      }
+     ],
+     "note": "Declared comparable, so objective_met is null."
+    },
+    {
+     "before": "10a",
+     "after": "10d",
+     "change_quote": "However, the cyclic six-membered piperidino and morpholino derivatives 10d and 10e, respectively, which exhibited potent antiproliferative and topoisomerases inhibitory activities, were only weakly active or inactive to bind with DNA.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.04",
+       "value_after": "6.11",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Counted both sides: two ring names (\"piperidino and morpholino\") against two compounds (\"10d and 10e\"). Corroborated by the same a/b/c/d/e convention in the 5 series, where the prose names 5d as the \"O-2-(piperdin-1-yl)ethyl oxime\" and 5e as the \"O-2-morpholinoethyl oxime\" individually, in that order, and by the 5c > 5d > 5e ranking which puts the six-membered rings in the same two slots.",
+     "note": "The sentence names 10d and 10e but not the comparator 10a; 10a is taken as the comparator because the preceding sentence ranks 10a, 10b and 10c together as the comparable set. The sentence's own finding is about DNA binding, not potency: these two \"exhibited potent antiproliferative and topoisomerases inhibitory activities\" and were only weakly active or inactive at binding DNA, which is why the HeLa pGI50 barely moves. DNA binding affinity is reported only qualitatively and only in the absent Table 2, so it cannot be recorded as an outcome."
+    },
+    {
+     "before": "10a",
+     "after": "10e",
+     "change_quote": "However, the cyclic six-membered piperidino and morpholino derivatives 10d and 10e, respectively, which exhibited potent antiproliferative and topoisomerases inhibitory activities, were only weakly active or inactive to bind with DNA.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": true,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The authors rank these analogues against one another rather than directing one from the other, so the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.04",
+       "value_after": "6.11",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Counted both sides: two ring names (\"piperidino and morpholino\") against two compounds (\"10d and 10e\"). Corroborated by the same a/b/c/d/e convention in the 5 series, where the prose names 5d as the \"O-2-(piperdin-1-yl)ethyl oxime\" and 5e as the \"O-2-morpholinoethyl oxime\" individually, in that order, and by the 5c > 5d > 5e ranking which puts the six-membered rings in the same two slots.",
+     "note": "The sentence names 10d and 10e but not the comparator 10a; 10a is taken as the comparator because the preceding sentence ranks 10a, 10b and 10c together as the comparable set. The sentence's own finding is about DNA binding, not potency: these two \"exhibited potent antiproliferative and topoisomerases inhibitory activities\" and were only weakly active or inactive at binding DNA, which is why the HeLa pGI50 barely moves. DNA binding affinity is reported only qualitatively and only in the absent Table 2, so it cannot be recorded as an outcome."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52754__ep2",
+   "objective": {
+    "text": "Find more potent and more selective anticancer candidates in this series by establishing how the substituents on its core affect activity.",
+    "quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "A candidate must act on tumour cells and spare normal somatic cells.",
+     "quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells."
+    }
+   ],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "hypothesis_role_quote": "A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom. Therefore, compounds 8e, 8a, 8b, 8c, and 8d are better than their counterpart compounds 5e, 5a, 5b, 5c, and 5d, respectively.",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "Every pair in this episode could be recorded in the opposite direction. The three C6 series are synthetic SIBLINGS -- 5a-e via 3 and 4, 8a-e via 6, 10a-e via 9, all from the same 6-chloro intermediate 2 -- so none is the parent of another. The only compound this work genuinely starts from is the prior lead 10b.",
+   "note": "This is the episode the paper's own conclusion rests on: \"substituent at C6 is crucial for the selective cytotoxicity in which the OH group is the most preferred while hydrogen or piperazine exhibited cytotoxicity on both cancer cells and Detroit-551\". DIRECTION IS THE WEAK POINT and is declared on every pair: the three series were made in parallel from a common intermediate and the authors present potency RANKINGS, not design progressions, so compound numbering and table order -- which rule 9b forbids as direction evidence -- are all that would distinguish them. Where a \"before\" compound comes from the authors' previous report (10a, 10b, 10d, 10e) that chronology is used as weak directional evidence and recorded as contextual_progression; where both members were made here (the 5x/8x pairs, and 10c) the direction is recorded as undirected_comparison. Note also that the selectivity gain runs AGAINST the topo II data: 8a is a weaker topo II inhibitor than 10a, which is recorded as a failed outcome rather than dropped. PACKET DEFECT: TABLE 1 -- the antiproliferative table holding the GI50 values for all six cell lines plus the selectivity index for every compound -- IS ABSENT. It survives only as its caption and the single footnote \"a SI: selectivity index = (GI50 of Detroit-551)/(GI50 of cancer cell line)\", and the object numbered \"2\" in `tables` is running page prose, not Table 2 (the DNA binding and topoisomerase table), which is also absent. Per rule 4b nothing is reconstructed: the HeLa potency for every pair is taken from Table 3, which DID survive and whose \"exptl pGI50\" column is the HeLa value, and every other endpoint is quoted from the running prose, which gives numbers for only a handful of compounds.",
+   "pair_changes": [
+    {
+     "before": "5a",
+     "after": "8a",
+     "change_quote": "A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom. Therefore, compounds 8e, 8a, 8b, 8c, and 8d are better than their counterpart compounds 5e, 5a, 5b, 5c, and 5d, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Counted both sides: five compounds (\"8e, 8a, 8b, 8c, and 8d\") against five counterparts (\"5e, 5a, 5b, 5c, and 5d\"), and the two lists are printed in the SAME non-alphabetical order, which is itself the corroboration -- the pairing is suffix-to-suffix (8e with 5e, 8a with 5a, and so on) and holds whichever way the list is read. Independently corroborated by the explicit three-way rankings given for the a and c suffixes elsewhere in the Results (\"8a ... > 5a ... > 10a\"; \"8c > 5c > 10c\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The two series are synthetic siblings made in parallel in this paper, both descending from the same chloro intermediate, so neither is the other's design parent; the pair could equally be recorded reversed.",
+     "note": "The quote is from the CoMFA discussion, which is where the authors state the C6 comparison compound-by-compound. The \"respectively\" list is balanced 5 against 5 and the two sides are printed in matching non-alphabetical order.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.38",
+       "value_after": "6.64",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "5b",
+     "after": "8b",
+     "change_quote": "A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom. Therefore, compounds 8e, 8a, 8b, 8c, and 8d are better than their counterpart compounds 5e, 5a, 5b, 5c, and 5d, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Counted both sides: five compounds (\"8e, 8a, 8b, 8c, and 8d\") against five counterparts (\"5e, 5a, 5b, 5c, and 5d\"), and the two lists are printed in the SAME non-alphabetical order, which is itself the corroboration -- the pairing is suffix-to-suffix (8e with 5e, 8a with 5a, and so on) and holds whichever way the list is read. Independently corroborated by the explicit three-way rankings given for the a and c suffixes elsewhere in the Results (\"8a ... > 5a ... > 10a\"; \"8c > 5c > 10c\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The two series are synthetic siblings made in parallel in this paper, both descending from the same chloro intermediate, so neither is the other's design parent; the pair could equally be recorded reversed.",
+     "note": "The quote is from the CoMFA discussion, which is where the authors state the C6 comparison compound-by-compound. The \"respectively\" list is balanced 5 against 5 and the two sides are printed in matching non-alphabetical order.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.95",
+       "value_after": "6.70",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "5c",
+     "after": "8c",
+     "change_quote": "A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom. Therefore, compounds 8e, 8a, 8b, 8c, and 8d are better than their counterpart compounds 5e, 5a, 5b, 5c, and 5d, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Counted both sides: five compounds (\"8e, 8a, 8b, 8c, and 8d\") against five counterparts (\"5e, 5a, 5b, 5c, and 5d\"), and the two lists are printed in the SAME non-alphabetical order, which is itself the corroboration -- the pairing is suffix-to-suffix (8e with 5e, 8a with 5a, and so on) and holds whichever way the list is read. Independently corroborated by the explicit three-way rankings given for the a and c suffixes elsewhere in the Results (\"8a ... > 5a ... > 10a\"; \"8c > 5c > 10c\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The two series are synthetic siblings made in parallel in this paper, both descending from the same chloro intermediate, so neither is the other's design parent; the pair could equally be recorded reversed.",
+     "note": "The quote is from the CoMFA discussion, which is where the authors state the C6 comparison compound-by-compound. The \"respectively\" list is balanced 5 against 5 and the two sides are printed in matching non-alphabetical order.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.35",
+       "value_after": "6.64",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "5d",
+     "after": "8d",
+     "change_quote": "A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom. Therefore, compounds 8e, 8a, 8b, 8c, and 8d are better than their counterpart compounds 5e, 5a, 5b, 5c, and 5d, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Counted both sides: five compounds (\"8e, 8a, 8b, 8c, and 8d\") against five counterparts (\"5e, 5a, 5b, 5c, and 5d\"), and the two lists are printed in the SAME non-alphabetical order, which is itself the corroboration -- the pairing is suffix-to-suffix (8e with 5e, 8a with 5a, and so on) and holds whichever way the list is read. Independently corroborated by the explicit three-way rankings given for the a and c suffixes elsewhere in the Results (\"8a ... > 5a ... > 10a\"; \"8c > 5c > 10c\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The two series are synthetic siblings made in parallel in this paper, both descending from the same chloro intermediate, so neither is the other's design parent; the pair could equally be recorded reversed.",
+     "note": "The quote is from the CoMFA discussion, which is where the authors state the C6 comparison compound-by-compound. The \"respectively\" list is balanced 5 against 5 and the two sides are printed in matching non-alphabetical order.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "5.57",
+       "value_after": "6.08",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "5e",
+     "after": "8e",
+     "change_quote": "A tiny green contour located around position C6 suggests that a hydroxyl group is better than a hydrogen atom. Therefore, compounds 8e, 8a, 8b, 8c, and 8d are better than their counterpart compounds 5e, 5a, 5b, 5c, and 5d, respectively.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The present report intends to establish the structure-activity relationships, concentrating on structural variations of the substituents on the indeno[1,2-c]quinoline pharmacophore, and to identify more potent and selective anticancer drug candidates.",
+     "before_inferred": false,
+     "assignment_by_order": true,
+     "order_counts": [
+      5,
+      5
+     ],
+     "order_corroboration": "Counted both sides: five compounds (\"8e, 8a, 8b, 8c, and 8d\") against five counterparts (\"5e, 5a, 5b, 5c, and 5d\"), and the two lists are printed in the SAME non-alphabetical order, which is itself the corroboration -- the pairing is suffix-to-suffix (8e with 5e, 8a with 5a, and so on) and holds whichever way the list is read. Independently corroborated by the explicit three-way rankings given for the a and c suffixes elsewhere in the Results (\"8a ... > 5a ... > 10a\"; \"8c > 5c > 10c\").",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "The two series are synthetic siblings made in parallel in this paper, both descending from the same chloro intermediate, so neither is the other's design parent; the pair could equally be recorded reversed.",
+     "note": "The quote is from the CoMFA discussion, which is where the authors state the C6 comparison compound-by-compound. The \"respectively\" list is balanced 5 against 5 and the two sides are printed in matching non-alphabetical order.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "4.77",
+       "value_after": "5.30",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "10a",
+     "after": "8a",
+     "change_quote": "The antiproliferative activities for the N,N-dimethylamino-ethyl derivatives against the growth of HeLa cell decreased in the order of the C6-OH indeno[1,2-c]quinoline 8a (GI50 = 0.23μM) >C6-unsubstitutedderivative5a(GI50=0.42μM) > C6-piperazine counterpart 10a (GI50 = 0.92 μM).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "The authors present a potency ranking, not a progression; 10a is taken as the earlier compound only because it was made in their previous report, and the pair could equally be recorded as undirected.",
+     "note": "This is the selectivity argument, the one the paper turns on: moving the C6 substituent raises the cancer-cell potency AND lowers the normal-fibroblast potency at the same time. Both Detroit-551 values and both selectivity indices are quoted in the prose for this pair, which is why it carries four outcomes while most carry one.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.04",
+       "value_after": "6.64",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "Detroit-551 normal fibroblast growth inhibition, GI50",
+       "value_before": "2.72",
+       "value_after": "9.60",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Quoted from the prose; Table 1, which holds this column, is absent. NOTE THE DIRECTION: on the NORMAL line a RISE in GI50 is the success -- less cytotoxicity to somatic cells -- so desired_direction is increase here, the OPPOSITE of its sense on a cancer line, where a fall in GI50 is the success. This is rule 9c's case of an endpoint whose desired direction comes from the stated goal and not from the endpoint: the goal is the stated selectivity constraint.",
+       "objective_met_basis": "author_stated",
+       "column": "Detroit-551 GI50"
+      },
+      {
+       "endpoint": "selectivity index, (GI50 Detroit-551)/(GI50 HeLa)",
+       "value_before": "2.96",
+       "value_after": "41.74",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "The paper computes and prints this ratio itself (\"The SI for the C6-OH indeno[1,2-c]quinoline 8a is 41.74 ... the C6-piperazine derivative 10a (SI = 2.96)\"), so it is recorded as printed and not computed here.",
+       "objective_met_basis": "author_stated",
+       "column": "SI"
+      },
+      {
+       "endpoint": "topoisomerase I inhibition, IC50",
+       "value_before": "8.50",
+       "value_after": "7.40",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Both values are in the prose (10a 8.50 μM; 8a 7.40 μM); Table 2, which holds this column, is absent.",
+       "objective_met_basis": "annotator_judgement",
+       "column": "topo I IC50"
+      },
+      {
+       "endpoint": "topoisomerase II inhibition, IC50",
+       "value_before": "4.87",
+       "value_after": "10.25",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Both values are in the prose (10a 4.87 μM; 8a 10.25 μM). This outcome goes the WRONG way and is recorded as such: the C6-OH compound is the weaker topo II inhibitor of the two.",
+       "objective_met_basis": "annotator_judgement",
+       "column": "topo II IC50"
+      }
+     ]
+    },
+    {
+     "before": "10a",
+     "after": "5a",
+     "change_quote": "The antiproliferative activities for the N,N-dimethylamino-ethyl derivatives against the growth of HeLa cell decreased in the order of the C6-OH indeno[1,2-c]quinoline 8a (GI50 = 0.23μM) >C6-unsubstitutedderivative5a(GI50=0.42μM) > C6-piperazine counterpart 10a (GI50 = 0.92 μM).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "As for 10a -> 8a: a ranking rather than a progression.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.04",
+       "value_after": "6.38",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "Detroit-551 normal fibroblast growth inhibition, GI50",
+       "value_before": "2.72",
+       "value_after": "6.85",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Quoted from the prose. A RISE in this GI50 is the success (less cytotoxicity to the normal line), so desired_direction is increase, the opposite of its sense on a cancer line.",
+       "objective_met_basis": "author_stated",
+       "column": "Detroit-551 GI50"
+      },
+      {
+       "endpoint": "selectivity index, (GI50 Detroit-551)/(GI50 HeLa)",
+       "value_before": "2.96",
+       "value_after": "16.31",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Printed by the paper.",
+       "objective_met_basis": "author_stated",
+       "column": "SI"
+      },
+      {
+       "endpoint": "topoisomerase I inhibition, IC50",
+       "value_before": "8.50",
+       "value_after": "7.20",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Both values in the prose.",
+       "objective_met_basis": "annotator_judgement",
+       "column": "topo I IC50"
+      },
+      {
+       "endpoint": "topoisomerase II inhibition, IC50",
+       "value_before": "4.87",
+       "value_after": "6.70",
+       "units": "μM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "note": "Both values in the prose; goes the wrong way.",
+       "objective_met_basis": "annotator_judgement",
+       "column": "topo II IC50"
+      }
+     ]
+    },
+    {
+     "before": "10c",
+     "after": "8c",
+     "change_quote": "The same SAR was observed for the pyrrolidin-1-ylethyl derivatives in which the antiproliferative activities against the growth of HeLa cell decreased in the order of 8c > 5c > 10c, while the cytotoxicity against the growth of Detroit-551 decreased in the order of 10c > 5c > 8c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "Both members were prepared in this paper (10c from 9, 8c from 6), so neither is the earlier compound and the pair could equally be recorded reversed.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.24",
+       "value_after": "6.64",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "selectivity index, (GI50 Detroit-551)/(GI50 HeLa)",
+       "value_before": "2.58",
+       "value_after": "54.09",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Printed by the paper. The individual Detroit-551 GI50 values for 10c and 5c are NOT in the prose and Table 1 is absent, so only the ratio can be recorded for this pair.",
+       "objective_met_basis": "author_stated",
+       "column": "SI"
+      }
+     ]
+    },
+    {
+     "before": "10c",
+     "after": "5c",
+     "change_quote": "The same SAR was observed for the pyrrolidin-1-ylethyl derivatives in which the antiproliferative activities against the growth of HeLa cell decreased in the order of 8c > 5c > 10c, while the cytotoxicity against the growth of Detroit-551 decreased in the order of 10c > 5c > 8c.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "ambiguous": true,
+     "alternative": "As for 10c -> 8c: both were prepared in this paper.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.24",
+       "value_after": "6.35",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "selectivity index, (GI50 Detroit-551)/(GI50 HeLa)",
+       "value_before": "2.58",
+       "value_after": "13.98",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "source": "prose",
+       "note": "Printed by the paper.",
+       "objective_met_basis": "author_stated",
+       "column": "SI"
+      }
+     ]
+    },
+    {
+     "before": "10b",
+     "after": "8b",
+     "change_quote": "Table 3, rows for 10b (exptl pGI50 6.43) and 8b (exptl pGI50 6.70); the a/b/c/d/e suffix denotes the same terminal amine in both series, so the rows differ only at C6.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 10b and 8b",
+     "naming_convention": "The authors state the correspondence themselves -- \"the C6-OH derivatives 8a-e and their respective C6-piperazine counterpart 10a-e\" -- so the suffix maps the two series compound for compound; the rows differ only in the C6 substituent.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "10b, 10d and 10e come from the authors' previous report and so predate the 8 series, but the authors draw the comparison as a ranking; the pair could equally be recorded undirected.",
+     "note": "These three suffixes get no individual sentence -- only the series-level statement \"The comparable antiproliferative activities were observed for the C6-OH derivatives 8a-e and their respective C6-piperazine counterpart 10a-e\" plus the Detroit-551 range \"1.47-2.77 μM\" for the whole 10 series. A range is not a value for a member, so no Detroit-551 outcome is recorded; only the HeLa pGI50 from Table 3.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.43",
+       "value_after": "6.70",
+       "units": null,
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": true,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "10d",
+     "after": "8d",
+     "change_quote": "Table 3, rows for 10d (exptl pGI50 6.11) and 8d (exptl pGI50 6.08); the a/b/c/d/e suffix denotes the same terminal amine in both series, so the rows differ only at C6.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 10d and 8d",
+     "naming_convention": "The authors state the correspondence themselves -- \"the C6-OH derivatives 8a-e and their respective C6-piperazine counterpart 10a-e\" -- so the suffix maps the two series compound for compound; the rows differ only in the C6 substituent.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "10b, 10d and 10e come from the authors' previous report and so predate the 8 series, but the authors draw the comparison as a ranking; the pair could equally be recorded undirected.",
+     "note": "These three suffixes get no individual sentence -- only the series-level statement \"The comparable antiproliferative activities were observed for the C6-OH derivatives 8a-e and their respective C6-piperazine counterpart 10a-e\" plus the Detroit-551 range \"1.47-2.77 μM\" for the whole 10 series. A range is not a value for a member, so no Detroit-551 outcome is recorded; only the HeLa pGI50 from Table 3.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.11",
+       "value_after": "6.08",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "10e",
+     "after": "8e",
+     "change_quote": "Table 3, rows for 10e (exptl pGI50 6.11) and 8e (exptl pGI50 5.30); the a/b/c/d/e suffix denotes the same terminal amine in both series, so the rows differ only at C6.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "table_ref": "Table 3, rows for 10e and 8e",
+     "naming_convention": "The authors state the correspondence themselves -- \"the C6-OH derivatives 8a-e and their respective C6-piperazine counterpart 10a-e\" -- so the suffix maps the two series compound for compound; the rows differ only in the C6 substituent.",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "decision_type": "property_optimization",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": true,
+     "alternative": "10b, 10d and 10e come from the authors' previous report and so predate the 8 series, but the authors draw the comparison as a ranking; the pair could equally be recorded undirected.",
+     "note": "These three suffixes get no individual sentence -- only the series-level statement \"The comparable antiproliferative activities were observed for the C6-OH derivatives 8a-e and their respective C6-piperazine counterpart 10a-e\" plus the Detroit-551 range \"1.47-2.77 μM\" for the whole 10 series. A range is not a value for a member, so no Detroit-551 outcome is recorded; only the HeLa pGI50 from Table 3.",
+     "outcomes": [
+      {
+       "endpoint": "HeLa cell growth inhibition, pGI50",
+       "value_before": "6.11",
+       "value_after": "5.30",
+       "units": null,
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "exptl pGI50",
+       "note": "Read from Table 3, column \"exptl pGI50\", which is present and intact in both `tables` and `tables_original`. Table 3 is the CoMFA table and its experimental column is the HeLa pGI50 (\"3D-QSAR analysis was performed ... to investigate how the substituents ... influence the inhibitory activities against HeLa cell growth\"); it cross-checks against the four HeLa GI50 values the prose gives (5a 6.38 -> 0.42 μM, 8a 6.64 -> 0.23 μM, 10a 6.04 -> 0.92 μM). This is the ONLY surviving potency column in the packet: Table 1 is absent (see the episode note).",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_52754__ep3",
+   "objective": {
+    "text": "Take forward for mechanism and in vivo study the analogue least toxic to normal cells.",
+    "quote": "We decided to select compound 8c for further mechanism study because it showed the lowest cytotoxicity against the growth of Detroit-551 normal fibroblast cells with GI50 of 12.44 μM."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "A candidate must act on tumour cells and spare normal somatic cells.",
+     "quote": "The skin Detroit-551 normal fibroblast cells were also evaluated, since a potential anticancer drug candidate should selectively affect only tumor cells and not somatic cells."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "This is a selection decision, not a design decision: no compound was made for it. The authors state the decision and its reason explicitly -- \"We decided to select compound 8c for further mechanism study because it showed the lowest cytotoxicity against the growth of Detroit-551 normal fibroblast cells\" -- choosing one of seven compounds they had already named as leads, so there is no parent, no change and no pair. It is recorded because it is the clearest statement in the paper of what the authors were optimising for, and because the reason given is selectivity rather than potency.",
+   "note": "The seven candidates the choice was made from are named: \"compounds 5a, 5c, 8a, 8c, 10a, 10b, and 10c are potential leads\". Everything downstream of this decision -- the topoisomerase gels, the DNA-fragmentation and apoptosis work, the CoMFA set, the pharmacokinetics (Table 4) and the BT483 xenograft -- concerns 8c alone and supports no pair.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_52754__ep4",
+   "objective": {
+    "text": "Set out guidelines for designing more potent analogues of this series against the cervical carcinoma line.",
+    "quote": "On the basis of the field analysis, guidelines are made to design potent indeno[1,2-c]quinoline derivatives against HeLa cell growth: (1) including an extended chain on position C11 is necessary; (2) if there is a ring moiety in the end of the chain, the optimal ring size is 5 and the ring should not include any negatively charged atom; (3) a hydroxyl group at position C6 is better than a hydrogen atom."
+   },
+   "hypothesis": {
+    "text": "An extended chain at position C11 is necessary; if that chain ends in a ring, a five-membered ring is optimal and it should carry no negatively charged atom; and at position C6 a substituent is better than leaving the position unsubstituted.",
+    "quote": "On the basis of the field analysis, guidelines are made to design potent indeno[1,2-c]quinoline derivatives against HeLa cell growth: (1) including an extended chain on position C11 is necessary; (2) if there is a ring moiety in the end of the chain, the optimal ring size is 5 and the ring should not include any negatively charged atom; (3) a hydroxyl group at position C6 is better than a hydrogen atom.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "hypothesis_role_quote": "In Figure 6A a big green contour is located in the side chain extending from position C11, and this explains why 3 has a very small pGI50 (4.76). Beyond this green contour is a yellow contour which indicates that a bulky end moiety of the chain reduces the inhibition.",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "A model-derived recommendation that was never made (rule 9d). The CoMFA contour maps are read off into three explicit design guidelines for FUTURE compounds, and no compound was synthesised to test them in this paper -- the model was built on the 18 compounds that already existed. There is therefore no product and no pair.",
+   "note": "Recorded with synthesis_status \"proposed\" and no pairs, per rule 9d. The guidelines are the authors' own words and the hypothesis text keeps their substance -- the ring size of 5, the prohibition on a negatively charged atom, the C6 position -- while declining to name the specific substituent the third guideline calls for, which rule 1 puts in the quote and not in the reasoning text. The model's own statistics are q2 = 0.635, ONC = 4, SEE = 0.227, R2 = 0.901, F = 29.477 (Table 3, lower block), and the authors note their own limitation: \"Restricted to the small size of our data set, except compounds 6 and 7 without GI50 values, 18 compounds were all included to build a CoMFA model\", i.e. there is no external test set. The contour-based explanations for individual compounds (5e less active than 5d; 3's very small pGI50) are post-hoc readings of the same data the model was fitted to, which is why hypothesis_role on those is post_hoc_explanation in ep1 and ep2 while the forward-looking guidelines here are design_motivation.",
+   "pair_changes": []
+  }
+ ],
+ "paper_note": "QUOTE CONVENTION: every quote was extracted mechanically from paper_text, so the micro sign, ligatures, Greek letters, the paper's own typos (\"more active then its\", \"O-2-(piperdin-1-yl)\") and the packet's character damage are preserved exactly as printed; only line breaks were closed up. Nothing was repaired.\nPACKET DEFECT: TABLE 1 -- the antiproliferative table holding the GI50 values for all six cell lines plus the selectivity index for every compound -- IS ABSENT. It survives only as its caption and the single footnote \"a SI: selectivity index = (GI50 of Detroit-551)/(GI50 of cancer cell line)\", and the object numbered \"2\" in `tables` is running page prose, not Table 2 (the DNA binding and topoisomerase table), which is also absent. Per rule 4b nothing is reconstructed: the HeLa potency for every pair is taken from Table 3, which DID survive and whose \"exptl pGI50\" column is the HeLa value, and every other endpoint is quoted from the running prose, which gives numbers for only a handful of compounds.\nMIDDOT PRINTED AS THE DIGIT 3. Throughout this packet the centre dot of a salt or a compound unit prints as the digit \"3\": \"hydroxylamine 3 HCl\" is hydroxylamine hydrochloride, \"1-(2-chloroethyl)pyrrolidine 3 HCl\" likewise, \"AUC(0-inf) (ng 3 h/mL)\" is ng·h/mL and \"CL (mL/(min 3 kg))\" is mL/(min·kg). The packet does NOT flag this. It is more dangerous than the damage the packet does flag, because a digit standing in for a middot reads as a stoichiometric coefficient or a numeric factor rather than as damage -- \"hydroxylamine 3 HCl\" looks like three equivalents of HCl. One quote in ep0 carries it; it is quoted verbatim and the true reading is given in that pair's note.\nTHE PACKET'S OWN FLAGS ARE ALL FALSE POSITIVES ON THIS PAPER. (i) All 8 `ambiguous_molarity_mM` flags are buffer and medium compositions -- \"2 mM glutamine\", \"40 mM Tris-HCl (pH 7.5), 100 mM KCl, 10 mM DTT, 0.5 mM EDTA, 10 mM MgCl2\", \"2 mM EDTA [pH 8]\" -- where millimolar is the correct and only sensible reading, and the packet carries 47 intact micro signs, so rule 9c-bis does not apply and nothing is marked unit_suspect. (ii) All 3 `endash_as_e` flags land on the COMPOUND LABELS 5e, 8e and 10e inside the Table 3 number dump. Those are genuine suffix letters from this paper's a/b/c/d/e naming convention, not dropped en dashes, and an extractor who applied rule 9c-ter literally would read \"5e\" as a range and lose three compounds. This is worth fixing upstream: the rule as written (\"never read 121e123 as the label 121e\") points the wrong way for a paper whose labels END in e. (iii) All 16 `ctrl_byte_unresolved` bytes are the multiplication sign in microscope magnifications and cell counts (\"10[x] objective\", \"2 [x] 105 BT483 cells\", \"400[x] magnification\", \"5 [x] 103/well\", \"1[x] PBS\"); none sits in a quoted span and none affects a recorded value. (iv) Two further kinds of damage the packet does NOT flag: the plus-minus sign prints as \"(\" in the Experimental section (\"within (0.4% of calculated values\"), and \">=\" prints as the letter g once (\"The purity of all target compounds used in the biophysical and biological studies was g95%\"). The checker catches the second as a packet-level warning. Neither sits under a recorded value -- both are in the Experimental section -- but the \"g\" form is the shape rule 9c-ter does NOT cover, and it coexists here with three false-positive en-dash flags, so a reader following the flags alone would look in exactly the wrong places.\nFIVE EPISODES. ep0 to ep2 are the three SAR threads the authors' own abstract enumerates (the C11 side chain; its terminal amine; the C6 substituent); ep3 is the explicit selection of 8c, a decision with no product; ep4 is the CoMFA guideline set, a model-derived recommendation that was never made and is recorded under rule 9d with synthesis_status \"proposed\". Every episode carries the SAME objective-level quote in ep0-ep2, because the paper states its aim once, for the work as a whole.\nA NOTE ON WHAT THIS PAPER DOES NOT CONTAIN. Despite being a lead-optimisation paper with 20 labelled compounds, it states no hypothesis and no strategy anywhere except in ep4's CoMFA guidelines, which come AFTER all the chemistry. Every structural statement in the Results is a conclusion drawn from the numbers, and the mechanistic rationale that exists (\"Searching for new compounds that inhibit both topo I and topo II is very important because of the deficiency of specific inhibitors to overcome multidrug resistance\") is programme-level background that is never tied to any individual change. The one requirement stated in advance is the selectivity constraint, which is recorded on three episodes.\nCPT and DOX are in compound_labels and are assay controls (camptothecin, doxorubicin), not members of the series; the prose gives CPT an SI of 5.50 and a topo II IC50 of >100 μM. Neither is a pair member. Compound 1 (TAS-103), topotecan and irinotecan are literature compounds named in Chart 1 with no labels. Compound 2, the 6-chloro intermediate from which all three series descend, is NOT in compound_labels, which is why no pair is directed from it even though it is the common ancestor of the whole paper."
+}

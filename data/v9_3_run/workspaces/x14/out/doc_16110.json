@@ -1,0 +1,818 @@
+{
+ "paper": "doc_16110",
+ "paper_note": "This is a retrospective assay paper, not a synthesis paper: 'The synthesis of the compounds (Tables 1 and 2) used in this study has been described elsewhere' (ref 11, the same group's earlier MAO study). Nineteen already-made compounds were tested against AChE. Exactly one design decision is stated with a parent (ep1, compound 1's pendant-ring scan); everything else in the SAR section is the authors reading their own results, which rule 10b allows as 'a molecular comparison with no stated design intention' and which is recorded as such (ep3, ep4, ep5) with every reasoning level null rather than back-filled into an intention. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE. PACKET: the REBUILT Table 1 in `tables` keeps only five columns (compd, R3, R7, pKinc) and drops pKic, MAO-A and MAO-B entirely; the v9.2 version of the same table, shipped beside it, is complete. Per the brief, the original is the better evidence here and is what the MAO outcomes are read from. Table 2's rebuild is also degraded (one-cell rows plus eleven lines of body text), though chromones 18 and 19 carry no directed pair anyway. No compound in this paper is a mixture, no label is ambiguous, and compound_labels_mined is empty.",
+ "episodes": [
+  {
+   "episode_id": "doc_16110__ep0",
+   "objective": {
+    "text": "Establish whether their existing coumarinic MAO-B inhibitors also inhibit acetylcholinesterase, i.e. find compounds that inhibit both enzymes.",
+    "quote": "We therefore undertook an exploratory study of AChE inhibition using some of our coumarinic MAO-B inhibitors."
+   },
+   "hypothesis": {
+    "text": "A single molecule can carry both activities: the authors cite Fink et al., who had shown that hybrids of an acetylcholinesterase inhibitor and an irreversible monoamine oxidase inhibitor were dual inhibitors, and the observation of others that ensaculin inhibits AChE in vitro. The authors also note the suggestion in the recent literature that inhibiting MAO and AChE might decrease β-amyloid deposition, which is why they regard dual inhibition as worth having.",
+    "quote": "Furthermore, Fink et al.13 showed that hybrids of an AChE inhibitor (i.e., physostigmine, Chart 1) and an irreversible MAO inhibitor such as L-deprenyl (Chart 1) resulted in dual AChE and irreversible MAO inhibitors. ... recent observations suggest that MAO and AChE inhibition might decrease β-amyloid deposition",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": null,
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could decline to record this as an episode at all: the decision is to ASSAY an existing compound set against a second target, not to design anything, and it produces no analogue.",
+   "note": "The hypothesis level is an imperfect fit for the contract's definition ('what molecular or physicochemical characteristic should change'): what the authors actually supply is a pharmacological rationale for wanting dual inhibition plus precedent that one molecule can do both. It is recorded here because it is the reasoning the paper gives, with the attribution kept in the text per rule 9g even though source_remove is firsthand (the DECISION is theirs; the precedent is ref 13's and the β-amyloid suggestion is 'recent observations'). `strategy` is null: 'test some of our existing MAO-B inhibitors' is an experimental approach, not a structural one. Epistemic strength preserved: the β-amyloid rationale is recorded as a suggestion ('might decrease'), which is how the authors state it.",
+   "no_change_reason": "The decision is to test an existing compound set against a new target. It establishes no parent and no analogue, so it carries no pair; the pairs the paper does support sit in ep1, ep3 and ep4.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_16110__ep1",
+   "objective": {
+    "text": "Map the structure-activity relationships of inhibition for substitution at the ortho, meta and para positions of the pendant aromatic ring.",
+    "quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": null,
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "The positional scan ('substitution in the 2′-, 3′-, and 4′-positions') could be recorded as a `strategy` level distinct from the objective of exploring SARs; I left strategy null because it is the same clause of the same sentence and restating it would be a second level in name only.",
+   "note": "This is the paper's one stated design decision with a named parent, and rule 4e's second row applies: an explicit common parent (compound 1) plus a stated series objective, so all twelve qualifying analogues are recorded -- 2-13, the compounds whose R7 is compound 1's R7 bearing one or two substituents on the pendant ring. 14 (R3 = H), 15 (longer bridge) and 16/17 (small 7-substituents) are NOT members of this series and are recorded separately. The reason the authors give for choosing this parent is its activity at all three enzymes, which is a selection criterion rather than a molecular hypothesis, so `hypothesis` is null: the authors never say what the substituents were expected to change. The specific groups scanned appear only in change_quote and in Table 1's R7 column (rule 1). No outcome threshold was set, so every objective_met is null.",
+   "no_change_reason": null,
+   "pair_changes": [
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "2",
+     "change_quote": "Substitution of the phenyl ring by a ... methyl group in ortho (2), meta (3), or para (9) positions ... compared to 1",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "note": "pair_basis=explicit: one sentence names compound 1, this analogue and the change, and labels the positions individually (ortho/meta/para), so no order mapping is involved. paper_text interleaves the captions of Figures 1-3 INSIDE this sentence, so the quote is given as contiguous spans joined by ' ... '; the words skipped between the first and second span are the three figure captions, and the words skipped before 'compared to 1' are the outcome clause 'slightly decreased AChE activity', kept out of change_quote per rule 9.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.68",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "3",
+     "change_quote": "Substitution of the phenyl ring by a ... methyl group in ortho (2), meta (3), or para (9) positions ... compared to 1",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "note": "pair_basis=explicit: one sentence names compound 1, this analogue and the change, and labels the positions individually (ortho/meta/para), so no order mapping is involved. paper_text interleaves the captions of Figures 1-3 INSIDE this sentence, so the quote is given as contiguous spans joined by ' ... '; the words skipped between the first and second span are the three figure captions, and the words skipped before 'compared to 1' are the outcome clause 'slightly decreased AChE activity', kept out of change_quote per rule 9.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "5.03",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "9",
+     "change_quote": "Substitution of the phenyl ring by a ... methyl group in ortho (2), meta (3), or para (9) positions ... compared to 1",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "note": "pair_basis=explicit: one sentence names compound 1, this analogue and the change, and labels the positions individually (ortho/meta/para), so no order mapping is involved. paper_text interleaves the captions of Figures 1-3 INSIDE this sentence, so the quote is given as contiguous spans joined by ' ... '; the words skipped between the first and second span are the three figure captions, and the words skipped before 'compared to 1' are the outcome clause 'slightly decreased AChE activity', kept out of change_quote per rule 9.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "5.17",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "4",
+     "change_quote": "Introduction in the meta position of electron-donating substituents, i.e., OH (4), OCH3 (5), or NH2 (6)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "note": "pair_basis=stated_series, not explicit: the sentence names this analogue and the change but NOT the parent; compound 1 is the parent only because the series statement quoted in intent_pair_link_quote names it. The change_quote stops before 'produced a decrease in AChE activity' (rule 9). The authors group all three as electron-donating meta substituents.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.83",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "5",
+     "change_quote": "Introduction in the meta position of electron-donating substituents, i.e., OH (4), OCH3 (5), or NH2 (6)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "note": "pair_basis=stated_series, not explicit: the sentence names this analogue and the change but NOT the parent; compound 1 is the parent only because the series statement quoted in intent_pair_link_quote names it. The change_quote stops before 'produced a decrease in AChE activity' (rule 9). The authors group all three as electron-donating meta substituents.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.75",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "6",
+     "change_quote": "Introduction in the meta position of electron-donating substituents, i.e., OH (4), OCH3 (5), or NH2 (6)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "note": "pair_basis=stated_series, not explicit: the sentence names this analogue and the change but NOT the parent; compound 1 is the parent only because the series statement quoted in intent_pair_link_quote names it. The change_quote stops before 'produced a decrease in AChE activity' (rule 9). The authors group all three as electron-donating meta substituents.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.74",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "8",
+     "change_quote": "Except for compound 8 ... substitution in the meta and/or para position by a halogen",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "note": "pair_basis=stated_series, not explicit: the halogen sentence names 8 and the change but not the parent. The spans skip 'which was the best AChE inhibitor' (outcome language, rule 9). 8 is the one halogen analogue whose AChE pKinc rose above the parent's, which is why the authors except it.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "5.47",
+       "units": "pKi (log units)",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE. The authors call 8 'the best AChE inhibitor' and its Ki of 3.40 μM is quoted in the prose."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.48",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "7",
+     "change_quote": "1 CH3 OCH2C6H5 ... 7 CH3 OCH2C6H4-3′-F",
+     "mechanism_quote": null,
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, the rows for 1 and 7, columns compd / R3 / R7",
+     "pair_basis": "stated_series",
+     "note": "No sentence names this analogue: the halogen sentence names only 8 ('Except for compound 8 ... substitution in the meta and/or para position by a halogen also produced a loss of activity toward AChE, while it led to a higher activity toward MAOs'), so per rule 2 the per-pair evidence is Table 1's own row. The change_quote spans are the two rows as they appear inline in paper_text, cut before the activity columns (rule 9). pair_basis is stated_series rather than systematic because the parent is explicitly stated in prose, and rule 4e takes the strongest available basis; Table 1 on its own identifies no parent column and so would NOT establish a mapping (rule 4e, fourth row).",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "5.11",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.55",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "10",
+     "change_quote": "1 CH3 OCH2C6H5 ... 10 CH3 OCH2C6H4-4′-F",
+     "mechanism_quote": null,
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, the rows for 1 and 10, columns compd / R3 / R7",
+     "pair_basis": "stated_series",
+     "note": "No sentence names this analogue: the halogen sentence names only 8 ('Except for compound 8 ... substitution in the meta and/or para position by a halogen also produced a loss of activity toward AChE, while it led to a higher activity toward MAOs'), so per rule 2 the per-pair evidence is Table 1's own row. The change_quote spans are the two rows as they appear inline in paper_text, cut before the activity columns (rule 9). pair_basis is stated_series rather than systematic because the parent is explicitly stated in prose, and rule 4e takes the strongest available basis; Table 1 on its own identifies no parent column and so would NOT establish a mapping (rule 4e, fourth row).",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.90",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.52",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "11",
+     "change_quote": "1 CH3 OCH2C6H5 ... 11 CH3 OCH2C6H4-4′-Cl",
+     "mechanism_quote": null,
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, the rows for 1 and 11, columns compd / R3 / R7",
+     "pair_basis": "stated_series",
+     "note": "No sentence names this analogue: the halogen sentence names only 8 ('Except for compound 8 ... substitution in the meta and/or para position by a halogen also produced a loss of activity toward AChE, while it led to a higher activity toward MAOs'), so per rule 2 the per-pair evidence is Table 1's own row. The change_quote spans are the two rows as they appear inline in paper_text, cut before the activity columns (rule 9). pair_basis is stated_series rather than systematic because the parent is explicitly stated in prose, and rule 4e takes the strongest available basis; Table 1 on its own identifies no parent column and so would NOT establish a mapping (rule 4e, fourth row).",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "5.14",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.59",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "12",
+     "change_quote": "1 CH3 OCH2C6H5 ... 12 CH3 OCH2C6H3-3′,4′-F2",
+     "mechanism_quote": null,
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, the rows for 1 and 12, columns compd / R3 / R7",
+     "pair_basis": "stated_series",
+     "note": "No sentence names this analogue: the halogen sentence names only 8 ('Except for compound 8 ... substitution in the meta and/or para position by a halogen also produced a loss of activity toward AChE, while it led to a higher activity toward MAOs'), so per rule 2 the per-pair evidence is Table 1's own row. The change_quote spans are the two rows as they appear inline in paper_text, cut before the activity columns (rule 9). pair_basis is stated_series rather than systematic because the parent is explicitly stated in prose, and rule 4e takes the strongest available basis; Table 1 on its own identifies no parent column and so would NOT establish a mapping (rule 4e, fourth row).",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "5.06",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.94",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    },
+    {
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Because of its good activity toward MAO-A, MAO-B, and AChE, compound 1 was chosen to explore SARs by substitution in the 2′-, 3′-, and 4′-positions of its phenylbenzyloxy ring.",
+     "ambiguous": false,
+     "alternative": null,
+     "before": "1",
+     "after": "13",
+     "change_quote": "1 CH3 OCH2C6H5 ... 13 CH3 OCH2C6H3-3′,5′-F2",
+     "mechanism_quote": null,
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 1, the rows for 1 and 13, columns compd / R3 / R7",
+     "pair_basis": "stated_series",
+     "note": "No sentence names this analogue: the halogen sentence names only 8 ('Except for compound 8 ... substitution in the meta and/or para position by a halogen also produced a loss of activity toward AChE, while it led to a higher activity toward MAOs'), so per rule 2 the per-pair evidence is Table 1's own row. The change_quote spans are the two rows as they appear inline in paper_text, cut before the activity columns (rule 9). pair_basis is stated_series rather than systematic because the parent is explicitly stated in prose, and rule 4e takes the strongest available basis; Table 1 on its own identifies no parent column and so would NOT establish a mapping (rule 4e, fourth row).",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.73",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.52",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_16110__ep2",
+   "objective": {
+    "text": "Determine the influence of the substituent at position 7 of the coumarin nucleus on AChE inhibition.",
+    "quote": "Two other coumarin analogues (16 ... and 17) were also studied to assess the influence of substituents in position 7 on AChE inhibition."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": null,
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": true,
+   "alternative": "A second reader could record 1 -> 16 and 1 -> 17 as sar_comparator pairs, taking compound 1 as the position-7 reference because it is the unsubstituted member of the benzyloxy series and shares R3 = CH3 with both; and the direction could as easily run the other way, since the prose calls the series 'analogues of 7-hydroxycoumarin', which makes 16 the scaffold and 1-15 its ethers.",
+   "note": "Rule 4e, fourth row, applied deliberately. The authors state the objective for 16 and 17 and later state the result ('a significant drop in AChE inhibition was observed for compounds bearing a small substituent, 16 and 17'), but they name NO parent for the comparison: no sentence pairs 16 or 17 with any particular benzyloxy compound, and Table 1 is precisely the shape the fourth row excludes -- rows sharing a scaffold with a varying R7 column and no parent column. Choosing 1 as the comparator would rest on structural similarity alone, which rule 4e's last row excludes and rule 9b forbids as evidence of direction, and the direction itself is contested by the paper's own description of the series as analogues of 7-hydroxycoumarin. Recorded as an episode with no directed pair and flagged, rather than guessed. Two compounds (16, 17) were in scope.",
+   "no_change_reason": "The authors state a series objective for compounds 16 and 17 but establish no parent, and Table 1 varies R7 without identifying a parent row, so under rule 4e no directed pair can be recorded. 2 compounds were present; the two candidate pairs (1 -> 16, 1 -> 17) are named in `alternative` rather than recorded.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_16110__ep3",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "alternative": null,
+   "note": "A molecular comparison with no stated design intention (rule 10b). The authors state only what the data show -- 'Substitution in position 3 of the coumarin nucleus modulated AChE as well as MAO-B inhibitory activity' and 'Substitution with methyl groups in positions 3 and 4 led to more active compounds toward both enzymes (compare 1 with 14)'. Both are conclusions drawn FROM the data, so under the leading rule and rule 1c every reasoning level is null; converting either into an objective or a hypothesis would be exactly the retrospective rationalisation this contract measures. The direction (14 -> 1) comes from the authors' own wording ('substitution with methyl groups ... led to more active compounds'), not from label order or structural similarity.",
+   "no_change_reason": "Used here for the reason rule 12's 'Where a rule and a paper genuinely conflict' allows: this episode HAS a pair but no populated reasoning level, because the paper states the comparison and its result and no intention at all. The checker requires no_change_reason whenever no level is populated, so the explanation sits here.",
+   "pair_changes": [
+    {
+     "before": "14",
+     "after": "1",
+     "change_quote": "Substitution with methyl groups in positions 3 and 4 ... (compare 1 with 14)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "(compare 1 with 14)",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": false,
+     "alternative": null,
+     "note": "One sentence names both compounds and the change, so pair_basis is explicit even though the episode carries no reasoning. The spans skip 'led to more active compounds toward both enzymes' (outcome language, rule 9). intent_pair_link is explicit because the parenthesis is the paper tying this pair to this comparison; there is simply no reasoning on the other end of the tie.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "4.51",
+       "value_after": "5.39",
+       "units": "pKi (log units)",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-A pIC50",
+       "value_before": "5.71",
+       "value_after": "6.16",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-A",
+       "note": "Taken from ref 11 per the table footnote, not measured here. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "7.74",
+       "value_after": "8.36",
+       "units": "pIC50 (log units)",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_16110__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "alternative": null,
+   "note": "A second molecular comparison with no stated design intention, kept separate from ep3 under rule 11 because it concerns a different site (the ether bridge, not the coumarin nucleus). All levels null for the same reason as ep3: the only sentence is a report of what the data showed.",
+   "no_change_reason": "As in ep3: the episode has a pair but no populated reasoning level, because the paper states only the observed effect of lengthening the bridge. Recorded here because the checker asks for it whenever no level is populated.",
+   "pair_changes": [
+    {
+     "before": "1",
+     "after": "15",
+     "change_quote": "Increasing the length of the ether bridge with an additional methylene group ... (1 vs 15)",
+     "mechanism_quote": null,
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "(1 vs 15)",
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "ambiguous": false,
+     "alternative": null,
+     "note": "One sentence names both compounds and the change. The spans skip 'also produced a drop of AChE activity but did not significantly change activity toward MAOs' (outcome language, rule 9); that observation is in outcomes instead. Direction is from the authors' wording 'increasing the length', not from label order.",
+     "outcomes": [
+      {
+       "endpoint": "AChE pKinc (noncompetitive inhibition constant, -log Ki)",
+       "value_before": "5.39",
+       "value_after": "4.80",
+       "units": "pKi (log units)",
+       "observed_direction": "decrease",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pKinc a / AChE",
+       "note": "desired_direction is taken from the paper's framing objective (dual MAO/AChE inhibition, and the Outlook's 'optimization of AChE inhibitory activity') and from the authors' own evaluative wording ('decreased AChE activity', 'a loss of activity', 'the best AChE inhibitor'), NOT from this episode's own objective, which is exploratory and sets no direction. objective_met is null for the same reason: an exploratory objective sets no threshold to meet (rule 9). COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-A pIC50",
+       "value_before": "6.16",
+       "value_after": "6.00",
+       "units": "pIC50 (log units)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-A",
+       "note": "Taken from ref 11 per the table footnote, not measured here. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      },
+      {
+       "endpoint": "MAO-B pIC50",
+       "value_before": "8.36",
+       "value_after": "8.25",
+       "units": "pIC50 (log units)",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "pIC50 c / MAO-B",
+       "note": "desired_direction is deliberately omitted: the only MAO-B requirement the authors state is prospective ('without loss of MAO-B inhibition', Outlook), and this episode's objective states none. The MAO values are themselves secondhand within this paper -- the footnote says 'MAO-A and MAO-B pIC50 values taken from ref 11'. COLUMN ASSIGNMENT. paper_text prints Table 1 inline with the BLANK pKic column silently absent, so rows 1-15 carry only three numbers and a linear reading mis-assigns the second number to pKic. The v9.2 version of Table 1 (shipped in this packet alongside the rebuilt one, and identical in tables_original) keeps the empty pKic cell and settles it: for 1-15 the numbers are pKinc(AChE), pIC50(MAO-A), pIC50(MAO-B), with pKic blank -- which the footnote explains ('Blank indicates pure noncompetitive inhibition') and which matches the prose statement that 1-15 were noncompetitive inhibitors. Confirmed three ways: compound 8's stated Ki of 3.40 μM is pKi 5.47, the column's own value; the stated AChE range '3-100 μM' is exactly 10^-5.47 to 10^-4.00 over that column; and the Outlook's 'activities toward MAO-B are about 3 orders of magnitude higher than toward AChE' holds only if 8.36 is MAO-B and 5.39 is AChE."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_16110__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "alternative": null,
+   "note": "The coumarin-to-chromone comparison. 'A comparison of Tables 1 and 2 shows that replacing the coumarin nucleus by chromone results in a loss of activity toward both enzymes. Moreover, this modification can lead to mixed inhibition of AChE (compound 18).' No sentence pairs either chromone with a particular coumarin: the comparison is made between whole tables, Table 2 lists only an R2 column against Table 1's R3 and R7, and the packet shows no structures, so which coumarin each chromone corresponds to cannot be established from the text. Recorded as an episode with no pair rather than inferring 1 -> 18 or 14 -> 19 from label or row order, which rule 9b forbids.",
+   "no_change_reason": "The authors compare two tables, not two compounds: no sentence names a coumarin/chromone pair, and the two tables' substituent columns (R3, R7 vs R2) cannot be matched up without the structures, which the task does not supply. 2 chromones (18, 19) were present and no pair was directed. No reasoning level is populated because the only statement is a report of the result.",
+   "pair_changes": []
+  }
+ ]
+}

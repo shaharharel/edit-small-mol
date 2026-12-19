@@ -1,0 +1,190 @@
+{
+ "paper": "doc_21689",
+ "paper_note": "A 2005 Letter, and an unusual shape for this corpus: it is the FIRST paper of a programme, so its design reasoning is rich (a stated concept, a stated hypothesis, a stated scaffold choice, a stated numeric constraint checked prospectively, and a stated plan for the next round) while its pair content is almost nil. All nine target compounds - 1, 2, 9, 10a-c, 11, 14-16 and 20 - are built from scratch through three synthetic schemes; not one of them is described as made FROM another, and no parent is named anywhere, so rule 4e row 4 applies to the whole set. The single pair recorded, 20 to 1, is a hydrolysis step inside the synthesis narrative with no design intention attached. I want to be explicit that this is a finding and not an under-extraction: a reader who wanted pairs out of this paper would have to invent them, and the structural comparisons that look like pairs in Table 1 (10a vs 10b vs 10c, 14 vs 15 vs 16) are never discussed pairwise by the authors - they are simply listed. The paper also contains no SAR discussion at all: the results section reports ranges ('Ki values between 3.7 and 53.8 microM') and never compares two compounds.",
+ "episodes": [
+  {
+   "episode_id": "doc_21689__ep0",
+   "objective": {
+    "text": "Achieve an efficient antithrombotic effect by combining anticoagulant and antiaggregatory activity, which clinical practice obtains by combining two separate agents, within a single molecular entity.",
+    "quote": "To achieve an efficient antithrombotic effect, a com- bination of various antiaggregatory and anticoagulant agents is frequently used in clinical practice."
+   },
+   "hypothesis": {
+    "text": "Merging the two recognition sequences that the two drug classes respectively mimic into one molecule would give a compound whose same moieties bind both the thrombin active site and the fibrinogen receptor.",
+    "quote": "In this letter we introduce a new concept of low- molecular weight peptidomimetic antithrombotic drugs possessing both thrombin inhibitory and fibrinogen receptor antagonistic activity in the same molecule. The pharmacophores D-Phe-Pro-Arg and Arg-Gly-Asp are merged into one molecule (Figure 1) which will bind with the same moieties to the thrombin active site and to the fibrinogen receptor.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "hypothesis_role": "design_motivation",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "This decision creates a chemotype, not an analogue. Its product is a whole new class of molecules with no parent compound of any kind - the two things being merged are PHARMACOPHORE SEQUENCES (D-Phe-Pro-Arg and Arg-Gly-Asp), not compounds the authors held, and neither sequence is a molecule in compound_labels. There is no before side to record.",
+   "note": "basis is `unclear`: the concept rests on the clinical observation that the two drug classes are given together and work additively, which is neither an experimental structure of a target, nor a computational model, nor SAR. The long paragraph of clinical references that supports it (combined warfarin and aspirin in prosthetic heart valves, argatroban with a GP IIb/IIIa antagonist, bivalirudin with eptifibatide) is reported from the literature, but the DECISION to merge the pharmacophores is the authors' own, so source_remove stays firsthand. The authors distinguish their molecules from the existing bifunctional and trifunctional peptides on exactly this point - those interlink two or three separate domains, whereas here the pharmacophores are 'highly integrated' - which is what makes this a design decision and not background."
+  },
+  {
+   "episode_id": "doc_21689__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A thrombin inhibitor carrying a P1 arginine mimetic and a P3 carboxylate on the chosen central scaffold would mimic the RGD motif and so would also antagonize the fibrinogen receptor.",
+    "quote": "We anticipated that a thrombin inhibitor incorporating a P1 arginine mimetic and a P3 carboxylate19 bound to the central benzoxazinone scaffold would mimic the RGD motif and thus possess antagonistic activity at fibrinogen receptor.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Use the selected ring system as the P2 scaffold, attach the P1 arginine mimetic at position 2 or position 4, and link the P3 part at position 7.",
+    "quote": "On the basis of preliminary docking experiments,18 we selected 2H-1,4-benzoxazin-3(4H)-one as a suitable P2 scaffold for constructing thrombin inhibitors by attachment of P1 arginine mimetics to positon 2 or 4, and linking the appropriate P3 moieties to position 7.",
+    "distinct_from_above": true
+   },
+   "constraints": [
+    {
+     "text": "The distance between the molecule's anionic and cationic centers has to fall in the 1.3 to 1.8 nm range that fibrinogen receptor antagonists generally require.",
+     "quote": "Antagonists of the fibrinogen recep- tor are generally mimetics of the RGD sequence in which the distance between the anionic and cationic centers ranges from 1.3 to 1.8 nm.5,8"
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "hypothesis_role": "design_motivation",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "The decision is which scaffold to build on and where to substitute it, and it is executed by total synthesis: 2-amino-5-nitrophenol, 4-amino-3-hydroxybenzaldehyde and 3-hydroxy-4-nitrobenzoic acid are cyclized to the scaffold and elaborated, so every target compound arrives without a parent. Rule 4e row 4: a series objective with no parent yields no directed pair. Nine target compounds (1, 2, 9, 10a-c, 11, 14-16, 20) come out of this episode and none of them can be paired against anything in the paper.",
+   "note": "objective is null on purpose. The goal this episode serves is episode 0's, and the only wording available here that could pass for an objective - 'a suitable P2 scaffold for constructing thrombin inhibitors' - is part of the same sentence as the strategy and would just restate it (rule 3b). basis is `model` because the scaffold choice is explicitly credited to docking ('On the basis of preliminary docking experiments'), the reference being to unpublished work (ref 18). THE CONSTRAINT IS THE INTERESTING PART of this record: it is the rare case of a genuinely prospective, numeric requirement - a general rule for the compound class, stated before the compounds existed, and then CHECKED against the envisaged molecules rather than against the made ones: \"Indeed, molecular modeling20 of the envisaged target compounds 1 and 2 confirmed that the distances between the carboxylate and amidine carbon atoms in minimized structures fall in this range.\" The word 'envisaged' is what makes it a constraint and not a result (rule 1c): the check was run on minimized structures of compounds 1 and 2 as designs. The later paragraph that repeats the measurement for all nine made compounds is a result and is not recorded as a constraint."
+  },
+  {
+   "episode_id": "doc_21689__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "intent_class": "unclear",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "ambiguous": true,
+   "alternative": "The other reading is that there is no decision here at all and compounds 20 and 1 are one target compound reported as its ester and its acid, in which case this episode should not exist and the paper would carry zero pairs.",
+   "pair_changes": [
+    {
+     "before": "20",
+     "after": "1",
+     "change_quote": "Hydrolysis of compound 20 produced the target compound 1.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "unsupported",
+     "intent_pair_link_quote": null,
+     "before_inferred": false,
+     "assignment_by_order": false,
+     "decision_type": "synthetic_feasibility",
+     "relationship_type": "synthetic_relationship",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "ambiguous": true,
+     "alternative": "The alternative reading is that this is not a pair at all but a single target compound reported in two states, 20 being the ethyl ester and 1 the acid obtained from it. Both are in compound_labels, both are assayed as separate entries in Table 1, and the paper's own conclusion counts them as two of the nine 'target compounds', which is why they are recorded as a pair; but a reader who treats an ester precursor as a non-compound would record nothing here.",
+     "note": "The ONLY pair in this paper. Direction is unambiguous - hydrolysis runs ester to acid, and the sentence names which compound each is - but no design intention is attached to it anywhere: the sentence sits inside the synthesis narrative and the authors never say why the acid was wanted, so intent_pair_link is `unsupported`. It would be easy and wrong to supply the reason from the paper's concept section, where the P3 carboxylate is said to be what mimics the RGD motif; the authors do not join that reasoning to this conversion, and the leading rule forbids making the join on their behalf. Wider context for the quote, not included in change_quote: \"Compound 18 was O-alkylated with 4-(bromometh- yl)benzonitrile in the presence of potassium fluoride. Hydrolysis of the product and coupling of the resulting carboxylic acid with ethyl (3S)-3-amino-3-phenylpro- panoate afforded compound 19 which, by the Pinner reaction, gave 20. Hydrolysis of compound 20 produced the target compound 1.\"",
+     "outcomes": [
+      {
+       "endpoint": "Thrombin (FIIa) inhibition Ki",
+       "value_before": "3.7",
+       "value_after": "14.9",
+       "units": "microM",
+       "column": "Ki FIIa (microM)",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "note": "The paper's programme objective is thrombin inhibition, so a rise in Ki is the wrong direction; objective_met is null because no objective is stated for THIS conversion. Values are from Table 1. NOTE on the table: the packet's repaired copy of Table 1 (tables[0]) silently DROPPED the units row that tables_original[0] still carries ('(microM) (microM) (microM) FIIa/trypsin (microM)'), so the units recorded here come from tables_original, not from the repaired table. The row for this compound is printed as '1a', with the table footnote 'a Acetate salt.'; the label recorded is the compound_labels spelling '1'."
+      },
+      {
+       "endpoint": "Fibrinogen receptor (GP IIb/IIIa) binding inhibition IC50",
+       "value_before": "24.63",
+       "value_after": "1.64",
+       "units": "microM",
+       "column": "IC50 GP IIb/IIIa (microM)",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "note": "The largest single change in the table and the one that goes the paper's way - the acid is about fifteen times the better fibrinogen receptor antagonist. Still objective_met null: no objective is stated for this conversion. Values are from Table 1. NOTE on the table: the packet's repaired copy of Table 1 (tables[0]) silently DROPPED the units row that tables_original[0] still carries ('(microM) (microM) (microM) FIIa/trypsin (microM)'), so the units recorded here come from tables_original, not from the repaired table. The row for this compound is printed as '1a', with the table footnote 'a Acetate salt.'; the label recorded is the compound_labels spelling '1'."
+      },
+      {
+       "endpoint": "Factor Xa inhibition Ki",
+       "value_before": "54.6",
+       "value_after": ">200",
+       "units": "microM",
+       "column": "Ki FXa (microM)",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "note": "Recorded as the censored bound the table prints ('>200'). desired_direction is null because the paper sets no goal for Factor Xa: it is measured as a selectivity readout, and the authors never say which way they wanted it. Values are from Table 1. NOTE on the table: the packet's repaired copy of Table 1 (tables[0]) silently DROPPED the units row that tables_original[0] still carries ('(microM) (microM) (microM) FIIa/trypsin (microM)'), so the units recorded here come from tables_original, not from the repaired table. The row for this compound is printed as '1a', with the table footnote 'a Acetate salt.'; the label recorded is the compound_labels spelling '1'."
+      },
+      {
+       "endpoint": "Trypsin inhibition Ki",
+       "value_before": "16",
+       "value_after": "26.5",
+       "units": "microM",
+       "column": "Ki trypsin (microM)",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "note": "Trypsin is the counter-screen; the authors state only that \"With the exception of 1, 16, and 20, the compounds showed a slightly better inhibition of trypsin\", which sets no target direction. Values are from Table 1. NOTE on the table: the packet's repaired copy of Table 1 (tables[0]) silently DROPPED the units row that tables_original[0] still carries ('(microM) (microM) (microM) FIIa/trypsin (microM)'), so the units recorded here come from tables_original, not from the repaired table. The row for this compound is printed as '1a', with the table footnote 'a Acetate salt.'; the label recorded is the compound_labels spelling '1'."
+      }
+     ]
+    }
+   ],
+   "no_change_reason": "All reasoning levels are null, which is the finding: this episode exists only because the paper contains exactly one sentence in which one target compound is made from another, and it gives no reason. Recorded under rule 10b as a molecular comparison with no stated design intention.",
+   "note": "Kept separate from episode 1 rather than folded into it, because episode 1's reasoning is prospective and this conversion carries none: attaching 20 to 1 under episode 1's hypothesis would silently assert that the ester-to-acid step was done to satisfy the RGD mimicry, which the authors nowhere say. ambiguous is true at the episode level for the same reason the pair is flagged - whether an assayed ethyl ester precursor and its acid are two compounds or one compound in two states is a judgement call, and the alternative reading is recorded on the pair."
+  },
+  {
+   "episode_id": "doc_21689__ep3",
+   "objective": {
+    "text": "Increase both the anticoagulant and the antiaggregatory potency of this compound class by optimizing the P3 part.",
+    "quote": "To increase both the anticoagulant and antiaggregatory potencies of this type of compounds, further optimization of the P3 part of molecules is in progress. This is expected to result in compounds with improved thrombin inhibitory and fibrinogen receptor antagonist potencies."
+   },
+   "hypothesis": {
+    "text": "The interactions of these compounds with the thrombin S3 binding pocket are not optimal, while the S1 and S2 interactions already fit, so the S3-directed part is where potency is being lost.",
+    "quote": "The docking experiments showed that the benzami- dine and benzoxazinone moieties of the target com- pounds fit well into the thrombin S1 and S2 pockets, respectively, whereas the interactions with the S3 binding pocket are not optimal.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "hypothesis_role": "design_motivation",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "synthesis_status is `proposed`: the work is announced as under way and no compound from it appears in this paper ('further optimization of the P3 part of molecules is in progress'). There is nothing to pair - not one P3-varied analogue is named, drawn or assayed here. I recorded the decision anyway because it is a clearly stated prospective objective with a stated structural reason, which is exactly what this corpus is for; a reader who wants only executed decisions can filter on synthesis_status.",
+   "note": "The objective quote is two spans joined because 'in progress. This is expected' sits across a sentence the extractor must not silently weld. The hypothesis is the docking read-out that motivates it, and it is genuinely prospective ABOUT THE NEXT ROUND even though it is retrospective about the compounds in hand: the authors ran the docking on these nine molecules, found S3 wanting, and state the next objective from it. That ordering is why hypothesis_role is design_motivation rather than post_hoc_explanation - it explains what to do next, not why a result already obtained came out as it did."
+  }
+ ]
+}

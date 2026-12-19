@@ -1,0 +1,1462 @@
+{
+ "paper": "doc_45083",
+ "episodes": [
+  {
+   "episode_id": "doc_45083__ep0",
+   "objective": {
+    "text": "Develop a potential backup to the first-generation clinical candidate, by removing peptide character from the inhibitors.",
+    "quote": "In an effort to develop a potential backup to 1, we explored various novel scaffolds, most of them directed toward depeptidization"
+   },
+   "hypothesis": {
+    "text": "Joining the residue pairs that the X-ray structure showed lying close together would give depeptidized macrocyclic inhibitors that bind the enzyme while mimicking the acyclic conformation.",
+    "quote": "We hypothesized that syntheses of macrocylic inhibitors that connected these ... residues would produce depetidized macrocyclic inhibitors that would bind to the NS3 enzyme mimicking the acyclic confor",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The hypothesis sentence is interrupted in paper_text by the corresponding-author footnote and the Figure 1 caption, so its quote is two spans. The structural observation that motivated it is kept at full strength (rule 9f): \"On examination of the X-ray structure of acyclic inhibitors of type 1 bound to NS3 protease, we observed the proximity of the P2 and P4 residues and P1 and P3 residues (Figure 2).\" The prior-art part is attributed where the authors attribute it: \"Macrocyclization has been a novel approach that has been widely explored to depeptidize inhibitors.\" strategy is null because any wording would restate the hypothesis. Note the paper's own spellings \"macrocylic\" and \"depetidized\" are kept verbatim in the quote (rule 5).",
+   "pair_changes": [
+    {
+     "before": "33",
+     "after": "27",
+     "change_quote": "The acyclic derivative 33 ... the 17-membered cyclic compound 27",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "In order to evaluate the effect of macrocyclization, the binding efﬁciency of the acyclic compound compared to cyclic derivative (Scheme 3) was evaluated",
+     "mechanism_quote": "Macrocyclization of the P1 and P3 residues resulted in preorganizing the binding conformation of the inhibitor",
+     "decision_type": "mechanistic_probe",
+     "ambiguous": true,
+     "alternative": "The cyclic member of this comparison may be 29 rather than 27: the macrocyclization paragraph gives \"the 17-membered cyclic compound 27 had Ki* ) 0.059 µM\", but Table 2's paragraph gives 27 as Ki* ) 0.089 µM and 0.059 µM as the value of 29, which is also a 17-membered compound.",
+     "note": "INTERNAL INCONSISTENCY IN THE PAPER, not a packet defect: the Ki* the authors attach to 27 here (0.059 µM) is the value they give for 29 earlier. The pair is recorded with the label the sentence prints (27) and the value is flagged suspect rather than silently reconciled.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.25",
+       "value_after": "0.059",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "fold_change": "macrocyclization of 33 resulted in ∼5-fold improvements in binding activity",
+       "value_suspect": true,
+       "source": "prose",
+       "note": "value_after is the 0.059 µM this paragraph attributes to 27; Table 2's paragraph gives 27 as 0.089 µM. Either the label or the value is wrong in one of the two places, so the number is flagged. The ~5-fold statement is consistent with 0.25 -> 0.059, not with 0.25 -> 0.089."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Examination of the X-ray structures together with modelling suggested that a 17-membered ring would possibly be the appropriate size for binding.",
+    "quote": "Examination of X-ray structures of acyclic inhibitors bound to the NS3 protease and modeling initially suggested that a 17-membered macrocycle would possibly be appropriate for binding",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "The product of this decision is \"our ﬁrst P1-P3 macrocyclic inhibitor, compound 2\", and 2 is NOT in compound_labels, so the pair cannot be recorded. The ring-size question is revisited with recordable compounds in ep6 (Table 3). The authors' hedge (\"would possibly be appropriate\") is preserved.",
+   "note": "strategy is null: \"We therefore chose this ring size\" only restates the hypothesis."
+  },
+  {
+   "episode_id": "doc_45083__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Use a straight-chain aliphatic P3 residue instead of the previously preferred branched ones, for ease of synthesis.",
+    "quote": "we decided to have an aliphatic straight chain P3 for ease of synthesis",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "synthetic_relationship",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "The product is again compound 2, which is not in compound_labels. Kept as an episode because a decision taken AGAINST the known SAR optimum for synthetic convenience is exactly the kind of design reasoning this dataset is for: \"Even though our previous studies had shown a tert-butylglycine or cyclohexylglycine as the preferred P3, we decided to have an aliphatic straight chain P3 for ease of synthesis.\"",
+   "note": "The companion decision in the same paragraph is prior knowledge carried over -- \"we had previously established from our acyclic series of inhibitors that a 3,4-dimethylcylopropyl fused proline was an excellent P2 residue\" -- and is not recorded as a separate episode because no new decision is stated for it here."
+  },
+  {
+   "episode_id": "doc_45083__ep3",
+   "objective": {
+    "text": "Provide a model with which to test the utility of the new scaffold, using the compound type most likely to be active.",
+    "quote": "As established from our earlier acyclic series, we reasoned that these types of compounds were more likely to be active and provide an excellent model to test the utility of our new scaffold"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "note": "Compound 24 was assayed as a mixture: \"The double bond containing inhibitor 24 as an (E,Z)-mixture had excellent enzyme binding\". compound_labels holds 24 as a single entry, but the measured sample is a geometric-isomer mixture, which is the same problem rule 6 raises for regioisomer mixtures; it is flagged on the pair rather than silently used.",
+   "pair_changes": [
+    {
+     "before": "24",
+     "after": "25",
+     "change_quote": "The double bond containing inhibitor 24 ... The saturated macrocyclic analogue 25",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "intent_pair_link_quote": "As shown in Table 1, the ﬁrst set of compounds synthesized were those that spanned from P3-P2",
+     "decision_type": "exploratory_sar",
+     "ambiguous": true,
+     "alternative": "A reader applying rule 6 strictly could reject this pair because 24 was assayed as an (E,Z)-mixture, so its values cannot be attributed to a single geometric isomer.",
+     "note": "The change is saturation of the macrocyclic double bond; no design reason is stated for it and none is invented (rule 10b). 24 is the (E,Z)-mixture.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.005",
+       "value_after": "0.006",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors: \"The saturated macrocyclic analogue 25 was equipotent in the enzyme binding assay\"."
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.3",
+       "value_after": "0.6",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      }
+     ]
+    },
+    {
+     "before": "25",
+     "after": "26",
+     "change_quote": "Replacement of the Boc group with tert-butylurea resulted in compound 26",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "intent_pair_link_quote": "As shown in Table 1, the ﬁrst set of compounds synthesized were those that spanned from P3-P2",
+     "decision_type": "exploratory_sar",
+     "ambiguous": true,
+     "alternative": "The parent could be 24 rather than 25; both carry the Boc group and the sentence names neither.",
+     "note": "The sentence names only the product. 25 is taken as the parent because it is the compound immediately under discussion and the saturated member of the pair; 26 has no Experimental Section entry, so there is no IUPAC name to check the assignment against.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.006",
+       "value_after": "0.006",
+       "units": "µM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "1.0",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep4",
+   "objective": {
+    "text": "Obtain inhibitors with improved pharmacokinetics and improved cellular potency.",
+    "quote": "we hypothesized that truncation would provide inhibitors with improved PK and cellular potencies"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Truncate the inhibitor at its prime side.",
+    "quote": "we hypothesized that truncation would provide inhibitors with improved PK and cellular potencies",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The objective and the strategy come from one sentence, which states both the goal (improved PK and cellular potency) and the approach (truncation); the reason given for expecting it is the authors' own earlier programme (\"From our previous experience in the discovery and development of boceprevir (1)\"). objective_met is scored against the cellular-potency half of the objective, which is measurable here; no PK was reported for 27, 28 or 29.",
+   "pair_changes": [
+    {
+     "before": "25",
+     "after": "27",
+     "change_quote": "Replacement of P1′-P2′ glycine-phenylglycine fragment of compound 25 with Gly-NHBn yielded compound 27",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "we hypothesized that truncation would provide inhibitors with improved PK and cellular potencies",
+     "decision_type": "property_optimization",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.006",
+       "value_after": "0.089",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "fold_change": "a 20-fold loss in activity compared to 25"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "2.0",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "25",
+     "after": "28",
+     "change_quote": "Replacement of P1′-P2′ glycine-phenylglycine fragment of compound 25 ... Further truncation by replacement of P1′-P2′ glycine-phenylglycine with tert-butylamide resulted in",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "we hypothesized that truncation would provide inhibitors with improved PK and cellular potencies",
+     "decision_type": "property_optimization",
+     "note": "Two spans from consecutive sentences: the first names the parent and the fragment being truncated, the second names the product. The packet breaks the second sentence across a page (\"resulted in\" | page furniture | \"compound 28 with Ki* ) 6.0 µM\"), so the span stops at \"resulted in\".",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.006",
+       "value_after": "6.0",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement",
+       "note": "No cellular potency is reported for 28."
+      }
+     ]
+    },
+    {
+     "before": "25",
+     "after": "29",
+     "change_quote": "replacement of P1′-P2′ glycine-phenylglycine with primary amide resulted in ... compound 29 with Ki* ... compared to inhibitor 25",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "we hypothesized that truncation would provide inhibitors with improved PK and cellular potencies",
+     "decision_type": "property_optimization",
+     "note": "Three spans, again because of a page break inside the sentence. The third span is from the following sentence and is what names the parent.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.006",
+       "value_after": "0.059",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "fold_change": "a 10-fold loss in enzyme activity compared to inhibitor 25"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "0.9",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "fold_change": "less than 2-fold loss in cellular potency"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep5",
+   "objective": {
+    "text": "Further improve enzyme binding and cellular activity.",
+    "quote": "To further improve binding and cellular activity"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Replace the P3 capping group of the primary-amide compound with other caps.",
+    "quote": "modiﬁcation of P3 capping in the primary amide series of inhibitors would allow improv",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The strategy quote runs into a page break at \"would allow improv-|ement in enzyme and cellular activity\", so the span stops at \"improv\". The authors print alpha as a capital R throughout this packet (\"R-methylcyclohexylurea\", \"r,1,14-trioxo\", \"interferon-R\"), which is quoted verbatim; the Experimental Section IUPAC name for 31, \"[[[(1-methylcyclohexyl)amino]carbonyl]amino]\", confirms the cap.",
+   "pair_changes": [
+    {
+     "before": "29",
+     "after": "30",
+     "change_quote": "replacement of tert-butyl carbamate P3 capping of compound 29 with tert-butylurea resulted in com",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "Similarly, replacement of tert-butyl carbamate P3 capping of compound 29 with tert-butylurea resulted in com",
+     "decision_type": "exploratory_sar",
+     "note": "NO design reason is stated for this particular change -- the paragraph introduces it with \"Similarly\" and the stated objective (\"to further improve binding and cellular activity\") belongs to the NEXT sentence. Recorded as a comparison without a rationale, which rule 10b permits, rather than borrowing the neighbouring objective. The Experimental name for 30, \"[[[(1,1-Dimethylethyl)amino]carbonyl]amino]\", confirms the tert-butylurea.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.059",
+       "value_after": null,
+       "units": "µM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "No value is given for 30; the authors say only that it \"had a similar activity as the Boc derivative 29\"."
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "31",
+     "change_quote": "we explored the replacement of P3-tert-butyl carbamate of 29 with R-meth",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "To further improve binding and cellular activity, we explored the replacement of P3-tert-butyl carbamate of 29 with R-meth",
+     "decision_type": "property_optimization",
+     "note": "The sentence continues \"ylcyclohexylurea, resulting in compound 31\" across a line break; the span stops before it, so the quote stays contiguous. \"R-meth-ylcyclohexylurea\" is the packet's rendering of alpha-methylcyclohexylurea.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.059",
+       "value_after": "0.036",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.9",
+       "value_after": "0.40",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "note": "Authors: \"This was encouraging because the cellular activity of compound 31 was similar to our ﬁrst generation clinical compound 1.\""
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "32",
+     "change_quote": "the introduction of tert-butylglycine derivative as P3 capping resulted in compound ... 32 (Ki*",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "intent_pair_link_quote": "Similarly, the introduction of tert-butylglycine derivative as P3 capping resulted in compound",
+     "decision_type": "property_optimization",
+     "ambiguous": true,
+     "alternative": "The paper says 32 \"had a binding activity similar to 39\", which is a 16-membered compound from a later table; a reader could take that as the intended comparison instead of 29.",
+     "note": "The sentence names only the product; 29 is the parent of the whole P3-capping paragraph (\"modiﬁcation of P3 capping in the primary amide series\"). The paper's own cross-reference here is odd -- 32 is said to resemble 39, which has not yet been introduced -- and is flagged rather than resolved. 32 has no Experimental Section entry.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.059",
+       "value_after": "0.037",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.9",
+       "value_after": "0.40",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep6",
+   "objective": {
+    "text": "Identify the optimal macrocycle ring size.",
+    "quote": "In an effort to identify the optimal ring size, macrocyclic inhibitors ranging from 14 to 17 membered rings were synthesized and evaluated for their enzyme activity"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Vary the size of the macrocyclic ring across the accessible range.",
+    "quote": "macrocyclic inhibitors ranging from 14 to 17 membered rings were synthesized and evaluated for their enzyme activity",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "note": "Ring sizes are corroborated by the Experimental Section names: 35 is a \"diazacyclopentadecin\" (15), 36 a \"diazacyclohexadecine\" (16) and 29 a \"diazacycloheptadecin\" (17). The conclusion drawn from this table -- \"It was therefore concluded that a minimum of a 15-membered ring was required for the compound to exhibit desirable potency\" -- is a RESULT and is deliberately not recorded as a constraint (rule 1c, shape a). The follow-on decision, \"We therefore decided to evaluate SAR with a 16-membered macrocycle and subsequently to extend important ﬁndings to 15- and 17-membered rings as well\", is what ep7 acts on.",
+   "pair_changes": [
+    {
+     "before": "29",
+     "after": "35",
+     "change_quote": "the 15-membered com ... pound 35 had ... than the 17-membered compound 29",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "intent_pair_link_quote": "In an effort to identify the optimal ring size, macrocyclic inhibitors ranging from 14 to 17 membered rings were synthesized and evaluated for their enzyme activity",
+     "decision_type": "exploratory_sar",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.059",
+       "value_after": "0.036",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors: \"The activities of these compounds were marginally better than the 17-membered compound 29.\""
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.9",
+       "value_after": "1.0",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "36",
+     "change_quote": "the 16-membered compound 36 had Ki* ... than the 17-membered compound 29",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "intent_pair_link_quote": "In an effort to identify the optimal ring size, macrocyclic inhibitors ranging from 14 to 17 membered rings were synthesized and evaluated for their enzyme activity",
+     "decision_type": "exploratory_sar",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.059",
+       "value_after": "0.03",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.9",
+       "value_after": "0.6",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      }
+     ]
+    },
+    {
+     "before": "29",
+     "after": "34",
+     "change_quote": "the 14 ... membered compound 34",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "before_inferred": true,
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "decision_type": "exploratory_sar",
+     "ambiguous": true,
+     "alternative": "The authors compare 34 to \"the larger ring sized systems\" as a group, so the comparator could equally be 35 or 36 rather than the 17-membered 29.",
+     "note": "Parent not named: the comparison is to the larger rings collectively.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.059",
+       "value_after": "0.210",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors: \"demonstrated much diminished binding activity in comparison to the larger ring sized systems\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep7",
+   "objective": {
+    "text": "Establish the effect of the P3 capping residues on the activity of the 16-membered compound.",
+    "quote": "We embarked on incorporating these residues to evaluate their effect on the activity of 36"
+   },
+   "hypothesis": {
+    "text": "The authors had already observed in their own earlier SAR that modifying the P3 cap improved both enzyme binding and replicon cellular activity.",
+    "quote": "Since we had observed from previous SARs (Table 2, compounds 31 and 32) that modiﬁcation of P3 capping improved both enzyme binding potency and replicon cellular activity, we decided to extend the studies further",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could direct all four pairs from 29 rather than from 36: 36 is the stated design parent (\"to evaluate their eﬀect on the activity of 36\"), but every fold-change the prose gives in this paragraph is against 29 (\"compared to tert-butylurea compound 29\", \"compared to the Boc compound 29\").",
+   "note": "The paragraph calls 29 \"tert-butylurea compound 29\" here and \"the Boc compound 29\" two sentences later; the Experimental name for 29 is a carbamate (Boc) and 30 is the tert-butylurea, so the first of the two is an error in the paper. Flagged, not corrected. The authors' fold-changes against 29 are kept in the pair notes rather than in fold_change, because the recorded pairs are directed from 36.",
+   "pair_changes": [
+    {
+     "before": "36",
+     "after": "37",
+     "change_quote": "incorporation of cyclopropyl derived ketone moiety resulted in ... compounds 37",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "We embarked on incorporating these residues to evaluate their effect on the activity of 36",
+     "note": "Parent 36 is stated for the series, not in this sentence. Authors' own comparison: \"a 5-fold improvement in enzyme binding and 5- to 10-fold enhancement in cellular activity compared to tert-butylurea compound 29\". The Experimental name confirms 37's cap: \"1(S)-(cyclopropylcarbonyl)-2-methylpropyl\".",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.03",
+       "value_after": "0.011",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "0.1",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "36",
+     "after": "38",
+     "change_quote": "compounds 37 ... 38",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "We embarked on incorporating these residues to evaluate their effect on the activity of 36",
+     "note": "38 carries the same cyclopropyl ketone cap on a cyclohexyl side chain (\"1(S)-Cyclohexyl-2-cyclopropyl-2-oxoethyl\" in the Experimental Section), so it is a second member of the same capping change rather than a different one. The change_quote is the narrow span naming the two products; the describing clause is \"incorporation of cyclopropyl derived ketone moiety resulted in compounds 37 ... and 38\".",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.03",
+       "value_after": "0.011",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "0.18",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "36",
+     "after": "39",
+     "change_quote": "introduction of a tert-butylglycineurea P3 cap that was further modiﬁed with methylsulfonamide and thiophenesulfonamide ... resulted in compounds 39",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "We embarked on incorporating these residues to evaluate their effect on the activity of 36",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Two modifiers (methylsulfonamide, thiophenesulfonamide) against two compounds (39, 40), and the order is confirmed twice over: the next sentence names \"the thiophenesulfonamide derived compound 40\", and the Experimental Section gives 39 as \"[[methyl(methylsul-fonyl)amino]methyl]\" (methylsulfonamide) while 41-44, which share 40's cap, are all \"[[methyl(2-thienylsul-fonyl)amino]methyl]\" (thiophenesulfonamide).",
+     "note": "The \"respectively\" list is balanced and independently corroborated; see order_corroboration.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.03",
+       "value_after": "0.003",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "0.25",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "36",
+     "after": "40",
+     "change_quote": "introduction of a tert-butylglycineurea P3 cap that was further modiﬁed with methylsulfonamide and thiophenesulfonamide ... the thiophenesulfonamide derived compound 40",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "We embarked on incorporating these residues to evaluate their effect on the activity of 36",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Same list as the 39 pair; 40 is independently named as \"the thiophenesulfonamide derived compound 40\" in the following sentence, so this member does not in fact rest on order at all.",
+     "note": "The authors' own comparisons are to 29: \"a 25-fold improvement in potency compared to the Boc compound 29, and a cellular potency of EC90 = 0.07 µM, a 15-fold improvement in activity over 29\", and they mark the milestone \"This was the ﬁrst time in this series that we achieved a compound with EC90 e 0.1 µM\" -- where \"e\" is the packet's rendering of a less-than-or-equal sign, not a number.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.03",
+       "value_after": "0.002",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.6",
+       "value_after": "0.07",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep8",
+   "objective": {
+    "text": "Improve both the potency and the pharmacokinetics of these molecules.",
+    "quote": "In an effort to improve the potency and PK of these molecules, we studied the structure-activity relationship at the P1′ region"
+   },
+   "hypothesis": {
+    "text": "In the authors' earlier acyclic series, going from a primary to a secondary amide at P1′ had greatly improved PK, though in most cases at the cost of activity.",
+    "quote": "Our previous experience in the acyclic series had clearly de ... monstrated that the replacement of P1′ primary amide with secondary amides greatly improved PK proﬁles of the inhibitors. However, in most cases this change was accompanied with loss in activity",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The whole of Table 5 is directed from 40, which is corroborated structurally: the Experimental Section gives 41, 42, 43 and 44 the same P3 cap as 40 (\"[[methyl(2-thienylsulfonyl)amino]methyl]propyl\") and differing only in the amide N-substituent (N-ethyl, N-propyl, N-(cyclopropylmethyl), N-(2-propenyl)). This table reports EC50 rather than EC90, by the table's own footnote: \"(/) EC50 was used for comparison, since EC90 could not be determined for all compounds.\"",
+   "pair_changes": [
+    {
+     "before": "40",
+     "after": "41",
+     "change_quote": "incorporation of ethyl- and propylamide moieties ... at P1′ resulted in compounds 41",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "In an effort to improve the potency and PK of these molecules, we studied the structure-activity relationship at the P1′ region",
+     "decision_type": "property_optimization",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Two moieties (ethyl-, propylamide) against two compounds (41, 42); the Experimental Section settles it independently -- 41 is \"N-ethyl...acetamide\" and 42 is \"N-propyl...acetamide\".",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.002",
+       "value_after": "0.010",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "note": "Authors: \"These compounds were slightly less potent than the corresponding primary amide derivative 40.\""
+      },
+      {
+       "endpoint": "replicon cellular potency EC50",
+       "value_before": "0.020",
+       "value_after": "0.030",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "40",
+     "after": "42",
+     "change_quote": "incorporation of ethyl- and propylamide moieties ... at P1′ resulted in compounds 41 ... 42",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "In an effort to improve the potency and PK of these molecules, we studied the structure-activity relationship at the P1′ region",
+     "decision_type": "property_optimization",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "As for 41: the Experimental name for 42 is \"N-propyl...acetamide\", which fixes the order.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.002",
+       "value_after": "0.014",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "replicon cellular potency EC50",
+       "value_before": "0.020",
+       "value_after": "0.080",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "40",
+     "after": "43",
+     "change_quote": "introduction of cyco ... propylmethylamide as the P1′ group resulted in compound 43",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "In an effort to improve the potency and PK of these molecules, we studied the structure-activity relationship at the P1′ region",
+     "decision_type": "property_optimization",
+     "note": "The packet prints the group as \"cycopropylmethylamide\" (a missing l), broken across a line; quoted as printed. The Experimental name \"N-(Cyclopropylmethyl)\" confirms the intended reading.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.002",
+       "value_after": "0.021",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "note": "Authors: \"which was less active than the corresponding primary amide analogue 40\"."
+      },
+      {
+       "endpoint": "replicon cellular potency EC50",
+       "value_before": "0.020",
+       "value_after": "0.050",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "40",
+     "after": "44",
+     "change_quote": "the introduction of allyl amide at P1′ was well tolerated resulting ... in compound 44",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "In an effort to improve the potency and PK of these molecules, we studied the structure-activity relationship at the P1′ region",
+     "decision_type": "property_optimization",
+     "note": "44 is the compound this episode was looking for -- potency held and exposure recovered: \"The allylamide derivative 44 was equipotent to the corresponding primary amide compound 40 and demonstrated good oral plasma levels in rats (AUC = 1.26 µM·h).\" 40's own exposure was \"low (AUC = 0.07 µM·h), presumably because of poor absorption\".",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.002",
+       "value_after": "0.005",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors call 44 \"equipotent to the corresponding primary amide compound 40\"; the numbers are 0.002 -> 0.005."
+      },
+      {
+       "endpoint": "replicon cellular potency EC50",
+       "value_before": "0.020",
+       "value_after": "0.020",
+       "units": "µM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "rat oral plasma exposure AUC",
+       "value_before": "0.07",
+       "value_after": "1.26",
+       "units": "µM·h",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Rapid rat assay for 40; oral plasma levels for 44. The dose is not stated for either in the running text."
+      }
+     ]
+    },
+    {
+     "before": "42",
+     "after": "44",
+     "change_quote": "The improved activity of compound 44 compared to 42",
+     "mechanism_quote": "may result from the π-character of the double bond in the allyl group",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "In an effort to improve the potency and PK of these molecules, we studied the structure-activity relationship at the P1′ region",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "A comparison between two P1′ variants with a hedged mechanistic reading offered after the fact; the hedge (\"may result from\") is preserved, and the change_quote carries the word \"improved\" only because that is the only sentence that names both compounds.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.014",
+       "value_after": "0.005",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "replicon cellular potency EC50",
+       "value_before": "0.080",
+       "value_after": "0.020",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep9",
+   "objective": {
+    "text": "Establish the activities of a wide range of P3 caps in the allylamide series.",
+    "quote": "A wide range of P3 caps were selected and incorporated in these inhibitors to evaluate their activities"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "Three compounds in this table yield no pair and are recorded here instead of being forced into one: 48 (the 2-pyridylsulfonamide) has no named comparator and no primary-amide counterpart in Table 4; 50 is introduced with no parent (\"Introduction of dimethylsulfonylurea derived P3 capping resulted in compound 50\"), though it then serves as the stated comparator for 51; and 54 is said to perform well \"once again\" with no compound named. Their values are given in the paper and are recoverable later if a parent is ever established.",
+   "pair_changes": [
+    {
+     "before": "37",
+     "after": "45",
+     "change_quote": "The allylamide derivatives 45 and 46 ... the corresponding primary amide analogues 37 and 38",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "Since the P1′ allylamide group provided the combination with the best activity and acceptable PK, we further investigated the modiﬁcation of P3 capping residues in this series",
+     "decision_type": "property_optimization",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Two allylamides (45, 46) against two primary amides (37, 38) in the same order. Corroborated for this member by the Experimental Section: 45 and 37 carry the identical cap \"1(S)-(Cyclopropylcarbonyl)-2-methylpropyl\", and 45 adds \"N-(2-propenyl)\", so 45 IS the allylamide of 37.",
+     "note": "The change is at P1′ (primary amide to allylamide) while the P3 cap is held; the pair sits in this episode because that is the paragraph that makes it.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.011",
+       "value_after": "0.020",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.1",
+       "value_after": "0.48",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "note": "Authors: \"The cellular activities of these compounds were slightly worse than the corresponding primary amide analogues 37 and 38.\""
+      }
+     ]
+    },
+    {
+     "before": "38",
+     "after": "46",
+     "change_quote": "The allylamide derivatives 45 and 46 ... the corresponding primary amide analogues 37 and 38",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "Since the P1′ allylamide group provided the combination with the best activity and acceptable PK, we further investigated the modiﬁcation of P3 capping residues in this series",
+     "decision_type": "property_optimization",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Same balanced list, but THIS member rests on order alone: 46 has no Experimental Section entry, so there is no IUPAC name to confirm that it is the allylamide of 38 rather than of 37. The 45/37 member is confirmed, which is indirect support.",
+     "ambiguous": true,
+     "alternative": "If the list is not in register, 46 could be the allylamide of 37 and 45 that of 38.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.011",
+       "value_after": "0.006",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.18",
+       "value_after": "0.28",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "39",
+     "after": "47",
+     "change_quote": "the methylsulfonamide compound 47",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": true,
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "intent_pair_link_quote": "the introduction of allylamide in inhibitors that contained other modiﬁed P3 caps demonstrated improved Ki* as well as EC90",
+     "decision_type": "property_optimization",
+     "ambiguous": true,
+     "alternative": "The paper names no parent for 47; a reader could decline the pair altogether under rule 4e, or direct it from 40 (the thiophenesulfonamide primary amide) rather than from 39.",
+     "note": "39 is taken as the parent because the paper calls 39 the methylsulfonamide compound of the primary-amide series (Experimental: \"[[methyl(methylsulfonyl)amino]methyl]\") and 47 \"the methylsulfonamide compound\" of the allylamide series, and the sentence before it says the change being made is \"the introduction of allylamide in inhibitors that contained other modiﬁed P3 caps\". 47 has no Experimental entry, so the match is by prose descriptor only.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.003",
+       "value_after": "0.003",
+       "units": "µM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.25",
+       "value_after": "0.055",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      }
+     ]
+    },
+    {
+     "before": "40",
+     "after": "49",
+     "change_quote": "Synthesis of the cyclic sulfonamide derivative of inhibitor 40 resulted in compound 49",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "A wide range of P3 caps were selected and incorporated in these inhibitors to evaluate their activities",
+     "decision_type": "exploratory_sar",
+     "note": "Both sides named in one clause; the authors judge it directly (\"which was less potent than acyclic analogue 40\").",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.002",
+       "value_after": "0.007",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.07",
+       "value_after": "0.15",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      }
+     ]
+    },
+    {
+     "before": "50",
+     "after": "51",
+     "change_quote": "incorporation of pthalimide derived cap resulted ... in compound 51",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "intent_pair_link_quote": "The introduction of imide derived P3 caps had a profound effect on the cellular activity of the P1-P3 macrocyclic",
+     "decision_type": "exploratory_sar",
+     "note": "The paper prints \"pthalimide\" for phthalimide; quoted as printed, and confirmed by the Experimental name for 51, \"(1,3-Dihydro-1,3-dioxo-2H-isoindol-2-yl)methyl\". 50 is named as the comparator (\"which was less potent than 50\"), so the direction is the narrative's, not a design progression.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.014",
+       "value_after": "0.016",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.06",
+       "value_after": "0.1",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "source": "prose",
+       "objective_met_basis": "author_stated"
+      }
+     ]
+    },
+    {
+     "before": "40",
+     "after": "52",
+     "change_quote": "introduction of ... dimethylglutarimide derived P3 capping resulted in ... compound 52 ... compared to the primary amide analogue 40",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "intent_pair_link_quote": "The introduction of imide derived P3 caps had a profound effect on the cellular activity of the P1-P3 macrocyclic",
+     "decision_type": "property_optimization",
+     "note": "The authors make this comparison themselves (\"compared to the primary amide analogue 40\"), but 52 and 40 differ at BOTH P1′ (allylamide vs primary amide) and the P3 cap (dimethylglutarimide vs thiophenesulfonamide), which the Experimental names confirm; it is therefore a two-point comparison, not a matched pair, and is recorded as the authors drew it. 52 is the compound whose X-ray structure is reported (ep10).",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.002",
+       "value_after": "0.001",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "annotator_judgement"
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.07",
+       "value_after": "0.020",
+       "units": "µM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "source": "prose",
+       "objective_met_basis": "author_stated",
+       "note": "Authors: \"This resulted in a marked improvement in replicon cellular potency compared to the primary amide analogue 40.\""
+      },
+      {
+       "endpoint": "rat oral plasma exposure AUC",
+       "value_before": "0.07",
+       "value_after": "1.1",
+       "units": "µM·h",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "Authors: \"It also demonstrated good plasma levels in rats with AUC = 1.1 µM·h.\" 40's rapid-rat AUC was 0.07 µM·h."
+      }
+     ]
+    },
+    {
+     "before": "52",
+     "after": "55",
+     "change_quote": "The modiﬁcation of the dimethylglutarimide ... moiety to the corresponding dimethyl lactam derivative resulted in ... inhibitor 55",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "intent_pair_link_quote": "A wide range of P3 caps were selected and incorporated in these inhibitors to evaluate their activities",
+     "decision_type": "exploratory_sar",
+     "note": "52 is the dimethylglutarimide compound (Experimental: \"(4,4-Dimethyl-2,6-dioxo-1-piperidinyl)methyl\"), so \"the modiﬁcation of the dimethylglutarimide moiety ... resulted in inhibitor 55\" names both sides of the pair. 55 has no Experimental entry.",
+     "outcomes": [
+      {
+       "endpoint": "HCV NS3 protease enzyme binding Ki*",
+       "value_before": "0.001",
+       "value_after": "0.002",
+       "units": "µM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors: \"which had similar activity to 52\"."
+      },
+      {
+       "endpoint": "replicon cellular potency EC90",
+       "value_before": "0.020",
+       "value_after": "0.020",
+       "units": "µM",
+       "observed_direction": "unchanged",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "prose"
+      },
+      {
+       "endpoint": "rat oral plasma exposure AUC",
+       "value_before": "1.1",
+       "value_after": "1.5",
+       "units": "µM·h",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "source": "prose",
+       "note": "Authors: \"also demonstrated good plasma levels in rats with AUC = 1.5 µM·h\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_45083__ep10",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The X-ray structure shows the chain linking P1 and P3 filling the lipophilic region between the S1 and S3 pockets, the P3 imide tert-butyl group in S4, and the imide carbonyl hydrogen bonded to Cys-159, with the ketoamide reversibly trapping Ser-139.",
+    "quote": "it was clear that the aliphatic chain linking the P1 and P3 made excellent contact in the lypophilic region connecting the S1 and S3 pockets",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "A structural account of a compound that already existed; it relates no pair and proposes no compound. Recorded because it is the paper's own explanation of why 52 works, which a consumer of the pairs in ep9 will want attached to it.",
+   "note": "The packet prints \"lypophilic\" for lipophilic and \"Csy-159\" for Cys-159 in this paragraph (the Conclusions spell it \"Cys-159\"); both are quoted as printed where quoted. The authors also attribute specificity to the urea nitrogens -- \"The urea nitrogens donated two hydrogen bonds to Ala-157, thus improving potency and HCV speciﬁcity\" -- which is a structure-based claim about an existing compound, not a design intention."
+  }
+ ],
+ "paper_note": "Tables. NO table survived reconstruction in this packet: table_selection reports usable_original 0, usable_rebuilt 0, usable_shipped 0, and tables_original is empty. The three objects shipped as \"Table 1\", \"Table 2\" and \"Table 3\" are mis-captured running text from the two-column layout, not rows. This paper is nevertheless fully recoverable because the prose states Ki* and EC90/EC50 for nearly every compound, so every value here is sourced from the running text with source \"prose\" and no table_id -- which is why no pair is recorded with pair_source \"table\". Character damage. Two artifacts run through the whole packet. (i) Every \"=\" in a Ki* statement prints as \")\": \"Ki* ) 0.005 µM\" means \"Ki* = 0.005 µM\". The repair log shows the close_paren_to_equals rule firing and being gate-rejected at 11 offsets, so it is left in place; it damages no value, only the operator, and every quote here keeps it verbatim. (ii) Alpha prints as a capital R or lower-case r: \"interferon-R\", \"R-methylcyclohexylurea\", \"r,1,14-trioxo\". A third, narrower one: \"EC90 e 0.1 µM\" is a less-than-or-equal sign, not a letter or a number. The micro sign itself survives everywhere, so rule 9c-bis does not apply. Labels. compound_labels gives compound 1 as the combined entry \"1, SCH-503034\" AND compound_labels_mined separately gives the bare \"1\". I used the ChEMBL entry so the structure stays resolvable. Compound 2, the first P1-P3 macrocyclic inhibitor and the product of the two design decisions in ep1 and ep2, is NOT in compound_labels, which costs those two episodes their pairs. Compound 53 appears only in the Experimental Section NMR data and is never discussed; \"type 23\" and \"ketoamide 22\" are generic intermediates in Scheme 2. Two internal inconsistencies in the PAPER (not the packet) are flagged rather than reconciled: 27 is given Ki* 0.089 µM in Table 2's paragraph and 0.059 µM (which is 29's value) in the macrocyclization paragraph; and 29 is called \"tert-butylurea compound 29\" in one sentence and \"the Boc compound 29\" two sentences later, where the Experimental names make 29 the carbamate and 30 the tert-butylurea. Corroboration. The Experimental Section carries full IUPAC names for 22 of the 32 compounds, which settled every \"respectively\" list in the paper except one (46) -- ring sizes (pentadecin/hexadecine/heptadecin), the ethyl/propyl order for 41 and 42, the methyl- vs thiophene-sulfonamide order for 39 and 40, and the 45-is-the-allylamide-of-37 mapping. Where it was silent, the pair is flagged ambiguous."
+}

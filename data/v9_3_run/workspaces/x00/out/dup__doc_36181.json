@@ -1,0 +1,647 @@
+{
+  "paper": "doc_36181",
+  "paper_note": "Bioorg. Med. Chem. Lett. letter from Novartis Tsukuba, four pages: diazepinylbenzoic acid RXR antagonists, a follow-up to the same group's immediately preceding paper, ending with an oral anti-diabetic and anti-obesity result for the cyano derivative 16f in KK-Ay mice. 5 episodes, 11 pairs. THIS IS THE ONLY ONE OF MY SIX PACKETS WHOSE TABLES SURVIVED: table_selection reports usable_original 2, usable_rebuilt 2, usable_shipped 2, and both Table 1 and Table 2 arrived with their compound, substituent and both IC50 columns intact. Every pair here rests on them, and the difference it makes is stark - this is a far shorter paper than doc_57816 with a quarter of the compounds, yet it yields more table-evidenced pairs. The tables do come interleaved with the opposite column of running prose (data rows alternate with sentence fragments, and Figure 2's axis labels are spliced into Table 1's later rows), but the compound rows themselves are clean and unambiguous. THE PACKET'S ONE SERIOUS DEFECT IS LABEL COVERAGE. compound_labels holds 31 entries - 6a-e, 7a-f, 8a-g, 9a-b, 15a-e, 16a-f - and OMITS THE ENTIRE 13 SERIES, which is thirteen compounds (13a to 13m) with complete IC50 data in the reconstructed Table 1 and which the paper names in both its SAR generalisation and its conclusion. The packet's own repair layer flags why: three fused_label_range entries sit on 'derivatives 13', 'analogues 15' and 'derivatives 16', i.e. the label miner fused the series number into the preceding word, and for the 13 series it never recovered. 13h (0.64 / 0.34 uM) and 13k (0.55 / 0.29 uM) are among the most active compounds in the paper. Also absent: 1, 2, 3 and 4, which cost ep0 its parent, and 12, 14, 21 and 26 (intermediates, so no loss). OTHER FLAGS, all checked: the four lM_to_microM repairs in the log are correct and necessary - the PDF prints the micro sign as a lowercase l, so every 'lM' really is uM, and the repair makes Tables 1 and 2 readable. The two endash_as_e flags (offsets 5832, 5942) are the SAME FALSE POSITIVE I found on doc_83976 and doc_129493, firing on the compound-label suffixes '15e' and '16e' where the next token is a number; three packets of six, same error. The two ctrl_byte_unresolved flags sit in the Scheme 1 and Scheme 2 reagent lines and touch no data. CONVENTIONS: both endpoints are antagonist IC50 values, so desired_direction is decrease throughout; the two columns are antagonism of LG100268 and of 9-cis-retinoic acid respectively, recorded as separate endpoints rather than averaged. objective_met carries basis author_stated because this paper pronounces on each comparison as a class ('gave the same result', 'generally decrease the antagonistic activity'). Where a table cell is an em dash (15c and 9b on the 9-cis-retinoic acid column) the endpoint is recorded with a null value, observed_direction unchanged and objective_met null rather than dropped.",
+  "episodes": [
+    {
+      "episode_id": "doc_36181__ep0",
+      "objective": {
+        "text": "Modify the acid scaffold of the series reported in the group's preceding paper further, and take a member of it into a diabetic/obese animal model.",
+        "quote": "We herein describe a further modiﬁcation of the diazepi-\nnylbenzoic acid structure and results of in vivo study in\nKK-Ay mice."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "pair_changes": [],
+      "no_change_reason": "The programme-level episode, and it directs no pair because its parent is unreachable. The starting point is the previous paper's antagonist - 'In the preceding paper,6 we reported the synthesis, SAR,\nand pharmacokinetic study of the RXR antagonists 2\nbased on the diazepinylbenzoic acid scaﬀold 1 (Fig. 1).7,8' - and COMPOUNDS 1, 2, 3 AND 4 ARE ALL ABSENT FROM compound_labels, so neither the scaffold 1 nor the prior antagonist 2 can be a pair side. The campaign's own conclusion is recorded instead as the thing this episode established: 'A functional group on the diazepinyl ring\nof the antagonists synthesized (6–9, 13, and 15–16)\nwas found to eﬀect on the RXR antagonistic activity.' Note that the conclusion's compound list names the 13 series, which is also absent from compound_labels - see paper_note; that is the largest single gap on this packet."
+    },
+    {
+      "episode_id": "doc_36181__ep1",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "Across this scaffold the electronic character of the substituent on the ring drives antagonistic potency: electron-withdrawing substituents gave higher activity than electron-donating ones, and the authors tested that on matched pairs differing only in the oxidation state of the linking sulfur.",
+        "quote": "In general, the diazepinyl-\nbenzoic acid analogues possessing an electron-with-\ndrawing group (7, 8, 15, and 16) showed a higher\nantagonistic activity than the ones having an electron-\ndonating group (6, 9, and 13). ... The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "hypothesis_role": "post_hoc_explanation",
+      "ambiguous": true,
+      "alternative": "The electronic generalisation is drawn from the completed table, so a second reader could record no objective and no hypothesis here at all and treat the five pairs as comparisons with no stated design intention (rule 10b's fourth case).",
+      "note": "intent_class is author_interpretation: the electron-withdrawing/electron-donating statement is a conclusion read off Tables 1 and 2, not an intention the authors attribute to any modification. FIVE PAIRS, TWO BASES, which is rule 4e's cumulative clause working exactly as intended - the authors name two pairs with 'e.g.' and Table 1's R1 column supplies the other three matched substituents (Me, 4-CF3O-phenyl, 4-Cl-benzyl). 7b (n-Pr) has no counterpart in the 6 series and is not paired. All five pairs improve on both endpoints, which is what the authors' 'gave the same result' asserts. THE SERIES-LEVEL CLAIM ITSELF CANNOT BE PAIRED: 'In general, the diazepinyl-\nbenzoic acid analogues possessing an electron-with-\ndrawing group (7, 8, 15, and 16) showed a higher\nantagonistic activity than the ones having an electron-\ndonating group (6, 9, and 13).' sets four series against three, and two of those three (9 with two members, and 13 with thirteen) are either unmatched or unlabelled, so no directed pair follows from it.",
+      "pair_changes": [
+        {
+          "before": "6b",
+          "after": "7c",
+          "change_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "1.6",
+              "value_after": "0.36",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "LGa IC50 (μM)",
+              "note": "'gave the same result', i.e. confirmed that the electron-withdrawing analogues are the more active; the authors pronounce on the comparison as a class, not on this row."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.72",
+              "value_after": "0.17",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "intent_pair_link_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "One of the two pairs the authors name outright ('e.g., 6b vs 7c or 6e vs 7f'), which is why pair_basis is explicit."
+        },
+        {
+          "before": "6e",
+          "after": "7f",
+          "change_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "4.9",
+              "value_after": "1.4",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "LGa IC50 (μM)",
+              "note": "'gave the same result', i.e. confirmed that the electron-withdrawing analogues are the more active; the authors pronounce on the comparison as a class, not on this row."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "5.5",
+              "value_after": "0.78",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "intent_pair_link_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "One of the two pairs the authors name outright ('e.g., 6b vs 7c or 6e vs 7f'), which is why pair_basis is explicit."
+        },
+        {
+          "before": "6a",
+          "after": "7a",
+          "change_quote": "Table 1, rows 6a and 7a: the same R1 substituent (Me) on the sulfide series 6 and on the sulfone series 7.",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "paragraph_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "3.0",
+              "value_after": "1.7",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "LGa IC50 (μM)",
+              "note": "'gave the same result', i.e. confirmed that the electron-withdrawing analogues are the more active; the authors pronounce on the comparison as a class, not on this row."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "2.0",
+              "value_after": "1.4",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "intent_pair_link_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "Admitted by rule 4e's third row rather than named in prose: the authors state the comparison CLASS ('sulfides and sulfones bearing a same substituent') and flag their two examples with 'e.g.', and Table 1's R1 column gives an unambiguous matched mapping between the two series. R1 = Me here. direction_basis is undirected_comparison: Scheme 1 does make the sulfone from the sulfide by m-CPBA oxidation, but that is a SYNTHETIC precursor relationship, which the contract explicitly forbids reading as design direction.",
+          "table_ref": "Table 1, rows for 6a and 7a"
+        },
+        {
+          "before": "6c",
+          "after": "7d",
+          "change_quote": "Table 1, rows 6c and 7d: the same R1 substituent (4-CF3O–Phenyl) on the sulfide series 6 and on the sulfone series 7.",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "paragraph_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "1.0",
+              "value_after": "0.24",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "LGa IC50 (μM)",
+              "note": "'gave the same result', i.e. confirmed that the electron-withdrawing analogues are the more active; the authors pronounce on the comparison as a class, not on this row."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.39",
+              "value_after": "0.13",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "intent_pair_link_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "Admitted by rule 4e's third row rather than named in prose: the authors state the comparison CLASS ('sulfides and sulfones bearing a same substituent') and flag their two examples with 'e.g.', and Table 1's R1 column gives an unambiguous matched mapping between the two series. R1 = 4-CF3O–Phenyl here. direction_basis is undirected_comparison: Scheme 1 does make the sulfone from the sulfide by m-CPBA oxidation, but that is a SYNTHETIC precursor relationship, which the contract explicitly forbids reading as design direction.",
+          "table_ref": "Table 1, rows for 6c and 7d"
+        },
+        {
+          "before": "6d",
+          "after": "7e",
+          "change_quote": "Table 1, rows 6d and 7e: the same R1 substituent (4-Cl–Benzyl) on the sulfide series 6 and on the sulfone series 7.",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "paragraph_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "1.6",
+              "value_after": "0.95",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "LGa IC50 (μM)",
+              "note": "'gave the same result', i.e. confirmed that the electron-withdrawing analogues are the more active; the authors pronounce on the comparison as a class, not on this row."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.67",
+              "value_after": "0.42",
+              "units": "μM (IC50)",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "intent_pair_link_quote": "The comparison between\nsulﬁdes and sulfones bearing a same substituent (e.g., 6b\nvs 7c or 6e vs 7f) gave the same result.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "Admitted by rule 4e's third row rather than named in prose: the authors state the comparison CLASS ('sulfides and sulfones bearing a same substituent') and flag their two examples with 'e.g.', and Table 1's R1 column gives an unambiguous matched mapping between the two series. R1 = 4-Cl–Benzyl here. direction_basis is undirected_comparison: Scheme 1 does make the sulfone from the sulfide by m-CPBA oxidation, but that is a SYNTHETIC precursor relationship, which the contract explicitly forbids reading as design direction.",
+          "table_ref": "Table 1, rows for 6d and 7e"
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_36181__ep2",
+      "objective": {
+        "text": "Find out what introducing a fluorine onto the phenyl group does to antagonistic activity, in the two most active series.",
+        "quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "note": "The cleanest episode on this packet, and the only one in my six papers where a stated objective, an intact table and a corroborated position assignment all line up. Six matched pairs come out of Table 2's R4 and X, Y columns, three in each series. 16c (n-Pr, H, H) has no fluorinated counterpart and is not paired. Two residual cautions, both recorded on the pairs themselves: (1) which of Table 2's X and Y columns is the 2- and which the 3-position is nowhere stated in the packet - the structures are in a figure that did not arrive - and is settled here by the authors' '(15d and 16f)' order list plus a numerical consistency check; (2) 15c's 9-cis-retinoic acid IC50 is printed as an em dash, so that endpoint carries no direction.",
+      "pair_changes": [
+        {
+          "before": "15a",
+          "after": "15c",
+          "change_quote": "Table 2, rows 15a and 15c: a fluorine is introduced on the phenyl group at 2-fluorine (the X position), with R4 = Me unchanged (X, Y goes from H, H to F, H).",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "1.1",
+              "value_after": "4.6",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "LGa IC50 (μM)",
+              "note": "'Both 2- and 3-fluorine substitutions were found to generally decrease the antagonistic activity to some extent' - the authors judge the whole set, so objective_met follows their verdict."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.89",
+              "value_after": null,
+              "units": "μM (IC50)",
+              "observed_direction": "unchanged",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "9-RAb IC50 (μM)",
+              "note": "One side of this endpoint is printed as an em dash in the table (not determined), so no direction can be read; observed_direction is recorded as unchanged with objective_met null rather than guessed."
+            }
+          ],
+          "table_ref": "Table 2, rows for 15a and 15c",
+          "intent_pair_link_quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "order_corroboration": "The 2-fluorine reading of X = F follows by elimination once 15d and 16f fix H, F as the 3-fluorine - see the corroboration on the H, F pairs in this episode - and it is confirmed numerically: these X = F pairs lose more activity than the H, F ones in both series, matching 'the 3-fluorination was more tolerable than the 2-fluorination'.",
+          "note": "The parent is the non-fluorinated member of the same series with the same R4, which the authors' own phrase 'fluorine INTRODUCTION to the phenyl group' establishes as the direction; Table 2's intact R4 and X, Y columns supply the mapping, hence pair_basis systematic."
+        },
+        {
+          "before": "15a",
+          "after": "15d",
+          "change_quote": "Table 2, rows 15a and 15d: a fluorine is introduced on the phenyl group at 3-fluorine (the Y position), with R4 = Me unchanged (X, Y goes from H, H to H, F).",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "1.1",
+              "value_after": "1.7",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "LGa IC50 (μM)",
+              "note": "'Both 2- and 3-fluorine substitutions were found to generally decrease the antagonistic activity to some extent' - the authors judge the whole set, so objective_met follows their verdict."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.89",
+              "value_after": "1.1",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "table_ref": "Table 2, rows for 15a and 15d",
+          "intent_pair_link_quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "The 2-F/3-F reading of Table 2's X and Y columns rests on 'Both 2- and 3-ﬂuo-\nrine substitutions were found to generally decrease the\nantagonistic activity to some extent, however the 3-ﬂuo-\nrination was more tolerable than the 2-ﬂuorination in\nboth cases of the acetyl and cyano derivatives (15d\nand 16f).', which maps two descriptors onto two compounds by order - acetyl to 15d and cyano to 16f - and that part is corroborated outright by the series definitions in the same paragraph ('acetyl 15 and cyano 16 derivatives'). Both 15d and 16f carry X, Y = H, F, so H, F is the 3-fluorine. THE ASSIGNMENT IS ALSO CORROBORATED NUMERICALLY: on this reading 3-F costs 1.5-fold (15a 1.1 to 15d 1.7) and 2-F costs 4.2-fold (15a 1.1 to 15c 4.6), which is exactly the authors' claim that 3-fluorination is 'more tolerable'; the opposite assignment would invert it.",
+          "note": "The parent is the non-fluorinated member of the same series with the same R4, which the authors' own phrase 'fluorine INTRODUCTION to the phenyl group' establishes as the direction; Table 2's intact R4 and X, Y columns supply the mapping, hence pair_basis systematic."
+        },
+        {
+          "before": "15b",
+          "after": "15e",
+          "change_quote": "Table 2, rows 15b and 15e: a fluorine is introduced on the phenyl group at 2-fluorine (the X position), with R4 = Et unchanged (X, Y goes from H, H to F, H).",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "0.97",
+              "value_after": "3.3",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "LGa IC50 (μM)",
+              "note": "'Both 2- and 3-fluorine substitutions were found to generally decrease the antagonistic activity to some extent' - the authors judge the whole set, so objective_met follows their verdict."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.79",
+              "value_after": "3.0",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "table_ref": "Table 2, rows for 15b and 15e",
+          "intent_pair_link_quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "order_corroboration": "The 2-fluorine reading of X = F follows by elimination once 15d and 16f fix H, F as the 3-fluorine - see the corroboration on the H, F pairs in this episode - and it is confirmed numerically: these X = F pairs lose more activity than the H, F ones in both series, matching 'the 3-fluorination was more tolerable than the 2-fluorination'.",
+          "note": "The parent is the non-fluorinated member of the same series with the same R4, which the authors' own phrase 'fluorine INTRODUCTION to the phenyl group' establishes as the direction; Table 2's intact R4 and X, Y columns supply the mapping, hence pair_basis systematic."
+        },
+        {
+          "before": "16a",
+          "after": "16d",
+          "change_quote": "Table 2, rows 16a and 16d: a fluorine is introduced on the phenyl group at 3-fluorine (the Y position), with R4 = Me unchanged (X, Y goes from H, H to H, F).",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "0.82",
+              "value_after": "1.2",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "LGa IC50 (μM)",
+              "note": "'Both 2- and 3-fluorine substitutions were found to generally decrease the antagonistic activity to some extent' - the authors judge the whole set, so objective_met follows their verdict."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.43",
+              "value_after": "0.52",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "table_ref": "Table 2, rows for 16a and 16d",
+          "intent_pair_link_quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "The 2-F/3-F reading of Table 2's X and Y columns rests on 'Both 2- and 3-ﬂuo-\nrine substitutions were found to generally decrease the\nantagonistic activity to some extent, however the 3-ﬂuo-\nrination was more tolerable than the 2-ﬂuorination in\nboth cases of the acetyl and cyano derivatives (15d\nand 16f).', which maps two descriptors onto two compounds by order - acetyl to 15d and cyano to 16f - and that part is corroborated outright by the series definitions in the same paragraph ('acetyl 15 and cyano 16 derivatives'). Both 15d and 16f carry X, Y = H, F, so H, F is the 3-fluorine. THE ASSIGNMENT IS ALSO CORROBORATED NUMERICALLY: on this reading 3-F costs 1.5-fold (15a 1.1 to 15d 1.7) and 2-F costs 4.2-fold (15a 1.1 to 15c 4.6), which is exactly the authors' claim that 3-fluorination is 'more tolerable'; the opposite assignment would invert it.",
+          "note": "The parent is the non-fluorinated member of the same series with the same R4, which the authors' own phrase 'fluorine INTRODUCTION to the phenyl group' establishes as the direction; Table 2's intact R4 and X, Y columns supply the mapping, hence pair_basis systematic."
+        },
+        {
+          "before": "16b",
+          "after": "16e",
+          "change_quote": "Table 2, rows 16b and 16e: a fluorine is introduced on the phenyl group at 2-fluorine (the X position), with R4 = Et unchanged (X, Y goes from H, H to F, H).",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "0.48",
+              "value_after": "1.1",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "LGa IC50 (μM)",
+              "note": "'Both 2- and 3-fluorine substitutions were found to generally decrease the antagonistic activity to some extent' - the authors judge the whole set, so objective_met follows their verdict."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.32",
+              "value_after": "0.53",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "table_ref": "Table 2, rows for 16b and 16e",
+          "intent_pair_link_quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "order_corroboration": "The 2-fluorine reading of X = F follows by elimination once 15d and 16f fix H, F as the 3-fluorine - see the corroboration on the H, F pairs in this episode - and it is confirmed numerically: these X = F pairs lose more activity than the H, F ones in both series, matching 'the 3-fluorination was more tolerable than the 2-fluorination'.",
+          "note": "The parent is the non-fluorinated member of the same series with the same R4, which the authors' own phrase 'fluorine INTRODUCTION to the phenyl group' establishes as the direction; Table 2's intact R4 and X, Y columns supply the mapping, hence pair_basis systematic."
+        },
+        {
+          "before": "16b",
+          "after": "16f",
+          "change_quote": "Table 2, rows 16b and 16f: a fluorine is introduced on the phenyl group at 3-fluorine (the Y position), with R4 = Et unchanged (X, Y goes from H, H to H, F).",
+          "pair_evidence": "table_row",
+          "pair_source": "table",
+          "pair_basis": "systematic",
+          "intent_pair_link": "series_context",
+          "before_inferred": false,
+          "outcomes": [
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs LG100268",
+              "value_before": "0.48",
+              "value_after": "0.77",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "LGa IC50 (μM)",
+              "note": "'Both 2- and 3-fluorine substitutions were found to generally decrease the antagonistic activity to some extent' - the authors judge the whole set, so objective_met follows their verdict."
+            },
+            {
+              "endpoint": "RXRa homodimer transactivation antagonism vs 9-cis-retinoic acid",
+              "value_before": "0.32",
+              "value_after": "0.50",
+              "units": "μM (IC50)",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": false,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 2",
+              "column": "9-RAb IC50 (μM)"
+            }
+          ],
+          "table_ref": "Table 2, rows for 16b and 16f",
+          "intent_pair_link_quote": "The eﬀect of ﬂuo-\nrine introduction to the phenyl group was examined for\nacetyl 15 and cyano 16 derivatives.",
+          "decision_type": "exploratory_sar",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "The 2-F/3-F reading of Table 2's X and Y columns rests on 'Both 2- and 3-ﬂuo-\nrine substitutions were found to generally decrease the\nantagonistic activity to some extent, however the 3-ﬂuo-\nrination was more tolerable than the 2-ﬂuorination in\nboth cases of the acetyl and cyano derivatives (15d\nand 16f).', which maps two descriptors onto two compounds by order - acetyl to 15d and cyano to 16f - and that part is corroborated outright by the series definitions in the same paragraph ('acetyl 15 and cyano 16 derivatives'). Both 15d and 16f carry X, Y = H, F, so H, F is the 3-fluorine. THE ASSIGNMENT IS ALSO CORROBORATED NUMERICALLY: on this reading 3-F costs 1.5-fold (15a 1.1 to 15d 1.7) and 2-F costs 4.2-fold (15a 1.1 to 15c 4.6), which is exactly the authors' claim that 3-fluorination is 'more tolerable'; the opposite assignment would invert it.",
+          "note": "The parent is the non-fluorinated member of the same series with the same R4, which the authors' own phrase 'fluorine INTRODUCTION to the phenyl group' establishes as the direction; Table 2's intact R4 and X, Y columns supply the mapping, hence pair_basis systematic."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_36181__ep3",
+      "objective": {
+        "text": "Show that a member of the series works in vivo in a diet-induced obese and diabetic animal model, given orally.",
+        "quote": "We herein describe a further modiﬁcation of the diazepi-\nnylbenzoic acid structure and results of in vivo study in\nKK-Ay mice."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "pair_changes": [],
+      "no_change_reason": "A single-compound in vivo experiment, so there is nothing to direct - rule 10b's 'an experimental result with no associated decision'. 'Ameliorative eﬀects of 16f on KK-Ay mice fed a high-fat\ndiet were investigated. Male 8-week-old KK-Ay mice\nprefed a high-fat diet (32% saﬄower oil) for 9 days were\ntreated with 16f (0.01 and 0.03%) as a food admixture\nfor 14 days. Treatment with 16f resulted in a decrease\nin body weight gain. Total food intake was not signiﬁ-\ncantly changed in the treated groups. Plasma glucose\nand insulin concentrations were decreased following\ntreatment with the compound as shown in Figure 2.' The result: 'The cyano derivative (16f) was evaluated as food admix-\nture in the KK-Ay mice model. The compound was\nfound to decrease a body weight gain without changing\nfood intake and also decrease both glucose and insulin\nlevels, demonstrating its potential for anti-diabetic and\nanti-obesity agent.' WHY 16F WAS THE COMPOUND CHOSEN IS NOWHERE STATED, and it is not the most potent member of its own series - Table 2 gives 16b at 0.48 and 0.32 uM against 16f's 0.77 and 0.50 - so the selection was made on something the paper does not report, most likely the pharmacokinetics of the preceding paper. No hypothesis is recorded for that reason. The figure carrying the dose-response data (Figure 2) is not in the packet, so the only quantities available are the two dietary concentrations, 0.01% and 0.03% as a food admixture over 14 days, and the directions the prose states."
+    },
+    {
+      "episode_id": "doc_36181__ep4",
+      "objective": {
+        "text": "Make the series accessible from a small number of common intermediates, and at a scale that supports animal work.",
+        "quote": "A series of diazepinylbenzoic acid derivatives were de-\nsigned and synthesized by employing the versatile inter-\nmediates 4 and 12. ... A simple preparation method of 2- or\n3-ﬂuoroterephthalic acid half ester was also developed.\nThe method can be utilized for a hundred gram scale"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "synthetic_feasibility",
+      "pair_changes": [],
+      "no_change_reason": "A route decision, not a design decision, which is why decision_type is synthetic_feasibility and no pair is directed: the compounds it concerns (4, 12, 14, 21 and 26) are intermediates, none of them is in compound_labels, and none is tested. Recorded because the authors state it as a deliberate objective twice - the intermediates are described up front as able 'to deliver a variety of diazepinylbenzoic acid analogues' and the conclusion claims a hundred-gram-scale preparation - and because it is the kind of decision the contract's synthetic_feasibility value exists for. It also matters to the reading of ep1: Scheme 1 makes the sulfones from the sulfides by m-CPBA oxidation, which is a synthetic relationship and NOT evidence of design direction."
+    }
+  ]
+}

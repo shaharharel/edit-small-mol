@@ -1,0 +1,28 @@
+{
+ "first_attempt_passed": false,
+ "first_attempt_errors": [
+  "episode 5 pair 2: pair_evidence=prose_names_pair but change_quote names neither '29' nor '32' (rule 2).",
+  "episode 7 pair 2: pair_evidence=prose_names_pair but change_quote names neither '36' nor '39' (rule 2).",
+  "episode 7 pair 3: pair_evidence=prose_names_pair but change_quote names neither '36' nor '40' (rule 2)."
+ ],
+ "n_attempts": 2,
+ "contract_questions": [
+  "All three first-attempt errors came from the same self-inflicted conflict between rule 9 and rule 2. Rule 9 says keep outcome language ('no IC50 figures') out of change_quote; in this paper the compound number is ALWAYS followed immediately by its Ki* in parentheses -- 'resulted in compound 32 (Ki* ) 0.037 uM ...)' -- so trimming the outcome also trims the label, and the quote then names neither side. I fixed it by adding a second span that reaches just far enough to include the number (or, for 40, by quoting the later sentence that names it with its substituent). A line in rule 2 or rule 9 saying 'include the label even when the clause that carries it also carries a value; the ban is on the value reaching the reasoning levels' would have saved both round trips, and this construction is not rare -- it is how most SAR prose is written.",
+  "parent_basis forces one answer where this paper has two: for the Table 4 pairs the stated DESIGN parent is 36 ('to evaluate their effect on the activity of 36') while every fold-change the same paragraph prints is against 29. I recorded the design parent (which is what rule 9b asks for), directed the pairs from it, flagged the episode ambiguous, and put the authors' own 29-referenced fold-changes in the pair notes rather than in fold_change -- because fold_change is defined as carrying 'its reference compound', and a fold-change against a compound that is not either side of the pair would be read as if it were. It would be worth saying explicitly where a comparator-referenced fold-change belongs.",
+  "Same pair_basis gap I reported on my other papers: 'explicit' requires one sentence naming both compounds, and this paper repeatedly names the product only, the parent being the paragraph's stated series reference. I used stated_series for those (29->32, 36->37/38/39/40, 39->47, 25->26) and said so in each pair note."
+ ],
+ "packet_defects": [
+  "NO table survived: table_selection reports usable_original 0, usable_rebuilt 0, usable_shipped 0, and tables_original is EMPTY for this packet. The three objects shipped as Table 1, Table 2 and Table 3 are mis-captured two-column running text. This paper happens to survive it because the prose states Ki* and EC90/EC50 for nearly every compound, so all 28 pairs kept their values -- but every one is sourced 'prose' with no table_id or column, and a reader checking provenance has nothing to check against. On a paper that put its numbers only in the tables, the same defect would have cost everything.",
+  "Every '=' in a Ki* statement prints as ')': 'Ki* ) 0.005 uM'. The repair log shows close_paren_to_equals firing and being gate-rejected at eleven offsets, so it is left in place. It damages the operator, not the value, so no value was lost -- but it makes quotes read as unbalanced parentheses and a human extractor may well 'fix' it, which rule 5 forbids.",
+  "Alpha prints as a capital R or lower-case r throughout ('interferon-R', 'R-methylcyclohexylurea', 'r,1,14-trioxo'). Combined with the ')' for '=', the SAR sentences in this packet are the most heavily damaged of my six and are the ones a paid extractor is most likely to retype rather than copy.",
+  "One '<=' prints as the letter e: 'a compound with EC90 e 0.1 uM', which the checker's packet-level warning caught. It is a bound, not a value, and is noted rather than recorded.",
+  "Label duplication: compound 1 is supplied BOTH as the combined ChEMBL entry '1, SCH-503034' and, separately, as the bare mined label '1'. The packet therefore offers the same compound twice at two provenance levels with no guidance on which to prefer; I used the ChEMBL entry so the structure stays resolvable, but twenty extractors will split on this.",
+  "Compound 2, the first P1-P3 macrocyclic inhibitor, is not in compound_labels. It is the product of the two fully reasoned decisions in ep1 (ring size chosen by modelling) and ep2 (straight-chain P3 for ease of synthesis), so both episodes are pair-free purely because of the label set."
+ ],
+ "paper_defects_not_packet": [
+  "Compound 27 is given Ki* 0.089 uM in the Table 2 paragraph and Ki* 0.059 uM -- which is 29's value -- in the 'Effect of Macrocyclization' paragraph. The ~5-fold claim made there is consistent only with 0.059. Recorded with the printed label, value_suspect true, and ambiguous true naming 29 as the alternative.",
+  "Compound 29 is called 'tert-butylurea compound 29' in one sentence and 'the Boc compound 29' two sentences later; the Experimental Section names make 29 the carbamate and 30 the tert-butylurea, so the first is an error in the paper.",
+  "Compound 32 is said to have 'a binding activity similar to 39', a compound not introduced until two tables later."
+ ],
+ "time_minutes": 74
+}

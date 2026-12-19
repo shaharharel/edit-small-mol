@@ -1,0 +1,984 @@
+{
+ "paper": "doc_118858",
+ "paper_note": "The cleanest of my six packets and the one where the contract fits the paper best: a stated metabolic liability at a named position, a series built to remove it, a second head group used to check the finding, a modelling study to explain a side effect of it, and an explicit triage. Two things in it are worth a reviewer's attention. First, two recorded pairs are METABOLIC rather than designed - 1a to 2a and 1b to 2b are N-dealkylations performed by the animal, not the chemist - and relationship_type has no value for that, so they are recorded as sar_comparison with a note; they are kept because the metabolite's weakness is the evidence the whole paper rests on, and because 2a also ends up as a synthesised comparator in Table 1. Second, the structures live in the figures, so what each suffix letter means is only partly recoverable from the text: 2b (R = Me) and 2c (R = H) are stated, 1a's and 2d's C4 substituents are given in the Conclusions, and 5a's amine is never stated at all, which is why the 5a-to-5b pair carries an ambiguous flag. The paper contains one garbled sentence, 'elected to advance compounds 2b, 2d, 3, 5b, and 6 were further for in vivo PK profiling', quoted as printed. Of the eleven compounds, every one is in compound_labels, and the two mined labels (1a, 2d) are the two with BMS code names, which the packet stores as '1a; BMS-741672' and '2d; BMS-753426'.",
+ "episodes": [
+  {
+   "episode_id": "doc_118858__ep0",
+   "objective": {
+    "text": "Find a CCR2 antagonist of comparable potency that is not consumed in vivo by N-dealkylation of its exocyclic amine, the liability that dominated the previous clinical candidate's metabolism.",
+    "quote": "With the goal of ﬁnding a potent CCR2 antagonist with improved in vivo metabolic stability, we began by varying the N-alkylamine group (Table 1, compounds 1a−2d). ... Our eﬀorts to improve the in vivo metabolic stability of clinical candidate BMS-741672 (1a), a tertiary amine subject to N-demethylation, led to the SAR study of 2−6 described herein."
+   },
+   "hypothesis": {
+    "text": "The problem sits at one position: in the monkey the previous candidate is N-demethylated, and the resulting metabolite is both abundant in circulation and much weaker, so changing what is carried on that nitrogen should be able to remove the liability without giving up CCR2 potency.",
+    "quote": "In a pharmacokinetic study of 1a in cynomolgus monkeys, we found high levels of the N-demethylated metabolite 2a in the blood circulation. Indeed, the total AUC0−24h exposure of 2a was 1.4-fold higher than that of the ... parent 1a (Figure 1, equiv 1).17 Unfortunately, the functional inhibition activity of 2a was ∼20× weaker than its parent 1a (vide infra).",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary the substituent on the exocyclic amine across the series and measure CCR2 binding, CCR5 binding, chemotaxis and passive permeability on the whole set before taking anything into animals.",
+    "quote": "With the goal of ﬁnding a potent CCR2 antagonist with improved in vivo metabolic stability, we began by varying the N-alkylamine group (Table 1, compounds 1a−2d).",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "A textbook metabolism-driven optimisation and the clearest-stated reasoning of the six papers in this assignment: the objective names the property, the hypothesis names the position and the evidence for it, and the strategy names the experiment. Two of the pairs recorded here are metabolic rather than designed (1a to 2a, 1b to 2b) and are kept because they ARE the evidence: the metabolite was synthesised, tested and found weak. No constraint is recorded even though the paper plainly held CCR2 potency fixed - it never says so, and rule 1c forbids turning the measured retention of potency into a stated requirement.",
+   "no_change_reason": "The letters in this series denote the amine substituent, but the structures are only in the figures. 2b (R = Me) and 2c (R = H) are identified in the prose and 1a's and 2d's substituents in the Conclusions; 1b is named as the N,N-dimethyl compound and 2a as the N-demethylated metabolite. 5a's amine is never stated, which costs the 2a-to-5a and 1a-to-5a comparisons in ep1.",
+   "pair_changes": [
+    {
+     "before": "1a",
+     "after": "2a",
+     "change_quote": "In a pharmacokinetic study of 1a in cynomolgus monkeys, we found high levels of the N-demethylated metabolite 2a in the blood circulation. Indeed, the total AUC0−24h exposure of 2a was 1.4-fold higher than that of the ... parent 1a (Figure 1, equiv 1).17 Unfortunately, the functional inhibition activity of 2a was ∼20× weaker than its parent 1a (vide infra).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In a pharmacokinetic study of 1a in cynomolgus monkeys, we found high levels of the N-demethylated metabolite 2a in the blood circulation. Indeed, the total AUC0−24h exposure of 2a was 1.4-fold higher than that of the",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "1.1 ± 0.7 (n = 18)",
+       "value_after": "15 ± 7.2 (n = 6)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "780 ± 92 (n = 4)",
+       "value_after": "4959 ± 2258 (n = 3)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.7",
+       "value_after": "20",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "443",
+       "value_after": "208",
+       "units": "nm/s",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "note": "This pair was not designed by anyone: 2a is the N-demethylated METABOLITE of 1a, made in the monkey and then synthesised for testing, and the paper calls 1a 'the parent'. It is the problem the paper sets out to solve rather than an attempt to solve it, and its outcomes are what make the demethylation a liability: a 9- to 25-fold loss of CCR2 activity at an exposure 1.4-fold higher than the parent's. relationship_type is recorded as sar_comparison because the vocabulary has no value for a metabolite relationship."
+    },
+    {
+     "before": "1b",
+     "after": "2b",
+     "change_quote": "The propensity for this demethylation was conﬁrmed in a similar study with N,N-dimethyl 1b (Figure 1, equiv 2), and the percent of metabolite formation (2b formation) was even more substantial.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The propensity for this demethylation was conﬁrmed in a similar study with N,N-dimethyl 1b (Figure 1, equiv 2), and the percent of metabolite formation (2b formation) was even more substantial.",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "3.9 ± 1.5 (n = 3)",
+       "value_after": "4.6 ± 1.4 (n = 31)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "8056 ± 6212 (n = 3)",
+       "value_after": "4631 ± 1758 (n = 9)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "4.5",
+       "value_after": "1.7",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      }
+     ],
+     "note": "The second metabolite pair, and the control that establishes demethylation as a property of the series rather than of one compound: the same study on the N,N-dimethyl analogue gave even more metabolite. Again a metabolic, not a designed, relationship."
+    },
+    {
+     "before": "1a",
+     "after": "2b",
+     "change_quote": "We found that a smaller R group had little eﬀect on CCR2 potency, as the binding IC50 values of 2b (R = Me) and 2c (R = H) were 4.6 and 2.9 nM, respectively; however, the primary amine 2c had markedly reduced aﬃnity for CCR5 (Table 1).",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "With the goal of ﬁnding a potent CCR2 antagonist with improved in vivo metabolic stability, we began by varying the N-alkylamine group (Table 1, compounds 1a−2d).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "1.1 ± 0.7 (n = 18)",
+       "value_after": "4.6 ± 1.4 (n = 31)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "780 ± 92 (n = 4)",
+       "value_after": "4631 ± 1758 (n = 9)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.7",
+       "value_after": "1.7",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "443",
+       "value_after": "235",
+       "units": "nm/s",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The quote's 'respectively' maps two compounds onto two numbers (2b, 2c -> 4.6, 2.9 nM), and Table 1 settles it independently: its rows give 2b a CCR2 binding IC50 of 4.6 +- 1.4 (n = 31) and 2c one of 2.9 +- 0.8 (n = 4), in that order. The same sentence also assigns the R groups in order (2b = Me, 2c = H), and that half is NOT corroborated anywhere in the text - the structures are only in the figures - although it is consistent with 2c being called 'the primary amine' in the clause that follows and with the Conclusions' statement of 2d's substituent.",
+     "note": "The series is stated with its parent: the goal sentence names the compounds varied (1a to 2d) and the position varied (the N-alkylamine group), with 1a as the compound whose metabolic liability is being removed. What the suffix letters stand for is given only in the figures and in passing in the prose - 2b is R = Me and 2c is R = H, stated in one 'respectively' sentence, and the Conclusions give 1a's C4 substituent as N(Me)i-Pr and 2d's as N(H)t-Bu."
+    },
+    {
+     "before": "1a",
+     "after": "2c",
+     "change_quote": "We found that a smaller R group had little eﬀect on CCR2 potency, as the binding IC50 values of 2b (R = Me) and 2c (R = H) were 4.6 and 2.9 nM, respectively; however, the primary amine 2c had markedly reduced aﬃnity for CCR5 (Table 1).",
+     "pair_evidence": "series_member",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "With the goal of ﬁnding a potent CCR2 antagonist with improved in vivo metabolic stability, we began by varying the N-alkylamine group (Table 1, compounds 1a−2d).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "1.1 ± 0.7 (n = 18)",
+       "value_after": "2.9 ± 0.8 (n = 4)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "780 ± 92 (n = 4)",
+       "value_after": "18745 ± 7497 (n = 3)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)",
+       "note": "The largest CCR5 loss in the paper and the reason the primary amine was set aside; it is also the compound the modelling episode (ep2) uses as the contrast case."
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.7",
+       "value_after": "3.0",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "443",
+       "value_after": "30",
+       "units": "nm/s",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The quote's 'respectively' maps two compounds onto two numbers (2b, 2c -> 4.6, 2.9 nM), and Table 1 settles it independently: its rows give 2b a CCR2 binding IC50 of 4.6 +- 1.4 (n = 31) and 2c one of 2.9 +- 0.8 (n = 4), in that order. The same sentence also assigns the R groups in order (2b = Me, 2c = H), and that half is NOT corroborated anywhere in the text - the structures are only in the figures - although it is consistent with 2c being called 'the primary amine' in the clause that follows and with the Conclusions' statement of 2d's substituent.",
+     "note": "The series is stated with its parent: the goal sentence names the compounds varied (1a to 2d) and the position varied (the N-alkylamine group), with 1a as the compound whose metabolic liability is being removed. What the suffix letters stand for is given only in the figures and in passing in the prose - 2b is R = Me and 2c is R = H, stated in one 'respectively' sentence, and the Conclusions give 1a's C4 substituent as N(Me)i-Pr and 2d's as N(H)t-Bu."
+    },
+    {
+     "before": "1a",
+     "after": "2d",
+     "change_quote": "It was therefore of interest when we determined that tert-butyl amine 2d was 20 times more potent than 2a in the monocyte chemotaxis assay and also exhibited 60-fold higher aﬃnity for CCR5 (CCR5 binding IC50: 2a = 4959 vs 2d = 83 nM).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "With the goal of ﬁnding a potent CCR2 antagonist with improved in vivo metabolic stability, we began by varying the N-alkylamine group (Table 1, compounds 1a−2d).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "1.1 ± 0.7 (n = 18)",
+       "value_after": "2.7 ± 1.3 (n = 15)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "780 ± 92 (n = 4)",
+       "value_after": "83 ± 43 (n = 9)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.7",
+       "value_after": "0.8",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "443",
+       "value_after": "560",
+       "units": "nm/s",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      },
+      {
+       "endpoint": "rat plasma clearance",
+       "value_before": "43",
+       "value_after": "25",
+       "units": "mL/min/kg",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "Cl (mL/min/kg)",
+       "note": "Both from a single 2 mg/kg intravenous dose."
+      },
+      {
+       "endpoint": "rat oral bioavailability",
+       "value_before": "51",
+       "value_after": "79",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "F (%)",
+       "note": "Both from a single 10 mg/kg oral dose."
+      },
+      {
+       "endpoint": "cynomolgus monkey oral AUC0−24h",
+       "value_before": "836",
+       "value_after": "2352",
+       "units": "nM·h",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "2d's value is from a 1 mg/kg oral dose; the dose behind 1a's value is not given in the text, only in Figure 1, so the two exposures may not be dose-matched. The authors compare them directly."
+      },
+      {
+       "endpoint": "cynomolgus monkey oral bioavailability",
+       "value_before": "47",
+       "value_after": "95",
+       "units": "%",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose"
+      },
+      {
+       "endpoint": "primary N-dealkylated metabolite (M1) to parent ratio in cynomolgus monkey after a single 1 mg/kg oral dose",
+       "value_before": "1.4",
+       "value_after": "<0.01",
+       "units": "ratio",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "This is the stated objective's own endpoint, and the clearest statement that it was met. Note the metabolite is not the same compound on each side: 1a demethylates to 2a, 2d dealkylates to 2c."
+      },
+      {
+       "endpoint": "EC50 for inhibition of monocyte/macrophage infiltration, hCCR2 knock-in mouse thioglycolate peritonitis model",
+       "value_before": "2.2",
+       "value_after": "3.9",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": false,
+       "objective_met_basis": "annotator_judgement",
+       "source": "prose",
+       "note": "A small loss in the in vivo pharmacodynamic model, which the authors report without comment. objective_met is false for this endpoint alone and is a judgement, not their claim; the stated objective was metabolic stability, which this does not bear on."
+      }
+     ],
+     "note": "The series is stated with its parent: the goal sentence names the compounds varied (1a to 2d) and the position varied (the N-alkylamine group), with 1a as the compound whose metabolic liability is being removed. What the suffix letters stand for is given only in the figures and in passing in the prose - 2b is R = Me and 2c is R = H, stated in one 'respectively' sentence, and the Conclusions give 1a's C4 substituent as N(Me)i-Pr and 2d's as N(H)t-Bu. This is the paper's answer and its title compound. The potency trade is small and two-sided: CCR2 binding loses about 2.5-fold against 1a while CCR5 binding improves about 9-fold, and the metabolite burden falls by more than two orders of magnitude."
+    },
+    {
+     "before": "2a",
+     "after": "2d",
+     "change_quote": "It was therefore of interest when we determined that tert-butyl amine 2d was 20 times more potent than 2a in the monocyte chemotaxis assay and also exhibited 60-fold higher aﬃnity for CCR5 (CCR5 binding IC50: 2a = 4959 vs 2d = 83 nM).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In previous studies, we had explored a range of exocyclic amines but had not found any that were superior to N-isopropyl, N-methyl.19",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "15 ± 7.2 (n = 6)",
+       "value_after": "2.7 ± 1.3 (n = 15)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "4959 ± 2258 (n = 3)",
+       "value_after": "83 ± 43 (n = 9)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "20",
+       "value_after": "0.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "208",
+       "value_after": "560",
+       "units": "nm/s",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "note": "The comparison the authors themselves draw, and the one that makes the point: against the metabolite it replaces, the new amine is 20-fold better in the functional assay and 60-fold better at CCR5. The preceding sentence is the honest background - a range of exocyclic amines had been explored before without beating the original one - which is why this result is introduced as 'of interest'."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118858__ep1",
+   "objective": {
+    "text": "Check whether the amine finding holds when the heteroaromatic head group of the series is changed, rather than only in the one scaffold it was found in.",
+    "quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6)."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "'A brief survey' is the authors' own description and the episode is exactly that: four head-group variants measured in the same assays, with 2d as the reference. Two directions of change are mixed in the same four compounds - the head group (2d to 3, 4, 5b) and the amine within a second head group (5a to 5b) - and only the second actually tests the finding, which is why the authors single it out. Nothing here is a new objective; the reasoning is the previous episode's, applied.",
+   "pair_changes": [
+    {
+     "before": "2d",
+     "after": "3",
+     "change_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6). ... The 6-triﬂuoromethoxyquinazoline analogue 3 retained potent bind-ing to both CCR2 and CCR5.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "2.7 ± 1.3 (n = 15)",
+       "value_after": "7.6 ± 3.6 (n = 9)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "83 ± 43 (n = 9)",
+       "value_after": "34 ± 19 (n = 6)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.8",
+       "value_after": "NDc",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)",
+       "note": "One side is not a number (ND, not determined), so no direction can be read; observed_direction is recorded as unchanged only because the vocabulary has no value for 'cannot be read'."
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "560",
+       "value_after": "507",
+       "units": "nm/s",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "note": "The survey sentence names 2d as the fixed part and 3-6 as the replacements, so 2d is the series parent for this episode. 3 keeps both affinities and in fact binds CCR5 better than 2d does; it was carried into the animal studies and only lost later, on ion-channel binding (ep3)."
+    },
+    {
+     "before": "2d",
+     "after": "4",
+     "change_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6). ... The simple 6-triﬂuoromethyl-benzamide 4 exhibited weaker aﬃnity for both CCR2 and CCR5 in the binding assays (Table 1), consistent with previous SAR studies.20",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "2.7 ± 1.3 (n = 15)",
+       "value_after": "15",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "83 ± 43 (n = 9)",
+       "value_after": "2930",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.8",
+       "value_after": "ND",
+       "units": "nM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)",
+       "note": "One side is not a number (ND, not determined), so no direction can be read; observed_direction is recorded as unchanged only because the vocabulary has no value for 'cannot be read'."
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "560",
+       "value_after": "ND",
+       "units": "nm/s",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)",
+       "note": "One side is not a number (ND, not determined), so no direction can be read; observed_direction is recorded as unchanged only because the vocabulary has no value for 'cannot be read'."
+      }
+     ],
+     "note": "Replacing the bicyclic head group with a simple benzamide costs affinity at both receptors, which the authors say was expected from earlier work. Compound 4's values are single determinations (Table 1's footnote a excepts it) and two of its five columns are ND."
+    },
+    {
+     "before": "2d",
+     "after": "5b",
+     "change_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6). ... Notably, the picolinamides 5a and 5b ... demonstrated good CCR2 potency in the binding and chemotaxis assays, and the tert-butyl amine 5b showed ca. 26-fold improved aﬃnity for CCR5.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "2.7 ± 1.3 (n = 15)",
+       "value_after": "1.3 ± 0.5 (n = 5)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "83 ± 43 (n = 9)",
+       "value_after": "147 ± 52 (n = 3)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.8",
+       "value_after": "0.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "560",
+       "value_after": "332",
+       "units": "nm/s",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "note": "5b is the picolinamide carrying the same amine as 2d - the prose calls it 'the tert-butyl amine 5b' - so this pair changes the head group alone. It is the best CCR2 binder in Table 1 and it failed later, on in vivo clearance (ep3)."
+    },
+    {
+     "before": "5a",
+     "after": "5b",
+     "change_quote": "Notably, the picolinamides 5a and 5b ... demonstrated good CCR2 potency in the binding and chemotaxis assays, and the tert-butyl amine 5b showed ca. 26-fold improved aﬃnity for CCR5.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "3.0 ± 0.3 (n = 4)",
+       "value_after": "1.3 ± 0.5 (n = 5)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "3867 ± 1406 (n = 2)",
+       "value_after": "147 ± 52 (n = 3)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "1.6",
+       "value_after": "0.3",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "30",
+       "value_after": "332",
+       "units": "nm/s",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "5a's amine is never named. If it is not the one 1a and 2a carry, this pair changes something other than, or in addition to, the amine, and the 26-fold CCR5 gain cannot be attributed to the amine alone.",
+     "note": "The pair that reproduces the main finding in a second head group: the authors state a 26-fold CCR5 improvement for 5b over 5a, which Table 1's numbers bear out (3867 to 147 nM). What 5a's amine is has to be inferred from the fact that 5b is distinguished from it as 'the tert-butyl amine', so the pair is flagged ambiguous."
+    },
+    {
+     "before": "5b",
+     "after": "6",
+     "change_quote": "The bicyclic analogue of 5b, that is, 6-tert-butyl-pyrido[3,2-d]pyrimidine (6), retained similar binding and functional antagonism at CCR2, with still further improved CCR5 aﬃnity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "A brief survey of replacements of the 6-triﬂuoromethyl-quinazolin-4-yl moiety conﬁrmed the SAR ﬁnding with the tert-butyl amine 2d (Table 1, compounds 3−6).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "1.3 ± 0.5 (n = 5)",
+       "value_after": "6.6 ± 1.0 (n = 6)",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)"
+      },
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "147 ± 52 (n = 3)",
+       "value_after": "18 ± 18 (n = 3)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated"
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "0.3",
+       "value_after": "0.6",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "332",
+       "value_after": "251",
+       "units": "nm/s",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)"
+      }
+     ],
+     "note": "Explicitly named as 'the bicyclic analogue of 5b'. It has the best CCR5 affinity in the paper (18 nM) and lost on pharmacokinetics alone - clearance of 157 mL/min/kg (ep3). Note that the tert-butyl in this compound's name sits on the ring at its 6-position and is not the exocyclic amine substituent the rest of the paper calls the tert-butyl amine; the two should not be conflated."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118858__ep2",
+   "objective": {
+    "text": "Account for the gain in CCR5 affinity that came with the new amine, which was not what the series was being optimised for.",
+    "quote": "We explored the basis for the increase in CCR5 potency with the tert-butyl amine via structural modeling21,22 and solvent mapping23 of compounds 2c and 2d (Table 1), capitalizing on the availability of the previously reported crystal structures of CCR2 with BMS-687681 (RCSB 5T1A)24 and CCR5 with maraviroc (RCSB 4MBS).25"
+   },
+   "hypothesis": {
+    "text": "A pocket between the top of one transmembrane helix and the bottom of the second extracellular loop holds water molecules that are entropically unfavourable; a small polar substituent leaves them trapped, while a group bulky and greasy enough to fill the pocket displaces them into bulk solvent, and the free energy recovered shows up as affinity.",
+    "quote": "The cyclohexyl 2-amino substituents are predicted to occupy a hydrophobic pocket formed by the top of TM3 and bottom of EC2 (Figure 2). WaterMap analysis of this pocket in the absence of ligand predicted the presence of entropically unfavorable waters whose displacement into bulk solvent would be required to achieve high potency. ... Two of these waters became trapped in the presence of the amino (Wat1 and Wat2 in Figure 2A) and aminomethyl substituents (data not shown), increasing their entropic unfavorability. ... The tert-butyl amine (Figure 2B) is predicted to ﬁll this pocket, thereby displacing the unfavorable waters with the resulting free energy gain leading to increased binding aﬃnity.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "Explanation after the fact, and the authors present it that way - the modelling was done to explore 'the basis for the increase', not to design anything. basis is model: the two crystal structures (CCR2 with BMS-687681, 5T1A; CCR5 with maraviroc, 4MBS) are real and published, but neither contains these compounds, so the binding mode, the pocket and the water analysis are all predicted. The same analysis also explains the negative half of the result - why CCR2 is relatively insensitive to what sits on that nitrogen, since there the unfavourable waters are predicted to be displaced or to reach bulk solvent anyway - which is the part that makes the explanation testable rather than decorative.",
+   "pair_changes": [
+    {
+     "before": "2c",
+     "after": "2d",
+     "change_quote": "We explored the basis for the increase in CCR5 potency with the tert-butyl amine via structural modeling21,22 and solvent mapping23 of compounds 2c and 2d (Table 1), capitalizing on the availability of the previously reported crystal structures of CCR2 with BMS-687681 (RCSB 5T1A)24 and CCR5 with maraviroc (RCSB 4MBS).25 ... The tert-butyl amine (Figure 2B) is predicted to ﬁll this pocket, thereby displacing the unfavorable waters with the resulting free energy gain leading to increased binding aﬃnity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We explored the basis for the increase in CCR5 potency with the tert-butyl amine via structural modeling21,22 and solvent mapping23 of compounds 2c and 2d (Table 1), capitalizing on the availability of the previously reported crystal structures of CCR2 with BMS-687681 (RCSB 5T1A)24 and CCR5 with maraviroc (RCSB 4MBS).25",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "CCR5 binding IC50",
+       "value_before": "18745 ± 7497 (n = 3)",
+       "value_after": "83 ± 43 (n = 9)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR5 binding IC50 (nM)",
+       "desired_direction": "decrease",
+       "objective_met_basis": "author_stated",
+       "note": "The 226-fold CCR5 gap that the modelling was carried out to explain."
+      },
+      {
+       "endpoint": "CCR2 binding IC50",
+       "value_before": "2.9 ± 0.8 (n = 4)",
+       "value_after": "2.7 ± 1.3 (n = 15)",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "CCR2 binding IC50 (nM)",
+       "note": "The two compounds differ barely at all at CCR2, which the authors read as consistent with the water analysis of the equivalent CCR2 pocket."
+      },
+      {
+       "endpoint": "PAMPA passive permeability",
+       "value_before": "30",
+       "value_after": "560",
+       "units": "nm/s",
+       "observed_direction": "increase",
+       "objective_met": true,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "Pampa PC (nm/s)",
+       "desired_direction": "increase",
+       "objective_met_basis": "annotator_judgement",
+       "note": "Permeability also rises 19-fold, which is what disqualified 2c from the in vivo studies (ep3). The modelling episode does not address this."
+      },
+      {
+       "endpoint": "antagonism of MCP-1-induced chemotaxis of human peripheral blood mononuclear cells, IC50",
+       "value_before": "3.0",
+       "value_after": "0.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "chemotaxisb IC50 (nM)"
+      }
+     ],
+     "note": "The two compounds the modelling actually compares, named together in the modelling sentence. Neither is the other's parent; both are members of the amine series, and the pair is a comparison chosen for the size of the CCR5 gap between them."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118858__ep3",
+   "objective": {
+    "text": "Choose which of the eleven compounds to take into animals, and then which of those to take further, on properties other than potency.",
+    "quote": "We were able to disqualify two of the compounds based on their low passive permeability (2c, 5a; see Table 1), and elected to advance compounds 2b, 2d, 3, 5b, and 6 were further for in vivo PK proﬁling, as summarized in Table 2. ... On the basis of the proﬁles of high exposures (both Cmax and AUC0−24) and low clearance shown in Table 2, 2b, 2d, and 3 became compounds of interest and were chosen for further advancement."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "background_only",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "No compound was made for this decision and no pair follows from it, but it is the most explicit design reasoning in the paper and it is where three of the eleven compounds died, so it is recorded rather than dropped. The criteria are stated in order: ion-channel binding and liver microsome stability could not separate anything ('it was difficult to triage compounds based on those data'); passive permeability disqualified 2c and 5a, both at 30 nm/s in Table 1; in vivo clearance and exposure then disqualified 5b (75 mL/min/kg) and 6 (157 mL/min/kg, and the lowest oral exposure tested); and of the three that survived, 3 was set aside on sodium-channel inhibition (65% at 30 micromolar against 13% for 2d and 2.5% for 2b). The authors also record that the in vitro microsome stability of 5b and 6 did not predict their in vivo clearance - a negative result about the assay, not about the compounds. Compound 2b survived every filter and lost only on mouse oral bioavailability against 2d (38% against 93%).",
+   "no_change_reason": "A selection decision over compounds that already existed. Nothing is converted into anything, so there is no pair to record; the properties that drove it are recorded as outcomes on the pairs in ep0 and ep1.",
+   "pair_changes": []
+  }
+ ]
+}

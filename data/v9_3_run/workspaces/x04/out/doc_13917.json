@@ -1,0 +1,1026 @@
+{
+  "paper": "doc_13917",
+  "paper_note": "Bristol-Myers Squibb cardioselective KATP openers, paper 5 of a series (Rovnyak et al., J. Med. Chem. 1997). Seven episodes, 29 pairs. The paper is an unusually clean design narrative: a programme objective stated twice (Introduction and Conclusion), a lead-simplification decision taken for synthetic reasons, an explicit SAR series with a named parent (compound 6) and a named site (the PhNCH2COOEt moiety at C4), a distinct metabolic-stability decision aimed at the ester, a distinct metabolic decision aimed at the pendant aromatic ring, and two enantiomer comparisons. THE DOMINANT DEFECT IS A MISSING TABLE: Table 2, 'Vasorelaxant and Antiischemic Potencies of Analogs of 6', carries the EC25, IC50 and selectivity-ratio values for compounds 8-31 and did NOT survive the reconstruction. Its caption and both footnote blocks are present and its data rows are absent, in `tables`, in `tables_original` and in paper_text alike - the packet's 'Table 2' object holds four footnote lines and nothing else. Table 1 (compounds 1, 2, 4, 5, 6, 7) and Table 3 (synthesis conditions, yields, molecular formulae, melting points) are intact. Consequently NO pair involving compounds 8-31 has a value_after; per rule 4b the loss is stated rather than reconstructed, and each such outcome instead records the DIRECTION the authors state in prose, with compound 6's own Table 1 value as value_before. 21 of the 29 pairs are affected. NOT RECORDED: cromakalim ('1 (cromakalim)') and compound 2 are reference agents in Table 1; the paper compares selectivity against them repeatedly but describes a structural change only between 2 and 3, which IS recorded. Scheme intermediates 32-45 (the epoxide 32, the aniline derivatives 33, the amine 40, the protected oxalate 43, etc.) are not in compound_labels and no pair uses them; the synthetic precursor / design parent distinction of rule 9b matters here because compounds 9, 17 and 26 were MADE from the ester 6 and 6 is also their design parent, while 15, 16, 22 and 23 were made from other intermediates although their design parent is still 6.",
+  "episodes": [
+    {
+      "episode_id": "doc_13917__ep0",
+      "objective": {
+        "text": "Find a structurally distinct analogue of the predecessor agent with enhanced selectivity for the ischemic myocardium - one nearly devoid of vasorelaxant activity - so that the part played by the predecessor's residual vasorelaxant activity in its cardioprotective efficacy can be delineated.",
+        "quote": "The objective of our work was to find a structurally\ndistinct analog of BMS-180448 (2) with enhanced car-\ndiac selectivity. ... of the residual vasorelaxant activity of 2 toward its\ncardioprotective efficacy, we set out to find agents that\nwere nearly devoid of vasorelaxant activity."
+      },
+      "hypothesis": {
+        "text": "Cardioprotective and vasorelaxant potency are not correlated in this class of channel openers, so vasorelaxant activity can be reduced without necessarily giving up cardioprotection.",
+        "quote": "We have shown that no correlation exists between\ncardioprotective and vasorelaxant potencies of KATP\nopeners.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "prior_knowledge_applied",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "note": "The programme-level decision, stated prospectively in the Introduction and restated in the Conclusion. The hypothesis is the authors' own earlier finding (ref 10) applied here, hence prior_knowledge_applied; they state it firmly ('We have shown that no correlation exists') and it is preserved at that strength (rule 9f). `strategy` is null: no structural approach is stated at this level - the structural work is the subject of ep1 to ep5.",
+      "pair_changes": [
+        {
+          "before": "2",
+          "after": "3, BMS-191095",
+          "change_quote": "Since there are significant differences (absolute ster-\neochemistry, C4 moiety) between the structures of 2 and\n3",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "The objective of our work was to find a structurally\ndistinct analog of BMS-180448 (2) with enhanced car-\ndiac selectivity.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "This is the paper's headline pair and it is NOT a single-point change: the authors themselves call 3 a 'structurally distinct analog' of 2 and list the differences as absolute stereochemistry and the whole C4 moiety (3 is 3R,4S and carries no cyanoguanidine; 2 is 3S,4R). It is recorded because the paper states the objective, the parent and the change explicitly, not because the structures are close. value_after is missing on the first outcome for the Table 2 reason given in paper_note; the vasorelaxant value_after is the bound the prose gives, not a table reading.",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.5",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "text",
+              "quote": "Compound 3 is slightly more potent than 2 as a\ncardioprotectant.",
+              "note": "value_before from Table 1; value_after would be in the missing Table 2. The authors state the direction: 3 is slightly more potent than 2 as a cardioprotectant."
+            },
+            {
+              "endpoint": "IC50 for vasorelaxant potency, relaxation of rat aorta precontracted with methoxamine",
+              "value_before": "1.8 (0.78, 4.25)",
+              "value_after": ">30",
+              "units": "µM",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "text",
+              "quote": "Having very little vasorelaxant activ-\nity up to a concentration of 30 µM, it is at least 20-fold\nmore cardiac selective than 2.",
+              "note": "A RISE in this IC50 is what the stated objective wanted, because the goal was to remove vasorelaxant activity (rule 9c). value_before is Table 1's entry for compound 2 with its 95% confidence interval as printed; value_after is the bound the prose gives ('very little vasorelaxant activity up to a concentration of 30 uM'), not a table reading, because Table 2 is missing. Table 1's footnote says concentrations above 30 uM could not be tested for solubility reasons, so '>30' is an assay ceiling rather than a measurement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_13917__ep1",
+      "objective": {
+        "text": "Obtain analogues of the lead that are synthetically accessible, the lead's own preparation having been a major synthetic challenge.",
+        "quote": "Although 4 had all the desirable features\nto serve as a lead compound, the synthesis of 4 and its\nanalogs presented a major synthetic challenge."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": "Prepare simplified analogues of the lead by breaking bonds of its fused ring system.",
+        "quote": "Therefore, efforts were undertaken to prepare simplified\nanalogs of this compound by breaking various indole\nbonds (Scheme 8).",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "unclear",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "synthetic_feasibility",
+      "relationship_type": "design_analogue",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "note": "A decision taken for CHEMISTRY, not for a biological property - the paper is explicit that 4 'had all the desirable features to serve as a lead compound' and that the problem was its synthesis (the desired product from the epoxide was accompanied by a dehydration product). decision_type synthetic_feasibility. Rule 1's deletion carve-out covers the strategy: breaking bonds of the parent's own ring names nothing installed. The potency gain that followed was an outcome, not the objective, so objective_met is null.",
+      "pair_changes": [
+        {
+          "before": "4",
+          "after": "5",
+          "change_quote": "That exercise led to the identifica-\ntion of compound 5 with slightly superior cardioprotec-\ntive potency relative to compound 4 (Table 1).",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Therefore, efforts were undertaken to prepare simplified\nanalogs of this compound by breaking various indole\nbonds (Scheme 8).",
+          "before_inferred": false,
+          "decision_type": "synthetic_feasibility",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Both compounds are racemic in Table 1. The vasorelaxant leg of this pair is NOT recordable as a direction: Table 1 gives compound 4 an IC50 of 33 (19.0, 58.6) uM and compound 5 only '>30', and since 33 is itself above 30 the two entries do not order. The authors nonetheless draw a selectivity conclusion from them ('Since 5 possesses little vasorelaxant activity (IC50 > 30 uM), it is more selective than 2 for the ischemic myocardium'), which is a comparison against 2, not against 4.",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency in globally ischemic isolated perfused rat hearts",
+              "value_before": "8.1",
+              "value_after": "4.7",
+              "units": "µM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "antiischemic potencya: EC25 (µM) or % incorp @ 10 µM",
+              "note": "No desired_direction: this episode's objective is synthetic accessibility, which says nothing about potency."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_13917__ep2",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "other",
+      "relationship_type": "isolation_or_resolution",
+      "parent_basis": "sar_comparator",
+      "direction_basis": "undirected_comparison",
+      "no_change_reason": "Every reasoning level is null on purpose; the two pairs are recorded anyway. The paper states no objective, hypothesis or strategy for separating the racemate 5 into its enantiomers - the single sentence that relates 5, 6 and 7 reports which enantiomer carries the activity, which is a result. Under the leading rule that cannot be turned into an intention, so intent_class is author_interpretation and the levels stay null (rule 10b, 'a molecular comparison with no stated design intention').",
+      "note": "relationship_type is isolation_or_resolution: 6 and 7 are the two enantiomers of the racemate 5, not analogues designed from it. This is also one of rule 1b's degree-of-freedom collapses - with the parent in hand and one stereocentre pair, 'the other enantiomer' is fully determined and no wording can change that. The paper's remark that the absolute stereochemistry of 6 is OPPOSITE to that of 2 and cromakalim, and that 'the reasons for this reversal ... are not known at the present time', is preserved here rather than turned into a hypothesis.",
+      "pair_changes": [
+        {
+          "before": "5",
+          "after": "6",
+          "change_quote": "Most of the antiischemic activity of 5 resides in the\n3R,4S-enantiomer 6, as the 3S,4R-enantiomer 7 is\nsignificantly less potent than 6 as an antiischemic agent.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Most of the antiischemic activity of 5 resides in the\n3R,4S-enantiomer 6, as the 3S,4R-enantiomer 7 is\nsignificantly less potent than 6 as an antiischemic agent.",
+          "before_inferred": false,
+          "relationship_type": "isolation_or_resolution",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency in globally ischemic isolated perfused rat hearts",
+              "value_before": "4.7",
+              "value_after": "2.2",
+              "units": "µM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "antiischemic potencya: EC25 (µM) or % incorp @ 10 µM",
+              "note": "The vasorelaxant leg is not recordable: Table 1 gives both 5 and 6 the same censored entry '>30', so no direction exists."
+            }
+          ]
+        },
+        {
+          "before": "5",
+          "after": "7",
+          "change_quote": "Most of the antiischemic activity of 5 resides in the\n3R,4S-enantiomer 6, as the 3S,4R-enantiomer 7 is\nsignificantly less potent than 6 as an antiischemic agent.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Most of the antiischemic activity of 5 resides in the\n3R,4S-enantiomer 6, as the 3S,4R-enantiomer 7 is\nsignificantly less potent than 6 as an antiischemic agent.",
+          "before_inferred": false,
+          "relationship_type": "isolation_or_resolution",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "NO OUTCOME IS RECORDED, deliberately. Table 1 gives compound 7 no EC25 at all: its entry in that column is '5%', which is the column's alternative reading ('EC25 (uM) or % incorp @ 10 uM'), i.e. a 5% increase in time to contracture at 10 uM. A 4.7 uM EC25 and a 5% response at a single concentration are not on the same scale, so no honest observed_direction can be given, even though the prose is clear that 7 'is significantly less potent than 6 as an antiischemic agent'.",
+          "outcomes": []
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_13917__ep3",
+      "objective": {
+        "text": "Determine how structural changes to the group attached at C4 of the benzopyran ring affect cardioprotective and vasorelaxant potency, since it is the two together that define selectivity.",
+        "quote": "Since cardio-\nprotective and vasorelaxant potencies define selectivity,\nwe studied the effect of structural changes on both\nparameters. ... We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2)."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "relationship_type": "sar_comparison",
+      "parent_basis": "stated_series_parent",
+      "direction_basis": "explicit_design_progression",
+      "note": "Rule 4e row 2 applies squarely: the authors name the parent (compound 6) and the site (the PhNCH2COOEt moiety at C4) and state the objective for the whole series, so all qualifying analogues are extracted. `hypothesis` and `strategy` are null - this is an avowedly exploratory survey, and the site is already part of the objective sentence, so writing it again as a strategy would be a restatement. pair_basis is `explicit` only where ONE sentence names both compounds and the change with no outcome language (8, 9, 13, 14, 23, 24) and `stated_series` elsewhere, with the series statement carried as the first quote span. The authors' own summary of this episode is that 'narrow structure-activity relationships exist in this portion of the molecule'.",
+      "pair_changes": [
+        {
+          "before": "6",
+          "after": "8",
+          "change_quote": "Comparison between 6\n(3R,4S) and the protio analog 8 (racemate)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Comparison between 6\n(3R,4S) and the protio analog 8 (racemate) indicates\nthat the second substituent on the aniline nitrogen\ncontributes little to antiischemic potency although it\nenhances cardiac selectivity by reducing vasorelaxant\npotency.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "9",
+          "change_quote": "The carboxylic acid analog 9, a putative\nmetabolite of 6",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The carboxylic acid analog 9, a putative\nmetabolite of 6, is devoid of antiischemic activity.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "10",
+          "change_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2). ... Chain-extended esters 10 and 11",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Chain-extended esters 10 and 11 offer no further\nimprovement in the antiischemic potency of 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "11",
+          "change_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2). ... Chain-extended esters 10 and 11",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Chain-extended esters 10 and 11 offer no further\nimprovement in the antiischemic potency of 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "12",
+          "change_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2). ... Further\nincrease in the size of the ester group, as in the n-butyl\nanalog 12",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Further\nincrease in the size of the ester group, as in the n-butyl\nanalog 12, causes attenuation of antiischemic potency.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "13",
+          "change_quote": "The 4-fluoro (13)- and 4-chloro (14)-substituted ana-\nlogs of 6",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The 4-fluoro (13)- and 4-chloro (14)-substituted ana-\nlogs of 6 retain antiischemic potency",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "14",
+          "change_quote": "The 4-fluoro (13)- and 4-chloro (14)-substituted ana-\nlogs of 6",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The 4-fluoro (13)- and 4-chloro (14)-substituted ana-\nlogs of 6 retain antiischemic potency",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "15",
+          "change_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2). ... the pendant phenyl ring with methyl-\nthiazole (15)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "the pendant phenyl ring with methyl-\nthiazole (15) maintains significant antiischemic activity",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "16",
+          "change_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2). ... the corresponding benzoxazole analog 16",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "the corresponding benzoxazole analog 16 is devoid of\n\n \n\nantiischemic activity.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "23",
+          "change_quote": "carbonyl (23) replacement for the side chain methylene\ngroup of 6",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "the lower cardioprotective potency of the\ncarbonyl (23) replacement for the side chain methylene\ngroup of 6",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "24",
+          "change_quote": "Comparison between 6, 23, and 24",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "series_context",
+          "intent_pair_link_quote": "We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).",
+          "before_inferred": false,
+          "decision_type": "exploratory_sar",
+          "relationship_type": "sar_comparison",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [],
+          "note": "No outcome is recorded. The paper makes no potency statement about compound 24 at all; the only thing it says is the structural conclusion drawn from comparing 6, 23 and 24 together, and inventing a direction from that would be reading a result off a conclusion."
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_13917__ep4",
+      "objective": {
+        "text": "Replace the metabolically vulnerable ester of the lead with a metabolically stable surrogate.",
+        "quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6."
+      },
+      "hypothesis": {
+        "text": "The lead's ethyl ester was expected to be metabolically labile, and its hydrolysis product was already known to be inactive, so the ester is a liability rather than merely a variable.",
+        "quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "design_motivation",
+      "parent_basis": "stated_series_parent",
+      "direction_basis": "explicit_design_progression",
+      "note": "A distinct decision from ep3 with its own stated motivation, which is why it is a separate episode (rule 11). Objective and hypothesis rest on the same sentence, split by level: the goal is a stable surrogate for the ester, the reasoning is that the ester was expected to be labile and that its hydrolysis product, compound 9, had already been shown inactive. Rule 1: 'ester' names the group being REPLACED, not one installed, and every surrogate actually installed (amide, ether, nitrile, phosphonate, sulfone, furan, oxadiazole, oxazole, imidazole, isoxazole) stays in the change_quote. METABOLIC STABILITY WAS NEVER MEASURED for any of these analogues - the only pharmacokinetic work in the paper is on compound 3 (t1/2beta 3.0 h, oral bioavailability about 47% in rats) - so objective_met is null on every outcome here and the recorded outcome is potency, which this objective did not ask about. Compound 9, the acid, sits in ep3 rather than here: it is the hydrolysis product that motivates this decision, not a surrogate prepared under it.",
+      "pair_changes": [
+        {
+          "before": "6",
+          "after": "17",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... Replacement of the\nester with an amide (17), ether (18), or nitrile (19)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Replacement of the\nester with an amide (17), ether (18), or nitrile (19) led\nto a reduction in cardioprotective potency.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "18",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... Replacement of the\nester with an amide (17), ether (18), or nitrile (19)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Replacement of the\nester with an amide (17), ether (18), or nitrile (19) led\nto a reduction in cardioprotective potency.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "19",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... Replacement of the\nester with an amide (17), ether (18), or nitrile (19)",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Replacement of the\nester with an amide (17), ether (18), or nitrile (19) led\nto a reduction in cardioprotective potency.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "20",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... The phos-\nphonate analog 20",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The phos-\nphonate analog 20 has cardioprotective potency similar\nto the ethyl ester 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "21",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... the homologous sulfone 21",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "the homologous sulfone 21 is less potent than 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "22",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... The N-acetyl analog 22",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The N-acetyl analog 22 was prepared according to the\nmethod outlined in Scheme 4.\nThe phthalamido-\nprotected compound 39, prepared from the epoxide 32\nin the usual manner (magnesium perchlorate, acetoni-\ntrile, heat, 67%), was deprotected by treatment with\nmethylhydazine to give the amine 40 in a quantitative\nyield. The amine 40 was acetylated under standard\nconditions (AcCl, pyridine) to provide 22 in 85% yield.\nThe synthesis of the oxalate derivative 23 is sum-\nmarized in Scheme 5.\nThe amino alcohol 41 was\nprepared by treatment of the epoxide 3212 with 4-fluo-\nroaniline in the presence of magnesium perchlorate. The\nhydroxyl group in 41 was protected as a 4-methoxyben-\nzyl ether, and the resulting product 42 was acylated\n(ethyl oxalyl chloride, 4-(dimethylamino)pyridine) to\nprovide the oxalate derivative 43 in 76% yield. The\n4-methoxybenzyl ether was cleaved by treatment with\ntrifluoroacetic acid to provide the desired product 23 in\n55% yield. The protection of the hydroxyl group in 41\nwas necessitated due to the competing O-acylation of\n41 which we were unable to suppress.\nThe synthesis of 9, 17, and 26 from the ester 6 is\noutlined in Scheme 6. The acid analog 9 was obtained\nin excellent yield by simple saponification (LiOH, THF)\nof the ester 6. The ethylamide analog 17 was obtained\nin 70% yield by treatment of the ester 6 with ethyl-\namine. The oxadiazole derivative 26 was prepared in\n61% yield by treatment of the ester 6 with N-hydroxy-\nacetamidine in the presence of sodium hydride.\nThe oxazole analog 27 was obtained from the ester 6\nin three steps (Scheme 7). The ester 6 was heated with\n2,2-dimethoxyethylamine to give the amide 44 in 96%\nyield. The dimethyl acetal in 44 was cleaved (aqueous\nHCl, THF), and the resulting aldehyde 45 was im-\nmediately cyclized to the oxazole 27 in low (12%) overall\nyield.\nThe 1H and 13C NMR spectra of most of the analogs\nshow broad signals at room temperature due to a\nrestricted rotation around the C4-N bond. Heating the\n\nScheme 1\nScheme 2\n\nRovnyak et al.\n\nScheme 6a\n\na Reaction conditions: (a) for 9, lithium hydroxide, THF, water,\n80%; (b) for 17, ethylamine, methanol, 70%; (c) for 26, N-\nhydroxyacetamidine, NaH, THF, heat, molecular sieves, 61%.\n\nsample up to 100 °C in dimethyl sulfoxide usually gave\na well-resolved spectrum.\n\nResults and Discussion\n\nDiscovery of the Lead Compound. The cardio-\nprotective (also referred to as antiischemic) potencies\nin vitro were determined by measurement of EC25\nvalues for increase in time to the onset of contracture\nin globally ischemic isolated perfused rat hearts.16 Time\nto contracture is defined as the time necessary during\ntotal global ischemia to increase end diastolic pressure\nby 5 mmHg compared to the baseline value.16 Contrac-\nture develops due to rigor bond formation resulting from\ndepletion of ATP. Compounds were initially screened\nat 10 µM concentration. Those showing greater than\n25% increase in time to the onset of contracture were\nsubjected to concentration-response studies to deter-\nmine EC25 values. Vasorelaxant potencies were deter-\nmined by measurement of IC50 values for relaxation of\n\n \n\nthe rat aorta preconstricted with methoxamine.17 De-\ntails of these assays are described.18 The ratio of the\nEC25 value for time to contracture and IC50 value for\nvasorelaxant potency indicates selectivity in vitro for the\nischemic myocardium. Since the two in vitro tests are\ndifferent from each other (isolated rat heart vs agonist-\nconstricted rat aorta), the ratio does not indicate abso-\nlute selectivity. It only serves as a useful index to select\ncompounds for evaluation in vivo. Validity of these in\nvitro test systems to predict antiischemic selectivity in\nvivo has been demonstrated by detailed studies with 2\nand cromakalim (1).11\n\nThe starting point for the identification of a lead\ncompound was the indole analog 4 which showed modest\nantiischemic potency with excellent cardiac selectivity\n(Table 1).19 Although 4 had all the desirable features\nto serve as a lead compound, the synthesis of 4 and its\nanalogs presented a major synthetic challenge.\nFor\nexample, the formation of the desired product 4 from\nepoxide 32 is accompanied by the dehydration product.19\nTherefore, efforts were undertaken to prepare simplified\nanalogs of this compound by breaking various indole\nbonds (Scheme 8).20 That exercise led to the identifica-\ntion of compound 5 with slightly superior cardioprotec-\ntive potency relative to compound 4 (Table 1). Since 5\npossesses little vasorelaxant activity (IC50 > 30 µM), it\nis more selective than 2 for the ischemic myocardium.\nMost of the antiischemic activity of 5 resides in the\n3R,4S-enantiomer 6, as the 3S,4R-enantiomer 7 is\nsignificantly less potent than 6 as an antiischemic agent.\n\nScheme 3\n\nScheme 4\n\nScheme 5\n\nCardioselective Antiischemic KATP Openers\n\nantiischemic\npotencya\nEC25 (µM) or %\nincorp @ 10 µM\nvasorelaxant\npotencyb IC50 (µM)\nratio\nEC25/IC50\n\ncompd\n\n1 (racemic)\n8.9\n0.032 (0.021, 0.04)\n278\n2 (3S,4R)\n2.5\n1.8 (0.78, 4.25)\n1.4\n4 (racemic)\n8.1\n33 (19.0, 58.6)\n0.25\n5 (racemic)\n4.7\n>30c\n<0.17\n6 (3R,4S)\n2.2\n>30c\n<0.07\n7 (3S,4R)\n5%\n>30c\n\na EC25 for antiischemic (cardioprotective) potency is determined\nby measurement of increase in time to contracture in globally\nischemic isolated perfused rat hearts.\nTime to contracture is\ndefined as the time necessary during total global ischemia to\nincrease end diastolic pressure by 5 mmHg. Each point on the\nconcentration-response curve is an average of three to four\ndeterminations, and the IC50 value is within (20%. b IC50 for\nvasorelaxant potency is determined by relaxation of rat aorta\nprecontracted with methoxamine. IC50 value is presented as a\nmean with 95% confidence interval in parentheses; n = 4 or higher.\nc Concentrations higher than 30 µM could not be tested due to\nlimitation of solubility.\n\nIt is of interest to note that the absolute stereochemistry\nof 6 is opposite to that of 2 and cromakalim (1). The\nreasons for this reversal of absolute stereochemical\nrequirements for 6 are not known at the present time.\nThey may be related to its different mode of binding to\nthe receptor site(s) compared to 2 and cromakalim (1).\nThe higher cardiac selectivity of 6 and its significantly\naltered structure (opposite stereochemistry, no cyan-\noguanidine) compared to 2 made it attractive for further\nstructure-activity work.\nStructure-Activity Relationships. Since cardio-\nprotective and vasorelaxant potencies define selectivity,\nwe studied the effect of structural changes on both\nparameters. We concentrated on making changes to the\nstructural moiety (PhNCH2COOEt) attached to C4 of\nthe benzopyran ring in 6 (Table 2).\nThe detailed\nstructure-activity relationships for the benzopyran\nportion of 2 are published.18 Comparison between 6\n(3R,4S) and the protio analog 8 (racemate) indicates\nthat the second substituent on the aniline nitrogen\ncontributes little to antiischemic potency although it\nenhances cardiac selectivity by reducing vasorelaxant\npotency.\nThe carboxylic acid analog 9, a putative\nmetabolite of 6, is devoid of antiischemic activity.\nChain-extended esters 10 and 11 offer no further\nimprovement in the antiischemic potency of 6. Further\nincrease in the size of the ester group, as in the n-butyl\nanalog 12, causes attenuation of antiischemic potency.\nThe 4-fluoro (13)- and 4-chloro (14)-substituted ana-\nlogs of 6 retain antiischemic potency indicating that the\npendant aromatic ring of 6 can be substituted without\nadversely affecting antiischemic potency.\nWhile re-\nplacement of the pendant phenyl ring with methyl-\nthiazole (15) maintains significant antiischemic activity,\nthe corresponding benzoxazole analog 16 is devoid of\n\n \n\nantiischemic activity. Lack of antiischemic activity in\n16 compared to 15 and 6 indicates that there are\nrestrictions as to the size of the pendant aryl/heterocy-\nclic ring of 6.\nSince the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. Replacement of the\nester with an amide (17), ether (18), or nitrile (19) led\nto a reduction in cardioprotective potency. The phos-\nphonate analog 20 has cardioprotective potency similar\nto the ethyl ester 6. Although a direct sulfone analog\nof 6 could not be prepared due to synthetic difficulty,\nthe homologous sulfone 21 is less potent than 6. The\nN-acetyl analog 22 also shows reduced cardioprotective\npotency relative to 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "25",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... the furan analog 25",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "the furan analog 25 has cardioprotective potency similar\nto the ester 6",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "26",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... the oxadiazole 26",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "the oxadiazole 26 is slightly less potent\nthan 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "27",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... Both the oxazole (27) and imidazole (28)\nanalogs",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Both the oxazole (27) and imidazole (28)\nanalogs retain the cardioprotective potency of 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "28",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... Both the oxazole (27) and imidazole (28)\nanalogs",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Both the oxazole (27) and imidazole (28)\nanalogs retain the cardioprotective potency of 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "6",
+          "after": "29",
+          "change_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6. ... isoxazole analog 29",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "stated_series",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Since the ethyl ester of 6 was expected to be meta-\nbolically labile (the acid 9 being inactive), a major\nportion of our effort was devoted to preparing stable\nsurrogates for the ester group of 6.",
+          "before_inferred": false,
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "stated_series_parent",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": "2.2",
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "isoxazole analog 29 shows diminished potency relative\nto the parent ester 6.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_13917__ep5",
+      "objective": {
+        "text": "Suppress potential hydroxylation in vivo of the pendant aromatic ring.",
+        "quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28."
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "unclear",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "relationship_type": "design_analogue",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "note": "The parent is named outright ('their parent 28') and the purpose clause is the authors' own ('prepared to suppress potential hydroxylation in vivo of the pendant phenyl ring'), so this is not a purpose bolted on by me (rule 1c shape b). `hypothesis` and `strategy` are null: the only candidate - that the pendant ring is a site of hydroxylation - is the content of the objective itself, and naming the position blocked would hand over the product (rule 1b). The suppression of hydroxylation was never tested; no metabolism data for 30 or 3 against 28 appears in the paper, so objective_met is null.",
+      "pair_changes": [
+        {
+          "before": "28",
+          "after": "30",
+          "change_quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28.",
+          "before_inferred": false,
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Table 3's molecular formulae close the 'respectively' mapping independently: compound 30 is C22H21FN4O2.HCl.1.4H2O (one fluorine) and compound 3 is C22H21ClN4O2.HCl (one chlorine), so 30 is the 4-fluorophenyl member and 3 the 4-chlorophenyl member, in the order printed. The very next sentence confirms it a second time by name: 'The 4-chlorophenyl imidazole analog 3 is the most potent compound of this series.'",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Both sides of the list were counted and they balance: two substituent descriptions against two compound numbers.",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": null,
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        },
+        {
+          "before": "28",
+          "after": "3, BMS-191095",
+          "change_quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28.",
+          "before_inferred": false,
+          "assignment_by_order": true,
+          "order_counts": [
+            2,
+            2
+          ],
+          "order_corroboration": "Same two independent checks as the 28 -> 30 leg: Table 3 gives compound 3 the chlorine-containing formula C22H21ClN4O2.HCl, and the following sentence names it 'The 4-chlorophenyl imidazole analog 3'.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Both sides of the list were counted and they balance: two substituent descriptions against two compound numbers. This product is the paper's final compound, BMS-191095.",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": null,
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "unchanged",
+              "objective_met": null,
+              "source": "text",
+              "quote": "The 4-fluorophenyl- and 4-chlo-\nrophenyl-substituted imidazoles 30 and 3, respectively,\nprepared to suppress potential hydroxylation in vivo of\nthe pendant phenyl ring, retain the full antiischemic\npotency of their parent 28.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_13917__ep6",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "other",
+      "relationship_type": "isolation_or_resolution",
+      "parent_basis": "sar_comparator",
+      "direction_basis": "undirected_comparison",
+      "no_change_reason": "All three reasoning levels are null on purpose. As in ep2, the paper states no objective for comparing the two enantiomers of compound 3: the one sentence that relates 3 and 31 reports where the activity resides, which is a result, and the conclusion it draws ('changing the ester (6) to an imidazole (3) does not affect the absolute stereochemical requirements') is an interpretation of that result. The pair itself is fully determined and is recorded.",
+      "note": "The enantiomer pair of the paper's final compound. Same degree-of-freedom collapse as ep2 (rule 1b).",
+      "pair_changes": [
+        {
+          "before": "3, BMS-191095",
+          "after": "31",
+          "change_quote": "Similar to the prototype ester 6, most of the cardiopro-\ntective activity resides in the 3R,4S-enantiomer 3, as\nthe 3S,4R-enantiomer (31) of 3 has little antiischemic\nactivity up to a concentration of 10 µM.",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "Similar to the prototype ester 6, most of the cardiopro-\ntective activity resides in the 3R,4S-enantiomer 3, as\nthe 3S,4R-enantiomer (31) of 3 has little antiischemic\nactivity up to a concentration of 10 µM.",
+          "before_inferred": false,
+          "relationship_type": "isolation_or_resolution",
+          "parent_basis": "sar_comparator",
+          "direction_basis": "undirected_comparison",
+          "note": "Neither compound has a recorded potency value: both sit in the missing Table 2. The direction is the authors' own ('has little antiischemic activity up to a concentration of 10 uM' against a compound described as the most potent of the series).",
+          "outcomes": [
+            {
+              "endpoint": "EC25 for antiischemic (cardioprotective) potency, increase in time to contracture in globally ischemic isolated perfused rat hearts",
+              "value_before": null,
+              "value_after": null,
+              "units": "µM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "text",
+              "quote": "Similar to the prototype ester 6, most of the cardiopro-\ntective activity resides in the 3R,4S-enantiomer 3, as\nthe 3S,4R-enantiomer (31) of 3 has little antiischemic\nactivity up to a concentration of 10 µM.",
+              "note": "No value_after: Table 2, which holds the potencies of every analog of 6, did NOT survive the packet's PDF reconstruction - only its caption and footnotes are present, in both `tables` and `tables_original`. The direction is taken from the authors' own prose comparison against 6, whose own EC25 of 2.2 uM is in Table 1. observed_direction is the direction of the EC25 NUMBER, so a loss of potency reads as `increase` (rule 9c)."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

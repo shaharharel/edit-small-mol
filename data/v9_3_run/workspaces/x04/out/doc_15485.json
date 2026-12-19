@@ -1,0 +1,412 @@
+{
+  "paper": "doc_15485",
+  "paper_note": "Bradykinin B1/B2 peptide antagonist paper (Amblard et al., J. Med. Chem. 2000). Five episodes, six recordable pairs. THE BIGGEST LOSS IS A MISSING LABEL: the paper's founding design step is 'Deletion of the C-terminal arginine residue of JMV1116 yielded compound 1', a sentence that names both compounds and the change, but JMV1116 (H-D-Arg-Arg-Pro-Hyp-Gly-Thi-Ser-D-BT-Arg-OH) is in neither compound_labels nor compound_labels_mined, so rule 6 forbids the pair. Two further reported pairs are lost the same way: HOE140 -> JMV1116 (their own earlier work, refs 18/19) and Stewart's B-9430 -> B9858, neither of whose labels is supplied. TABLES: the REPAIRED Table 1 is collapsed - it keeps the compound names and two stray sequences and has thrown away every number. tables_original Table 1 is intact and is the table used for every outcome here, exactly as the brief directs. All of its data is also inline in paper_text. Note that in BOTH table versions the superscript exponent is lost: '>103' means '>10^3' (i.e. >1000 nM) and the parenthesised digits after a value are reference numbers ('0.08(22)' is 0.08 nM, ref 22). The only outcome affected is HOE140's B1 Ki, which is flagged value_suspect. PEPTIDE-SPECIFIC RULE-1 PROBLEM: in a peptide paper the 'installed group' is a named amino acid (lysine, indanylglycine), so rule 1 forbids naming it in objective/hypothesis/strategy. Every reasoning text here therefore names the POSITION (N-terminus, position 5/7, C-terminus) and the residue stays in change_quote; see contract_questions. Compound labels 'H-Arg-Pro-Pro-Gly-Phe-Ser-Pro-Phe-Arg-OH' (BK), 'H-Arg-Pro-Pro-Gly-Phe-Ser-Pro-Leu-OH' ([des-Arg9,Leu8]-BK) and 'H-Lys-Arg-Pro-Pro-Gly-Phe-Ser-Pro-Leu-OH' ([des-Arg10,Leu9]-KD) are supplied and all three appear in Table 1, but no sentence in the paper relates any of them to another as a change - they are reference compounds and carboxypeptidase degradation products - so no pair was recorded for them (rule 4e bottom row).",
+  "episodes": [
+    {
+      "episode_id": "doc_15485__ep0",
+      "objective": {
+        "text": "Obtain dual B1/B2 receptor antagonists, or antagonists selective for the B1 receptor, among compounds that carry a constrained dipeptide mimic in their sequence.",
+        "quote": "Since dual B1 and B2 receptor antagonists or selective B1 antagonists could be attractive targets, we were interested in the design of compounds containing constrained dipeptide mimics in their sequence."
+      },
+      "hypothesis": {
+        "text": "The constrained dipeptide mimetic identified in the authors' earlier work could, they proposed, be a good mimic of the Pro-Phe (or D-Tic-Oic) dipeptide.",
+        "quote": "Therefore, we proposed that D-BT could be a good mimic of Pro-Phe (or D-Tic-Oic) dipeptide.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": "Delete the C-terminal arginine residue, which on the authors' account is critical for obtaining selectivity at the B1 receptor.",
+        "quote": "we investigated the synthesis of des-Arg analogues of our potent B2 agonist JMV1116 ... removal of the C-terminal arginine residue is critical to obtain a selective B1 receptor antagonist",
+        "distinct_from_above": true
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "prior_knowledge_applied",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "note": "Rule 1's deletion carve-out is relied on for the strategy: 'delete the C-terminal arginine residue' names no group that was installed, but for a peptide parent it fully determines the product, which is rule 1b's degree-of-freedom collapse - no wording can fix it and the contract says not to distort the paper to dodge it. The strategy's 'critical' is the authors' own word and is preserved at their strength (rule 9f); they state it as an accepted requirement, not as something they established here.",
+      "no_change_reason": "The one pair this decision produced cannot be recorded. The parent, JMV1116 (H-D-Arg-Arg-Pro-Hyp-Gly-Thi-Ser-D-BT-Arg-OH), is named explicitly as the compound operated on - 'Deletion of the C-terminal arginine residue of JMV1116 yielded compound 1 (H-D-Arg-Arg-Pro-Hyp-Gly-Thi-Ser-D-BT-OH) which bound to the B1 receptor with high affinity (83 nM)' - but JMV1116 appears in neither compound_labels nor compound_labels_mined, so under rule 6 we do not hold it and the pair JMV1116 -> 1 is unusable. One fully determined, explicitly described pair is lost here.",
+      "pair_changes": []
+    },
+    {
+      "episode_id": "doc_15485__ep1",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "unclear",
+      "basis": "unclear",
+      "source_remove": "reported",
+      "synthesis_status": "synthesized",
+      "relationship_type": "design_analogue",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "no_change_reason": "Every reasoning level is null on purpose, and the pair is recorded anyway. This is earlier work by another group (refs 13/14), reported in this paper's Introduction in one sentence that states what was made and what the product turned out to be - 'Deletion of the C-terminal arginine residue of the potent B2 antagonist HOE140 produced [des-Arg10]-HOE140 which has been described as a potent and stable B1 antagonist' - and gives no reason for attempting it. The surrounding paragraph notes that the earlier B1 antagonists 'suffered from rapid in vivo degradation', but attaching a stability objective to this deletion would be exactly the retrospective rationalisation the leading rule forbids, so the objective stays null and intent_class is unclear.",
+      "note": "Recorded because it is the literature precedent for this paper's own first step and because both labels are supplied as sequences. The change_quote names the compounds by their trivial names (HOE140, [des-Arg10]-HOE140); the two sequence spans joined to it are the Table 1 rows that carry the compound_labels spellings, which is why the quote has three spans. 'HOE14013' is verbatim: the reference superscript 13 has fused to the compound name (rule 5).",
+      "pair_changes": [
+        {
+          "before": "H-DArg-Arg-Pro-Hyp-Gly-Thi-Ser-DTic-Oic-Arg-OH",
+          "after": "H-DArg-Arg-Pro-Hyp-Gly-Thi-Ser-DTic-Oic-OH",
+          "change_quote": "Deletion of the C-terminal arginine residue of the potent B2 antagonist HOE14013 produced [des-Arg10]-HOE140 ... H-DArg-Arg-Pro-Hyp-Gly-Thi-Ser-DTic-Oic-Arg-OH ... H-DArg-Arg-Pro-Hyp-Gly-Thi-Ser-DTic-Oic-OH",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "table_ref": "Table 1 (usable version is tables_original), rows for HOE140 and [des-Arg10]-HOE140",
+          "intent_pair_link": "unsupported",
+          "before_inferred": false,
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "intent_pair_link is `unsupported` because the episode holds no reasoning for the pair to be linked to - the paper gives no basis, stated or implied, for why this deletion was attempted. The B1 Ki of the parent is printed '>103(23)': the exponent is lost, the true reading is '>10^3 nM' (>1000 nM) and '(23)' is reference 23, so the value is flagged value_suspect; the DIRECTION (a large fall in B1 Ki, i.e. a gain of B1 affinity) survives the damage intact.",
+          "outcomes": [
+            {
+              "endpoint": "Ki at the human cloned B1 receptor",
+              "value_before": ">103",
+              "value_after": "24",
+              "units": "nM",
+              "value_suspect": true,
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1b (Ki, nM, human cloned B1 receptor)"
+            },
+            {
+              "endpoint": "pA2 against [des-Arg10]-kallidin in human umbilical vein",
+              "value_before": "<5",
+              "value_after": "7.5",
+              "units": null,
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1d (pA2, HUV)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_15485__ep2",
+      "objective": {
+        "text": null,
+        "quote": null
+      },
+      "hypothesis": {
+        "text": "The authors treat the identity of the N-terminal residue as one of the requirements for high affinity at the B1 receptor, and report their own binding results as confirming it.",
+        "quote": "Our binding results confirmed that one of the requirements for high affinity at the B1 receptor is the presence of a lysine residue at the N-terminal of BK analogues.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_interpretation",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "exploratory_sar",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "prior_knowledge_applied",
+      "parent_basis": "structural_inference",
+      "direction_basis": "contextual_progression",
+      "ambiguous": true,
+      "alternative": "The word 'confirmed', together with the fact that the N-terminal requirement was already known from the literature, could be read as the authors attributing a prior intention to this substitution, in which case intent_class would be author_stated_intent and the objective would be 'increase affinity at the B1 receptor'.",
+      "note": "The objective is null because the paper never states one for this change: the sentence that reports it says only what was substituted and what the resulting compound did. The hypothesis is recorded at the level of the POSITION rather than the residue, because naming the residue would name the installed group (rule 1); the residue itself is in each change_quote. Rule 1c shape (a) was weighed here - the quote does report a result ('Our binding results confirmed') - but the paper itself calls the lysine a pre-existing 'requirement' that the results confirmed rather than established, so recording it as a hypothesis with hypothesis_role prior_knowledge_applied, and NOT as a constraint, keeps the retrospective framing visible.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "2",
+          "change_quote": "Substitution of the N-terminal D-arginine residue by a lysine yielded compound 2",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "systematic",
+          "table_ref": "Table 1 (usable version is tables_original), sequence column, rows '1, JMV1431' and '2, JMV1669'",
+          "naming_convention": null,
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Our binding results confirmed that one of the requirements for high affinity at the B1 receptor is the presence of a lysine residue at the N-terminal of BK analogues.",
+          "before_inferred": true,
+          "relationship_type": "design_analogue",
+          "parent_basis": "structural_inference",
+          "direction_basis": "contextual_progression",
+          "note": "pair_basis is `systematic`, not `explicit`, because no sentence names BOTH compounds: the prose names compound 2 and the change, and the parent is established by Table 1's sequence column, where 1 (H-DArg-Arg-Pro-Hyp-Gly-Thi-Ser-D-BT-OH) and 2 (H-Lys-Arg-Pro-Hyp-Gly-Thi-Ser-D-BT-OH) differ at the N-terminal residue and nowhere else. before_inferred is true for the same reason; the preceding paragraph is entirely about compound 1, which is what makes contextual_progression rather than `unknown` defensible under rule 9b's prohibition. The paper also reports this change as giving '380 and 10 times increased affinity for B1 and B2 receptors, respectively' - that ordered mapping is 380x at B1 and 10x at B2 - but outcome language is kept out of change_quote (rule 9) and the absolute Ki values from Table 1 are recorded instead. No desired_direction is given on the outcomes because the episode states no objective; the hypothesis's expectation (higher B1 affinity) was in fact borne out.",
+          "outcomes": [
+            {
+              "endpoint": "Ki at the human cloned B1 receptor",
+              "value_before": "83",
+              "value_after": "0.22",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1b (Ki, nM, human cloned B1 receptor)"
+            },
+            {
+              "endpoint": "Ki at the human cloned B2 receptor",
+              "value_before": "4.4",
+              "value_after": "0.40",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B2a (Ki, nM, human cloned B2 receptor)"
+            }
+          ]
+        },
+        {
+          "before": "3",
+          "after": "4",
+          "change_quote": "Compound 4 having a N-terminal lysine instead of D-arginine",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "systematic",
+          "table_ref": "Table 1 (usable version is tables_original), sequence column, rows '3, JMV1638' and '4, JMV1645'",
+          "intent_pair_link": "paragraph_context",
+          "intent_pair_link_quote": "Our binding results confirmed that one of the requirements for high affinity at the B1 receptor is the presence of a lysine residue at the N-terminal of BK analogues.",
+          "before_inferred": true,
+          "relationship_type": "design_analogue",
+          "parent_basis": "structural_inference",
+          "direction_basis": "contextual_progression",
+          "note": "The same N-terminal change, made in the indanylglycine pair. The comparator is not named in the sentence; it is fixed by Table 1's sequences, where 3 (H-DArg-Arg-Pro-Hyp-Gly-Igl-Ser-D-BT-OH) and 4 (H-Lys-Arg-Pro-Hyp-Gly-Igl-Ser-D-BT-OH) differ only at the N-terminal residue, and by the sentence's own 'instead of D-arginine', which only 3 satisfies among the Igl compounds. Hence pair_basis systematic and before_inferred true.",
+          "outcomes": [
+            {
+              "endpoint": "Ki at the human cloned B1 receptor",
+              "value_before": "5.60",
+              "value_after": "0.023",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1b (Ki, nM, human cloned B1 receptor)"
+            },
+            {
+              "endpoint": "Ki at the human cloned B2 receptor",
+              "value_before": "325",
+              "value_after": "9.2",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B2a (Ki, nM, human cloned B2 receptor)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_15485__ep3",
+      "objective": {
+        "text": "Increase both the potency and the selectivity of the compounds for the B1 receptor.",
+        "quote": "To increase the potency and the selectivity of our compounds for the B1 receptor"
+      },
+      "hypothesis": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "property_optimization",
+      "relationship_type": "design_analogue",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "ambiguous": true,
+      "alternative": "The sentence 'Their antagonists exhibited high affinity at the B1 receptor despite the presence of the C-terminal arginine. This antagonist property could be attributed to the presence of Igl residues' could be recorded as this episode's hypothesis; it is left null because it rests wholly on a reference to another group's earlier series and supplies no standalone chemical rationale (rule 3b).",
+      "note": "This is the clearest prospective design statement in the paper: the objective is stated before the compounds and in the authors' own words. The hypothesis is deliberately null - see `alternative`. Writing it out would also have required naming the installed residue to keep any content, which rule 1 forbids; the residue is in the change_quote instead.",
+      "pair_changes": [
+        {
+          "before": "1",
+          "after": "3",
+          "change_quote": "we substituted the thienylalanine by an indanylglycine residue in compounds 1 and 2 ... the resulting analogues 3 and 4",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "To increase the potency and the selectivity of our compounds for the B1 receptor, we substituted the thienylalanine by an indanylglycine residue in compounds 1 and 2.",
+          "before_inferred": false,
+          "assignment_by_order": true,
+          "order_counts": [2, 2],
+          "order_corroboration": "Three independent checks, all agreeing. (i) Table 1's sequence column: 1 and 3 both begin H-DArg-Arg-, while 2 and 4 both begin H-Lys-Arg-, so the Thi -> Igl change maps 1->3 and 2->4 and cannot map 1->4. (ii) The next sentence states the 1/3 leg outright: 'While compound 3 showed a dramatic decrease in affinity for the B2 receptor (Ki = 325 nM) as compared to compound 1 (Ki = 4.4 nM), it retained high affinity for the B1 receptor (Ki = 5.6 nM) which was increased by a factor of approximately 15 as compared to compound 1' - and 15 is the first of the two fold-changes, confirming the order. (iii) The following sentence pins the other leg by its N-terminal residue: 'Compound 4 having a N-terminal lysine instead of D-arginine'.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "Both sides of the 'respectively'-style list were counted: two parents (compounds 1 and 2) against two products (analogues 3 and 4), and the list balances. The fold-changes in the same sentence ('approximately 15 and 10 times') map in the same order, 15x to 3 and 10x to 4, and the 15x figure is restated against compound 1 explicitly. Outcome language was trimmed out of change_quote (rule 9), which is why it is two spans.",
+          "outcomes": [
+            {
+              "endpoint": "Ki at the human cloned B1 receptor",
+              "value_before": "83",
+              "value_after": "5.60",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1b (Ki, nM, human cloned B1 receptor)"
+            },
+            {
+              "endpoint": "Ki at the human cloned B2 receptor",
+              "value_before": "4.4",
+              "value_after": "325",
+              "units": "nM",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "annotator_judgement",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B2a (Ki, nM, human cloned B2 receptor)",
+              "note": "A rise in Ki at the B2 receptor is what the stated objective wanted, because the goal was selectivity FOR the B1 receptor (rule 9c). objective_met_basis is annotator_judgement: the authors describe the change as 'a dramatic decrease in affinity for the B2 receptor' alongside retained B1 affinity, but they do not themselves declare the selectivity goal met for compound 3 (they quantify selectivity only for compound 4)."
+            }
+          ]
+        },
+        {
+          "before": "2",
+          "after": "4",
+          "change_quote": "we substituted the thienylalanine by an indanylglycine residue in compounds 1 and 2 ... the resulting analogues 3 and 4",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "To increase the potency and the selectivity of our compounds for the B1 receptor, we substituted the thienylalanine by an indanylglycine residue in compounds 1 and 2.",
+          "before_inferred": false,
+          "assignment_by_order": true,
+          "order_counts": [2, 2],
+          "order_corroboration": "Same three checks as the 1->3 leg: Table 1's sequence column (2 and 4 both begin H-Lys-Arg-, so the Thi -> Igl change maps 2->4), the explicit statement of the other leg against compound 1, and 'Compound 4 having a N-terminal lysine instead of D-arginine', which fixes 4 as the lysine-bearing member.",
+          "decision_type": "property_optimization",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "outcomes": [
+            {
+              "endpoint": "Ki at the human cloned B1 receptor",
+              "value_before": "0.22",
+              "value_after": "0.023",
+              "units": "nM",
+              "observed_direction": "decrease",
+              "desired_direction": "decrease",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1b (Ki, nM, human cloned B1 receptor)"
+            },
+            {
+              "endpoint": "Ki at the human cloned B2 receptor",
+              "value_before": "0.40",
+              "value_after": "9.2",
+              "units": "nM",
+              "observed_direction": "increase",
+              "desired_direction": "increase",
+              "objective_met": true,
+              "objective_met_basis": "author_stated",
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B2a (Ki, nM, human cloned B2 receptor)",
+              "note": "The authors state the selectivity outcome for this compound themselves: 'it had both an impressive high affinity for the B1 receptor (0.023 nM) and a resulting 400-fold selectivity for this receptor'."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode_id": "doc_15485__ep4",
+      "objective": {
+        "text": "Check whether extending the N-terminus of these analogues further gains affinity at the B1 receptor.",
+        "quote": "To check the significance of an extra N-terminal lysine in our analogues, we have synthesized compound 5"
+      },
+      "hypothesis": {
+        "text": "Extending the N-terminus of bradykinin and its analogues has been observed by others to bring a significant gain of affinity for the B1 receptor.",
+        "quote": "It has been observed17 that the N-terminal extension of BK and analogues with lysine brought a significant gain of affinity for the B1 receptor.",
+        "distinct_from_above": true
+      },
+      "strategy": {
+        "text": null,
+        "quote": null,
+        "distinct_from_above": null
+      },
+      "intent_class": "author_stated_intent",
+      "basis": "sar_only",
+      "source_remove": "firsthand",
+      "synthesis_status": "synthesized",
+      "decision_type": "mechanistic_probe",
+      "relationship_type": "design_analogue",
+      "hypothesis_role": "prior_knowledge_applied",
+      "parent_basis": "explicit_reference",
+      "direction_basis": "explicit_design_progression",
+      "ambiguous": true,
+      "alternative": "decision_type could equally be exploratory_sar rather than mechanistic_probe: the authors frame compound 5 as a test of a stated SAR requirement ('to check the significance'), which reads as a probe, but what is being probed is an empirical SAR observation rather than a binding mechanism.",
+      "note": "The hypothesis is someone else's observation, applied here, so the text names its source ('has been observed by others') per rule 9g even though source_remove is firsthand - the DECISION to test it is the authors' own. 'has been observed' and 'brought a significant gain' are kept at the authors' strength (rule 9f). The objective text deliberately says 'extending the N-terminus' and not which residue was added; the residue is in the change_quote (rule 1). objective_met is null on both outcomes because the stated objective was to CHECK a significance, not to cross a directional threshold - and the literature expectation it was testing was not reproduced here: the B1 Ki rose slightly rather than falling.",
+      "pair_changes": [
+        {
+          "before": "4",
+          "after": "5",
+          "change_quote": "we have synthesized compound 5 which is an N-terminal lysine-extended analogue of 4",
+          "pair_evidence": "prose_names_pair",
+          "pair_source": "prose",
+          "pair_basis": "explicit",
+          "intent_pair_link": "explicit",
+          "intent_pair_link_quote": "To check the significance of an extra N-terminal lysine in our analogues, we have synthesized compound 5 which is an N-terminal lysine-extended analogue of 4.",
+          "before_inferred": false,
+          "decision_type": "mechanistic_probe",
+          "relationship_type": "design_analogue",
+          "parent_basis": "explicit_reference",
+          "direction_basis": "explicit_design_progression",
+          "note": "A failed attempt, recorded as such (rule 9): neither receptor gained affinity. The authors report it as 'a 7-fold decrease in affinity for the B2 receptor (Ki = 62 nM) while its affinity for the B1 receptor remained high (Ki = 0.035 nM)'. Table 1 confirms both legs. No desired_direction is given for the B2 endpoint because the stated objective says nothing about the B2 receptor.",
+          "outcomes": [
+            {
+              "endpoint": "Ki at the human cloned B1 receptor",
+              "value_before": "0.023",
+              "value_after": "0.035",
+              "units": "nM",
+              "observed_direction": "increase",
+              "desired_direction": "decrease",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B1b (Ki, nM, human cloned B1 receptor)"
+            },
+            {
+              "endpoint": "Ki at the human cloned B2 receptor",
+              "value_before": "9.2",
+              "value_after": "62",
+              "units": "nM",
+              "observed_direction": "increase",
+              "objective_met": null,
+              "source": "table",
+              "table_id": "Table 1",
+              "column": "B2a (Ki, nM, human cloned B2 receptor)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

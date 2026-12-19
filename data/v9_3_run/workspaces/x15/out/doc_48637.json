@@ -1,0 +1,597 @@
+{
+ "paper": "doc_48637",
+ "episodes": [
+  {
+   "episode_id": "doc_48637__ep0",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "It had been postulated that replacing the amide of the lead in this way could generate a nonclassical bioisostere of it.",
+    "quote": "as it has been postulated that this substitution can generate a nonclassic bioisostere",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "This work is the authors' own earlier study (ref 15, Galli et al.), recapitulated here as the starting point, so source_remove is firsthand (\"We recently attempted\"). strategy is null because any wording of it would only restate the hypothesis. The group installed (a 1,4-disubstituted triazole) is kept in change_quote and in the verbatim hypothesis quote, never in the reasoning text (rule 1). Compound 3 comes from compound_labels_mined.",
+   "pair_changes": [
+    {
+     "before": "1, FK-866, APO-866",
+     "after": "3",
+     "change_quote": "We recently attempted to replace the amide of 1 with a 1,4- disubstituted triazole using click chemistry ... the true bioisostere (3)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We recently attempted to replace the amide of 1 with a 1,4- disubstituted triazole using click chemistry, as it has been postulated that this substitution can generate a nonclassic bioisostere",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "Compound 3 is the \"true bioisostere\" -- the triazole in place of the amide. It has no row in Table 1; the authors report only that it \"was devoid of activity up to micromolar concentrations\". before is written as the full compound_labels entry \"1, FK-866, APO-866\" because the bare \"1\" is not an entry.",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": "1.7 ± 0.2",
+       "value_after": null,
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "Value for 3 is not tabulated; the authors state it was \"devoid of activity up to micromolar concentrations\", which is a rise in IC50 of at least three orders of magnitude. No ratio is computed (rule 9)."
+      }
+     ]
+    },
+    {
+     "before": "1, FK-866, APO-866",
+     "after": "4",
+     "change_quote": "We recently attempted to replace the amide of 1 with a 1,4- disubstituted triazole using click chemistry ... the triazolyl pyridine derivative (4)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "We recently attempted to replace the amide of 1 with a 1,4- disubstituted triazole using click chemistry, as it has been postulated that this substitution can generate a nonclassic bioisostere",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "4 is the regiochemical variant in which the triazole is linked directly to the pyridine ring; the outcome sentence is \"the triazolyl pyridine derivative (4) maintained nanomolar potency even while being approximately 80-fold less potent than 1\", kept out of change_quote (rule 9) and recorded as fold_change below. Table 1 footnote b: 4's values are \"Data taken from Galli et al.15\".",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": "1.7 ± 0.2",
+       "value_after": "92.9 ± 25.8",
+       "units": "nM",
+       "fold_change": "approximately 80-fold less potent than 1",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "Table 1 marks 4's viability value with footnote b (data taken from Galli et al., ref 15)."
+      },
+      {
+       "endpoint": "NAD depletion IC50",
+       "value_before": "0.5 ± 0.1",
+       "value_after": "5.7 ± 1.3",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (NAD levels)",
+       "note": "Also footnote b for 4."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48637__ep1",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The triazole analogues keep the hydrogen bond to Ser275 but lose the one to the active-site water molecule, which the authors say may be associated with their lower activity; the remaining difference between the two triazole analogues is attributed to the topological position of the pyridine ring.",
+    "quote": "The 1,4-disubstituted triazole rings of compounds 3 and 4 are able to form a hydrogen bond with the OH of Ser275 but cannot form it with the water molecule; this is a drawback that may be associated with the lower activities of both 3 and 4 with respect to the lead compound",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "note": "This episode is an explanation of an observed difference, not a decision -- the compounds already existed -- hence intent_class author_interpretation, hypothesis_role post_hoc_explanation and decision_type \"other\" (none of the four decision types describes a retrospective rationalisation). The docking was run against the Tong et al. X-ray structure (PDB 2GVJ) with Autodock3.0.5, so basis is \"model\".",
+   "pair_changes": [
+    {
+     "before": "3",
+     "after": "4",
+     "change_quote": "the true bioisostere (3) and the triazolyl pyridine derivative (4) ... the different topological position of the pyridine ring",
+     "mechanism_quote": "4 has the ... same topological position of the pharmacophoric points of 1 cocrystallized with the enzyme (Figure 2c), and moreover the phenyl ring forms a cation-π interaction with Lys189 on the NMPRTase surface",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The difference in activity between the true bioisostere (3) and the triazolyl pyridine derivative (4) is due to the different topological position of the pyridine ring",
+     "before_inferred": false,
+     "decision_type": "other",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "note": "Direction is undirected: these are two regiochemical variants compared against each other and against 1, not a parent and a derivative. The mechanism_quote is split by a page break in paper_text (\"4 has the\" | figure captions | \"same topological position\"), so it is given as two spans. The authors also state the counterpart for 3: \"The presence of the double bond between the triazole and pyridine ring causes the loss of π-π stacking with Phe193 and Tyr180, suggesting decreased activity.\"",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": null,
+       "value_after": "92.9 ± 25.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "3 has no Table 1 row (\"devoid of activity up to micromolar concentrations\"), so only the direction is recordable."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48637__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A more acidic replacement for the amide should theoretically be more prone to form a hydrogen bond.",
+    "quote": "The sulfonamide should theoretically be more prone to form a hydrogen bond due to its higher acidity",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [],
+   "no_change_reason": "The product, compound 5, is NOT in compound_labels and not in compound_labels_mined, so the pair 1 -> 5 cannot be recorded even though the paper states it completely (\"we also synthesized a compound bearing a sulfonamide group (5) in place of the amide moiety of 1\"). One fully specified, reasoned pair is lost here. The paper also reports no value for 5 -- it is \"a set of unpublished data\", with the result in the Supporting Information.",
+   "note": "The authors give the hypothesis at the level of physical-organic reasoning (higher acidity -> better hydrogen bond), which is neither a computational model nor this paper's SAR, so basis is \"unclear\". Their own reading of the negative result is explicitly non-committal and is preserved as such: \"Yet, this compound (either for inability of the drug to cross the plasma membrane or inability to enter the binding pocket) was inactive\"."
+  },
+  {
+   "episode_id": "doc_48637__ep3",
+   "objective": {
+    "text": "Generate more active analogues of the lead.",
+    "quote": "to explore the possibility of generating more active analogues"
+   },
+   "hypothesis": {
+    "text": "The observation is taken to suggest that the 1,4-disubstituted triazole ring is compatible with the binding pocket of the enzyme.",
+    "quote": "This observation suggests that the 1,4-disubstituted triazole ring is compatible with the binding pocket of the enzyme",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Probe the active site and the rim of the enzyme in more detail, by preparing a large number of analogues in parallel and screening them.",
+    "quote": "This, in turn, allows probing of the active site and the rim of the enzyme in more detail",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could record thirteen stated_series pairs here (4 -> 6, 4 -> 7 ... 4 -> 18): the authors do explicitly identify the parent -- \"we rationalized the structure of the lead compound (4) and subdivided it in four domains\" -- and a series objective, which is rule 4e row 2. I recorded none because no sentence or table in the packet says what changed between 4 and any individual library member.",
+   "pair_changes": [],
+   "no_change_reason": "The authors identify the parent (lead compound 4) and the objective, but the 185 library members are combinations of building blocks whose mapping to the compound numbers lives only in Figures 6-9, which are not in the packet. No sentence describes what changed between 4 and any of the thirteen actives, and the members differ from 4 in several domains at once, so no directed pair is recorded rather than a parent-derivative relationship being manufactured (rule 4e, fourth row). Thirteen compounds (6-18) were present and active.",
+   "note": "The design argument is explicit and worth keeping even without pairs: the lead was subdivided into \"the aromatic ring, the triazole ring, the alkyl chain, and the hydrophobic tail\", building blocks were made for each domain, and \"We generated compounds bearing the triazole in both orientations (i.e., functionalizing the aromatic ring with either the azide or the alkyne group)\". A second, non-potency reason for the approach is also stated: \"the triazolyl pyridine also presents the great advantage of allowing us to capitalize on the simplicity of the click chemistry reaction\" and its \"amenability to solution phase parallel synthesis\"."
+  },
+  {
+   "episode_id": "doc_48637__ep4",
+   "objective": {
+    "text": "Determine the structure-activity relationship of the active library members.",
+    "quote": "we also probed their structure-activity relation"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "The two SAR findings are rank orders over GROUPS of compounds (four hydrophobic scaffolds; three chain lengths), and which compound number carries which scaffold or chain length is shown only in Figures 9 and 10, which are not in the packet. Table 1 gives the values but no structural column, so no pair can be directed without reconstructing a figure, which rule 4b forbids. All twelve second-library actives are also stated to share one feature: \"all of the 12 compounds contained a meta-substituted pyridine\".",
+   "note": "The rankings are preserved verbatim here rather than dropped (rule 9f). Scaffolds, as printed: \"biphenyl . 1,10-diphenylether>1,10-biphenylmethaneg1,10-diphenylethane.\" -- the packet has lost three glyphs in that one clause: \".\" stands for a much-greater-than sign, \"g\" for a greater-than-or-equal sign, and \"1,10-\" for the 1,1'- locant, so the true reading is biphenyl >> 1,1'-diphenylether > 1,1'-biphenylmethane >= 1,1'-diphenylethane. Chain lengths, as printed: \"when probing for side chains (n = 7-9), all of the four series displayed the following rank order of potency: n=8 > n=9 >n =7\". The authors note the diphenylmethane and diphenyl ether series were \"devoid of activity on NAD depletion at concentrations below 1 μM\", which they themselves flag as opening the question whether the cytotoxicity of those series is NAD-dependent at all."
+  },
+  {
+   "episode_id": "doc_48637__ep5",
+   "objective": {
+    "text": "Gather additional structural information about the most potent compound.",
+    "quote": "Compound 8 was also further modified to gather additional structural information"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Replace the amide group of the most potent compound with a possible bioisostere of it.",
+    "quote": "we synthesized the ester (19) as a possible bioisostere of the amide group",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "8",
+     "after": "19",
+     "change_quote": "we synthesized the ester (19) as a possible bioisostere of the amide group",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compound 8 was also further modified to gather additional structural information. In this context, we synthesized the ester (19) as a possible bioisostere of the amide group, the carbazole (20), to rigidify the 2-aminobiphenyl scaffold, and we substituted the phenyl ring at the 2-position of aniline (21,",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The authors' own caveat on the negative result is preserved and not firmed up: \"Compound 19 did not display any activity. Yet, no conclusion can be drawn for this lack of efficacy as it may be also due to instability of the ester in the medium.\" Table 1 gives 19's viability as \"nd\", which footnote c defines as \"not determined as full cytotoxicity was not reached at concentrations up to 1 μM\".",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": "3.8 ± 0.3",
+       "value_after": "nd",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "\"nd\" is Table 1 footnote c: full cytotoxicity not reached up to 1 μM, i.e. the IC50 is above the top concentration. objective_met is null: the stated objective was structural information, not potency, and the authors say no conclusion can be drawn."
+      },
+      {
+       "endpoint": "NAD depletion",
+       "value_before": null,
+       "value_after": null,
+       "units": null,
+       "observed_direction": "unchanged",
+       "desired_direction": null,
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "NAD levels (% of control)",
+       "value_suspect": true,
+       "note": "NOT RECORDED as a value: the packet's Table 1 row for 19 carries \"74.7 ± 7.3\", which is character-for-character the value in compound 15's \"at 300 nM\" cell; rows 21 and 22 likewise duplicate 17's and 18's. Three exact duplicates in consecutive rows is a column/row misalignment in the reconstruction, not a coincidence, so no NAD number is recorded for 19, 21 or 22 and observed_direction is set to the authors' statement that 19 had no activity."
+      }
+     ]
+    }
+   ],
+   "note": "The ester, the carbazole and the ortho-substituted anilines are three separate arguments made in one sentence, so they are recorded as three episodes (rule 11) sharing the one stated objective."
+  },
+  {
+   "episode_id": "doc_48637__ep6",
+   "objective": {
+    "text": "Gather additional structural information about the most potent compound.",
+    "quote": "Compound 8 was also further modified to gather additional structural information"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Rigidify the 2-aminobiphenyl scaffold of the most potent compound.",
+    "quote": "to rigidify the 2-aminobiphenyl scaffold",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "8",
+     "after": "20",
+     "change_quote": "the carbazole (20), to rigidify the 2-aminobiphenyl scaffold",
+     "mechanism_quote": "the loss of the cation-π interaction of the pyridine ring with Arg196 is balanced by the presence of the carbazole, which gives a cation-π interaction with Lys89 and π stacking with Tyr188",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compound 8 was also further modified to gather additional structural information. In this context, we synthesized the ester (19) as a possible bioisostere of the amide group, the carbazole (20), to rigidify the 2-aminobiphenyl scaffold, and we substituted the phenyl ring at the 2-position of aniline (21,",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "The mechanism_quote is the authors' POST HOC docking account of 20, written after the compound was made and tested, not the reason it was made; the stated reason was rigidification. Recorded here so the attribution stays visible.",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": "3.8 ± 0.3",
+       "value_after": "37.4 ± 17.5",
+       "units": "nM",
+       "fold_change": "a loss of potency of approximately 10-fold compared to 8",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "Authors: \"Compound 20 (the rigidiﬁed analogue) displayed nanomolar potency (37.4 ± 17 nM), albeit with a loss of potency of approximately 10-fold compared to 8\" -- note the prose prints the error as ± 17 and Table 1 as ± 17.5."
+      },
+      {
+       "endpoint": "NAD depletion IC50",
+       "value_before": "3.0 ± 0.4",
+       "value_after": "17.1 ± 0.1",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "IC50 (NAD levels)",
+       "note": "Corroborated by the prose rank order \"compound 8, compound 20 (the rigidiﬁed analogue), and compounds 11 and 9 also depleted NAD pools with the expected rank order of potency\", which matches the tabulated NAD IC50 order 3.0 < 17.1 < 49.2 < 84.4 and so pins this cell to compound 20 despite the misalignment in the neighbouring rows."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48637__ep7",
+   "objective": {
+    "text": "Gather additional structural information about the most potent compound.",
+    "quote": "Compound 8 was also further modified to gather additional structural information"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Vary the substituent at the 2-position of the aniline, to establish the role of the ortho-phenyl.",
+    "quote": "we substituted the phenyl ring at the 2-position of aniline (21, ... 22) with commercially available ortho-substituted anilines (Figure 11) to explore the role of the o-phenyl",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "design_analogue",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "pair_changes": [
+    {
+     "before": "8",
+     "after": "21",
+     "change_quote": "we substituted the phenyl ring at the 2-position of aniline (21, ... 22) with commercially available ortho-substituted anilines",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compound 8 was also further modified to gather additional structural information. In this context, we synthesized the ester (19) as a possible bioisostere of the amide group, the carbazole (20), to rigidify the 2-aminobiphenyl scaffold, and we substituted the phenyl ring at the 2-position of aniline (21,",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "note": "21 and 22 are described only as a pair of ortho-substituted anilines; which substituent is on which is in Figure 11, not in the packet. The prose comments on 22 only, so 21's outcome is taken from Table 1 and its footnote c.",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": "3.8 ± 0.3",
+       "value_after": "nd",
+       "units": "nM",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "\"nd\" = footnote c, full cytotoxicity not reached up to 1 μM."
+      }
+     ]
+    },
+    {
+     "before": "8",
+     "after": "22",
+     "change_quote": "we substituted the phenyl ring at the 2-position of aniline (21, ... 22) with commercially available ortho-substituted anilines",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Compound 8 was also further modified to gather additional structural information. In this context, we synthesized the ester (19) as a possible bioisostere of the amide group, the carbazole (20), to rigidify the 2-aminobiphenyl scaffold, and we substituted the phenyl ring at the 2-position of aniline (21,",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "design_analogue",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "cytotoxicity (viability IC50, SH-SY5Y)",
+       "value_before": "3.8 ± 0.3",
+       "value_after": "205 ± 17.6",
+       "units": "nM",
+       "fold_change": "a decrease of approximately 50-fold",
+       "observed_direction": "increase",
+       "desired_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "viability (IC50, nM)",
+       "note": "Authors: \"Compound 22 displayed a decrease of approximately 50-fold (Table 1).\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_48637__ep8",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The docking suggests that the triazole ring, the pyridine ring and the hydrophobic tail account for the hydrogen bonds, hydrophobic contacts and aromatic stacking that drive binding.",
+    "quote": "Our docking calculations would therefore suggest that the triazole ring, the pyridine ring, and the hydrophobic tail are related to hydrogen bonds, hydrophobic interactions, and aromatic",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "A retrospective docking account of two compounds that already existed (8 and 20); it proposes no new compound and relates no new pair. The pairs it explains are recorded under ep6 (8 -> 20) and ep0.",
+   "note": "The calculated dissociation constants are reported with the multiplication sign lost to the packet's font map -- \"Kdcalcd8 = 4.31  10^-9 M\", \"Kdcalcd20 = 3.07  10^-9 M\" -- i.e. 4.31 x 10^-9 M and 3.07 x 10^-9 M. They are calculated, not measured, so they are not recorded as outcomes."
+  },
+  {
+   "episode_id": "doc_48637__ep9",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The calculations suggest the hydrophobic tail can be enlarged to interact more widely with the residues on the target surface, and that the triazole must stay directly attached to the pyridine ring.",
+    "quote": "Molecular docking calculations also suggest that the triazole group must be linked directly to the pyridine ring, as confirmed by the loss of activity of 3 and that the hydro- phobic tail can be increased for a wider interaction with the amino acids on the target surface",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "A model-derived recommendation that was not acted on in this paper, recorded under rule 9d with synthesis_status \"proposed\" and no product: \"Obviously, such speculations will require further analogues to be synthesized and tested to verify this hypothesis.\""
+  },
+  {
+   "episode_id": "doc_48637__ep10",
+   "objective": {
+    "text": "Obtain compounds that are more potent yet metabolically stable, the instability of the pyridine moiety being the main problem of the two inhibitors in clinical trials.",
+    "quote": "The metabolic instability of the pyridine moiety is one of the main problems of the two known inhibitors of NMPRTase in clinical trials (1 and 2)"
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Modify the pyridine ring of the current series.",
+    "quote": "we believe that our ... approach might lead to better modifications of the pyridine ring, affording more potent yet stable compounds",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "proposed",
+   "decision_type": "property_optimization",
+   "relationship_type": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "Stated in the Conclusions as future work (\"might lead to\"), with no compound made; recorded as proposed under rule 9d. The epistemic strength is the authors' own (\"we believe\", \"might\"), and is not firmed up.",
+   "note": "The strategy quote spans the page break between \"we believe that our\" and the continuation after Figures 14 and 15, hence two spans."
+  },
+  {
+   "episode_id": "doc_48637__ep11",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "A 2-substituted azide of this ring is known to exist predominantly in the ring-closed tautomer, and it failed to react under the coupling conditions.",
+    "quote": "2-Azidopyridine was not used as it is well-known that it predominantly exists in its tetrazolic form24 and failed to react with alkynes in copper-catalyzed [3 + 2] azide-alkyne cy",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "unclear",
+   "decision_type": "synthetic_feasibility",
+   "relationship_type": "unclear",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "pair_changes": [],
+   "no_change_reason": "A decision NOT to make a set of compounds: the 2-substituted regiochemistry was excluded on synthetic grounds, so there is no product and no pair. The excluded building block is a reagent, not a compound_labels entry.",
+   "note": "Kept because it is a real, reasoned design decision with a negative outcome, and because the reason is prior knowledge plus a firsthand failure, not a rationalisation of a result."
+  }
+ ],
+ "paper_note": "Labels. compound_labels spells compound 1 as the combined entry \"1, FK-866, APO-866\"; the paper prints only \"1\", so every pair on the lead is recorded with that full entry as `before`. Note for the checker's authors: _stems_of() recovers \"APO-866\" and \"866\" from that entry but not the bare \"1\", so a pair whose change_quote names ONLY compound 1 cannot pass the rule-2 naming test at all; here each such quote happens also to name the product, so nothing was lost. Compounds 2 (CHS 828 / GMX1777) and 5 (the sulfonamide) are discussed with full design reasoning but are NOT in compound_labels, which costs one completely specified, reasoned pair (1 -> 5, ep2). Compound 3 is present only in compound_labels_mined and is used as recorded. \"Nicotinamide\" is a compound_labels entry but appears only as the enzyme's substrate and as a rescue agent in the mechanism experiment, never as an analogue, so it supports no pair. Tables. Table 1 is the only table and it DID survive, with its columns, in `tables` (the `tables_original` copy prints every ± as \"(\", so the repaired version is the usable one here). Its rows for 19, 21 and 22 are misaligned, however: their NAD cells duplicate, character for character, the \"at 300 nM\" values of rows 15, 17 and 18 (74.7 ± 7.3, 87.9 ± 1.4, 79.5 ± 5.9). No NAD value is recorded for those three compounds for that reason. Character damage. The packet keeps five unresolved control bytes; the two that matter for reading are the multiplication signs in \"Kdcalcd = 1.23  10^-9 M\" and the comparison operators in the scaffold rank order (ep4 note), where a much-greater-than sign prints as \".\" and a greater-than-or-equal sign as the letter \"g\". Every quote here is verbatim including that damage, with the reading given in the note (rule 5). Shape. Most of this paper is a 185-member combinatorial library screened at one concentration, so its design reasoning is stated at series level and its individually reasoned pairs are few: seven, all on the lead 1 or the hit 8. Three episodes are legitimately pair-free by rule 9d/4e (two proposals and one not-to-make decision), which is a property of the paper, not a shortfall."
+}

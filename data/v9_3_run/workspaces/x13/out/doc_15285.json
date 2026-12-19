@@ -1,0 +1,1538 @@
+{
+ "paper": "doc_15285",
+ "paper_note": "A 1999 factor Xa SAR paper built around a photochemical observation rather than around a single optimisation campaign, which shapes the record: the dominant 'edit' in it is a double-bond geometry change made with a lamp, not a substituent change, and the three substituent series are each introduced as a way of testing the scope of that observation rather than with a hypothesis of their own. Of 47 ChEMBL labels, 2c, 8b, 13b, 14b and 15b never enter a pair: 2c and 8b were not obtainable or not assayed, and 13b/14b/15b are inseparable ~1:1 mixtures of two unique (E,Z)/(Z,E) isomers, which rule 6 excludes from either side of a pair (3 conversions lost). 17a is used as a pair side from compound_labels_mined; it is named in the Chemistry and Experimental sections and carries ND in Table 3. Packet defect worth noting: the Experimental heading for the piperidinone series prints '(1a, 11b, and 11c)' where the compound is plainly 11a - the body of that paragraph says 'gave 2.1 g of 11a' - so the heading is quoted verbatim, with the damage, only as a second span naming 11b/11c and the pair itself rests on the irradiation sentence. Tables were read from tables_original, whose rows are complete; the repaired `tables` are column-truncated for this paper (8 columns against the original's 11), so the (Z,Z) block is missing from them.",
+ "episodes": [
+  {
+   "episode_id": "doc_15285__ep0",
+   "objective": {
+    "text": "Understand why the geometrical isomers of this inhibitor template differ so widely in their inhibitory activity against factor Xa, and establish how general that difference is.",
+    "quote": "In order to understand this large disparity between the FXa inhibitory activi-ties of the geometrical isomers, we investigated other structurally related analogues."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": "Prepare and assay each double-bond isomer of every member of a set of structurally related analogues side by side, in the absence of light.",
+    "quote": "In order to determine the scope of this observation, we expanded on our initial investigation through the preparation of the olefin isomers in a homologous series of cycloalkanone rings, 4-substituted cyclohexanone analogues, and modified amidine derivatives.",
+    "distinct_from_above": true
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The (E,E) isomer is treated as the parent of each set because it is the compound the authors condensed and then irradiated; the (E,Z) and (Z,Z) isomers are its photoproducts. Three further conversions in Table 3 are NOT recorded: 13b, 14b and 15b are each an inseparable ~1:1 mixture of two unique (E,Z)/(Z,E) isomers ('these analogues were tested as a mixture'), and a measurement on a mixture cannot be attributed to a molecule (rule 6). 2c was never obtained, so 2 contributes only the (E,E)->(E,Z) conversion. Table 3 lists 17a as ND, so 17a->17b and 17a->17c are recorded with no outcome. The Discussion also offers two post hoc readings of the (E,E) data that are recorded separately as ep5.",
+   "no_change_reason": "3 conversions lost to mixtures: 13a->13b, 14a->14b and 15a->15b, because the (E,Z) sample assayed for each unsymmetrical analogue is a ~1:1 mixture of the two unique (E,Z)/(Z,E) isomers (rule 6). 1 further conversion (2a->2c) does not exist because irradiation of 2a gave no (Z,Z) isomer.",
+   "pair_changes": [
+    {
+     "before": "1a",
+     "after": "1b",
+     "change_quote": "An aqueous acetonitrile solution of 1a (0.53 g, 1.2 mmol) was irradiated with the 450 W lamp for 2 h. Purification by preparative HPLC using a 20-30% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) yielded two new compounds, 1b (0.2 g) and 1c (0.25 g), which were isolated as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "17000",
+       "value_after": "200",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "1a",
+     "after": "1c",
+     "change_quote": "An aqueous acetonitrile solution of 1a (0.53 g, 1.2 mmol) was irradiated with the 450 W lamp for 2 h. Purification by preparative HPLC using a 20-30% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) yielded two new compounds, 1b (0.2 g) and 1c (0.25 g), which were isolated as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "When these isomers were tested in the absence of light we found that the (Z,Z) isomer, 1c (FXa Ki = 0.66 nM), was over 25 000 times more potent then the corresponding (E,E) isomer (1a, FXa Ki = 17 µM).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "17000",
+       "value_after": "0.66",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "This is the comparison the whole paper starts from: the sentence that states the potency gap names both isomers and is the authors' own tie between this pair and the question the study asks."
+    },
+    {
+     "before": "2a",
+     "after": "2b",
+     "change_quote": "An aqueous acetonitrile solution of 2a (0.1 g, 0.24 mmol) was irradiated with a 150 W lamp for 24 h. Purification by preparative HPLC using 17% acetonitrile (0.1% TFA) in water (0.1% TFA) gave 44 mg of a white solid, 2b, after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "4600",
+       "value_after": "230",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "3a",
+     "after": "3b",
+     "change_quote": "A aqueous acetonitrile solution of 3a was irradiated with a 450 W lamp for 3 h. Purification by preparative HPLC using a 17-27% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) yielded 0.3 g of 3b and 80 mg of 3c as solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "5600",
+       "value_after": "420",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "3a",
+     "after": "3c",
+     "change_quote": "A aqueous acetonitrile solution of 3a was irradiated with a 450 W lamp for 3 h. Purification by preparative HPLC using a 17-27% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) yielded 0.3 g of 3b and 80 mg of 3c as solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "5600",
+       "value_after": "18",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "5a",
+     "after": "5b",
+     "change_quote": "A solution of 5a (0.42g, 0.6 mmol) in 15 mL of a 1:3 mixture of acetonitrile and water was irradiated with a 450 W lamp for 24 h. Purification by preparative HPLC using 30% acetonitrile (0.1% TFA) in water (0.1% TFA) yielded 0.1 g of 5b and 80 mg of 5c as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "390",
+       "value_after": "320",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "5a",
+     "after": "5c",
+     "change_quote": "A solution of 5a (0.42g, 0.6 mmol) in 15 mL of a 1:3 mixture of acetonitrile and water was irradiated with a 450 W lamp for 24 h. Purification by preparative HPLC using 30% acetonitrile (0.1% TFA) in water (0.1% TFA) yielded 0.1 g of 5b and 80 mg of 5c as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "390",
+       "value_after": "2.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "6a",
+     "after": "6b",
+     "change_quote": "A solution of 6a (0.5 g, 0.7 mmol) in 15 mL of a 2:1 mixture of acetonitrile and water was irradiated with a 450 W lamp for 10 h. Purification by preparative HPLC using 30% acetonitrile (0.1% TFA) in water (0.1% TFA) gave 0.36 g of 6b and 20 mg of 6c as a white solid after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "960",
+       "value_after": "510",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "6a",
+     "after": "6c",
+     "change_quote": "A solution of 6a (0.5 g, 0.7 mmol) in 15 mL of a 2:1 mixture of acetonitrile and water was irradiated with a 450 W lamp for 10 h. Purification by preparative HPLC using 30% acetonitrile (0.1% TFA) in water (0.1% TFA) gave 0.36 g of 6b and 20 mg of 6c as a white solid after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "960",
+       "value_after": "110",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "9a",
+     "after": "9b",
+     "change_quote": "A solution of 9a (0.52g, 1 mmol) in 300 mL of 50% aqueous acetonitrile containing 0.1% trifluoroacetic acid was stirred and irradiated with a 450 W lamp for 4 h. Purification by preparative HPLC using a 5-35% gradient of acetonitrile (0.1% TFA) in water (0.1 % TFA) gave 0.12 g of 9b and 0.1 g of 9c after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "Both values are reported as inequalities (>5000 nM and >500 nM), so no direction can be read from them; no outcome recorded."
+    },
+    {
+     "before": "9a",
+     "after": "9c",
+     "change_quote": "A solution of 9a (0.52g, 1 mmol) in 300 mL of 50% aqueous acetonitrile containing 0.1% trifluoroacetic acid was stirred and irradiated with a 450 W lamp for 4 h. Purification by preparative HPLC using a 5-35% gradient of acetonitrile (0.1% TFA) in water (0.1 % TFA) gave 0.12 g of 9b and 0.1 g of 9c after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": ">5000",
+       "value_after": "4.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "10a",
+     "after": "10b",
+     "change_quote": "A mixture of 10a (0.5 g, 0.8 mmol) and 222 mL of a 50:50:1 mixture of acetonitrile, water, and trifluoroacetic acid was irradiated with 450 W lamp for a total of 5 h. Purification by preparative HPLC using a 20-45-95% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) gave 40 mg of 10b and 150 mg of 10c as solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "3300",
+       "value_after": "395",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "10a",
+     "after": "10c",
+     "change_quote": "A mixture of 10a (0.5 g, 0.8 mmol) and 222 mL of a 50:50:1 mixture of acetonitrile, water, and trifluoroacetic acid was irradiated with 450 W lamp for a total of 5 h. Purification by preparative HPLC using a 20-45-95% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) gave 40 mg of 10b and 150 mg of 10c as solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "3300",
+       "value_after": "5.2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "11a",
+     "after": "11b",
+     "change_quote": "A mixture of 11a (0.5 g, 0.9 mmol) in 402 mL of a 100:100:1 mixture of acetonitrile, water, and trifluoroacetic acid was irradiated with a 450 W lamp for a total of 4 h. Purification by preparative HPLC using a 20-45-95% gradi-ent of acetonitrile (0.1% TFA) in water (0.1% TFA) gave 64 mg of 11b lyophilization and 50 mg of 11c as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": ">5000",
+       "value_after": "225",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "11a",
+     "after": "11c",
+     "change_quote": "A mixture of 11a (0.5 g, 0.9 mmol) in 402 mL of a 100:100:1 mixture of acetonitrile, water, and trifluoroacetic acid was irradiated with a 450 W lamp for a total of 4 h. Purification by preparative HPLC using a 20-45-95% gradi-ent of acetonitrile (0.1% TFA) in water (0.1% TFA) gave 64 mg of 11b lyophilization and 50 mg of 11c as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": ">5000",
+       "value_after": "2.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "13a",
+     "after": "13c",
+     "change_quote": "A solution of 13a (0.27 g, 0.6 mmol) in methanol (55 mL) was irradiated with a 450 W lamp for 3 h. The solution is concentrated and purified by preparative reverse-phase HPLC, eluting with a 1:4 mixture of acetonitrile (0.1% TFA) in water (0.1% TFA) to give 0.1 g of 13b and 97 mg of 13c after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "29000",
+       "value_after": "12",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "15a",
+     "after": "15c",
+     "change_quote": "A solution of 15a (0.50 g, 1.2 mmol) in methanol (5 mL) was irradiated with a 450 W lamp for 3 h. The solution is concentrated and purified by preparative reverse-phase HPLC, eluting with 23% of acetonitrile (0.1% TFA) in water (0.1% TFA), to give 97 mg of 15b and 44 mg of 15c after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": ">500",
+       "value_after": "50",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "17a",
+     "after": "17b",
+     "change_quote": "A suspension of 17a (0.60 g, 1.6 mmol) in methanol (40 mL) was irradiated with a 450 W lamp for 3 h. Purification by preparative reverse-phase HPLC, eluting with a gradient of 20-45% of acetonitrile (0.1% TFA) in water (0.1% TFA), yielded 61 mg of 17b and 59 mg of 17c after drying.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "17a was not available for assay (ND in Table 3), so no outcome can be recorded for this conversion."
+    },
+    {
+     "before": "17a",
+     "after": "17c",
+     "change_quote": "A suspension of 17a (0.60 g, 1.6 mmol) in methanol (40 mL) was irradiated with a 450 W lamp for 3 h. Purification by preparative reverse-phase HPLC, eluting with a gradient of 20-45% of acetonitrile (0.1% TFA) in water (0.1% TFA), yielded 61 mg of 17b and 59 mg of 17c after drying.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "17a was not available for assay (ND in Table 3), so no outcome can be recorded for this conversion."
+    },
+    {
+     "before": "19a",
+     "after": "19b",
+     "change_quote": "A solution of 19a (0.4 g, 0.9 mmol) in 500 mL of methanol was irradiated with a 150 W lamp for 14 d. Purification by preparative HPLC using a 15-22% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) gave 27 mg of 19b and 57 mg of 19c after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "1400",
+       "value_after": "140",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "19a",
+     "after": "19c",
+     "change_quote": "A solution of 19a (0.4 g, 0.9 mmol) in 500 mL of methanol was irradiated with a 150 W lamp for 14 d. Purification by preparative HPLC using a 15-22% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) gave 27 mg of 19b and 57 mg of 19c after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "1400",
+       "value_after": "5.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "4a",
+     "after": "4b",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cyclooctan-1-one (4a, 4b, and 4c). ... Solutions of the (E,E) isomers (1a-6a) were irradi-ated with a 450 W high-pressure mercury lamp to produce an equilibrium mixture of the corresponding (E,Z) 1b-6b and (Z,Z) isomers 1c, 3c-6c with a small amount of the starting (E,E) isomer.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "1800",
+       "value_after": "130",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "table_ref": "Table 1, rows for 4a and 4b",
+     "naming_convention": "Within one compound number the suffix a denotes the (E,E) isomer, b the (E,Z) isomer and c the (Z,Z) isomer; the Chemistry section states this for 1a-6a/1b-6b/1c,3c-6c and Tables 1-3 are laid out in three a/b/c column blocks throughout."
+    },
+    {
+     "before": "4a",
+     "after": "4c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cyclooctan-1-one (4a, 4b, and 4c). ... Solutions of the (E,E) isomers (1a-6a) were irradi-ated with a 450 W high-pressure mercury lamp to produce an equilibrium mixture of the corresponding (E,Z) 1b-6b and (Z,Z) isomers 1c, 3c-6c with a small amount of the starting (E,E) isomer.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data in Table 1 illustrate that the order of potency in FXa for the double bond isomers of this series of cyclic ketone analogues is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "1800",
+       "value_after": "4.6",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "table_ref": "Table 1, rows for 4a and 4c",
+     "naming_convention": "Within one compound number the suffix a denotes the (E,E) isomer, b the (E,Z) isomer and c the (Z,Z) isomer; the Chemistry section states this for 1a-6a/1b-6b/1c,3c-6c and Tables 1-3 are laid out in three a/b/c column blocks throughout.",
+     "note": "The (Z,Z) isomer 4c was obtained by irradiating the (E,Z) isomer 4b, not 4a directly; 4a is the (E,E) comparator in Table 1, not the synthetic precursor of 4c."
+    },
+    {
+     "before": "8a",
+     "after": "8c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-4-carboxycyclohexan-1-one (8a and 8c). ... Subsequent photochemical isomerization, followed by preparative HPLC afforded the corresponding (E,Z) and (Z,Z) isomers.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "Consistent with the trend discussed above, the rank potency of FXa inhibitory activity for the geometrical isomers in this series is (Z,Z) > (E,Z) > (E,E).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "24400",
+       "value_after": "6.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "table_ref": "Table 2, rows for 8a and 8c",
+     "naming_convention": "Within one compound number the suffix a denotes the (E,E) isomer, b the (E,Z) isomer and c the (Z,Z) isomer; the Chemistry section states this for 1a-6a/1b-6b/1c,3c-6c and Tables 1-3 are laid out in three a/b/c column blocks throughout.",
+     "note": "8c could not be purified after photoisomerization and was made by saponification of 9c; 8a is the (E,E) comparator in Table 2, not the synthetic precursor of 8c. Table 2 as rebuilt in the packet is column-truncated and stops before the (Z,Z) block, so 8c's row was read from tables_original, where the row is complete: 'CH-CO2H 8a 24400 21500 880 8b NDb NDb NDb 8c 6.9 >50000 430'."
+    },
+    {
+     "before": "14a",
+     "after": "14c",
+     "change_quote": "Double Bond Isomers of 2-(4-Amidinobenzylidene)-7-(4-(N,N-Dimethylamidinobenzylidene)-cycloheptan-1-one (14a, 14b, and 14c). ... Photolysis of the (E,E) isomers afforded an equilibrium mixture of isomers that were separated by preparative HPLC as described above.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "350",
+       "value_after": "18",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "table_ref": "Table 3, rows for 14a and 14c",
+     "naming_convention": "Within one compound number the suffix a denotes the (E,E) isomer, b the (E,Z) isomer and c the (Z,Z) isomer; the Chemistry section states this for 1a-6a/1b-6b/1c,3c-6c and Tables 1-3 are laid out in three a/b/c column blocks throughout.",
+     "note": "14c was obtained by irradiating 14b; 14a is the (E,E) comparator in Table 3, not the synthetic precursor of 14c."
+    },
+    {
+     "before": "18a",
+     "after": "18b",
+     "change_quote": "Double Bond Isomers of 2,7-Bis[4-(N,N-dimethyl)-amidinobenzylidenelcycloheptan-1-one (18a, 18b, and 18c). ... Photolysis of the (E,E) isomers afforded an equilibrium mixture of isomers that were separated by preparative HPLC as described above.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [],
+     "table_ref": "Table 3, rows for 18a and 18b",
+     "naming_convention": "Within one compound number the suffix a denotes the (E,E) isomer, b the (E,Z) isomer and c the (Z,Z) isomer; the Chemistry section states this for 1a-6a/1b-6b/1c,3c-6c and Tables 1-3 are laid out in three a/b/c column blocks throughout.",
+     "note": "Both isomers are reported as >5000 nM against FXa, so no direction can be read; no outcome recorded. 18a and 18b were both isolated from the same condensation rather than one from the other; the pair is the (E,E)/(E,Z) comparison of Table 3."
+    },
+    {
+     "before": "18a",
+     "after": "18c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis[4-(N,N-dimethyl)-amidinobenzylidenelcycloheptan-1-one (18a, 18b, and 18c). ... Photolysis of the (E,E) isomers afforded an equilibrium mixture of isomers that were separated by preparative HPLC as described above.",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "systematic",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "The data from Table 3 again demonstrates the trend of potency for the different geometrical isomers ((Z,Z) > (E,Z) > (E,E)).",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": ">5000",
+       "value_after": "1600",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "table_ref": "Table 3, rows for 18a and 18c",
+     "naming_convention": "Within one compound number the suffix a denotes the (E,E) isomer, b the (E,Z) isomer and c the (Z,Z) isomer; the Chemistry section states this for 1a-6a/1b-6b/1c,3c-6c and Tables 1-3 are laid out in three a/b/c column blocks throughout.",
+     "note": "18c was obtained by irradiating 18b; 18a and 18b were both isolated from the condensation, so 18a is the (E,E) comparator rather than 18b's precursor."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15285__ep1",
+   "objective": {
+    "text": "Determine how far the inhibitory activity of the most potent isomer class depends on the size of the central ring, across a homologous series.",
+    "quote": "In order to determine the scope of this observation, we expanded on our initial investigation through the preparation of the olefin isomers in a homologous series of cycloalkanone rings, 4-substituted cyclohexanone analogues, and modified amidine derivatives."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "A second reader could record this as one series-level objective with no directed pairs, on the ground that the authors compare ring sizes rather than declare 1c a parent that was modified; the direction here rests on 1c being the compound the series was expanded from and the explicit comparator in every sentence.",
+   "note": "1c is taken as the parent because the series was explicitly an expansion of the initial investigation of 1 and because each comparison sentence reads 'when compared with 1c'. No pair is recorded towards 2c, which was never obtained. The objective quote is the same sentence that licenses ep2's series; the two decisions (vary the ring size, substitute the six-membered ring at the 4-position) are separate and are recorded separately.",
+   "pair_changes": [
+    {
+     "before": "1c",
+     "after": "3c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cycloheptan-1-one (1a, 1b, and 1c). ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cyclohexan-1-one (3a, 3b, 3c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "the FXa inhibitory activity of the (Z,Z) isomers varied significantly with the cycloalkanone ring size as seen by the 27-fold drop in activity for the cyclohexanone analogue (3c, FXa Ki = 18 nM) and the 170-fold lowered activity of the cyclodecanone analogue (6c, FXa Ki = 110 nM) when compared with 1c (FXa Ki = 0.66 nM).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "18",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "1c",
+     "after": "4c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cycloheptan-1-one (1a, 1b, and 1c). ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cyclooctan-1-one (4a, 4b, and 4c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The corresponding cyclooctanone and cyclononanone analogues (4c and 5c, respectively) were within 7-fold of the activity of 1c.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "4.6",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The sentence that ties 4c and 5c to the ring-size argument is a 'respectively' list: two ring names against two labels, 2:2, so it balances. The mapping is corroborated independently by the Experimental section headings, which name 4a/4b/4c as the cyclooctanone set and 5a/5b/5c as the cyclononanone set, so the pair does not rest on listing order and assignment_by_order is not claimed."
+    },
+    {
+     "before": "1c",
+     "after": "5c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cycloheptan-1-one (1a, 1b, and 1c). ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cyclononan-1-one (5a, 5b, and 5c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The corresponding cyclooctanone and cyclononanone analogues (4c and 5c, respectively) were within 7-fold of the activity of 1c.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "2.8",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The sentence that ties 4c and 5c to the ring-size argument is a 'respectively' list: two ring names against two labels, 2:2, so it balances. The mapping is corroborated independently by the Experimental section headings, which name 4a/4b/4c as the cyclooctanone set and 5a/5b/5c as the cyclononanone set, so the pair does not rest on listing order and assignment_by_order is not claimed."
+    },
+    {
+     "before": "1c",
+     "after": "6c",
+     "change_quote": "Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cycloheptan-1-one (1a, 1b, and 1c). ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-cyclodecan-1-one (6a, 6b, and 6c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "the FXa inhibitory activity of the (Z,Z) isomers varied significantly with the cycloalkanone ring size as seen by the 27-fold drop in activity for the cyclohexanone analogue (3c, FXa Ki = 18 nM) and the 170-fold lowered activity of the cyclodecanone analogue (6c, FXa Ki = 110 nM) when compared with 1c (FXa Ki = 0.66 nM).",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "110",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15285__ep2",
+   "objective": {
+    "text": "Determine the scope of the olefin-isomer potency observation by extending it to analogues carrying a substituent at the 4-position of the six-membered central ring.",
+    "quote": "In order to determine the scope of this observation, we expanded on our initial investigation through the preparation of the olefin isomers in a homologous series of cycloalkanone rings, 4-substituted cyclohexanone analogues, and modified amidine derivatives."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "No design hypothesis is recorded for this series. The authors state only that they prepared 4-substituted analogues to determine the scope of the isomer observation; the reading that substitution at this position may favourably influence binding, and the thrombin-selectivity argument, are drawn FROM the data afterwards and are recorded as ep3 and ep4 respectively rather than as the intention behind the series. 11 is a piperidinone rather than a cyclohexanone; the authors group it with this series as a 4-substituted cyclic analogue.",
+   "pair_changes": [
+    {
+     "before": "3c",
+     "after": "8c",
+     "change_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa. ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-4-carboxycyclohexan-1-one (8a and 8c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "18",
+       "value_after": "6.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (3c) and Table 2 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The comparison sentence names this compound inside the range 8c-11c, which contains it; the Experimental heading quoted as the second span names the label itself, so the member is not identified by listing order. 3c's value is read from Table 1 and the analogue's from Table 2."
+    },
+    {
+     "before": "3c",
+     "after": "9c",
+     "change_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa. ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-4-methoxycarboxy-cyclohexan-1-one (9a, 9b, and 9c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "18",
+       "value_after": "4.8",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (3c) and Table 2 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The comparison sentence names this compound inside the range 8c-11c, which contains it; the Experimental heading quoted as the second span names the label itself, so the member is not identified by listing order. 3c's value is read from Table 1 and the analogue's from Table 2."
+    },
+    {
+     "before": "3c",
+     "after": "10c",
+     "change_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa. ... Double Bond Isomers of 2,7-Bis(4-amidinobenzylidene)-4-phenyl-cyclohexan-1-one (10a, 10b, and 10c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "18",
+       "value_after": "5.2",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (3c) and Table 2 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The comparison sentence names this compound inside the range 8c-11c, which contains it; the Experimental heading quoted as the second span names the label itself, so the member is not identified by listing order. 3c's value is read from Table 1 and the analogue's from Table 2."
+    },
+    {
+     "before": "3c",
+     "after": "11c",
+     "change_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa. ... Double Bond Isomers of 3,5-Bis(4-amidinobenzylidene)-N-ethoxycarbony-piperid-4-one (1a, 11b, and 11c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Each of the diverse substituents at the C-4 position of the (Z,Z) isomer, 8c-11c, afforded a modest increase in the FXa inhibitory potency when compared with 3c, suggesting that substitution at this position may favorably influ-ence binding to FXa.",
+     "before_inferred": false,
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "18",
+       "value_after": "2.5",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (3c) and Table 2 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The comparison sentence names this compound inside the range 8c-11c, which contains it; the Experimental heading quoted as the second span names the label itself, so the member is not identified by listing order. 3c's value is read from Table 1 and the analogue's from Table 2."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15285__ep3",
+   "objective": {
+    "text": "Improve the chance that a compound of this class could be absorbed after oral dosing, the class's high basicity being the obstacle.",
+    "quote": "The highly basic nature of the bisarylamidine inhibi-tors in Table 1 and 2 would present formidable obstacles toward the development of orally active agents."
+   },
+   "hypothesis": {
+    "text": "Making one or both of the basic positions less polar would raise the molecule's log P and so give it a better chance of absorption.",
+    "quote": "Re-placement of one or both of the basic amidine substit-uents with a less polar substituent would increase the log P of the molecule and present a molecule that would have a better chance for absorption after oral adminis-tration.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "contextual_progression",
+   "ambiguous": false,
+   "note": "strategy is left null: the only candidate sentence ('Therefore, we investigated a series of analogues where one or both of the amidine substituents are modified ...') restates the hypothesis's structural approach in other words, and rule 1's second caution says a restatement is not a second level. That same sentence carries a second stated motivation - to understand the structural requirements of these substituents so the data could be applied to other amidine-based templates - which the schema has no second objective field for. No pair is recorded towards 19c: 19 moves the basic substituent from the 4- to the 3-position rather than making it less polar, and although Table 3 groups it with this series, the authors never relate 19c to 1c or to any other member, so no parent is established for it (rule 4e, fourth row). Its photoisomer pairs are in ep0. 1c is the parent for the five recorded pairs because every comparison sentence in this paragraph reads 'compared with 1c' or 'less active than 1c'. No constraint is recorded: the authors never state that potency had to be held, and the losses they report are results, not requirements (rule 1c).",
+   "pair_changes": [
+    {
+     "before": "1c",
+     "after": "13c",
+     "change_quote": "Substitution of only one of the amidine groups with N-methyl or N,N-dimethyl (13c and 14c, respectively), resulted in ap-proximately 20-fold loss of activity against FXa when compared with 1c ... Double Bond Isomers of 2-(4-Amidinobenzylidene)-7-(4-(N-methylamidinobenzylidene)-cycloheptan-1-one (13a, 13b, and 13c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Substitution of only one of the amidine groups with N-methyl or N,N-dimethyl (13c and 14c, respectively), resulted in ap-proximately 20-fold loss of activity against FXa when compared with 1c",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "12",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (1c) and Table 3 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Experimental section headings name 13a/13b/13c as the N-methylamidine set and 14a/14b/14c as the N,N-dimethylamidine set, in the same order as the sentence lists them; the Chemistry section repeats the same order for 13a and 14a.",
+     "note": "The only sentence that ties these two compounds to the single-substitution argument is a 'respectively' list. Counted: two substitution descriptions against two labels, 2:2, so the list balances, and the mapping is corroborated twice in the Experimental section."
+    },
+    {
+     "before": "1c",
+     "after": "14c",
+     "change_quote": "Substitution of only one of the amidine groups with N-methyl or N,N-dimethyl (13c and 14c, respectively), resulted in ap-proximately 20-fold loss of activity against FXa when compared with 1c ... Double Bond Isomers of 2-(4-Amidinobenzylidene)-7-(4-(N,N-Dimethylamidinobenzylidene)-cycloheptan-1-one (14a, 14b, and 14c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Substitution of only one of the amidine groups with N-methyl or N,N-dimethyl (13c and 14c, respectively), resulted in ap-proximately 20-fold loss of activity against FXa when compared with 1c",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "18",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (1c) and Table 3 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "The Experimental section headings name 13a/13b/13c as the N-methylamidine set and 14a/14b/14c as the N,N-dimethylamidine set, in the same order as the sentence lists them; the Chemistry section repeats the same order for 13a and 14a.",
+     "note": "The only sentence that ties these two compounds to the single-substitution argument is a 'respectively' list. Counted: two substitution descriptions against two labels, 2:2, so the list balances, and the mapping is corroborated twice in the Experimental section."
+    },
+    {
+     "before": "1c",
+     "after": "15c",
+     "change_quote": "Further substitution of an amide group, 15c, resulted in a 75-fold loss in activity against FXa and trypsin but showed a 10-fold increased potency toward thrombin. ... Double Bond Isomers of 2-(4-Amidinobenzylidene)-7-(4-carboxamidebenzylidene)-cycloheptan-1-one (15a, 15b, and 15c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "For example, the calculated logD (pH = 7.0) values for bisamidine 1c and monoamidine 15c are -2.93 and 0.45, respectively.",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "50",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (1c) and Table 3 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      },
+      {
+       "endpoint": "calculated logD (pH = 7.0)",
+       "value_before": "-2.93",
+       "value_after": "0.45",
+       "units": "log unit",
+       "observed_direction": "increase",
+       "desired_direction": "increase",
+       "objective_met": null,
+       "objective_met_basis": null,
+       "source": "prose",
+       "note": "The stated hypothesis wanted a higher log P and the calculated logD rose, but the objective itself (absorption after oral dosing) was never measured in this paper, so objective_met is null."
+      }
+     ],
+     "note": "The logD sentence is the paper's own explicit tie between this pair and the polarity rationale: it names 1c and 15c as the bisamidine and the monoamidine. It is a 'respectively' list of two values against two labels (2:2); the mapping is corroborated by the sign of the values, the bisamidine being the more polar of the two."
+    },
+    {
+     "before": "1c",
+     "after": "17c",
+     "change_quote": "In the (Z,Z) series, bis-replacement of the amidine substituent afforded inhibitors that were more than 3 orders of magnitude less active than 1c, as seen with the bis-amide derivative 17c (FXa Ki >5000 nM) and the bis-N,N-dimethylamidine analogue 18c (FXa Ki = 1600 nM). ... Double Bond Isomers of 2,7-Bis(4-aminocarboxyben-zylidene)cycloheptan-1-one (17b and 17c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In the (Z,Z) series, bis-replacement of the amidine substituent afforded inhibitors that were more than 3 orders of magnitude less active than 1c, as seen with the bis-amide derivative 17c (FXa Ki >5000 nM) and the bis-N,N-dimethylamidine analogue 18c (FXa Ki = 1600 nM).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": ">5000",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (1c) and Table 3 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    },
+    {
+     "before": "1c",
+     "after": "18c",
+     "change_quote": "In the (Z,Z) series, bis-replacement of the amidine substituent afforded inhibitors that were more than 3 orders of magnitude less active than 1c, as seen with the bis-amide derivative 17c (FXa Ki >5000 nM) and the bis-N,N-dimethylamidine analogue 18c (FXa Ki = 1600 nM). ... Double Bond Isomers of 2,7-Bis[4-(N,N-dimethyl)-amidinobenzylidenelcycloheptan-1-one (18a, 18b, and 18c).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "In the (Z,Z) series, bis-replacement of the amidine substituent afforded inhibitors that were more than 3 orders of magnitude less active than 1c, as seen with the bis-amide derivative 17c (FXa Ki >5000 nM) and the bis-N,N-dimethylamidine analogue 18c (FXa Ki = 1600 nM).",
+     "before_inferred": false,
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "contextual_progression",
+     "outcomes": [
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "0.66",
+       "value_after": "1600",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (1c) and Table 3 (analogue)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15285__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The low thrombin affinity may arise from an electrostatic repulsion between an acidic substituent at the 4-position of the inhibitor and Glu 192 of thrombin, which is Gln in FXa and trypsin, rather than from steric bulk at that position.",
+    "quote": "These simulations support the data in Table 2 and suggest that the low affinity of 8c for thrombin may be a result of an electrostatic repulsion between the carboxy group of the inhibitor and that of Glu 192, which is Gln in FXa and trypsin.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": false,
+   "note": "objective is null on purpose. The thrombin selectivity of the 4-acid analogue is reported as something the authors found ('we found that selectivity versus thrombin (FIIa) can be dramatically improved by the addition of a carboxylic acid group'), and the paragraph here explains it after the fact; converting that into an intention is what the leading rule forbids. The hypothesis is kept at the authors' own strength ('may be a result of'). basis is model because the argument's new evidence is the 500 ps simulations, though the same paragraph also rests on the Table 2 SAR. The paper additionally reports, of another group's compound, that 'The increased thrombin selectivity of Daiichi's compound, DX-9065a, was also significantly improved with the addition of a carboxylic acid group, and similar conclusions were reached from their modeling studies' - reported reasoning with no pair recordable here, since this paper gives DX 9065a no parent.",
+   "pair_changes": [
+    {
+     "before": "3c",
+     "after": "8c",
+     "change_quote": "Com-plexes of FXa and thrombin with 3c and its 4-carboxy-late analogue 8c were minimized and subjected to 500 ps of molecular dynamics",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "Molecular dynamics simulations were performed to investigate the effects of a 4-carboxy substituent on (Z,Z) cyclohexanone binding to FXa and thrombin.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "thrombin (FIIa) Ki",
+       "value_before": "810",
+       "value_after": ">50000",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (3c) and Table 2 (8c)",
+       "column": "FIIa (Ki (nM)a)"
+      },
+      {
+       "endpoint": "FXa Ki",
+       "value_before": "18",
+       "value_after": "6.9",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1 (3c) and Table 2 (8c)",
+       "column": "FXa (Ki (nM)a)"
+      }
+     ],
+     "note": "The simulations are a retrospective investigation of a result, so no design objective is recorded for this pair. Note also that 8c's synthetic precursor is 9c (saponification), not 3c; 3c is the unsubstituted comparator the authors simulate against. The simulation itself reported that the amidine-Asp 189 salt bridge of 8c in thrombin began to break, which is a modelling observation rather than a measured endpoint and is not recorded as an outcome."
+    },
+    {
+     "before": "8c",
+     "after": "9c",
+     "change_quote": "This selectivity toward thrombin appears to be based on a negative electrostatic interaction and not a steric interaction since neither the corresponding ester (9c)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "This selectivity toward thrombin appears to be based on a negative electrostatic interaction and not a steric interaction since neither the corresponding ester (9c) nor the benzyl or carbamate analogues (10c and 11c, respectively) showed any significant difference in their thrombin activity.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "thrombin (FIIa) Ki",
+       "value_before": ">50000",
+       "value_after": "1100",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FIIa (Ki (nM)a)"
+      }
+     ],
+     "note": "An undirected comparison: 8c and this analogue are siblings in Table 2, both derived from the unsubstituted 3c, and the authors use the comparison to argue that the thrombin selectivity is electrostatic rather than steric. Neither compound is the other's parent, which is why direction_basis is undirected_comparison."
+    },
+    {
+     "before": "8c",
+     "after": "10c",
+     "change_quote": "This selectivity toward thrombin appears to be based on a negative electrostatic interaction and not a steric interaction since neither the corresponding ester (9c) nor the benzyl or carbamate analogues (10c and 11c, respectively) showed any significant difference in their thrombin activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "This selectivity toward thrombin appears to be based on a negative electrostatic interaction and not a steric interaction since neither the corresponding ester (9c) nor the benzyl or carbamate analogues (10c and 11c, respectively) showed any significant difference in their thrombin activity.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "thrombin (FIIa) Ki",
+       "value_before": ">50000",
+       "value_after": "1700",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FIIa (Ki (nM)a)"
+      }
+     ],
+     "note": "An undirected comparison: 8c and this analogue are siblings in Table 2, both derived from the unsubstituted 3c, and the authors use the comparison to argue that the thrombin selectivity is electrostatic rather than steric. Neither compound is the other's parent, which is why direction_basis is undirected_comparison. The sentence is a 'respectively' list: two substituent descriptions against two labels, 2:2, so it balances, and Table 2's own substituent column corroborates the mapping.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2's substituent column carries the ring/substituent identity for each row - CH-Ph for the 10 series and N-CO2Et for the 11 series - in the same order the sentence lists them."
+    },
+    {
+     "before": "8c",
+     "after": "11c",
+     "change_quote": "This selectivity toward thrombin appears to be based on a negative electrostatic interaction and not a steric interaction since neither the corresponding ester (9c) nor the benzyl or carbamate analogues (10c and 11c, respectively) showed any significant difference in their thrombin activity.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "This selectivity toward thrombin appears to be based on a negative electrostatic interaction and not a steric interaction since neither the corresponding ester (9c) nor the benzyl or carbamate analogues (10c and 11c, respectively) showed any significant difference in their thrombin activity.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "post_hoc_explanation",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "thrombin (FIIa) Ki",
+       "value_before": ">50000",
+       "value_after": "380",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "FIIa (Ki (nM)a)"
+      }
+     ],
+     "note": "An undirected comparison: 8c and this analogue are siblings in Table 2, both derived from the unsubstituted 3c, and the authors use the comparison to argue that the thrombin selectivity is electrostatic rather than steric. Neither compound is the other's parent, which is why direction_basis is undirected_comparison. The sentence is a 'respectively' list: two substituent descriptions against two labels, 2:2, so it balances, and Table 2's own substituent column corroborates the mapping.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2's substituent column carries the ring/substituent identity for each row - CH-Ph for the 10 series and N-CO2Et for the 11 series - in the same order the sentence lists them."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_15285__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The weak factor Xa inhibition of the (E,E) isomers of the smaller rings may reflect binding through only one of the two basic aryl substituents in the S1 pocket, with no other productive contact; the greater flexibility of the larger rings may let those analogues reach a binding mode closer to the (E,Z) isomers'.",
+    "quote": "The high Ki values for 1a-3a suggest that the interactions of these inhibitors with FXa are based primarily on one of the arylamidine substituents in the S1 pocket, with no other productive contacts of the inhibitor with the protease. ... The increased activity of the higher ring ana-logues, 4a-6a, can be attributed to the increased flexibility of the cycloalkanone ring, allowing the inhibi-tors to potentially adopt conformation binding modes similar to the (E,Z) isomers.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "note": "A reading drawn from the data after the fact, kept at the authors' strength ('suggest', 'can be attributed to', 'potentially'). It is recorded because it is a distinct mechanistic statement, not because it directs any compound.",
+   "no_change_reason": "The comparison is between two groups of compounds (1a-3a against 4a-6a) and the authors establish no parent inside either group, so no directed pair follows (rule 4e, fourth row). Each of those compounds' own (E,E)->(E,Z)/(Z,Z) conversions is recorded in ep0 under the decision that produced them.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_15285__ep6",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The workers of ref 18 suggest that in tissue-type plasminogen activator a tyrosine at position 99 prevents the (E,Z) isomer from binding well while allowing the (Z,Z) isomer to bind; this paper's authors note that the same residue is present in factor Xa but is a leucine in trypsin and thrombin.",
+    "quote": "These workers suggest that in tPA, Tyr 99 prevents the (E,Z)-isomer from binding well but allows the (Z,Z) isomer to bind.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null,
+    "distinct_from_above": null
+   },
+   "constraints": [],
+   "intent_class": "author_interpretation",
+   "basis": "experimental_structure",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "sar_comparator",
+   "direction_basis": "undirected_comparison",
+   "ambiguous": true,
+   "alternative": "A second reader could fold this into ep0 as further support for the same geometry question rather than record it as a separate, reported hypothesis; it is kept apart because its reasoning belongs to another group and must carry its own attribution.",
+   "note": "source_remove is reported: the residue-level explanation is another group's, offered from their crystal structure, and the text names them as the source. This paper's own contribution here is the tPA and uPA data in Table 5, which it reads as consistent with that suggestion. The pair recorded is the (E,Z)/(Z,Z) comparison the authors themselves draw from Table 5.",
+   "pair_changes": [
+    {
+     "before": "1b",
+     "after": "1c",
+     "change_quote": "An aqueous acetonitrile solution of 1a (0.53 g, 1.2 mmol) was irradiated with the 450 W lamp for 2 h. Purification by preparative HPLC using a 20-30% gradient of acetonitrile (0.1% TFA) in water (0.1% TFA) yielded two new compounds, 1b (0.2 g) and 1c (0.25 g), which were isolated as white solids after lyophilization.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The data in Table 5 show that tPA has a 45-fold preference for binding 1c as compared to 1b, and a 2500-fold prefer-ence for 1c over 1a.",
+     "before_inferred": false,
+     "decision_type": "mechanistic_probe",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "parent_basis": "sar_comparator",
+     "direction_basis": "undirected_comparison",
+     "outcomes": [
+      {
+       "endpoint": "tPA Ki",
+       "value_before": "720",
+       "value_after": "16",
+       "units": "nM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "tPAa"
+      },
+      {
+       "endpoint": "uPA IC50",
+       "value_before": "10000",
+       "value_after": "20000",
+       "units": "nM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 5",
+       "column": "uPAb"
+      }
+     ],
+     "note": "1b and 1c are both photoproducts of 1a rather than one being the other's parent, so the comparison is undirected; it is recorded in this direction because that is the direction the authors read it in ('a 45-fold preference for binding 1c as compared to 1b'). Table 5's second column is footnoted as IC50 values, not Ki."
+    }
+   ]
+  }
+ ]
+}

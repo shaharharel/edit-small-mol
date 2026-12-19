@@ -1,0 +1,17 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 12 / checker interaction: when an episode legitimately carries pairs but NO populated reasoning level (rule 10b's 'a molecular comparison with no stated design intention'), the checker requires `no_change_reason` even though pair_changes is non-empty. The field name then means the opposite of what it says. I filled it with an explanation of the null reasoning, but a human extractor will be confused by being asked for a 'no change reason' on an episode that has seven changes.",
+  "Rule 9c asks that desired_direction be taken from the authors' stated goal. In an episode whose objective is null by design (rule 10b), there is no stated goal to take it from. I used the paper's programme-level aim (lower antiproliferative IC50) and left objective_met null, but the contract does not say whether desired_direction should instead be omitted entirely in that case.",
+  "Rule 9b says parent_basis must distinguish the design parent from the synthetic precursor, and that an explicitly stated synthetic direction is not design evidence - so I set parent_basis and direction_basis to `unknown` even though the paper states the conversion direction in plain prose. The contract does not offer a value meaning 'direction explicitly stated but synthetic', so a real, verifiable fact about direction is recorded as `unknown`. If downstream filters on direction_basis != unknown, these seven pairs are indistinguishable from pairs whose direction was guessed."
+ ],
+ "packet_defects": [
+  "tables_original prints every plus-minus sign as an unbalanced opening parenthesis ('2.9 ( 0.8'), and the prose carries the same damage ('means ( SEM', 'within (0.3%'). The repaired tables[0] fixes it; no pair was lost, but the original table would have been unusable for values.",
+  "tables[1] / tables_original[2] is not a data table: it is the AutoDock parameter list (outlev, rmstol, ga_pop_size ...) presented as 'Table 2'. tables_original[1] and tables_original[3] are blocks of running prose (the Conclusions paragraph and the Acknowledgment) mis-detected as tables. No pair lost, but 3 of the 4 original 'tables' and 1 of the 2 repaired ones carry no data.",
+  "Table 1 is interleaved with the running text in paper_text as one cell per line (lines 262-788 of the plain text), with the header fragment ('compd / R / R1 / R2a / mp / yield / Ki') printed in the middle of the Results section and the caption appearing ~500 lines after the data. Reading the table from paper_text alone would be very error-prone; the reconstructed tables[0] was essential.",
+  "No pair was lost to packet damage in this paper. The 4 mined labels (14, 17, 11a, 12a) are synthetic intermediates, not design parents, and were not needed."
+ ],
+ "time_minutes": 38
+}

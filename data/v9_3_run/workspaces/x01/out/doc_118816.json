@@ -1,0 +1,1554 @@
+{
+ "paper": "doc_118816",
+ "episodes": [
+  {
+   "episode_id": "doc_118816__ep0",
+   "objective": {
+    "text": "Generate structure-activity relationships around the screening hit.",
+    "quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8)."
+   },
+   "hypothesis": {
+    "text": "Assuming a type I binding mode by analogy with two reported inhibitors, the hit was expected to place its pyrrolidine amide into the hydrophobic back of the pocket, to make hydrogen bonds to the kinase hinge region through the amide ketone and the pyrrole NH, and to point the substituent that had carried the DNA tag toward solvent.",
+    "quote": "Although we had no structural information at\nthis point, we assumed a type I binding mode, based on the\nbinding modes described for compounds 2 and 3. We\nenvisioned the pyrrolidine making hydrophobic interactions\nin the back of the pocket, the amide ketone and the pyrrole\nNH making hydrogen bond interactions with the hinge region\nof the kinase, and the N-methyl amide pointing to the solvent\nas this was the attachment point for the DNA tag.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Vary each of the four peripheral substituent vectors and the core in turn, starting from the hit.",
+    "quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "A DNA-encoded library hit expanded along four substituent vectors and the core, under an explicitly stated three-point binding hypothesis that the authors say they had NO structure for ('Although we had no structural information at this point') and took by analogy from two reported inhibitors -- which is why basis is model and hypothesis_role is prior_knowledge_applied rather than design_motivation.\nRULE 1 AND RULE 9f, AND WHY THE HYPOTHESIS NAMES GROUPS. The binding hypothesis names four features of the molecule. They are features of the PARENT, not of anything installed, and the model is given the parent structure anyway, so naming them leaks no answer; rule 9f says explicitly to keep groups and mechanisms. The checker's chemical-noun density warning fires on this text and I judged it a false positive. No installed group is named at any level.\nWHAT THE PARENT IS, AND THE PROBLEM WITH IT. The paper's own Table 1 parent is 'compound 8', which is NOT in compound_labels and has no row in either shipped table or in paper_text. The prose introduces it in the same breath as 7 ('compound 7 (Figure 2) showed a biochemical IC50 value of 1.3 uM and it was used as a starting point ... (Table 1, compound 8)'), and every Table 1 row for the unvaried positions matches the hit's substituents, so 7 and 8 read as one molecule renumbered for the table. All 14 pairs are therefore directed from 7, with 1.3 as the before-value. If 8 is in fact a distinct des-linker analogue, every before-value in this episode is the wrong compound's -- this is the single largest risk in my submission and I could not resolve it from the packet.\nOBJECTIVE IS NON-DIRECTIONAL. 'in order to generate SAR' asks for knowledge, not for a number to move, so desired_direction is unset and objective_met is null on all 14 pairs even though 13 of them got worse.",
+   "pair_changes": [
+    {
+     "before": "7",
+     "after": "9",
+     "change_quote": "structural changes at the DNA-linker region R4 (compounds\n9−12)",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "9 (R4 = 2-amino-2-oxoethyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 9 (R4 = 2-amino-2-oxoethyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "0.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "10",
+     "change_quote": "structural changes at the DNA-linker region R4 (compounds\n9−12)",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "10 (R4 = 2-(isopropylamino)-2-oxoethyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 10 (R4 = 2-(isopropylamino)-2-oxoethyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "1.7",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "11",
+     "change_quote": "structural changes at the DNA-linker region R4 (compounds\n9−12)",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "11 (R4 = oxazol-2-ylmethyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 11 (R4 = oxazol-2-ylmethyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "3.2",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "12",
+     "change_quote": "structural changes at the DNA-linker region R4 (compounds\n9−12)",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "12 (R4 = methyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 12 (R4 = methyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "3.5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "13",
+     "change_quote": "Some additional ortho-substituted\nbenzyl amine derivatives (R3) were synthesized, but ﬂat SAR ... was observed for compounds 13−16",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "13 (R3 = 2-(OMe)benzyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 13 (R3 = 2-(OMe)benzyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "2.8",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "14",
+     "change_quote": "Some additional ortho-substituted\nbenzyl amine derivatives (R3) were synthesized, but ﬂat SAR ... was observed for compounds 13−16",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "14 (R3 = 2-(OEt)benzyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 14 (R3 = 2-(OEt)benzyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "2.6",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "15",
+     "change_quote": "Some additional ortho-substituted\nbenzyl amine derivatives (R3) were synthesized, but ﬂat SAR ... was observed for compounds 13−16",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "15 (R3 = (3,4-dihydro-2H-benzo[b][1,4]dioxepin-6-yl)methyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 15 (R3 = (3,4-dihydro-2H-benzo[b][1,4]dioxepin-6-yl)methyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "3.4",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "16",
+     "change_quote": "Some additional ortho-substituted\nbenzyl amine derivatives (R3) were synthesized, but ﬂat SAR ... was observed for compounds 13−16",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "16 (R3 = (1H-indol-4-yl)methyl). The describing sentence names the vector that was varied and the range of compounds; which member carries which substituent is read off Table 1's own columns, not off the order in the sentence, so assignment_by_order is not set.",
+     "table_ref": "Table 1, row for 16 (R3 = (1H-indol-4-yl)methyl)",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "1.8",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "17",
+     "change_quote": "Next, the\npyrrolidine moiety was varied. Interestingly, the corresponding\ndimethyl analog 17",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "17 (R1,R2N = N,N-dimethyl). The sentence names this compound and the change made, but no sentence names it together with the parent, so pair_basis is stated_series rather than explicit: the parent and the objective are stated once, for the whole table.",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "26",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "18",
+     "change_quote": "Next, the\npyrrolidine moiety was varied. ... while\nthe piperidine amide 18",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "18 (R1,R2N = 1-piperidinyl). The sentence names this compound and the change made, but no sentence names it together with the parent, so pair_basis is stated_series rather than explicit: the parent and the objective are stated once, for the whole table.",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "1.8",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "19",
+     "change_quote": "The more polar primary amide 19",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "19 (R1,R2N = N-ethyl). The sentence names this compound and the change made, but no sentence names it together with the parent, so pair_basis is stated_series rather than explicit: the parent and the objective are stated once, for the whole table.",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": ">100",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "20",
+     "change_quote": "Finally, some changes to the\ncore pyrrole were made. The pyrazole derivative 20",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "20 (X,Y,Z = N, N, CH). The sentence names this compound and the change made, but no sentence names it together with the parent, so pair_basis is stated_series rather than explicit: the parent and the objective are stated once, for the whole table.",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": "59",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "21",
+     "change_quote": "Finally, some changes to the\ncore pyrrole were made. ... Methylation of the nitrogen gave\nderivative 21",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "21 (X,Y,Z = NMe, CH, CH). The sentence names this compound and the change made, but no sentence names it together with the parent, so pair_basis is stated_series rather than explicit: the parent and the objective are stated once, for the whole table.",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": ">100",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "value_before is compound 7's 1.3, given in the prose. NOTE: the paper's own Table 1 parent row is 'compound 8', which is not in compound_labels and has no row in either shipped table or in paper_text; 7 and 8 appear to be the same molecule renumbered for the table (every Table 1 R-column value for the unchanged positions matches the hit), but the packet cannot settle it."
+      }
+     ]
+    },
+    {
+     "before": "7",
+     "after": "22",
+     "change_quote": "Finally, some changes to the\ncore pyrrole were made. ... Interestingly, imidazole 22",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "series_context",
+     "intent_pair_link_quote": "In this assay,\ncompound 7 (Figure 2) showed a biochemical IC50 value of\n1.3 μM and it was used as a starting point for interrogating R1\nto R4 and the pyrrole core in order to generate SAR (Table 1,\ncompound 8).",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "prior_knowledge_applied",
+     "note": "22 (the imidazole core). The sentence names this compound and the change made, but no sentence names it together with the parent, so pair_basis is stated_series rather than explicit: the parent and the objective are stated once, for the whole table. THIS IS THE SCAFFOLD HOP OF THE TITLE AND THE ABSTRACT, and the paper's whole second half is built on it, yet its potency value is the one number the packet does not contain.",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "1.3",
+       "value_after": null,
+       "units": "μM",
+       "fold_change": "a 2-fold increase in potency, against the Table 1 parent",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 1",
+       "column": "TAK1 IC50a",
+       "note": "NO VALUE RECORDED FOR 22 BECAUSE THE PACKET HAS NONE. Table 1 runs 9 to 21 in both shipped copies and in paper_text; the row for 22 is simply absent. Only the fold-change survives, recorded verbatim per rule 9c with its reference compound, and no absolute value is reconstructed from it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118816__ep1",
+   "objective": {
+    "text": "Explore further what the front-runner compound can do, by making a small diversity set around it.",
+    "quote": "As the imidazole core was readily accessible and easily\namenable to synthetic derivatization, a targeted library\napproach was initiated to further explore the potential of\ncompound 22 (Scheme 1)."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Take a closer look at two particular positions of the front-runner: the benzylic substituent and the glycine carbon.",
+    "quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "HYPOTHESIS NULL. The stated reason for the library is synthetic accessibility ('As the imidazole core was readily accessible and easily amenable to synthetic derivatization'), not a molecular expectation, and no reason at all is given for choosing these two positions. Every mechanistic statement in this paragraph ('possibly caused by changing the orientation of the benzyl group', 'indicating that this group makes an essential interaction', 'suggesting steric occlusion') comes AFTER the result and is a reading of it, so under the leading rule none of them is recorded as a hypothesis here.\nDECISION_TYPE. Recorded as exploratory_sar rather than synthetic_feasibility even though synthetic accessibility is the stated reason, because what was explored is SAR; a second reader could reasonably record synthetic_feasibility.\nEVERY BEFORE-VALUE IN THIS EPISODE IS NULL because the packet contains no potency value for compound 22 at all (see the outcome notes). The directions are the authors' own words about the numbers.",
+   "pair_changes": [
+    {
+     "before": "22",
+     "after": "28",
+     "change_quote": "Introduction of an α-methyl on\nthe benzyl (28)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'abolished the activity' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 28 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "29",
+     "change_quote": "Removal of or\nshifting the OCHF2 group (29, 30)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'rendered the compound to be inactive' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 29 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "30",
+     "change_quote": "Removal of or\nshifting the OCHF2 group (29, 30)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'rendered the compound to be inactive' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 30 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "31",
+     "change_quote": "Introduction of a methoxy group on the 3-\n(31) or 4-postion (32)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in inactive compounds' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 31 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "32",
+     "change_quote": "Introduction of a methoxy group on the 3-\n(31) or 4-postion (32)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in inactive compounds' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 32 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "33",
+     "change_quote": "ﬂuorination or chlorination\non the 5- (33, 34) or 6-position (35, 36)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in inactive compounds' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 33 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "34",
+     "change_quote": "ﬂuorination or chlorination\non the 5- (33, 34) or 6-position (35, 36)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in inactive compounds' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 34 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "35",
+     "change_quote": "ﬂuorination or chlorination\non the 5- (33, 34) or 6-position (35, 36)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in inactive compounds' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 35 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "36",
+     "change_quote": "ﬂuorination or chlorination\non the 5- (33, 34) or 6-position (35, 36)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in inactive compounds' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 36 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "37",
+     "change_quote": "Next, substitution on\nthe glycine carbon was investigated. Introduction of a methyl\nwas allowed and the compound retained potency (37)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "0.5",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'retained potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 37 an IC50 of 0.5 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "38",
+     "change_quote": "while\nlarger groups like an ethyl (38) or 2-propyl (39)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "1.0",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in\\nloss of potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 38 an IC50 of 1.0 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "39",
+     "change_quote": "while\nlarger groups like an ethyl (38) or 2-propyl (39)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in\\nloss of potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 2 gives 39 an IC50 of >10 against the parent's R3 = 2-(OCHF2)benzyl and R5 = H; the change is at one of those two positions only."
+    },
+    {
+     "before": "22",
+     "after": "40",
+     "change_quote": "The enantiomers of 37 were synthesized\nseparately, and it was found that the R-enantiomer 40 was\nconsiderably more active than the S-enantiomer 41, eﬀectively\nincreasing the potency of compound 22 by a factor of 2.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "0.3",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'eﬀectively increasing the potency of compound 22 by a factor of 2' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value.",
+       "fold_change": "a factor of 2 increase in the potency of compound 22"
+      }
+     ],
+     "note": "40 is one of the two separated enantiomers of 37, so against the parent 22 (R5 = H) it is still a single change at the glycine carbon and is recorded here; the RESOLUTION pair, 37 -> 40, is recorded separately in ep4, where the relationship is isolation_or_resolution rather than a designed analogue."
+    },
+    {
+     "before": "22",
+     "after": "41",
+     "change_quote": "The enantiomers of 37 were synthesized\nseparately, and it was found that the R-enantiomer 40 was\nconsiderably more active than the S-enantiomer 41, eﬀectively\nincreasing the potency of compound 22 by a factor of 2.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "With the chemistry set up, a closer look was taken at the N-\nbenzyl group (R3) and the glycine (R5) moiety (Table 2) and a\nsmall diversity set was made.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "4.5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'considerably more active than the S-enantiomer 41' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "41 is one of the two separated enantiomers of 37, so against the parent 22 (R5 = H) it is still a single change at the glycine carbon and is recorded here; the RESOLUTION pair, 37 -> 41, is recorded separately in ep4, where the relationship is isolation_or_resolution rather than a designed analogue.",
+     "ambiguous": true,
+     "alternative": "The paper never compares 41 with 22 directly, only with 40. If 22 is nearer 1.3 than 0.6, 41 at 4.5 is a smaller loss than I have implied, and with no value for 22 in the packet the direction rests on the authors' statement about 40, not on a measured comparison with 41."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118816__ep2",
+   "objective": {
+    "text": "Probe further the part of the molecule that the first hit expansion had shown to be sensitive to change, beginning with the size of the ring there.",
+    "quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3)."
+   },
+   "hypothesis": {
+    "text": "That part of the molecule appears to be involved in positioning key interactions with the target kinase.",
+    "quote": "Apparently, this amide is involved in positioning key\ninteractions with the target kinase.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "This is the episode that supplies the platform the whole SBDD campaign (ep3) is built on, and it is reasoned from SAR alone: the authors say the moiety was 'found to be sensitive to changes in the first hit expansion campaign' and therefore probed it further. The hypothesis quoted is from the earlier paragraph and is itself a reading of the 17/18/19 results, but the authors then USE it to motivate this decision, which is why hypothesis_role is design_motivation here and post_hoc_explanation would be wrong.\nSTRATEGY NULL: 'First, the ring size was investigated' and 'substitution on the five-membered ring was probed' restate the objective sentence in other words rather than adding a level.\nThe parent is named outright twice: 'As the pyrrolidine 22 showed the best biochemical potency, substitution on the five-membered ring was probed'.",
+   "pair_changes": [
+    {
+     "before": "22",
+     "after": "42",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 42 (R1R2N = 1-azetidinyl), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "2.6",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'a 4-fold drop in potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 42 as 1-azetidinyl. "
+    },
+    {
+     "before": "22",
+     "after": "43",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 43 (R1R2N = 1-piperidinyl), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "1.2",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'a slight drop in potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 43 as 1-piperidinyl. "
+    },
+    {
+     "before": "22",
+     "after": "44",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 44 (R1R2N = 1-azepinyl), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "2.9",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'a slight drop in potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 44 as 1-azepinyl. "
+    },
+    {
+     "before": "22",
+     "after": "45",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 45 (R1R2N = 1-(2-methylpyrrolidinyl)), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "5.7",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'a large drop in potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 45 as 1-(2-methylpyrrolidinyl). "
+    },
+    {
+     "before": "22",
+     "after": "46",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 46 (R1R2N = 1-(3-methylpyrrolidinyl)), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "0.9",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'retained potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 46 as 1-(3-methylpyrrolidinyl). The authors group 46-48 as having 'retained potency', which is the word observed_direction follows; with no value for 22 in the packet the numerical direction cannot be checked, and 48 at 2.3 would be a loss against any estimate of 22 near 0.6."
+    },
+    {
+     "before": "22",
+     "after": "47",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 47 (R1R2N = 1-(3-ﬂuoropyrrolidinyl)), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "1.2",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'retained potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 47 as 1-(3-ﬂuoropyrrolidinyl). The authors group 46-48 as having 'retained potency', which is the word observed_direction follows; with no value for 22 in the packet the numerical direction cannot be checked, and 48 at 2.3 would be a loss against any estimate of 22 near 0.6."
+    },
+    {
+     "before": "22",
+     "after": "48",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 48 (R1R2N = 1-(3-phenylpyrrolidinyl)), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "2.3",
+       "units": "μM",
+       "observed_direction": "unchanged",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'retained potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 48 as 1-(3-phenylpyrrolidinyl). The authors group 46-48 as having 'retained potency', which is the word observed_direction follows; with no value for 22 in the packet the numerical direction cannot be checked, and 48 at 2.3 would be a loss against any estimate of 22 near 0.6."
+    },
+    {
+     "before": "22",
+     "after": "49",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 49 (R1R2N = 1-(3-(OMe)-pyrrolidinyl)), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in loss of potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 49 as 1-(3-(OMe)-pyrrolidinyl). "
+    },
+    {
+     "before": "22",
+     "after": "50",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 50 (R1R2N = 1-(3-(N-Ac)-pyrrolidinyl)), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": ">10",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'resulted in loss of potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 50 as 1-(3-(N-Ac)-pyrrolidinyl). "
+    },
+    {
+     "before": "22",
+     "after": "51",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 51 (R1R2N = 1-isoindolinyl), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "0.3",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'yielded a 2-fold increase in potency' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 51 as 1-isoindolinyl. "
+    },
+    {
+     "before": "22",
+     "after": "52",
+     "change_quote": "As the pyrrolidine amide\nwas also found to be sensitive to changes in the ﬁrst hit\nexpansion campaign, this moiety was further probed. First, the\nring size was investigated (Table 3).",
+     "pair_evidence": "table_row",
+     "pair_source": "table",
+     "table_ref": "Table 3, row for 52 (R1R2N = 1-octahydro-1H-isoindolinyl), against compound 22 whose R1R2N is 1-pyrrolidinyl (Table 1)",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": "3.4",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "value_suspect": false,
+       "note": "COMPOUND 22 HAS NO POTENCY VALUE ANYWHERE IN THIS PACKET. Table 1's row for 22 is absent from the reconstruction AND from paper_text (the table runs 9 to 21 and stops), and 22 is the parent of this pair, so value_before cannot be given. observed_direction is taken from the authors' own words about the number -- 'lost 10-fold in activity' -- not from a value I do not have. The only handle on 22's potency in the packet is indirect: the prose says 22 was a '2-fold increase in potency' over the Table 1 parent (1.3) and that 40 (0.3) was 'effectively increasing the potency of compound 22 by a factor of 2', both of which place 22 near 0.6, but I have not recorded that as a value."
+      }
+     ],
+     "note": "Table 3 varies one vector only, R1R2N, and gives 52 as 1-octahydro-1H-isoindolinyl. THE PAPER'S OWN COMPARISON FOR 52 IS AGAINST 51, NOT AGAINST 22: 'an isoindoline (51) yielded a 2-fold increase in potency, but the corresponding fully reduced form lost 10-fold in activity (52)'. That 51 -> 52 pair is recorded separately below; this row records 52 as a member of the series the parent 22 heads."
+    },
+    {
+     "before": "51",
+     "after": "52",
+     "change_quote": "Interestingly, an isoindoline (51) yielded a 2-fold ... increase in potency, but the corresponding fully reduced form\nlost 10-fold in activity (52)",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "pyrrolidine 22 showed the best biochemical potency,\nsubstitution on the ﬁve-membered ring was probed.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "contextual_progression",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "sar_comparison",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "0.3",
+       "value_after": "3.4",
+       "units": "μM",
+       "fold_change": "lost 10-fold in activity",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 3",
+       "column": "TAK1 IC50a",
+       "note": "Both values are in Table 3, so this is the only pair in ep1-ep2 with a real before-value. The quoted fold-change (10-fold) and the tabulated values (0.3 to 3.4) agree, which is a useful check that the Table 3 parse is right."
+      }
+     ],
+     "note": "The one explicitly discussed pair in this episode: a single sentence names 51 and 52 and the change between them. The quote is split around a page break that the PDF put between 'yielded a 2-fold' and 'increase in potency'; both spans are verbatim."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118816__ep3",
+   "objective": {
+    "text": "Obtain a larger gain in biochemical potency than the library approach had delivered, using structural information for guidance.",
+    "quote": "Having made only moderate gains in potency, further\nguidance for compound optimization needed to be obtained\nfrom structural information."
+   },
+   "hypothesis": {
+    "text": "An overlay of the new crystal structure with the two reported structures suggested that the interaction with the catalytic lysine and the adjacent aspartate -- which the authors of both reported programmes said was what gave them their jump in potency -- could be reached from the back-pocket vector of this series.",
+    "quote": "For compounds 2 and 3, structures\nwere reported and both papers stated a jump in potency was\nreached by targeting the Lys63-Asp175 pair. An overlay of\nthese structures with the compound 22 structure (Figures 4 ... and S-1) suggested we should be able to target this interaction\nfrom the pyrrolidine.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Extend a substituent out from the back-pocket vector so that it reaches that residue pair, building from the ring at that vector which docking indicated could reach them.",
+    "quote": "Docking indicated the isoindoline 51 to\nbe a suitable platform for this and compound 53 was\nsynthesized (Figure 5).",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "explicit_design_progression",
+   "note": "The best-evidenced decision in the paper: a crystal structure of the front-runner bound to the target, an overlay with two reported inhibitor structures, a named residue pair to target, a named vector to reach it from, and docking to choose the platform. basis is experimental_structure because they had their own crystal structure ('At this point a crystal structure of compound 22 bound to TAK1 was acquired'); docking only selected which ring to build from.\nRULE 9g IS WHY THE HYPOTHESIS TEXT CARRIES AN ATTRIBUTION even though source_remove is firsthand. The DECISION is the authors' own, but the central premise -- that targeting this residue pair is what delivers a potency jump -- is explicitly someone else's ('both papers stated'), and a reader of the record alone would otherwise take it for this paper's finding.\nRULE 3b AND THE STRATEGY. 'Use 51 as the platform' is exactly the shape rule 3b rejects -- it names no chemistry and a reader holding the earlier series is transcribing an answer -- so the strategy is written as the chemistry that stands alone: extend from the back-pocket vector to reach the named lysine and aspartate. The compound number stays in change_quote.",
+   "pair_changes": [
+    {
+     "before": "51",
+     "after": "53",
+     "change_quote": "Docking indicated the isoindoline 51 to\nbe a suitable platform for this and compound 53 was\nsynthesized (Figure 5).",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "For compounds 2 and 3, structures\nwere reported and both papers stated a jump in potency was\nreached by targeting the Lys63-Asp175 pair. An overlay of\nthese structures with the compound 22 structure (Figures 4 ... and S-1) suggested we should be able to target this interaction\nfrom the pyrrolidine.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": null,
+       "units": "μM",
+       "fold_change": "a >100-fold jump in biochemical potency compared to 22",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "NO ABSOLUTE VALUE IS AVAILABLE FOR EITHER SIDE. 53's potency is printed only in Figure 5, which is an image and is not in the packet, and 22 has no row in Table 1 (see ep0). Rule 9c therefore applies in its pure form: the fold-change is recorded verbatim with its reference compound and no value is reconstructed, and rule 4b forbids rebuilding the figure. observed_direction is the direction of the IC50 number, which falls as potency rises."
+      }
+     ],
+     "note": "The design pair: one sentence names 51 as the platform docking chose and 53 as what was made from it. The quoted fold-change is against 22, not against 51, and no comparison with 51 is stated, so the outcome is recorded with its own reference compound named rather than re-referenced to this pair's parent."
+    },
+    {
+     "before": "22",
+     "after": "53",
+     "change_quote": "Docking indicated the isoindoline 51 to\nbe a suitable platform for this and compound 53 was\nsynthesized (Figure 5). ... Gratifyingly, a >100-fold jump in biochemical potency\ncompared to 22 was obtained.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "For compounds 2 and 3, structures\nwere reported and both papers stated a jump in potency was\nreached by targeting the Lys63-Asp175 pair. An overlay of\nthese structures with the compound 22 structure (Figures 4 ... and S-1) suggested we should be able to target this interaction\nfrom the pyrrolidine.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "explicit_design_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": null,
+       "value_after": null,
+       "units": "μM",
+       "fold_change": "a >100-fold jump in biochemical potency compared to 22",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "prose",
+       "note": "NO ABSOLUTE VALUE IS AVAILABLE FOR EITHER SIDE. 53's potency is printed only in Figure 5, which is an image and is not in the packet, and 22 has no row in Table 1 (see ep0). Rule 9c therefore applies in its pure form: the fold-change is recorded verbatim with its reference compound and no value is reconstructed, and rule 4b forbids rebuilding the figure. observed_direction is the direction of the IC50 number, which falls as potency rises."
+      }
+     ],
+     "ambiguous": true,
+     "alternative": "This pair duplicates the product of 51 -> 53 with a different parent. A second reader could record only one of the two: 51 is the structural parent docking selected, 22 is the compound the paper actually measures 53 against.",
+     "note": "The potency comparison the paper itself makes. It confounds two changes -- the back-pocket ring was already changed in going from 22 to 51 -- so the stated >100-fold is the sum of ep2's 2-fold and this episode's extension, not the effect of the designed extension alone."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118816__ep4",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "The crystal structure showed that one configuration of a methyl at the glycine carbon fits the pocket, while the other would result in a steric clash with the protein.",
+    "quote": "-methyl would ﬁt, whereas the S-\nmethyl would result in a steric clash with the protein.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "experimental_structure",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "unknown",
+   "direction_basis": "contextual_progression",
+   "ambiguous": true,
+   "alternative": "The parent could be read as 51 or as 22 rather than 53, if the methyl addition is taken as a change to the series rather than to the compound just described; and a second reader could call pair_basis explicit, since joining two consecutive sentences names both compounds and the change.",
+   "note": "OBJECTIVE DELIBERATELY NULL. The only justification given for making 54 is the single word 'privileged', and the sentence is written as a result ('addition of the privileged alpha-methyl group onto the glycine resulted in compound 54, with a 2 nM TAK1 biochemical IC50 value'). intent_class is author_stated_intent because 'privileged' does attribute a reason for the choice, but no objective is stated for it, and the leading rule forbids promoting the result into one. The chemistry behind 'privileged' IS stated, earlier, from the crystal structure, and that is what the hypothesis records -- which is also what rule 3b requires, since 'carry over the substitution that worked earlier' would otherwise be pure transcription.\nPARENT_BASIS IS unknown, DELIBERATELY. 53 is almost certainly the parent -- Figure 5 is captioned 'Compounds 53 and 54', 54's crystal structure shows 'The isoindoline carboxamide ... dual interaction with Lys63 as well as the Asp175' which is 53's defining feature, and the prose places the addition immediately after 53's synthesis -- but no sentence states it, and rule 9b forbids using compound numbering or structural similarity as evidence of direction. direction_basis is contextual_progression, which is the narrative evidence I do have.\nNO OUTCOME IS RECORDED, deliberately. 54's 2 nM is stated in the prose, but 53's potency exists only in Figure 5, which is an image the packet does not contain, so there is no before-value and the paper never states the direction between the two. Rule 4b forbids reconstructing it from a figure and I did not want to put a direction in the field that I had inferred from the earlier series' 2-fold. For the record: 54 is 2 nM, 'which marks the detection limit of the biochemical assay', so even the authors could not measure the size of this step.",
+   "pair_changes": [
+    {
+     "before": "53",
+     "after": "54",
+     "change_quote": "compound 53 was\nsynthesized (Figure 5). ... Finally, addition of the privileged α-methyl group\nonto the glycine resulted in compound 54",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "systematic",
+     "naming_convention": "Figure 5 is captioned 'Compounds 53 and 54' and presents the two together as the structure-based design pair; the prose places the glycine methyl addition immediately after 53's synthesis; and 54's own crystal structure is described in terms of 53's defining feature ('The isoindoline carboxamide showed a dual interaction with Lys63 as well as the Asp175'). No sentence states the pair.",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Finally, addition of the privileged α-methyl group\nonto the glycine resulted in compound 54",
+     "before_inferred": true,
+     "parent_basis": "unknown",
+     "direction_basis": "contextual_progression",
+     "decision_type": "property_optimization",
+     "relationship_type": "design_analogue",
+     "hypothesis_role": "design_motivation",
+     "outcomes": [],
+     "note": "The paper's final compound, at the detection limit of the assay. No outcome recorded: see the episode note. The change is a single methyl at the glycine carbon, in the configuration the crystal structure says fits."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_118816__ep5",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "Without structural information the authors found the difference hard to explain, but suggested that there is limited room at that position and that one of the two configurations makes an unfavourable interaction.",
+    "quote": "but suggested limited room at that position with the S-methyl\nmaking an unfavorable interaction.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "isolation_or_resolution",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "explicit_reference",
+   "direction_basis": "undirected_comparison",
+   "note": "OBJECTIVE NULL: 'The enantiomers of 37 were synthesized separately' states what was done and gives no reason. RULE 9f MATTERS HERE: the authors hedge this reading hard ('This difference was hard to explain without structural information, but suggested'), and the hedge is preserved. The firm version of the same claim arrives two paragraphs later, once they have the crystal structure, and that firmer sentence is quoted in ep4 where they act on it -- so the same chemistry appears at two different strengths in this paper and the record keeps them apart.",
+   "pair_changes": [
+    {
+     "before": "37",
+     "after": "40",
+     "change_quote": "The enantiomers of 37 were synthesized\nseparately, and it was found that the R-enantiomer 40 was\nconsiderably more active than the S-enantiomer 41, eﬀectively\nincreasing the potency of compound 22 by a factor of 2.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The enantiomers of 37 were synthesized\nseparately, and it was found that the R-enantiomer 40 was\nconsiderably more active than the S-enantiomer 41, eﬀectively\nincreasing the potency of compound 22 by a factor of 2.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "undirected_comparison",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "0.5",
+       "value_after": "0.3",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "note": "37 is the racemate (Table 2 gives its R5 as 'Me'), 40 one of its two separated enantiomers ('R-Me' / 'S-Me'), so the 'change' is a resolution, not a modification: the before-value is the mixture's and sits between the two enantiomers' as it should."
+      }
+     ],
+     "note": "relationship_type is isolation_or_resolution because nothing was modified: the enantiomers of an existing compound were made separately. decision_type stays exploratory_sar, since what the authors learned is SAR -- rule 9b says these axes do not collapse into one another, and this pair is the clearest case of that in my six papers. direction_basis is undirected_comparison: the paper compares the two enantiomers with each other and neither is a design parent of the other."
+    },
+    {
+     "before": "37",
+     "after": "41",
+     "change_quote": "The enantiomers of 37 were synthesized\nseparately, and it was found that the R-enantiomer 40 was\nconsiderably more active than the S-enantiomer 41, eﬀectively\nincreasing the potency of compound 22 by a factor of 2.",
+     "pair_evidence": "prose_names_pair",
+     "pair_source": "prose",
+     "pair_basis": "explicit",
+     "intent_pair_link": "explicit",
+     "intent_pair_link_quote": "The enantiomers of 37 were synthesized\nseparately, and it was found that the R-enantiomer 40 was\nconsiderably more active than the S-enantiomer 41, eﬀectively\nincreasing the potency of compound 22 by a factor of 2.",
+     "parent_basis": "explicit_reference",
+     "direction_basis": "undirected_comparison",
+     "decision_type": "exploratory_sar",
+     "relationship_type": "isolation_or_resolution",
+     "hypothesis_role": "post_hoc_explanation",
+     "outcomes": [
+      {
+       "endpoint": "TAK1 biochemical IC50 (LanthaScreen, TAK1-TAB1 fusion, 10 uM ATP)",
+       "value_before": "0.5",
+       "value_after": "4.5",
+       "units": "μM",
+       "observed_direction": "increase",
+       "objective_met": null,
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "TAK1 IC50a",
+       "note": "37 is the racemate (Table 2 gives its R5 as 'Me'), 41 one of its two separated enantiomers ('R-Me' / 'S-Me'), so the 'change' is a resolution, not a modification: the before-value is the mixture's and sits between the two enantiomers' as it should."
+      }
+     ],
+     "note": "relationship_type is isolation_or_resolution because nothing was modified: the enantiomers of an existing compound were made separately. decision_type stays exploratory_sar, since what the authors learned is SAR -- rule 9b says these axes do not collapse into one another, and this pair is the clearest case of that in my six papers. direction_basis is undirected_comparison: the paper compares the two enantiomers with each other and neither is a design parent of the other."
+    }
+   ]
+  }
+ ],
+ "paper_note": "A DNA-encoded library hit taken to a 2 nM inhibitor in six stated decisions, every one of which the authors narrate: hit expansion under an assumed binding mode (ep0), a targeted library at two positions (ep1), a focused probe of the back-pocket amide (ep2), a crystal structure and a structure-based extension to a named residue pair (ep3), a final methyl chosen from the structure (ep4), and an enantiomer resolution (ep5). This is the only one of my six papers where the reasoning chain is complete and traceable end to end, and the only one whose packet has NO character-damage flags at all -- the micro sign, the en dashes and the minus signs are all intact, so no quote needed a defect note.\nTHE PAPER'S OWN HONESTY IS WORTH RECORDING. The conclusion reports a failure as plainly as the successes: 'TNF-alpha stimulated HCT-15 cells were treated with compound 54 to determine its effect on cell viability, but no effect was observed using concentrations up to 10 uM, whereas control compound 1 showed an EC50 value of 2 nM', with the Caco-2 permeability dropping to 0.1e-6 cm/s offered as the explanation. I did not record the cell assay as an episode (it tests a compound, it does not design one), but a consumer of this dataset should know that the paper's best compound has no cell activity.\nNOT RECORDED AS EPISODES, DELIBERATELY. (a) The DECL screen itself: the selection conditions carry a real stated hypothesis ('consistent with the hypothesis that their binding sites on the target protein overlap') and a real decision ('It was this most enriched combination of building blocks that was chosen for resynthesis'), but the product is the hit 7 and its parent would be a DNA-tagged library member that is not a compound_labels entry and not a molecule in our sense. (b) The six literature inhibitors in Figure 1 and their programmes, which are described in the Introduction as other groups' reasoning (they would be source_remove reported) but produce no pair here; note that compounds 4, 5 and 6 of that figure are not in compound_labels at all, while 1, 2 and 3 are. (c) The crystallography and selectivity profiling of 22 and 54.\nPAIRS NOT DIRECTED (rule 4e, fourth row). Tables 1, 2 and 3 each vary one vector around a single stated parent, which is why every row became a pair; what I did NOT direct is the within-table comparisons between two varied members (for instance 46 against 49, the lipophilic-versus-polar contrast the authors draw at series level), because no parent is identified among them.\nCOMPOUNDS MISSING FROM compound_labels: 4, 5, 6, 8, 23, 24, 25, 26 and 27. Of these only 8 cost me anything, and it cost a lot -- see ep0's note: 8 is the paper's own Table 1 parent, so the before-side of 14 pairs had to be taken as compound 7 instead on the reading that the two are one molecule renumbered."
+}

@@ -1,0 +1,1645 @@
+{
+ "task_id": "doc_57829",
+ "doc_id": 57829,
+ "doi": "10.1021/jm2000689",
+ "source_pdf": "10.1021_jm2000689__Structure-Based_Design_of_Potent_Aromatase_Inhibitors_by_High-Throughput_Docking.pdf",
+ "compound_labels": [
+  "1, BAS 00665638, E/Z mixture",
+  "10, SYN 17475691",
+  "11, SYN 19577078",
+  "12, SYN 19990642",
+  "13, SYN 19994888",
+  "14, SYN 19999063",
+  "15, SYN 20028567",
+  "16, SYN 22987768",
+  "17, SYN 23725844",
+  "18 ,AOP 13801200",
+  "19 ,AOP 13848083",
+  "2, BAS 02077837",
+  "20 ,BAS 00782664",
+  "21 ,BAS 05399144",
+  "22 ,BAS 11404029",
+  "23 ,BAS 11404034",
+  "24 ,BAS 12378719",
+  "25 ,BAS 12914671",
+  "26 ,BAS 12914683",
+  "27 ,BAS 12927218",
+  "28 ,BAS 15369430",
+  "29 ,LEG 20062047",
+  "3, BAS 12756136",
+  "30, SYN 13801197",
+  "31, SYN 13801198",
+  "32, SYN 15516633",
+  "4, BAS 12914183",
+  "5, LEG 13848093",
+  "6, LEG 21508414",
+  "7, LEG 22473243",
+  "8, SYN 15645644",
+  "9, SYN 15645717",
+  "Letrozole"
+ ],
+ "ambiguous_labels": [],
+ "n_compound_labels": 33,
+ "paper_text": "Structure-Based Design of Potent Aromatase Inhibitors by\nHigh-Throughput Docking\n\nFabiana Caporuscio,\u2020 Giulio Rastelli,\u2020 Carol Imbriano,\u2021 and Alberto Del Rio*,\u2020\n\n\u2020Dipartimento di Scienze Farmaceutiche, Universit\u0001a di Modena e Reggio Emilia, Via Campi 183, 41100 Modena, Italy\n\u2021Dipartimento di Biologia, Universit\u0001a di Modena e Reggio Emilia, Via Campi 213/D, 41100 Modena, Italy\nb\nS Supporting Information\n\nABSTRACT: Cytochrome P450 aromatase catalyzes the conversion of\nandrogen substrates into estrogens. Aromatase inhibitors (AIs) have been\nused as \ufb01rst-line drugs in the treatment of estrogen-dependent breast cancer\nin postmenopausal women. However, the search for new, more potent, and\nselective AIs still remains necessary to avoid the risk of possible resistances\nand reduce toxicity and side e\ufb00ects of current available drugs. The publication\nof a high resolution X-ray structure of human aromatase has opened the way\nto structure-based virtual screening to identify new small-molecule inhibitors\nwith structural motifs di\ufb00erent from all known AIs. In this context, a high-\nthroughput docking protocol was set up and led to the identi\ufb01cation of\nnanomolar AIs with new core structures.\n\n\u2019INTRODUCTION\n\nCytochrome P450 aromatase (CYP19) catalyzes the rate-\nlimiting step in the biosynthesis of estrogens by the aromatiza-\ntion of the A ring of androgen precursors such as androstene-\ndione (Chart 1) and testosterone. Despite the crucial role played\nby sex hormones in living organisms, estrogens are also involved\nin breast cancer occurrence and progression. In fact, estrogens\nbind to speci\ufb01c estrogen receptors (ERs) in the tumor and\ninitiate a mitogenic signal. In premenopausal women, circulating\nestrogens are mainly synthesized in ovaries. However, in post-\nmenopausal women, which are the majority of breast cancer\npatients, estrogens are produced in nonovarian tissue such as\nbreast tissue or are synthesized peripherally by aromatase.1\n\nEndocrine therapy controlling estrogen production in estro-\ngen receptor positive (ER+) tumors has been the standard\ntherapy in breast cancer. Selective estrogen receptor modulators\n(SERMs) block the binding of estrogens to ERs. However,\nSERMs may act as partial agonists or exert an estrogenic action\nin other tissues, leading to an increased risk of endometrial cancer\nor stroke. An alternative strategy in breast cancer treatment\nemploys aromatase inhibitors (AIs), which lack estrogenic e\ufb00ects\nand cause fewer side e\ufb00ects.1 The third-generation AIs, which are\nnow used as \ufb01rst-line therapy in the treatment of early- and\nadvanced-stage breast cancer in postmenopausal women,2 in-\nclude two categories: the reversible nonsteroidal inhibitors\nanastrozole and letrozole (Chart 1) and the steroidal inhibitor\nexemestane (Chart 1). Nonsteroidal AIs are imidazoles or\ntriazoles that bind to the active site of CYP19 by coordinating\nthe heme iron atom of the enzyme through a heterocyclic\nnitrogen lone pair. Steroidal inhibitors may exhibit either com-\npetitive inhibition, irreversible inhibition, or mechanism-based\n\n \n\ninhibition of aromatase. Among them, exemestane is a mechan-\nism-based inhibitor, which is transformed by aromatase into a\nreactive species that irreversibly binds to the active site of the\nenzyme. Although AIs are currently popular and e\ufb00ective in the\ntreatment of postmenopausal ER+ breast cancer, the search for\nnovel drugs still remains necessary to avoid the risk of possible\nemerging resistances to available drugs3 as well as to reduce\ntoxicity and undesirable side e\ufb00ects associated with a prolonged use.\nThe publication of a high resolution X-ray structure of human\naromatase (PDB code 3EQM, resolution 2.90 \u00c5)4 has opened\nthe way to a greater understanding of the structural basis for\nestrogen synthesis and substrate/inhibitor recognition and may\nencourage e\ufb00orts to discover novel AIs through structure-based\nmolecular design. So far, new AIs have been mainly designed\nthrough ligand-based methods,5\u00027 even though docking studies\nhave been performed with homology models of the enzyme.8,9\n\nAmong structure-based design methods, virtual ligand screen-\ning based on \ufb02exible docking, i.e., high-throughput docking (HTD),\nhas become a powerful tool for lead discovery. In the past decade,\nvery large databases of commercially available compounds,\ncorporate collections, or virtual libraries have been screened\nthrough \ufb02exible docking. HTD has been encouraged by an\nincreased availability of structural information on pharmacolo-\ngical targets, advances in computational power, improvements in\nthe e\ufb03ciency of docking algorithms, as well as in the accuracy of\nscoring functions and consensus scoring methods.10\n\nHere we report the development of an HTD protocol and its\napplication as a virtual screening tool for the identi\ufb01cation of\n\nReceived:\nNovember 16, 2010\n\nPublished:\nMay 23, 2011\n\nr 2011 American Chemical Society\ndx.doi.org/10.1021/jm2000689 | J. Med. Chem. 2011, 54, 4006\u20134017\n\nnovel nonsteroidal AIs with an imidazole or triazole functional\ngroup to coordinate the heme iron. The X-ray structure of human\naromatase4 was used together with a collection of commercially\navailable compounds.\nA stepwise \ufb01ltering protocol based on Lipinski\u2019s rule-of-\ufb01ve11\n\nand additional \ufb01lters to discard highly \ufb02exible compounds and\nchiral compounds with more than two stereocenters was used to\nfunnel down the number of compounds to be docked. Finally,\nthe compounds selected through the HTD protocol developed\nin this work were tested for in vitro aromatase inhibition, and\nhighly active AIs with new core structures were identi\ufb01ed.\n\n\u2019RESULTS AND DISCUSSION\n\nSo far, structure-based design of new AIs has been hindered by\nthe absence of a crystal structure of this enzyme. However,\nhomology models12,13 were published and used to perform\ndocking and molecular dynamics simulations on known AIs in\norder to rationalize mutagenesis data and structure\u0002activity\nrelationships (SAR).8,9 Ligand-based approaches have therefore\nbeen the main strategies employed to identify new AIs.5\u00027\n\nHowever, ligand-based methods are always dependent on the\nchemical properties of already known inhibitors, thus neglecting\nto explore new potentially favorable interactions unsatis\ufb01ed by\nexisting ligands. On the contrary, docking prioritizes ligands with\na good functional and steric complementarity with the protein\nbinding site and is not in\ufb02uenced by known ligands.14 On the\nother hand, docking protocols are still far from ideal in terms of\nboth managing protein \ufb02exibility and the accuracy of the scoring\nfunction used to rank ligands. Moreover, in the case of heme\nproteins, standard docking protocols usually underestimate iron\u0002\nligand interactions, even if Morse-like metal binding potentials for\ndocking applications were reported in the literature.15\n\nThe recent availability of an X-ray structure of human aromatase\nled us to set up an HTD protocol to identify new chemical\nsca\ufb00olds able to inhibit aromatase, thus testing the possibility of\npreviously unexplored interactions within the aromatase binding\nsite. The Glide software16,17 was used for docking a collection of\ncommercially available compounds to aromatase. A modi\ufb01ed\nversion of ChemScore,18 GlideScore implemented in Glide, was\nused to estimate binding a\ufb03nity and rank ligands.\n\nBefore docking libraries of commercially available com-\npounds, the reliability of the chosen docking protocol was tested\non a set of known imidazole and triazole AIs from the Binding\nDatabase (Binding DB).19 For some azole inhibitors, including,\ne.g., anastrozole, both the Glide Standard and Extra Precision20\n\ndocking protocols failed to predict a binding mode where the\nazole nitrogen coordinates the heme iron. This failure of the\ndocking algorithm in docking azole compounds to heme proteins\nwas also reported by Verras et al.21 and Potter et al.,9,22 who used\nDOCK23 and GOLD,24 respectively. Therefore, a docking pro-\ntocol that included the use of Glide metal constraints was set up.\nGlide constraints require that a ligand atom lies within a certain\nregion of the binding site in order to interact with speci\ufb01c\nreceptor functionalities. A customized metal constraint was used\nin order to retrieve ligand poses where an aromatic nitrogen\ninteracts with the heme iron. The use of a distance constraint\nbetween the coordinating nitrogen of the azole ring and the iron\natom was applied before by Potter et al.9,22 in their docking\nstudies on AIs. The less CPU-expensive Standard Precision (SP)\ndocking protocol was used instead of the Extra Precision (XP)\ndocking protocol, which failed to generate a pose for some of the\nknown inhibitors from the Binding DB. In fact, the more\nsophisticated XP scoring function requires a greater protein\u0002\nligand shape complementarity and may penalize too much\nligands that do not \ufb01t well the protein conformation used for\ndocking. A van der Waals radius scaling factor of 0.5 was applied\nto receptor and ligand radii of atoms with a partial atomic charge\n(absolute value) less than 0.15. The use of a van der Waals radius\nscaling factor may partially model protein \ufb02exibility, otherwise\nneglected by rigid protein docking. Including protein \ufb02exibility\nmay be particularly important in docking to P450 enzymes. In\nfact, Verras et al.21 reported that ketoconazole inhibited both\nwild-type and L244A P450cam, and that none of the available\nP450cam crystal structures showed a large enough active site to\naccommodate such a bulky ligand. Therefore, the authors\nhypothesized conformational changes in the active site.\nThe resulting SP docking protocol, which included the metal\nconstraint, was able to generate a pose for each of the azole\ninhibitors from the Binding DB where the azole ring coordinates\nthe heme iron. Moreover, by using this protocol, the experimen-\ntally observed binding mode of bifonazole to cytochrome P450\n2B4 (PDB code 2BDM, resolution 2.30 \u00c5) was predicted (rmsd\non heavy atoms 1.02 \u00c5) (see Supporting Information).\nAsinex Gold and Synergy collections25 (about 262000\ncompounds) were searched for imidazole and triazole sca\ufb00olds.\nThis choice was based on the knowledge that aromatic nitrogen\nheterocycles are able to inhibit P450 enzymes by coordinating\nthe heme iron atom, thus preventing oxygen binding and the\nsubsequent oxidation reaction of the substrate.26 Because the\nreplacement of the imidazole or triazole moiety with a pyridine\nmay result in weaker P450 inhibitors,27 pyridines were excluded\nas possible templates, even if pyridyl-substituted AIs are\nknown.28 Moreover, it was shown that substituents in the R\npositions with respect to the coordinating nitrogen introduce\nsteric clashes with the heme moiety.29 Therefore, azoles with a\nsubstituent di\ufb00erent from a hydrogen in the R positions were\nexcluded. Unhindered imidazoles, 1,2,3 and 1,2,4 triazoles\n(about 3200 compounds), were extracted from the Asinex\ncollections. Compounds with more than 10 rotatable bonds\nwere \ufb01ltered out because a high degree of ligand \ufb02exibility causes\nhigher entropic penalties upon inhibitor binding and reduces oral\nbioavailability.30 Compounds with more than two chiral centers\n\n \n\n4007\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nChart 1. The Third-Generation AIs and the Aromatase\nSubstrate Androstenedione\n\nwere excluded as well to avoid synthetic and puri\ufb01cation issues.\nLipinski\u2019s rule-of-\ufb01ve11 was used to discard compounds with\npoor absorption and permeation. Finally, compounds were\nfurther processed to generate all possible stereoisomers, tauto-\nmers, and ionization states at a pH range of 6\u00028 in order to\naccount for signi\ufb01cantly populated species under physiological\nconditions, leading to about 7000 structures.\nThe selected azoles were docked into a re\ufb01ned X-ray structure\nof human aromatase by focusing on the androstenedione binding\nsite and by requiring the satisfaction of the metal constraint.\nTherefore docked poses that failed to meet the metal binding\nconstraint were rejected. About 2000 structures were \ufb01ltered out\nby the docking algorithm, which failed to identify a valid pose\nafter the Glide minimization step or a pose able to satisfy the\nspeci\ufb01ed constraint, whereas for the remainder, Glide returned a\ndocking pose and an associated docking score. The selection of\ncompounds for biological evaluation was made by visual inspec-\ntion of the binding modes because scoring functions are often\nmore successful at predicting a pose than an estimate of the\nprotein\u0002ligand binding energy.31 Therefore, compounds were\nprioritized by taking into account their binding mode as well as\nthe overall match among binding modes of all the stereoisomers,\ntautomers, and ionization states of each compound and, second,\ntheir docking score. As for the visual inspection, compounds\nwere checked for a good protein\u0002ligand complementarity.\nMoreover, ligands able to make interactions with residues known\nto be important (i) by mutagenesis studies or (ii) because they\ninteract with known substrates/inhibitors were prioritized. Neu-\ntral compounds at physiological pH were preferred over charged\nones. To promote the selection of structurally diverse com-\npounds, potential hits were grouped into chemical classes by\nvisual inspection, and one molecule was selected for each class.\nFinally, compounds were checked for readily sample availability\nfrom the compound provider, and 17 structurally diverse com-\npounds were purchased and submitted to biological evaluation.\nAll the selected small molecules represent new structural motifs\nwith respect to known AIs.\nIn vitro aromatase inhibition assays were performed with a\nsemiautomated high-throughput screening method, which em-\nploys recombinant human aromatase and a \ufb02uorometric sub-\nstrate,\n7-methoxy-4-tri\ufb02uoromethyl\ncoumarin\n(MFC),\nby\nmeasuring the reduction in \ufb02uorescence associated with the\nreaction of the MFC substrate.32 Compounds were assayed as\nDMSO solutions by maintaining the percentage of DMSO in\neach well as 0.1%, according to the manufacturer protocol.\nLetrozole was tested as reference compound and was shown to\nhave an activity comparable to that reported in the literature.5\n\nAlmost all the tested compounds were shown to inhibit aroma-\ntase activity at least in the micromolar range, and seven inhibitors\nwere submicromolar hits (Table 1). Compounds 2 (IC50 16.5\nnM) and 15 (IC50 9.4 nM) were the most potent compounds\nwith an activity comparable to letrozole (IC50 4.2 nM). Com-\npounds 3 (IC50 119 nM), 5 (IC50 59.2 nM), and 12 (IC50 248\nnM) also showed interesting activities. All chiral compounds\nwere purchased and tested as racemic mixtures. In particular,\ncompounds 2, 5, and 15 can exist as couples of enantiomers.\nAs reported above, cytochromes P450 are characterized by a\nsigni\ufb01cant plasticity to accommodate ligands of di\ufb00erent sizes. In\nfact, P450s can adopt multiple conformations depending on the\nbound ligand. As a consequence, failures in predicting pro-\ntein\u0002ligand interactions in P450s may be attributed to the use\nof a single crystal structure of these enzymes.33 Moreover, the\n\nanalysis of the docking poses showed that in some cases polar\ngroups were within hydrogen bond distances but not properly\noriented to interact favorably. Therefore, to further account for\nthe binding site \ufb02exibility, binding modes of active compounds\nwere regenerated through Glide/Induced Fit Docking (IFD)34\n\nruns. IFD poses are shown in Figure 1 and discussed hereafter. In\ngeneral, IFD binding modes were found to show an optimized\nnetwork of protein\u0002ligand interactions as compared to previous\nrigid docking results.\nDocking results strongly suggested that both the enantiomers\nof 2, 5, and 15 share a common binding mode to aromatase. All\nthe most active compounds showed a good steric and electronic\ncomplementarity with the aromatase active site. In all of them,\nN3 of an imidazole ring coordinates the heme iron atom, whereas\nboth letrozole and anastrozole, the nonsteroidal AIs in clinical\nuse, interact with the enzyme through a triazole moiety. Inter-\nestingly, compounds 3 and 15 are both characterized by the\npresence of an imidazole group, a sulfonamide group, and three\ncarbon atoms that connect the sulfonamide nitrogen to the\nimidazole nucleus. In the same way, 5 and 15 share an imidazole\nring connected via a methylene to a six-membered ring, a\nmorpholine in 5, whose nitrogen is part of an amide group,\nand a piperidine in 15, whose nitrogen is part of a sulfonamide.\nAccording to the predicted binding modes, each of the most\nactive compounds showed peculiar interactions with the enzyme\nbinding pocket, being the interaction between the azole ring\nand the heme iron, the hydrogen bond with Met374 NH, and\nvan der Waals interactions with the hydrophobic pocket lined by\nIle133, Phe134, Trp224, Val370, Leu372, Val373, Met374, and\nLeu477 the only interactions conserved among all compounds.\nMet374 makes a hydrogen bond with the natural substrate\nandrostenedione.4 In the predicted pose of 15 (Figure 1a), the\nmethoxy oxygen is 3.5 \u00c5 from Met374 NH and could make a\nweak hydrogen bond interaction, while the tert-butyl-methoxy-\nphenyl moiety interacts with Phe134, Val370, Leu372, Val373,\nMet374, and Leu477. As shown in Figure 1b, compound 2 p-\nmethoxy substituent forms a hydrogen bond with the backbone\nNH of Met374, and the p-methoxy phenyl moiety contacts with\nhydrophobic residues Ile133, Phe134, Val370, Val373, Met374,\nand Leu477. Compound 5 (Figure 1c) has a trimethoxyphenyl\nmoiety that makes good van der Waals contacts with Ile133,\nVal370, Leu372, Val373, Met374, and Leu477, while two meth-\noxy oxygens are involved in hydrogen bonds with Met374 NH.\nThe dihydrobenzodioxine moiety of 3 (Figure 1d) makes contact\nwith Phe134, Val370, Leu372, Val373, Met374, and Leu477 and\nmimics androstenedione D ring, while one of the oxygens of the\ndihydrobenzodioxine moiety makes a hydrogen bond with\nMet374 NH. Finally, the \ufb02uorophenoxy ring of 12 (Figure 1d)\ninteracts with Phe134, Val370, Val373, Met374, and Leu477, and\nthe \ufb02uorine atom is involved in a weak hydrogen bond interac-\ntion with Met374 NH.\nHydrogen bonds may also involve Thr310 (2, 5, and 12),\nSer478 (3, 15), and to a lesser extent Asp309 (12), while van der\nWaals contacts are possible with Phe221, Ile305, Ala306, Val313,\nand Val369. Thr310 represents a highly conserved residue in\nP450s and is involved together with Ala306 and catalytic water\nmolecules in the aromatase hydroxylation steps.4 Mutations of\nSer478 to alanine or threonine a\ufb00ect letrozole and anastrozole\nbinding.35 Finally, Asp309 is involved in a hydrogen bond\ninteraction with the natural substrate androstenedione.4 More-\nover, the carboxylate of Asp309 was proposed to participate in\nthe enolization reaction4 and on the D309A mutant anastrozole\n\n \n\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\n \n\n4009\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nTable 1. Compounds Selected by the High-Throughput Docking Protocol\n\na Compounds were tested at a maximum concentration of 25 \u03bcM. b Reference compound.\n\n \n\nshowed a 7-fold decrease in activity compared to the wild type\nenzyme.36 One of the oxygens of the sulphonamide moiety of\nboth 15 and 3 makes a hydrogen bond with Ser478 OH. Moreover,\nthe piperidyl moiety of 15 makes contacts with Ile133, Phe134,\n\n4010\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nTable 1. Continued\n\n \n\n4011\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nFigure 1. (a) Predicted binding mode of compound 15 (distance Fe\u0002N 2.19 \u00c5). (b) Predicted binding mode of compound 2 (distance Fe\u0002N 2.17 \u00c5).\n(c) Predicted binding mode of compound 5 (distance Fe\u0002N 2.07 \u00c5). (d) Predicted binding mode of compound 3 (distance Fe\u0002N 2.13 \u00c5). (e)\nPredicted binding mode of compound 12 (distance Fe\u0002N 2.15 \u00c5). Hydrogen bonds are represented as black dotted lines. (f) SAR of some of the tested\ncompounds.\n\n \n\n4012\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nTable 2. Analogue Compounds\n\na Compounds were tested at a maximum concentration of 25 \u03bcM.\n\nPhe221, Trp224, Ile305, and Ala306, whereas the alkyl chain of 3,\nwhich connects the imidazole ring to the sulphonamide, contacts\nwith Ile133, Phe221, and Trp224. Both the phenoxy oxygen of 2\nand the amide carbonyl of 12 make a hydrogen bond with\nThr310 OH, whereas the morpholine oxygen of 5 makes a\nhydrogen bond with Thr310 NH. Moreover, the phenoxy ring\nof 2 makes hydrophobic contacts with Phe221, Val313, Val369,\nand Val370. The morpholine ring of 5 contacts with Phe221,\nTrp224, and Val370, and the 2-(4-\ufb02uorophenoxy) phenyl ring of\n12 makes contacts with Phe221, Trp224, the alkyl chain of\nGln225, and Leu477. Finally, compound 12 amide NH interacts\nwith the carboxylate oxygen of Asp309 through a hydrogen bond.\nThe presence of hydrophobic contacts with a considerable\nnumber of residues of the highly hydrophobic active site seems to\nplay a pivotal role in compound binding.\nNotably, 2 was previously reported as a potential inhibitor\nof Erg11, which encodes for lanosterol 14R-demethylase, by a\nyeast-based integrated platform of genomic assays for small-\nmolecule target identi\ufb01cation.37\n\n\u2019HIT EXPANSION THROUGH ANALOGUE SEARCH\n\nEncouraged by these initial results, and with the aim of\nexploring the SAR of the identi\ufb01ed hits, commercially available\nanalogue compounds of the most actives were searched among\nAsinex collections (Elite, Gold, Platinum, and Synergy) and docked\nto aromatase with the SP docking protocol, as described above.\nAfter the visual inspection of the SP docking binding mode for\neach analogue, a subset of analogues was selected and submitted\nto IFD. Fifteen compounds were purchased and tested (Table 2).\nUnfortunately, analogues of compound 2 were not available.\nTwo analogues of 15 were purchased and tested. Both 18\n(IC50 78.8 nM) and 19 (IC50 66.5 nM) were less active than 15\n(IC50 9.4 nM). Both compounds di\ufb00er from the parent com-\npound for the replacement of the piperidine ring with the\nmorpholine and for the substituents of the phenyl ring. As a\nresult of the common sca\ufb00old, the IFD poses of 18 and 19 within\nthe enzyme binding pocket are similar to that of 15, even if the\nabsence in 18 and 19 of a lipophilic substituent on the phenyl\nring reduces the number of van der Waals contacts with the\n\n \n\nhydrophobic pocket lined by Ile133, Phe134, Trp224, Val370,\nLeu372, Val373, Met374, and Leu477. The loss of these inter-\nactions is apparently not counterbalanced by the presence of a\nstronger hydrogen bond with Met374 NH, involving the meth-\noxy oxygen of 18 (2.8 \u00c5) and the carbonyl oxygen of the\nacetophenone moiety of 19 (3.1 \u00c5), respectively.\nSeven analogues of 3 (IC50 119 nM) were purchased and\ntested (22, 23, 24, 25, 26, 28, 32). Four compounds, namely 23\n(IC50 172 nM), 24 (IC50 61.6 nM), 25 (IC50 63.7 nM), and 28\n(IC50 100 nM), showed an activity comparable to that of 3, being\n24 and 25 the most active compounds of the series, whereas 23\nwas less active than 3. According to the IFD results, all these\ncompounds bind to aromatase in a similar way to that of 3, the\nhydrogen bond with Ser478 is conserved as well as the good van\nder Waals contacts with the hydrophobic pocket, while the\nhydrogen bond with Met374 is lost in 23, thus accounting for\nits lower a\ufb03nity. Compounds 22 (IC50 761 nM), 26 (IC50 440\nnM), and 32 (IC50 499 nM) were less active than 3. Interestingly,\n26 (IC50 440 nM) di\ufb00ers from 15 (IC50 9.4 nM) for the\nreplacement of the piperidine ring with the \ufb02exible alkylic chain,\ncharacteristic of the parent compound 3. In this case, the greater\nrigidity of 15 reduces entropic penalties. Moreover, by analyzing\nthe predicted pose of 26, the decrease in activity observed when\nthe methyl substituent of 24 is replaced by the bulkier tert-butyl\ngroup of 26 may be ascribed to steric bumps with Val373,\nLeu477, and the heme moiety. Such bumps are absent in 15 as\na result of the partly di\ufb00erent sca\ufb00old and, consequently, the\npartly di\ufb00erent binding mode. Compound 22 (IC50 761 nM) has\na bicyclic system connected to the sulfonamide as in 3, although\nthere is a shift in the ring substitution pattern (the sulphonamide\nis shifted from the \u03b2 to the R position of the bicyclic ring).\nMoreover, the bicyclic system is a 4-ethoxynaphtalene instead of\na dihydrobenzodioxine. The lower a\ufb03nity of 22 can be explained\nby steric hindrance caused by the bicyclic system that impedes\nthe formation of the conserved hydrogen bond with Met374 NH.\nThe predicted binding mode of 32 (IC50 499 nM) shows that the\ncompound, although conserving the above-mentioned interac-\ntions, points the amide NH as well as the ether oxygen, which are\nnot involved in hydrogen bonds, in a hydrophobic region, thus\ndesolvation penalties may arise.\n\n4013\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nTable 2. Continued\n\n1\nBAS 00665638\n344.2\n3.94\n\u00024.4\n1725\n0\n\n2\nBAS 02077837\n352.4\n3.73\n\u00023.3\n2185\n2\n\n3\nBAS 12756136\n323.4\n1.18\n\u00021.4\n940\n0\n\n4\nBAS 12914183\n327.3\n1.58\n\u00023.3\n347\n4\n\n5\nLEG 13848093\n375.4\n1.16\n\u00020.4\n1169\n5\n\n6\nLEG 21508414\n356.4\n0.38\n\u00020.9\n287\n3\n\n7\nLEG 22473243\n378.4\n2.64\n\u00022.2\n1454\n3\n\n8\nSYN 15645644\n311.4\n3.14\n\u00024.2\n1242\n2\n9\nSYN 15645717\n315.4\n2.32\n\u00023.9\n367\n2\n\n10\nSYN 17475691\n339.4\n2.36\n\u00022.3\n1145\n8\n\n11\nSYN 19577078\n390.5\n2.66\n\u00022.7\n1074\n5\n\n12\nSYN 19990642\n311.3\n3.22\n\u00023.5\n2453\n2\n\n13\nSYN 19994888\n399.9\n3.28\n\u00024.8\n1195\n3\n\n14\nSYN 19999063\n354.4\n3.61\n\u00024.0\n3222\n3\n\n15\nSYN 20028567\n391.5\n2.94\n\u00022.9\n1317\n2\n\n16\nSYN 22987768\n407.5\n4.37\n\u00025.0\n4043\n1\n17\nSYN 23725844\n368.4\n3.94\n\u00024.0\n3201\n2\n\n18\nAOP 13801200\n337.4\n0.68\n\u00020.3\n1258\n2\n\n19\nAOP 13848083\n349.4\n0.00\n\u00020.1\n458\n1\n\n20\nBAS 00782664\n288.3\n1.97\n\u00022.5\n591\n2\n\n21\nBAS 05399144\n244.3\n1.90\n\u00022.3\n1464\n2\n\n22\nBAS 11404029\n359.4\n2.61\n\u00022.6\n1251\n1\n\n23\nBAS 11404034\n307.4\n2.07\n\u00022.4\n1095\n3\n\n24\nBAS 12378719\n309.4\n1.79\n\u00022.1\n1305\n2\n25\nBAS 12914671\n364.2\n2.16\n\u00022.3\n1352\n1\n\n26\nBAS 12914683\n351.5\n2.47\n\u00022.5\n986\n2\n\n27\nBAS 12927218\n362.4\n1.94\n\u00022.3\n766\n1\n\n28\nBAS 15369430\n313.3\n1.48\n\u00021.7\n878\n1\n\n29\nLEG 20062047\n340.4\n3.39\n\u00023.2\n3213\n1\n\n30\nSYN 13801197\n303.3\n1.42\n\u00020.8\n1625\n2\n\n31\nSYN 13801198\n329.4\n1.05\n\u00020.8\n1106\n2\n\nTo examine the role of the sulfonamide group, three com-\npounds, namely 20 (IC50 1000 nM), 21 (IC50 10600 nM), and\n27 (IC50 2500 nM), where the sulfonamide was replaced by an\namide, were tested. These compounds also di\ufb00er from 3, 15, and\ntheir analogues for the substituents on the phenyl ring connected\nto the sulphonamide/amide, nonetheless they present polar\nmoieties capable of hydrogen bonding with Met374 as well as\nlipophilic groups that make good contacts with the hydrophobic\npocket. Direct comparisons between compounds that di\ufb00er only\nfor the replacement of the sulfonamide with the amide were not\npossible as a result of the limited chemical space available within\nthe commercial collections. All of them were less active than the\nsulfonamide derivatives. Compound 20 makes two hydrogen\nbonds with Ser478 OH and Met374 NH. Compound 21 loses\nthe hydrogen bond with Met374 NH, while 27 makes two\nhydrogen bonds with Met374 NH and Ser478 OH as well as\ngood van der Waals contacts that involve the allylic chain.\nAccordingly, it seems that the hydrogen bond between Ser478\nand the sulfonamide is stronger and/or geometrically favored\nwith respect to that with the amide, being all other interactions\nconserved at least in 27.\n\ncompd\nAsinex code\nmolecular weighta\nQPlogPo/wb\nQPlogSc\nQPPCaco2d\nno. of primary metabolitese\n\n \n\n32\nSYN 15516633\n364.4\n1.12\n\u00022.6\n449\n1\na Range 95% of drugs (130/725). b Log of the octanol/water partition coe\ufb03cient, range 95% of drugs (\u00022/6.5). c Log of aqueous solubility S (mol/L),\nrange 95% of drugs (\u00026.5/0.5). d Caco2 cell permeability in nm/s, range 95% of drugs (<25 poor, >500 great). e Range 95% of drugs (1/8).\n\nCompound 29 (IC50 13200 nM) was the only analogue of 12\n(IC50 248 nM) that was purchased and tested. Its binding mode\nis similar to that of 12, being the substitution of the imidazole ring\nwith a triazole and the dimethyl substituent on the propanamide\nchain the only di\ufb00erences between the two. However, the steric\nhindrance caused by the dimethyl substituent allows for the\nformation of only a hydrogen bond with Thr310 OH instead of\ntwo with Thr310 OH and the carboxylate of Asp309 as in 12.\nMoreover, the replacement of the imidazole ring of 12 with the\ntriazole of 29 may be detrimental to activity. Even if third-\ngeneration AIs used in therapy are triazole derivatives, the loss of\nactivity caused by the replacement of an imidazole nucleus with a\ntriazole was observed for other P450 inhibitors.38 In fact, the\npresence of a free triazole nitrogen atom that does not make\nhydrogen bonds with a protein residue and remains essentially\nunsolvated may result in a higher desolvation penalty upon\nbinding.39\n\nBoth analogues of 5 (IC50 59.2 nM), i.e., 30 (IC50 34.5 nM)\nand 31 (IC50 46.7 nM), were slightly more potent than the\nparent compound. According to the IFD results, compounds 30\nand 31 form three hydrogen bonds with Thr310 NH, Met374\n\n4014\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nTable 3. Properties of Tested Compounds Calculated by QikProp\n\nNH, and Ser478 OH. Therefore, the geometric requirements of\nthe amide group in the six-membered ring of 30 and 31 still allow\na strong hydrogen bond interaction with Ser478 OH, as in the\ncase of sulfonamide containing compounds.\nIn summary, the conclusions that can be drawn by the new\nidenti\ufb01ed AIs are that, in addition to the interaction between the\nazole rings and the heme iron, hydrophobic contacts play a\npivotal role in ligand binding, and two or three hydrogen bonds\ninvolving Asp309, Thr310, Met374, or Ser478 are essential for\nligand recognition. In particular, part of the SAR of the most\nactive compounds is summarized in Figure 1f by using the\nsca\ufb00old of 3, 5, 15, and their analogues. As shown in Figure 1f,\nthe presence in 30 and 31 of a methylene spacer (X) between the\nacceptor group that interacts with Ser478 and the phenyl ring\nbearing the acceptor interacting with Met374 shortens the\ndistance between the second acceptor group and Met374 NH\nand could lead to a stronger hydrogen bond and, consequently,\nmore active derivatives also in the series of 15. Moreover, it could\nbe hypothesized that the steric hindrance on the carbon con-\nnected to the azole nucleus as in 29 could be detrimental to\nactivity also in other classes of compounds, as in the case of 8\n(IC50 10600 nM) and 9 (IC50 >25000 nM). Finally, the presence\nof a morpholine instead of a piperidine leads in 5, 30, and 31 to an\nadditional hydrogen bond with Thr310 NH, whereas this is not\nthe case in 18 and 19. In fact, as a result of the absence in 18 and\n19 of the methylene linker, the molecule adopts a partly di\ufb00erent\nbinding mode in order to interact with Met374 and the morpho-\nline oxygen is far from Thr310.\nTo assess the novelty of the tested compounds with respect to\nknown AIs, pairwise Tanimoto similarity indices for each of the\ntested compounds with imidazole and triazole AIs from the\nBinding DB were calculated through a python script by using the\ndefault \ufb01ngerprint module of the RDKit suite.40 In addition to\nBinding DB compounds, two recently identi\ufb01ed inhibitors, a\nbicyclic derivative of the potent dual aromatase-steroid sulfatase\ninhibitor 2-bromo-4-{[(4-cyanophenyl)(4H-1,2,4-triazol-4-yl)-\namino]methyl}phenylsulfamate (compound 39 in the original\npaper),41 and a resveratrol analogue (compound 82 in the\noriginal paper),42 were included in the pool of known AIs. All\nthe tested compounds exhibited low Tanimoto similarity indices\n(ranging from 0.19 to 0.68) to each of the known AIs. The\nmaximum similarity index was observed between 4 and a\ncoumarin derivative. In particular, the ranges for the most active\ncompounds 2 (0.21\u00020.52), 3 (0.21\u00020.48), 5 (0.23\u00020.55), 12\n(0.20\u00020.46), 15 (0.23\u00020.59), 18 (0.21\u00020.53), 19 (0.22\u00020.55),\n24 (0.22\u00020.45), 25 (0.20\u00020.50), 30 (0.22\u00020.48), and 31\n(0.22\u00020.55) were even smaller. Accordingly, the newly identi-\n\ufb01ed hits can be considered as novel.\nFinally, expected ADME properties of the tested compounds\nwere evaluated with QikProp16 and are reported in Table 3. The\nselected properties are known to in\ufb02uence metabolism, cell\npermeation, and bioavailability.43 Almost all the predicted prop-\nerties of the tested compounds were in the ranges predicted by\nQikProp for 95% of known oral drugs. Compound 3 has no\npredicted primary metabolites, but its analogues, including 24\nand 25, the most active compounds of the series, have a number\nof primary metabolites in the allowed range (1\u00028).\n\n\u2019CONCLUSIONS\n\nA successful HTD screening of a library of commercially\navailable compounds was set up by using the recently published\n\ncrystallographic structure of aromatase. Highly active inhibitors\nwith new structural motifs, as for example the sulfonamide\ncontaining compounds 3, 15, 18, 19, 24, and 25, the morpholino\nethanone derivatives 5, 30, and 31 and the imidazolyl acetamide\ncompound 12 were identi\ufb01ed. Compound 2 as well is di\ufb00erent\nfrom all known AIs, but it could be a potential inhibitor of other\nP450s.37 Subsequent hit expansion through analogue search\nallowed us to explore the SAR of the identi\ufb01ed inhibitors and\nyielded some compounds with improved activity with respect to\nthe parent compound as in the case of 24, 25, 30, and 31. Binding\nmodes of actives compounds were further con\ufb01rmed with IFD,\nthus accounting for protein \ufb02exibility that plays an important role\nin protein\u0002ligand recognition, particularly in highly \ufb02exible\nactive sites such as those of P450s. The properties of these hit\ncompounds warrant further biological characterization as cellular\nassays to con\ufb01rm in vivo their interesting in vitro pro\ufb01le. More-\nover, synthetic e\ufb00orts will be pursued to yield small sublibraries\nof the most active inhibitors, particularly analogues of compound\n2 that were not commercially available, to further explore\ntheir SAR.\n\n \n\n\u2019EXPERIMENTAL SECTION\n\nLigand Preparation and Filtering. Three-dimensional struc-\ntures of Asinex Gold and Synergy compounds25 were extracted from the\nCoCoCo database44 after the first conversion step (i.e., 2D structures\nwere converted into their corresponding 3D structures, hydrogens were\nadded, and all but the largest fragments were removed from multi-\ncomponent records by Corina 3.4845,46). Compounds were then filtered\nthrough the Schr\u20acodinger Suite 2008 Ligfilter tool16 in order to retrieve\ncompounds containing imidazole or 1,2,3 and 1,2,4 triazole rings (with\nhydrogen atoms bound to the R positions with respect to the nitrogen\nthat has to coordinate the heme iron), thus collecting about 3200\ncompounds. Compounds with more than 10 rotatable bonds and two\nchiral centers were removed, as well as compounds that violate Lipinski\u2019s\nrule-of-five.11 The octanol/water partition coefficient (QPlogPo/w)\npredicted by Qikprop v3120716 was considered as the LogP value.\nStereoisomers were generated with Corina 3.48 and a maximum number\nof two stereocenters were processed, leading to a maximum number of\nfour stereoisomeric compounds for each entry.\nTo set the ionization and tautomerization state of compounds at a pH\nrange of 6\u00028, Epik v1620716 was used, with a maximum number of four\ngenerated structures per input structure.\nThen, compounds were minimized with the Schr\u20acodinger Suite 2008\npremin tool16 (MMFF force \ufb01eld). About 7000 structures, including\nstereoisomers, tautomers, and ionization states, were ready to be\nsubmitted to the subsequent docking run.\nProtein Preparation. The X-ray coordinates of human aromatase\nin complex with androstenedione were extracted from the Protein Data\nBank (PDB code 3EQM).4 The structure was then processed with the\nSchr\u20acodinger Suite 2008 Protein Preparation Wizard tool.16 This tool\nautomatically sets a charge (+3) and a correct atom type to the iron\natom, bond orders and formal charges to the heme moiety, and the\norientation of any misoriented groups (such as amide groups of Asn and\nGln). Cys437 was considered as a negatively charged cysteine thiolate\naxial ligand of the heme iron. The substrate and water molecules were\nremoved, and an exhaustive sampling of the orientations of groups,\nwhose hydrogen bonding network needs to be optimized, was per-\nformed. Finally, the protein structure was refined to relieve steric clashes\nwith a restrained minimization with the OPLS2001 force field until a\nfinal rmsd of 0.030 \u00c5 with respect to the input protein coordinates.\nDocking. Docking studies were performed using Glide v50208.16,17\n\nThe protein structure, prepared as described above, was used to build the\n\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nenergy grid. A van der Waals radius scaling factor of 0.50 for atoms with a\npartial atomic charge (absolute value) less than 0.15 was used in order to\nsoften the potential for nonpolar parts of the receptor. The enclosing box\nwas centered on the heme residue, and default sizes were used for both\nthe enclosing and bounding box. The SP docking protocol was used. The\nsatisfaction of a Glide constraint, i.e., a ligand\u0002receptor interaction\nrequirement, was incorporated into Glide hierarchical filters by allowing\nthe rejection of docked poses that failed to meet such a requirement. In\nparticular, a metal constraint was used in order to retrieve ligand poses\nwhere an aromatic nitrogen atom interacts with the heme iron. The\nligand nitrogen must be within 2.4 \u00c5 of the metal in order to satisfy the\nconstraint. Ligands were docked flexibly, the sampling of ring conforma-\ntions was included, and nonplanar amide conformations were penalized.\nSP docking was performed selecting 1000 poses per ligand to be energy\nminimized on the OPLS-AA nonbonded-interaction grid and a van der\nWaals radius scaling factor of 0.5 for ligand atoms with a partial atomic\ncharge (absolute value) less than 0.15. All other parameters were set to\ntheir default value. The docking protocol was validated by using a set of\nAIs from the Binding DB.19 Different protocols were tested for their\nability to return binding modes where azole inhibitors coordinate the\nheme iron. Moreover, it was verified that for analogue compounds a\nsimilar binding mode was shared among the series and that anastrozole\nbinding mode was consistent with available mutagenesis data.35,36\n\nDocking results were sorted by GlideScore and top ranked com-\npounds were visually inspected. Seventeen compounds were selected,\npurchased, and submitted to biological evaluation.\nInduced Fit Docking (v08208)34. An initial Glide SP docking of\neach ligand was performed by using a softened potential, i.e., a van der\nWaals radius scaling factor of 0.50 for receptor/ligand atoms with a partial\natomic charge (absolute value) less than 0.15, the metal constraint, and a\nnumber of 1000 posesper ligand tobeenergy minimizedon the OPLS-AA\nnonbonded-interaction grid, as reported above. One hundred poses were\nsaved for each ligand and submitted to the subsequent Prime16 side-chain\norientation prediction of residues within a shell of 6 \u00c5 around each ligand.\nAfter the Prime minimization of the selected residues and the ligand for\neach pose, a Glide redocking of each protein\u0002ligand complex structure\nwithin 30 kcal/mol of the lowest energy structure was performed. Finally,\nbinding energy (IFDScore) for each output pose was estimated and the\nposes for each protein\u0002ligand complex were visually inspected.\nADME Properties Prediction. ADME properties for tested\ncompounds were evaluated by using Qikprop v31207.16\n\nIn Vitro Aromatase Inhibition Assays. The tested compounds\nwere purchased from Asinex.25 The vendor had verified compound\npurity by liquid chromatography\u0002mass spectrometry (LC-MS) or\nnuclear magnetic resonance (NMR) experiments. All compounds had\nat least 95% purity except 2 (93%), 24 (91%), and 25 (93%). All chiral\ncompounds were purchased and tested as racemic mixtures. Compound\n1 was purchased and tested as a mixture of 67% Z isomer and 33% E\nisomer, while compound 11 was a mixture of trans isomers. Compounds\n10, 17, and 18 were purchased as salts of C(OH)(CH2CO2H)2CO2H,\nHCl, and 4-CH3C6H4SO3H, respectively.\nIn vitro aromatase inhibition assays were performed by using the\nCYP19/MFC High Throughput Inhibitor Screening Kit (aromatase\nactivity = 2.8 pmol product/(min \u0003 pmol P450); protein content = 6.9\nmg/mL; BDBiosciences, Oxford, UK). MFC was used assubstrate for the\nreaction. Enzyme reactions were performed in BD Falcon 96-well black\nplates (BD Biosciences, Oxford, UK). Compounds were tested in DMSO,\ntaking care that the \ufb01nal percentage of DMSO in each well was 0.1%. A\npercentage of DMSO higher than 0.2% was found to inhibit aromatase\nactivity and was avoided. Fluorescence measurements were recorded by\nusing a Tecan GENios Pro plate reader, with a number of reads per well of\n10, an excitation wavelength of 405 nm, and an emission wavelength of\n535 nm. Assays were performed in duplicate. Blank values were subtracted\nfrom the sample wells to obtain the net \ufb02uorescence signal. The values\n\nwere normalized to those obtained without inhibitor addition, and results\nwere expressed as percentage of inhibition. Dose\u0002response curves were\n\ufb01tted with Graphpad Prism 4.0c.47 Letrozole (Altan Corporation, Orange\nCT, USA) was used as standard compound.\n\n\u2019ASSOCIATED CONTENT\n\nb\nS\nSupporting Information.\nPredicted binding mode of\nbifonazole to cytochrome P450 2B4 and of anastrozole to\naromatase. Concentration\u0002response plots of virtual screening\nhits and analogue compounds. This material is available free of\ncharge via the Internet at http://pubs.acs.org.\n\n\u2019AUTHOR INFORMATION\n\n \n\nCorresponding Author\n*Phone: +39 051 2094004. Fax: +39 051 2094746. E-mail:\nalberto.delrio@gmail.com. Current address: Department of Ex-\nperimental Pathology, Alma Mater Studiorum, University of\nBologna, Via S. Giacomo 14, 40126 Bologna, Italy.\n\n\u2019ACKNOWLEDGMENT\n\nWe thank Associazione Italiana per la Ricerca sul Cancro\n(AIRC) for \ufb01nancial support (Emilia-Romagna AIRC Start-up\ngrant 6266). Asinex is gratefully acknowledged for a partial\n\ufb01nancial support. Gianluca Degliesposti is acknowledged for\nsupport in biological data analysis, and Maria Paola Costi for\nproviding the Tecan GENios Pro plate reader.\n\n\u2019ABBREVIATIONS\n\nAIs, aromatase inhibitors; CYP19, cytochrome P450 aromatase;\nER, estrogen receptor; SERMs, selective estrogen receptor mod-\nulators; HTD,\nhigh-throughput\ndocking; SAR,\nstructure\u0002\nactivity relationships; Binding DB, Binding Database; SP, Stan-\ndard Precision; XP, Extra Precision; MFC, 7-methoxy-4-tri\ufb02u-\noromethyl coumarin; IFD, Induced Fit Docking\n\n\u2019REFERENCES\n\n(1) Macedo, L. F.; Sabnis, G.; Brodie, A. Aromatase inhibitors and\nbreast cancer. Ann. N. Y. Acad. Sci. 2009, 1155, 162\u2013173.\n(2) Hong, Y.; Chen, S. Aromatase inhibitors: structural features and\nbiochemical characterization. Ann. N.Y. Acad. Sci. 2006, 1089, 237\u2013251.\n(3) Dutta, U.; Pant, K. Aromatase inhibitors: past, present and future\nin breast cancer therapy. Med. Oncol. 2008, 25, 113\u2013124.\n(4) Ghosh, D.; Griswold, J.; Erman, M.; Pangborn, W. Structural\nbasis for androgen speci\ufb01city and oestrogen synthesis in human\naromatase. Nature 2009, 457, 219\u2013223.\n(5) Schuster, D.; Laggner, C.; Steindl, T. M.; Palusczak, A.; Hartmann,\nR. W.; Langer, T. Pharmacophore modeling and in silico screening\nfor new P450 19 (aromatase) inhibitors. J. Chem. Inf. Model. 2006, 46,\n1301\u20131311.\n(6) Neves, M. A.; Dinis, T. C.; Colombo, G.; S\u0003a e Melo, M. L. Fast\nthree dimensional pharmacophore virtual screening of new potent non-\nsteroid aromatase inhibitors. J. Med. Chem. 2009, 52, 143\u2013150.\n(7) Neves, M. A.; Dinis, T. C.; Colombo, G.; S\u0003a e Melo, M. L. An\ne\ufb03cient steroid pharmacophore-based strategy to identify new aroma-\ntase inhibitors. Eur. J. Med. Chem. 2009, 44, 4121\u20134127.\n(8) Gobbi, S.; Cavalli, A.; Negri, M.; Schewe, K. E.; Belluti, F.; Piazzi,\nL.; Hartmann, R. W.; Recanatini, M.; Bisi, A. Imidazolylmethylbenzo-\nphenones as highly potent aromatase inhibitors. J. Med. Chem. 2007,\n50, 3420\u20133422.\n(9) Jackson, T.; Woo, L. W.; Trusselle, M. N.; Purohit, A.; Reed,\nM. J.; Potter, B. V. L. Non-steroidal aromatase inhibitors based on a\n\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017\n\nbiphenyl sca\ufb00old: synthesis, in vitro SAR, and molecular modelling.\nChemMedChem 2008, No. 3, 603\u2013618.\n(10) Alvarez, J. C. High-throughput docking as a source of novel\ndrug leads. Curr. Opin. Chem. Biol. 2004, 8, 365\u2013370.\n(11) Lipinski, C. A.; Lombardo, F.; Dominy, B. W.; Feeney, P. J.\nExperimental and computational approaches to estimate solubility and\npermeability in drug discovery and development settings. Adv. Drug.\nDelivery Rev. 1997, 23, 3\u201325.\n(12) Favia, A. D.; Cavalli, A.; Masetti, M.; Carotti, A.; Recanatini, M.\nThree-dimensional model of the human aromatase enzyme and density\nfunctional parameterization of the iron-containing protoporphyrin IX\nfor a molecular dynamics study of heme-cysteinato cytochromes.\nProteins 2006, 62, 1074\u20131087.\n(13) Karkola, S.; H\u20acoltje, H. D.; W\u20acah\u20acal\u20aca, K. J. A three-dimensional\nmodel of CYP19 aromatase for structure-based drug design. Steroid\nBiochem. Mol. Biol. 2007, 105, 63\u201370.\n(14) Steindl, T.; Langer, T. Docking versus pharmacophore model\ngeneration: a comparison of high-throughput virtual screening strategies\nfor the search of human rhinovirus coat protein inhibitors. QSAR Comb.\nSci. 2005, 24, 470\u2013479.\n(15) R\u20acohrig, U. F.; Grosdidier, A.; Zoete, V.; Michielin, O. Docking\nto heme proteins. J. Comput. Chem. 2009, 3, 2305\u20132315.\n(16) Schr\u20acodinger; Schr\u20acodinger LLC: New York, 2005; http://www.\nschrodinger.com.\n(17) Friesner, R. A.; Banks, J. L.; Murphy, R. B.; Halgren, T. A.;\nKlicic, J. J.; Mainz, D. T.; Repasky, M. P.; Knoll, E. H.; Shelley, M.; Perry,\nJ. K.; Shaw, D. E.; Francis, P.; Shenkin, P. S. Glide: A new approach for\nrapid, accurate docking and scoring. 1. Method and assessment of\ndocking accuracy. J. Med. Chem. 2004, 47, 1739\u20131749.\n(18) Eldridge, M. D.; Murray, C. W.; Auton, T. R.; Paolini, G. V.;\nMee, R. P. Empirical scoring functions: I. The development of a fast\nempirical scoring function to estimate the binding a\ufb03nity of ligands in\nreceptor complexes. J. Comput.-Aided Mol. Des. 1997, 11, 425\u2013445.\n(19) Chen, X.; Liu, M.; Gilson, M. K. Binding DB: a web-accessible\nmolecular recognition database. Comb. Chem. High Throughput Screening\n2001, 4, 719\u0002725; http://www.bindingdb.org (accessed May 5, 2009).\n(20) Friesner, R. A.; Murphy, R. B.; Repasky, M. P.; Frye, L. L.;\nGreenwood, J. R.; Halgren, T. A.; Sanschagrin, P. C.; Mainz, D. T. Extra\nprecision glide: docking and scoring incorporating a model of hydro-\nphobic enclosure for protein\u0002ligand complexes. J. Med. Chem. 2006,\n49, 6177\u20136196.\n(21) Verras, A.; Kuntz, I. D.; Ortiz de Montellano, P. R. Computer-\nassisted design of selective imidazole inhibitors for cytochrome p450\nenzymes. J. Med. Chem. 2004, 47, 3572\u20133579.\n(22) Woo, L. W. L.; Bubert, C.; Sutcli\ufb00e, O. B.; Smith, A.; Chander,\nS. K.; Mahon, M. F.; Purohit, A.; Reed, M. J.; Potter, B. V. L. Dual\naromatase\u0002steroid sulfatase inhibitors. J. Med. Chem. 2007, 50, 3540\u20133560.\n(23) Ewing, T. J.; Makino, S.; Skillman, A. G.; Kuntz, I. D. DOCK\n4.0: search strategies for automated molecular docking of \ufb02exible\nmolecule databases. J. Comput.-Aided Mol. Des. 2001, 15, 411\u2013428.\n(24) Jones, G.; Willett, P.; Glen, R. C.; Leach, A. R.; Taylor, R.\nDevelopment and validation of a genetic algorithm for \ufb02exible docking.\nJ. Mol. Biol. 1997, 267, 727\u2013748.\n(25) Asinex; Asinex Ltd: Moscow; http://www.asinex.com.\n(26) Testa, B.; Jenner, P. Inhibitors of cytochrome P-450s and their\nmechanism of action. Drug Metab. Rev. 1981, 12, 1\u2013117.\n(27) Balding, P. R.; Porro, C. S.; McLean, K. J.; Sutcli\ufb00e, M. J.;\nMar\u0003echal, J. D.; Munro, A. W.; de Visser, S. P. How do azoles inhibit\ncytochrome P450 enzymes? A density functional study. J. Phys. Chem. A\n2008, 112, 12911\u201312918.\n(28) Hartmann, R. W.; Bayer, H.; Gr\u20acun, G.; Sergejew, T.; Bartz, U.;\nMitrenga, M. Pyridyl-substituted tetrahydrocyclopropa[a]naphthalenes:\nhighly active and selective inhibitors of P450 arom. J. Med. Chem.\n1995, 38, 2103\u20132111.\n(29) Rogerson, T. D.; Wilkinson, C. F.; Hetarski, K. Steric factors in\nthe inhibitory interaction of imidazoles with microsomal enzymes.\nBiochem. Pharmacol. 1977, 26, 1039\u20131042.\n\n(30) Veber, D. F.; Johnson, S. R.; Cheng, H. Y.; Smith, B. R.; Ward,\nK. W.; Kopple, K. D. Molecular properties that in\ufb02uence the oral\nbioavailability of drug candidates. J. Med. Chem. 2002, 45, 2615\u20132623.\n(31) Jacobsson, M.; G\u20acaredal, M.; Schultz, J.; Karl\u0003en, A. Identi\ufb01cation\nof Plasmodium falciparum spermidine synthase active site binders through\nstructure-based virtual screening. J. Med. Chem. 2008, 51, 2777\u20132786.\n(32) Stresser, D. M.; Turner, S. D.; McNamara, J.; Stocker, P.; Miller,\nV. P.; Crespi, C. L.; Patten, C. J. A high-throughput screen to identify\ninhibitors of aromatase (CYP19). Anal. Biochem. 2000, 284, 427\u2013430.\n(33) Zhao, Y.; White, M. A.; Muralidhara, B. K.; Sun, L.; Halpert,\nJ. R.; Stout, C. D. Structure of microsomal cytochrome P450 2B4\ncomplexed with the antifungal drug bifonazole: insight into P450\nconformational plasticity and membrane interaction. J. Biol. Chem.\n2006, 281, 5973\u20135981.\n(34) Sherman, W.; Day, T.; Jacobson, M. P.; Friesner, R. A.; Farid, R.\nNovel procedure for modeling ligand/receptor induced \ufb01t e\ufb00ects. J. Med.\nChem. 2006, 49, 534\u2013553.\n(35) Kao, Y. C.; Korzekwa, K. R.; Laughton, C. A.; Chen, S.\nEvaluation of the mechanism of aromatase cytochrome P450. A site-\ndirected mutagenesis study. Eur. J. Biochem. 2001, 268, 243\u2013251.\n(36) Kao, Y. C.; Cam, L. L.; Laughton, C. A.; Zhou, D.; Chen, S.\nBinding characteristics of seven inhibitors of human aromatase: a site-\ndirected mutagenesis study. Cancer Res. 1996, 56, 3451\u20133460.\n(37) Hoon, S.; Smith, A. M.; Wallace, I. M.; Suresh, S.; Miranda, M.;\nFung, E.; Proctor, M.; Shokat, K. M.; Zhang, C.; Davis, R. W.; Giaever, G.;\nSt Onge, R. P.; Nislow, C. An integrated platform of genomic assays\nreveals small-molecule bioactivities. Nature Chem. Biol. 2008, 4, 498\u2013506.\n(38) La Regina, G.; D\u2019Auria, F. D.; Ta\ufb01, A.; Piscitelli, F.; Olla, S.;\nCaporuscio, F.; Nencioni, L.; Cirilli, R.; La Torre, F.; De Melo, N. R.;\nKelly, S. L.; Lamb, D. C.; Artico, M.; Botta, M.; Palamara, A. T.; Silvestri,\nR. 1-[(3-Aryloxy-3-aryl)propyl]-1H-imidazoles, new imidazoles with\npotent activity against Candida albicans and dermatophytes. Synthesis,\nstructure\u0002activity relationship, and molecular modeling studies. J. Med.\nChem. 2008, 51, 3841\u20133855.\n(39) Poulos, T. L.; Howard, A. J. Crystal structures of metyrapone-\nand phenylimidazole-inhibited complexes of cytochrome P-450cam.\nBiochemistry 1987, 26, 8165\u20138174.\n(40) RDKit: Cheminformatics and Machine Learning Software; Sour-\nceforge; http://www.rdkit.org.\n(41) Wood, P. M.; Woo, L. W.; Labrosse, J. R.; Thomas, M. P.;\nMahon, M. F.; Chander, S. K.; Purohit, A.; Reed, M. J.; Potter, B. V. L.\nBicyclic derivatives of the potent dual aromatase-steroid sulfatase\ninhibitor 2-bromo-4-{[(4-cyanophenyl)(4H-1,2,4-triazol-4-yl)amino]-\nmethyl}phenylsulfamate: synthesis, SAR, crystal structure, and in vitro\nand in vivo activities. ChemMedChem. 2010, No. 5, 1577\u20131593.\n(42) Sun, B.; Hoshino, J.; Jermihov, K.; Marler, L.; Pezzuto, J. M.;\nMesecar, A. D.; Cushman, M. Design, synthesis, and biological evalua-\ntion of resveratrol analogues as aromatase and quinone reductase 2\ninhibitors for chemoprevention of cancer. Bioorg. Med. Chem. 2010,\n18, 5352\u20135366.\n(43) Ravindranathan, K. P.; Mandiyan, V.; Ekkati, A. R.; Bae, J. H.;\nSchlessinger, J.; Jorgensen, W. L. Discovery of novel \ufb01broblast growth\nfactor receptor 1 kinase inhibitors by structure-based virtual screening.\n(44) Del Rio, A.; Barbosa, A. J.; Caporuscio, F.; Mangiatordi, G. F.\nCoCoCo: a free suite of multiconformational chemical databases for\nhigh-throughput virtual screening purposes. Mol. Biosyst. 2010, 6,\n2122\u00022128; http://www.cococo-database.it (release 2010).\n(45) Molecular Networks: Inspiring Chemical Discovery; Molecular\nNetworks GmbH\u0002Computerchemie, Erlangen, Germany; http://\nwww.molecular-networks.com.\n(46) Gasteiger, J.; Rudolph, C.; Sadowski, J. Automatic generation of\n3D-atomic coordinates for organic molecules. Tetrahedron Comput.\nMethods 1990, 3, 537\u2013547.\n(47) GraphPad Software; GraphPad Software: San Diego, CA; www.\ngraphpad.com.\n\n \n\ndx.doi.org/10.1021/jm2000689 |J. Med. Chem. 2011, 54, 4006\u20134017",
+ "tables": [
+  {
+   "table": "1",
+   "table_number": 1,
+   "page": 5,
+   "full_width": false,
+   "continuation": false,
+   "half": null,
+   "n_rows": 3,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "a Compounds were tested at a maximum concentration of 25 \u03bcM. b",
+     ""
+    ],
+    [
+     "",
+     "showed a 7-fold decrease in activity compared to the wild type",
+     ""
+    ],
+    [
+     "",
+     "enzyme.36 One of the oxygens of the sulphonamide moiety of",
+     ""
+    ]
+   ],
+   "source": "repaired",
+   "selection_reason": "repair_rebuild",
+   "classification": "fragment"
+  },
+  {
+   "table": "2",
+   "table_number": 2,
+   "page": 8,
+   "full_width": false,
+   "continuation": false,
+   "half": null,
+   "n_rows": 23,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "a Compounds were tested at a maximum concentration of 25 \u03bcM.",
+     ""
+    ],
+    [
+     "",
+     "Phe221, Trp224, Ile305, and Ala306, whereas the alkyl chain of 3,",
+     ""
+    ],
+    [
+     "",
+     "with Ile133, Phe221, and Trp224. Both the phenoxy oxygen of 2",
+     ""
+    ],
+    [
+     "",
+     "and the amide carbonyl of 12 make a hydrogen bond with",
+     ""
+    ],
+    [
+     "",
+     "Thr310 OH, whereas the morpholine oxygen of 5 makes a",
+     ""
+    ],
+    [
+     "",
+     "hydrogen bond with Thr310 NH. Moreover, the phenoxy ring",
+     ""
+    ],
+    [
+     "",
+     "of 2 makes hydrophobic contacts with Phe221, Val313, Val369,",
+     ""
+    ],
+    [
+     "",
+     "and Val370. The morpholine ring of 5 contacts with Phe221,",
+     ""
+    ],
+    [
+     "",
+     "Trp224, and Val370, and the 2-(4-\ufb02uorophenoxy) phenyl ring of",
+     ""
+    ],
+    [
+     "",
+     "12 makes contacts with Phe221, Trp224, the alkyl chain of",
+     ""
+    ],
+    [
+     "",
+     "Gln225, and Leu477. Finally, compound 12 amide NH interacts",
+     ""
+    ],
+    [
+     "",
+     "with the carboxylate oxygen of Asp309 through a hydrogen bond.",
+     ""
+    ],
+    [
+     "",
+     "Notably, 2 was previously reported as a potential inhibitor",
+     ""
+    ],
+    [
+     "",
+     "of Erg11, which encodes for lanosterol 14R-demethylase, by a",
+     ""
+    ],
+    [
+     "",
+     "molecule target identi\ufb01cation.37",
+     ""
+    ],
+    [
+     "",
+     "to IFD. Fifteen compounds were purchased and tested (Table 2).",
+     ""
+    ],
+    [
+     "",
+     "Unfortunately, analogues of compound 2 were not available.",
+     ""
+    ],
+    [
+     "",
+     "Two analogues of 15 were purchased and tested. Both 18",
+     ""
+    ],
+    [
+     "",
+     "(IC50 78.8 nM) and 19 (IC50 66.5 nM) were less active than 15",
+     ""
+    ],
+    [
+     "",
+     "(IC50 9.4 nM). Both compounds di\ufb00er from the parent com-",
+     ""
+    ],
+    [
+     "",
+     "result of the common sca\ufb00old, the IFD poses of 18 and 19 within",
+     ""
+    ],
+    [
+     "",
+     "the enzyme binding pocket are similar to that of 15, even if the",
+     ""
+    ],
+    [
+     "",
+     "absence in 18 and 19 of a lipophilic substituent on the phenyl",
+     ""
+    ]
+   ],
+   "rows_dropped_as_prose": [
+    [
+     "",
+     "which connects the imidazole ring to the sulphonamide, contacts",
+     ""
+    ],
+    [
+     "",
+     "The presence of hydrophobic contacts with a considerable",
+     ""
+    ],
+    [
+     "",
+     "number of residues of the highly hydrophobic active site seems to",
+     ""
+    ],
+    [
+     "",
+     "play a pivotal role in compound binding.",
+     ""
+    ],
+    [
+     "",
+     "yeast-based integrated platform of genomic assays for small-",
+     ""
+    ],
+    [
+     "",
+     "\u2019HIT EXPANSION THROUGH ANALOGUE SEARCH",
+     ""
+    ],
+    [
+     "",
+     "Encouraged by these initial results, and with the aim of",
+     ""
+    ],
+    [
+     "",
+     "exploring the SAR of the identi\ufb01ed hits, commercially available",
+     ""
+    ],
+    [
+     "",
+     "analogue compounds of the most actives were searched among",
+     ""
+    ],
+    [
+     "",
+     "Asinex collections (Elite, Gold, Platinum, and Synergy) and docked",
+     ""
+    ],
+    [
+     "",
+     "to aromatase with the SP docking protocol, as described above.",
+     ""
+    ],
+    [
+     "",
+     "After the visual inspection of the SP docking binding mode for",
+     ""
+    ],
+    [
+     "",
+     "each analogue, a subset of analogues was selected and submitted",
+     ""
+    ],
+    [
+     "",
+     "pound for the replacement of the piperidine ring with the",
+     ""
+    ],
+    [
+     "",
+     "morpholine and for the substituents of the phenyl ring. As a",
+     ""
+    ],
+    [
+     "",
+     "ring reduces the number of van der Waals contacts with the",
+     ""
+    ]
+   ],
+   "source": "repaired",
+   "selection_reason": "repair_rebuild",
+   "classification": "collapsed"
+  },
+  {
+   "table": "3",
+   "table_number": 3,
+   "page": 9,
+   "full_width": false,
+   "continuation": false,
+   "half": null,
+   "n_rows": 44,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "1 BAS 00665638 344.2 3.94",
+     ""
+    ],
+    [
+     "",
+     "2 BAS 02077837 352.4 3.73",
+     ""
+    ],
+    [
+     "",
+     "3 BAS 12756136 323.4 1.18",
+     ""
+    ],
+    [
+     "",
+     "4 BAS 12914183 327.3 1.58",
+     ""
+    ],
+    [
+     "",
+     "5 LEG 13848093 375.4 1.16",
+     ""
+    ],
+    [
+     "",
+     "6 LEG 21508414 356.4 0.38",
+     ""
+    ],
+    [
+     "",
+     "7 LEG 22473243 378.4 2.64",
+     ""
+    ],
+    [
+     "",
+     "8 SYN 15645644 311.4 3.14",
+     ""
+    ],
+    [
+     "",
+     "9 SYN 15645717 315.4 2.32",
+     ""
+    ],
+    [
+     "",
+     "10 SYN 17475691 339.4 2.36",
+     ""
+    ],
+    [
+     "",
+     "11 SYN 19577078 390.5 2.66",
+     ""
+    ],
+    [
+     "",
+     "12 SYN 19990642 311.3 3.22",
+     ""
+    ],
+    [
+     "",
+     "13 SYN 19994888 399.9 3.28",
+     ""
+    ],
+    [
+     "",
+     "14 SYN 19999063 354.4 3.61",
+     ""
+    ],
+    [
+     "",
+     "15 SYN 20028567 391.5 2.94",
+     ""
+    ],
+    [
+     "",
+     "16 SYN 22987768 407.5 4.37",
+     ""
+    ],
+    [
+     "",
+     "17 SYN 23725844 368.4 3.94",
+     ""
+    ],
+    [
+     "",
+     "18 AOP 13801200 337.4 0.68",
+     ""
+    ],
+    [
+     "",
+     "19 AOP 13848083 349.4 0.00",
+     ""
+    ],
+    [
+     "",
+     "20 BAS 00782664 288.3 1.97",
+     ""
+    ],
+    [
+     "",
+     "21 BAS 05399144 244.3 1.90",
+     ""
+    ],
+    [
+     "",
+     "22 BAS 11404029 359.4 2.61",
+     ""
+    ],
+    [
+     "",
+     "23 BAS 11404034 307.4 2.07",
+     ""
+    ],
+    [
+     "",
+     "24 BAS 12378719 309.4 1.79",
+     ""
+    ],
+    [
+     "",
+     "25 BAS 12914671 364.2 2.16",
+     ""
+    ],
+    [
+     "",
+     "26 BAS 12914683 351.5 2.47",
+     ""
+    ],
+    [
+     "",
+     "27 BAS 12927218 362.4 1.94",
+     ""
+    ],
+    [
+     "",
+     "28 BAS 15369430 313.3 1.48",
+     ""
+    ],
+    [
+     "",
+     "29 LEG 20062047 340.4 3.39",
+     ""
+    ],
+    [
+     "",
+     "30 SYN 13801197 303.3 1.42",
+     ""
+    ],
+    [
+     "",
+     "31 SYN 13801198 329.4 1.05",
+     ""
+    ],
+    [
+     "",
+     "32 SYN 15516633 364.4 1.12",
+     ""
+    ],
+    [
+     "",
+     "a Range 95% of drugs (130/725). b Log of the octanol/water partition",
+     ""
+    ],
+    [
+     "",
+     "range 95% of drugs ( 6.5/0.5). d Caco2 cell permeability in nm/s, range",
+     ""
+    ],
+    [
+     "",
+     "pounds, namely 20 (IC50 1000 nM), 21 (IC50 10600 nM), and",
+     ""
+    ],
+    [
+     "",
+     "27 (IC50 2500 nM), where the sulfonamide was replaced by an",
+     ""
+    ],
+    [
+     "",
+     "amide, were tested. These compounds also di\ufb00er from 3, 15, and",
+     ""
+    ],
+    [
+     "",
+     "moieties capable of hydrogen bonding with Met374 as well as",
+     ""
+    ],
+    [
+     "",
+     "sulfonamide derivatives. Compound 20 makes two hydrogen",
+     ""
+    ],
+    [
+     "",
+     "bonds with Ser478 OH and Met374 NH. Compound 21 loses",
+     ""
+    ],
+    [
+     "",
+     "the hydrogen bond with Met374 NH, while 27 makes two",
+     ""
+    ],
+    [
+     "",
+     "hydrogen bonds with Met374 NH and Ser478 OH as well as",
+     ""
+    ],
+    [
+     "",
+     "Accordingly, it seems that the hydrogen bond between Ser478",
+     ""
+    ],
+    [
+     "",
+     "conserved at least in 27.",
+     ""
+    ]
+   ],
+   "rows_dropped_as_prose": [
+    [
+     "",
+     "compd Asinex code molecular weighta",
+     ""
+    ],
+    [
+     "",
+     "To examine the role of the sulfonamide group, three com-",
+     ""
+    ],
+    [
+     "",
+     "their analogues for the substituents on the phenyl ring connected",
+     ""
+    ],
+    [
+     "",
+     "to the sulphonamide/amide, nonetheless they present polar",
+     ""
+    ],
+    [
+     "",
+     "lipophilic groups that make good contacts with the hydrophobic",
+     ""
+    ],
+    [
+     "",
+     "pocket. Direct comparisons between compounds that di\ufb00er only",
+     ""
+    ],
+    [
+     "",
+     "for the replacement of the sulfonamide with the amide were not",
+     ""
+    ],
+    [
+     "",
+     "possible as a result of the limited chemical space available within",
+     ""
+    ],
+    [
+     "",
+     "the commercial collections. All of them were less active than the",
+     ""
+    ],
+    [
+     "",
+     "good van der Waals contacts that involve the allylic chain.",
+     ""
+    ],
+    [
+     "",
+     "and the sulfonamide is stronger and/or geometrically favored",
+     ""
+    ],
+    [
+     "",
+     "with respect to that with the amide, being all other interactions",
+     ""
+    ]
+   ],
+   "source": "repaired",
+   "selection_reason": "repair_rebuild",
+   "classification": "collapsed"
+  }
+ ],
+ "n_tables": 3,
+ "tables_original": [
+  {
+   "table": 1,
+   "page": 5,
+   "full_width": false,
+   "n_rows": 3,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "a Compounds were tested at a maximum concentration of 25 \u03bcM. b",
+     ""
+    ],
+    [
+     "",
+     "showed a 7-fold decrease in activity compared to the wild type",
+     ""
+    ],
+    [
+     "",
+     "enzyme.36 One of the oxygens of the sulphonamide moiety of",
+     ""
+    ]
+   ]
+  },
+  {
+   "table": 2,
+   "page": 8,
+   "full_width": false,
+   "n_rows": 21,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "a Compounds were tested at a maximum concentration of 25 \u03bcM.",
+     ""
+    ],
+    [
+     "",
+     "Phe221, Trp224, Ile305, and Ala306, whereas the alkyl chain of 3,",
+     ""
+    ],
+    [
+     "",
+     "which connects the imidazole ring to the sulphonamide, contacts",
+     ""
+    ],
+    [
+     "",
+     "with Ile133, Phe221, and Trp224. Both the phenoxy oxygen of 2",
+     ""
+    ],
+    [
+     "",
+     "and the amide carbonyl of 12 make a hydrogen bond with",
+     ""
+    ],
+    [
+     "",
+     "Thr310 OH, whereas the morpholine oxygen of 5 makes a",
+     ""
+    ],
+    [
+     "",
+     "hydrogen bond with Thr310 NH. Moreover, the phenoxy ring",
+     ""
+    ],
+    [
+     "",
+     "of 2 makes hydrophobic contacts with Phe221, Val313, Val369,",
+     ""
+    ],
+    [
+     "",
+     "and Val370. The morpholine ring of 5 contacts with Phe221,",
+     ""
+    ],
+    [
+     "",
+     "Trp224, and Val370, and the 2-(4-\ufb02uorophenoxy) phenyl ring of",
+     ""
+    ],
+    [
+     "",
+     "12 makes contacts with Phe221, Trp224, the alkyl chain of",
+     ""
+    ],
+    [
+     "",
+     "Gln225, and Leu477. Finally, compound 12 amide NH interacts",
+     ""
+    ],
+    [
+     "",
+     "with the carboxylate oxygen of Asp309 through a hydrogen bond.",
+     ""
+    ],
+    [
+     "",
+     "The presence of hydrophobic contacts with a considerable",
+     ""
+    ],
+    [
+     "",
+     "number of residues of the highly hydrophobic active site seems to",
+     ""
+    ],
+    [
+     "",
+     "play a pivotal role in compound binding.",
+     ""
+    ],
+    [
+     "",
+     "Notably, 2 was previously reported as a potential inhibitor",
+     ""
+    ],
+    [
+     "",
+     "of Erg11, which encodes for lanosterol 14R-demethylase, by a",
+     ""
+    ],
+    [
+     "",
+     "yeast-based integrated platform of genomic assays for small-",
+     ""
+    ],
+    [
+     "",
+     "molecule target identi\ufb01cation.37",
+     ""
+    ],
+    [
+     "",
+     "\u2019HIT EXPANSION THROUGH ANALOGUE SEARCH",
+     ""
+    ]
+   ]
+  },
+  {
+   "table": 3,
+   "page": 9,
+   "full_width": false,
+   "n_rows": 56,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "compd Asinex code molecular weighta",
+     ""
+    ],
+    [
+     "",
+     "1 BAS 00665638 344.2 3.94",
+     ""
+    ],
+    [
+     "",
+     "2 BAS 02077837 352.4 3.73",
+     ""
+    ],
+    [
+     "",
+     "3 BAS 12756136 323.4 1.18",
+     ""
+    ],
+    [
+     "",
+     "4 BAS 12914183 327.3 1.58",
+     ""
+    ],
+    [
+     "",
+     "5 LEG 13848093 375.4 1.16",
+     ""
+    ],
+    [
+     "",
+     "6 LEG 21508414 356.4 0.38",
+     ""
+    ],
+    [
+     "",
+     "7 LEG 22473243 378.4 2.64",
+     ""
+    ],
+    [
+     "",
+     "8 SYN 15645644 311.4 3.14",
+     ""
+    ],
+    [
+     "",
+     "9 SYN 15645717 315.4 2.32",
+     ""
+    ],
+    [
+     "",
+     "10 SYN 17475691 339.4 2.36",
+     ""
+    ],
+    [
+     "",
+     "11 SYN 19577078 390.5 2.66",
+     ""
+    ],
+    [
+     "",
+     "12 SYN 19990642 311.3 3.22",
+     ""
+    ],
+    [
+     "",
+     "13 SYN 19994888 399.9 3.28",
+     ""
+    ],
+    [
+     "",
+     "14 SYN 19999063 354.4 3.61",
+     ""
+    ],
+    [
+     "",
+     "15 SYN 20028567 391.5 2.94",
+     ""
+    ],
+    [
+     "",
+     "16 SYN 22987768 407.5 4.37",
+     ""
+    ],
+    [
+     "",
+     "17 SYN 23725844 368.4 3.94",
+     ""
+    ],
+    [
+     "",
+     "18 AOP 13801200 337.4 0.68",
+     ""
+    ],
+    [
+     "",
+     "19 AOP 13848083 349.4 0.00",
+     ""
+    ],
+    [
+     "",
+     "20 BAS 00782664 288.3 1.97",
+     ""
+    ],
+    [
+     "",
+     "21 BAS 05399144 244.3 1.90",
+     ""
+    ],
+    [
+     "",
+     "22 BAS 11404029 359.4 2.61",
+     ""
+    ],
+    [
+     "",
+     "23 BAS 11404034 307.4 2.07",
+     ""
+    ],
+    [
+     "",
+     "24 BAS 12378719 309.4 1.79",
+     ""
+    ],
+    [
+     "",
+     "25 BAS 12914671 364.2 2.16",
+     ""
+    ],
+    [
+     "",
+     "26 BAS 12914683 351.5 2.47",
+     ""
+    ],
+    [
+     "",
+     "27 BAS 12927218 362.4 1.94",
+     ""
+    ],
+    [
+     "",
+     "28 BAS 15369430 313.3 1.48",
+     ""
+    ],
+    [
+     "",
+     "29 LEG 20062047 340.4 3.39",
+     ""
+    ],
+    [
+     "",
+     "30 SYN 13801197 303.3 1.42",
+     ""
+    ],
+    [
+     "",
+     "31 SYN 13801198 329.4 1.05",
+     ""
+    ],
+    [
+     "",
+     "32 SYN 15516633 364.4 1.12",
+     ""
+    ],
+    [
+     "",
+     "a Range 95% of drugs (130/725). b Log of the octanol/water partition",
+     ""
+    ],
+    [
+     "",
+     "range 95% of drugs ( 6.5/0.5). d Caco2 cell permeability in nm/s, range",
+     ""
+    ],
+    [
+     "",
+     "To examine the role of the sulfonamide group, three com-",
+     ""
+    ],
+    [
+     "",
+     "pounds, namely 20 (IC50 1000 nM), 21 (IC50 10600 nM), and",
+     ""
+    ],
+    [
+     "",
+     "27 (IC50 2500 nM), where the sulfonamide was replaced by an",
+     ""
+    ],
+    [
+     "",
+     "amide, were tested. These compounds also di\ufb00er from 3, 15, and",
+     ""
+    ],
+    [
+     "",
+     "their analogues for the substituents on the phenyl ring connected",
+     ""
+    ],
+    [
+     "",
+     "to the sulphonamide/amide, nonetheless they present polar",
+     ""
+    ],
+    [
+     "",
+     "moieties capable of hydrogen bonding with Met374 as well as",
+     ""
+    ],
+    [
+     "",
+     "lipophilic groups that make good contacts with the hydrophobic",
+     ""
+    ],
+    [
+     "",
+     "pocket. Direct comparisons between compounds that di\ufb00er only",
+     ""
+    ],
+    [
+     "",
+     "for the replacement of the sulfonamide with the amide were not",
+     ""
+    ],
+    [
+     "",
+     "possible as a result of the limited chemical space available within",
+     ""
+    ],
+    [
+     "",
+     "the commercial collections. All of them were less active than the",
+     ""
+    ],
+    [
+     "",
+     "sulfonamide derivatives. Compound 20 makes two hydrogen",
+     ""
+    ],
+    [
+     "",
+     "bonds with Ser478 OH and Met374 NH. Compound 21 loses",
+     ""
+    ],
+    [
+     "",
+     "the hydrogen bond with Met374 NH, while 27 makes two",
+     ""
+    ],
+    [
+     "",
+     "hydrogen bonds with Met374 NH and Ser478 OH as well as",
+     ""
+    ],
+    [
+     "",
+     "good van der Waals contacts that involve the allylic chain.",
+     ""
+    ],
+    [
+     "",
+     "Accordingly, it seems that the hydrogen bond between Ser478",
+     ""
+    ],
+    [
+     "",
+     "and the sulfonamide is stronger and/or geometrically favored",
+     ""
+    ],
+    [
+     "",
+     "with respect to that with the amide, being all other interactions",
+     ""
+    ],
+    [
+     "",
+     "conserved at least in 27.",
+     ""
+    ]
+   ]
+  },
+  {
+   "table": 3,
+   "page": 10,
+   "full_width": false,
+   "n_rows": 3,
+   "n_cols": 3,
+   "rows": [
+    [
+     "",
+     "\u2019CONCLUSIONS",
+     ""
+    ],
+    [
+     "",
+     "A successful HTD screening of a library of commercially",
+     ""
+    ],
+    [
+     "",
+     "available compounds was set up by using the recently published",
+     ""
+    ]
+   ]
+  }
+ ],
+ "n_tables_original": 4,
+ "tables_rebuilt_only": 3,
+ "table_selection": {
+  "rule": "tables = every rebuilt table, plus every v9.2 table whose data cells the rebuild does not cover (coverage < 0.95 of the original's non-furniture cells), plus any further v9.2 usable table needed to keep the packet from ending with fewer usable tables than it started with. Each table carries source / selection_reason / content_coverage_by_repair / classification.",
+  "usable_original": 0,
+  "usable_rebuilt": 0,
+  "usable_shipped": 0,
+  "decisions": [
+   {
+    "original_index": 0,
+    "table": 1,
+    "page": 5,
+    "classification_original": "fragment",
+    "n_facts": 0,
+    "n_data_cells": 3,
+    "coverage_by_repair": 1.0,
+    "cell_coverage_by_repair": 1.0,
+    "n_repaired_objects_same_number": 1,
+    "decision": "superseded_by_repair",
+    "why": "the rebuild restates 100% of this table's 0 labelled row(s) across 1 object(s)"
+   },
+   {
+    "original_index": 1,
+    "table": 2,
+    "page": 8,
+    "classification_original": "collapsed",
+    "n_facts": 0,
+    "n_data_cells": 15,
+    "coverage_by_repair": 1.0,
+    "cell_coverage_by_repair": 1.0,
+    "n_repaired_objects_same_number": 1,
+    "decision": "superseded_by_repair",
+    "why": "the rebuild restates 100% of this table's 0 labelled row(s) across 1 object(s)"
+   },
+   {
+    "original_index": 2,
+    "table": 3,
+    "page": 9,
+    "classification_original": "collapsed",
+    "n_facts": 0,
+    "n_data_cells": 44,
+    "coverage_by_repair": 1.0,
+    "cell_coverage_by_repair": 1.0,
+    "n_repaired_objects_same_number": 1,
+    "decision": "superseded_by_repair",
+    "why": "the rebuild restates 100% of this table's 0 labelled row(s) across 1 object(s)"
+   },
+   {
+    "original_index": 3,
+    "table": 3,
+    "page": 10,
+    "classification_original": "fragment",
+    "n_facts": 0,
+    "n_data_cells": 1,
+    "coverage_by_repair": 1.0,
+    "cell_coverage_by_repair": 0.0,
+    "n_repaired_objects_same_number": 1,
+    "decision": "superseded_by_repair",
+    "why": "the rebuild restates 100% of this table's 0 labelled row(s) across 1 object(s)"
+   }
+  ]
+ },
+ "compound_labels_mined": [],
+ "compound_labels_mined_detail": [],
+ "repair": {
+  "version": "v9_3.packet_repair.1",
+  "source_packet_sha": "92da578d9e9b8fb9",
+  "paper_text_sha_before": "a787ad2e543ecf63",
+  "paper_text_sha_after": "01bcfcad4c12a260",
+  "repair_log": [
+   {
+    "rule": "thorn_to_plus",
+    "offset": 2039,
+    "before": "\u00fe",
+    "after": "+",
+    "note": "thorn never occurs in English med-chem prose"
+   },
+   {
+    "rule": "thorn_to_plus",
+    "offset": 3357,
+    "before": "\u00fe",
+    "after": "+",
+    "note": "thorn never occurs in English med-chem prose"
+   },
+   {
+    "rule": "thorn_to_plus",
+    "offset": 35779,
+    "before": "\u00fe",
+    "after": "+",
+    "note": "thorn never occurs in English med-chem prose"
+   }
+  ],
+  "flags": [
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 211,
+    "text": "\u0001",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 312,
+    "text": "\u0001",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 3985,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 5925,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 6053,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 6691,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 8754,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 11591,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 12478,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 12814,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 14946,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 15524,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 19552,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 19617,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 19682,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 19747,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 19813,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 24892,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 24931,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 24970,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25008,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25046,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25085,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25123,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25162,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25200,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25239,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25279,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25319,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25359,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25399,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25439,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25479,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25518,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25558,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25598,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25637,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25676,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25716,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25756,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25796,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25835,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25875,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25914,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25953,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 25992,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 26032,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 26072,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 27444,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 27555,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 27623,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31761,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31776,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31791,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31807,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31823,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31839,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31855,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31871,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31887,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31903,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 31923,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 32553,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 33456,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 35148,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 37063,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 39160,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 39351,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 39653,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 40278,
+    "text": "\u0003",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 41136,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 41425,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 42400,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 43410,
+    "text": "\u0003",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 43610,
+    "text": "\u0003",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 46313,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 46604,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 46987,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 47673,
+    "text": "\u0003",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 48497,
+    "text": "\u0003",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 50375,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 51841,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   },
+   {
+    "rule": "ctrl_byte_unresolved",
+    "offset": 51972,
+    "text": "\u0002",
+    "why": "a control byte whose glyph this paper's font map does not pin down: readings MEASURED across this cohort include the degree sign, a minus sign, a multiplication sign, an accented e, alpha, beta and phi, so it is left in place rather than guessed"
+   }
+  ],
+  "fused_ranges": [
+   {
+    "kind": "fused_label_range",
+    "offset": 28919,
+    "text": "compounds 30",
+    "context": "ent than the parent compound. According to the IFD results, compounds 30 and 31 form three hydrogen bonds with Thr310 NH, Met374  40",
+    "candidates": [],
+    "fused_form_is_a_known_label": false,
+    "resolution": "ambiguous: 0 candidate splits",
+    "suggested": null
+   }
+  ],
+  "notes": "repair_log inverts every applied substitution; flags and fused_ranges are NOT applied to the text and must be resolved by a reader, not by this script"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "first_attempt_passed": true,
+ "first_attempt_errors": [],
+ "n_attempts": 1,
+ "contract_questions": [
+  "Rule 4e's second row has no upper bound on what 'all qualifying analogues' means when the stated common parent is a purpose-built reference compound. Here compound 3 is declared the reference 'to which ... the newly designed 4,7-disubstituted coumarins ... were to be compared', which licenses a pair from 3 to every one of the 44 analogues in Tables 1-4. I recorded all 44, but for most of them the comparison also changes position 7, because 3 carries m-chlorobenzyloxy and many analogues do not. The contract gives no rule for a stated-parent pair in which a second position moves as well; I recorded them and flagged each one in its note. A paid extractor will hit this constantly and could as easily have recorded 12 pairs or 44.",
+  "Where a decision is stated as an action but never as a reason ('The elongation of the aliphatic bridge ... was pursued'), the change belongs at `strategy` by rule 1's definition, yet rule 10's intent_class vocabulary has no value for 'the authors state what they did and attribute no objective to it'. I used intent_class: unclear with objective and hypothesis null. If that is wrong, a lot of synthesis-section decisions will be misclassified.",
+  "Whether a modelling study's own stated purpose counts as an `objective`. ep3's objective is 'gaining insights on the nature and spatial location of the key interactions ... explaining the excellent MAO-B selectivity', which is an explicitly stated aim, but it is an aim for a calculation, not a property of a compound to improve. I recorded it as the objective and said so in the note."
+ ],
+ "packet_defects": [
+  "The ChEMBL label set prints '21b, NW-1772' as one entry, but the paper identifies NW-1772 as compound 22b, not 21b ('7-[(3-chlorobenzyl)oxy]-4-[(methylamino)methyl]-2H-chromen-2-one methanesulfonate 22b (NW-1772)'). The entry therefore conflates two different compounds. Cost no pair, because bare '21b' is supplied in compound_labels_mined and 22b is in compound_labels, but it would silently corrupt any structure lookup for 21b.",
+  "The 'greater than or equal to' sign is lost as the letter g in at least three places: the potency ranking '24b g 25b > 11b > 8b > 4b > 26' and the table footnotes '(n g 2)'. Quoted verbatim with the damage and flagged in ep6's note. Cost no pair.",
+  "Sentences are interrupted by table captions, figure captions and the running header, so several quotes cannot be taken as one span: 'These results are in full agreement with our previous' is separated from 'findings and confirm that the lipophilicity ...' by the whole Table 2 and Table 3 captions and a page header, and the AChE goal sentence is split by the Figure 6 caption. I quoted the second half alone in one case and used two spans joined by ' ... ' in the other. Cost no pair.",
+  "Whitespace is lost inside many lines ('AsoutlinedinScheme 8,the substituted amines 22a-k were', 'IC50of13,18,and15nM,respectively'), so quotes are stored as the packet prints them. This matters for a human reader more than for the checker, which folds whitespace away.",
+  "Compound 3's MAO-A and MAO-B IC50 values exist only in the prose (0.007 and 5.2 uM); no table holds them, so every pair against the reference compound has a before-value that a table-based checker cannot verify.",
+  "The paper's own numbers disagree in one place: Table 3 gives 22b's selectivity index as 457, the Conclusions say 453. I recorded the table value where the SI is used."
+ ],
+ "notes_for_reviewers": [
+  "No micro-sign loss in this packet: IC50 units print as uM with a real micro sign, so rule 9c-bis does not apply here.",
+  "Two episodes carry no pairs, for different reasons: ep4 is a stated goal for compounds not yet made (rule 9d, synthesis_status proposed) and ep6 is a six-compound rank ordering in which the authors establish no parent among the six (rule 4e, fourth row).",
+  "22d's position-7 group is a methylenedioxy spanning meta and para (Table 3 footnote e), which the authors' m-halogen sentence does not cover; the pair 22a->22d rests on the R3 column alone and is flagged.",
+  "The nitriles 25a,b were made from the amides 11a,b and 8c, 26 and 30a,b from other series members. Those are synthetic precursor relationships; I did not record them as design pairs, except where the authors themselves present the pair as a comparison (11b->8c, 24b->26, 22b->30a)."
+ ],
+ "time_minutes": 48
+}

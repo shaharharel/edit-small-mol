@@ -1,0 +1,68 @@
+{
+ "paper": "doc_10342",
+ "paper_note": "Reading notes. (1) FOREIGN ARTICLE IN THE PACKET. paper_text begins with roughly 160 lines from a DIFFERENT paper -- the tail of the preceding article in the same issue, about oxazole-4-carboxamide / furan nucleoside analogues (its compounds 9, 12, 13 and 14, tiazofurin, and an antitumor evaluation on P388, L1210, B16 and HL-60 cells with its own Acknowledgment section). That text is not this paper's. The contamination is not cosmetic: the packet's compound_labels_mined contains '13', and compound 13 exists ONLY in the foreign fragment ('Ethyl 2-[5'-[(benzoyloxy)methyl]furan-2'-yl]oxazole-4-carboxylate (13)'). Any reader who trusted the mined label set, or who read the cell-line list or the Acknowledgment, would attribute another group's work to Cholody et al. No episode or pair here uses anything from that fragment. (2) THE PAPER CONTRADICTS ITSELF ABOUT ITS OWN HEADLINE RESULT. The abstract says 'No relationship has been found between the nature of the C-8 substituent and antitumor activity' two sentences after saying 'the 8-OH derivatives possess the highest antitumor activity', and the Conclusions say the activity 'is significantly enhanced by a presence of OH group at position C-8 and decreased by OCH3, CH3, Cl, and NO2 substituents at this position'. The reconciliation is in the Results: the in vitro cytotoxicity shows 'No marked differences ... for variable substituents at C-8 or for different side chains', while the in vivo P388 experiment is where the 8-OH compounds stand out, and the authors state that in vitro and in vivo activity do not correlate in this class. A reader scoring 'what did the C-8 substituent do' will get opposite answers from the abstract and the conclusions of the same paper. (3) This is a 1990 paper and the OCR is heavy. Compound 1 is printed as a lowercase L in the only place the running text introduces it ('the imidazoacridinones (l).5'); IC50 appears as 'ICM' and 'IC„'; micrograms per millilitre appears as 'Mg/mL' and milligrams per kilogram as 'mp/kg'; '(aminoalkyl)amino' survives but the compound names around it do not; reference superscripts are fused into the prose ('role.15,6,7', 'position.*', '**4<at>·8'). Quotes are taken verbatim with the damage intact (rule 5) and nothing was transliterated. (4) Both tables survived and Table II is fully usable: no., X, n, R1, R2, solvent, yield, mp, formula, HeLa S3 IC50, optimal dose and P388 %T/C for 2a-x plus ametantrone. Table I covers intermediates 4a-e and 5a-f, which are not in compound_labels. (5) The packet flags two 'mM' tokens and a 'star_plusminus' as possibly mojibaked; all three are in the foreign fragment or in Table II's formula column, and none affects a recorded value, because no outcome is recorded at all (see the episodes' no_change_reason). (6) Six synthetic conversions are stated between intermediates (3a-e to 4a-e, 4a-e to 5a-e, 5a to 5f, 5a-f to 2a-x), but every one of those labels except the 2-series is an intermediate outside compound_labels, so none is recordable as a pair.",
+ "episodes": [
+  {
+   "episode_id": "doc_10342__ep0",
+   "objective": {
+    "text": "Find out whether modifying the polycyclic chromophore of the class the authors had described previously gives compounds that keep their antineoplastic activity.",
+    "quote": "Following our previous work on the imidazoacridinones,5\nwe now report on the synthesis and in vitro and in vivo\nantineoplastic activity for a new group of acridine deriv-\natives (2) in which the acridine chromophore is modified\nby addition of an extra five-membered triazolo ring and\nvariable substitution at C-8. The (aminoalkyl)amino side\nchains, which are crucial for biological activity, were\nre-\ntained."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [
+    {
+     "text": "Keep the side chain that earlier work in this class established as crucial for biological activity.",
+     "quote": "The (aminoalkyl)amino side\nchains, which are crucial for biological activity, were\nre-\ntained."
+    }
+   ],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "background_only",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "no_change_reason": "NO DIRECTED PAIR IS RECORDABLE, and the reason is rule 4e's fourth row, not a gap in the reading. Three separate routes to a parent were checked and all three fail. (a) The prior class: the paper's own framing is that the new compounds are 'structurally related to the imidazoacridinones (1)' and that the D ring of that earlier chromophore is replaced, but '1' is a generic drawn structure standing for a whole class (the figure shows it with a variable side chain NH(CH2)nNMe2), it is not in compound_labels at all -- it reaches the packet only through compound_labels_mined, flagged below_chembl_floor -- and the paper names no individual member of it. '2' is likewise a class label whose members are 2a-x. A class-to-class transformation is not a molecular pair. (b) The table: Table II has no parent column and designates no row as a reference; ametantrone, the only other label, is a positive control from an unrelated chromophore, not a parent. Table II is a complete two-factor matrix: six values of the C-8 substituent X (NO2, Cl, H, CH3, OCH3, OH) crossed with four side-chain variants (n=2 with R1=R2=CH3; n=2 with R1=R2=C2H5; n=2 with R1=H, R2=CH2CH2OH; n=3 with R1=R2=CH3), giving exactly the 24 compounds 2a-x. The only exception is the 8-OH block 2u-x, which follows the same four-variant pattern. Varying two columns of such a matrix is exactly what rule 4e's fourth row says does NOT establish a parent-derivative mapping. (c) The unsubstituted members: 2i-2l carry X = H and would be the natural reference for the other five blocks, and the Conclusions do argue in that direction ('This activity is significantly enhanced by a presence of OH group at position C-8 and decreased by OCH3, CH3, Cl, and NO2 substituents at this position'), but that is a retrospective reading of the assay results over GROUPS of compounds, the authors never present any compound as derived from 2i-2l, and the leading rule forbids turning a retrospective explanation into a design relationship. Recording 20 pairs off this matrix would have been easy and would have been invented direction.",
+   "note": "hypothesis is null deliberately. The authors state no expectation of what the chromophore change would do; the nearest thing is a statement that nothing is known ('No general structure-activity dependences have been found so far for modified polycyclic chromophores in this broad class of compounds'), which is a reason to look rather than a prediction, so it is recorded here and hypothesis_role is background_only. The ring that was added and the ring it replaced are named only in the quotes (rule 1). basis is sar_only: there is no structure of a complex and no calculation in this paper, only earlier structure-activity knowledge; the DNA-binding account the authors cite is explicitly a suggestion from others ('It has been suggested that the distal amino group binds electrostatically to the phosphate moiety of DNA') and is not used to design anything here.",
+   "pair_changes": []
+  },
+  {
+   "episode_id": "doc_10342__ep1",
+   "objective": {
+    "text": "Within the new chromophore, establish what the substituent at one ring position and the make-up of the side chain do to cytotoxic and antineoplastic activity, by preparing every combination of the two.",
+    "quote": "Following our previous work on the imidazoacridinones,5\nwe now report on the synthesis and in vitro and in vivo\nantineoplastic activity for a new group of acridine deriv-\natives (2) in which the acridine chromophore is modified\nby addition of an extra five-membered triazolo ring and\nvariable substitution at C-8. The (aminoalkyl)amino side\nchains, which are crucial for biological activity, were\nre-\ntained. ... A series of 8-substituted 5-[(aminoalkyl)amino]-6H-u-triazolo[4,5,l-de]acridin-6-ones (2), structurally related to the\nimidazoacridinones (1), was synthesized and tested for cytotoxic and antineoplastic activity. Preliminary biological\nresults indicated that the 8-OH derivatives possess the highest antitumor activity. No relationship has been found\nbetween the nature of the C-8 substituent and antitumor activity."
+   },
+   "hypothesis": {
+    "text": "Earlier work in this broad class had established that the side chain carries the biological activity, that the spacing between its two nitrogen atoms matters and is optimal at two or three methylene units depending on the chromophore, and that the substituents on the distal amine matter too, so those are the features worth varying.",
+    "quote": "The results obtained so far indicate that the presence\nof an (aminoalkyl)amino side chain is crucial for the bio- ... logical activity of these compounds, and the distance be-\ntween the amino groups plays an important role. ... Depending on the kind of the chromophore, the optimal\ndistance is equal to two or three methylene units. It is\nadditionally known that the substituents at the distal\namino group are also important and that the side chain\nmust be attached to the chromophore at a strictly defined\nposition.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "constraints": [],
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "reported",
+   "synthesis_status": "synthesized",
+   "decision_type": "exploratory_sar",
+   "relationship_type": "sar_comparison",
+   "hypothesis_role": "prior_knowledge_applied",
+   "parent_basis": "unknown",
+   "direction_basis": "undirected_comparison",
+   "no_change_reason": "NO DIRECTED PAIR IS RECORDABLE, and the reason is rule 4e's fourth row, not a gap in the reading. Three separate routes to a parent were checked and all three fail. (a) The prior class: the paper's own framing is that the new compounds are 'structurally related to the imidazoacridinones (1)' and that the D ring of that earlier chromophore is replaced, but '1' is a generic drawn structure standing for a whole class (the figure shows it with a variable side chain NH(CH2)nNMe2), it is not in compound_labels at all -- it reaches the packet only through compound_labels_mined, flagged below_chembl_floor -- and the paper names no individual member of it. '2' is likewise a class label whose members are 2a-x. A class-to-class transformation is not a molecular pair. (b) The table: Table II has no parent column and designates no row as a reference; ametantrone, the only other label, is a positive control from an unrelated chromophore, not a parent. Table II is a complete two-factor matrix: six values of the C-8 substituent X (NO2, Cl, H, CH3, OCH3, OH) crossed with four side-chain variants (n=2 with R1=R2=CH3; n=2 with R1=R2=C2H5; n=2 with R1=H, R2=CH2CH2OH; n=3 with R1=R2=CH3), giving exactly the 24 compounds 2a-x. The only exception is the 8-OH block 2u-x, which follows the same four-variant pattern. Varying two columns of such a matrix is exactly what rule 4e's fourth row says does NOT establish a parent-derivative mapping. (c) The unsubstituted members: 2i-2l carry X = H and would be the natural reference for the other five blocks, and the Conclusions do argue in that direction ('This activity is significantly enhanced by a presence of OH group at position C-8 and decreased by OCH3, CH3, Cl, and NO2 substituents at this position'), but that is a retrospective reading of the assay results over GROUPS of compounds, the authors never present any compound as derived from 2i-2l, and the leading rule forbids turning a retrospective explanation into a design relationship. Recording 20 pairs off this matrix would have been easy and would have been invented direction.",
+   "note": "Kept separate from ep0 under rule 11: ep0 is the decision to change the ring system, this is the decision about what to vary on it, and the reasoning behind the two is different -- the first cites the absence of any known chromophore SAR, the second cites specific prior knowledge about the side chain. source_remove is 'reported' because that prior knowledge is attributed to other groups' papers (refs 1, 5-8), not to work reported here. direction_basis is 'undirected_comparison': the compounds are a matrix, not a progression. Table II is a complete two-factor matrix: six values of the C-8 substituent X (NO2, Cl, H, CH3, OCH3, OH) crossed with four side-chain variants (n=2 with R1=R2=CH3; n=2 with R1=R2=C2H5; n=2 with R1=H, R2=CH2CH2OH; n=3 with R1=R2=CH3), giving exactly the 24 compounds 2a-x. The only exception is the 8-OH block 2u-x, which follows the same four-variant pattern. The outcome the authors draw from it is recorded in the paper_note, not as an objective, because it is retrospective.",
+   "pair_changes": []
+  }
+ ]
+}

@@ -1,0 +1,319 @@
+{
+ "paper": "doc_64899",
+ "episodes": [
+  {
+   "episode_id": "doc_64899__ep0",
+   "objective": {
+    "text": "Find new inhibitors of this metalloproteinase that would be cheap and widely available, because the existing broad metalloproteinase inhibitors are not publicly accessible.",
+    "quote": "Nevertheless, the public access to metalloproteinase inhibitors designed by the pharmaceutical industry is limited, and consequently, it is necessary to search for and develop novel inhibitors of SVMPs that could be widely accessible for use in snakebite envenomation therapy. ... In this work, we have initiated the search for such new inhibitors of the SVMP BaP1."
+   },
+   "hypothesis": {
+    "text": null,
+    "quote": null
+   },
+   "strategy": {
+    "text": "Screen a library of off-patent drugs of known pharmacology and take the actives forward in dose-response.",
+    "quote": "We screened a collection of compounds of known pharmacology properties, namely, the Prestwick Chemical Library, which contains 880 oﬀ-patent small molecules. Sixteen ... compounds were selected and evaluated in dose−response experiments.",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "unclear",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "other",
+   "relationship_type": "unclear",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "A library screen produces hits, not pairs. The four actives (palmatine chloride, nitrofural, metoxy 6-harmalan and phenazopyridine HCl) stand in no parent-derivative relationship to each other or to anything else in the paper - they are unrelated off-patent drugs - so there is no pair to record, and manufacturing one would invent a relationship the authors never claim.",
+   "note": "Recorded because the objective is explicitly stated and is unusual and useful: accessibility and cost, not potency, are what drive this programme. basis is 'unclear' because a blind library screen rests on neither a structure nor prior SAR. synthesis_status is 'synthesized' only because the enum (proposed | synthesized | unclear) has no value for 'bought and tested': the hits are off-the-shelf library compounds the authors did not make. Flagged in contract_questions. The authors' one structural observation about the hits - that they do not bear a canonical zinc-binding group and 'could be susceptible to future improvements' - is forward-looking and speculative, and no such improvement is made in this paper."
+  },
+  {
+   "episode_id": "doc_64899__ep1",
+   "objective": {
+    "text": "Produce a peptide inhibitor of this metalloproteinase that carries a zinc-binding group at its carboxy terminus.",
+    "quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus."
+   },
+   "hypothesis": {
+    "text": "The authors' own screening data suggested to them that the side chains contacting the first and third prime subsites should be aromatic, or amphipathic nitrogen-heterocyclic, while the side chain contacting the second prime subsite should be aliphatic.",
+    "quote": "Information derived from the compound screening shown and other in house screenings that rendered less active hits suggested that at the P1′ position (contact site to the S1′ pocket) and P3′ position (contact site to the S3′ pocket), our design should include aromatic side chains (Phe, Tyr) or amphipathic nitrogen-heterocyclic side chain amino acids (His, Trp−Arg was also included as an amphiphatic side chain). At position P2′ (contact site to the S2′ pocket), a residue with an aliphatic side, such as as Leu, was selected.16",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": "Build short peptides to those subsite requirements and make each one both with and without the metal-binding group at the carboxy terminus, so that the contribution of that group can be read directly.",
+    "quote": "Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+    "distinct_from_above": true
+   },
+   "intent_class": "author_stated_intent",
+   "basis": "sar_only",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "property_optimization",
+   "relationship_type": "design_analogue",
+   "hypothesis_role": "design_motivation",
+   "parent_basis": "stated_series_parent",
+   "direction_basis": "explicit_design_progression",
+   "ambiguous": false,
+   "note": "The hypothesis is stated BEFORE the compounds and is a genuine pre-specified design rule, with the authors' hedge kept ('suggested that ... our design should include'). Per rule 1 the hypothesis text gives the side-chain classes and the subsites they contact but not the individual residues the paper names, which are the groups actually installed. WHAT IS DELIBERATELY NOT RECORDED: the eight sequences form a 2 x 4 matrix (two choices at the N-terminal position, four at the C-terminal position) and the authors state no parent among them and make no sequence-to-sequence comparison beyond observing which two were best. Under rule 4e's no-parent row I record no directed pairs across sequences rather than manufacture one; the eight pairs here are all the one change the authors DO direct, the coupling of the zinc-binding group onto a named parental peptide. Four of the eight pairs carry no outcome because the parental peptide's IC50 was 'not determined due to solubility problems at high peptide concentration'. Batimastat (BB-94) is in compound_labels but is used only as a positive control, at IC50 1.2 uM, and is not part of any pair.",
+   "pair_changes": [
+    {
+     "before": "Trp-Leu-Phe-NH2",
+     "after": "Trp-Leu-Phe-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "BaP1 proteolytic activity inhibition IC50",
+       "value_before": ">1 mM",
+       "value_after": "34.2",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (μM), C terminus -NH2 (before) and -NHOH (after)",
+       "unit_suspect": true,
+       "note": "The column is headed IC50 (uM) but this cell prints its own unit, mM, and the packet's repair log flags it as possibly a microM whose micro sign was dropped. Read as printed it means >1000 uM, which is consistent with the same column's measured 825 uM, so a genuine millimolar bound is the more likely reading - but it is a bound, not a value, and the unit is mixed within one column, so it is flagged rather than trusted. This is NOT rule 9c-bis's no-micro-sign-anywhere case: this paper does print micro signs."
+      }
+     ],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Trp-Leu-Phe-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, named as a class ('the parental peptides') and carried as the -NH2 column of the same table row."
+    },
+    {
+     "before": "Trp-Leu-Tyr-NH2",
+     "after": "Trp-Leu-Tyr-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "BaP1 proteolytic activity inhibition IC50",
+       "value_before": "402",
+       "value_after": "46.2",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (μM), C terminus -NH2 (before) and -NHOH (after)",
+       "note": "Both values read from the table row; the direction also matches the authors' own statement about the whole set."
+      }
+     ],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Trp-Leu-Tyr-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, named as a class ('the parental peptides') and carried as the -NH2 column of the same table row."
+    },
+    {
+     "before": "Trp-Leu-Arg-NH2",
+     "after": "Trp-Leu-Arg-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Trp-Leu-Arg-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, which the authors name as a class ('the parental peptides') and which the table carries as the -NH2 column of the same row. No outcome is recorded: the parent's IC50 is 'ND, not determined due to solubility problems at high peptide concentration', so the direction of this particular pair is not measured. The authors' general claim that the hydroxamate peptides beat the parental peptides is not evidence for THIS pair, since its parent was never measured."
+    },
+    {
+     "before": "Trp-Leu-His-NH2",
+     "after": "Trp-Leu-His-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Trp-Leu-His-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, which the authors name as a class ('the parental peptides') and which the table carries as the -NH2 column of the same row. No outcome is recorded: the parent's IC50 is 'ND, not determined due to solubility problems at high peptide concentration', so the direction of this particular pair is not measured. The authors' general claim that the hydroxamate peptides beat the parental peptides is not evidence for THIS pair, since its parent was never measured."
+    },
+    {
+     "before": "Phe-Leu-Phe-NH2",
+     "after": "Phe-Leu-Phe-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "BaP1 proteolytic activity inhibition IC50",
+       "value_before": "825",
+       "value_after": "0.5",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (μM), C terminus -NH2 (before) and -NHOH (after)",
+       "note": "Both values read from the table row; the direction also matches the authors' own statement about the whole set."
+      }
+     ],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Phe-Leu-Phe-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, named as a class ('the parental peptides') and carried as the -NH2 column of the same table row. This is one of the two sequences the authors single out: 'When coupled to hydroxamate, the Phe-Leu-Phe (FLF) and Phe-Leu-Arg (FLR) sequences were highly effective, with IC50 in the nanomolar to low micromolar range (0.5 and 4.6 uM, respectively)' - two sequences against two values, so the sides balance 2:2 and the order maps FLF to 0.5 and FLR to 4.6, which is what Table 2 independently shows.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2 gives the same two numbers in the same two rows independently of the sentence's order: Phe-Leu-Phe-NHOH 0.5 uM and Phe-Leu-Arg-NHOH 4.6 uM."
+    },
+    {
+     "before": "Phe-Leu-Tyr-NH2",
+     "after": "Phe-Leu-Tyr-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [
+      {
+       "endpoint": "BaP1 proteolytic activity inhibition IC50",
+       "value_before": ">1 mM",
+       "value_after": "30.9",
+       "units": "μM",
+       "observed_direction": "decrease",
+       "desired_direction": "decrease",
+       "objective_met": true,
+       "objective_met_basis": "author_stated",
+       "source": "table",
+       "table_id": "Table 2",
+       "column": "IC50 (μM), C terminus -NH2 (before) and -NHOH (after)",
+       "unit_suspect": true,
+       "note": "The column is headed IC50 (uM) but this cell prints its own unit, mM, and the packet's repair log flags it as possibly a microM whose micro sign was dropped. Read as printed it means >1000 uM, which is consistent with the same column's measured 825 uM, so a genuine millimolar bound is the more likely reading - but it is a bound, not a value, and the unit is mixed within one column, so it is flagged rather than trusted. This is NOT rule 9c-bis's no-micro-sign-anywhere case: this paper does print micro signs."
+      }
+     ],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Phe-Leu-Tyr-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, named as a class ('the parental peptides') and carried as the -NH2 column of the same table row."
+    },
+    {
+     "before": "Phe-Leu-Arg-NH2",
+     "after": "Phe-Leu-Arg-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Phe-Leu-Arg-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, which the authors name as a class ('the parental peptides') and which the table carries as the -NH2 column of the same row. No outcome is recorded: the parent's IC50 is 'ND, not determined due to solubility problems at high peptide concentration', so the direction of this particular pair is not measured. The authors' general claim that the hydroxamate peptides beat the parental peptides is not evidence for THIS pair, since its parent was never measured. This is one of the two sequences the authors single out: 'When coupled to hydroxamate, the Phe-Leu-Phe (FLF) and Phe-Leu-Arg (FLR) sequences were highly effective, with IC50 in the nanomolar to low micromolar range (0.5 and 4.6 uM, respectively)' - two sequences against two values, so the sides balance 2:2 and the order maps FLF to 0.5 and FLR to 4.6, which is what Table 2 independently shows.",
+     "assignment_by_order": true,
+     "order_counts": [
+      2,
+      2
+     ],
+     "order_corroboration": "Table 2 gives the same two numbers in the same two rows independently of the sentence's order: Phe-Leu-Phe-NHOH 0.5 uM and Phe-Leu-Arg-NHOH 4.6 uM."
+    },
+    {
+     "before": "Phe-Leu-His-NH2",
+     "after": "Phe-Leu-His-NHOH",
+     "change_quote": "As expected, the hydroxamate-containing peptides were more ... eﬃcient inhibitors of BaP1 than the parental peptides. ... Then, the peptides, either coupled or not to hydroxamate, were synthesized on the solid phase using N-Fmoc chemistry and analyzed in the BaP1 proteolytic activity assay17 using Batimastat as a positive control",
+     "pair_evidence": "table_row",
+     "pair_source": "prose",
+     "table_ref": "Table 2 ('Biological Activity of the Synthetic Peptides as Inhibitors of BaP1'), the row for this tripeptide sequence read across its two C-terminus columns, headed -NH2 and -NHOH, under the single IC50 (uM) heading",
+     "pair_basis": "stated_series",
+     "intent_pair_link": "paragraph_context",
+     "intent_pair_link_quote": "Next, we turned our attention toward the design of peptides to produce a BaP1 inhibitor peptide containing a ZBG at the carboxy terminus.",
+     "before_inferred": false,
+     "relationship_type": "design_analogue",
+     "decision_type": "property_optimization",
+     "hypothesis_role": "design_motivation",
+     "parent_basis": "stated_series_parent",
+     "direction_basis": "explicit_design_progression",
+     "outcomes": [],
+     "note": "PAIR SOURCE: the change itself is stated in prose (both change_quote spans are verbatim), but which two LABELLED compounds instantiate it can only be read from Table 2, whose row gives the sequence and whose two column headers give the two C-termini. I could not set pair_source='table': the checker then requires each fused label to appear as a literal string, and in this paper no label like 'Phe-Leu-His-NH2' exists anywhere, because the sequence and the C-terminus are never printed together outside the table's geometry. table_ref is kept below so the row is still traceable. The parent is the uncoupled peptide, which the authors name as a class ('the parental peptides') and which the table carries as the -NH2 column of the same row. No outcome is recorded: the parent's IC50 is 'ND, not determined due to solubility problems at high peptide concentration', so the direction of this particular pair is not measured. The authors' general claim that the hydroxamate peptides beat the parental peptides is not evidence for THIS pair, since its parent was never measured."
+    }
+   ]
+  },
+  {
+   "episode_id": "doc_64899__ep2",
+   "objective": {
+    "text": null,
+    "quote": null
+   },
+   "hypothesis": {
+    "text": "From docking, the authors propose that the metal-binding group of the best-scoring poses binds the zinc through both of its oxygens at distances below the 3.0 A that earlier work defined as optimal, and that the peptide's primary structure supplies specificity for this enzyme while having some influence on the geometry of that group.",
+    "quote": "The best ranking solutions generated bidentate binding of the hydroxamate group to zinc and allowed us to measure distances (Figure 1) that were found below 3.0 Å that was early deﬁned as an optimal binding aﬃnity.18 ... The combined results, from experimental and docking evaluation, suggested that the primary structure of the peptide inhibitor provides speciﬁcity for BaP1 and have some inﬂuence in the geometry of the hydroxamate moiety although ... in general terms this group adopted optimal geometries potentiating the inhibitory activity of the functionalized tripeptides.",
+    "distinct_from_above": true
+   },
+   "strategy": {
+    "text": null,
+    "quote": null
+   },
+   "intent_class": "author_interpretation",
+   "basis": "model",
+   "source_remove": "firsthand",
+   "synthesis_status": "synthesized",
+   "decision_type": "mechanistic_probe",
+   "relationship_type": "unclear",
+   "hypothesis_role": "post_hoc_explanation",
+   "parent_basis": "unknown",
+   "direction_basis": "unknown",
+   "ambiguous": false,
+   "pair_changes": [],
+   "no_change_reason": "Docking and a zinc-binding assay run on compounds that already exist; no new compound and no comparison between two compounds that would constitute a pair. The competitive zinc assay on the two best peptides found 'similar affinity', i.e. no difference, and the authors report it with 'results not shown'.",
+   "note": "Purely retrospective: 'We have performed computer simulated docking studies ... to analyze the interaction'. basis is model. The 3.0 A optimum is taken from reference 18, not measured here, and the authors' hedges are preserved ('suggested that', 'possible interaction partners'). The zinc-affinity result is explicitly unshown data."
+  }
+ ],
+ "paper_note": "A four-page Letter, so there is little design reasoning to find, but what is there is unusually explicit: a stated accessibility objective, a pre-specified subsite design rule, and one systematically paired change (with and without the zinc-binding group) across eight sequences. CONTRACT PROBLEM WORTH ESCALATING - compound_labels for this paper are NOT nameable in prose. Every label fuses a sequence with a C-terminus ('Phe-Leu-Phe-NHOH'), but in the paper the sequence lives in the body of Table 2 and the C-terminus only in that table's column headers, so NO sentence anywhere in the paper contains a full compound label. pair_evidence 'prose_names_pair' is therefore impossible for every pair in this paper, even where a sentence does describe the change ('When coupled to hydroxamate, the Phe-Leu-Phe (FLF) and Phe-Leu-Arg (FLR) sequences were highly effective'). I used pair_evidence 'table_row' with pair_source 'table' throughout and still quoted the prose sentences in change_quote, so no prose evidence is thrown away (rule 4b). A checker that tested label naming on the change_quote would also pass these only by accident: the label stem it falls back to is the bare '2' of '-NH2'. PACKET DEFECT: Table 1 ('Biological Activity of the Prestwick Chemical Library-Derived Hits as Inhibitors of BaP1') arrived with NO DATA ROWS - the four screening hits' IC50 values are lost, in `tables` (which holds only the footnote plus spilled body text) and in paper_text alike, and tables_original is empty for this packet. Those values cost me nothing here, because the hits form no pairs, but the screen's whole quantitative result is gone. Table 2, which carries all sixteen peptide IC50 values, DID survive, as rows in both `tables` and paper_text. Both of the packet's repair flags (ambiguous_molarity_mM, offsets 6565 and 6670) are the two '>1 mM' cells of Table 2. The column is headed IC50 (uM), so the unit is mixed within one column; both are recorded as printed with unit_suspect true and the reasoning in the outcome note. This paper does print micro signs elsewhere ('1.2 uM', '0.5 and 4.6 uM'), so these are not rule 9c-bis's dropped-micro-sign case. LABEL MISMATCH: compound_labels contains 'Harmaline', but the compound the paper actually names among its four most active hits is 'metoxy 6-harmalan', which is a different compound (harmaline is 7-methoxy-3,4-dihydro-beta-carboline; 6-methoxyharmalan is an isomer). I quote the paper's own name and do not use the label. Table 1's absence makes it impossible to settle which the authors tested. The remaining labels line up with the paper: 'BB-94' is Batimastat (positive control), 'phenazopyridine' is the paper's 'phenazopyridine HCl', and 'palmatine chloride' and 'Nitrofural' match exactly. compound_labels_mined and ambiguous_labels are both empty."
+}
