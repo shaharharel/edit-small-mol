@@ -154,3 +154,54 @@ and applies to the open-ended subset, as originally written.
 The primary metric itself (independently validated, reasoning-bearing, usable examples per paper),
 the 50/50 cohort design, the 20 duplicates, fresh blind extractors, no mid-run instruction changes,
 paper-clustered confidence intervals, and secondary criteria 1-4 and 6-11 are unchanged.
+
+---
+
+# AMENDMENT 2 — 2026-12-19, joint measurement design for the 100-paper validation
+
+## A2.1 — one sample, every axis, plus an overlap subset
+The 200 reasoning-bearing pairs are sampled ONCE across both cohorts (stratified by episode size,
+hypothesis availability, enumeration class) and **every quality axis is scored on the SAME records**:
+applicability, faithfulness, informativeness, leakage, molecular identity. No axis gets its own
+sample, so the intersection is computable without the reweighting that separate samples would force.
+
+**A subset is scored INDEPENDENTLY BY TWO READERS to quantify reader agreement**, on every axis, not
+just applicability. v9.2 has no such measurement: the auditors in workstream A scored disjoint halves,
+so the strictness difference between them (A: 15 applicable items at confidence 3; B: 3; A found 2
+`series_context_only`, B found 0) is **unattributable** -- it could be the readers or the items, and
+nothing in the design can separate them. The overlap subset fixes that prospectively. Target: 40 of
+the 200 double-scored.
+
+## A2.2 — nominal and high-confidence applicability are reported SEPARATELY, with no gloss
+Both figures are reported side by side. **Confidence is NOT to be interpreted as hypothesis
+specificity, nor as a calibrated correctness rate.** It is the reader's certainty about their own
+verdict, nothing more. An earlier reading of mine treated confidence-3 verdicts as evidence that the
+hypothesis was too vague to constrain the edit and called the high-confidence figure "the defensible
+number" -- that conflated two different things and is withdrawn. v9.2 reference values, reported
+without interpretation: nominal 94.9% weighted, high-confidence 80.7% weighted.
+
+**No third standalone audit and no specificity experiment** -- the question of whether vague
+locus-level hypotheses constrain an edit is recorded as open and is NOT resolved here.
+
+## A2.3 — structural anomalies trigger verification, never automatic rejection
+`data/v9_3_applicability/STRUCTURAL_BENCHMARK.json` holds the seed cases, each a pair where the
+recorded text and the COMPUTED structural edit disagree -- defects that quote verification cannot
+catch by construction:
+
+| case | kind | defect |
+|---|---|---|
+| A002 | negative | halogen/chlorine hypothesis; product installs OCF3, which the paper's own change_quote calls electron-DONATING |
+| **A003** | **POSITIVE CONTROL** | same hypothesis; adds F at the meta position the hypothesis names. Correctly applicable AND a failed test |
+| A044 | negative | quote describes only the C-4 aminoamide; the edit also deletes the chlorine from the 7-O-benzyl, against the paper's stated strategy |
+| A090 | negative | right product, WRONG series parent: the edit adds a propanamide (MW 396->452) where the hypothesis argues for cutting ClogP |
+
+A003 is the positive control and penalises over-triggering: a detector that flags A003 is wrong.
+Note that A044's applicability verdict was `implements_or_tests` while its structure/text mismatch is
+real -- **applicability and structural consistency are separate axes and a case can fail one and pass
+the other.** The benchmark grows by adding cases, never by relaxing them.
+
+## A2.4 — failed hypothesis tests are RETAINED explicitly
+14.4% of audited pairs (18/125) are genuine negative results: the prediction was made, the edit
+implemented it, the data went the other way. These are valid supervision and are flagged
+(`is_failed_test`), never filtered. Several carry the authors' own reinterpretation, which is
+scientifically the most informative content in the corpus.

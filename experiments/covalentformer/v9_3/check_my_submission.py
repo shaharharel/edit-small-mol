@@ -28,7 +28,6 @@ import re
 import unicodedata
 import sys
 
-SECTIONS = {'introduction', 'design', 'results', 'discussion', 'conclusion', 'unclear'}
 CLASSES = {'author_stated_intent', 'author_interpretation', 'unclear'}
 BASES = {'experimental_structure', 'model', 'sar_only', 'unclear'}
 EVIDENCE = {'prose_names_pair', 'table_row', 'series_member'}
@@ -38,6 +37,48 @@ MET_BASIS = {'author_stated', 'annotator_judgement'}
 SYNTH = {'synthesized', 'proposed', 'unclear'}
 SOURCE_REMOVE = {'firsthand', 'reported', 'reviewer_interpretation'}
 PAIR_BASIS = {'explicit', 'stated_series', 'systematic'}   # v9.3 rule 4e
+PAIR_SOURCE = {'prose', 'table'}
+# Rule 9b's five axes were documented but never validated, so a typo in any of them reached
+# training silently. They stay OPTIONAL -- only an unknown value is an error.
+DECISION_TYPE = {'property_optimization', 'mechanistic_probe', 'exploratory_sar',
+                 'synthetic_feasibility', 'other', 'unclear'}
+RELATIONSHIP_TYPE = {'design_analogue', 'sar_comparison', 'synthetic_relationship',
+                     'isolation_or_resolution', 'representation_variant', 'unclear'}
+HYPOTHESIS_ROLE = {'design_motivation', 'prior_knowledge_applied', 'post_hoc_explanation',
+                   'background_only', 'unclear'}
+PARENT_BASIS = {'explicit_reference', 'stated_series_parent', 'sar_comparator',
+                'structural_inference', 'unknown'}
+DIRECTION_BASIS = {'explicit_design_progression', 'contextual_progression',
+                   'undirected_comparison', 'unknown'}
+
+# ENUMS is the checker's half of the contract's Appendix A. tests/test_v9_3_contract.py reads
+# both and fails if they ever disagree: rule 9g once added `reviewer_interpretation` to the
+# contract while the checker still rejected it, which would have bounced every review record.
+ENUMS = {
+    'intent_class': CLASSES,
+    'basis': BASES,
+    'pair_evidence': EVIDENCE,
+    'intent_pair_link': LINKS,
+    'pair_basis': PAIR_BASIS,
+    'pair_source': PAIR_SOURCE,
+    'source_remove': SOURCE_REMOVE,
+    'synthesis_status': SYNTH,
+    'observed_direction': DIRS,
+    'desired_direction': DIRS,
+    'objective_met_basis': MET_BASIS,
+    'decision_type': DECISION_TYPE,
+    'relationship_type': RELATIONSHIP_TYPE,
+    'hypothesis_role': HYPOTHESIS_ROLE,
+    'parent_basis': PARENT_BASIS,
+    'direction_basis': DIRECTION_BASIS,
+}
+# Which of those live on the episode and which on the pair. Everything here is optional:
+# a missing axis is a finding, a misspelt one is a defect.
+EPISODE_ENUMS = ('decision_type', 'relationship_type', 'hypothesis_role',
+                 'parent_basis', 'direction_basis')
+PAIR_ENUMS = ('decision_type', 'relationship_type', 'hypothesis_role',
+              'parent_basis', 'direction_basis', 'pair_source')
+
 LEVELS = ('objective', 'hypothesis', 'strategy')
 # NO CAP. An earlier draft capped pairs per episode at 3. Measured, per-pair evidence rate is FLAT
 # across fan-out (93.2% at 1 pair, 96.6% at 4-8, 96.3% at 9-20), so a cap cannot tell a sprayed
@@ -73,6 +114,23 @@ CHEM_NOUN = re.compile(
     r'fluoro|chloro|bromo|iodo|methoxy|ethoxy|trifluoromethyl|nitro|cyano|glycinate|'
     r'glycyl|alanin\w*|leucin\w*|norleucin\w*|histidin\w*|phenylalanin\w*|propargyl|allyl|'
     r'acetyl|acryl\w*|urea|guanidin\w*)\b', re.I)
+
+
+# D44. ASCII transliterations of micro/beta/degree/angstrom inside `quote` fields were 8 of
+# one extractor's 11 errors and cost a round-trip on 3 of 5 papers. Rule 5 now forbids repairing
+# a quote; this names the likely cause when a quote cannot be found.
+TRANSLIT = re.compile(r'(\b(?:micro|microm|beta|alpha|gamma|degrees?|angstroms?|deg\s?c)\b'
+                      r'|\+/-|\(\+\)|<=|>=)', re.I)
+# E40 shape (b): a verbatim fact with a purpose clause bolted on. The clause is detectable
+# because it appears in `text` and not in the `quote` it claims to rest on.
+PURPOSE = re.compile(r'\b(so that|so as to|in order to|thereby|to ensure|to allow|allowing|'
+                     r'which allows|with the aim|to isolate|to probe whether)\b', re.I)
+# E40 shape (a): a measured RESULT re-presented as a design requirement.
+REQUIREMENT = re.compile(r'\b(had to be|has to be|must be|must retain|needed to be|need for|'
+                         r'was required|is required|requirement|should be (?:held|kept|retained))\b',
+                         re.I)
+RESULTISH = re.compile(r'\b(indicat\w+|suggest\w+|was found|were found|showed|shows|demonstrat\w+|'
+                       r'proved|retained|maintained|resulted|fold|confirm\w+)\b', re.I)
 
 
 def check_rationale(s):
@@ -148,10 +206,34 @@ def _quote_names_label(cq, lab):
     for mm in re.finditer(r'(?<!\w)%s\s*([a-z](?:\s*,\s*[a-z])+)' % re.escape(num), cq, re.I):
         if suf in [x.strip().lower() for x in mm.group(1).split(',')]:
             return True
-    # '110a-c' -> the inclusive range
-    for mm in re.finditer(r'(?<!\w)%s\s*([a-z])\s*[-\u2013]\s*([a-z])(?![\w])' % re.escape(num), cq, re.I):
+    # '110a-c' -> the inclusive range. D42.2: when the en dash printed as the letter 'e',
+    # '4a-e' arrives as '4aee' and matched NO label at all, which forced a prose-named series
+    # onto pair_source='table' in doc_73823. Accept 'e' as a range separator too.
+    for mm in re.finditer(r'(?<!\w)%s\s*([a-z])\s*[-\u2013e]\s*([a-z])(?![\w])' % re.escape(num),
+                          cq, re.I):
         lo, hi = mm.group(1).lower(), mm.group(2).lower()
         if lo <= suf <= hi:
+            return True
+    return False
+
+
+def _quote_spans_label_range(cq, lab):
+    """Does `cq` name a NUMERIC range that contains label `lab`? (rule 2 / D46)
+
+    'ester intermediates 13-19 afforded the target acids 4-10' is often the only sentence that
+    describes a change, and four real pairs were rejected because '15' is not a standalone
+    token in it. A range that provably contains the label is prose naming; which member maps to
+    which is a separate question, and rule 8c makes the extractor count and declare it.
+    """
+    m = re.match(r'^\s*(\d{1,4})\s*[a-z]?\s*$', str(lab or ''), re.I)
+    if not m:
+        return False
+    n = int(m.group(1))
+    # The tail guards keep decimals out: in 'IC50 = 4.6e9.7' the '6e9' is half of a damaged
+    # RANGE OF VALUES (rule 9c-ter), not a range of compound labels.
+    for mm in re.finditer(r'(?<![\w.])(\d{1,4})\s*[-\u2013e]\s*(\d{1,4})(?![\w]|\.\d)', cq):
+        lo, hi = int(mm.group(1)), int(mm.group(2))
+        if lo < hi <= lo + 80 and lo <= n <= hi:
             return True
     return False
 
@@ -161,6 +243,10 @@ def main():
         return 2
     d = json.load(open(sys.argv[1]))
     task = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
+    # The packet-level block at the bottom read task['paper_text'] unconditionally and crashed
+    # with an AttributeError when the checker was run without a task file -- which is exactly
+    # how an extractor checks a draft before the packet is to hand.
+    task = task if isinstance(task, dict) else {}
     labels = set(task.get('compound_labels') or []) if task else None
     amb = set(task.get('ambiguous_labels') or []) if task else set()
     text = (task.get('paper_text') or '') if task else None
@@ -179,12 +265,30 @@ def main():
                      ('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"')):
             s = s.replace(a, b)
         s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', ' ', s)
-        s = re.sub(r'(\w)-\s*(\w)', r'\1\2', s)
+        # D42.1a: the substitution is NON-OVERLAPPING, so 'N-methyl-piperidine' lost only the
+        # first hyphen and a differently hyphenated spelling still failed. Repeat to a fixpoint.
+        for _ in range(8):
+            s2 = re.sub(r'(\w)-\s*(\w)', r'\1\2', s)
+            if s2 == s:
+                break
+            s = s2
         # A line break after '/' or '(' is the same artifact: 'PK/\nmetabolism'. Collapse the
         # whitespace that follows these joiners so either spelling normalises the same way.
         s = re.sub(r'([/(\[])\s+', r'\1', s)
         s = re.sub(r'\s+([)\]/])', r'\1', s)
-        return re.sub(r'\s+', ' ', s).lower()
+        # D42.1b: removing intra-word hyphens on both sides left 'hydrogen-bonding' as
+        # 'hydrogenbonding' while a correctly typed 'hydrogen bonding' kept its space, so the
+        # two spellings STILL did not meet and a verbatim quote failed on the packet's own
+        # hyphenation. Compare with whitespace removed entirely: hyphen-vs-space, line breaks
+        # and double spaces then all normalise to the same string. Containment of a verbatim
+        # span is unaffected by word boundaries, so nothing false is admitted by this.
+        return re.sub(r'\s+', '', s).lower()
+
+    def _translit_hint(span):
+        """D44: name the commonest cause of a quote-not-found before the extractor hunts."""
+        return (' Rule 5: quote the packet\'s own characters -- do not transliterate micro, '
+                'beta, degree, angstrom or +/- , and do not repair a corrupted quote. Record '
+                'the true reading in the note instead.') if TRANSLIT.search(span) else ''
 
     norm_text = _norm(text) if text else None
 
@@ -204,7 +308,9 @@ def main():
         n_levels = 0
         for lv in LEVELS:
             lvd = e.get(lv) or {}
-            if not isinstance(d, dict):
+            # This read `isinstance(d, dict)` -- the whole submission, always true -- so the
+            # guard never fired and a level given as a bare string crashed the next line.
+            if not isinstance(lvd, dict):
                 E.append('%s: %s must be an object with text and quote (or null).' % (at, lv))
                 continue
             txt = (lvd.get('text') or '').strip()
@@ -220,27 +326,51 @@ def main():
             elif norm_text:
                 for span in [x.strip() for x in q.split('...') if x.strip()]:
                     if _norm(span) not in norm_text:
-                        E.append('%s: %s quote not found in the paper: %r (rule 5).'
-                                 % (at, lv, span[:60]))
+                        E.append('%s: %s quote not found in the paper: %r (rule 5).%s'
+                                 % (at, lv, span[:60], _translit_hint(span)))
             if lv != 'objective' and lvd.get('distinct_from_above') is None:
                 W.append('%s: %s is populated without distinct_from_above -- say whether it '
                          'carries information the level above does not (rule 1).' % (at, lv))
         if n_levels == 0 and not (e.get('no_change_reason') or '').strip():
             E.append('%s: no reasoning level is populated; if the paper states none, say so in '
                      'no_change_reason (rule 12).' % at)
-        for c in (e.get('constraints') or []):
-            if isinstance(c, dict) and (c.get('text') or '').strip() and not (c.get('quote') or '').strip():
+        for ci, c in enumerate(e.get('constraints') or []):
+            if not isinstance(c, dict):
+                continue
+            ctxt, cq_ = (c.get('text') or '').strip(), (c.get('quote') or '').strip()
+            if ctxt and not cq_:
                 E.append('%s: a constraint has text but no quote (rule 5).' % at)
+                continue
+            if not (ctxt and cq_):
+                continue
+            cw = '%s constraint %d' % (at, ci)
+            # E40 measured 8 of 12 faithfulness defects in `constraints`, in exactly two shapes.
+            # Rule 1c names both; these catch them where a regex honestly can (rule 1c).
+            if PURPOSE.search(ctxt) and not PURPOSE.search(cq_):
+                W.append('%s: the text carries a purpose clause ("so that ...", "to probe ...") '
+                         'that its quote does not. If the authors did not state the purpose, '
+                         'record only the fact they did state (rule 1c, shape b).' % cw)
+            if REQUIREMENT.search(ctxt) and RESULTISH.search(cq_) \
+                    and not REQUIREMENT.search(cq_):
+                W.append('%s: the text states a requirement ("had to be held") but its quote '
+                         'reports a RESULT. A measured outcome re-presented as a design '
+                         'requirement is the commonest defect in this field (rule 1c, shape a).'
+                         % cw)
+            if norm_text:
+                for span in [x.strip() for x in cq_.split('...') if x.strip()]:
+                    if _norm(span) not in norm_text:
+                        E.append('%s: constraint quote not found in the paper: %r (rule 5).%s'
+                                 % (cw, span[:60], _translit_hint(span)))
         if e.get('intent_class') not in CLASSES:
             E.append('%s: intent_class must be one of %s.' % (at, sorted(CLASSES)))
         if e.get('basis') not in BASES:
             E.append('%s: basis must be one of %s.' % (at, sorted(BASES)))
         pcs = e.get('pair_changes')
         if pcs is None:
-            E.append('%s: pair_changes missing; use [] plus no_change_reason (rule 11).' % at)
+            E.append('%s: pair_changes missing; use [] plus no_change_reason (rule 12).' % at)
             continue
         if not pcs and not (e.get('no_change_reason') or '').strip():
-            E.append('%s: empty pair_changes needs no_change_reason (rule 11).' % at)
+            E.append('%s: empty pair_changes needs no_change_reason (rule 12).' % at)
         sr = e.get('source_remove')
         if sr not in SOURCE_REMOVE:
             E.append('%s: source_remove must be one of %s -- whose decision this is (rule 9e).'
@@ -251,6 +381,10 @@ def main():
         if ep_amb is True and not str(e.get('alternative') or '').strip():
             E.append('%s: ambiguous=true needs `alternative`: one sentence naming the other '
                      'reading (rule 4d).' % at)
+        for f in EPISODE_ENUMS:
+            v = e.get(f)
+            if v is not None and v not in ENUMS[f]:
+                E.append('%s: %s=%r is not one of %s (rule 9b).' % (at, f, v, sorted(ENUMS[f])))
         ss = e.get('synthesis_status')
         if ss is not None and ss not in SYNTH:
             E.append('%s: synthesis_status must be one of %s (rule 9d).' % (at, sorted(SYNTH)))
@@ -263,25 +397,83 @@ def main():
             b_lab, a_lab = str(p.get('before') or ''), str(p.get('after') or '')
             for side in ('before', 'after'):
                 lab = str(p.get(side) or '')
+                # D47. doc_46752 assays 10+11, 13+14, 16+17, 21+22, 31+32 and 34+35 as
+                # inseparable regioisomer mixtures. A mixture is not a molecule, so it cannot be
+                # either side of a pair (rule 6) -- and the loss is chemistry, not a defect. The
+                # error fires even when the label set supplies the mixture as one entry, because
+                # the database holding one record for two compounds does not make them one.
+                if re.match(r'^\s*\d+\s*[a-z]?\s*\+\s*\d+\s*[a-z]?\s*$', lab):
+                    E.append('%s: %s=%r is an inseparable mixture of two compounds, not a '
+                             'molecule; it cannot be either side of a pair (rule 6). Do not '
+                             'split it or choose a member -- say what was lost in '
+                             'no_change_reason.' % (w, side, lab))
+                    continue
+                if re.search(r'\b(mixtur\w*|isomers|inseparable|epimers)\b', lab, re.I):
+                    W.append('%s: %s=%r reads as a mixture of isomers. If the assayed sample was '
+                             'a mixture it is not a molecule and the pair is not usable '
+                             '(rule 6); if the label is merely annotated, say so in the note.'
+                             % (w, side, lab))
                 if not lab:
-                    E.append('%s: %s is empty (rule 5).' % (w, side))
+                    E.append('%s: %s is empty (rule 6).' % (w, side))
                 elif labels is not None and lab in labels:
                     pass  # the task itself supplies labels like '112, 4-Cl' and '193; Table S1
                           # R98C3-8'. Rejecting those as a range or plural makes the contract
                           # contradict the task and costs real, fully specified pairs.
                 elif re.search(r'[-,]|\band\b', lab):
-                    E.append('%s: %s=%r looks like a range or plural (rule 5).' % (w, side, lab))
+                    E.append('%s: %s=%r looks like a range or plural (rule 6).' % (w, side, lab))
                 elif labels is not None and lab not in labels:
                     # compound_labels sometimes COMBINES compounds ('4, 5', '36, 117', '46; 47'),
                     # so 5, 36 and 47 have no bare entry and a real pair cannot be recorded.
                     # Accept a bare label that is a stem of some supplied label.
                     if any(lab in _stems_of(L) for L in labels):
                         W.append('%s: %s=%r is not a compound_labels entry but is a member of a '
-                                 'combined one; accepted (rule 5).' % (w, side, lab))
+                                 'combined one; accepted (rule 6).' % (w, side, lab))
                     else:
-                        E.append('%s: %s=%r is not in compound_labels (rule 5).' % (w, side, lab))
+                        E.append('%s: %s=%r is not in compound_labels (rule 6).' % (w, side, lab))
                 if lab in amb and not (p.get('figure_scope') or '').strip():
-                    E.append('%s: %s=%r is ambiguous; add figure_scope (rule 6).' % (w, side, lab))
+                    E.append('%s: %s=%r is ambiguous; add figure_scope (rule 7).' % (w, side, lab))
+            for f in PAIR_ENUMS:
+                v = p.get(f)
+                if v is not None and v not in ENUMS[f]:
+                    E.append('%s: %s=%r is not one of %s (rule 9b).'
+                             % (w, f, v, sorted(ENUMS[f])))
+            # Rule 4d applies to a PAIR as well as an episode, and only the episode was checked.
+            p_amb = p.get('ambiguous')
+            if p_amb not in (True, False, None):
+                E.append('%s: ambiguous must be true or false (rule 4d).' % w)
+            if p_amb is True and not str(p.get('alternative') or '').strip():
+                E.append('%s: ambiguous=true needs `alternative`: one sentence naming the other '
+                         'reading (rule 4d).' % w)
+            # ---- rule 8c (D45): a 'respectively' list maps two ordered sets onto each other
+            # with nothing but order, and an UNBALANCED list looks identical to a balanced one
+            # until you count. doc_14594 named nine compounds against ten; doc_97607 four amino
+            # acids against three residues. Counting is the whole check.
+            if p.get('assignment_by_order') is True:
+                oc = p.get('order_counts')
+                ok = (isinstance(oc, (list, tuple)) and len(oc) == 2
+                      and all(isinstance(x, int) and not isinstance(x, bool) for x in oc))
+                if not ok:
+                    E.append('%s: assignment_by_order=true needs order_counts as two integers '
+                             '[n_left, n_right] -- the count of each side of the list you mapped '
+                             '(rule 8c).' % w)
+                elif oc[0] != oc[1]:
+                    if p_amb is not True:
+                        E.append('%s: order_counts %r do not balance, so the mapping is not '
+                                 'determined by order. Set ambiguous=true with `alternative`, or '
+                                 'do not record the pair (rule 8c).' % (w, list(oc)))
+                    else:
+                        W.append('%s: order_counts %r do not balance; flagged ambiguous, which is '
+                                 'the right answer. Say in the note which member you dropped and '
+                                 'why (rule 8c).' % (w, list(oc)))
+                if not str(p.get('order_corroboration') or '').strip():
+                    W.append('%s: assignment_by_order=true without order_corroboration -- name '
+                             'where you checked the mapping (Experimental-section IUPAC names, a '
+                             'ring name in the prose, a surviving substituent column), or say '
+                             'there was nothing to check it against (rule 8c).' % w)
+            elif re.search(r'\brespectively\b', (p.get('change_quote') or ''), re.I):
+                W.append('%s: change_quote is a "respectively" list but assignment_by_order is '
+                         'not true. If you mapped two ordered sets onto each other, say so and '
+                         'count both sides (rule 8c).' % w)
             pb = p.get('pair_basis')
             if pb not in PAIR_BASIS:
                 E.append('%s: pair_basis must be one of %s -- what the AUTHORS established, not '
@@ -293,7 +485,7 @@ def main():
                          'shared scaffold with no identified parent is NOT a mapping.' % w)
             cq = (p.get('change_quote') or '').strip()
             if not cq:
-                E.append('%s: change_quote is empty (rule 4).' % w)
+                E.append('%s: change_quote is empty (rule 2).' % w)
             elif norm_text and p.get('pair_source') == 'table':
                 # pair_source='table' used to skip verification entirely -- an escape hatch that
                 # would pass ANY invented change_quote. Extraction is paid per paper, so an
@@ -301,7 +493,7 @@ def main():
                 # table and have both compound labels present somewhere in the paper.
                 if not (p.get('table_ref') or '').strip():
                     E.append('%s: pair_source=table needs table_ref naming the table and row '
-                             '(rule 4).' % w)
+                             '(rule 4b).' % w)
                 # 'appears somewhere in the paper' is too weak: an unrelated comparison would
                 # pass. Both labels must appear in the REFERENCED table when that table was
                 # reconstructed; fall back to the whole text only when it was not (image-only
@@ -348,8 +540,8 @@ def main():
             elif norm_text:
                 for span in [s.strip() for s in cq.split('...') if s.strip()]:
                     if _norm(span) not in norm_text:
-                        E.append('%s: change_quote span not found in the paper: %r (rule 4).'
-                                 % (w, span[:60]))
+                        E.append('%s: change_quote span not found in the paper: %r (rule 5).%s'
+                                 % (w, span[:60], _translit_hint(span)))
             if re.search(r'\bfold\b|\bimproved\b|\bIC50\b|\bnM\b|\bEC50\b|\bKi\b', cq, re.I):
                 # Downgraded from an error. Rule 8 exists to keep outcomes out of the MODEL INPUT --
                 # objective, hypothesis, strategy. change_quote is provenance that the pair exists,
@@ -411,8 +603,25 @@ def main():
                 # verbatim quote can never contain the full label. Try the bare stem too.
                 named = any(_quote_names_label(cq, x) for x in (b, aa) if x)
                 if not named:
+                    # D46. The only sentence describing the change frequently names a RANGE
+                    # ('ester intermediates 13-19 afforded the target acids 4-10'), and four
+                    # fully determined pairs were rejected for it. A range that contains the
+                    # label is naming; order is what makes it uncertain, and rule 8c handles
+                    # that separately -- so accept, and say what is still owed.
+                    ranged = [x for x in (b, aa) if x and _quote_spans_label_range(cq, x)]
+                    if ranged:
+                        named = True
+                        if p.get('assignment_by_order') is not True:
+                            W.append('%s: change_quote names %s only inside a range; the member '
+                                     'is identified by order, so set assignment_by_order=true '
+                                     'with order_counts, or quote the compound\'s own IUPAC name '
+                                     'from the Experimental section as a second span joined by '
+                                     '" ... " (rule 2 / 8c).' % (w, ', '.join(repr(x) for x in ranged)))
+                if not named:
                     E.append('%s: pair_evidence=prose_names_pair but change_quote names neither '
-                             '%r nor %r (rule 2).' % (w, b, aa))
+                             '%r nor %r (rule 2). If the only sentence names a range that '
+                             'contains the compound, quote it and declare assignment_by_order '
+                             '(rule 8c); do not retype the range as a label.' % (w, b, aa))
 
     # Packet-level unit warning: one per paper, not per row. The en-dash-as-'e' artifact and the
     # dropped micro sign come from the SAME failed font mapping, so they usually travel together.
