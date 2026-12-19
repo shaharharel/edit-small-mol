@@ -2383,3 +2383,58 @@ primary and a 2-pair review. This is a contracting problem, not only a yield pro
 identifiable up front (publication type), so they can be priced differently or excluded; but note
 E31 found reviews are also where rule 9g's `reported` / `reviewer_interpretation` values are
 exercised at all, so excluding them removes the only material that tests that part of the contract.
+
+### E33 — whole tables vanish from BOTH packet fields, and it is the lead compound's table (2026-12-19)
+
+Reported independently by extractors e05, e09 and e12 during the representative-100 run, then
+measured corpus-wide.
+
+**Corpus measurement (all 100 representative packets):** 414 table objects, **148 (36%) are stubs or
+watermark fragments**, and **11 packets carry zero table objects at all**. The 36% is a FLOOR: e11
+recorded three tables as intact and the checker's rule-4b truncation warnings proved otherwise
+(Table 1 stopped at (R)-20, Table 2 omitted exactly the three carbamates the paper's argument turns
+on, "Table 3" ran past its own footnote into the next page). **Truncation is silent and extractors do
+not catch it by eye** — only the checker warning did. Self-reported "tables usable" notes across this
+pilot are therefore biased optimistic.
+
+**The worse class is absence, not truncation.** In 3 of e05's 5 papers an entire table was gone from
+`tables` AND from `paper_text` — doc_105774 Tables 1-3, doc_17207 Table 5, doc_126779 Table 3 — and
+in each case it was the table holding the paper's own lead compound. doc_117577 (e12) is the extreme:
+text is clean born-digital (micro sign, =, +/-, Greek all intact) and all five SAR tables are gone
+from both fields, so of 24 pairs exactly ONE carries both values.
+
+**But the aggregate is better than the anecdotes.** Of 1,776 pair records extracted so far,
+**1,460 (82%) carry both endpoint values**, 110 (6%) one, 206 (12%) neither — because extractors
+recover from `paper_text` when `tables` fails. Table damage raises COST more than it destroys yield.
+
+**Cost consequence, measured.** e05: ~1.5 min/pair mean over 154 pairs, with a 10x spread; the
+expensive papers are not the complex ones but the ones whose damage is *recoverable with effort*
+(reading numbers by position out of a flattened stream) rather than plainly absent. e11 reports an
+11x spread, 1.7-19 min/pair. Two extractors independently conclude: **fixing table reconstruction
+would cut external extraction cost more than simplifying the contract.**
+
+### D43 — rule 4e is under-determined and it is worth tens of percent of total yield
+
+Three extractors hit the same fork and resolved it three ways, each documenting the choice (so the
+contract's disclosure requirement works; its decision rule does not):
+- e12/doc_13375: stopped at the 5 prose-named pairs where a series sentence would license ~25.
+- e12/doc_83976: deliberately did NOT stop, recorded all 10, stated the deviation.
+- e03/doc_16893: enumerated all 200 parent->derivative pairs from a naming-convention sentence; a
+  strict level-1 reading drops 195. That single paper is **18% of the whole corpus's pairs**.
+
+Related under-determined calls, all flagged `ambiguous` by the extractors who hit them:
+- **May one compound carry two parents under two episodes?** e05 recorded doc_126779's 7b-7e against
+  both 8 (benzylation) and 7a (substituent) as different changes with different stated reasons: 9
+  pairs where a one-episode-per-compound reading gives 4-5.
+- **Parent choice on staged series** (synthetic intermediate vs previous series' member): would move
+  15 before-labels in doc_126779 alone. Named the single biggest divergence source by two extractors.
+- **Set-against-set comparisons**: e05's doc_126779 ep5 {9a,9f} vs {7b,7c,7d} justifies 0, 3 or 6.
+
+**v9.3 decision required.** Not a brief fix: the contract must either decide these or declare them
+reader's discretion and stop treating the resulting spread as reader error.
+
+### D44 — one checker error class is self-inflicted and cheap to remove
+8 of e05's 11 checker ERRORs were ASCII transliterations of micro, beta, degree and angstrom inside
+`quote` fields, costing a round-trip on 3 of 5 papers. One contract sentence ("quote fields must
+carry the paper's own characters; only your own prose may transliterate") removes the class. Queued
+for v9.3; NOT applied, v9.2 is frozen.
