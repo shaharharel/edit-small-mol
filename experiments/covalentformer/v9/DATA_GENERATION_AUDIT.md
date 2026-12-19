@@ -1255,6 +1255,7 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D22 | sub-tables restarting at 1; en dash as "e" (`121e123` vs label `121e`) | **wrong** molecule, not missing | needs table structure; no safe auto-repair | 0.4% of stems is a floor | **open** |
 | D23 | multi-article packets undetectable (3 methods tried) | adjacent article's text enters the packet | — | doc_7913 rank 1/97, doc_8441 rank 91/97 | **open** |
 | D24 | rule 8 fired on stated numeric design targets | 13 warnings in one paper; 39/39 pairs in another | rule 8b; warning made conditional | — | **fixed** |
+| D37 | **"e" also means +/-, not only an en dash** | rule 9c-ter explains the artifact as a range; on some packets `3.0 e 0.3` is 3.0 +/- 0.3 | 9c-ter's remedy (record no value) stays safe; its explanation is wrong | confirmed doc_11960; prevalence **unmeasurable** | **open (brief defect)** |
 | D36 | the checker's normaliser **collapses real en-dash ranges** | "108-114" becomes one token, so a range can never name its own member in a quote | extractor quoted other sentences; checker fix deferred (frozen) | doc_104697 + any paper citing ranges | **open (checker)** |
 | D35 | inequalities **dropped entirely**, not mangled into e/g | "IC50  1 mM" was "IC50 <= 1 uM": a bound reads as a point value | NONE. Unlike D28 this leaves no detectable trace | confirmed doc_104548; prevalence **unmeasurable** | **open (silent)** |
 | D34 | **rule 10b makes reason-free pairs OPTIONAL ("may")** | two readers who agree on all the chemistry can still differ by many pairs | candidate explanation for the 37.5% pair Jaccard; unresolved, contract frozen | 1 extractor, 2 of its own papers | **open (contract design)** |
@@ -1267,6 +1268,46 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D27 | `table_ref` parsed EVERY number as a table number | "Table 6, rows for 85 and 93 (entry 9)" scoped to tables 6/85/93/9 -- silently permissive | parse only numbers following "table"; fix prepared in `check_my_submission.next.py`, NOT applied live | 5 cases incl. roman + ranges | **fix ready, deliberately not applied mid-run** |
 | D26 | **the paper itself misnumbers its own compounds** | prose and table disagree; trusting prose yields *wrong* pairs | cross-check against the table (rule 4b) — this worked | doc_117574, 1 confirmed case | **open (source defect, not ours)** |
 | D25 | rules 1 vs 3b; series parents; joint parents | real decisions become unexplained comparisons | recorded, not resolved (schema frozen) | 3 independent extractor reports | **open** |
+
+### D37 — the "e" artifact has two different sources, and the contract names only one
+
+Reported by extractor r05 on `doc_11960` (J. Med. Chem. 1993). Rule 9c-ter tells extractors that
+`<number>e<number>` is an en dash that did not survive conversion, so `4.6e9.7` is the range
+4.6-9.7. On this packet the same letter is something else entirely: the **plus-minus sign** is
+OCR'd differently almost row by row -- `1.5 . 0.8`, `3.0 e 0.3`, `1.4 S 0.2`, `0.7 # 0.1`,
+`1.0 6 0.3`, `1.9 ft 0.9` -- so `3.0 e 0.3` is **3.0 +/- 0.3**, an estimate with its standard error,
+not the range 3.0-0.3.
+
+**The contract's remedy survives this; its explanation does not.** 9c-ter instructs the extractor to
+record *no* value and set `value_suspect`, so an extractor following it loses the central value but
+does not write a wrong one. The hazard is the stated reason: an extractor who has internalised
+"e means en dash, therefore a range" may record an interval running downwards, or may read the
+error term as a second measurement. The dispatch briefs used in this re-run repeat 9c-ter's
+explanation verbatim, so the defect is in our instruction, not only in the contract. r05 recorded
+central values and dropped the mangled error terms, which preserves more than 9c-ter allows and is
+the better reading of the same evidence.
+
+**Prevalence is unmeasurable, for the third time today.** A regex for `N <char> N` with a smaller
+second number returns 12 of 97 packets, but inspection of the top hits shows it is matching compound
+numbers and structural prose (`NH2 26 R = N02`, `compare 4-7 to 6-4`), not error terms. The figure is
+discarded. As with D35 and with the named-drug attempt under D33, **the defect class is real and
+corpus-wide prevalence cannot be established by pattern matching.**
+
+**Methodological note, recorded because it keeps recurring.** Three prevalence estimates in one day
+-- named-drug label absence (D33), dropped inequalities (D35) and plus-minus mangling (D37) -- were
+each contaminated by the pattern matching something superficially similar, and each was withdrawn
+only because the examples were inspected. The operating rule adopted earlier ("extractors find
+defect classes, corpus-wide counts find rates") is therefore too optimistic about the second half:
+for defects defined by what a character *meant* rather than how it *looks*, no regex over
+`paper_text` can establish a rate, and a sampled manual read is the only sound instrument. Any
+prevalence figure in this document that was produced by pattern matching and not checked against
+examples should be treated as suspect.
+
+**No instruction was broadcast.** Reinterpreting 9c-ter for the batches still running, having not
+told the batches already finished, would corrupt the comparison the re-run exists to make, and the
+rule as written fails safe. Rule 9c-ter must be rewritten for the representative-100 round to name
+both sources of the artifact and to distinguish them by their shape: `4.6e9.7` with no spaces and an
+ascending pair is a range; `3.0 e 0.3` with spaces and a much smaller second number is an error term.
 
 ### D35 — a silent variant of the inequality defect, and why it is worse than D28
 
