@@ -425,11 +425,29 @@ def test_gate_fails_closed_when_packets_are_absent():
     else:
         assert all(r['passed'] for r in pkt), [r['assertion'] for r in pkt if not r['passed']]
         verdict = 'all 60 packets staged; the %d packet assertions pass' % len(pkt)
-    # whatever the packet state, every assertion that does NOT depend on packets must hold
+    # A13.8 is the OTHER precondition that must fail closed: the replay triage
+    # (CONFIRMATION_PROTOCOL.md section 2, P1). It is cohort-independent and costs no extraction,
+    # so it is gated separately from the packets -- but it must behave the same way, firing while
+    # the triage is absent rather than passing by absence.
+    triage = os.path.join(OUT, 'REPLAY_TRIAGE.json')
+    assert 'A13.8' in by, 'the replay-triage precondition assertion disappeared'
+    if os.path.exists(triage):
+        assert by['A13.8']['passed'], 'the triage exists but A13.8 did not pass'
+    else:
+        assert not by['A13.8']['passed'], 'A13.8 passed with no REPLAY_TRIAGE.json -- by absence'
+        assert not ok, 'the gate passed with the replay triage absent'
+
+    # whatever the packet and precondition state, every assertion that depends on NEITHER must hold
+    PRECONDITION = ('A11', 'A12', 'A13.8')
     bad = [r['assertion'] for r in res
-           if not r['passed'] and not r['assertion'].startswith(('A11', 'A12'))]
-    assert not bad, 'packet-independent assertions failing: %s' % bad
-    return verdict
+           if not r['passed'] and not r['assertion'].startswith(PRECONDITION)]
+    assert not bad, 'assertions failing that depend on no precondition: %s' % bad
+    # and the evaluation layer itself must be green: criteria, protocol, controls, bounded falls
+    a13 = [r for r in res if r['assertion'].startswith('A13')
+           and not r['assertion'].startswith('A13.8')]
+    assert len(a13) >= 8, 'the evaluation-layer group shrank: %d' % len(a13)
+    assert all(r['passed'] for r in a13), [r['assertion'] for r in a13 if not r['passed']]
+    return verdict + '; A13.8 replay triage fires closed; %d evaluation-layer assertions green' % len(a13)
 
 
 def _fake_package(td):

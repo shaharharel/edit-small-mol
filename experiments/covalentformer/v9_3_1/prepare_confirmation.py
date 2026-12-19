@@ -78,6 +78,7 @@ import collections
 import csv
 import glob
 import hashlib
+import io
 import json
 import os
 import random
@@ -1250,9 +1251,738 @@ the standing constraint on external extraction is untouched.
 # =========================================================================================
 # the pre-registered evaluation criteria
 # =========================================================================================
+# -----------------------------------------------------------------------------------------
+# AMENDMENTS 10-15 to EVALUATION_CRITERIA.md, and the CONFIRMATION_PROTOCOL.
+#
+# These are appended AFTER criteria_doc()'s .format() call, deliberately: the criteria template
+# is a format string and every literal brace in it would have to be doubled. Appending keeps the
+# amendment text byte-for-byte what is published, so a diff of the document is a diff of this
+# constant and nothing else.
+#
+# NOTE FOR ANY LATER EDITOR: EVALUATION_CRITERIA.md and CONFIRMATION_PROTOCOL.md are GENERATED.
+# Hand-editing either file is erased by the next build. Gate assertions A13.1-A13.3 fail when the
+# on-disk files drift from these constants, so the drift is caught rather than silently lost.
+# -----------------------------------------------------------------------------------------
+# Sections 0-9 are the original pre-registration and are left verbatim. Where an amendment
+# SUPERSEDES one of them, the notice is stitched in here rather than edited into the template, so
+# (a) the original wording stays readable as what was registered first and (b) the full-build path
+# and --write-docs apply byte-identical text. A scorer who reads section 4 or 7 alone must still
+# see that its rule was replaced -- an amendment nobody reads is not an amendment.
+SUPERSESSION_EDITS = [
+    ("A blinded auditor adjudicates a sample of the fresh cohort's records on the SAME axes as the\n200-pair audit",
+     "> **SUPERSEDED BY SECTION 13 (amendment, 2026-12-20, before any data exists).** The decision rule\n> below -- any class above its upper 95% bound, applied independently to 12 classes -- has a\n> **family-wise false-alarm probability of 88.9% under the null** at the 20 audited records section 7\n> originally specified. The reference-rate table in this section STANDS and is still the reference;\n> the PASS/FAIL rule below does not. Score criterion 4 by sections 13.2 (4a/4b/4c) only.\n\nA blinded auditor adjudicates a sample of the fresh cohort's records on the SAME axes as the\n200-pair audit"),
+    ('  * **Scope.** ~40 pair-records: 20 from the affected cohort drawn from the demonstrated fault\n    instances (so criterion 2 is adjudicated on the pairs that carried the faults) and 20 drawn\n    at random from the fresh cohort for criterion 4. Reported separately. Never pooled.',
+     '  * **Scope. AMENDED BY SECTION 13.3:** >=20 affected records drawn from the demonstrated fault\n    instances (unchanged -- criterion 2 is a census of instances, not a rate estimate) and\n    **>=60** fresh records, raised from 20, because criterion 4 cannot gate anything at 20.\n    Duplicate-read records rise from 4 to 8. Reported separately. Never pooled. The increase is\n    auditor time on records the run already produces: no extra extraction, no extra papers.'),
+    ('  * **Duplicate readings.** 4 of the ~40 records are read twice by different auditors, selected\n    before any verdict is seen, to re-estimate inter-auditor variance on the new instrument.',
+     '  * **Duplicate readings.** 8 records (>=10% of the audit, raised from 4 by section 13.3) are read\n    twice by different auditors, selected before any verdict is seen, to re-estimate inter-auditor\n    variance on the new instrument.'),
+]
+
+
+def apply_supersessions(text):
+    """Stitch the amendment notices into sections 0-9. Idempotent, and it refuses to pass by
+    absence: an anchor that no longer occurs exactly once is a drifted template, not a no-op."""
+    for old, new in SUPERSESSION_EDITS:
+        if new in text:
+            continue                      # already applied
+        if text.count(old) != 1:
+            raise PrepError('supersession anchor occurs %d times, expected 1: %.70r'
+                            % (text.count(old), old))
+        text = text.replace(old, new, 1)
+    return text
+
+
+CRITERIA_AMENDMENTS = """
+---
+---
+
+# AMENDMENTS 10–15 — added 2026-12-20, STILL BEFORE DISPATCH AND BEFORE ANY DATA EXISTS
+
+These sections were written in the same preparation window as sections 0–9, by the workstream that
+owns this document, and they are pre-registration on the same footing: nothing below was chosen
+after seeing a result, because no confirmation result exists. Section 13 **corrects the arithmetic
+of criterion 4** and section 14 **fixes the approval thresholds**, which sections 0–9 left as a
+no-go list with no stated GO.
+
+---
+
+## 10. HOW NUMERICAL CORRECTNESS AND MISSINGNESS ARE MEASURED
+
+### 10.1 Against the rendered page, always
+Every numeric adjudication is made against the **rendered source page**, never against the packet's
+text layer and never against `tables`. Section 7 already makes rendering mandatory; this section
+makes it recordable: each numeric verdict carries the render artefact it was read from
+(`render_path` + `page`), and a numeric verdict with no render artefact is **not a verdict** and is
+excluded from every numerator and every denominator, counted separately as `not_rendered`. Six of
+ten auditors reached the rendering conclusion independently and every one of the eight confirmed
+wrong directions sat on a page an auditor had to render; a numeric check made without rendering has
+not been performed.
+
+### 10.2 Both endpoints are scored, separately
+A pair carries two numbers. The 200-pair instrument scored the pair. That hides the commonest real
+shape — one endpoint read from the parent's own row and the other from a sibling's (C06) — so the
+confirmation instrument scores them apart:
+
+| field | values |
+|---|---|
+| `value_before_verdict` | `confirmed` / `contradicted` / `absent_from_source` / `not_rendered` / `unverifiable` |
+| `value_after_verdict` | same five |
+| `numeric_values` (derived, kept for comparability with the 200) | `ok` only when BOTH endpoints are `confirmed` |
+
+**One endpoint confirmed and the other absent is never `ok`.** It is reported as `half_verified`
+and counted in its own line. A tier that asks for positive confirmation of both endpoints
+(section 12) may not be satisfied by one of them.
+
+### 10.3 Values, units and direction are three axes, never collapsed
+They are scored independently and reported in three columns. A record can be units-ok and
+values-bad, or values-ok and direction-reversed; a single "numeric" verdict destroys exactly the
+information this run needs. The axes are:
+
+| axis | values | the class it bears on |
+|---|---|---|
+| `numeric_values` | `ok` / `bad` / `unknown`, derived from the two endpoint verdicts | C06 |
+| `units_verdict` | `ok` / `bad_1000x` / `bad_other` / `absent` / `unverifiable` | **C03 is `bad_1000x` only** |
+| `numeric_direction` + required `direction_fault_mode` | as section 7 | C04 (`reversed`) vs C05 (`flattened` / `manufactured` / `dropped`) |
+
+**`bad_1000x` is scored on the ratio, not on the string.** A record qualifies only when the recorded
+value differs from the rendered value by a factor of 10^3 within rounding AND the endpoint matches.
+Without this, an ordinary unit typo reads as the very class under test and C03 is decided by a
+coincidence. `bad_other` carries every other unit defect and is reported beside it, never inside it.
+
+### 10.4 Missingness is an outcome with four distinguishable states
+A blank is not a measurement. The four states have four different fixes and are pre-registered so a
+disappearance cannot be scored as a success:
+
+| state | meaning | who owns it |
+|---|---|---|
+| `absent_from_source` | the paper never printed the number | **correct** to record not-available; a record that supplies one anyway is a regression |
+| `present_but_lost_in_packet` | the source prints it and the packet lost it | the render fix — **this state alone measures C01/C02** |
+| `present_and_rendered_but_not_recorded` | recoverable, rendered, still missing | extractor miss; **not** credited to the packet layer and **not** charged to it |
+| `recorded_but_wrong` | the fault classes | criterion 2 |
+
+Only `present_but_lost_in_packet` counts toward the render fix. Conflating it with
+`present_and_rendered_but_not_recorded` would let extractor behaviour be reported as a packet-layer
+result, in either direction.
+
+### 10.5 Denominators, named once
+Per axis the denominator is the adjudicated records on which that axis is **checkable**.
+`unknown` / `not_rendered` / `unverifiable` rows stay in the report and out of the ratio, and both
+counts are printed in the same line. No accuracy figure in this run is quoted without its
+not-checkable count beside it.
+
+### 10.6 Flag recall is measured apart from correctness
+`unit_suspect` and `value_suspect` propagation (workstream E) is a **recall** question, not an
+accuracy one: of the adjudicated unit and value faults, how many carried their flag into the
+export. The v9.3 120-submission run carries **567 `unit_suspect` and 78 `value_suspect` outcomes**
+against **2 adjudicated `numeric_units = bad`** rows in the audited 200. A flag that fires 567 times
+and misses an adjudicated fault is not a fix, and a flag that fires 567 times and catches it is a
+fix with a precision problem. Both numbers are reported; neither alone is the result.
+
+---
+
+## 11. REGRESSION PROTECTION — THE CONTROLS THAT MUST NOT CHANGE
+
+This is the half of a confirmation that is usually skipped, and this patch has already earned the
+scrutiny: **three hard errors were found firing on scientifically correct records in a single
+week**, every one of them found by running the rule over the real corpus rather than reasoning
+about it.
+
+| # | the rule | what it did to correct records | how it was found |
+|---|---|---|---|
+| 1 | rule 8c, "corroboration must name a location" draft | **rejected 73 of the run's 472 ordered pairs**, including doc_57816 e14, the audit's own balanced-and-correct control | corpus footprint |
+| 2 | rule 8c, candour-as-absence | **31 records, 24 of them the candid class** — a corroborated member plus an honest statement of what stayed open; refuted by x02/doc_53924 e1/p0 | counter-example from the run |
+| 3 | `classify_hedge` → `direction_without_evidence` | of 27 outcome quotes where the numbers do not decide the sign, **21 (78%) classify as `None`** and 12 of those state a comparison in plain words — a hard error on an honest record | corpus footprint |
+
+A fourth is likelier than not. **The confirmation must be able to detect it**, which means naming
+the controls before the run and refusing to add one afterwards.
+
+### 11.1 The named control set — CLOSED
+Adding a control after results are seen is forbidden. Removing one requires a recorded reason in
+this file.
+
+| control | what it is | in cohort? | what counts as a REGRESSION |
+|---|---|---|---|
+| **doc_76255/e3/p7** | a deliberate reversal of the paper's printed "52 vs 53" order, made to follow the named change, and **declared in `episode_note`**. a04: *"That one is correct, not a fault; if a checker flags it, the checker is wrong."* | **yes, affected** | any checker error on the order or direction axes; any auditor `direction_fault_mode` other than `not_a_fault`; any criterion-2 verdict that treats it as a fault |
+| **doc_57816 e14** (2 ordered pairs) | balanced counts **and corroborated twice by the paper itself** — the control that draft 1 of rule 8c rejected | **yes, affected** | any rule-8c **ERROR**. A rule-8c *warning* is permitted and is not a regression |
+| **doc_13917** (25 of the cohort's 26 plain-word comparative quotes) | the carrier of the hedge false-positive class | **yes, affected** | any `direction_without_evidence` hard error on a quote that states a comparison in plain words |
+| **doc_53924 e1/p0** | the candid corroboration counter-example | **no — replay-only** | the frozen v9.3.1 checker must stay clean on it; checked by replay, not by this run |
+| **doc_129713** | printed order **refuted by the structures**; the extractor was proved right against the paper (A-5) | **no — disclosed gap** | not testable here. C11's non-obvious-correct-handling case is absent from the cohort and that limitation is disclosed, not papered over |
+
+### 11.2 Concentration of the control material — measured for this document
+Counted over the v9.3 120-submission run (`data/v9_3_run/workspaces/*/out/*.json`, 3,461 pairs,
+5,822 outcomes):
+
+  * **193 of the run's 472 ordered pairs (40.9%) sit on 20 of the affected 25 papers.** Rule 8c's
+    blast radius is therefore genuinely exercised by this cohort, on a fifth of the corpus's
+    ordered mappings.
+  * **30 of the 31 outcome-level quotes corpus-wide, and 26 of the 27 on rows where the numbers do
+    not decide the sign, sit on the affected 25** — but **25 of those 26 are on one paper,
+    doc_13917**. The hedge false-positive class is therefore tested on effectively ONE paper and
+    its confirmation verdict is pre-registered **`single-paper, not generalisable`**, exactly as
+    C06 is `single-instance, not generalisable`. It is listed as a control because one paper can
+    still refute a mechanism claim; it is not evidence that the class is absent elsewhere.
+  * doc_13917 is also a C05 paper and a C02 paper. **A pair that is simultaneously a fault instance
+    and a control is scored per AXIS, never per pair** — see 11.4.
+
+### 11.3 The intended falls are BOUNDED IN ADVANCE
+Section 3 names the falls that are not regressions. It sets no ceiling, so any fall could later be
+excused by them. Ceilings, fixed here:
+
+| intended fall | ceiling | beyond the ceiling it is |
+|---|---|---|
+| fewer asserted outcome directions (new enum) | at most the count of v9.3 rows on that paper that asserted a direction with **no recorded value**; the per-paper counts are in `REFERENCE_BASELINE.json` | coverage loss, criterion 3 |
+| fewer pairs from null-edit removal | at most **13** pairs corpus-wide, on the 5 C12 papers | coverage loss, criterion 3 |
+| fewer pairs from wrong-parent removal | **doc_17246 only**, and only the pairs the audit named | coverage loss, criterion 3 |
+| more `ambiguous: true` + `alternative` on ordered mappings | no ceiling — this is the fix working | — |
+| more declared not-available directions and values | no ceiling — this is the fix working | — |
+
+**An intended fall is bounded by a count. A fall beyond its ceiling is a regression even when it is
+the same KIND of fall.** This is the sentence that stops a yield loss being narrated as a fix.
+
+### 11.4 A record can be a fault instance and a control at once
+doc_76255/e3/p7 carries **both** the audited `attribution = incorrect` row that puts C10 in the
+cohort **and** the correctly-declared order reversal that is the C11/direction control. Scoring it
+with one verdict would make the two impossible to separate: clearing the attribution fault would
+look like clearing the order, or flagging the order would look like the attribution persisting.
+
+**Binding rule: criterion 2 verdicts are per (record, AXIS), never per record.** A record may be
+`corrected` on attribution and `not_a_fault` on direction in the same adjudication, and the report
+prints both.
+
+### 11.5 The replay check — do this BEFORE the run, it costs nothing
+The three false positives above were all found by running a rule over the real corpus. The same
+check is available today, without any extraction:
+
+> Run the **frozen v9.3.1 checker** over every v9.3 submission for the 25 affected papers and for
+> the five named controls. Triage every HARD ERROR raised on a record whose 200-pair adjudication
+> is clean. Each one is a candidate false positive.
+
+This is the only regression check in this document that does not need the confirmation run, it is
+the check that caught all three known false positives, and **a non-empty result changes what should
+be dispatched**. It is therefore pre-registered as a **precondition of dispatch**, not as an
+analysis step: see gate assertion A13.6 and section 14.
+
+Known and accepted going in: the replay cannot be compared with the 76.7% first-attempt baseline
+(section 6), and the new required fields will raise errors on a corpus written before they existed
+— **944 `change_quote_kind` plus 1,064 unit-convention errors, 85% of the total**. Those are
+excluded from the triage by field name, declared, not inferred. What is triaged is every OTHER hard
+error on a clean record.
+
+---
+
+## 12. INDEPENDENT USABILITY AND REASONING DIVERSITY
+
+### 12.1 The definitions are reused EXACTLY — not re-derived
+From `data/v9_3_audit200/TIER_RECONCILIATION.md`, asserted axis-by-axis in
+`experiments/covalentformer/v9_3/metrics_from_table.py`. **Tier 1 passes when ALL of:**
+
+1. `applicability == implements_or_tests` — strict; the 35 `series_context_only` records do NOT pass
+2. `faithfulness == supported` — strict; **`retrospective` FAILS**
+3. `attribution == correct`
+4. `identity_pair_verified == verified` — positive confirmation of **both** endpoints
+5. `structural_consistency == consistent`
+6. no numeric sub-field is `bad` (`unknown` / not-checkable still passes)
+
+**Tier 2 = Tier 1 AND `leakage == informative_open`.**
+**Broad joint usable** = the broad joint gate (`joint_usable == yes`), applicability read broadly.
+
+Denominator: **all sampled pairs, including the pairs with no `identity_product` verdict**, which
+count as FAILING, not as dropped. A strict tier asks for positive confirmation and an unverifiable
+endpoint is not confirmation. That is the whole 198-vs-200 difference and it is part of the
+definition, not an accounting choice.
+
+### 12.2 Baselines to beat, with their cohort and their denominator
+
+| measure | baseline | raw | weighted form | cohort |
+|---|---:|---|---|---|
+| broad joint usable | **53.35%** | 115/200 | 1611.7 / 3021.0 | the 200-pair audit (matched + fresh) |
+| Tier 1 | **40.88%** | 91/200 | 1235.1 / 3021.0 | same |
+| Tier 2 | **27.97%** | 67/200 | 845.1 / 3021.0 | same |
+| Tier 2, pairs per dispatched paper | **5.95** | 31/100 | 297.5 / 1394 pairs over 50 papers | **fresh arm only**, 95% CI **3.01–9.17** |
+| Tier 1, pairs per dispatched paper | 10.57 | 47/100 | 528.7 / 1394 | fresh arm only, 95% CI 6.93–14.42 |
+| `series_context_only`, otherwise passing Tier 1 | 6.2% | 15/200 | 186.8 / 3021.0 | reported BESIDE, never summed |
+
+**A reconciliation this document must carry, found while writing it.** The broad figure of 53.35%
+is **not regenerated by any committed script at the 3021.0 denominator**:
+`metrics_from_table.py` prints the same numerator over the 198-adjudicable denominator
+(1611.7 / 2973.1 = 54.2%) and over the retained-only denominator (53.7%). 53.35% is
+**1611.7 / 3021.0** — the all-200 denominator, the one Tier 1 and Tier 2 use. Quoting the broad
+figure on one denominator beside the tiers on another makes the three numbers non-comparable, which
+is the Amendment-5 failure mode exactly. **The canonical form, fixed here: broad joint usable =
+1611.7 / 3021.0 = 53.35%, raw 115/200**, and every comparison in this run uses it.
+
+Every rate above is reweighted from a sample in which predicted-faulty was oversampled **8.2x**
+against a 4.9% base rate. No raw rate is a corpus rate; the weighted column is the estimate and the
+raw counts beside it are the evidence.
+
+### 12.3 What these can and cannot gate
+These are **sample estimates with wide intervals**, and at this cohort size they are too coarse to
+gate on anything but a gross loss. The arithmetic, stated before the data:
+
+| fresh papers sampled | approx 95% CI on Tier-2 pairs/paper | half-width as a share of the point estimate |
+|---:|---|---:|
+| 25 (this run) | 2.73 – 9.48 | **57%** |
+| 30 (the baseline) | 3.01 – 9.17 | 52% |
+| 50 | 3.67 – 8.44 | 40% |
+| 100 | 4.34 – 7.71 | 28% |
+
+**A 25-paper fresh arm cannot resolve a Tier-2 change smaller than about ±50%.** Reaching ±28%
+needs 100 papers. Therefore:
+
+| | rule |
+|---|---|
+| **GATE (gross loss only)** | fresh-arm Tier 2 point estimate **below 3.01** pairs/paper, or Tier 1 **below 6.93** — each the baseline's own lower 95% bound — is a **FAIL** |
+| **DESCRIPTIVE** | every other usability figure, reported as point estimate + paper-clustered 95% CI + raw counts, carrying no verdict |
+
+A Tier-2 reading of, say, 4.8 neither confirms nor refutes a usability loss, and the report must
+say so in the same breath as the number.
+
+### 12.4 Reasoning DIVERSITY is not reasoning coverage
+Criterion 3 counts how many records carry reasoning. A patch can hold every population rate and
+still flatten what the reasoning SAYS — every record reduced to an objective, every episode the
+same decision type. Diversity is therefore measured separately, per cohort:
+
+  * **Level-profile distribution.** The share of pairs at each of the 16 populated-level patterns
+    (objective × hypothesis × strategy × constraints), compared per paper against
+    `REFERENCE_BASELINE.json` by total-variation distance. Reported, with the per-paper table.
+  * **Mean populated levels per pair.** v9.3 reference **1.841**. A fall beyond the section-5 noise
+    band is a **FAIL** — this is the one diversity measure that gates, because a corpus whose
+    records each carry fewer kinds of reasoning is a worse corpus at the same coverage.
+  * **Distinct `decision_type`, `intent_class` and `basis` values per paper**, as counts, never as
+    rates.
+  * **The pair-specific vs series-level ratio.** v7 measured **77.4% series against 11.0%
+    pair-specific**: the literature reasons about series, and the scarcity of pair-specific
+    reasoning was our contract, not the corpus. If this patch moves that ratio it has changed what
+    the corpus MEANS, and the report must say so — **no criterion gates it**, because moving it is
+    neither obviously good nor obviously bad and deciding that after the fact is how a result gets
+    argued into a conclusion.
+  * **Never episodes.** Section 5.2 binds here too.
+
+---
+
+## 13. CRITERION 4 — AN ARITHMETIC CORRECTION, MADE BEFORE THE DATA EXISTS
+
+### 13.1 The defect
+Criterion 4 as written in section 4 fails a class when its count exceeds that class's upper 95%
+bound from the 200-pair audit, applied **independently to 12 classes**, on the section-7 sample of
+**20 audited fresh records**. Computed exactly (one-sided binomial at each class's Wilson upper
+bound, reference rates from section 4):
+
+| audited fresh records | P(at least one class false-alarms **under the null**) |
+|---:|---:|
+| 20 (as written in section 7) | **88.9%** |
+| 40 | 70.4% |
+| 60 | 57.1% |
+| 80 | 40.7% |
+| 120 | 25.0% |
+
+Per-class false-alarm rates at n=20 run from 8.8% to 30.2%: `attribution = incorrect` trips on
+≥2/20 with probability 30.2% when nothing at all has changed, and
+`structural_consistency = extra_change` on ≥3/20 with probability 26.7%.
+
+**A no-go criterion that fires nine times in ten when nothing is wrong is the criteria-level form of
+a hard error firing on a correct record** — the precise failure this patch exists to prevent, and
+the fourth instance of it found in a week. It is corrected here, before any data exists, rather than
+discovered during scoring when the correction could not be believed.
+
+### 13.2 The replacement — three tiers, one of which gates
+Criterion 4 is replaced by 4a / 4b / 4c. Section 4's rule is **superseded**; its reference rate
+table stands unchanged and is still the reference.
+
+**4a — GATE, family-wise error controlled.** A class FAILS only when its count reaches a
+pre-registered threshold: the smallest *k* whose one-sided exact binomial p-value against the
+class's 200-pair reference rate is ≤ 0.05/12 (single-step Bonferroni over the 12 classes, fixed in
+advance because a pre-registration cannot use an adaptive procedure's data-dependent ordering).
+**Requires ≥60 audited fresh records.** Family-wise false-alarm probability: **3.0%**.
+
+| reference class | ref rate | trigger at n=60 | FPR | P(detect 2x) | P(detect 3x) |
+|---|---:|---:|---:|---:|---:|
+| `structural_consistency = extra_change` | 9.0% | ≥13/60 | 0.23% | 27.6% | 86.0% |
+| `numeric_direction = bad` | 7.5% | ≥12/60 | 0.15% | 18.1% | 72.6% |
+| `identity_product = contradicted` | 6.0% | ≥10/60 | 0.29% | 17.8% | 65.8% |
+| `attribution = incorrect` | 5.5% | ≥10/60 | 0.15% | 11.9% | 54.0% |
+| `faithfulness = overstated` | 5.0% | ≥9/60 | 0.28% | 14.2% | 55.5% |
+| `numeric_units = bad` | 4.0% | ≥8/60 | 0.26% | 10.4% | 43.3% |
+| `applicability = different_modification` | 3.0% | ≥7/60 | 0.21% | 6.7% | 29.4% |
+| `structural_consistency = no_change` | 2.5% | ≥6/60 | 0.39% | 7.9% | 29.4% |
+| `structural_consistency = wrong_change` | 2.0% | ≥6/60 | 0.13% | 3.3% | 15.0% |
+| `faithfulness = unsupported` | 1.0% | ≥4/60 | 0.31% | 3.2% | 10.6% |
+| `identity_parent = contradicted` | 0.5% | ≥3/60 | 0.35% | 2.2% | 6.1% |
+| `numeric_values = bad` | 0.5% | ≥3/60 | 0.35% | 2.2% | 6.1% |
+
+**Stated plainly, not buried: 4a detects a THREEFOLD regression on the four commonest classes with
+54–86% power and a TWOFOLD regression with 12–28%. It cannot detect a doubling.** That is what 60
+audited records buy. No paper count fixes this — see section 13.4.
+
+**4b — ZERO TOLERANCE, not a statistical test.** A single instance of a fault the patch was
+written to make impossible is a **no-go on sight**, with no threshold and no interval:
+
+  * a 1,000x unit fault (`units_verdict = bad_1000x`, per 10.3)
+  * a null edit (`parent_smiles == product_smiles` byte-for-byte with a non-zero delta)
+  * a direction `reversed` against the rendered printed table (`direction_fault_mode = reversed`)
+  * a constructed `change_quote` where the evidence is a table cell
+  * `values_before` taken from a compound other than `parent_label`'s own row
+
+These are **mechanism claims**: the patch asserts the pipeline cannot produce them. A mechanism
+claim is refuted by one counterexample, so one instance is the whole test, and the fresh arm is
+exactly where such an instance would appear un-enriched.
+
+**4c — DESCRIPTIVE.** Every class's raw count, weighted estimate, exact one-sided p-value against
+its reference rate, and Wilson interval. No verdicts. This is where a class that moves without
+clearing 4a is recorded, so a real signal too small for 4a is not lost — it is carried as a named
+open question into the 100-paper pilot, which is the run that can settle it.
+
+### 13.3 Consequence for section 7's audit scope
+  * **Audited fresh records rise from 20 to ≥60.** Without that, criterion 4 cannot gate anything
+    and 4b alone carries the fresh arm.
+  * **Audited affected records stay at ≥20**, drawn from the demonstrated fault instances.
+    Criterion 2 is a **census of instances**, not a rate estimate, so the increase buys it nothing.
+  * **Duplicate-read records rise from 4 to 8** (≥10% of the audit), so inter-auditor variance on
+    the new instrument is estimated on more than four points.
+  * **Cost: auditor time only.** The records already exist in the run's output; this needs no extra
+    extraction, no extra papers and no GPU. If ≥60 cannot be audited, criterion 4a is recorded as
+    **not evaluated** and the run returns CONDITIONAL at best (section 14) — it is never quietly
+    evaluated at n=20.
+
+### 13.4 What criterion 2 can and cannot conclude, stated with its bound
+Criterion 2 is a census, so it has no sampling error — but "every instance corrected" on a class
+with two instances is weak evidence about the class. The one-sided 95% upper bound on the residual
+persistence rate, given that every instance cleared:
+
+| demonstrated instances in cohort | classes | upper bound on residual persistence if ALL clear |
+|---:|---|---:|
+| 15 | C01 | 18.1% |
+| 10 | C05 | 25.9% |
+| 9 | C17 | 28.3% |
+| 8 | C16 | 31.2% |
+| 7 | C07, C08, C11 | 34.8% |
+| 6 | C03, C15 | 39.3% |
+| 5 | C12 | 45.1% |
+| 3 | C09 | 63.2% |
+| 2 | C02, C04, C10, C13, C14 | **77.6%** |
+| 1 | C06 | **95.0%** |
+
+**A class cleared on two instances bounds its residual persistence rate only below 78%.** This is
+why section 2 forbids reporting these verdicts as percentages and requires exact counts: the counts
+are honest and the percentage is not. It is also the real answer to "are 25 affected papers
+enough" — see the recommendation in `CONFIRMATION_PROTOCOL.md` section 6.
+
+---
+
+## 14. WHAT OUTCOME JUSTIFIES PRODUCTION APPROVAL — THRESHOLDS, FIXED BEFORE THE DATA
+
+**"Approval" here means one thing only: proceeding to the 100-paper internal pilot.** It never means
+external extraction. The standing constraint is untouched by any outcome of this run: no external
+extraction is authorised until the full 100-paper internal pilot has been completed, reviewed and
+explicitly approved, because the 3,000- and 10,000-paper stages are run by paid external extractors
+and agreement among our own extractors is not evidence about them.
+
+### GO — proceed to the 100-paper internal pilot. ALL of:
+1. **Criterion 2**: every required class C01–C12 is `PASS` or `MARGINAL`; **zero `persists`
+   anywhere**, required or secondary; C06 recorded `single-instance, not generalisable` whatever it
+   returns; C01/C02/C04/C05 reported as ONE mechanism, not four fixed classes.
+2. **No class predominantly `not assessable`** — >50% of a class's instances gone is the patch
+   deleting records instead of fixing them, and reads as a correction under criterion 2's
+   vocabulary unless this is checked.
+3. **Criterion 3 PASS on BOTH cohorts, separately**, and every intended fall inside its section-11.3
+   ceiling.
+4. **Criterion 4a**: no class reaches its Bonferroni trigger on ≥60 audited fresh records.
+   **Criterion 4b**: zero instances, fresh arm and affected arm.
+5. **Regression controls**: all five named controls unchanged (section 11.1); the section-11.5
+   replay triage returns **zero** hard errors on records adjudicated clean, excluding the two
+   declared new-field classes.
+6. **Usability**: fresh-arm Tier 2 ≥ 3.01 and Tier 1 ≥ 6.93 pairs/paper; broad / Tier 1 / Tier 2 all
+   reported with intervals and raw counts on the 3021.0-denominator form.
+7. **Diversity**: mean populated levels per pair not below 1.841 beyond the section-5 band.
+8. **Checker**: zero first-attempt failures attributable to the four verified defects (F-R20,
+   F-R21, F-R45, F-R49). The pass rate itself carries no verdict (section 6).
+9. **Integrity**: zero isolation breaches; gate assertions A1–A13 all green at dispatch; the 50
+   packets built by **one** run of the final v9.3.1 builder.
+
+### PARTIAL — GO on the primary mechanism, with a named open defect. Pre-registered because it is the LIKELIEST real outcome.
+The render step clears C01/C02 and, through them, C04/C05, while a **secondary** class (C13–C17)
+persists, OR doc_13344's `strategy_text` direction faults persist while every table-loss class
+clears. This is a **GO for the pilot on the primary classes**, with the persisting class named as an
+open defect and carried into the pilot's criteria, **provided no named control changed and
+criterion 4b is clean**. Pre-registering PARTIAL is what stops a mixed result being argued into
+either extreme after the fact — and if doc_13344 CLEARS, the report must state whether the enum or
+the contract did it, because the render step should not have been able to.
+
+### CONDITIONAL — fix, then re-confirm the AFFECTED arm only. Any of:
+  * a required class `MARGINAL` with `traded` present
+  * exactly **one** new false positive on a correct record, traced to one rule, fixable in one line,
+    with a corpus-footprint test added
+  * criterion 3 `MARGINAL` on one cohort
+  * fewer than 60 audited fresh records, so 4a is `not evaluated`
+  * the replay triage returns hard errors that are all traced to a single rule
+
+**Re-confirmation is the affected arm plus the named controls. The fresh 25 are NOT re-read.** They
+are a holdout; re-reading them after a fix converts them into a development set and the next
+confirmation would have no clean arm left. A second fresh arm, if one is needed, is a fresh draw.
+
+### NO-GO — do not proceed. Any of:
+  * **any instance `persists`** on any class
+  * criterion 3 **FAIL** on either cohort, or an intended fall beyond its section-11.3 ceiling
+  * **criterion 4a or 4b trips**
+  * **any named control changed** — doc_76255/e3/p7 flagged as a fault, doc_57816 e14 raising a
+    rule-8c error, or a `direction_without_evidence` error on doc_13917's plain-word comparatives
+  * a fault class predominantly `not assessable`
+  * **≥2 new false-positive classes.** The pattern, not the instance: three were found in one week,
+    each written in the same days as the argument against them. Two more means the rules are being
+    written faster than their blast radius is being measured, and the answer is to slow the rules
+    down, not to dispatch 100 papers.
+  * any isolation breach, or any evidence a workspace read another workspace's output or an
+    answer-side file
+  * the 50 packets were not built by one run of the final builder
+
+---
+
+## 15. ADDITIONS TO "WHAT THIS RUN CANNOT DECIDE"
+
+  * **Whether the three un-replayable fixes generalise past 25 papers.** The render fix changes what
+    the extractor SEES, the new required fields have no values in any existing record, and the
+    76.7% baseline cannot be re-measured by replay. For these three, 25 papers is the entire
+    evidence base and there is no artefact to fall back on.
+  * **The hedge false-positive class.** 25 of the cohort's 26 plain-word comparative quotes are on
+    one paper. `single-paper, not generalisable`, pre-registered.
+  * **Whether criterion 4a's power is adequate.** It detects a 3x regression on the common classes
+    at 54–86% and a 2x regression at 12–28%. That is what 60 audited records buy, and no number of
+    papers changes it — only more audited records do.
+  * **C11's non-obvious-correct-handling case.** doc_129713, the one paper where the printed order
+    was refuted by the structures and the extractor was right against the paper, is not in the
+    cohort. C11 is tested on seven papers and on none of them is the correct answer the
+    counter-intuitive one.
+"""
+
+PROTOCOL_DOC = """# v9.3.1 CONFIRMATION PROTOCOL — the order of operations, fixed before dispatch
+
+**Written 2026-12-20. STATE: SPECIFICATION ONLY. Nothing here has been run, no cohort has been
+dispatched, and this document does not authorise a dispatch.** The gate
+(`prepare_confirmation.py --gate-only`) fails closed on 60 of 60 absent packets and dispatch
+additionally requires the lead's explicit approval.
+
+Companion to `EVALUATION_CRITERIA.md`, which fixes the criteria. This file fixes the **sequence**:
+what is measured, in what order, by whom, against which artefact, and which decision each step can
+and cannot reach. The criteria say what a result means; the protocol stops a result being chosen.
+
+---
+
+## 1. THE ONE-PARAGRAPH SUMMARY
+
+Fifty papers in two analytically separate arms — 25 previously-affected, 25 fresh and unread — are
+re-extracted once each (plus 10 duplicate readings) by 12 blinded workspaces, on packets rebuilt by
+one run of the final v9.3.1 builder. An independent blinded audit then adjudicates ≥20 affected
+records on the demonstrated fault instances and ≥60 fresh records at the fresh arm's own base rate.
+**The affected arm answers "were the demonstrated errors fixed"; the fresh arm answers "was
+anything broken in the process".** Nothing is pooled, the unit is the paper, and three checks —
+the replay triage, the packet-build gate and the control set — run BEFORE any dispatch, because
+each of them can change what should be dispatched.
+
+---
+
+## 2. PRECONDITIONS — all three run before dispatch, and each can stop it
+
+| # | precondition | why it is a precondition and not an analysis step | state |
+|---|---|---|---|
+| **P1** | **Replay triage.** Run the frozen v9.3.1 checker over every v9.3 submission for the affected 25 and the named controls; triage every hard error on a record whose 200-pair adjudication is clean, excluding the two declared new-field classes (`change_quote_kind`, unit-convention) | All three known false positives were found exactly this way, and each was written in the same week as the argument against it. A non-empty result means a rule is firing on correct records, and dispatching 50 papers under it spends the cohort measuring a defect we already had the artefacts to find. **Costs nothing: no extraction, no GPU, no papers.** | **NOT RUN** |
+| **P2** | **Packet build.** All 50 packets built by ONE run of the final builder, steps 1→4 in order, with `--render-lost` and `--cache-dir` (gate A12.1–A12.7) | The patch changes the packet layer. Dispatching the affected 25 on their original v9.3 packets leaves the highest-value fix untested on the 25 papers chosen to test it, and makes the cohorts distinguishable by packet metadata | **NOT DONE — 60/60 absent, gate FAILS CLOSED** |
+| **P3** | **Control registration.** The five named controls (`EVALUATION_CRITERIA.md` §11.1) recorded with their expected verdicts, in the answer-side index, before any reading exists | A control named after the fact is not a control | **registered here; gate A13.4/A13.5** |
+
+**If P1 returns a false positive on a correct record, the rule is fixed and P1 re-run before
+dispatch.** It is not carried into the run as an open question.
+
+---
+
+## 3. THE SEQUENCE — scoring order is fixed so nothing is chosen after seeing results
+
+Each step names what it may conclude. A step may not borrow a decision from a later one.
+
+| step | what happens | reads | may conclude | may NOT conclude |
+|---|---|---|---|---|
+| **S0** | Re-code the 15 adverse `numeric_direction` rows of the 200-pair audit into `direction_fault_mode` (§7). Original token kept beside the new field; mapping recorded pair by pair | the frozen audit | the reference vocabulary | anything about the patch |
+| **S1** | Freeze `REFERENCE_BASELINE.json` and the section-11.3 ceilings | v9.3 export | the baseline | — |
+| **S2** | Dispatch 12 workspaces, 5 readings each. Record `first_attempt_passed` per reading | packets only | — | — |
+| **S3** | Mechanical checks: isolation (no workspace read another's `out/`, no answer-side file read), schema validity, final-checker pass | submissions | **integrity verdict** — a breach ends the run here | any quality verdict |
+| **S4** | **Control check, before any aggregate.** The five named controls, record by record, axis by axis | submissions + checker | **regression verdict on the controls** | — |
+| **S5** | Coverage and diversity, per paper, per cohort, against S1 and the ceilings | submissions | criterion 3; §12.4 diversity | fault correction |
+| **S6** | Blinded audit. ≥20 affected (on the demonstrated instances) + ≥60 fresh (at base rate) + 8 duplicate records. Cohort membership, fault class, prior adjudication and scope withheld; joined at scoring time only | rendered pages | the adjudications | — |
+| **S7** | Criterion 2, per (record, AXIS), per class. Verdict vocabulary: `corrected` / `persists` / `traded` / `not assessable` | S6 + answer side | **fault correction** | regression |
+| **S8** | Criterion 4a / 4b / 4c on the fresh arm | S6 | **new-regression verdict** | correction |
+| **S9** | Usability tiers and the Tier-2 gross-loss floor, per cohort | S6 | §12.3 | — |
+| **S10** | First-attempt pass rate with its interval and error-class breakdown | S2 metas | **descriptive only**; the one countable result is zero failures from the four verified defects | that the checker fixes worked or did not |
+| **S11** | Apply §14. GO / PARTIAL / CONDITIONAL / NO-GO | S3–S10 | the production decision | external extraction, ever |
+
+**S4 before S5–S9 is deliberate.** If a fix has broken a correct record, that is the finding, and it
+must be on the table before any aggregate is read — otherwise a 7-point gain is discussed first and
+the broken control becomes a footnote to it.
+
+---
+
+## 4. THE PRE-REGISTERED DECISION RULES, IN ONE PLACE
+
+**Fault correction (affected arm only, census of instances).** Per class, over its demonstrated
+instances: PASS = all `corrected`, 0 `persists`, 0 `traded`. MARGINAL = ≥1 `corrected`, 0
+`persists`, with `traded` or `not assessable` present. FAIL = any `persists`.
+**`not assessable` is NOT a correction** — a class cannot be declared fixed by the disappearance of
+the records that carried it. Counts exactly, Wilson interval, never a bare percentage. C06 is
+`single-instance, not generalisable` whatever it returns. C01/C02 and C04/C05 are **one mechanism**
+and are not counted twice.
+
+**Coverage (both arms, separately).** PASS = median per-paper change in reasoning-bearing pairs ≥ 0
+AND no level's population rate falls beyond the §5 noise band. Fault adjudications are **not**
+discounted for reader noise; coverage **is**. Intended falls are bounded by the §11.3 ceilings; a
+fall beyond its ceiling is a regression even when it is the same kind of fall.
+
+**New regression (fresh arm).** 4a: Bonferroni-exact per-class trigger at ≥60 audited records,
+family-wise FPR 3.0%. 4b: one instance of a mechanism class is a no-go on sight. 4c: everything
+else descriptive.
+
+**Controls.** Any named control changed → NO-GO. A rule-8c *warning* on doc_57816 e14 is permitted;
+an *error* is not.
+
+**Usability.** Gross-loss floor only: fresh Tier 2 < 3.01 or Tier 1 < 6.93 pairs/paper → FAIL.
+Everything else descriptive with intervals.
+
+**Checker compliance.** Descriptive. Decidable: zero first-attempt failures from F-R20, F-R21,
+F-R45, F-R49.
+
+**Excluded as metrics, by standing rule.** Episode counts (granularity undefined, F-R39: 15 vs 11
+episodes with exactly 63 pairs both times). Pooled multi-cohort figures of any kind. Yield as a
+verdict.
+
+---
+
+## 5. ROLES AND ISOLATION
+
+| role | sees | never sees |
+|---|---|---|
+| extractor (12 workspaces) | own `in/`, own `out/`, `BRIEF.md`, `CONTRACT.md`, `page_render.py` | any other workspace, any prior round, any file matching `ANSWER_KEY` / `DO_NOT_SHIP` / `QUARANTINE` / `COHORT_INDEX` / `verdicts` / `AUDIT_` / `RUN_FINDINGS` / `EVALUATION_CRITERIA` |
+| auditor | the record under adjudication + the rendered page | cohort membership, fault class, prior adjudication, quarantine status, scope, reason strings, sweep tier, flagged labels |
+| scorer | everything, after S6 closes | — |
+
+`ASSIGNMENT.json` carries only `{paper_id, packet}` with `packet == in/<doc_id>.json`, because a
+packet's **source path is itself a cohort label** (G-1). The brief is byte-identical in all 12
+workspaces (A6.1/A6.2) and says nothing about why any paper is present.
+
+---
+
+## 6. RECOMMENDATION — ARE ALL 50 PAPERS NECESSARY?
+
+Asked honestly, with the arithmetic, before the data exists.
+
+### 6.1 The affected 25: more than coverage needs, and the redundancy is the point
+Computed from the coverage matrix by exhaustive search:
+
+  * **minimum cover giving ≥2 papers per primary class C01–C12** (C06 once, since only one case
+    exists): **10 papers** — doc_121876, doc_124288, doc_128818, doc_13344, doc_13917, doc_16893,
+    doc_17246, doc_17443, doc_60171, doc_76255
+  * **minimum cover of all 17 classes at ≥2 papers**: **13 papers** — the ten above plus doc_10058,
+    doc_129458, doc_83263
+
+So 25 is roughly **twice the minimum cover**. The extra 12 papers buy no new class. What they buy
+is per-class instance count, and `EVALUATION_CRITERIA.md` §13.4 prices that exactly: a class cleared
+on 2 instances bounds its residual persistence rate only below **77.6%**; on 5 instances, 45.1%; on
+10, 25.9%; on 15, 18.1%. Cutting to the 13-paper cover would put **C01 at 5 instances instead of 15
+(18.1% → 45.1%), C05 at 4 instead of 10, C17 at 4 instead of 9** — and C01/C05 are the classes
+carrying the single highest-value fix. **The redundancy is not padding; it is the only thing that
+turns "it cleared" into a bound.**
+
+Against that: the three named controls, the C11 control (doc_76255), the C13 second case
+(doc_83263) and the hedge carrier (doc_13917) are all inside the 13-paper cover or adjacent to it,
+so a reduced cohort would not lose the controls.
+
+**Verdict on the affected arm: keep 25.** A defensible reduction exists at ~16–18 papers (cover
+plus the controls plus ≥5 instances on C01/C05), which would save roughly a third of the extraction
+cost at the price of loosening C01's bound from 18% to ~30%. **I do not recommend it**, for a reason
+that is not statistical: the render fix cannot be validated against any existing artefact — it
+changes what the extractor SEES — so the affected arm is the entire evidence base for the patch's
+main claim, and this is the only run that will produce it before the 100-paper pilot.
+
+### 6.2 The fresh 25: necessary, but NOT for the reason the criteria gave
+The fresh arm cannot do what section 4 asked of it. At the originally-specified 20 audited records,
+criterion 4 has an **88.9% family-wise false-alarm probability under the null**
+(`EVALUATION_CRITERIA.md` §13.1). The binding constraint is **the audit sample, not the paper
+count**: 25 fresh papers will yield roughly 700 pairs (the v9.3 fresh 50 yielded 1,394), so 60–120
+audited records are available from 25 papers without touching the paper count, and going from 20 to
+60 audited records drops the family-wise FPR from 88.9% to 3.0%. **Doubling the papers would barely
+move it; tripling the audit does.**
+
+What the fresh arm uniquely provides, and nothing else can:
+
+1. **An un-enriched base rate.** The affected arm is fault-enriched by construction, so a NEW fault
+   class appearing there is uninterpretable. The fresh arm is the only place a regression shows up
+   at its natural rate.
+2. **A packet-layer change unconfounded with learning.** On the affected 25, every extractor could
+   in principle be reading a paper that has been read before; on the fresh 25 no prior reading
+   exists, so a packet change cannot be confused with familiarity.
+3. **The Tier-2 continuity number.** 5.95 pairs/paper is a fresh-cohort figure; it has no meaning
+   measured on a fault-enriched arm.
+4. **The only place criterion 4b can fire honestly.** A mechanism class appearing on a paper chosen
+   *because* it carried faults proves little; on a fresh paper it refutes the mechanism claim.
+
+**Verdict on the fresh arm: keep 25, and raise the audited-record target from 20 to ≥60.** Cutting
+the fresh arm to, say, 12 papers would still supply ~340 pairs and so still supply 60 audited
+records — but it would halve the Tier-2 precision (already ±57% at 25 papers) and would leave too
+few papers for the per-paper coverage median that criterion 3 is denominated in. 25 is near the
+floor, not above it.
+
+### 6.3 The three fixes that no reduction and no replay can reach
+Named because they decide the answer:
+
+| fix | why no existing artefact can test it | arm it needs |
+|---|---|---|
+| **render / packet layer (C01, C02, and through them C04, C05)** | it changes what the extractor SEES. No replay of a v9.3 submission can show what an extractor would have done with a rendered table in front of it | affected 25 — **the whole evidence base** |
+| **the new required fields** (`direction_fault_mode` values, `change_quote_kind`, `observed_direction_basis`, the 8c severities) | **no value exists in any existing record.** 944 + 1,064 replay errors are precisely this: new requirements on a corpus written before them | both arms; the fresh arm is where their false-positive rate is honest |
+| **the first-attempt baseline** | 76.7% cannot be re-measured — the attempts were not kept and all 120 finals pass the frozen checker. At 60 readings the 95% interval is ±10.7pp against a 7.5pp available effect | descriptive only; **no cohort size fixes this** |
+
+### 6.4 Recommendation, in one line
+**Run all 50. Change the audit, not the cohort:** audited fresh records 20 → **≥60**, duplicate
+audit records 4 → **8**, and run the **zero-cost replay triage (P1) before dispatch**. The cohort
+size is close to right; the measurement on top of it was the part that could not have answered the
+question.
+
+### 6.5 If the answer must be cheaper
+A defensible smaller design, stated so it is on the record rather than invented later under
+pressure: **18 affected + 25 fresh = 43 papers** — the 13-paper all-class cover, plus doc_57816,
+doc_16342, doc_97455, doc_72701 and doc_113700 to hold C01 and C05 at ≥5 instances each, plus the
+controls. It saves ~14% of the extraction and loosens C01's residual bound from 18.1% to ~30%.
+**The fresh arm must not be cut**, for the reasons in 6.2. I do not recommend this variant, but it
+is the one I would run if the cost had to come down, and it should not be reduced further.
+
+---
+
+## 7. ARTEFACTS THIS PROTOCOL EXPECTS
+
+| artefact | written by | when |
+|---|---|---|
+| `REPLAY_TRIAGE.json` | P1 | before dispatch |
+| `out/<doc_id>.json`, `out/<doc_id>.meta.json` | extractors | S2 |
+| `ISOLATION_REPORT.json` | S3 | after submissions close |
+| `CONTROL_CHECK.json` | S4 | before any aggregate |
+| `COVERAGE_DELTA.csv` (per paper, per cohort) | S5 | — |
+| `CONFIRM_AUDIT.csv` + `direction_fault_mode` | S6 | — |
+| `CRITERION2_VERDICTS.csv` (per record, per axis) | S7 | — |
+| `CRITERION4.json` (4a triggers, 4b instances, 4c descriptives) | S8 | — |
+| `USABILITY_TIERS.json` | S9 | — |
+| `CONFIRMATION_REPORT.md` | S11 | last |
+
+Every figure in `CONFIRMATION_REPORT.md` names its cohort, its denominator and its corpus beside
+it, per the standing convention. Affected and fresh are reported separately at every level; nothing
+is pooled; the unit is the paper.
+
+---
+
+## 8. WHAT THIS PROTOCOL DOES NOT AUTHORISE
+
+Dispatch. Extraction of the 25 fresh papers. Any inspection of the fresh holdout's scientific
+contents. Any external extraction. The fresh 25 exist as a confirmation set only while they remain
+unread, and reading one of them for development purposes destroys the thing this run was built to
+measure.
+"""
+
+
 def criteria_doc(ctx):
     c = ctx
-    return """# v9.3.1 confirmation run — EVALUATION CRITERIA, PRE-REGISTERED
+    return apply_supersessions("""# v9.3.1 confirmation run — EVALUATION CRITERIA, PRE-REGISTERED
 
 **Written {date}, BEFORE dispatch and BEFORE any confirmation extraction exists.** Thresholds,
 denominators and noise bands are fixed here. They are not to be changed once results are seen; a
@@ -1538,7 +2268,8 @@ Planned now so it cannot be designed around the results.
         fa_other=c['fa']['failures_unrelated'],
         fa_ceil=c['fa']['ceiling_if_checker_false_failures_vanish_pct'],
         fa_ceil2=c['fa']['ceiling_if_mixed_also_clear_pct'],
-        class_table=c['class_table'], audit_rates=c['audit_rates'])
+        class_table=c['class_table'], audit_rates=c['audit_rates']
+    )) + CRITERIA_AMENDMENTS
 
 
 # =========================================================================================
@@ -1806,6 +2537,69 @@ def gate(out_dir=OUT, require_packets=True):
           len(staged) == want_staged and n_lost > 0,
           'lost tables %d over %d staged packets, %d directives' % (n_lost, len(staged),
                                                                    n_directives))
+
+
+    # --- A13 the EVALUATION LAYER: the criteria and the protocol are published, the named
+    # regression controls are in the cohort and will actually be re-read, and the one
+    # precondition that costs nothing has not been skipped. Nothing here passes by absence.
+    crit_path = P(out_dir, 'EVALUATION_CRITERIA.md')
+    prot_path = P(out_dir, 'CONFIRMATION_PROTOCOL.md')
+    crit = io.open(crit_path, encoding='utf-8').read() if os.path.exists(crit_path) else ''
+    prot = io.open(prot_path, encoding='utf-8').read() if os.path.exists(prot_path) else ''
+    check('A13.1 CONFIRMATION_PROTOCOL.md is published and matches its generator byte for byte '
+          '(the file is GENERATED; a hand edit is erased by the next build)',
+          prot == PROTOCOL_DOC,
+          'missing' if not prot else 'drifted from PROTOCOL_DOC by %d bytes'
+          % abs(len(prot) - len(PROTOCOL_DOC)))
+    check('A13.2 EVALUATION_CRITERIA.md carries the pre-registered amendments 10-15',
+          crit.endswith(CRITERIA_AMENDMENTS),
+          'absent or drifted -- re-run with --write-docs')
+    # every threshold that a scorer could otherwise quietly drop
+    TOKENS = ['not assessable` is not a correction', 'direction_fault_mode', 'not_a_fault',
+              'present_but_lost_in_packet', 'bad_1000x', '53.35%', '40.88%', '27.97%', '5.95',
+              '3.01', '6.93', '1.841', '88.9%', '0.05/12', 'doc_76255/e3/p7', 'doc_57816 e14',
+              'doc_13917', 'single-instance, not generalisable', 'single-paper, not generalisable',
+              '77.6%', 'PARTIAL', 'CONDITIONAL', 'NO-GO']
+    absent_tok = [t for t in TOKENS if t not in crit]
+    check('A13.3 every pre-registered threshold, control and verdict token is present in the '
+          'criteria document', not absent_tok, 'absent: %s' % absent_tok)
+    # the controls must be papers this run will actually re-read, or declared replay-only
+    IN_COHORT_CONTROLS = ['doc_76255', 'doc_57816', 'doc_13917']
+    REPLAY_ONLY_CONTROLS = ['doc_53924', 'doc_129713']
+    check('A13.4 every in-cohort regression control is an AFFECTED paper',
+          all(c in A for c in IN_COHORT_CONTROLS),
+          'not in affected cohort: %s' % [c for c in IN_COHORT_CONTROLS if c not in A])
+    check('A13.5 every in-cohort regression control is assigned to a workspace (a control that is '
+          'not re-read is not a control)',
+          all(c in set(every) for c in IN_COHORT_CONTROLS),
+          'unassigned: %s' % [c for c in IN_COHORT_CONTROLS if c not in set(every)])
+    check('A13.6 the replay-only controls are declared as such and NOT silently counted as tested',
+          all(c in prot or c in crit for c in REPLAY_ONLY_CONTROLS),
+          'undeclared: %s' % [c for c in REPLAY_ONLY_CONTROLS
+                              if c not in prot and c not in crit])
+    # the bounded intended falls must be attributable: their carrier papers must be in the cohort
+    bounded = [p for p, cl in idx['fault_ledger'].items()
+               if 'C12_null_edit' in cl or 'C06_wrong_parent_values' in cl]
+    check('A13.7 every paper carrying a BOUNDED intended fall (null edit, wrong parent) is in the '
+          'affected cohort, so the fall can be attributed rather than excused',
+          all(p in A for p in bounded),
+          'outside cohort: %s' % sorted(p for p in bounded if p not in A))
+    # P1 -- the zero-cost precondition. Reported as NOT RUN rather than passed by absence.
+    triage = P(out_dir, 'REPLAY_TRIAGE.json')
+    check('A13.8 PRECONDITION P1 (replay triage): the frozen v9.3.1 checker has been run over the '
+          'affected 25 and the named controls, and every hard error on a record adjudicated clean '
+          'has been triaged',
+          os.path.exists(triage),
+          'NOT RUN. All three known false positives were found exactly this way and it needs no '
+          'extraction, no GPU and no papers. CONFIRMATION_PROTOCOL.md section 2 makes it a '
+          'precondition of dispatch, not an analysis step: a rule firing on a correct record '
+          'changes what should be dispatched. Expected at %s' % triage)
+    check('A13.9 the audit scope floors raised by criteria section 13.3 are stated in the criteria '
+          '(>=60 audited fresh records, >=20 affected, 8 duplicate records)',
+          all(t in crit for t in ('Audited fresh records rise from 20 to',
+                                  'Audited affected records stay at',
+                                  'Duplicate-read records rise from 4 to 8')),
+          'audit scope floors not stated in criteria section 13.3')
 
     ok = all(r['passed'] for r in res)
     return res, ok
@@ -2149,6 +2943,8 @@ def build(args):
         date='2026-12-20', corpus=corpus, fa=fa, class_table=class_table,
         audit_rates=audit_rates)))
 
+    write_text(os.path.join(OUT, 'CONFIRMATION_PROTOCOL.md'), PROTOCOL_DOC)
+
     write_text(os.path.join(OUT, 'PREPARATION_FINDINGS.md'), FINDINGS.format(
         pool_recon=design['pool_size_reconstructed_before_exclusions'],
         pool_elig=design['eligible_after_exclusions'],
@@ -2168,10 +2964,25 @@ def build(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--gate-only', action='store_true')
+    ap.add_argument('--write-docs', action='store_true',
+                    help='regenerate EVALUATION_CRITERIA.md and CONFIRMATION_PROTOCOL.md from '
+                         'their generators and re-run the gate. Touches NOTHING else: no cohort, '
+                         'no workspace, no packet, and it cannot dispatch.')
     ap.add_argument('--out', default=OUT)
     a = ap.parse_args()
     try:
-        if not a.gate_only:
+        if a.write_docs:
+            # regenerate ONLY the two evaluation documents. The criteria template needs the
+            # build context for sections 1-9, so those are preserved from the published file and
+            # only the generated amendment block is re-applied.
+            crit_path = os.path.join(a.out, 'EVALUATION_CRITERIA.md')
+            cur = io.open(crit_path, encoding='utf-8').read()
+            head = cur.split(CRITERIA_AMENDMENTS)[0] if CRITERIA_AMENDMENTS in cur else cur
+            write_text(crit_path, apply_supersessions(head) + CRITERIA_AMENDMENTS)
+            write_text(os.path.join(a.out, 'CONFIRMATION_PROTOCOL.md'), PROTOCOL_DOC)
+            print('   rewrote EVALUATION_CRITERIA.md and CONFIRMATION_PROTOCOL.md '
+                  '(cohort, workspaces and packets untouched)')
+        elif not a.gate_only:
             build(a)
         print('\n== gate ==')
         res, ok = gate(a.out)

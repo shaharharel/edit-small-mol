@@ -4367,3 +4367,382 @@ errors before the units downgrade), and is not comparable with the baseline.
 
 Regression: 45 tests in `tests/test_v9_3_1_checker.py`, **25 injected reverts each proven to turn
 its own test red**, full suite 452 passed. `experiments/covalentformer/v9_3/` untouched.
+
+### 2026-12-20 (third entry) — the severity ruling executed, and rule 8c made enforceable
+
+**`OSEM_SEVERITY` is gone.** The checker holds no severity table and routes on
+`outcome_semantics.SEVERITY` alone. My extension of the lead's share principle to
+`unit_suspect_without_correction`, `units_field_carries_prose` and `units_field_is_damaged` was
+**overruled**, and the reasoning is worth keeping because it corrects a mistake of mine that was
+coherent and still wrong.
+
+I argued from the DESCRIPTION — all three fire only because `units_verbatim` is new, so they are
+migration artifacts like `direction_basis_missing`. The lead's ruling rests on the ARGUMENT, which
+is narrower: *a rule whose only available responses are inventing content or deleting content will
+be satisfied by deleting content.* That premise holds for `direction_basis_missing` (849 of 918 rows
+have nothing to quote; the fix needs the PDF) and **fails for the unit codes, because the
+information is already in the record** — in both confirmed 1,000x cases the extractor diagnosed the
+defect correctly in its note and only the machine-readable field was wrong. Moving a unit into
+`units_verbatim` invents nothing and deletes nothing. Two further reasons, each sufficient: a
+1,000x unit error reaches the consumer silently with its correction in free text no consumer reads,
+and that is the last rule to weaken before 3,000 externally extracted papers; and whether v9.3's
+existing rows can be repaired is a COHORT question, now handled as
+`outcome_semantics.V93_COHORT_EXEMPTION` — exempt by declaration, not by passing, with the rules
+still firing and `unit_suspect` still reaching the export. **The discriminator is "does this fail
+only because the field is new", never the share alone**, and it is now written down once, in
+`ERRORS_BY_RULING`.
+
+A test asserts the checker has no severity table of its own; a mutation that reintroduces one turns
+it red. **The override was itself an instance of the defect class this patch exists to fix** — two
+statements of one rule that can drift apart — which is the strongest argument against it.
+
+**Rule 8c is now enforced, including the case that actually fails.** Workstream B added the
+balanced-but-uncorroborated trigger to the contract; the checker now enforces it. Predicate:
+`assignment_by_order` true AND (the counts differ OR nothing was available to corroborate the order)
+⇒ `ambiguous: true` with a non-empty `alternative`. One defect raises one error — the unbalanced
+case was already covered and is not double-reported.
+
+**The flag must not be escapable by typing, and that is the hard part.** A flag you can clear by
+writing something manufactures FAKE corroboration, and corroboration is the only mechanism that has
+ever caught an order error, so poisoning it would be worse than the hole it closes. The checker
+therefore requires a CHECKABLE reference, not merely a non-empty field.
+
+**AND MY FIRST DRAFT OF THAT TEST WAS A FALSE-POSITIVE FACTORY — measured, not guessed.** It
+demanded a named location (Experimental section, Table N, an NMR assignment) and **rejected 73 of
+the run's 472 ordered pairs**, including doc_57816 e14, the audit's own balanced-and-correct
+control. The corpus says why: the run's 472 ordered pairs carry 228 distinct corroboration texts,
+and the commonest legitimate form is not a citation but a **quoted clause whose own structure
+settles the mapping** — *"'Scaffolds S-1 (compound 15) and S-5 (compound 16)' maps two scaffolds
+onto two compounds in printed order; corroborated by the earlier sentence ..."*. A hard error firing
+on correct records is precisely the failure mode this patch exists to prevent, and I had just
+written the paragraph saying so.
+
+The rule now accepts a text that does any ONE of three things, each of which gives a reader
+somewhere to go: quotes a span of the paper, names a source or location, or states the assignment
+label by label. **Measured: 471 of 472 real pairs accepted, 1 correctly routed to the honest
+"nothing was available" answer, 0 rejected — while all nine bare assertions tested ("confirmed",
+"checked and it is fine", "looks right", "yes", "it matches", ...) are still refused.** The
+acceptance of the real texts is now itself a test, with a mutation that restores the
+name-a-location draft and turns it red.
+
+**Footprint of the new trigger: 31 pairs across 9 papers** (doc_104622, doc_126343, doc_13664,
+doc_53924, doc_72701, doc_7829, doc_83263, doc_83963, doc_98458) out of 472 ordered pairs — of which
+52 give the honest "nothing to check" answer and 125 already carry `ambiguous: true`. These 31 are
+**not** a migration artifact: `ambiguous` and `alternative` both already existed, so they are
+genuinely unflagged mappings resting on printed order alone, which is the defect the rule exists for.
+
+**B's narrowed `observed_direction_basis` predicate is accepted and implemented** — required only
+where the sign does not already follow from two recorded values, since demanding it on the numeric
+path would add ~4,000 rows restating what the checker derives, and a field that is always demanded
+stops carrying information. Verified against the module directly: a measured row with the basis
+omitted is clean; `author_qualitative` on a row whose values decide the sign errors; no values and
+no basis warns.
+
+**A SECOND FALSE-POSITIVE CLASS, in B's module, found by running it over the corpus.**
+`classify_hedge` returns `comparative` only for fold-change and equivalence phrasings. It returns
+`None` for the ordinary comparatives the literature actually uses — *"compound 3 is slightly more
+potent than 2"*, *"showed improved potency relative to 7"*, *"the analogue was less potent"*,
+*"a great decrease in binding affinity"*, *"substantially increased activity"*. Under
+`observed_direction_basis: author_qualitative` those raise `direction_without_evidence`, a HARD
+ERROR, on an honest record. Measured on every outcome-level quote in the 120-submission run
+(`data/v9_3_run/workspaces/*/out/*.json`): of 27 quotes on rows where the numbers do not decide the
+sign, **21 (78%) classify as `None`, and 12 of those 21 state a comparison in plain words.** Small
+denominator — the field is new, so only 31 outcome quotes exist corpus-wide — but the shape is
+unambiguous and it will scale with the field. Reported to B; NOT patched here, since forking B's
+rules is exactly what the single-source-of-truth decision forbids.
+
+**A denominator convention, after B and I measured one rule two ways.**
+`endpoint_names_no_measured_quantity` is 238 outcomes / 212 pairs on the **120-submission
+validation run** (`data/v9_3_run/workspaces/*/out/*.json`, 5,822 outcomes / 3,461 pairs) and
+217 / 194 on the **export source records** (`data/v9_3_run_export/v9_2_source_records.jsonl`,
+5,081 outcomes). Both are right; they are different corpora. **From here on, every count in this
+log and in the modules names its corpus beside the figure.**
+
+### Final pass rate, with the ruling in force
+
+| cohort / instrument | result |
+|---|---|
+| validation run's own records (the baseline) | **92/120 = 76.7%**, 65 recorded errors |
+| 120 FINAL submissions through FROZEN v9.3 | 120/120, 0 errors |
+| 120 FINAL submissions through v9.3.1, HARD ERRORS | **41/120 = 34.2%**, 2,358 errors |
+| ... excluding the new required field `change_quote_kind` | **61/120 = 50.8%** |
+| ... clean of warnings as well | 9/120 = 7.5%, 3,065 warnings |
+
+The gap to the baseline is new requirements on a corpus written before they existed — 944
+`change_quote_kind` plus 1,064 unit-convention errors are 85% of the total — and is not comparable
+with 76.7%. No warning gates anything, asserted by a test over all 120 submissions.
+
+Regression: **51 tests, 29 injected reverts each proven to turn its own test red, full suite 470
+passed, `experiments/covalentformer/v9_3/` untouched.**
+
+### 2026-12-20 (fourth entry) — rule 8c corrected again: candour is not absence
+
+**The 8c trigger shipped one round earlier was wrong, and workstream B found it with a
+counter-example from the run.** My implementation read any corroboration sentence that mentioned
+something it could not check as "nothing was available", and raised a hard error. x02/doc_53924
+e1/p0 refutes it:
+
+> *"Table 1 gives 17c and 15c the same P20 group (3,4-OCH2O-), so the third member of '17a-c' maps
+> to the third member of '(2, 3, and 15c)'. The P20 groups of 2 and 3 are not given anywhere in
+> this paper's text or tables ... so the first two elements of the mapping could not be checked."*
+
+That extractor **corroborated the member this pair concerns** against Table 1's P20 column and then
+stated exactly what remained open. It is the best record in the class and the checker was about to
+bounce it. **A rule that treats candour as absence teaches extractors to delete the caveat** — the
+same self-poisoning shape as inventing corroboration, and it costs the more useful half of the
+record.
+
+**The cohort says the rule had almost nothing to do.** On the 120-submission validation run
+(`data/v9_3_run/workspaces/*/out/*.json`): of **472** pairs with `assignment_by_order: true`,
+**437 balance**, **0** have an absent or empty `order_corroboration` — so v9.3's "required, not
+advised" already landed in full — only **4** state nothing was available, and **24** name a source
+*and* record a gap. My 31 errors were essentially those 4 + 24. The 24 are the candid records and
+they were never the target.
+
+**Corrected predicate and severities, as B wrote them:**
+
+| condition | severity | population (120-run) |
+|---|---|---|
+| `order_corroboration` absent or empty | **ERROR** — structural, unambiguous | **0 pairs** |
+| counts differ without `ambiguous: true` | ERROR (pre-existing, unchanged) | — |
+| corroboration names no source this checker recognises | **WARNING** | 65 balanced pairs |
+| corroboration names a source AND records a gap, balanced, unflagged | **WARNING** | 24 pairs |
+
+Corroboration **is** established when the field names a source checked for the member this pair
+concerns, and **stays** established when the same field also records what could not be checked.
+Whether a sentence amounts to "nothing was available" is a reading of free text no checker can
+settle — B's own pattern missed x12/doc_72897 e2/p2 (*"nothing in the packet fixes which label is
+the 2-pyridyl and which the 3-pyridyl"*), a genuine nothing-available — so the judgement half warns.
+**Measured after the correction: rule 8c raises 0 errors and 82 warnings across the 120 submissions,
+and doc_53924 is clean.** A test asserts the zero, and a mutation that restores the
+candour-as-absence reading turns it red.
+
+**Two false positives of mine in two rounds, both on hard errors, both found by running the rule
+over the corpus rather than reasoning about it.** First the name-a-location corroboration test
+(73 of 472 real pairs rejected), then candour-as-absence (31 records, 24 of them the candid class).
+Both were written in the same week as the paragraph arguing that a hard error firing on a correct
+record is the failure mode this patch exists to prevent. **The lesson is procedural: a new rule's
+blast radius over the real corpus must be measured BEFORE it is given a severity, not after** — and
+every new rule of mine now carries a corpus-footprint test.
+
+### Severity ruling, final
+
+The lead reverted my three unit downgrades and the reasoning is recorded in the third entry above.
+Adding one correction the lead supplied: **the 94.6%-correct `units` figure is a measurement of THIS
+cohort**, written by extractors who could ask us questions. It is not a prediction about paid
+contractors working from a document alone, and I had been using it as one.
+
+The lead also ruled that **rule 1's install-phrasing heuristic stays as it is** — pre-existing,
+validated in v9.3, and changing it is a reasoning-hierarchy change the user placed out of scope.
+**Recorded as an accepted limitation: a natural-language heuristic that raises a hard error,
+knowingly retained.**
+
+### Pass rate, final, with its cause attached
+
+**43/120 = 35.8% on hard errors; 64/120 = 53.3% once the new required field `change_quote_kind` is
+excluded; 9/120 clean of warnings as well.** Baseline 92/120 = 76.7%.
+
+**This is NOT comparable with 76.7% and is NOT a regression.** The 76.7% is a first-attempt rate
+whose attempts were not kept, and it cannot be re-measured — all 120 FINAL submissions pass the
+frozen v9.3 checker with zero errors. The drop is new required fields applied to a corpus written
+before they existed: 944 `change_quote_kind` plus 1,064 unit-convention errors are 85% of the total.
+**This sentence travels with the number, in the same breath, every time it is quoted.**
+
+Regression at close: **53 tests, 29 injected reverts each proven to turn its own test red, repo
+suite 472 passed with 2 failures in workstream B's in-flight `test_v9_3_1_outcomes.py`,
+`experiments/covalentformer/v9_3/` untouched.**
+
+### 2026-12-20 (fifth entry) — the confirmation EVALUATION PLAN, and criterion 4's arithmetic
+
+**Specification only. Nothing dispatched; the gate still fails closed on 60/60 absent packets.**
+Artefacts: `data/v9_3_1_confirm/EVALUATION_CRITERIA.md` sections 10–15 (amendments),
+`data/v9_3_1_confirm/CONFIRMATION_PROTOCOL.md` (new), gate assertions A13.1–A13.9 and
+`--write-docs` in `experiments/covalentformer/v9_3_1/prepare_confirmation.py`. Both documents are
+GENERATED; A13.1/A13.2 fail on drift.
+
+**CRITERION 4 HAD AN 88.9% FALSE-ALARM RATE AND IS CORRECTED BEFORE ANY DATA EXISTS.** The rule as
+pre-registered — a class fails when its count exceeds its 200-pair Wilson upper bound — was applied
+independently to **12** classes at the **20** audited fresh records section 7 specified. Computed
+exactly (one-sided binomial at each class's bound, reference rates from section 4): P(at least one
+class false-alarms under the null) = **88.9% at n=20**, 70.4% at 40, 57.1% at 60, 40.7% at 80,
+25.0% at 120. Per-class FPRs run 8.8%–30.2% (`attribution = incorrect` trips on ≥2/20 with
+probability 30.2%). **This is the fourth hard-error-on-a-correct-record of the week, at the
+criteria level instead of the checker level** — and it would have made the confirmation unpassable
+for the wrong reason. Replaced by 4a (Bonferroni-exact per-class trigger, α_family 0.05/12,
+**requires ≥60 audited records, family-wise FPR 3.0%**), 4b (zero tolerance on five mechanism
+classes — one instance refutes a mechanism claim), 4c (descriptive). **Honest power, stated in the
+document: 4a detects a 3x regression on the four commonest classes at 54–86% and a 2x regression at
+12–28%. It cannot detect a doubling.** The binding constraint is the AUDIT SAMPLE, not the paper
+count: 25 fresh papers will yield ~700 pairs, so 60–120 audited records cost auditor time only.
+Consequent scope change: audited fresh 20 → ≥60, audited affected unchanged at ≥20 (criterion 2 is
+a census of instances, not a rate estimate), duplicate audit records 4 → 8.
+
+**CRITERION 2 NOW CARRIES ITS BOUND.** One-sided 95% upper bound on residual persistence given that
+every instance clears: C01 (15 instances) 18.1%, C05 (10) 25.9%, C17 (9) 28.3%, C16 (8) 31.2%,
+C07/C08/C11 (7) 34.8%, C03/C15 (6) 39.3%, C12 (5) 45.1%, C09 (3) 63.2%,
+**C02/C04/C10/C13/C14 (2) 77.6%**, C06 (1) 95.0%. **A class cleared on two instances bounds its
+residual rate only below 78%**, which is the quantitative reason section 2 forbids reporting these
+verdicts as percentages.
+
+**THE REGRESSION CONTROLS, MEASURED RATHER THAN ASSERTED** (v9.3 120-submission run,
+`data/v9_3_run/workspaces/*/out/*.json`, 3,461 pairs / 5,822 outcomes):
+  * **193 of the run's 472 ordered pairs (40.9%) sit on 20 of the affected 25.** Rule 8c's blast
+    radius is genuinely exercised by this cohort. doc_57816 **e14** carries **2** ordered pairs with
+    the balanced-and-twice-corroborated text that draft 1 of 8c rejected.
+  * **30 of the 31 outcome-level `quote` fields corpus-wide, and 26 of the 27 on rows where the
+    numbers do not decide the sign, sit on the affected 25 — but 25 of those 26 are on ONE paper,
+    doc_13917.** The hedge false-positive class (`classify_hedge` → `direction_without_evidence`)
+    is therefore pre-registered **`single-paper, not generalisable`**, the same disclosure C06
+    carries. doc_13917 is also a C02 and C05 paper.
+  * **doc_76255/e3/p7 is simultaneously a fault instance and a control** — it carries the audited
+    `attribution = incorrect` row that puts C10 in the cohort AND the correctly-declared order
+    reversal that is the C11/direction control. Binding consequence, now registered: **criterion 2
+    verdicts are per (record, AXIS), never per record**, or clearing one would look like clearing
+    the other.
+  * `doc_53924 e1/p0` (candour counter-example) and `doc_129713` (printed order refuted by the
+    structures) are **not in the cohort** and are declared replay-only / disclosed-gap, not counted
+    as tested. C11 is tested on seven papers and on none of them is the correct answer the
+    counter-intuitive one.
+
+**THE INTENDED FALLS ARE NOW BOUNDED BY A COUNT.** Section 3 named the falls that are not
+regressions but set no ceiling, so any fall could have been excused by them. Ceilings fixed: fewer
+asserted directions ≤ the per-paper count of v9.3 rows that asserted a direction with no value;
+null-edit removal ≤ 13 pairs on 5 papers; wrong-parent removal = doc_17246 only. **A fall beyond its
+ceiling is a regression even when it is the same KIND of fall.**
+
+**A DENOMINATOR RECONCILIATION, found while writing the usability section.** The headline broad
+joint-usable figure of **53.35% is not regenerated by any committed script**: `metrics_from_table.py`
+prints the same numerator over the 198-adjudicable denominator (1611.7/2973.1 = 54.2%) and over the
+retained-only denominator (53.7%). 53.35% is **1611.7 / 3021.0**, the all-200 denominator that
+Tier 1 (1235.1/3021.0 = 40.88%) and Tier 2 (845.1/3021.0 = 27.97%) use. Quoting the broad figure on
+one denominator beside the tiers on another makes the three non-comparable — Amendment 5 exactly.
+Canonical form registered: **broad = 1611.7/3021.0 = 53.35%, raw 115/200.**
+
+**USABILITY CANNOT GATE AT THIS COHORT SIZE, AND THE DOCUMENT SAYS SO.** Tier-2 pairs/paper
+half-width scales as 1/√(papers): **±57% of the point estimate at 25 fresh papers**, ±52% at 30,
+±40% at 50, ±28% at 100. A 25-paper arm cannot resolve a change smaller than ~±50%. Registered as a
+gross-loss floor only (fresh Tier 2 < 3.01 or Tier 1 < 6.93 → FAIL, each the baseline's own lower
+95% bound); everything else descriptive with intervals. **Reasoning DIVERSITY is separated from
+coverage** — level-profile TV distance, mean populated levels per pair (v9.3 reference 1.841, the
+one diversity measure that gates), distinct decision_type/intent_class/basis counts, and the
+pair-specific-vs-series ratio (v7: 77.4% series vs 11.0% pair-specific), which is reported and
+deliberately gates nothing.
+
+**A NEW PRECONDITION THAT COSTS NOTHING: P1, the replay triage** (gate A13.8, fails closed). Run
+the frozen v9.3.1 checker over every v9.3 submission for the affected 25 and the named controls and
+triage every hard error on a record adjudicated clean, excluding the two declared new-field classes
+(944 `change_quote_kind` + 1,064 unit-convention = 85% of the total). **All three known false
+positives were found exactly this way**, it needs no extraction, no GPU and no papers, and a
+non-empty result changes what should be dispatched — so it is a precondition, not an analysis step.
+
+**ARE 50 PAPERS NECESSARY — answered with the arithmetic.** Exhaustive search over the coverage
+matrix: the **minimum cover giving ≥2 papers per primary class C01–C12 (C06 once) is 10 papers**;
+all 17 classes at ≥2 is **13**. So the affected 25 is ~2x the minimum cover, and the extra 12 buy no
+new class — they buy instance count, which is the only thing that turns "it cleared" into a bound
+(cutting to 13 would put C01 at 5 instances, loosening 18.1% → 45.1%). **Recommendation: run all 50,
+change the audit rather than the cohort.** The fresh arm is kept not for criterion 4's power — the
+audit sample is the binding constraint there — but because it is the only un-enriched base rate, the
+only arm unconfounded with prior reading, the only place the Tier-2 continuity number means
+anything, and the only place 4b can fire honestly. A cheaper variant is on the record and not
+recommended: **18 affected + 25 fresh = 43**, saving ~14% and loosening C01's bound to ~30%; the
+fresh arm must not be cut.
+
+**Three fixes cannot be validated against any existing artefact, and this is why the run exists:**
+the render fix changes what the extractor SEES (no replay can show it); the new required fields have
+**no value in any existing record**; and the 76.7% first-attempt baseline cannot be re-measured
+(attempts were not kept, all 120 finals pass the frozen checker, and at 60 readings the interval is
+±10.7pp against a 7.5pp effect — registered DESCRIPTIVE, with "zero first-attempt failures
+attributable to the four verified defects" as the one decidable result).
+
+**Production thresholds fixed before the data**, with a fourth verdict pre-registered because it is
+the likeliest real outcome: **PARTIAL** — the render step clears C01/C02 and through them C04/C05 as
+ONE mechanism while a secondary class persists → GO for the 100-paper pilot with that class named
+as an open defect, provided no control changed and 4b is clean. NO-GO includes **≥2 new
+false-positive classes** (the pattern, not the instance: three in one week). "Approval" never means
+external extraction; the standing constraint is untouched.
+
+Regression at close: **19/19 in `tests/test_v9_3_1_confirmation.py`** (the fail-closed test now also
+requires A13.8 to fire while `REPLAY_TRIAGE.json` is absent, and the 8 evaluation-layer assertions to
+be green), **136 passed** across the three v9.3.1 suites, gate **39/49 with A11.2 DISPATCH GATE still
+FAILING CLOSED**, `experiments/covalentformer/v9_3/` untouched, and no fresh-holdout paper opened.
+
+---
+
+## 2026-12-20 — External package: the shippable set is now BUILT, and three files that were marked *ship* could not be
+
+**Motivation.** `QUALIFICATION_ANSWER_KEY.INTERNAL.md` sat in the same directory as the
+candidate-facing materials. The README said "NO — never, under any circumstances" and the key is
+marked DO-NOT-DISTRIBUTE in its title and first line, but that is a convention: `cp -r external/ ...`
+or a zip of the directory shipped it, and by our own rule a candidate who has seen the key must be
+re-qualified on a fresh item set — so one shell command voided the round. The same applied to
+`PRODUCTION_ESTIMATE.md` (internal cost and blocker analysis).
+
+**Method.** Internal-only files moved to `external/internal/`; the candidate bundle is now assembled
+by `external/make_candidate_bundle.py` into `data/v9_3_1_external/candidate_bundle/` from an explicit
+list, and the build **refuses to write** — naming the offender and deleting its staging directory —
+unless ten assertions hold: closed set; withheld artefacts absent **by hash** and **by distinctive
+content line**; no grading secret (answer key, adjudication, quarantine prediction, prior submission,
+verdict file, absolute local path, agent name); **no verdict row** (an internal record coordinate
+attributed to a reader on one line); no internal reference in any candidate-facing document; an
+extension allowlist; a non-stale rules edition; nothing per-run in the bundle; and **no paper of the
+fresh confirmation cohort cited by id or DOI**. Proven by `test_candidate_bundle_guard.py`, which
+plants eight pieces of contraband in the staging area and asserts for each that the build exits
+non-zero, names the offender, leaves the previous bundle untouched and writes nothing.
+
+**Results — three files marked *ship to candidates* could not be shipped, and the convention had not
+noticed any of them.**
+
+1. **`page_render.py` embeds fifteen auditor verdicts** on named internal records
+   (`('doc_121876/e2/p0', 'doc_121876', ['1'], 'a09')` and fourteen more). It is excluded; the
+   verdict-row clause refuses it even if someone adds it to the shippable list, which the guard test
+   asserts against the real module. Candidates do not need it — rendering is now described
+   tool-agnostically (any viewer, 170–400 dpi), and the instruction *"the tooling is supplied with
+   your packet"*, which is what made shipping it look obligatory, is gone.
+2. **`VERSION_MANIFEST.md` and `make_version_manifest.py`** both name the answer key and enumerate the
+   whole repository layout. Shipping either told a contractor the key exists and where. Both are now
+   internal; the external team gets the bundle's own `BUNDLE_MANIFEST.json` + `verify_bundle.py`
+   instead — the same hash-identity guarantee with none of our paths in it.
+3. A mutation test (disabling the hash and content checks) confirmed the guard test is not vacuous:
+   an **excerpt** of the answer key — different bytes, different filename — shipped with those two
+   checks off and was caught only by the content fingerprints.
+
+**Correction to a claim this log and the instructions both carried.** *"Every confirmed wrong
+direction sat downstream of a table the text layer could not reach"* is **not** what was measured:
+`wrong_direction_validation.json` reports **13 of 15 flagged, 2 not**. The instructions and
+`PRODUCTION_ESTIMATE.md` §2 now say 13 of 15 (87%) and name the two exceptions; the superseded
+wording is recorded here rather than deleted. The surrounding table-loss figures are restated as
+measured rather than estimated: **107 of 408 announced tables lost across 45 of 100 papers (71 raster,
+36 vector)**, at **~304 ms/paper** (227.9 ms detect + 75.8 ms render), i.e. **~15 min CPU and ~1.4 GB
+for 3,000 papers**. That machine cost is explicitly separated from `f_render`, the **human** reading
+time, which remains unmeasured.
+
+**Accepted limitation, stated rather than fixed.** `check_my_submission.py` and `outcome_semantics.py`
+ship **byte-for-byte** — we grade with those bytes and an extractor disputing a rejection must be able
+to show which bytes they ran. Their comments and docstrings carry **41 internal paper ids, 28 record
+coordinates, 6 reader ids, 5 finding ids, 6 version numbers, 4 repository paths and 3 workstream
+names**. They are exempt from the internal-reference clause **by name**, with the reason recorded, and
+the build counts every reference into `CANDIDATE_BUNDLE.provenance.json`, so the exemption is measured
+rather than assumed. Removing them cleanly is possible — comment stripping is provably
+behaviour-preserving (the AST is unchanged; verified) — but it needs a second generator plus a handful
+of docstring and runtime-message substitutions, and it moves the identity story from *same bytes* to
+*same parse tree*. Not taken; it is a decision for the pilot review, not an oversight.
+
+**Package completeness, against the production list.** Added: the checker's exact invocation, what a
+pass looks like, the exit codes, and that warnings do not gate (instructions §8); what to deliver, the
+per-paper metadata fields, acceptance/return/withdrawal/set-aside outcomes and **one correction round
+by default** (§9, §10); rendering before declaring a value, a stereocentre or a unit unavailable (§5,
+§6b); and a 3,000-paper workload table and ranked operational risks (`PRODUCTION_ESTIMATE.md` §3.1,
+§3.2) built only from measured per-paper quantities, with 0.92 h/paper labelled **task size, not human
+hours**, and 23.3% and 4.0 questions/paper labelled **floors**. No dataset-quality or yield projection
+was added; §0's prohibition stands.
+
+**Qualification provenance, now mechanical.** All 13 DOIs cited by the exercise resolve to papers in
+the audited development corpus; **0 of the 25 fresh-cohort papers appear anywhere in the bundle**, by
+id or DOI, asserted on every build. The cohort file was read for its identifier list only.
+
+**Artifacts.** `experiments/covalentformer/v9_3_1/external/make_candidate_bundle.py`,
+`.../test_candidate_bundle_guard.py`, `.../internal/`,
+`data/v9_3_1_external/candidate_bundle/`, `data/v9_3_1_external/CANDIDATE_BUNDLE.provenance.json`.
+Bundle roll-up `5a975d62…`, rules edition `ec326993…` (not stale, source `cc427a0a…`), enum block
+`3232026c…`, checker `f2e8a742…`. Determinism test 3/3, guard test 8 plants all refused.
+**No external extraction is authorised and none was initiated; no fresh-holdout paper was opened.**

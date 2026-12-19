@@ -6,8 +6,15 @@
 **Scope:** the final interaction between `outcome_semantics.py` (OSEM) and `check_my_submission.py`
 — the ERROR/WARNING boundary on the direction, units and values axes.
 **Method:** every rule was *run over the real corpus*, never reasoned about. Every number here is
-recomputed by `tests/test_v9_3_1_numerical_review.py` (20/20 green at the time of writing), so no
-figure in this document has to be trusted.
+recomputed by `tests/test_v9_3_1_numerical_review.py` (20/20 green), so no figure in this document
+has to be trusted.
+
+**Pinned at commit `0a785c1`**, which includes wsB's `6c9641f` ("classify_hedge widened 21/27 →
+26/27; a ligature was hiding a known fault"). The file moved under this review: a first pass
+measured `goal_interpretation_as_direction` at 19 and `direction_basis_missing` at 1,119; after
+`6c9641f`'s ligature folding the figures are 21 and 1,117. **Both of the two rows that moved from
+warning to hard error are triggered by the extractor's own `note`, not by anything an author wrote**
+— see Major M6. Re-measure before quoting any figure here against a later commit.
 
 **Nothing was extracted, dispatched or read from the 25 fresh holdout papers.** No agents, no GPU,
 no external cost. Work used the 120 existing submissions, the OSEM/checker/contract sources, the
@@ -240,8 +247,17 @@ usefulness collapsed 25→3, by deleting substance.
 
 > Fix shape: restrict `GOAL_INTERPRETATION`'s trigger to `direction_quote` and `quote` — what the
 > *authors* wrote — and never to `note`. A judgement about the author's language must not be made
-> from the annotator's language. (Separately: the regex currently matches across the seam of the
-> joined string, which is how 2 of the 21 fire on no single field.)
+> from the annotator's language.
+>
+> **Corroborating evidence from wsB's own change, observed live during this review.** Commit
+> `6c9641f` added ligature folding to `classify_hedge`, which moved this code from 19 firings to
+> 21. **Both newly-caught rows** (`doc_97455/e3/p0` and `/p1`, "provided no signiﬁcant increase in
+> binding to STAT6") are triggered *only* by the extractor's `note`, which quotes the author's
+> hedge in order to explain the judgement and then says why Table 3's rows were unreadable. Both
+> clear completely if the note is blanked. A tightening meant to catch a known fault instead added
+> two hard errors to the most candid records in the class — the exact pattern of today's third
+> defect. The fix does catch the fault; the `note` channel is what turns it into a punishment for
+> explaining.
 
 ---
 
@@ -270,8 +286,8 @@ direction-axis hard errors clear on nulled values + blanked note/quote, directio
 
 **M1. `endpoint_names_no_measured_quantity` ignores the `units` field that names the metric.**
 238 outcomes / 215 submission-pairs / 212 paper-pairs / 27 papers. **72 (30.3%)** sit on records
-whose `units` field names the metric outright — `nM (IC50)`, `pIC50`, `% TGI`, `% F` — and 54 of
-those carry *both* values. `endpoint_scale()` reads `units` for exactly this reason ("several
+whose `units` field names the metric outright — `nM (IC50)`, `pIC50`, `% TGI`, `% F` — and **52 of
+those carry *both* values**. `endpoint_scale()` reads `units` for exactly this reason ("several
 records name the scale only in the unit"); `endpoint_names_measured_quantity()` does not.
 CONTRACT.md's own exemption (*"an endpoint that is genuinely categorical says so in its own name —
 `% inhibition` … and those are exempt"*) is **unreachable when the % lives in `units`**:
@@ -327,6 +343,14 @@ cannot answer the question it was reserved for.
 *Fix: an `observed_direction` distribution (and a `not_determined` rate per paper) in
 `score_all.py`'s outcome block, beside `n_outcomes_unit_suspect`. One counter, before the
 confirmation cohort runs.*
+
+**M6. The extractor's own `note` decides the severity of a direction finding.** `_evidence_text`
+feeds `direction_quote` + `quote` + **`note`** to `GOAL_INTERPRETATION`; `note` is the annotator's
+prose, not the author's. **17 of the 21 slice-A firings (81%) are cleared by blanking the note
+alone**, `observed_direction` untouched, and the row lands on a warning. An extractor who explains
+their judgement is rejected; one who leaves the note blank is not. Full argument and the live
+corroboration from wsB's `6c9641f` in §Q4.
+*Fix: restrict the trigger to `direction_quote` and `quote`.*
 
 ### MINOR
 
