@@ -1255,6 +1255,7 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D22 | sub-tables restarting at 1; en dash as "e" (`121e123` vs label `121e`) | **wrong** molecule, not missing | needs table structure; no safe auto-repair | 0.4% of stems is a floor | **open** |
 | D23 | multi-article packets undetectable (3 methods tried) | adjacent article's text enters the packet | — | doc_7913 rank 1/97, doc_8441 rank 91/97 | **open** |
 | D24 | rule 8 fired on stated numeric design targets | 13 warnings in one paper; 39/39 pairs in another | rule 8b; warning made conditional | — | **fixed** |
+| D34 | **rule 10b makes reason-free pairs OPTIONAL ("may")** | two readers who agree on all the chemistry can still differ by many pairs | candidate explanation for the 37.5% pair Jaccard; unresolved, contract frozen | 1 extractor, 2 of its own papers | **open (contract design)** |
 | D33 | **label coverage, not reasoning, was the binding constraint** on doc_111463 | the two places the review states an aim or a parent outright are exactly where `compound_labels` has no entry | unresolved; tension with the E19 parent-bias test (n=44, refuted) | 1 paper, ~11 named series absent | **open (candidate systematic)** |
 | D32 | zero-episode papers have **nowhere to put `ambiguous`** | rule 4d is episode-level; a paper-level "zero vs one episode" call cannot be recorded | extractor put it at top level as a workaround; schema gap, frozen | 3 papers, 2 extractors | **open (schema gap)** |
 | D31 | `compound_labels` filled with **supplementary-table placeholders** | 220 of 249 labels are `Table S1, RnnnC2`, pointing at a table absent from the packet | none; the labels are unusable and inflate `n_compound_labels` | doc_110669 | **open** |
@@ -1264,6 +1265,41 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D27 | `table_ref` parsed EVERY number as a table number | "Table 6, rows for 85 and 93 (entry 9)" scoped to tables 6/85/93/9 -- silently permissive | parse only numbers following "table"; fix prepared in `check_my_submission.next.py`, NOT applied live | 5 cases incl. roman + ranges | **fix ready, deliberately not applied mid-run** |
 | D26 | **the paper itself misnumbers its own compounds** | prose and table disagree; trusting prose yields *wrong* pairs | cross-check against the table (rule 4b) — this worked | doc_117574, 1 confirmed case | **open (source defect, not ours)** |
 | D25 | rules 1 vs 3b; series parents; joint parents | real decisions become unexplained comparisons | recorded, not resolved (schema frozen) | 3 independent extractor reports | **open** |
+
+### D34 — the pair-selection disagreement may be a contract defect, not a reader defect
+
+Surfaced by extractor r09, which asked whether the round wanted reason-free SAR comparisons
+captured, having treated two of its own papers differently: it recorded Indomethacin->26a and
+Naproxen->37a reason-free in doc_125558, and declined four directed comparisons in doc_125559.
+
+**Both choices are contract-compliant.** Rule 10b lists "a molecular comparison with no stated
+design intention" among records an extractor *may* return. May, not must. The contract nowhere
+says whether to exercise that permission.
+
+The consequence is that **two readers can agree completely about the chemistry, the reasoning and
+the direction, and still differ by an arbitrary number of pairs**, purely because one exercised a
+permission the other declined. E20 measured pair Jaccard at 37.5% and that figure has been read
+throughout as readers disagreeing about which pairs are real. At least part of it is a second
+mechanism entirely, and this one is a defect in the instrument rather than in the readers: no
+amount of extractor training or recruitment quality would close it.
+
+This is testable once the duplicates land. If a large share of the non-shared pairs are
+reason-free comparisons -- `intent_pair_link: unsupported` with all reasoning levels null -- present
+in one reader's submission and simply absent from the other's, rather than contradicted by it, then
+the disagreement is optionality rather than judgement. The earlier observation that `unsupported`
+accounts for 346 of 2,770 pilot pairs (12%) bounds how much of the gap this can explain from the
+recorded side, but says nothing about pairs a reader declined to record at all, which is the
+quantity that matters and which no submission contains by construction.
+
+**No instruction was issued and no file was changed.** Resolving it mid-run by telling one extractor
+what the other 32 were not told would corrupt exactly the comparison the re-run exists to make. r09
+was asked only to make its declined comparisons identifiable in `note`, so that a second reader's
+extra pairs can be matched against them afterwards -- which converts a judgement call into a
+measurable quantity without altering the judgement.
+
+**If confirmed, the fix is a contract change for the representative-100 round**: rule 10b must say
+whether reason-free comparisons are in or out, and not leave it to the reader. That is a decision
+for the reviewer, not for extraction.
 
 ### D33 — stated reasoning that yields no pair is the largest single loss channel (MEASURED)
 
