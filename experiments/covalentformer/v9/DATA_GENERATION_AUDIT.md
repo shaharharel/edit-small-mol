@@ -3899,3 +3899,55 @@ re-run at suite runtime, so the guards stay self-checking.
 per-paper delta -- **the per-paper comparison is currently one-sided, removals only.** And the
 per-paper yield is thin: 100 pairs over 60 papers, 53 at an extreme raw value, all included and none
 screened, so the [0,0] interval means nothing moved, not that it is precise.
+
+### E61 — F3: the correction layer now reads the repaired packets, and the recovered evidence changes almost nothing
+
+Entry written by me; f3 was barred from `v9/` and asked rather than editing. **Regression check
+first, as instructed:** all six known-failure papers behave identically on both corpora and
+identically to the pre-change code (doc_21491 shared `{O:+1,H:-2}` across 36/37/38 strong; doc_13145
+`enantiomer_of_published` strong; doc_8136 two duplicate-structure groups strong; doc_16893
+case-collision strong with its 13 metal-only collisions still separated and never quarantined;
+doc_10058 review; doc_60171 clean). Recall unchanged at **6/13 labels, 11/13 endpoints, 6/7 papers**;
+`quarantine_pair` stays at 187 in every configuration. 174 tests pass.
+
+**The defect:** `--tasks` defaulted to the FROZEN v9.2 packets, so the layer had never swept the
+repaired evidence. It now defaults to `data/v9_3_packets_repaired/tasks` and every run prints and
+records the directory, a content sha256 over all packets, per-packet hashes, and whether the corpus
+is `repaired` or `frozen_or_mixed` (repaired `466873507c8a2ee2`, frozen `f41a9d500b8e85ea`).
+
+**MEASURED ANSWER TO THE QUESTION THAT MATTERED: the recovered evidence barely helps.**
+Apples-to-apples on the new code, frozen 71/16/13 -> repaired 70/17/13 (clean/review/strong).
+**Exactly one paper moves: doc_21693 clean -> review**, adding 2 pairs to the review queue. No new
+quarantine, no tier reversal. I expected the 134 -> 297 usable tables and 1,466 -> 3,588 label rows to
+matter here and they do not, because the identity sweeps were never table-limited in the first place.
+
+Channel by channel:
+- **Formula column**: 148 tables with a formula header vs 82. Wired into the existing formula channel,
+  attributed by the compound's own row, and excluded from the two-signal test so formula evidence
+  still cannot auto-quarantine. Corpus-wide it **confirms 123 labels** and raises 3 mismatches, all
+  review. Its value is confirmation, not detection.
+- **MW sweep** widened from row 0 to any row: 8 tables carry an MW header instead of 1, but **7 of the
+  8 are prose** ("molecular weight (459 g/mol)") swept into a table block. **Net new MW findings:
+  zero.** Still a one-paper channel (doc_21189).
+- **96 mined below-floor labels across 15 packets** have no structure to check, so they are consumed
+  as formula-ATTRIBUTION BLOCKERS and reported unverifiable. They withheld 5 formulas from registered
+  neighbours, all 5 correctly (doc_10058's `Anal. (C3H3NS3)` belongs to intermediate 10, not compound
+  22) -- but **with the blockers disabled the tier and flag sets are identical**: the
+  one-verdict-per-label rule and the window already neutralised all five. **A documented safeguard
+  with zero current effect, not a win** -- f3's own characterisation, and the right one.
+
+**Three of five new findings were this layer's OWN false positives, found and fixed:**
+- doc_9720 `C27H36N2OgS` / `C34H42ClNg05S` -- **O3 parsed as oganesson, N3 as Ng**. Fixed with an
+  element whitelist in `implausible()`.
+- doc_16614 `2` -- the repair splices recovered captions into `paper_text`, and a Figure 2 caption
+  landed 119 chars before compound **8**'s own `Anal. (C20H20N2O)`. Fixed: caption blocks are excluded
+  from attribution, since a caption is not a characterisation heading. **This is a defect the repair
+  introduced and only the connected pipeline could surface.**
+- doc_16418 `13b` -- formula cell disagreed with a mapped 2-chloroadenosine monophosphate, but the
+  same row's calcd 382.0319 is [M+H]+ of the MAPPED structure to 4 dp. ChEMBL is right. Fixed: a
+  tabulated HRMS mass in the row now confirms the label.
+
+Two survive as **review**, both one digit character from agreement, now carried as
+`one_digit_from_match`: doc_21693 `44` (`{C:+10}`, plainly C18 misread as C28) and `38` (`{N:+1}`),
+plus doc_14348 `1l` (`{O:-1}`). f3 could not settle 38 and 1l from the packet **and said so in the
+report rather than guessing** -- the correct outcome for a channel that must never auto-quarantine.

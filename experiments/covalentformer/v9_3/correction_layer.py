@@ -30,6 +30,32 @@ Four paper-level fault detectors (brief's (a)-(d))
   SHAPE    (b) two or more labels in one paper disagree by the SAME element-count delta.
   DUP      (c) two distinct labels in one paper map to the same canonical structure.
   MULTI    (d) one label maps to >1 molregno with different structures.
+  TABLEFO  (a) the published empirical FORMULA in a compound's own table row disagrees with the
+               mapped structure. Same channel as FORMULA, better attributed (by the row, not by
+               prose proximity), and wired to CONFIRM or to raise a REVIEW -- never to quarantine.
+
+WHICH PACKETS -- the F3 defect
+------------------------------
+--tasks defaulted to data/v9_repr100/tasks, the FROZEN v9.2 packets, while packet repair writes to
+data/v9_3_packets_repaired/tasks. Every report this layer produced before 2026-12-19 was therefore
+built from the unrepaired evidence, and said nothing about it. The default is now the repaired
+corpus and every run prints and records the directory it read with a content hash.
+
+Repaired evidence actually consumed, measured over all 100 papers (frozen -> repaired):
+  * table rows 8,195 -> 13,227; labels confirmed by their own table formula 93 -> 122
+  * table-formula mismatches 2 -> 4, all REVIEW tier, none auto-quarantined
+  * mined compound labels below ChEMBL's registration floor 0 -> 96 over 15 packets. These have no
+    structure to check against, so they are consumed as formula-ATTRIBUTION BLOCKERS and reported
+    as unverifiable; corpus-wide they withheld 5 formulas from a registered neighbour -- all 5
+    correctly (doc_10058's "Anal. (C3H3NS3)" is intermediate 10's, not compound 22's), but
+    MEASURED WITH THE BLOCKERS DISABLED the tier and flag sets are identical: the existing
+    one-verdict-per-label rule and the 1,600-char window already neutralised all five. The
+    mechanism is a documented safeguard with zero effect on this corpus, not a win.
+  * MW column: widening the header search from row 0 to any row found 8 tables with an MW header
+    instead of 1, but 7 of the 8 are PROSE that mentions a molecular weight. Net new MW findings
+    over the whole corpus: ZERO. The MW channel remains a one-paper channel (doc_21189).
+  * Net effect on decisions: ONE paper moves, doc_21693 clean -> review. No paper changed tier in
+    the other direction and no quarantine scope changed.
 
 Null-edit detection DECLARES ITS NORMALISATION
 ----------------------------------------------
@@ -62,6 +88,8 @@ from __future__ import annotations
 
 import argparse
 import collections
+import glob
+import hashlib
 import json
 import os
 import re
@@ -76,7 +104,42 @@ from rdkit.Chem.MolStandardize import rdMolStandardize
 
 RDLogger.DisableLog("rdApp.*")
 
-LAYER_VERSION = "v9.3-correction-layer-1"
+LAYER_VERSION = "v9.3-correction-layer-2"
+
+# --------------------------------------------------------------------------------------------
+# WHICH EVIDENCE DID THIS RUN ACTUALLY READ?
+# --------------------------------------------------------------------------------------------
+# F3 (preflight): --tasks defaulted to data/v9_repr100/tasks, the FROZEN v9.2 packets, while
+# packet repair writes to data/v9_3_packets_repaired/tasks. Every report this layer had ever
+# produced was therefore built from the UNREPAIRED evidence, and nothing in the report said so.
+# The default now points at the repaired packets and the run states, and records, which directory
+# it consumed together with a content hash, so a reader can tell the two corpora apart.
+
+def packet_provenance(tasks_dir: str) -> dict:
+    """Identify the packet corpus by content, not by path: paths get repointed, hashes do not."""
+    files = sorted(glob.glob(os.path.join(tasks_dir, "*.json")))
+    h = hashlib.sha256()
+    per, repaired = {}, 0
+    for f in files:
+        with open(f, "rb") as fh:
+            b = fh.read()
+        d = hashlib.sha256(b).hexdigest()
+        per[os.path.basename(f)[:-5]] = d[:16]
+        h.update(os.path.basename(f).encode())
+        h.update(d.encode())
+        if b'"repair"' in b:
+            repaired += 1
+    return {
+        "tasks_dir": tasks_dir,
+        "tasks_dir_abs": os.path.abspath(tasks_dir),
+        "n_packets": len(files),
+        "n_packets_carrying_a_repair_block": repaired,
+        "corpus": ("repaired" if repaired == len(files) and files else
+                   "frozen_or_mixed" if files else "empty"),
+        "content_sha256": h.hexdigest(),
+        "per_packet_sha256_16": per,
+    }
+
 
 # --------------------------------------------------------------------------------------------
 # structure helpers
@@ -244,9 +307,43 @@ def formula_readings(token: str) -> List[str]:
     return sorted(out)
 
 
+# Elements a medicinal-chemistry paper's empirical formula can actually contain. Anything else in
+# a parsed formula came out of the text layer, not out of the compound: the recovered table columns
+# produce "C27H36N2OgS" (O3 read as Og -- oganesson) and "C34H42ClNg05S" (N3 as Ng), and both were
+# reported as element-count disagreements until this set was applied.
+PLAUSIBLE_ELEMENTS = {
+    "C", "H", "N", "O", "S", "P", "F", "Cl", "Br", "I", "B", "Si", "Se", "As", "Te",
+    "Li", "Na", "K", "Rb", "Cs", "Mg", "Ca", "Sr", "Ba", "Al", "Zn", "Fe", "Cu", "Mn", "Co",
+    "Ni", "Cr", "Mo", "Ru", "Rh", "Pd", "Ag", "Cd", "Sn", "Sb", "Pt", "Au", "Hg", "Pb", "Bi",
+    "Gd", "Eu", "Tc", "Re", "Ir", "Ti", "V", "W", "Y", "Zr", "La", "Lu", "Yb", "D",
+}
+
+
 def implausible(counts: collections.Counter) -> bool:
-    """A parsed count of 502 nitrogens is a misread, not a molecule."""
-    return any(v > 200 for v in counts.values()) or counts.get("C", 0) == 0
+    """A parsed count of 502 nitrogens is a misread, not a molecule. So is an oganesson."""
+    if any(v > 200 for v in counts.values()) or counts.get("C", 0) == 0:
+        return True
+    return any(e not in PLAUSIBLE_ELEMENTS for e in counts)
+
+
+def one_digit_from_match(token: str, mapped: collections.Counter) -> bool:
+    """Would changing a SINGLE digit character of the printed token make it agree?
+
+    Informational only -- it changes no verdict. The scanned formula columns confuse single digits
+    constantly ("C28H10F4N2O2S" for C18..., "O10" for O11), so a reviewer needs to know which
+    disagreements rest on one character before spending time on them.
+    """
+    for i, ch in enumerate(token or ""):
+        if not ch.isdigit():
+            continue
+        for d in "0123456789":
+            if d == ch:
+                continue
+            alt = token[:i] + d + token[i + 1:]
+            c = parse_formula(alt)
+            if c and not implausible(c) and c == mapped:
+                return True
+    return False
 
 
 REFS_HEAD = re.compile(r"\n\s*(?:References?(?:\s+and\s+Notes?)?|Bibliography|Literature\s+Cited)"
@@ -264,6 +361,24 @@ def strip_references(text: str) -> str:
             cut = m.start()
             break
     return text[:cut] if cut else text
+
+
+# A table or figure CAPTION names compounds in exactly the parenthesised form a characterisation
+# heading uses -- "...of mazindol (1) or homomazindol (2)." -- and packet repair splices recovered
+# captions and table blocks INTO paper_text. In doc_16614 a spliced Figure 2 caption landed 119
+# characters before compound 8's "Anal. (C20H20N2O)", so the formula was attributed to compound 2
+# and reported as a disagreement. A caption is not a heading: its mentions, and any formula inside
+# it, are excluded from attribution.
+CAPTION_BLOCK = re.compile(
+    r"(?m)^[ \t]*(?:Table|Figure|Scheme|Chart)\s+[0-9IVX]+[A-Za-z]?\.?[\s\S]{0,1500}?(?:\n[ \t]*\n|\Z)")
+
+
+def caption_spans(text: str) -> List[Tuple[int, int]]:
+    return [(m.start(), m.end()) for m in CAPTION_BLOCK.finditer(text or "")]
+
+
+def in_spans(pos: int, spans: List[Tuple[int, int]]) -> bool:
+    return any(a <= pos < b for a, b in spans)
 
 
 def mention_forms(label) -> List[str]:
@@ -347,7 +462,8 @@ def classify_formula_delta(stated: collections.Counter, mapped: collections.Coun
 
 
 def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
-                  window: int = 1600) -> List[dict]:
+                  window: int = 1600, blockers: Optional[List[str]] = None,
+                  stats: Optional[dict] = None) -> List[dict]:
     """Attribute each stated formula to the nearest PRECEDING mention of a label we mapped.
 
     PRECISION RULES, learned the hard way on doc_21491 and doc_13760, where the first version
@@ -359,12 +475,34 @@ def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
       * TRUNCATION GUARD. The PDF text layer yields fragments like "C29H27" with the heteroatoms
         shorn off. A stated formula carrying no heteroatom is discarded when the mapped structure
         has one -- it is a reading artefact, not a disagreement.
-      * A 900-character window, i.e. roughly one experimental paragraph."""
-    mentions: List[Tuple[int, str]] = []
+      * A 900-character window, i.e. roughly one experimental paragraph.
+      * BLOCKERS (added with the repaired packets). `blockers` are compounds the paper names but
+        ChEMBL never registered -- packet repair mines them out of the text as
+        compound_labels_mined with below_chembl_floor=True, 96 of them across 15 packets, mostly
+        prose-named design parents. They have no mapped structure, so they cannot be checked; but
+        their characterisation paragraphs state formulas, and before the repair those formulas were
+        attributed to whichever KEY label happened to precede them. That is exactly the shape of
+        this layer's largest false-positive class (doc_9709: "Anal. (C6H7C1-N20)" belongs to a
+        chloropyrimidine intermediate in the same paragraph, not to compound 17). A formula whose
+        nearest preceding parenthesised mention is a blocker is therefore attributed to NOBODY
+        rather than to the key label behind it."""
+    block = {str(b).strip() for b in (blockers or [])} - set(mapped_by_label)
+    caps = caption_spans(text)
+    mentions: List[Tuple[int, str, bool]] = []
     for lab in mapped_by_label:
         for off in label_mention_offsets(text, lab):
-            mentions.append((off, lab))
+            if not in_spans(off, caps):
+                mentions.append((off, lab, False))
+    for lab in block:
+        for off in label_mention_offsets(text, lab):
+            if not in_spans(off, caps):
+                mentions.append((off, lab, True))
     mentions.sort()
+    if stats is not None:
+        stats.setdefault("blocker_labels", sorted(block))
+        stats.setdefault("blocker_mentions", sum(1 for m in mentions if m[2]))
+        stats.setdefault("formulas_withheld_from_a_key_label_by_a_blocker", 0)
+        stats.setdefault("withheld_detail", [])
     if not mentions:
         return []
     offs = [m[0] for m in mentions]
@@ -373,11 +511,28 @@ def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
     findings = []
     for m in FORMULA_CUE.finditer(text):
         pos = m.start()
+        if in_spans(pos, caps):
+            continue
         i = bisect.bisect_right(offs, pos) - 1
         if i < 0:
             continue
-        off, lab = mentions[i]
+        off, lab, is_blocker = mentions[i]
         if pos - off > window:
+            continue
+        if is_blocker:
+            # the nearest compound heading before this formula is a compound ChEMBL does not hold
+            if stats is not None:
+                stats["formulas_withheld_from_a_key_label_by_a_blocker"] += 1
+                if len(stats["withheld_detail"]) < 20:
+                    j = i - 1
+                    while j >= 0 and mentions[j][2]:
+                        j -= 1
+                    stats["withheld_detail"].append({
+                        "unregistered_label": lab,
+                        "stated_formula": m.group(1),
+                        "would_have_been_attributed_to": mentions[j][1] if j >= 0 else None,
+                        "quote": re.sub(r"\s+", " ", text[max(0, pos - 90):pos + 60]),
+                    })
             continue
         mapped = mapped_by_label[lab]
         # try every PDF re-reading of the token; the most favourable verdict wins, because a
@@ -402,6 +557,7 @@ def sweep_formula(text: str, mapped_by_label: Dict[str, collections.Counter],
             "label": lab,
             "stated": token,
             "stated_raw": m.group(1),
+            "one_digit_from_match": (verdict == "mismatch" and one_digit_from_match(token, mapped)),
             "mapped_formula": "".join("%s%s" % (e, mapped[e] if mapped[e] > 1 else "")
                                       for e in sorted(mapped)),
             "verdict": verdict,
@@ -432,22 +588,43 @@ NUMBER = re.compile(r"(?<![\w.])(\d{2,4}(?:\.\d+)?)(?![\w.]*[×x]\s*10)")
 
 
 def sweep_mw(tables, mapped_mw: Dict[str, float], tol: float = 1.6) -> List[dict]:
+    """The MW header is looked for in EVERY row, not only row 0.
+
+    Measured on the repaired corpus: 8 tables carry an MW header somewhere, 1 of them in row 0 --
+    which is why this sweep fired on a single paper. Widening it is cheap, but 7 of those 8 headers
+    are PROSE that happens to say "molecular weight (459 g/mol)" or "MW = 452.52", swept into a
+    table block by the reconstruction, so a header found below row 0 is only honoured when its own
+    cell can be resolved to a COLUMN (exactly one cell of a multi-cell row names the MW). Row 0
+    keeps the original whole-row behaviour so the one paper this sweep already catches, doc_21189,
+    cannot regress."""
     findings = []
     for tb in tables or []:
         rows = tb.get("rows") or []
         if not rows:
             continue
-        head = " ".join(str(c) for c in rows[0] if c)
-        if not MW_HEADER.search(head):
+        hdr = None
+        for i, r in enumerate(rows):
+            if MW_HEADER.search(" ".join(str(c) for c in r if c)):
+                hdr = i
+                break
+        if hdr is None:
             continue
-        for row in rows[1:]:
+        header = rows[hdr]
+        named = [i for i, c in enumerate(header) if MW_HEADER.search(str(c or ""))]
+        nonempty = [c for c in header if str(c or "").strip()]
+        col = named[0] if (len(named) == 1 and len(nonempty) > 1) else None
+        if hdr > 0 and col is None:
+            continue                      # prose that mentions a molecular weight, not a column
+        mode = "column_resolved" if col is not None else "row_scan"
+        for row in rows[hdr + 1:]:
             cell = " ".join(str(c) for c in row if c).strip()
             if not cell:
                 continue
             first = cell.split()[0].strip(",;")
             if first not in mapped_mw:
                 continue
-            nums = [float(n) for n in NUMBER.findall(cell)]
+            scan = str(row[col] or "") if (col is not None and col < len(row)) else cell
+            nums = [float(n) for n in NUMBER.findall(scan)]
             plausible = [n for n in nums if 150.0 <= n <= 2500.0]
             if not plausible:
                 continue
@@ -458,6 +635,8 @@ def sweep_mw(tables, mapped_mw: Dict[str, float], tol: float = 1.6) -> List[dict
             findings.append({
                 "label": first,
                 "table": tb.get("table"),
+                "header_row_index": hdr,
+                "attribution": mode,
                 "tabulated_candidates": plausible,
                 "mapped_mw": round(mw, 2),
                 "closest_delta_da": round(best - mw, 2),
@@ -465,6 +644,148 @@ def sweep_mw(tables, mapped_mw: Dict[str, float], tol: float = 1.6) -> List[dict
                 "quote": re.sub(r"\s+", " ", cell)[:160],
             })
     return findings
+
+
+# --------------------------------------------------------------------------------------------
+# (a) TABLE FORMULA COLUMN -- the same formula channel, reading the evidence the repair recovered
+# --------------------------------------------------------------------------------------------
+# Packet repair took usable tables from 134 to 297 and label-bearing rows from 1,466 to 3,588, and
+# the single most common identity-bearing column in this corpus is the published empirical formula:
+# 148 tables now carry a formula header against 82 before. A formula read out of a compound's OWN
+# TABLE ROW is attributed by the row, not by prose proximity, which removes the dominant failure
+# mode of sweep_formula. It is still the FORMULA CHANNEL (3 true / 5 false / 1 unresolved by hand),
+# so it is wired to CONFIRM and to RAISE A REVIEW, never to quarantine: see sweep_paper.
+
+FORMULA_HEADER = re.compile(r"\b(?:empirical\s+formula|formula|anal\w*)\b", re.I)
+FORMULA_TOKEN = re.compile(r"\bC\d{1,3}H\d{1,3}(?:[A-Za-z][a-z]?\d{0,3})*\b")
+
+
+MONOISOTOPIC = {
+    "C": 12.0, "H": 1.0078250319, "N": 14.0030740052, "O": 15.9949146221, "S": 31.97207069,
+    "P": 30.97376151, "F": 18.9984032, "Cl": 34.96885271, "Br": 78.9183376, "I": 126.904468,
+    "Si": 27.9769265327, "Se": 79.9165196, "B": 11.0093055, "Na": 22.98976967, "K": 38.9637069,
+}
+HRMS_NUMBER = re.compile(r"(?<![\w.])(\d{2,4}\.\d{2,6})(?![\w.])")
+
+
+def exact_mass_of_counts(counts: collections.Counter) -> Optional[float]:
+    m = 0.0
+    for e, n in counts.items():
+        if e not in MONOISOTOPIC:
+            return None
+        m += MONOISOTOPIC[e] * n
+    return m
+
+
+def hrms_confirms(scan: str, mapped: collections.Counter, tol: float = 0.02) -> Optional[dict]:
+    """Does a high-precision mass in this row agree with the MAPPED structure?
+
+    The formula column and the calcd/found columns are the same table's own two statements about
+    one compound, and when they disagree the MASS is the one that was measured. doc_16418 is the
+    case that forced this: the formula cell for 13b prints C10H13N5O7PS against a mapped
+    2-chloroadenosine monophosphate, but the table's own calcd 382.0319 is [M+H]+ of the MAPPED
+    chloro structure to four decimal places, so ChEMBL is right and the formula cell is a bad read.
+    A mass is only read at >=2 decimal places, which is HRMS precision; melting points and yields
+    cannot reach it.
+    """
+    m = exact_mass_of_counts(mapped)
+    if m is None:
+        return None
+    ions = {"M": m, "M+H": m + 1.00728, "M-H": m - 1.00728, "M+Na": m + 22.98922,
+            "M+NH4": m + 18.03383, "M+K": m + 38.96316}
+    for tok in HRMS_NUMBER.findall(scan or ""):
+        v = float(tok)
+        for name, want in ions.items():
+            if abs(v - want) <= tol:
+                return {"ion": name, "tabulated": v, "expected": round(want, 4)}
+    return None
+
+
+def sweep_table_formulas(tables, mapped_by_label: Dict[str, collections.Counter]) -> List[dict]:
+    """Per-row formula cross-check. One verdict per label; a match anywhere clears the label."""
+    findings = []
+    for tb in tables or []:
+        rows = tb.get("rows") or []
+        if not rows:
+            continue
+        hdr = None
+        for i, r in enumerate(rows):
+            if FORMULA_HEADER.search(" ".join(str(c) for c in r if c)):
+                hdr = i
+                break
+        if hdr is None:
+            continue
+        header = rows[hdr]
+        named = [i for i, c in enumerate(header) if FORMULA_HEADER.search(str(c or ""))]
+        nonempty = [c for c in header if str(c or "").strip()]
+        col = named[0] if (len(named) == 1 and len(nonempty) > 1) else None
+        for row in rows[hdr + 1:]:
+            cells = [str(c or "") for c in row]
+            joined = " ".join(c for c in cells if c.strip()).strip()
+            if not joined:
+                continue
+            # the row's own label: the leading token of the row, or of any cell that is exactly a
+            # mapped label (a reconstructed row does not always put the number first)
+            lab = None
+            first = joined.split()[0].strip(",;")
+            if first in mapped_by_label:
+                lab = first
+            else:
+                for c in cells:
+                    t = c.strip().strip(",;")
+                    if t in mapped_by_label:
+                        lab = t
+                        break
+            if lab is None:
+                continue
+            scan = cells[col] if (col is not None and col < len(cells) and cells[col].strip()) else joined
+            tokens = FORMULA_TOKEN.findall(scan)
+            if not tokens:
+                continue
+            mapped = mapped_by_label[lab]
+            best = None
+            for raw in tokens:
+                for token in formula_readings(raw):
+                    stated = parse_formula(token)
+                    if implausible(stated):
+                        continue
+                    if set(stated) <= {"C", "H"} and (set(mapped) - {"C", "H"}):
+                        continue            # truncation guard, as in the prose sweep
+                    v, d = classify_formula_delta(stated, mapped)
+                    rank = {"match": 0, "adduct": 1, "salt_or_solvate": 2, "mismatch": 3}[v]
+                    if best is None or rank < best[0]:
+                        best = (rank, v, d, token, raw)
+            if best is None:
+                continue
+            _, verdict, delta, token, raw = best
+            hr = hrms_confirms(joined, mapped) if verdict == "mismatch" else None
+            if hr:
+                verdict, delta = "match_by_tabulated_exact_mass", hr
+            findings.append({
+                "label": lab,
+                "table": tb.get("table"),
+                "header_row_index": hdr,
+                "attribution": "column_resolved" if col is not None else "row_scan",
+                "stated": token,
+                "stated_raw": raw,
+                "one_digit_from_match": (verdict == "mismatch"
+                                         and one_digit_from_match(token, mapped)),
+                "mapped_formula": "".join("%s%s" % (e, mapped[e] if mapped[e] > 1 else "")
+                                          for e in sorted(mapped)),
+                "verdict": verdict,
+                "delta": delta,
+                "quote": re.sub(r"\s+", " ", joined)[:160],
+            })
+    # one verdict per label: an agreeing row clears the label outright
+    ok = {f["label"] for f in findings if f["verdict"] != "mismatch"}
+    out, seen = [], set()
+    for f in findings:
+        if f["verdict"] == "mismatch":
+            if f["label"] in ok or f["label"] in seen:
+                continue
+            seen.add(f["label"])
+        out.append(f)
+    return out
 
 
 # --------------------------------------------------------------------------------------------
@@ -647,6 +968,37 @@ PRECISION_HAND_CHECK = [
      "verdict": "false_positive",
      "evidence": "ESI MS 313 [M+H]+ gives M=312, which matches the mapped C13H16N2O5S; the "
                  "printed Anal. N3 is the paper's own slip, so ChEMBL is right"},
+    # --- table formula column (criterion a, added with the repaired packets) ------------------
+    {"paper": "doc_16418", "channel": "table_formula", "finding": "13b, delta {S:+1,Cl:-1}",
+     "verdict": "false_positive__now_suppressed_by_the_row_s_own_mass",
+     "evidence": "the formula cell prints C10H13N5O7PS against a mapped 2-chloroadenosine "
+                 "5'-monophosphate, but the same row's calcd 382.0319 is [M+H]+ of the MAPPED "
+                 "chloro structure to 4 dp (381.0241 + 1.00728). ChEMBL is right and the formula "
+                 "cell is a bad read, so hrms_confirms() now clears the label"},
+    {"paper": "doc_21693", "channel": "table_formula", "finding": "38 {N:+1} and 44 {C:+10}",
+     "verdict": "one_false_positive_one_unresolved",
+     "evidence": "44's printed C28H10F4N2O2S against a mapped C18H10F4N2O2S is the leading digit "
+                 "misread (the row's substituents match 38's pattern); 38's N3-against-N2 is a "
+                 "single digit and could be either the paper's own slip (cf. doc_15286) or a real "
+                 "fault. Both are one_digit_from_match and both sit in REVIEW, not quarantine"},
+    {"paper": "doc_14348", "channel": "table_formula", "finding": "1l, delta {O:-1}",
+     "verdict": "unresolved",
+     "evidence": "'1l 4-NO2 nde C42H51N9O10,1.5H2O,AcOH' against a mapped C42H51N9O11, with the "
+                 "other 12 members of the same table confirming. One digit from agreement and no "
+                 "mass in the row to settle it; correctly routed to review"},
+    {"paper": "doc_9720", "channel": "table_formula",
+     "finding": "3-13 {Og:+1,O:-3} and 3-16 {Ng:+5,...}",
+     "verdict": "false_positive_of_this_layer__fixed",
+     "evidence": "'C27H36N2OgS' and 'C34H42ClNg05S' -- O3 read as Og (oganesson) and N3 as Ng. "
+                 "implausible() now rejects any formula carrying an element outside "
+                 "PLAUSIBLE_ELEMENTS, which removes both"},
+    {"paper": "doc_16614", "channel": "formula",
+     "finding": "2, delta {C:+3,H:+5,Cl:-1} -- repaired packets only",
+     "verdict": "false_positive_of_this_layer__fixed",
+     "evidence": "the repair splices recovered captions into paper_text, and a Figure 2 caption "
+                 "('...mazindol (1) or homomazindol (2)') landed 119 chars before compound 8's "
+                 "Anal. (C20H20N2O), which is compound 8's own and matches it. A caption is not a "
+                 "characterisation heading: CAPTION_BLOCK spans are now excluded from attribution"},
     {"paper": "doc_17246", "channel": "shared_shape", "finding": "{O:+2} over 9, 20, 27",
      "verdict": "unresolved",
      "evidence": "could not be settled from the packet: compound 20's own Anal. sits in the "
@@ -671,7 +1023,44 @@ PRECISION_SUMMARY = {
                    "even then 1 of 3 shared shapes was an artefact. This is why a formula-only "
                    "paper is tiered 'review' and never auto-quarantined.",
     },
+    "table_formula_channel": {
+        "checked": 5, "true_positive": 0, "false_positive_now_fixed": 3, "unresolved": 2,
+        "labels_confirmed_corpus_wide": 122,
+        "reading": "Its value in this corpus is CONFIRMATION, not detection: 122 labels agree with "
+                   "the formula printed in their own table row, while every one of the 5 "
+                   "disagreements it raised was either a text-layer artefact (3, now suppressed by "
+                   "an element whitelist and by the row's own HRMS mass) or a single-digit "
+                   "difference that cannot be settled from the packet (2). It is tiered REVIEW "
+                   "and is deliberately excluded from the two-signal test, so formula evidence "
+                   "alone still cannot quarantine a paper.",
+    },
 }
+
+
+# --------------------------------------------------------------------------------------------
+# the compounds ChEMBL never registered
+# --------------------------------------------------------------------------------------------
+
+def mined_below_chembl_floor(task: dict, labels: Dict[str, list]) -> List[str]:
+    """Labels packet repair mined out of the paper that sit BELOW ChEMBL's label floor.
+
+    96 of them across 15 packets. They are mostly prose-named design PARENTS, so there is nothing
+    to identity-check them against: no molregno, no structure, no formula from the key. This layer
+    therefore cannot verify them, and says so -- what it CAN do is stop their characterisation
+    paragraphs from being read as evidence against a registered neighbour (see sweep_formula's
+    blockers). A mined label that IS in the key is not a blocker; it is the key label itself.
+    """
+    out = []
+    for d in task.get("compound_labels_mined_detail") or []:
+        if not isinstance(d, dict) or not d.get("below_chembl_floor"):
+            continue
+        lab = d.get("label")
+        if lab is None:
+            continue
+        lab = str(lab).strip()
+        if lab and lab not in labels:
+            out.append(lab)
+    return sorted(set(out))
 
 
 # --------------------------------------------------------------------------------------------
@@ -756,11 +1145,23 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
             "verdict": "distinct_labels_same_structure",
         })
 
-    fo = sweep_formula(text, mapped_formula) if text else []
+    blockers = mined_below_chembl_floor(task, labels)
+    fstats: dict = {}
+    fo = sweep_formula(text, mapped_formula, blockers=blockers, stats=fstats) if text else []
     mw = sweep_mw(task.get("tables"), mapped_mw)
     st = sweep_stereo(text, mols) if text else []
 
-    fo_bad = [f for f in fo if f["verdict"] == "mismatch"]
+    # the recovered tables, read by the SAME formula channel, attributed by the compound's own row
+    tf = sweep_table_formulas(task.get("tables"), mapped_formula)
+    tf_ok = sorted({f["label"] for f in tf if f["verdict"] != "mismatch"})
+    tf_bad = [f for f in tf if f["verdict"] == "mismatch"]
+
+    # A published formula in the compound's own table row AGREES with the mapped structure: the
+    # prose-proximity mismatch for that same label is then a bad read or a neighbour's formula,
+    # which is what 5 of this channel's 9 hand-checked findings turned out to be.
+    cleared = sorted({f["label"] for f in fo
+                      if f["verdict"] == "mismatch" and f["label"] in tf_ok})
+    fo_bad = [f for f in fo if f["verdict"] == "mismatch" and f["label"] not in tf_ok]
     # (b) shared disagreement shape: >=2 labels off by the same element delta
     shapes = collections.defaultdict(set)
     for f in fo_bad:
@@ -768,8 +1169,18 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
     shared = [{"delta": json.loads(k), "labels": sorted(v), "verdict": "shared_disagreement_shape"}
               for k, v in shapes.items() if len(v) > 1]
 
+    # the same shape computed over the table column. NOT promoted to "strong": no shared shape from
+    # a table formula has been hand-checked, and 1 of the 3 hand-checked PROSE shared shapes was an
+    # attribution artefact. Reported so the promotion can be decided on evidence later.
+    tshapes = collections.defaultdict(set)
+    for f in tf_bad:
+        tshapes[json.dumps(f["delta"], sort_keys=True)].add(f["label"])
+    tshared = [{"delta": json.loads(k), "labels": sorted(v),
+                "verdict": "shared_disagreement_shape__table_formula_column__review_only"}
+               for k, v in tshapes.items() if len(v) > 1]
+
     flagged = set()
-    for f in fo_bad + mw + st + multi:
+    for f in fo_bad + mw + st + multi + tf_bad:
         flagged.add(f["label"])
     for d in dup:
         flagged.update(d["labels"])
@@ -784,12 +1195,15 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
     # NOT paper-shaped: measured by hand (see the report's precision_hand_check), the formula
     # channel's single findings are mostly bad reads and intermediates, so they go to a review
     # queue and never to an automatic quarantine.
+    # tf_bad is deliberately NOT a signal of its own: it is the same FORMULA channel as fo_bad, and
+    # letting the two of them meet the "two independent signals" test would auto-quarantine a paper
+    # on formula evidence alone, which the hand-check forbids (3 true / 5 false / 1 unresolved).
     n_signals = sum(bool(x) for x in (fo_bad, mw, st, multi, dup))
     if shared or multi or dup or st or len(mw) >= 2:
         tier = "strong"
     elif n_signals >= 2:
         tier = "strong"
-    elif fo_bad or mw:
+    elif fo_bad or mw or tf_bad:
         tier = "review"
     else:
         tier = "clean"
@@ -804,9 +1218,18 @@ def sweep_paper(doc_num: str, task: dict, labels: Dict[str, list], max_labels: i
         "n_labels_mapped": len(mols),
         "n_unparsable_smiles": unparsable,
         "case_colliding_label_groups": sorted(idx.colliding),
+        "n_tables_in_packet": len(task.get("tables") or []),
+        "n_table_rows_in_packet": sum(len(t.get("rows") or [])
+                                      for t in (task.get("tables") or [])),
+        "mined_labels_below_chembl_floor": blockers,
+        "formula_attribution_blocking": fstats,
         "formula_attributions": len(fo),
         "formula_verdicts": dict(collections.Counter(f["verdict"] for f in fo)),
         "formula_mismatches": fo_bad[:20],
+        "prose_formula_mismatches_cleared_by_own_table_row": cleared,
+        "table_formula_labels_confirmed": tf_ok,
+        "table_formula_mismatches": tf_bad[:20],
+        "table_formula_shared_shapes": tshared,
         "mw_mismatches": mw[:20],
         "stereo_findings": st[:20],
         "shared_shapes": shared,
@@ -1041,13 +1464,22 @@ def score_recall(papers: Dict[str, dict], verdicts: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tasks", default="data/v9_repr100/tasks")
+    ap.add_argument("--tasks", default="data/v9_3_packets_repaired/tasks")
     ap.add_argument("--key", default="data/v9_repr100/ANSWER_KEY_DO_NOT_SHIP.json")
     ap.add_argument("--pairs", default=os.path.expanduser("~/Downloads/res_pair/v9_2_all_pairs.csv"))
     ap.add_argument("--verdicts", default="data/v9_final_validation/identity_verdicts.json")
     ap.add_argument("--out", default="data/v9_3_applicability/correction_layer_report.json")
     ap.add_argument("--max-labels", type=int, default=400)
     a = ap.parse_args()
+
+    prov = packet_provenance(a.tasks)
+    print("=== v9.3 molecular identity correction layer ===")
+    print("packet corpus      : %s" % prov["tasks_dir_abs"])
+    print("  content sha256   : %s" % prov["content_sha256"])
+    print("  packets          : %d (%d carry a repair block -> corpus=%s)"
+          % (prov["n_packets"], prov["n_packets_carrying_a_repair_block"], prov["corpus"]))
+    if prov["n_packets"] == 0:
+        print("  NOTHING TO SWEEP: no packets at that path")
 
     key = json.load(open(a.key))
     verdicts = json.load(open(a.verdicts))
@@ -1074,8 +1506,16 @@ def main() -> int:
             "layer_version": LAYER_VERSION,
             "generated": "2026-12-19",
             "inputs": {"tasks": a.tasks, "key": a.key, "pairs": a.pairs, "verdicts": a.verdicts},
+            "packet_provenance": prov,
             "n_papers_swept": len(papers),
             "mutates_nothing": True,
+            "evidence_note": (
+                "Which packet directory a report was built from is recorded here with a content "
+                "hash because it was once wrong and silent: --tasks defaulted to the frozen v9.2 "
+                "packets while packet repair wrote to data/v9_3_packets_repaired/tasks, so every "
+                "earlier report swept the unrepaired evidence. The default is now the repaired "
+                "corpus; compare content_sha256 before comparing two reports."
+            ),
         },
         "paper_sweep": {
             "tier_counts": dict(tiers),
@@ -1087,6 +1527,35 @@ def main() -> int:
                 "duplicate_structure": sum(bool(p["duplicate_structures"]) for p in papers.values()),
                 "multi_structure_label": sum(bool(p["multi_structure_labels"]) for p in papers.values()),
                 "case_colliding_labels": sum(bool(p["case_colliding_label_groups"]) for p in papers.values()),
+                "table_formula_mismatch": sum(bool(p["table_formula_mismatches"]) for p in papers.values()),
+            },
+            "evidence_consumed": {
+                "n_tables_in_packets": sum(p["n_tables_in_packet"] for p in papers.values()),
+                "n_table_rows_in_packets": sum(p["n_table_rows_in_packet"] for p in papers.values()),
+                "papers_with_a_table_the_mw_sweep_could_read":
+                    sum(bool(p["mw_mismatches"]) for p in papers.values()),
+                "labels_confirmed_by_their_own_table_formula":
+                    sum(len(p["table_formula_labels_confirmed"]) for p in papers.values()),
+                "table_formula_mismatches":
+                    sum(len(p["table_formula_mismatches"]) for p in papers.values()),
+                "prose_formula_mismatches_cleared_by_a_table_row":
+                    sum(len(p["prose_formula_mismatches_cleared_by_own_table_row"]) for p in papers.values()),
+                "mined_labels_below_chembl_floor":
+                    sum(len(p["mined_labels_below_chembl_floor"]) for p in papers.values()),
+                "papers_with_mined_labels_below_floor":
+                    sum(bool(p["mined_labels_below_chembl_floor"]) for p in papers.values()),
+                "formulas_withheld_from_a_key_label_by_an_unregistered_compound":
+                    sum(p["formula_attribution_blocking"].get(
+                        "formulas_withheld_from_a_key_label_by_a_blocker", 0) for p in papers.values()),
+                "reading": (
+                    "A mined-but-unregistered compound cannot be identity-checked at all -- there "
+                    "is no structure to check against -- so it is consumed as an ATTRIBUTION "
+                    "BLOCKER and reported as unverifiable, never quarantined -- measured with the "
+                    "blockers disabled, tiers and flag sets are IDENTICAL, so the mechanism is a "
+                    "safeguard with no current effect, not an improvement. The table formula "
+                    "column is read by the same FORMULA channel as the prose and is wired to "
+                    "confirm a label or raise a review; it never auto-quarantines."
+                ),
             },
             "papers": papers,
         },
@@ -1101,7 +1570,6 @@ def main() -> int:
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     json.dump(report, open(a.out, "w"), indent=1, default=str)
 
-    print("=== v9.3 molecular identity correction layer ===")
     print("papers swept: %d" % len(papers))
     print("paper tiers: %s" % dict(tiers))
     print("\n-- recall against the %d adjudicated contradictions --"
@@ -1117,6 +1585,15 @@ def main() -> int:
     for r in recall["detail"]:
         print("     %-22s %-6s %-14s tier=%-8s label_flagged=%s"
               % (r["pair_uid"], r["endpoint"], r["label"][:14], r["paper_tier"], r["label_flagged"]))
+    ev = report["paper_sweep"]["evidence_consumed"]
+    print("\n-- evidence consumed from %s --" % prov["corpus"])
+    for k in ("n_tables_in_packets", "n_table_rows_in_packets",
+              "labels_confirmed_by_their_own_table_formula", "table_formula_mismatches",
+              "prose_formula_mismatches_cleared_by_a_table_row",
+              "mined_labels_below_chembl_floor", "papers_with_mined_labels_below_floor",
+              "formulas_withheld_from_a_key_label_by_an_unregistered_compound"):
+        print("   %-60s %5d" % (k, ev[k]))
+
     print("\n-- null edits (normalisation NAMED, three separate questions) --")
     for k, v in nulls["counts"].items():
         print("   %-38s %4d   [%s]" % (k, v, nulls["normalisation_declared"][k]))
