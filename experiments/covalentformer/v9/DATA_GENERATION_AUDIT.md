@@ -3340,3 +3340,70 @@ outcome coverage do.
 VALUE COVERAGE.** 20.9% of pairs have no endpoint values at all, and those are the pairs a
 property-prediction task cannot use. Recovery should be judged on value-column recall, not on
 whether a table object appears.
+
+### E51 — packet repair scored against the INDEPENDENT ground truth: 2.7-3.3x, value columns 13/13
+
+The repair agent (wsC) and the benchmark agent (wsC3) worked blind to each other: C3 never opened
+`packet_repair.py` or its report, and built the ground truth from the source PDFs by eye. Scoring
+C's output with C3's scorer is therefore a check, not a self-report.
+
+| metric | v9.2 floor | v9.3 repaired | change |
+|---|---|---|---|
+| existence recall (>=1 real row) | 0.04 | **0.13** | 3.3x |
+| table recall (gt-labelled) | 0.148 (4/27) | **0.481 (13/27)** | 3.3x |
+| row recall (222 verified rows) | 0.176 (39/222) | **0.469 (104/222)** | 2.7x |
+| **value-column recall** | 0.75 (3/4) | **1.00 (13/13)** | every recovered table keeps its values |
+| object precision | 0.125 (6/48) | **0.384 (38/99)** | 3.1x |
+| missing-label recall | 0.00 | 0.00 | **no change** |
+| corruption recall | 0.00 | 0.222 (2/9) | partial |
+
+**Value-column recall of 13/13 is the result that matters**, given E50: destroyed tables cost VALUES,
+and 20.9% of pairs carry no endpoint values at all. Every table this repair recovers keeps its value
+column -- the doc_118816 failure mode (13 compound IDs recovered, IC50 column gone) does not recur in
+the repaired set.
+
+C's own corpus-wide counters, consistent in direction with the independent score: usable table
+objects 134 -> 212, stubs 280 -> 173, packets with zero tables 11 -> 3 (9 rescued), watermark-bearing
+objects 108 -> **0**, label rows 1,466 -> 2,762, 44 roman-numeral tables recovered.
+
+**C's stub count (280/414) independently corroborates C3's 255/414 and confirms my 148/414 (36%) was
+wrong by a factor of ~1.8.** Two agents using different methods agree; my figure was the outlier.
+
+**What did NOT improve, stated plainly:**
+- **Missing-label recall is still 0.00.** Neither of the two real cases is fixed. Per E49 this is a
+  rare defect, not a systematic one, so it is correctly deprioritised -- but it is not fixed.
+- **Corruption recall 2/9.** The unicode restoration catches a minority. The alpha->R and
+  plus->thorn substitutions in doc_60171 are the bulk of the remaining miss.
+- **Row recall 0.469**: more than half of eye-verified rows are still not recovered.
+- **Two regressions**: one packet LOST all its tables under repair (net 9 rescued, 1 lost), and
+  prose-contaminated rows rose 190 -> 249. Object precision improved overall (0.125 -> 0.384) but 60
+  of 99 objects are still prose.
+
+**Residual loss is therefore large and quantified**, which is the right state to freeze in: per the
+standing instruction, recover demonstrated failures, flag what is unresolved, quantify what remains,
+and do not chase perfect reconstruction.
+
+### E52 — v9.3 contract consolidation, and a risk it creates
+
+Workstream D: CONTRACT.md 25.1 KB -> 42.7 KB, checker 28.2 -> 42.1 KB, **107 tests passing**
+(31 checker + 36 contract + 40 scoring), 0 crashes replaying all 100 real v9.2 submissions.
+
+New rules 1b (parent-conditioned leakage), 1c (retrospective claims, both measured shapes as worked
+examples), 8c (D45 respectively-lists with required `order_counts`); rule 2 gains the D46 range
+example; rule 5 gains D44 ("a silently corrected quote is indistinguishable from an invented one");
+rule 6 gains D47 regioisomer mixtures; rule 4e gains the fixed total mapping to
+explicitly_discussed / systematically_enumerated. Constraints are now optional and out of the default
+model input. **Two self-contradictions fixed**: the worked JSON example omitted the required
+`pair_basis`, and rule 9e's table listed two `source_remove` values while 9g adds a third -- the
+exact class of contract/checker disagreement that a test now guards against across every enumerated
+field. D42.1 and D42.2 `_norm` defects fixed, plus a dead isinstance guard, an AttributeError and 10
+wrong rule citations in error messages.
+
+**THE RISK THIS CREATES, recorded because nobody asked for it:** the contract is now **70% longer**
+and the external-extractor constraint is that it must stand alone for paid human readers who never
+speak to us. Every v9.2 quality figure was produced by Claude extractors reading a 25 KB contract.
+A 43 KB contract is not evidence-neutral -- longer instructions can lower compliance, and we have
+measured compliance exactly once (0 checker errors in 100 submissions, on the SHORTER contract).
+9f's history is the precedent: a well-intentioned addition stripped scientific substance and had to
+be rolled back. **The v9.3 validation must report checker-error and rule-violation rates against the
+v9.2 baseline, and a rise is a defect of the contract, not of the extractors.**
