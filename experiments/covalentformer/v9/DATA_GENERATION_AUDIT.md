@@ -3026,7 +3026,7 @@ mechanistic reasoning / SAR-outcomes) from a convenience into a necessity: 6.0% 
 for a pair-specific mechanistic-reasoning set under the current contract, unless extraction is
 changed to record per-pair rationale explicitly.
 
-### E47 — pair-level rationale APPLICABILITY: 95.2% weighted. The decisive v9.3 measurement
+### E47 — pair-level rationale APPLICABILITY: 95.2% nominal, 80.7% FIRM. The decisive v9.3 measurement
 
 Two independent auditors, 125-item stratified sample (9 strata: episode size x enumeration class),
 111 items complete at the time of this entry (A 48/62 still running, B 63/63 done). Pool: 774 pairs /
@@ -3093,3 +3093,73 @@ in the corpus.
   secondary amine and the edit ADDS a propanamide (MW 396->452) -- lipophilicity and mass go the
   wrong way. The product is a genuine series member; the recorded parent is from the wrong series.
   This is the failure mode structural checking catches and quote verification cannot.
+
+### E47-bis — COMPLETE at 125/125, and the headline needs a second number
+
+Auditor A finished (62/62); combined with B's 63, all 125 items are judged.
+
+| verdict | n | % |
+|---|---|---|
+| `implements_or_tests` | 119 | 95.2% |
+| `different_modification` | 4 | 3.2% |
+| `series_context_only` | 2 | 1.6% |
+| `insufficient_evidence` | 0 | 0% |
+
+**But 18 of the 119 applicable verdicts are confidence 3.** Auditor A flagged this unprompted and it
+is the most important qualification in the result: in those items the hypothesis names only a LOCUS
+or a PROPERTY GOAL and nothing that distinguishes one substituent from another at it -- "affinity
+differences stem from the tail regions" (so any tail substituent counts), "variation here could
+increase the pi-stacking with Arg-85", "add an electron-rich moiety". A stricter grader would read
+several as `series_context_only`.
+
+| | nominal | FIRM (confidence 4-5) |
+|---|---|---|
+| applicable, raw | 95.2% | **80.8%** |
+| applicable, weighted | 94.9% | **80.7%** |
+
+**Report both. 95.2% is the ceiling; ~81% is the defensible figure.**
+
+**THE ENUMERATION INVERSION HAS A MECHANISM, AND IT PARTLY DISSOLVES THE FINDING.** A's explanation,
+confirmed by the confidence split:
+
+| | applicable | FIRM |
+|---|---|---|
+| explicitly_discussed | 30/34 = 88% | **29/34 = 85%** |
+| systematically_enumerated | 89/91 = **98%** | **72/91 = 79%** |
+
+Enumerated episodes pass more often because they carry **vague locus-level hypotheses that any
+member satisfies** -- unfalsifiable rather than well-supported. Explicitly discussed episodes carry
+sharp structural claims that a pair can actually FAIL. **On nominal applicability enumerated pairs
+look better; on FIRM applicability the ranking reverses.** A put it exactly right: "pass rate and
+evidential value run in opposite directions here."
+
+So E47's first reading -- that enumeration is harmless and needs no filtering -- was too generous.
+The corrected reading: enumerated pairs are not *mis*-attached, but a large share are attached to
+reasoning too vague to constrain the edit. That is a different defect from the one we were hunting
+and it is not fixed by selection on `enumeration_class`; it needs a specificity test on the
+hypothesis itself. **Recorded as the open question v9.3 does NOT resolve.**
+
+Episode size, FIRM: single 92%, small 88%, medium 71%, large 62%, xlarge 100%. The xlarge 100% is
+the single combinatorial-matrix episode where the hypothesis genuinely names each edit; the
+large-episode 62% is the real signal, and it does suggest some decay with episode size that the
+nominal rate hides entirely.
+
+**Inter-auditor difference in strictness, which must be disclosed:** among applicable verdicts A
+scored 15 at confidence 3, B scored 3. B also found zero `series_context_only` against A's 2. A is
+the stricter reader. The FIRM figure is therefore not uniform across halves, and a third blind
+re-score of a subsample is the right way to settle it. **Not run.**
+
+**Three structural defects found by computing the edit, not by reading the text** -- the strongest
+argument for making structural checking part of eligibility:
+- **A002/A003 reproduce the canonical defect INSIDE ONE EPISODE**: the halogen/chlorine hypothesis
+  with A003 adding F at the named meta position (applicable, and a failed test) while A002 installs
+  **OCF3**, which the paper's own change_quote calls electron-DONATING.
+- **A044**: the quote describes only a C-4 aminoamide, but the edit also **deletes the chlorine from
+  the 7-O-benzyl**, contradicting the paper's own stated strategy to "leave position 7 as it is".
+- **A090**: hypothesis argues replacing a phenyl to cut ClogP; the recorded parent carries a free
+  secondary amine and the edit ADDS a propanamide (MW 396->452). Right product, wrong series parent.
+
+**Failed hypothesis tests: 18/125 = 14.4%** -- consistent across both auditors (9 each). Genuine
+negatives, several with the authors' own reinterpretation: a proposed amide carbonyl giving ZERO
+corrector activity; the "most tolerant intracyclic residue" losing 100-fold; a predicted NH-Asn433
+contact proving water-mediated.
