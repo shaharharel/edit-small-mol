@@ -1,6 +1,6 @@
 <!-- GENERATED FILE. Do not edit by hand.
-     Derived from the rules document at sha256 b0f63eef2ef86bd14695864a2e047952fcc570ff69aa7f3d8dd24bb390a1bea4
-     by make_candidate_edition.py, 2026-12-19T23:02:21Z.
+     Derived from the rules document at sha256 2f557c36cefb5b91ae61d2ce2af7cd3f3aade704a5483ac384fc27f7563de537
+     by make_candidate_edition.py, 2026-12-19T23:05:13Z.
      Regenerate after any change to the source; do not patch this file. -->
 
 # Extracting design reasoning from medicinal-chemistry papers
@@ -383,6 +383,35 @@ says so and nothing here changes it. Do **not** go looking for something to writ
 a far worse outcome than a flagged pair, because it removes the one signal that has ever caught this
 error. "Nothing was available to check it against" plus `ambiguous: true` is a complete, correct and
 fully acceptable record.
+
+**What counts as corroboration found, exactly — and partial corroboration counts.** The trigger is
+*not* "the corroboration text mentions something it could not check". An extractor who writes
+*"Table 1 gives 17c and 15c the same P20 group, so the third member maps to the third member; the P20
+groups of 2 and 3 are not given anywhere in the text or tables, so the first two elements could not
+be checked"* has **corroborated this pair** and has also told us precisely what remains open. That is
+the best record in this class, not a failure of it.
+
+- **Corroboration is established** when `order_corroboration` names a source that was checked — a
+  table and column, the Experimental IUPAC names, a scheme caption, a ring name carried in the prose,
+  a formula or m/z — *for the member this pair concerns*. It stays established when the same field
+  also records what could **not** be checked.
+- **Corroboration is not established** when the field is absent or empty, or when it says that
+  nothing was available for this pair.
+
+**Recording what you could not check must never count against you.** A rule that treats candour as
+absence teaches extractors to delete the caveat, which is the same self-poisoning shape as inventing
+corroboration and costs us the more useful half of the record. Measured on the 120-submission earlier run: of **472** pairs with `assignment_by_order: true`, **437 balance**, **0** have an absent or empty
+`order_corroboration` — the this contract "required, not advised" change already landed in full — only **4**
+state that nothing was available, and **24** name a source *and* record a gap. Those 24 are the
+candid records, and they are not the target.
+
+**Severity follows the general principle: a structural violation errors, a judgement over prose
+warns.** `assignment_by_order: true` with `order_corroboration` absent or empty is structural and is
+an **error** (population: zero, so it costs a correct record nothing). Whether a corroboration
+sentence amounts to "nothing was available *for this pair*" is a reading of free text that no
+checker can settle — 10.1021/jm1008743's example above is exactly the case a pattern match gets wrong — so a
+missing `ambiguous: true` on a balanced, apparently-uncorroborated list is a **warning**. It is owed,
+it is reported, and it does not bounce the submission.
 
 #### Worked example — the ordered reading gets 5 of 11 assignments WRONG (10.1021/jm020985q)
 
