@@ -3407,3 +3407,162 @@ measured compliance exactly once (0 checker errors in 100 submissions, on the SH
 9f's history is the precedent: a well-intentioned addition stripped scientific substance and had to
 be rolled back. **The v9.3 validation must report checker-error and rule-violation rates against the
 v9.2 baseline, and a rise is a defect of the contract, not of the extractors.**
+
+### E53 — packet repair, final build: two of my own rules were corrupting values. Both removed
+
+**Date** 2026-12-19. **Artifacts** `experiments/covalentformer/v9_3/packet_repair.py`,
+`data/v9_3_packets_repaired/tasks/` (100 packets), `data/v9_3_applicability/packet_repair_report.json`.
+`data/v9_repr100/tasks/` is UNTOUCHED — verified by re-hashing a source packet against the
+`sha_old` the report recorded, and the script refuses an `--out` inside the frozen cohort.
+
+**Motivation.** E49/E50 put the v9.2 table floor at 0.04 and E51 scored a first repair build at
+2.7–3.3x. This entry is the finished build and, more importantly, the **audit of the repair's own
+output**, which found two rules that were damaging values rather than restoring them.
+
+**Method.** Old vs new over all 100 known packets, one classifier applied to both: `empty` = no
+non-empty cells; `fragment` = <12 non-empty cells; `collapsed` = ≥80% of non-empty rows hold
+exactly one non-empty cell (gutters lost); `usable` = otherwise. Note this is a STRICTER stub
+definition than the 148/414 (36%) figure the workstream opened with: under it the v9.2 cohort has
+**280/414 (67.6%) stubs**, because 153 collapsed tables were not being counted as damage.
+
+**Measured, 100 packets.**
+
+| | v9.2 | repaired |
+|---|---|---|
+| table objects | 414 | 391 |
+| stubs (fragment+collapsed) | 280 | **175** |
+| usable | 134 | **216** |
+| label-bearing rows | 1,466 | **2,791** |
+| packets with zero tables | 11 | **2** (9 rescued) |
+| watermark-bearing tables | 108 | **0** |
+| prose-contaminated tables | 190 | **103** |
+
+Plus: 44 Roman-numeral tables recovered (invisible to `Table \d`; all 7 tables of doc_10058 were
+lost this way), 6,027 text substitutions + 1,121 cell substitutions, 2,333 flags, broken sentence
+boundaries 294 → 209, 15 image-only tables in 12 papers detected and NOT OCR'd, 341 compound labels
+mined from paper text of which **94 are design parents below ChEMBL's own label floor, across 15
+packets** (10/10 correct in a sampled audit: all are author labels attached to a chemical name).
+
+**ROOT CAUSES FIXED** (all four found by reading geometry, not output): in-prose "(Table 2 and
+Fig. 2)" was accepted as a caption and opened a region running to the page bottom — the fragment
+generator; the region end scanned every block regardless of column, so a Scheme caption in the
+OTHER column truncated the table; captions were `Table \d` only; and the gutter vote let a single
+page-wide footnote row veto every column boundary — the collapse generator.
+
+**THE TWO RULES I REMOVED, after auditing my own substitutions. This is the finding of this entry.**
+
+1. **`ge_le_before_value` (g/e → ≥/≤) was wrong in 4 of 4 firings.** In "lead tetraacetate
+   (4.85 g, 95%, 10.4 mmol)" the `g` is GRAMS, and the rule emitted "4.85 ≥ 95%". A reagent mass
+   followed by a percentage yield has exactly the shape the gate looked for, so no tightening is
+   available. Removed; ≥/≤ are now flagged and never rewritten.
+2. **`ctrl_byte_to_endash` was wrong in the majority of 805 firings.** The control bytes are a
+   **per-paper font symbol map, not one lost character**: measured over this cohort they stand for
+   the degree sign (350, always before a C), and also for an accented e (Politécnico), a minus
+   sign, a multiplication sign, alpha, beta and phi. Rewriting all as en dashes turned "90 °C"
+   into "90 –C" and β-cyclodextrin into "–-cyclodextrin". Narrowed to the degree reading only
+   (339 applied); the remaining 466 are flagged `ctrl_byte_unresolved`.
+
+**EN-DASH RANGE RECOVERY: a clean negative.** The detector is built and unit-verified (the brief's
+`0.020.17` → `0.02–0.17` resolves uniquely once every digit-run suffix is enumerated), but on this
+cohort it finds **zero** en-dash range fusions, in prose or in table cells. Of 92 raw fused-decimal
+hits, 90 are versions, EC numbers, grants, beamlines or dates; the 2 that remain and 3 others are
+fused **NMR shift lists** — a lost comma, not a lost en dash, now reported as its own kind. The
+plural-label detector, once gated on the decisive test (a fusion requires that the fused form is
+NOT a label the paper uses, while both halves are), drops from 204 hits to 15, none splittable —
+those 15 are label-coverage misses, not fusions. **`compounds 13` damage is not present at
+measurable rates in these 100 papers**; the examples that motivated the work must come from
+elsewhere. No range is ever rewritten by default (`--apply-ranges` is opt-in and off).
+
+**Honest residue.** 175 stubs remain (124 of them collapsed — narrow single-column grids whose
+gutters are genuinely unrecoverable from word positions); 12 packets lost usable tables even as the
+cohort gained 82 net, and the old extractor's `split_side_by_side` handling of two half-tables under
+one caption was NOT reimplemented, which is the likely cause in doc_126152 (6→2) and doc_126779
+(7→3). 103 tables still carry prose. 2 packets still have no table. Width selection was chosen by
+MEASUREMENT, not argument: scoring label-bearing rows gives 216 usable / 175 stubs, while
+subtracting a prose penalty gives 175 / 188 because the penalty also fires on real header and
+footnote rows — so prose contamination is reported, not penalised, and the 2,237 pure-prose rows
+removed from grids are preserved in each table's `rows_dropped_as_prose`.
+
+**Reversibility.** Every applied substitution is recorded in `repair.repair_log` with offset and
+before/after, so the repair inverts exactly; flags and fused ranges are carried but never applied.
+
+**CORRECTION TO E51.** E51 scored an intermediate build. Its "prose-contaminated rows rose
+190 → 249" and "one packet LOST all its tables (net 9 rescued, 1 lost)" are both SUPERSEDED: the
+final build gives 190 → 103 and `packets_lost_all_tables` is empty. E51's corruption-recall figure
+(2/9) was also measured against a build still containing the two defective rules above, so it
+describes a repair that no longer exists; it should be re-scored before being cited. The opening
+"148 of 414 (36%) stubs" is likewise superseded by 280/414 under the stricter definition — the
+earlier figure was not wrong, it counted fragments and watermark fragments but not collapse.
+
+### E51-bis — CORRECTION to E51's caveats; the headline scores stand, two of my caveats were wrong
+
+wsC disclosed that E51 scored an INTERMEDIATE build containing two substitution rules it later
+removed after auditing its own output. I re-scored the FINAL build against C3's independent ground
+truth.
+
+**The independently-scored headline is UNCHANGED** -- existence recall 0.04 -> 0.13, table recall
+0.148 -> 0.481, row recall 0.176 -> 0.469, **value-column recall 0.75 -> 1.00 (13/13)**, object
+precision 0.125 -> 0.384, corruption recall 0 -> 2/9, missing-label recall 0 -> 0. The two removed
+rules did not touch the 20-paper benchmark, so E51's table is safe to cite.
+
+**But two caveats I published in the readiness report were wrong, and in the favourable direction:**
+
+| caveat as I reported it | actual, final build |
+|---|---|
+| "prose-contaminated rows rose 190 -> 249" | **190 -> 103, an improvement, not a regression** |
+| "one packet LOST all its tables" | **zero packets lost all tables**; 9 rescued, 2 still empty (from 11) |
+
+Final corpus-wide: stubs 280 -> 175, usable tables 134 -> 216, label rows 1,466 -> 2,791,
+watermark-bearing tables 108 -> **0**, 1,040 watermark spans removed, broken sentence boundaries
+294 -> 209, 6,027 text + 1,121 cell substitutions, 2,333 flags, 44 Roman-numeral tables recovered,
+15 image-only tables detected in 12 papers (NOT OCR'd).
+
+**wsC caught two of its own repair rules making things WORSE, which is the behaviour the blind-pair
+design was meant to produce:**
+1. **`g` -> `>=` was wrong 4 times out of 4.** In "lead tetraacetate (4.85 g, 95%)" the `g` is
+   GRAMS; the rule emitted "4.85 >= 95%". A mass followed by a yield has exactly the gated shape, so
+   no tightening can separate them. Rule removed; those spans are flagged, not rewritten.
+2. **Control-byte -> en dash was wrong in the majority of 805 firings.** The bytes are a PER-PAPER
+   font symbol map -- degree (always before C), but also e-acute, minus, multiply, alpha, beta, phi.
+   It turned "90 degC" into "90 -C". Narrowed to degree only (339 firings); the other 466 are flagged
+   unresolved rather than guessed.
+
+### E54 — the en-dash fused-range damage DOES NOT EXIST in this cohort. Clean negative
+
+I cited `0.020.17 L/h/kg` (= 0.02-0.17) and `compounds 13` (= 1-3) as evidence that en dashes are
+dropped and fuse ranges, and put both in a workstream brief. **Two agents independently could not
+find them.**
+
+wsC built and unit-verified the recovery (`0.020.17` does resolve uniquely once every digit-run
+suffix is enumerated) and then measured: of **92 raw fused-decimal hits, 90 are version numbers, EC
+numbers, grant numbers or dates**; the remaining few are fused **NMR shift lists** -- a lost comma,
+not a lost en dash. The `compounds 13` detector falls from 204 hits to 15 once gated on the decisive
+test (the fused form must NOT itself be a label the paper uses, while both halves ARE), and those 15
+are label-coverage misses, not fusions. **Zero range fusions exist in these 100 papers.** C3
+separately could not locate the doc_60171 instance and rejected two further candidates of mine as a
+legitimate complex dot and a grant number.
+
+**So the artifact is real in the abstract and absent here, and I asserted it as a corpus defect from
+memory.** Fifth brief-writing error of the campaign, same cause each time. The recovery code is kept
+but rewrites nothing by default. **Recorded as a NEGATIVE result: do not cite en-dash range fusion
+as a v9 packet defect.**
+
+### E55 — E35 PARTIALLY REINSTATED: 94 design parents sit below ChEMBL's label floor
+
+E49 (C3) checked 11 papers against eye-verified label sets, found 9 complete, and I retracted E35 as
+rare. wsC measured it differently -- mining labels from the paper text and comparing to ChEMBL's
+floor -- and found **94 design parents below the floor across 15 of 100 packets, 10/10 correct in a
+sampled audit**, plus 341 labels mined in total.
+
+**Both are right; they measure different things.** C3 asked "are the labels ChEMBL supplies complete
+as labels?" -- mostly yes, and the apparent gaps were formatting (`9b` stored as `9b; i44`). wsC
+asked "does the packet contain the compounds the paper designs FROM?" -- and for 15 papers the
+answer is no, because ChEMBL's label set starts above them. doc_10058 is the clear case: all labels
+start at 22, so compounds 1-7, 10, 15-17 and 20, including the prose-named design parents, cannot be
+recorded at all.
+
+**Corrected position: E35's mechanism was right and my framing of its scope was wrong twice.** It is
+not "systematic" (not most papers) and not "rare" (not two cases): it affects **15% of packets** and
+costs those papers their design parents specifically -- the highest-value pairs. Label recovery
+therefore stays in v9.3, and the benchmark's missing-label recall of 0.00 understates the work done,
+because C3's 13-label ground truth covers only 2 papers while the real population is 94 labels in 15.
