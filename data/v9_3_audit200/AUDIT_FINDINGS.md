@@ -440,7 +440,7 @@ six"*; y01 logged the same). So a universally-unmet contract requirement is expl
 nothing to put the quote in.** Clean contract defect, one line to fix, and it is the only requirement
 in the contract with a 0% satisfaction rate.
 
-## A-31 — CORRECTION to a09's framing: `enumeration_class` is NOT a contract field
+## A-31 — [RETRACTED, see A-34] my "correction" to a09 was itself wrong
 a09 reports *"`pair_basis` -> `enumeration_class` mapping, which rule 4e calls 'fixed and total',
 violated in 4/24 (17%)"*. The inconsistency is real -- the corpus cross-tab shows `explicit` ->
 `systematically_enumerated` **638 times** and `systematic` -> `explicitly_discussed` 83 times -- but
@@ -496,3 +496,81 @@ Running total: **eight wrong directions**, two of them outright reversals. a09's
 its own two is the one to carry: *"real changes flattened to 'unchanged', not a sign reversal"* --
 which is exactly the `unchanged`-with-no-value pattern fix 1 addresses, and exactly what A-14's causal
 chain predicts.
+
+
+## A-34 — RETRACTION of A-31: the contract DOES mandate the mapping, and MY EXPORTER VIOLATES IT
+A-31 said `enumeration_class` is not a contract field and that *"extractors did not violate a rule; an
+analysis heuristic is being read as though it were the contract's own taxonomy."* **That conclusion was
+wrong.** a07 and a09 were right and I was wrong. I searched for the field NAME, found zero hits, and
+stopped -- without searching for the MAPPING.
+
+**CONTRACT.md line 554 states it outright:**
+
+> *"`pair_basis` is also where the explicit-versus-enumerated distinction is recorded, and the only
+> place it is recorded. ... The mapping is fixed and total:"*
+
+| `pair_basis` | downstream class |
+|---|---|
+| `explicit` | `explicitly_discussed` |
+| `stated_series` | `systematically_enumerated` |
+| `systematic` | `systematically_enumerated` |
+
+> *"**Nothing downstream re-derives this from the text.**"*
+
+**The exporter re-derives it from the text anyway** -- from `intent_pair_link`, `assignment_by_order`,
+`before_inferred` and `pair_source` -- which is precisely what that sentence forbids. Measured against
+the contract's own table:
+
+**914 of 3,021 pairs (30.3%), across 86 papers, carry an `enumeration_class` that contradicts the
+contract.**
+
+| recorded `pair_basis` | exported as | n |
+|---|---|---:|
+| `explicit` | `systematically_enumerated` | **638** |
+| `stated_series` | `explicitly_discussed` | 193 |
+| `systematic` | `explicitly_discussed` | 83 |
+
+So the defect is **mine, in the export**, and it is worse than either earlier framing:
+- a09/a07 read it as extractors violating 4e -> **no**, extractors recorded `pair_basis` correctly
+- I read it as a harmless derived heuristic -> **no**, the contract names it and forbids re-derivation
+
+**Consequence for a published result.** The contract itself explains *why* the rule exists: v9.2 left
+the distinction to be inferred downstream, *"which is how a stopping rule's artifacts got counted as
+properties of the literature (24% / 76% at the time of measurement)."* v9.3 added `pair_basis` to stop
+exactly that, **and the exporter reintroduced the same class of error at 30.3%.** Any applicability
+result reported over `explicitly_discussed` / `systematically_enumerated` bands -- including the
+98%-applicable / 79%-firm figures -- is computed on a field that disagrees with the contract on nearly
+a third of pairs, in both directions. **Those bands must be recomputed from `pair_basis` before use.**
+
+**Fix (one line, v9.3.1):** delete `enumeration_class()` and map it straight from `pair_basis`, as the
+contract specifies. a07 reached the same remedy independently: *"derive `enumeration_class` from
+`pair_basis` and stop accepting it as a free field."* This is the third field-integrity defect in the
+same exporter (`pair_basis` dropped, `unit_suspect`/`order_counts` dropped, `enumeration_class`
+re-derived), which together argue for fixA's source-vs-export field-loss check being extended to a
+**value**-agreement check, not only a presence check.
+
+## A-35 — a07 closes the set: 24/24, and a blinding disclosure recorded as given
+a07 delivered the last 24 records, all verified against the PDFs, and is the **only auditor with zero
+faithfulness faults (24/24 supported)**. Faults: two more wrong directions
+(doc_72701/e2/p9 `unchanged` where the rendered Table 1 gives 38.90 -> 16.64 nM, a 2.3x improvement;
+doc_57816/e15/p0 anchored to "potency" rather than the number), a **fourth byte-identical
+parent/product pair** (doc_8136/e7/p0), the **sixth** auditor to flag doc_16893/e4 attribution, and
+doc_17246/e2/p2 -- **acetoxy encoded as acetyl, two oxygens short**, which is the same systematic fault
+a01 (e2/p4) and a05 (e1/p2) found on **three different pairs of that one paper**.
+
+**Disclosure, recorded verbatim because it is a blinding question and mine to judge:** a07 reports it
+ran `ls data/v9_3_run/` once and the listing printed filenames including
+`ANSWER_KEY_FRESH_DO_NOT_SHIP.json`, `QUARANTINE_PREDICTIONS.run.frozen.json` and
+`correction_layer_run.json`, and that it **opened none of them**. My judgement: **blinding holds.** The
+binding rule forbids an auditor seeing pair_uid-keyed quarantine status, scope, reasons, tier or
+flagged labels; a directory listing carries none of those, and nothing in a07's verdicts keys to
+quarantine status. It is disclosed here rather than omitted because an auditor volunteering an
+exposure it could have hidden is exactly the behaviour the audit depends on.
+
+**Two more vocabulary/schema gaps a07 found:**
+- **`stereo_class` has no "the PDF cannot settle this" value.** a07 recorded `unverifiable` anyway
+  rather than guess. Without it *"the axis will silently absorb guesses at scale"* -- the same
+  absent-value defect as `observed_direction`, in a second enum.
+- **doc_129458 prints the SAME formula (C29H27N5O6) for five different compounds (10j-10n) with five
+  different masses**, and the printed **masses match the recorded structures to +-0.01** while the
+  formulas are simply wrong. Third confirmation that formula lines are unreliable and masses are not.
