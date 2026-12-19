@@ -3163,3 +3163,180 @@ argument for making structural checking part of eligibility:
 negatives, several with the authors' own reinterpretation: a proposed amide carbonyl giving ZERO
 corrector activity; the "most tolerant intracyclic residue" losing 100-fold; a predicted NH-Asn433
 contact proving water-mediated.
+
+### E48 — validation infrastructure consolidated: one scorer, and a regression test per ANALYSIS defect
+
+**Motivation.** Six scripts measured the same corpus with six different ideas of what a verdict is
+(`aggregate_faithfulness.py`, `aggregate_leakage.py`, `aggregate_blind_repair.py`,
+`score_agreement.py`, `measure_molecular_consistency.py`, `eligibility_waterfall.py`). Every
+analysis defect in this registry is a consequence of that arrangement: a quantity computed twice,
+differently, caught only when an independent count happened to contradict it. Measurement code had
+no tests at all, while the extraction checker had 19.
+
+**Artifacts.**
+
+- `experiments/covalentformer/v9_3/score_all.py` — one definition per metric, printed next to the
+  number. Importable, so the tests exercise the same functions the CLI does.
+- `tests/test_v9_3_scoring.py` — 40 tests, one or more per documented analysis defect, plus
+  two that run on the frozen cohort: one asserting `score_all.py` and `export_validation_csv.py`
+  agree pair-by-pair on joint eligibility, and one asserting the nine headline rates still
+  reconcile with E46 to 0.1 points.
+- `tests/test_v9_checker.py` — extended from 19 to 31; `pair_basis` (rule 4e) is now enforced by
+  test against the v9.3 checker.
+
+**Reconciliation, the point of the exercise.** `score_all.py` was written from the verdict files
+independently of the export path and reproduces E46's corrected figures exactly: faithfulness
+89/100, identity 72/100 both-verified with **84.5% coverage and 92.3% accuracy reported as two
+numbers**, consistency 88/100, leakage 12/100, joint strict 49.6% weighted, strict-with-reasoning
+37.0%, practical 67.8%, practical-with-reasoning 53.7%. Two independent implementations of the
+intersection now agree; before E44 there was only one, and it was wrong twice in a day.
+
+**What is new rather than consolidated: CONFIDENCE INTERVALS, CLUSTERED BY PAPER.** Nothing
+reported in this campaign had an interval of any kind. Rows within a paper are not independent
+draws -- one episode contributed 200 pairs (15.9% of the hypothesis-bearing pool, E46) and
+doc_16893 contributes 225 of 2,534 cohort pairs -- so the bootstrap resamples papers, not rows.
+
+95% CIs on the 100-pair sample (60 contributing papers), `--boot 4000`, seed 31415:
+
+| metric | point (weighted) | 95% CI, clustered by paper |
+|---|---|---|
+| faithfulness clean | 88.8% | 81.9% - 95.0% |
+| identity both verified | 73.7% | 60.0% - 83.3% |
+| consistency | 88.8% | 81.0% - 94.3% |
+| product leakage | 12.8% | 5.1% - 19.8% |
+| **joint strict** | **49.6%** | **35.6% - 62.9%** |
+| **joint strict, reasoning-bearing** | **37.0%** | **25.4% - 50.0%** |
+| joint practical | 67.8% | 55.8% - 77.5% |
+| joint practical, reasoning-bearing | 53.7% | 41.7% - 64.9% |
+
+(Endpoints move 1-2 points between bootstrap sizes; quote the draw count with the interval. The
+point estimates do not move at all -- they are not bootstrap quantities.)
+
+These intervals are wide and they should be quoted with the point estimates from now on. The
+strict-with-reasoning figure that the 3,000-paper projection rests on spans 25%-50%; the
+projection inherits that, and a single number for it overstates what 100 pairs from 60 papers can
+support. Product leakage at 5.1%-19.8% **spans the 10% target in both directions** -- it is not
+measurably above or below it on this sample. The earlier "14.6% vs a 10% target -- FAILS" (E43) and
+this cycle's 12.8% are both inside the same interval.
+
+**Yield, reported three ways as required:** median 21.0, mean 25.34, 10%-trimmed mean 21.56 pairs
+per paper over the 100-paper cohort; max 225, which alone is 8.9% of all pairs. The mean is the
+figure the projections use, and it is 20% above the median for that reason.
+
+**Eight analysis defects now have a regression test each**, every one verified by mutation: the
+defect was reintroduced into `score_all.py` and the suite confirmed to turn red (13 mutations, 13
+caught, 0 escapes).
+
+1. `stereo_class` treated as an identity verdict (E44) — `identity_endpoints()` reads the named
+   `verdict` field only; the recursive string-collecting reading is reimplemented inside the test
+   and asserted to disagree.
+2. Constraints verdicts stored OUTSIDE `levels`, in a top-level list (E44) — both locations read,
+   neither double counted; a 7-of-100 fixture reproduces the 89→96 inflation.
+3. Case-folded compound labels (E46.2) — `7l` and `7L` resolve to different structures; a folded
+   spelling two structures claim resolves to nothing rather than a guess.
+4. Answer-key prefix mismatch — `doc_6690` resolves against a key keyed `6690`, and a genuinely
+   missing paper raises instead of looking like an empty one.
+5. Mean-vs-median yield — `yield_stats()` has no mean-only form.
+6. Field-name errors returning a false zero — `pair_changes` not `pairs` (an episode carrying only
+   `pairs` now raises); `{text, quote}` objects not strings.
+7. Denominator mixing — `rate()` takes unit-carrying `Count`s and refuses episodes/pairs.
+8. Episode count as a yield or agreement metric (E42) — `yield_stats(unit='episodes')` is refused;
+   episode counts are reported under a key named `_DESCRIPTIVE_ONLY`.
+
+Four further properties are tested because they were corrections rather than code defects: null
+levels pass faithfulness vacuously (rule 10b), coherence is part of joint eligibility (E46.1),
+coverage and accuracy have no combined form, and every rate is returned raw and weighted together.
+
+**`pair_basis` is now enforced by test** (rule 4e, the field that makes the 30x inter-reader spread
+inspectable): required on every pair, enum-constrained, and `systematic` rejected without a
+non-blank `table_ref` or `naming_convention`. The test that the error is *attributable* uses a
+minimal single-pair fixture, because every golden pair is `pair_source='table'` and would fail
+rule 4 first — measuring rule 4 instead of rule 4e. Three mutations of the 4e checks were
+introduced and all three were caught.
+
+**A harness defect found and fixed in passing:** `tests/test_v9_checker.py` ran its
+`if __name__ == '__main__'` block ABOVE the three v9.2 tests, so the script runner silently
+reported 16 of 19 while pytest collected all 19. The two runners disagreed about how many tests
+exist, in the file whose purpose is to stop exactly that class of error. The block is now last.
+
+**Residual, untested, and named so it is not mistaken for covered.** The leakage ladder
+(cumulative-level table, deepest-level-reached), inter-extractor agreement (Jaccard, the
+direction-agnostic matching that corrected C09) and the blind-repair aggregation are NOT
+reproduced in `score_all.py` and have no tests; the figures they produce still come from the
+legacy scripts and are not reconciled against a second implementation. `measure_molecular_
+consistency.py`'s own normalised-label collision guard is the same bug class as defect 3 above but
+is tested only in `score_all.py`'s copy. `verify_molecular_identity.py`'s formula regex is
+untested. `aggregate_faithfulness.py` has a silent fallback when the stratum weights are not keyed
+as it expects ("raw figures above stand") -- an unmeasured path that could have published a raw
+rate as a weighted one. The v9.3 checker is a FORK of the v9 one and has no source-level
+shadowing guard: `test_D19_no_variable_shadowing_in_pair_loop` reads the v9 file only, so D19/D29
+could recur in `v9_3/check_my_submission.py` undetected.
+
+**Not done, and deliberately so.** The six legacy aggregators are left in place and untouched:
+they carry the campaign's provenance and several produce tables (the leakage ladder, the
+eligibility waterfall, inter-extractor agreement) that `score_all.py` does not reproduce. The
+consolidation claim is that there is now ONE definition of each metric a decision rests on, not
+that the old scripts were deleted. Anything quoted from them should be re-derived here first.
+
+### E49 — independent packet ground truth: the v9.2 table floor is 0.04, not 64% intact
+
+Workstream C3, built blind to the repair agent's code and report (it never opened either). 20 papers
+with documented failures, 100 real table objects, row counts eye-verified from 170-dpi page renders.
+
+| metric | v9.2 floor |
+|---|---|
+| **existence recall** (table recovered >= 1 real data row) | **0.04 (4/100)** |
+| table recall (tables with GT row labels) | 0.148 (4/27) |
+| row recall (222 eye-counted rows) | 0.176 (39/222) |
+| value-column recall of recovered tables | 0.75 (3/4) |
+| **object precision** (packet "tables" that ARE tables) | **0.125 (6/48)** -- 39 prose, 3 watermark |
+| missing-label recall | 0.00 (0/13) |
+| corruption recall | 0.00 (0/9) |
+
+**Only FOUR of 100 real tables survived into the `tables` array at all.** One of the four
+(doc_118816 T1) recovers all 13 compound IDs but **zero value cells -- the TAK1 IC50 column is
+gone**, which is why value-columns are scored separately; row recall alone would call it a success.
+
+**TWO CORRECTIONS TO MY OWN AUDIT LOG, both from this independent measurement:**
+
+1. **"148 of 414 table objects damaged (36%)" UNDERSTATES IT.** C3's classifier finds **255 of 414**
+   carry no multi-cell data content, and in its 20-paper set **42 of 48 packet table objects are
+   prose or watermark, not tables**. I had called 36% a floor; the floor is roughly 62%.
+2. **E35 is substantially WRONG: missing compound labels is largely NOT a failure.** Checking 11
+   papers against eye-verified label sets, **9 were complete**. The apparent misses were FORMATTING
+   (`9b` stored as `9b; i44`, `16` as `16; SHR0687`) -- the label is present, combined with another
+   string. Only two real cases survive: `doc_10058` (labels start at 22, so compounds 1-7, 10,
+   15-17, 20 are absent including the prose-named design parents) and `doc_8136` (`VI-1` stored as
+   OCR'd `VI-I`). **E35's claim that missing parents are systematic is retracted; it is rare.**
+   This also lowers the priority of the label-recovery work in workstream C.
+
+C3 also **rejected two corruption candidates** rather than accept the brief's list: `MMP-13·10d` in
+doc_104622 is a legitimate complex dot, and `016.122.302` in doc_112668 is a grant number. And it
+**could not find the `0.020.17` fused range** I cited for doc_60171 -- the packet text does not
+contain it. I should not have put an unverified example in a brief; that is the fifth brief-writing
+error of this campaign and the same error each time (writing from memory of a finding rather than
+from the artifact).
+
+### E50 — reconciling a 0.04 table floor with 4,361 table-sourced values. No fabrication
+
+E49 appears to contradict the corpus: 4,361 outcome values are attributed to `source=table`, and
+79.1% of pairs carry both endpoint values, yet only 4% of real tables reached the `tables` array.
+
+**Resolved, and the resolution is favourable.** E49 measures the `tables` ARRAY. Extractors read
+BOTH that array and `paper_text`, and multiple extractors reported independently that destroyed
+tables often survive in `paper_text` as flattened runs ("Tables 1-3 are flattened runs there, not in
+`tables`"). Only **30.9% of pairs cite a `table_ref`** at all.
+
+**Direct falsification test on the case E49 names.** For doc_118816, whose Table 1 value column E49
+confirms is gone: the extractor recorded **3 of 27 pairs with values, and those 3 cite Table 2, not
+Table 1.** It recorded 24 pairs with NO values rather than inventing them.
+
+**So destroyed tables cost VALUES, not fabricated values** -- consistent with E33 (table loss is cost,
+not yield), with faithfulness's zero `unverifiable` verdicts, and with records that quantify their
+own losses. The integrity of the corpus does not depend on the table pipeline; its COST and its
+outcome coverage do.
+
+**Consequence for v9.3 priority: table recovery is worth less for YIELD than I claimed and more for
+VALUE COVERAGE.** 20.9% of pairs have no endpoint values at all, and those are the pairs a
+property-prediction task cannot use. Recovery should be judged on value-column recall, not on
+whether a table object appears.
