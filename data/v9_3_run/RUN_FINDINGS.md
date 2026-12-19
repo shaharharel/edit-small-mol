@@ -1457,3 +1457,136 @@ F-R54's numbers are not deleted; they are superseded by this full recomputation.
 reading is unchanged and now has a mechanism: **disagreement is not distributed noise, it is
 concentrated in large enumeration tables, i.e. in contract 4e's third row.** Rationale table written to
 `manuscript/tables/reproducibility.json`.
+
+## F-R88c — CORRECTION to F-R88: the enumeration_class violation is 914 (30.3%), not 1,604 (53.1%)
+My F-R88 headline was wrong and is corrected here; the original number stays above, uncorrected, as
+the record of the error. I computed 1,604 as 638 + 690 + 276, which counts
+`stated_series -> systematically_enumerated` (690 rows) as a violation. CONTRACT 4e declares that
+pairing CORRECT (`stated_series|systematic -> systematically_enumerated`). The violating cells are
+only those three where the mapping is broken:
+
+| pair_basis | enumeration_class | n | verdict |
+|---|---|---:|---|
+| systematic | systematically_enumerated | 858 | compliant |
+| stated_series | systematically_enumerated | 690 | compliant (I wrongly counted these) |
+| explicit | systematically_enumerated | 638 | VIOLATION |
+| explicit | explicitly_discussed | 559 | compliant |
+| stated_series | explicitly_discussed | 193 | VIOLATION |
+| systematic | explicitly_discussed | 83 | VIOLATION |
+
+**Corrected figure: 914 of 3,021 rows (30.3%), across 86 papers.** The *decision* F-R88 recorded is
+unchanged and still right: report `pair_basis` only, never `enumeration_class`, and treat the
+instrument results stratified on it as measurements of the reference sample. Nothing in the
+manuscript quoted either figure.
+
+Cause, also corrected: not a flattener artifact. CONTRACT.md line 554 says the mapping is "fixed and
+total" and that "nothing downstream re-derives this from the text"; `export_review_package.py:143`
+re-derives it anyway from `intent_pair_link` / `assignment_by_order` / `before_inferred` /
+`pair_source`. **The exporter violates the contract.**
+
+Second correction, same entry: `value_suspect` being 0/3,021 is the dead PAIR-level spelling;
+`outcome_value_suspect` carried all 51 true tokens. The genuinely destroyed field is **`unit_suspect`**
+(556 rows / 379 pairs / 10 papers), which had no column at all, together with `fold_change`
+(1,346 rows), `order_counts` and `order_corroboration`. `unit_suspect` is the one that matters,
+because the blinded audit independently found the unit fault it exists to flag (below).
+
+## F-R91 — blinded audit of the released records: my recomputation from the 10 verdict files
+240 readings -> **200 unique records, 115 episodes, 57 papers, 40 double-scored**; all 240 parsed,
+0 unparsed. Normalised the five JSON shapes (a02/a03 wrap under `verdicts`) and the three boolean
+spellings (`true`, `True`, `'true || true'`), with unparsed counted as unparsed, never as a pass.
+Defects deduplicated to one per `pair_uid`. Script: `manuscript/scripts/audit_numbers.py`,
+output `manuscript/tables/audit_numbers.json`.
+
+Stratum weighting from the frozen predictions (147 removing / 3,021 = 4.87% base rate) and the
+cohort split: population 1,548 / 1,326 / 79 / 68 against a sample of 60 / 60 / 40 / 40.
+
+| axis | raw | weighted | papers |
+|---|---|---:|---:|
+| applicability, narrow (different edit / no evidence) | 15/200 = 7.5% | 8.4% | 8 |
+| applicability, series-context-only | 35/200 = 17.5% | 15.9% | -- |
+| faithfulness supported | 173/200 = 86.5% | 80.0% | -- |
+| faithfulness retrospective (own category, NOT folded) | 15/200 = 7.5% | 11.0% | 10 |
+| faithfulness overstated/unsupported | 12/200 = 6.0% | 9.0% | 10 |
+| attribution defect | 12/200 = 6.0% | 3.7% | **3** |
+| structural inconsistency | 28/200 = 14.0% | 12.4% | 17 |
+| identity parent wrong | 2/200 = 1.0% | 1.6% | 2 |
+| identity product wrong | 16/200 = 8.0% | 3.3% | 8 |
+| disclosure product-revealing | 48/198 = 24.2% | 19.7% | 22 |
+| outcome direction wrong | 15/190 = 7.9% | 11.0% | **12** |
+| outcome unit wrong | 8/149 = 5.4% | 7.8% | 4 |
+| outcome value wrong | 1/148 = 0.7% | 1.1% | 1 |
+
+Endpoints (400): verified 380, contradicted 13, source_conflict 5, unverifiable 2 -> **accuracy
+380/398 = 95.5%** (93.0-97.1), **coverage 398/400 = 99.5%**. Both endpoints verified 180/200 (90.0%,
+weighted 93.6%); neither contradicted 182/200.
+
+Unions on the same 200 records, axes named: core five (applicability-narrow, faithfulness,
+attribution, identity, structure) **134 clean (67.0% raw, 67.4% weighted)**; + retrospective 123
+(61.5 / 59.6); + numeric 116 (58.0 / 54.1); + both **107 (53.5 / 47.8)**.
+
+Quarantine screen, frozen before adjudication: 80 predicted faulty (72 identity-flagged, 13
+null-edit), 18 adjudicated identity-wrong, 13 of them flagged. **Precision 13/80 = 16.2%
+(9.7-25.8), recall 13/18 = 72.2% (49.1-87.5).** 61 of the 72 identity-flagged had BOTH endpoints
+verified; 8 of 13 null-edit removals were judged structurally consistent. The screen removes ~5
+sound records per unsound one caught and misses ~1/4 of the unsound.
+
+Agreement on the 40 double-scored: attribution 40/40, identity 78/80 endpoints, structure 38/40,
+faithfulness 37/40, disclosure 34/40, applicability 32/40. The ordering is the same as the reference
+instruments: checkable referents are near-deterministic, specificity and disclosure judgements are
+where two careful readers divide.
+
+### Where I disagree with the aggregate as it was handed to me
+- **applicability 8.4%** matches exactly, but only under the NARROW definition; the broad reading
+  (counting series-context-only) is 25.0% raw / 24.2% weighted. Both must be printed.
+- **attribution**: I get 6.0% raw / **3.7% weighted**, not 4.9%. Insensitive to the union rule
+  (first-reading-only gives the same 12 records).
+- **faithfulness supported**: 173/200 = **86.5%**, not 87.0%.
+- **disclosure**: **48/198** under the union rule, 46/198 first-reading-only. The handed figure of
+  46/200 has the wrong denominator: 2 records carry no reasoning component and cannot leak.
+- **quarantine**: **precision 13/80 = 16.2%, recall 13/18 = 72.2%**, counting `source_conflict` as
+  wrong and using all 80 predicted-faulty. The handed 16.7% / 64.7% corresponds to 12/72 and 11/17;
+  I reproduce neither cell from the verdict files. Restricting to the 72 identity-flagged gives
+  11/72 = 15.3% and 11/18 = 61.1%. The denominator choice must be stated with the number.
+- **flagged-but-verified**: I count **61 of 72** identity-flagged with both endpoints verified
+  (67 of all 80 predicted-faulty), not 55.
+- **unions**: 66 / 77 / 84 / 93 defective (union over readings) or 66 / 74 / 83 / 89
+  (first-reading-only), against the handed 63 / 74 / 80 / 89. Two of four cells reproduce exactly;
+  the rest differ by 3-4 records, which is the union-over-double-readings rule.
+- **direction faults**: **15** records over 12 papers, not 6-8. They are three faults, not one:
+  outright reversals (a minority), mis-anchored result statements, and -- the largest group --
+  a direction inferred from a prose hedge ("retaining good activity", "no significant increase")
+  and recorded as `unchanged` where the paper's numbers show a change. **The indicated fix is to
+  forbid a direction that rests on a hedge with no accompanying value.**
+- **image/vector tables**: 9 of the 15 direction-wrong records sit on a paper whose auditor note
+  records recovering the table by rendering the page. All 10 auditors mention page rendering, over
+  33 papers. The causal claim is supported by the auditors' own notes, not independently verified
+  by me.
+
+## F-R92 — queued for the manuscript resume: `sup_numbers.json` holds the pre-fix enumeration distribution
+**Date:** 2026-12-20. **Owner:** team-lead (manuscript work is paused by instruction; this is
+recorded so the pause does not lose it).
+
+`manuscript/tables/sup_numbers.json :: dist_enumeration_class` carries the OLD derived
+distribution `{systematically_enumerated: 2186, explicitly_discussed: 835}`. The contract
+mapping gives `{1824, 1197}`, so the stored figure is **wrong by 362 pairs in each band**.
+Found by workstream E while fixing the re-derivation (F-R88c / A-34); out of its scope and
+out of mine while the manuscript is paused.
+
+Two things make this safe to defer rather than urgent:
+- The supplementary PDF **never quotes `enumeration_class`** — the manuscript agent
+  independently decided to report `pair_basis` only, before the magnitude was settled. So the
+  wrong number is in a numbers table, not in the document.
+- The underlying defect is fixed and test-locked in `v9_3_1`.
+
+**On resume, do all three or none:** regenerate `dist_enumeration_class` from the fixed export
+(`data/v9_3_1/export_v93_run_fix45/`), re-check that no prose depends on the old split, and
+confirm the supplementary still never quotes the derived class.
+
+**Do NOT** restate the 98%-applicable / 79%-firm band as a corrected figure. Workstream E
+measured `pair_basis` on **0 of 2,534** v9.2 pairs, so that estimand is UNAVAILABLE, not merely
+wrong, and all 125 audited items in it are v9.2 pairs. A corrected-looking number there would be
+a proxy, which the lead has ruled out. Recovering it means re-running that audit on the v9.3 run.
+
+Related, already recorded: the restratification collapses the applicability band gap from 10.9
+points to 0.6, so any prose asserting that explicitly-discussed pairs are more applicable than
+systematically-enumerated ones rests on the mis-derived field and must not be carried forward.
