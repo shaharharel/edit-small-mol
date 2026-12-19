@@ -2586,3 +2586,45 @@ Combines with D42 (two `_norm` defects) and D44 (ASCII transliteration in quote 
 independent cost reports now point at the same place: **the quote-checking layer, not the science.**
 A v9.3 packet that preserved sentence boundaries plus the three `_norm` fixes would remove a
 measurable fraction of external extraction cost without touching the contract's semantics.
+
+### E37 — molecular consistency on the representative-100 cohort: 86.8% consistent (weighted)
+
+Validator vc1, 100 sampled retained pairs, weighted to the 2,534-pair cohort. **All 200 endpoints
+resolved**; no pair shares a molregno.
+
+| verdict | raw /100 | weighted |
+|---|---|---|
+| consistent | 86 | 86.8% |
+| extra_change | 9 | 8.0% |
+| no_change | 2 | 2.1% |
+| consistent_under_alternative | 2 | 2.0% |
+| wrong_change | 1 | 1.1% |
+| unresolvable | 0 | 0% |
+
+**The split that matters is corrupting vs representational, and the validator drew it itself:**
+- **Corrupting, ~6%**: wrong structure-to-text mapping. Six pairs attach a single-point rationale to
+  a multi-point delta ("the simple chloro analogue" also swaps pyridyl->phenyl; "alanylamide added"
+  also drops a meta-Cl), plus one genuinely wrong change and the 2 null edits. This is the failure
+  mode that teaches the wrong attribution.
+- **Representational, ~9%**: tautomer mismatch between endpoints (5 pairs, 5.2% wtd) and similar.
+  Does not corrupt the mapping; does corrupt the fingerprint. Fixable by normalisation.
+
+**A NEW SYSTEMATIC CHEMBL DEPOSITION FAULT, found incidentally and worth a targeted sweep.** In
+doc_21491 all three amide replacements (36 benzamide, 37 nicotinamide, 38 phenylurea) **lost their
+amide carbonyls in ChEMBL**. Compound 38 is deposited as an aminal with no carbonyl; 36 becomes
+structurally identical to 31 but for an alkoxy. This is per-paper and systematic, not a single bad
+record -- the same shape as the doc_49661 / doc_8441 series errors (E29), and it argues the
+versioned correction layer should be built around *paper-level* sweeps.
+
+**Null edits reconciled with the earlier 9/4,446 count.** Judged on SMILES exactly as stored, ZERO
+pairs here are identical; the 2 surface only after salt stripping (LargestFragmentChooser) -- which
+is how the prior check must have counted them. Two further pairs collapse only when stereo is ALSO
+stripped, and those are genuine, correctly represented enantiomer/diastereomer edits, NOT null edits.
+So the null-edit rate depends entirely on the normalisation applied, and any quoted rate must state
+it. The 2 found: a metal complex (free ligand + disconnected Zn; the record's own note says outright
+it is not an MMP) and a racemate->enantiomer separation where "racemic" is inexpressible so the only
+computable edit is "add HCl", with a real measured delta of 0.04 log.
+
+**`scaffold_differs` (54/100) is nearly uninformative** as a flag: 3 are stereo-only, 25 are one
+scaffold inside the other, 11 more share the generic framework. **53 of 54 ARE the described change.**
+Only one pair genuinely crosses a series boundary undeclared. Do not use this flag as a defect proxy.
