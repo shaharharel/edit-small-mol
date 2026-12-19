@@ -181,3 +181,29 @@ experiments/covalentformer/data/instructions/pairs_v2.jsonl
 *.pth
 *.safetensors
 *.tgz
+data/datasets/
+data/datasets_store/
+data/pocketpair_stereo_full/
+data/lit_cofold_backup/
+data/v6_cofold/
+data/lit_extract/v6_intents/
+data/v6_cofold_ext/
+data/v6_cofold_nd/
+data/v6_poses/
+data/v6_eval/
+data/v6_results/
+data/v6_volume/
+data/v6_adapters/
+data/baselines_src/
+
+# Large regenerable review-package exports. These are rebuilt in one command from
+# the committed submissions in data/v9_3_run/workspaces/:
+#   python3 experiments/covalentformer/v9_3/collect_run_cohort.py
+#   python3 experiments/covalentformer/v9/export_review_package.py \
+#       --cohort data/v9_3_run_cohort --out data/v9_3_run_export
+# The pairs CSV alone is ~20 MB; keep it out of git and ship it as an artifact.
+data/v9_3_run_export/
+data/v9_3_run_cohort/
+data/v9_3_run_cohort_dup/
+data/v9_3_run_tasks/
+data/v9_3_run/ANSWER_KEY_*DO_NOT_SHIP.json
