@@ -20,7 +20,7 @@ def load(p):
 
 def pairs_of(d):
     out = {}
-    for e in d.get('episodes') or []:
+    for e in (d or {}).get('episodes') or []:
         for pc in e.get('pair_changes') or []:
             b = str(pc.get('before') or '').strip().lower()
             a = str(pc.get('after') or '').strip().lower()
@@ -36,7 +36,7 @@ def pairs_of(d):
 
 def level_count(d, k):
     n = 0
-    for e in d.get('episodes') or []:
+    for e in (d or {}).get('episodes') or []:
         v = e.get(k)
         t = (v or {}).get('text') if isinstance(v, dict) else (v if isinstance(v, (str, list)) else None)
         if t: n += 1
@@ -45,9 +45,11 @@ def level_count(d, k):
 rows, tot_i, tot_u, dir_same, dir_diff, link_same, link_tot = [], 0, 0, 0, 0, 0, 0
 strong = {'author_stated', 'explicit_design_progression', 'author_stated_intent'}
 cross = collections.Counter()
-for fb in sorted(glob.glob('data/v9_pilot100/out/*__b.json')):
+OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else 'data/v9_pilot100/out'
+print('scoring %s\n' % OUT_DIR)
+for fb in sorted(glob.glob(os.path.join(OUT_DIR, '*__b.json'))):
     pid = os.path.basename(fb).split('__')[0]
-    fa = 'data/v9_pilot100/out/%s__a.json' % pid
+    fa = os.path.join(OUT_DIR, '%s__a.json' % pid)
     A, B = load(fa), load(fb)
     if not A or not B: continue
     PA, PB = pairs_of(A), pairs_of(B)
@@ -86,6 +88,6 @@ if link_tot: print('LINKAGE CLASS agreement on shared pairs: %d/%d (%.1f%%)'
                    % (link_same, link_tot, 100*link_same/link_tot))
 print()
 for k in ('objective','hypothesis','strategy'):
-    a = sum(level_count(load('data/v9_pilot100/out/%s__a.json' % r[0]), k) for r in rows)
-    b = sum(level_count(load('data/v9_pilot100/out/%s__b.json' % r[0]), k) for r in rows)
+    a = sum(level_count(load(os.path.join(OUT_DIR, '%s__a.json' % r[0])), k) for r in rows)
+    b = sum(level_count(load(os.path.join(OUT_DIR, '%s__b.json' % r[0])), k) for r in rows)
     print('  %-11s A=%d  B=%d' % (k, a, b))

@@ -1854,3 +1854,95 @@ PY
 | 2026-12-19 | E20 added (inter-extractor agreement, 18/20 duplicates): direction 97.3% and fully predicted by `direction_basis`; pair Jaccard 37.9% driven by absent stopping rule; `intent_pair_link` 47.1% -- a result against E19's own tiering proposal. Defects D27, D28, D23 addendum. |
 | 2026-12-19 | E19 added (100-paper pilot, first 67 papers). Defects D17–D25 registered. Rule 8b added to the contract. Checker: cross-table `table_ref`, soft hyphen, `/`-at-linebreak, combined labels, conditional rule-8 warning, `lvd` rename. |
 | 2026-12-19 | Document created. E01–E18 recorded; defect registry D01–D16; corrections C01–C18. Schema frozen. 100-paper pilot build started. |
+
+---
+
+## E23 — Scientific faithfulness: 64.0%, and the defect is overstatement, not fabrication
+
+**Date:** 2026-12-19. **Motivation:** faithfulness was the last unmeasured quality axis, and the one
+the lead declared non-negotiable. **Method:** 36 reasoning-bearing episodes, stratified over six
+strata (population x `source_remove` x `ambiguous`), seed 20261219, judged by three independent
+validators with access to the full source packet but not to the answer key, each level scored
+`supported` / `overstated` / `retrospective` / `unsupported` / `unverifiable` with quoted evidence.
+Scripts: `experiments/covalentformer/v9/aggregate_faithfulness.py`; sample
+`data/v9_faithfulness/SAMPLE.json`; verdicts `data/v9_faithfulness/verdicts/v{0,1,2}.json`.
+
+**Result (75 populated levels, 36 records):** supported 48 (64.0%), overstated 20 (26.7%),
+retrospective 5 (6.7%), unsupported 2 (2.7%), unverifiable 0. **Target was >=90%: MISSED.**
+
+| level | n | supported | overstated | retrospective |
+|---|---:|---:|---:|---:|
+| objective | 30 | 73% | 23% | 3% |
+| **hypothesis** | 22 | **41%** | **41%** | 9% |
+| strategy | 12 | 75% | 25% | 0% |
+| constraints | 11 | 73% | 9% | 18% |
+
+Attribution correct 36/36 (100%). Pair link correct 19/22 (86%). Firsthand 67.9% vs review-reported
+54.5%. **The `ambiguous` flag does not discriminate** (64.9% flagged vs 63.2% unflagged) — second
+independent confirmation it is not usable as a quality filter.
+
+**Interpretation.** The failure is a systematic *generation* bias, not a fabrication problem:
+extractors delete the source's hedges when paraphrasing, while the record's own `quotes` field
+usually preserves them. Representative examples: "may not be favorable in vivo" -> "is what makes it
+unfavourable"; "would be well tolerated" -> "so the change cannot cost binding"; "we also wanted to
+determine whether X might reduce cytotoxicity" -> "Reduce the cytotoxicity". Because the evidence
+survives in the record, the defect is repairable without re-extraction.
+
+**LIMITATION, stated prominently.** The three validators scored 52.4%, 54.5% and 78.1% on the same
+rubric. A 26-point inter-reader spread is comparable in size to the deficit being measured, so
+64.0% is a real central estimate but "does it clear 90%" cannot be adjudicated at this n by three
+readers. Any production gate on faithfulness needs either more readers or an adjudication step.
+A population-weighted figure was not computed: `SAMPLE.json` keys its strata differently from the
+aggregator's assumption, and the raw figure is reported rather than a guessed reweighting.
+
+**Decision.** Blinded repair experiment launched before any contract change or re-extraction
+(`data/v9_repair/`). The epistemic-preservation rule the lead proposed is PREPARED BUT NOT APPLIED:
+the contract is frozen for the running re-run, and E20's lesson (the v7 hedge clause deleted
+half-lives, dihedral angles and SAR rankings) means a hedging instruction must be shown not to cost
+substance before it ships. The repair brief therefore requires preserved specifics explicitly.
+
+## E24 — Structure-conditioned leakage: 16.7%, and leakage lives in the same field as usefulness
+
+**Date:** 2026-12-19. **Method:** 24 records, each with a REAL resolved parent structure (parent and
+product both resolvable to distinct ChEMBL structures), three fresh validators, strict progressive
+disclosure: objective -> +hypothesis -> +strategy -> +constraints, committing a concrete proposal,
+a confidence and a classification at each level before the next was revealed. The product was
+withheld from the task file entirely. Scripts: `aggregate_leakage.py`; task `data/v9_leakage/TASK.json`.
+
+| Input | n | Product-revealing | Informative and open-ended | Too vague |
+|---|---:|---:|---:|---:|
+| Objective | 24 | 1 (4%) | 8 (33%) | 15 (62%) |
+| + Hypothesis | 18 | 2 (11%) | 14 (78%) | 2 (11%) |
+| + Strategy | 10 | 2 (20%) | 7 (70%) | 1 (10%) |
+| + Constraints | 8 | 1 (12%) | 6 (75%) | 1 (12%) |
+
+Deepest level per record: informative_open 75.0%, **product_revealing 16.7% (target <=10%: MISSED)**,
+too_vague 8.3%. Mean confidence 2.5 -> 4.1 -> 4.4 -> 4.2 of 10.
+
+**Interpretation.** All four leaks are `strategy`/`hypothesis` clauses naming a site or a swap
+("Place strongly electron-donating substituents at C7 of the fused benzene ring"). The same field is
+the only one that makes these design tasks rather than vague wishes: objective alone is 62%
+too_vague at confidence 2.5. **Leakage and informativeness therefore live in the same field**, and a
+blunt tightening of `strategy` would push the corpus from 75% open back toward 62% vague — exactly
+the v7 failure. The fix must be narrow: prohibit naming the specific substituent AND its position,
+not prohibit stating a direction. `constraints` never once changed a proposal — it is guardrail
+text, not design direction, which has implications for conditioning on it.
+
+**DEFECT D38 (procedural, self-disclosed).** Validators were handed the raw `TASK.json`; two
+disclosed that reading it exposed multiple levels at once before level-1 answers were committed.
+This compromises the **Objective row specifically**, the row most dependent on strict ordering; the
+deepest-level figure is largely unaffected. Cause: my design handed out the data file instead of a
+reveal harness that serves one level at a time. Required fix before the representative-100.
+
+## D39 — Molecular identity remains UNMEASURED; the formula cross-check is not an instrument
+
+**Date:** 2026-12-19. An automated check (`verify_molecular_identity.py`) compared the molecular
+formula implied by each ChEMBL structure against formulas printed in the packet. Result: of 409
+labels in papers stating any formula, 58.4% supported, 41.6% not found. **This figure is not an
+identity error rate and must not be quoted as one.** The confound hypothesis (reference drugs lack
+elemental analysis) was tested and FAILED: paper-numbered compounds score 57.9%, named drugs 64.5%.
+The likeliest explanation is that characterisation data lives in Supporting Information the packets
+never contain, and the instrument cannot distinguish that from a mis-mapped `compound_key`.
+Molecular identity is therefore still unverified, and the 99.9% molecular-consistency figure (E22)
+cannot cover it: consistency sees a mis-mapping as a perfectly sensible pair. An agent-based check
+reading the papers' own IUPAC names against ChEMBL structures is in progress.
