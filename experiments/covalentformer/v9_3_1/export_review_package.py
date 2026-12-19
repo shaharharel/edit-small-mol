@@ -39,6 +39,22 @@ Design notes that matter for interpreting the export:
     dashes dropped, micro signs lost) is exported exactly as the extractor recorded it.
   * Empty string and the absent key are DIFFERENT and are preserved as such: '' means the extractor
     wrote an empty value, a blank cell from a missing key means the field was never populated.
+
+RULE 9c-bis (workstream B's contract change) ADDS FIVE OUTCOME FIELDS, and this exporter refused
+any record carrying them until `OUTCOME_FIELD_MAP` was extended -- its own Fix 2 guard doing its
+job. They are now mapped, each with its declared `VALUE_SPEC` transform (all 'join', the
+index-aligned per-outcome join), and two of their semantics bear directly on the value check:
+
+  * `units` and `units_verbatim` are DIFFERENT BY DESIGN. `units` carries the CORRECTED,
+    machine-readable unit and `units_verbatim` the unit as printed, damaged forms included.
+    A cell where the two disagree is CORRECT; the defect is a disagreement with no
+    `unit_suspect: true` beside it, which `audit_unit_corrections` asserts at 0 on the exported,
+    index-aligned cells. The value check cannot mistake the one for the other because each column
+    is rebuilt from its OWN source field -- nothing compares the two columns against each other.
+  * `value_before_normalised` / `value_after_normalised` sit ALONGSIDE the verbatim values, never
+    in place of them. `value_before` / `value_after` stay verbatim free text; 3,068 value tokens
+    in this corpus are not plain numbers, which is why a separate numeric field exists. Nothing
+    here parses, normalises or repairs the verbatim pair.
 """
 import argparse, collections, csv, json, glob, os, random, re, sqlite3, sys
 
@@ -158,8 +174,25 @@ OUTCOME_FIELD_MAP = {
     'endpoint': 'endpoints',
     'value_before': 'values_before',
     'value_after': 'values_after',
+    # --- rule 9c-bis (workstream B). ALONGSIDE the verbatim values, never instead of them:
+    # `value_before` / `value_after` stay exactly as transcribed, footnote letters and ranges
+    # included (3,068 value tokens in this corpus are not plain numbers: '6.9 +/- 0.3',
+    # '140.0 (98.9-198)', 'NSb'). That is why a separate numeric field exists at all, and why
+    # nothing here parses, normalises or repairs the verbatim pair -- repairing a transcribed
+    # value at export is the silent transformation this workstream exists to prevent.
+    'value_before_normalised': 'values_before_normalised',
+    'value_after_normalised': 'values_after_normalised',
     'units': 'units',
+    # `units` is now the CORRECTED, machine-readable unit and `units_verbatim` the unit AS
+    # PRINTED, damaged forms included. THE TWO DISAGREEING IS THE CORRECT SHAPE OF A CORRECTED
+    # OUTCOME, not a value-agreement defect: each column is rebuilt from its own source field by
+    # its own declared transform, so `verify_value_agreement` never compares one against the
+    # other. What IS a defect -- a disagreement with no `unit_suspect` beside it -- is asserted
+    # by `audit_unit_corrections` below.
+    'units_verbatim': 'units_verbatim',
     'observed_direction': 'observed_direction',
+    'observed_direction_basis': 'observed_direction_basis',
+    'direction_quote': 'outcome_direction_quote',
     'desired_direction': 'desired_direction',
     'objective_met': 'objective_met',
     'objective_met_basis': 'objective_met_basis',
@@ -667,6 +700,68 @@ def audit_join_integrity(records, out_csv):
     }
 
 
+def audit_unit_corrections(out_csv):
+    """RULE 9c-bis, CHECKED ON WHAT WAS EXPORTED: `units` is the corrected machine-readable unit,
+    `units_verbatim` the unit as printed, and `unit_suspect` is true whenever they differ.
+
+    Read index-aligned, token k of each of the three columns belonging to endpoint k (the
+    alignment itself is asserted by `audit_join_integrity`, which runs before this). Three
+    outcomes are distinguished, and only one of them is a defect:
+
+      * units == units_verbatim                      a unit nobody corrected. Nothing to check.
+      * units != units_verbatim, unit_suspect true    A CORRECTION, AND CORRECT. Counted and
+        reported, never failed: a cell where the two disagree is the whole point of the field
+        pair, and reading it as a value-agreement defect would be a false failure.
+      * units != units_verbatim, unit_suspect absent  the defect. Asserted at 0.
+
+    Also reported, not asserted (workstream B owns the record-level version of it in
+    `outcome_semantics.check_outcome`): outcomes flagged `unit_suspect` that carry no printed form
+    at all. On the v9.3 run that is all 556 of them, which is exactly why the defect count above
+    reads 0 today and why the guard is proven on a synthetic record in the test suite instead.
+    """
+    unflagged, corrected, flagged_no_printed_form, n_outcomes, skipped = [], 0, [], 0, 0
+    with open(out_csv, newline='', encoding='utf-8') as fh:
+        for r in csv.DictReader(fh):
+            n = int(r['n_outcomes'] or 0)
+            if not n:
+                continue
+            u = (r.get('units') or '').split(' || ')
+            v = (r.get('units_verbatim') or '').split(' || ')
+            k = (r.get('outcome_unit_suspect') or '').split(' || ')
+            if not (len(u) == len(v) == len(k) == n):
+                # A misaligned row cannot be read token-by-token, and `require_alignment` is where
+                # that is an error. Skipping it here is not silent: the count is reported, so a
+                # caller that runs this check WITHOUT the alignment audit still sees the gap.
+                skipped += 1
+                continue
+            n_outcomes += n
+            for i in range(n):
+                ui, vi, ki = u[i].strip(), v[i].strip(), k[i].strip()
+                if ui and vi and ui != vi:
+                    if _is_true(ki):
+                        corrected += 1
+                    else:
+                        unflagged.append('%s/outcome %d: units=%r units_verbatim=%r '
+                                         'unit_suspect=%r'
+                                         % (r['pair_uid'], i, ui[:40], vi[:40], ki))
+                elif _is_true(ki) and not vi:
+                    flagged_no_printed_form.append('%s/outcome %d' % (r['pair_uid'], i))
+    IG.require_unit_correction_flagged(unflagged, 'exported unit corrections vs unit_suspect')
+    return {
+        'asserted': {
+            'outcomes_with_a_corrected_unit_and_no_flag': len(unflagged),
+        },
+        'reported_not_asserted': {
+            'outcome_rows_read': n_outcomes,
+            'pairs_skipped_as_misaligned': skipped,
+            'outcomes_with_a_flagged_unit_correction': corrected,
+            'outcomes_flagged_with_no_printed_form_recorded': len(flagged_no_printed_form),
+            'correction_note': ('units != units_verbatim with unit_suspect=true is a CORRECTION '
+                                'and is correct; it is counted here, never failed'),
+        },
+    }
+
+
 def enumeration_restratification(records):
     """Fix 4's measured impact: the contract's class against the deleted re-derivation.
 
@@ -851,6 +946,16 @@ def main():
     for k, v in joins['asserted'].items():
         print('   %-48s %5d' % (k, v))
 
+    # Rule 9c-bis: the three-field unit relationship, on the exported cells.
+    units_audit = audit_unit_corrections(os.path.join(a.out, 'v9_2_all_pairs.csv'))
+    json.dump(units_audit, open(os.path.join(a.out, '_unit_correction_audit.json'), 'w'), indent=1)
+    print('\n-- Rule 9c-bis: units vs units_verbatim vs unit_suspect (exported cells) --')
+    for k, v in units_audit['asserted'].items():
+        print('   %-48s %5d' % (k, v))
+    print('   %-48s %5d  (correct, not a defect)'
+          % ('outcomes_with_a_flagged_unit_correction',
+             units_audit['reported_not_asserted']['outcomes_with_a_flagged_unit_correction']))
+
     # FIX 5: value agreement, cell by cell, against the source records.
     va = verify_value_agreement(recs, meta, keyidx, os.path.join(a.out, 'v9_2_all_pairs.csv'))
     json.dump(va, open(os.path.join(a.out, '_value_agreement.json'), 'w'), indent=1)
@@ -866,7 +971,8 @@ def main():
                'suspect_flags': susp,
                'enumeration_restratification': restrat,
                'value_agreement': va,
-               'join_and_cosmetic_audit': joins},
+               'join_and_cosmetic_audit': joins,
+               'unit_correction_audit': units_audit},
               open(os.path.join(a.out, '_export_counts.json'), 'w'), indent=1)
 
 

@@ -352,6 +352,65 @@ advised.** Four independent auditors found rule 8c unauditable because the count
 corroboration had nowhere to be stored; a check nobody can audit is not a check. "There was nothing
 to check it against" is a complete and acceptable answer, so this costs a correct record nothing.
 
+#### Balanced counts are not safe either (v9.3.1)
+
+Until now **imbalance was the only trigger** for `ambiguous: true`. The clearest ordered-mapping
+failure in the whole run is a **balanced** list, with a matched balanced-and-correct control in the
+same paper. doc_57816 episode 12: *"Amide, sulfonamide, alcohol, and ester derivatives in 67-70"* —
+four descriptors, four compounds, `order_counts` [4, 4], perfectly balanced, and the order reading is
+**wrong**; the paper refutes it two sentences later (*"The alcohol 67 and ester 68 ... sulfonamide 70
+and to some degree amide 69"*). Episode 14 of the same paper is also balanced, also two-against-two,
+and **correct** — and the only difference between them is that someone looked for corroboration. Six
+independent cases in the run say the same thing: **balanced counts are necessary and nowhere near
+sufficient, and corroboration is the only thing that ever caught the error.**
+
+So, whenever `assignment_by_order` is true:
+
+- **If the counts differ**, `ambiguous: true` with an `alternative`. (Unchanged.)
+- **If the counts balance but no corroboration was found**, `ambiguous: true` with an `alternative`
+  naming the other reading — ordinarily that the printed order is reversed, or whichever
+  re-pairing the sentence equally permits. An uncorroborated by-order mapping is exactly a reading
+  "a reasonable second reader could make differently", which is rule 4d's own definition of the flag.
+- **If the counts balance and corroboration was found**, name it in `order_corroboration` and set no
+  flag. This is the only path that ends in an unflagged by-order pair, and it is the one we want.
+
+**`ambiguous: true` is not a penalty and it is not a rejection.** A flagged row is usable; rule 4d
+says so and nothing here changes it. Do **not** go looking for something to write in
+`order_corroboration` in order to avoid the flag — inventing corroboration is a rule 5 violation and
+a far worse outcome than a flagged pair, because it removes the one signal that has ever caught this
+error. "Nothing was available to check it against" plus `ambiguous: true` is a complete, correct and
+fully acceptable record.
+
+**What counts as corroboration found, exactly — and partial corroboration counts.** The trigger is
+*not* "the corroboration text mentions something it could not check". An extractor who writes
+*"Table 1 gives 17c and 15c the same P20 group, so the third member maps to the third member; the P20
+groups of 2 and 3 are not given anywhere in the text or tables, so the first two elements could not
+be checked"* has **corroborated this pair** and has also told us precisely what remains open. That is
+the best record in this class, not a failure of it.
+
+- **Corroboration is established** when `order_corroboration` names a source that was checked — a
+  table and column, the Experimental IUPAC names, a scheme caption, a ring name carried in the prose,
+  a formula or m/z — *for the member this pair concerns*. It stays established when the same field
+  also records what could **not** be checked.
+- **Corroboration is not established** when the field is absent or empty, or when it says that
+  nothing was available for this pair.
+
+**Recording what you could not check must never count against you.** A rule that treats candour as
+absence teaches extractors to delete the caveat, which is the same self-poisoning shape as inventing
+corroboration and costs us the more useful half of the record. Measured on the 120-submission v9.3
+run: of **472** pairs with `assignment_by_order: true`, **437 balance**, **0** have an absent or empty
+`order_corroboration` — the v9.3 "required, not advised" change already landed in full — only **4**
+state that nothing was available, and **24** name a source *and* record a gap. Those 24 are the
+candid records, and they are not the target.
+
+**Severity follows the general principle: a structural violation errors, a judgement over prose
+warns.** `assignment_by_order: true` with `order_corroboration` absent or empty is structural and is
+an **error** (population: zero, so it costs a correct record nothing). Whether a corroboration
+sentence amounts to "nothing was available *for this pair*" is a reading of free text that no
+checker can settle — doc_53924's example above is exactly the case a pattern match gets wrong — so a
+missing `ambiguous: true` on a balanced, apparently-uncorroborated list is a **warning**. It is owed,
+it is reported, and it does not bounce the submission.
+
 #### Worked example — the ordered reading gets 5 of 11 assignments WRONG (doc_17443/e3/p4)
 
 > "In both compounds **7** and **28**, we replaced the Aib residue with **A** (34, 35), **B** (36,
@@ -359,11 +418,18 @@ to check it against" is a complete and acceptable answer, so this costs a correc
 
 Read in order, this maps the first-named group to the first-named compound and so on down the list.
 An auditor checked all eleven assignments against the Experimental section and the drawn structures
-and **five are wrong**: 39 is the acetyl and 40 the formyl, so the isovaleryl pair is **reversed**,
-and 41 descends from **28**, not from 7. The list looks balanced. The order looks obvious. Counting
-the two sides is what tells you that the parenthetical pairs do not line up with the two parents, and
-checking the Experimental names is what tells you which way round they go. **This is the example to
-work through before you record your first `respectively` list.**
+and **five are wrong**: 39 is the acetyl and 40 the formyl, so the isovaleryl pair is **reversed**;
+41 descends from **28**, not from 7; and *"(compounds 42, 43)"* is two HPLC-separated isomers of
+**one** compound, both descending from 7, not a two-parent pair at all.
+
+**Count first: this list does not balance — `order_counts` is [2, 11].** Two parents on the left,
+eleven compound numbers on the right. What *looks* tidy is the parentheses: a run of two-number
+groups invites you to read two compounds per modification, one from each parent, straight down the
+list. Counting the two sides is what tells you the parenthetical pairs cannot line up with the two
+parents — (38) and (41) are singles and (42, 43) is one compound twice — and checking the
+Experimental names is what tells you which way round the real pairs go. Both steps are needed; the
+count alone says only that order is not the mechanism. **This is the example to work through before
+you record your first `respectively` list.**
 
 #### The paper's printed order is sometimes wrong, and you may say so
 
@@ -394,8 +460,14 @@ keep them apart:
 - `observed_direction`: `increase` | `decrease` | `unchanged` | `not_determined` — what the
   **numbers** did. `not_determined` is new in v9.3.1 and it is not a failure: it says the evidence
   for a sign is not in the record. See 9c-quater.
-- `observed_direction_basis`: `measured_values` | `author_qualitative` — **required whenever
-  `observed_direction` names a sign.** Omit it for `not_determined`.
+- `observed_direction_basis`: `measured_values` | `author_qualitative` — **required whenever the
+  sign does not already follow from two recorded values.** When `value_before` and `value_after` are
+  both present and decide the sign between them, the basis is `measured_values` by construction and
+  you may omit it; the checker reads it off the values. Omit it for `not_determined` too. It is
+  required, and checked, exactly where it carries information: when the values are absent, censored
+  so that they decide nothing, or not on the same scale. Setting it to `author_qualitative` on a row
+  whose values *do* decide the sign is an error — an author's wording does not override a
+  measurement.
 - `direction_quote`: the author's comparative sentence, verbatim. **Required when
   `observed_direction_basis` is `author_qualitative`.**
 - `desired_direction`: what the objective wanted.
@@ -779,7 +851,7 @@ programme, a perspective summarising a patent. Reasoning *from* the literature i
 *belonging to* the literature. If the people who made the compound are the people writing the
 sentence, `source_remove` is `firsthand`, however much of the motivation they borrowed.
 
-#### `stereo_class`, when the PDF cannot settle it
+### 6b. Stereochemistry you cannot settle
 
 Where you record a stereochemical reading, `stereo_class` takes
 `match | representation | not_applicable | racemate_vs_enantiomer | contradicted | unverifiable`.
@@ -905,6 +977,37 @@ incomplete, even when the quote is verbatim.
 Do not try to establish *when* the authors actually formed a hypothesis; a retrospective paper
 cannot tell you, and we are not asking. The question is only whether they attribute an intention.
 
+#### The retrospective rewrite — the commonest faithfulness fault in this corpus
+
+The blinded 200-pair audit measured it: **10 of 15 retrospective verdicts, across 6 papers and 6
+independent auditors**, quote a RESULTS sentence and rewrite it as the prospective objective while
+leaving `intent_class: author_stated_intent`. The sentences that do it look like reasoning:
+
+> "the data of Table 1 show that ..."
+> "further variations of the side chain revealed that ..."
+> "the results confirmed that ..."
+> "the amidation ... led to several compounds exhibiting potent antagonism"
+> "could not further enhance the biological activity"
+
+Each states what the authors **found**. None states what they **set out to do**. Rewriting the first
+as the second manufactures an intention the paper never claims, and because the quote is verbatim
+nothing downstream can tell.
+
+**Quoting a results sentence is not itself a fault — declaring it honestly is the whole answer.**
+Three of the fifteen do exactly that and they are the model:
+
+```json
+"objective": null,
+"intent_class": "author_interpretation",
+"hypothesis_role": "post_hoc_explanation",
+"note": "The authors explain what the bis-conjugate achieved. Nothing in the paper says it was
+         made to test whether two heads beat one."
+```
+
+The checker **warns** here; it does not reject. The detection is a heuristic over natural language,
+and if the authors really did state the intention then the warning is wrong and you should leave
+your record exactly as it is. Say so in the note and send it.
+
 ### 10b. Find the decisions first, then the compounds
 
 Work in this order, not the reverse: find the decisions the authors state, then find which compounds
@@ -949,6 +1052,15 @@ python check_my_submission.py <your submission> <the task file>
 
 **Errors** must be fixed. **Warnings** are for you to judge — no program can recognise every
 chemical group name, so on rule 1 a clean run is not a pass.
+
+**The line between the two is deliberate.** A **structural violation** is an error: a required
+field missing, a value outside its enumerated list, a quote that is not in `paper_text`, a
+direction that contradicts the two numbers recorded beside it. Those are decidable, and the checker
+can be sure. Anything inferred from the **shape of natural language** — results-language in an
+objective quote, install phrasing, a missing page reference inside a free-text `table_ref`, an
+absent basis where there may be nothing to cite — is a **warning**, because a false positive would
+force you to damage a correct record to get it past the tool. **Never edit a good record to silence
+a warning.** Write what you did, and why, in the note.
 
 If a paper does not fit these rules, say so in the submission rather than bending them — an
 unexpected shape is information we want. Where a rule and a paper genuinely conflict, write what you
@@ -995,6 +1107,8 @@ Required, every pair: `before`, `after`, `change_quote`, `pair_evidence`, `inten
 `paragraph_context`), `table_ref` or `naming_convention` (when `pair_basis` is `systematic`),
 `table_ref` (when `pair_source` is `table`), `figure_scope` (when a label is ambiguous),
 `order_counts` and `order_corroboration` (when `assignment_by_order` is true),
+`ambiguous` + `alternative` (when `assignment_by_order` is true and either the counts differ or no
+corroboration was found),
 `order_corroboration` (when `order_reversed` is true), `alternative` (when `ambiguous` is true),
 `change_quote_kind` (when the record is table-derived) and, when `change_quote_kind` is
 `table_transcription`, the rule-4b table evidence: a `table_ref` carrying both a page and a table,
@@ -1003,7 +1117,8 @@ Everything else is optional, and a null is a finding.
 
 Required, every outcome: `endpoint` (naming a measured quantity, rule 9c), `observed_direction`,
 `objective_met` (`null` is a valid answer). Conditionally required:
-`observed_direction_basis` (whenever `observed_direction` names a sign),
+`observed_direction_basis` (whenever `observed_direction` names a sign that does not already
+follow from two recorded values),
 `direction_quote` (when the basis is `author_qualitative`),
 `objective_met_basis` (when `objective_met` is set),
 `units_verbatim` **and** `unit_suspect: true` (when the printed unit is not the one in `units`),
@@ -1025,12 +1140,17 @@ attempt (76.7% first-attempt pass), 65 recorded errors between them.
 | 9e | worked example: a borrowed MOTIVATION is still a FIRSTHAND decision (doc_16893/e4) | six independent auditors, episode-wide, reproduced on a second reading |
 | 9e | `stereo_class` gains `unverifiable` | the axis had no value for "the PDF cannot settle this" and would silently absorb guesses |
 | 12 | `no_change_reason` is about PAIRS; a reason-free episode WITH pairs needs none | the checker made rule 10b's own record a hard failure |
+| 10 | the retrospective rewrite is named, with the honest-declaration pattern, and **warned** | 10 of 15 retrospective verdicts across 6 papers and 6 auditors rewrote a result as the objective |
+| Before you send | the error/warning line stated: structure errors, language shape warns | a false positive on a heuristic would force an extractor to damage a correct record |
 
 The numerical axis (direction, units, values) was rebuilt in the same change, against the blinded
 200-pair audit: direction 15 wrong of 190 checkable (89.0% population-weighted, the weakest axis),
 units 8 of 149, values 1 of 148. Counts are from the v9.3 run export (100 papers / 3,021 pairs /
-5,081 outcomes), recomputed by `tests/test_v9_3_1_outcomes.py`; the semantics live in one place,
-`outcome_semantics.py`, which the checker imports.
+5,081 outcomes), recomputed by `tests/test_v9_3_1_outcomes.py`. The semantics -- the vocabulary, the
+tolerances, the predicates and the per-code severities -- live in one place, `outcome_semantics.py`;
+`check_my_submission.py` imports it and holds no copy and no override of its own, so the checker,
+this contract and the tests cannot drift apart. That is the failure mode Appendix A's enum test was
+built for, and rule 9b's unnamed quote field was the last instance of it.
 
 | rule | change | why, with the number |
 |---|---|---|
@@ -1042,6 +1162,34 @@ units 8 of 149, values 1 of 148. Counts are from the v9.3 run export (100 papers
 | 9c-sexies | NEW: one endpoint per outcome row | doc_45103/e1/p0 collapsed a rising Ki and a falling cellular column into one sign; the list form already works for 353 of 3,021 pairs (11.7%) |
 | 9c-bis | REWRITTEN: `units` holds the CORRECTED unit, `units_verbatim` the printed one, `unit_suspect` the flag; normalised numeric fields when the two values differ in scale | of 556 `unit_suspect` outcomes, 387 put a sentence in `units`, 94 the damaged unit, **0** a corrected machine-readable unit. In both confirmed 1,000x cases the prose diagnosis was right and the field was wrong |
 | 9c-ter | clarified: `e` is a damaged en dash only when the exponent is unsigned; `4.1e-4` is scientific notation | doc_9720 stores six outcomes as `4.1e-4 -> 6.2e-6` in M; dropping the exponent inverts every one of their directions |
+| 8c | the doc_17443 worked example **corrected**: the list does NOT balance, `order_counts` is [2, 11] | the contract said "the list looks balanced" and contradicted itself two clauses later; a03 and F-R37 both record 2-vs-11, and the count mismatch IS the lesson. What looks tidy is the parentheses, not the list |
+| 8c | NEW trigger: a balanced list with NO corroboration found carries `ambiguous: true` + `alternative` | imbalance was the only trigger, and the run's clearest ordered-mapping failure is BALANCED -- doc_57816 e12 (4-vs-4, wrong) against e14 (balanced, corroborated, correct) in the same paper. Six independent cases: balanced counts are necessary and nowhere near sufficient |
+| 8c | the trigger's predicate stated exactly: naming a checked source corroborates THIS pair even when the same field records what could NOT be checked | a first implementation read "mentions a gap" as "no corroboration" and raised 31 errors on the real cohort, including doc_53924/e1/p0, where Table 1's P20 column confirms the very member the pair concerns. 472 by-order pairs, 437 balanced, **0** with an absent or empty `order_corroboration`, only 4 stating nothing was available, 24 naming a source *and* a gap -- the 24 are the candid records, not the target |
+
+**Severity, and the one declared exemption.** Of the numerical rules, `direction_basis_missing`
+**warns** and every other one **errors**. The discriminator is not the share of rows a rule touches
+but whether a row fails it *only because the field is new*: a rule whose only available responses are
+inventing content or deleting content will be satisfied by deleting content, which is what cost us
+the v7.2 hedge clause. `direction_basis_missing` is that case -- 849 of its 918 rows have nothing to
+quote and the fix needs the PDF -- so it warns. The three unit rules are **not** that case and are
+hard errors: the information is already in the record, and in both confirmed 1,000x cases the
+extractor diagnosed the defect correctly in the note while only the machine-readable field was
+wrong, so moving a unit into `units_verbatim` invents nothing and deletes nothing. A 1,000x error
+reaches the consumer silently with its correction sitting in free text no consumer reads, and that
+is the last rule to weaken before 3,000 externally extracted papers.
+
+> **Declared cohort exemption — v9.3 validation run only.** `unit_suspect_without_correction`,
+> `units_field_carries_prose` and `units_field_is_damaged` are errors for every submission from
+> v9.3.1 onward and are **not** applied retroactively to the 120-submission v9.3 run, where **556
+> outcomes across 379 pairs and 10 papers** carry `unit_suspect: true` and **none can satisfy them**,
+> because `units_verbatim` did not exist when those records were written. Those rows are exempt **by
+> declaration, not by passing**: the rules still fire on all 556, the defect stays recorded, and the
+> per-outcome `unit_suspect` flag already reaches the export and the scorer, so no consumer reads
+> them as clean. Re-running the cohort against the new rule is a separate, costed decision that this
+> exemption does not prejudge, and the exemption expires with the v9.3 cohort. The machine-readable
+> copy is `outcome_semantics.V93_COHORT_EXEMPTION`, and
+> `tests/test_v9_3_1_outcomes.py::test_the_v93_cohort_exemption_is_declared_with_its_denominator`
+> recomputes its three counts from the corpus so the declaration cannot drift from the data.
 
 Checker defects fixed in the same change, all verified at source during the run, none of them a
 change to any rule: an exhaustive dash class so U+2212 ranges resolve (9 of the 65 errors); the

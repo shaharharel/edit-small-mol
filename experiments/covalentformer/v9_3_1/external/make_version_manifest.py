@@ -32,7 +32,20 @@ OUT = os.path.join(REPO, 'data', 'v9_3_1_external', 'VERSION_MANIFEST.json')
 # role -> repo-relative path. Roles are the stable names an external team quotes back at us.
 SINGLE_FILES = {
     'rules_document':            'experiments/covalentformer/v9_3_1/CONTRACT.md',
+    # The candidate-facing edition: the rules with the revision history, internal paper identifiers,
+    # reader ids, paths and version numbers stripped, and the reasoning kept. GENERATED from the
+    # source by make_candidate_edition.py; see candidate_edition_provenance below, which reports the
+    # source hash it was built from so a stale edition is visible as stale rather than merely present.
+    'rules_document_candidate_edition':
+                                 'experiments/covalentformer/v9_3_1/external/CONTRACT.candidate.md',
+    'candidate_edition_generator':
+                                 'experiments/covalentformer/v9_3_1/external/make_candidate_edition.py',
     'checker':                   'experiments/covalentformer/v9_3_1/check_my_submission.py',
+    # Modules the checker depends on, or is documented as depending on. A role listed here and
+    # absent is reported in `missing_roles` rather than silently omitted: the external team must be
+    # able to see that a dependency it was told about is not in the bundle.
+    'outcome_semantics':         'experiments/covalentformer/v9_3_1/outcome_semantics.py',
+    'page_render':               'experiments/covalentformer/v9_3_1/page_render.py',
     'extraction_instructions':   'experiments/covalentformer/v9_3_1/external/EXTRACTION_INSTRUCTIONS.md',
     'vocabulary_reference':      'experiments/covalentformer/v9_3_1/external/VOCABULARY_REFERENCE.md',
     'qualification_exercise':    'experiments/covalentformer/v9_3_1/external/QUALIFICATION_EXERCISE.md',
@@ -97,6 +110,50 @@ def enum_block(contract_path: str) -> dict | None:
         'n_fields': len(fields),
         'fields': fields,
     }
+
+
+def candidate_provenance(path: str, live_source_sha: str | None) -> dict:
+    """Read the generated edition's header and say which source hash it was built from.
+
+    'Present' is not the question for a derived file; 'derived from what' is. An edition generated
+    from an older revision of the rules is worse than an absent one, because it looks shippable. So
+    this reports the source hash recorded in the edition's own header and compares it with the live
+    source, and says plainly when the two differ.
+    """
+    if not os.path.isfile(path):
+        return {
+            'present': False,
+            'path': os.path.relpath(path, REPO),
+            'consequence': 'A dispatch bundle without this edition ships the rules document with its '
+                           'revision chronology and internal identifiers intact. Generate it with '
+                           'make_candidate_edition.py.',
+        }
+    try:
+        head = open(path, encoding='utf-8').read(2048)
+    except OSError as exc:
+        return {'present': True, 'path': os.path.relpath(path, REPO), 'error': str(exc)}
+    m = re.search(r'sha256\s+([0-9a-f]{64})', head)
+    generated_from = m.group(1) if m else None
+    out = {
+        'present': True,
+        'path': os.path.relpath(path, REPO),
+        'generated_from_source_sha256': generated_from,
+        'live_source_sha256': live_source_sha,
+    }
+    if generated_from is None:
+        out['stale'] = 'unknown'
+        out['note'] = 'The edition carries no source hash in its header; it cannot be shown current.'
+    elif live_source_sha is None:
+        out['stale'] = 'unknown'
+        out['note'] = 'The live source could not be hashed for comparison.'
+    elif generated_from == live_source_sha:
+        out['stale'] = False
+        out['note'] = 'Current: generated from the live rules document.'
+    else:
+        out['stale'] = True
+        out['note'] = ('STALE: the rules document has changed since this edition was generated. '
+                       'Re-run make_candidate_edition.py before dispatch.')
+    return out
 
 
 def git_describe() -> dict:
@@ -174,6 +231,10 @@ def main() -> int:
                         'check should assert this hash is absent from everything it ships.',
             }
 
+    manifest['candidate_edition_provenance'] = candidate_provenance(
+        os.path.join(REPO, SINGLE_FILES['rules_document_candidate_edition']),
+        manifest['artifacts'].get('rules_document', {}).get('sha256'))
+
     eb = enum_block(os.path.join(REPO, SINGLE_FILES['rules_document']))
     manifest['artifacts']['rules_enum_block'] = eb or {
         'present': False,
@@ -200,6 +261,13 @@ def main() -> int:
             print(f"  {role:28s} {v['sha256'][:16]}  {v.get('bytes', 0):>9,d} B")
         else:
             print(f"  {role:28s} MISSING")
+    cp = manifest['candidate_edition_provenance']
+    if cp.get('present'):
+        state = {False: 'current', True: 'STALE', 'unknown': 'unverifiable'}[cp.get('stale')]
+        print(f"  candidate edition             generated from "
+              f"{(cp.get('generated_from_source_sha256') or '?')[:16]} -> {state}")
+    else:
+        print('  candidate edition             NOT GENERATED')
     for role, v in manifest['packet_sets'].items():
         if v.get('present'):
             print(f"  {role:28s} {v['rollup_sha256'][:16]}  {v['n_files']} files, "

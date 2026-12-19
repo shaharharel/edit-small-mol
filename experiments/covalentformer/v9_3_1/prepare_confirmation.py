@@ -106,7 +106,16 @@ PRIOR_TASK_DIRS = [
 ]
 
 OUT = 'data/v9_3_1_confirm'
-NEW_PACKET_DIR = os.path.join(OUT, 'tasks_fresh25')   # where the fresh-25 packets MUST be built
+# ALL 50 packets -- affected and fresh alike -- must be built here, by the FINAL v9.3.1 packet
+# builder, for two independent reasons:
+#   1. CORRECTNESS OF THE TEST. The patch changes the PACKET LAYER (workstream C annotates a
+#      packet with render directives for a lost table). Dispatching the affected 25 on their
+#      ORIGINAL v9.3 packets would leave the single highest-value fix -- the one every one of
+#      ten auditors reached independently, and the one upstream of all eight confirmed wrong
+#      directions -- untested on the papers chosen to test it.
+#   2. BLINDING. Packets built at different times by different builder versions are
+#      distinguishable from their own metadata. One builder, one run, one directory.
+PACKET_DIR = os.path.join(OUT, 'tasks_v931')
 
 SEED_FRESH = 25122026
 SEED_ASSIGN = 20261220
@@ -114,6 +123,14 @@ N_PER_COHORT = 25
 N_WORKSPACES = 12
 N_DUPLICATES_PER_COHORT = 5
 READINGS_PER_WS = 5     # 12 x 5 = 60 = 50 primaries + 10 duplicates
+
+# The dpi the packet build must render at. 200 sits inside the 170-400 dpi band in which six
+# independent auditors read every value they needed off a rendered page, and it is what
+# workstream C's detector defaults to. The gate accepts anything >= MIN_RENDER_DPI and records
+# what was actually used, rather than demanding one number.
+RENDER_DPI = 200
+MIN_RENDER_DPI = 170
+PAGE_EVIDENCE_VERSION = 'v9.3.1-page_render'
 
 # v9.3 fresh-50 eligibility, from data/v9_repr100/V93_COHORTS.json["design"], reproduced exactly.
 MIN_COMPOUNDS, MAX_COMPOUNDS = 8, 600
@@ -888,61 +905,97 @@ def build_workspaces(affected, fresh, packet_of):
     """12 workspaces x 5 readings = 60 = 50 primaries + 10 duplicates.
 
     HARD CONSTRAINTS, enforced here and re-asserted in the gate:
-      * a paper appears AT MOST ONCE in a workspace (F-R7's collision cannot be represented)
-      * a duplicate's two readings are in two DIFFERENT workspaces
-      * every workspace holds papers from both cohorts, so cohort is never confounded with
-        extractor
+      * a paper appears AT MOST ONCE in a workspace, so F-R7's collision cannot be represented
+      * a duplicate's two readings sit in two DIFFERENT workspaces
+      * every workspace holds papers from BOTH cohorts, so cohort is never confounded with
+        extractor -- if one workspace held only affected papers, every difference that workspace
+        produced would be inseparable from that extractor's own habits
       * no workspace file names a cohort, a fault class or a duplicate relationship
+
+    A NOTE ON THE FIRST VERSION OF THIS FUNCTION, because the bug is instructive. It interleaved
+    the two cohorts (A, F, A, F, ...) and then round-robinned over 12 workspaces. A period-2
+    sequence dealt into an EVEN number of hands aliases perfectly: w00 drew five affected papers
+    and no fresh ones, w01 the reverse. Every workspace satisfied "5 readings, no repeats" and
+    the cohort contrast was fully confounded with the extractor. It is exactly the shape of
+    F-R7 -- an assignment that passes every count and still measures the wrong thing -- so the
+    cohort balance is now an assertion rather than an emergent property of the dealing order.
     """
     rnd = random.Random(SEED_ASSIGN)
-    dup_pool_a = sorted(affected)[:]
-    dup_pool_f = sorted(fresh)[:]
-    rnd.shuffle(dup_pool_a)
-    rnd.shuffle(dup_pool_f)
-    duplicates = sorted(dup_pool_a[:N_DUPLICATES_PER_COHORT] + dup_pool_f[:N_DUPLICATES_PER_COHORT])
+    A, F = sorted(affected), sorted(fresh)
+    dup_a, dup_f = A[:], F[:]
+    rnd.shuffle(dup_a)
+    rnd.shuffle(dup_f)
+    duplicates = sorted(dup_a[:N_DUPLICATES_PER_COHORT] + dup_f[:N_DUPLICATES_PER_COHORT])
 
     ws = ['w%02d' % i for i in range(N_WORKSPACES)]
     holds = {w: [] for w in ws}
 
-    # primaries: interleave the two cohorts so every workspace gets both
-    primaries = []
-    a, f = sorted(affected), sorted(fresh)
+    # Deal each cohort round-robin, with the second cohort offset by half the ring, so neither
+    # cohort's stride can align with the number of workspaces.
+    a = A[:]
+    f = F[:]
     rnd.shuffle(a)
     rnd.shuffle(f)
-    for i in range(max(len(a), len(f))):
-        if i < len(a):
-            primaries.append(a[i])
-        if i < len(f):
-            primaries.append(f[i])
-    for i, p in enumerate(primaries):
+    offset = N_WORKSPACES // 2
+    for i, p in enumerate(a):
         holds[ws[i % N_WORKSPACES]].append(p)
+    for i, p in enumerate(f):
+        holds[ws[(i + offset) % N_WORKSPACES]].append(p)
 
-    # duplicates: first workspace, in a rotated order, that lacks the paper and has capacity
-    order = ws[:]
-    rnd.shuffle(order)
-    for k, p in enumerate(duplicates):
-        placed = False
-        for j in range(N_WORKSPACES):
-            w = order[(k + j) % N_WORKSPACES]
-            if p not in holds[w] and len(holds[w]) < READINGS_PER_WS:
-                holds[w].append(p)
-                placed = True
-                break
-        if not placed:
-            raise PrepError('cannot place the duplicate reading of %s without colliding with its '
-                            'primary -- this is F-R7 and the build refuses it' % p)
+    cohort = {p: 'affected' for p in A}
+    cohort.update({p: 'fresh' for p in F})
+    for w in ws:
+        kinds = {cohort[p] for p in holds[w]}
+        if kinds != {'affected', 'fresh'}:
+            raise PrepError('%s holds only %s papers -- cohort would be confounded with '
+                            'extractor' % (w, kinds))
+
+    # Duplicates: a bipartite matching, not a greedy rotation. A greedy pass can strand the last
+    # duplicate in the one workspace that already holds its primary and then "resolve" it by
+    # putting both readings together, which is the defect this run exists not to repeat.
+    free = {w: READINGS_PER_WS - len(holds[w]) for w in ws}
+    slots = []
+    for w in ws:
+        slots += [w] * free[w]
+    if len(slots) < len(duplicates):
+        raise PrepError('only %d free readings for %d duplicates' % (len(slots), len(duplicates)))
+
+    match = {}            # duplicate -> workspace
+    taken = collections.Counter()
+
+    def augment(d, seen):
+        for w in ws:
+            if w in seen or d in holds[w] or taken[w] >= free[w]:
+                continue
+            seen.add(w)
+            holder = next((x for x, y in match.items() if y == w and taken[w] >= free[w]), None)
+            if holder is None:
+                match[d] = w
+                taken[w] += 1
+                return True
+            if augment(holder, seen):
+                match[d] = w
+                return True
+        return False
+
+    for d in duplicates:
+        if not augment(d, set()):
+            raise PrepError('no workspace can take the duplicate reading of %s without holding '
+                            'its primary -- this is F-R7 and the build refuses it' % d)
+    for d, w in match.items():
+        holds[w].append(d)
 
     assignments = {}
     for w in ws:
         if len(holds[w]) != READINGS_PER_WS:
-            raise PrepError('%s holds %d readings, expected %d' % (w, len(holds[w]), READINGS_PER_WS))
+            raise PrepError('%s holds %d readings, expected %d'
+                            % (w, len(holds[w]), READINGS_PER_WS))
         if len(set(holds[w])) != len(holds[w]):
             raise PrepError('%s holds the same paper twice: %s' % (w, holds[w]))
         # The packet path must NOT reveal where the packet came from. An affected paper's
-        # source is data/v9_3_packets_repaired/tasks/ and a fresh paper's is a new directory,
-        # so a source path in ASSIGNMENT.json would hand every extractor the cohort label this
-        # run exists to withhold. Packets are STAGED into the workspace's own in/ and referred
-        # to only by their staged name.
+        # source is the v9.3 packet set and a fresh paper's is a new build, so a source path in
+        # ASSIGNMENT.json would hand every extractor the cohort label this run exists to
+        # withhold. Packets are STAGED into the workspace's own in/ under their bare doc id.
         assignments[w] = [dict(paper_id=p, packet='in/%s.json' % p) for p in sorted(holds[w])]
     return assignments, duplicates
 
@@ -1041,6 +1094,159 @@ rationale. If a paper genuinely supports no pairs, submit zero pairs and say why
 """
 
 
+
+FINDINGS = """# v9.3.1 confirmation preparation — findings (workstream G)
+
+Recorded as part of the work that produced them, per the standing audit-log discipline. Defects
+found while building are listed whether or not they were fixed here; the ones that are mine are
+labelled as mine.
+
+## G-1 — A PACKET'S SOURCE PATH IS A COHORT LABEL (mine, found and fixed here)
+The first build wrote the real packet path into `ASSIGNMENT.json`, as the v9.3 run did. An
+affected paper's path read `data/v9_3_packets_repaired/tasks/...` and a fresh paper's read a new
+directory, so **every extractor could read its own cohort assignment off the file**, which is the
+one thing this run must withhold. Packets are now STAGED into each workspace's own `in/` under a
+bare `doc_<n>.json`, `ASSIGNMENT.json` carries only `{{paper_id, packet}}` with
+`packet == in/<doc_id>.json`, and the gate asserts both. The v9.3 run's `kind: existing|fresh`
+field and its `dup__` packet prefix are removed for the same reason.
+
+## G-2 — PERIOD-2 ALIASING IN THE WORKSPACE DEAL (mine, found and fixed here)
+Interleaving the two cohorts (A, F, A, F, ...) and dealing round-robin into an EVEN number of
+workspaces aliases perfectly: **w00 drew five affected papers and no fresh ones, w01 the
+reverse.** Every count assertion passed -- 5 readings, no repeats, 60 total -- and the cohort
+contrast was fully confounded with the extractor. This is the same shape as F-R7: an assignment
+that satisfies every count and still measures the wrong thing. Fixed by offsetting the second
+cohort by half the ring, and the cohort balance is now assertion A3.5 rather than an emergent
+property of the dealing order. Reproduced in `tests/test_v9_3_1_confirmation.py`.
+
+## G-3 — THE FIRST FAULT LEDGER OVER-CLAIMED 13 TIMES, AND THE VERIFIER CAUGHT ALL 13 (mine)
+The ledger began as prose compiled from the findings logs. Making it executable -- each entry
+declaring the column and value that should carry it, checked against
+`AUDIT_CONSOLIDATED_200.csv`, the run export and the submissions at build time -- rejected
+**13 claims on the first run**: classes asserted on papers whose adjudication rows do not carry
+them (e.g. `doc_124288` filed under product-contradicted when its row says `extra_change`, and
+`doc_13344` filed under the 1000x fault when it carries 262 `unit_suspect` flags but no
+adjudicated `numeric_units = bad`). Every one is now either re-pointed at the column that does
+carry it or declared narrative. **113 claims verify: 40 adjudicated, 2 from the export, 3 from
+submission flags, 68 narrative.** Narrative claims are weaker evidence and are labelled as such
+wherever they are reported; the three classes with no adjudication column at all -- table loss,
+constructed quotes, ordered mapping -- are narrative by necessity, which is finding A-24 again.
+
+## G-4 — THE v9.3 FRESH-50 DRAW IS NOT REPRODUCIBLE FROM ANY COMMITTED SCRIPT (deferred)
+The procedure survives only as the `design` string inside `data/v9_repr100/V93_COHORTS.json`;
+no script in the repository performs it. This build reconstructs it from that description and
+reaches **{pool_recon} papers joined to ChEMBL before exclusions against the {pool_recorded}
+recorded** -- a residual of {pool_recon} - {pool_recorded} papers, of which 100 are the pilot
+cohort both draws exclude. **The remainder is unexplained and no claim of exact replication is
+made.** The reconstruction is committed here, so the next draw is reproducible even though this
+one cannot be proven identical to the last.
+
+## G-5 — `n_compounds` IN THE UNIVERSE CSV IS NOT THE ELIGIBILITY KEY (deferred, documented)
+`data/literature_intent_papers_reranked_full.csv` carries an `n_compounds` column that
+**disagrees with the recorded v9.3 fresh cohort on 20 of 50 papers.** The eligibility key is
+`COUNT(DISTINCT compound_records.compound_key)` per ChEMBL doc_id, which reproduces all 50
+recorded values and all 50 doc_ids exactly. Anyone re-drawing a cohort from the CSV column draws
+a DIFFERENT cohort and the two are not comparable. Asserted in the test suite so the query
+cannot be "simplified" back to the column.
+
+## G-6 — [RESOLVED 2026-12-20] ALL 50 PACKETS MUST BE REBUILT BY THE FINAL v9.3.1 BUILDER
+**Resolved as a blocker: workstream C confirms steps 1-4 of the build plan are correct as
+written, step 3 verbatim, and nothing in C's layer blocks this package.** Two required arguments
+were missing from my step 3 and are now in it -- `--render-lost`, without which the directives are
+written but no PNG is produced, and `--cache-dir`, which is the one that **fails quietly**: the
+module default writes into the shared repo cache `data/v9_3_1/render/`, leaving every packet's
+`render.path` pointing outside this package. Both now carry gate assertions (A12.3, A12.4) rather
+than a sentence in a plan. Step order is asserted too: A12.1 and A12.2 require BOTH a `repair`
+block and a `page_evidence` block in the FINAL packet, which only step-3-after-step-2 produces,
+since step 2 writes the very directory step 3 annotates. Workstream C further reports that
+page_render resolves all 50 `provenance` PDF basenames itself, so step 1's single-directory
+staging is needed only for the ChEMBL-side task build; and that it keys off `task_id` /
+`source_pdf` and is blind to cohort labels, so it cannot reintroduce G-1. The original reasoning
+is kept below, because it is why the rebuild is required at all.
+
+### Why the rebuild is required (original entry)
+The patch changes the PACKET LAYER -- workstream C annotates a packet with render directives for
+a lost table. Dispatching the affected 25 on their ORIGINAL v9.3 packets would leave the single
+highest-value fix untested on the 25 papers chosen to test it: the fix every one of ten auditors
+reached independently, and the one upstream of all eight confirmed wrong directions. It would
+also make the cohorts distinguishable by packet metadata. **One builder, one run, one
+directory**; the build plan and per-paper provenance are in
+`PACKET_STAGING_DO_NOT_SHIP.json`. The dispatch gate reports 60 of 60 staged packets absent and
+FAILS CLOSED. It does not skip them and it does not pass by absence.
+
+## G-7 — C06 (WRONG-PARENT VALUES) CANNOT BE TESTED TWICE
+The audited 200 demonstrate it on exactly one paper, `doc_17246/e0/p14` -- found independently by
+a00 and a05, both tracing it to an `outcome_note` copy-pasted from the 13 sibling pairs whose
+parent really is compound 1, with breast wrong by 5x. There is no second case to draw. Its
+criterion-2 verdict is pre-registered as **`single-instance, not generalisable`** whatever the
+confirmation returns. This is a limit of the evidence, not a selection choice: assertion A9.2
+fails the build if a class is tested once while two cases exist.
+
+## G-8 — THE AUDIT TABLE CANNOT TELL A REVERSED DIRECTION FROM A FLATTENED ONE
+Both are `numeric_direction = bad`. C04 (two outright reversals: doc_60171/e4/p6, doc_124288/e3/p1)
+and C05 (six flattenings) are separated only by the narrative cites, and they have different
+fixes -- anchoring direction to the number against adding a not-available enum value. **The
+confirmation audit instrument should carry the distinction as a value**, or the same conflation
+recurs in the next adjudication.
+
+**[ACCEPTED 2026-12-20, and acted on here.]** The lead accepted this and routed it back, since the
+criteria document is mine and the conflation would otherwise recur in exactly the run designed to
+measure the two fixes. `EVALUATION_CRITERIA.md` section 7 now makes **`direction_fault_mode` a
+REQUIRED field** on every record whose direction axis is adverse, with six fixed values --
+`reversed`, `flattened`, `manufactured`, `dropped`, `endpoint_absent` and `not_a_fault` -- each
+mapped to the fix it bears on, and `not_a_fault` carried explicitly as the control
+(doc_76255/e3/p7, the declared deliberate reversal that a fix must not turn into an error). The 15
+adverse direction rows of the 200-pair audit are to be re-coded into the field BEFORE the
+confirmation is scored, so reference and measurement share one vocabulary; the original
+`numeric_direction` token is kept beside it and the mapping is recorded pair by pair, because
+re-coding a frozen adjudication is a reinterpretation and not a correction.
+
+## G-9 — THE CHECKER PASS RATE CANNOT BE RESOLVED AT 60 READINGS
+Baseline {fa_rate}%, ceiling {fa_ceil}% if every rule-2/rule-5 false failure clears -- an
+available effect of about 7.5pp. The 95% interval on {fa_rate}% at n=60 is roughly +-10.7pp, so
+the whole effect sits inside the noise and separating it would need several hundred readings per
+arm. The pass rate is therefore pre-registered as DESCRIPTIVE, with its error-class breakdown.
+What IS decidable at this sample size is the composition: **zero first-attempt failures
+attributable to the four verified checker defects** is a clean, countable result, and that is
+the registered expectation.
+
+## G-10 — {n_dropped} OF THE LEAD'S CANDIDATES DO NOT FIT IN 25 SLOTS
+Selection is a deterministic greedy set-cover on fault-class coverage, not a preference over
+papers. Every class each dropped paper carried is covered by at least one SELECTED paper, and the
+build FAILS if that is not true. `COHORT_AFFECTED_25.json -> dropped_from_pool` names each
+dropped paper, its classes, and exactly which selected papers cover them, so any swap can be made
+with full information. Two consequences worth the lead's eye: **doc_73823, one of the two papers
+named for the 1,000x unit fault, is not selected** (C03 is carried by six others including
+doc_98319, the case confirmed end to end by two auditors); and **doc_129713 is not selected**,
+although doc_76255 supplies the same C11 control case -- a deliberate order reversal, correctly
+declared, which a fix must not turn into an error.
+
+## G-11 — TWO IDENTICAL BUILDS PRODUCED TWO DIFFERENT FILE HASHES (mine, found and fixed here)
+The cohort selection is deterministic and the cohort files were byte-identical across rebuilds,
+but `COVERAGE_MATRIX.json` was not: a coverage Counter was built by iterating SETS, whose
+insertion order varies with Python's per-process string hash seed. The values never changed, only
+the key order -- which is exactly the kind of difference that would later be argued about instead
+of the result. Dicts are now emitted in sorted key order and the whole build is verified
+byte-identical across two runs.
+
+## G-12 — TABLE LOSS AND DIRECTION ARE NOT INDEPENDENT CLASSES (workstream C's measurement)
+C measured that **13 of the 15 adjudicated direction faults sit on a paper whose source table the
+loss detector flags**, and that the two it does not flag are true negatives: doc_13344's faults
+are in `strategy_text`, not in a lost table. Table loss therefore accounts for every direction
+fault it could account for. Two scoring consequences, now registered in criterion 2: C01/C02 and
+C04/C05 share ONE mechanism, so a correction arriving via the render step must not be counted
+twice in a tally of classes fixed; and doc_13344 is the one direction case the render step should
+NOT be expected to fix, so if it clears, the report must say whether the enum or the contract did
+it. This sharpens the primary criterion rather than loosening it -- the strongest expected result
+is also the least independent one.
+
+## STATE
+**PREPARED, NOT DISPATCHED.** No extraction has been run, no agent has been spawned, and none is
+authorised. The 50-paper confirmation remains on hold pending the lead's explicit approval, and
+the standing constraint on external extraction is untouched.
+"""
+
+
 # =========================================================================================
 # the pre-registered evaluation criteria
 # =========================================================================================
@@ -1116,10 +1322,26 @@ Per class k, over its demonstrated instances:
 | **MARGINAL** | >= 1 `corrected` and 0 `persists`, with `traded` or `not assessable` present |
 | **FAIL** | any `persists` |
 
-With 1–15 instances per class these are **counts, reported exactly, with a Wilson interval and
-never as a percentage alone**. No class is declared fixed on a single instance: the classes that
+The `papers` column below counts PAPERS; the individual demonstrated instances, with the finding
+that demonstrated each, are in `COHORT_INDEX_DO_NOT_SHIP.json`. With 1-15 papers per class and a
+handful of instances on each, these verdicts are **counts, reported exactly, with a Wilson
+interval, and never as a percentage alone**. No class is declared fixed on a single instance: the classes that
 the corpus demonstrates only once are named in `COVERAGE_MATRIX.md` under "tested once", and for
 those the verdict is explicitly `single-instance, not generalisable`.
+
+**What the packet-layer fix is already measured to reach (workstream C, before this run).**
+**13 of the 15 adjudicated direction faults sit on a paper whose source table the loss detector
+flags**, and the two it does not flag are TRUE NEGATIVES rather than misses: doc_13344's faults
+are in `strategy_text`, not in a lost table. So table loss accounts for every direction fault it
+could account for, and the render step is the fix the affected 25 were selected to test. Two
+consequences for scoring, registered here:
+  * C01/C02 (table loss) and C04/C05 (direction) are **not independent classes**. A correction on
+    the direction classes that arrives via the render step is one mechanism, not two, and must be
+    reported as such rather than counted twice in a tally of classes fixed.
+  * doc_13344's direction faults are therefore the one direction case the render step should NOT
+    be expected to fix. If they are corrected, the cause is the enum or the contract, and the
+    report must say which; if they persist while the other classes clear, that is a bounded
+    result about `strategy_text`, not a failure of the packet layer.
 
 ### Fault classes under test
 {class_table}
@@ -1244,6 +1466,27 @@ Planned now so it cannot be designed around the results.
     are comparable. `stereo_class` and `observed_direction` must carry their not-assessable
     values (A-35, A-7); an auditor who cannot settle a question from the rendered page records
     that, and a guess is a defect.
+  * **REQUIRED NEW FIELD: `direction_fault_mode`, on every record whose direction axis is
+    adverse.** The 200-pair instrument records a wrong direction and a flattened one as the same
+    token, `numeric_direction = bad`, and the two have DIFFERENT fixes -- anchoring the direction
+    to the number against adding a not-available value to the enum. Conflating them in the very
+    run designed to measure those two fixes would make criterion 2 undecidable for C04 and C05,
+    so the field is mandatory and its values are fixed here:
+
+    | value | meaning | which fix it bears on |
+    |---|---|---|
+    | `reversed` | the record's direction is the OPPOSITE of what the source prints (doc_60171/e4/p6, doc_124288/e3/p1) | direction anchored to the number |
+    | `flattened` | a real change recorded as `unchanged`, usually with no value | additive direction enum |
+    | `manufactured` | a direction asserted where the source states none, so the enum forced a false measurement | additive direction enum |
+    | `dropped` | the outcome was omitted entirely because no compliant value existed | additive direction enum |
+    | `endpoint_absent` | the declared endpoint or unit does not exist for this pair at all (doc_121876/e2/p0) | packet layer + enum |
+    | `not_a_fault` | the apparent fault is the correct reading, declared (doc_76255/e3/p7) | **control: a fix that flags this is a regression** |
+
+    The 15 adverse direction rows of the 200-pair audit are to be **re-coded into this field
+    before the confirmation is scored**, so the reference and the new measurement use the same
+    vocabulary. Re-coding a frozen adjudication is a reinterpretation, not a correction: the
+    original `numeric_direction` token stays, the new field is added beside it, and the mapping
+    is recorded pair by pair.
   * **Rendering is mandatory, not optional.** Six of ten auditors reached the rendering
     conclusion independently and every one of the eight confirmed wrong directions sat on a paper
     whose table an auditor recovered by rendering. An auditor who accepts "value not available"
@@ -1361,6 +1604,12 @@ def gate(out_dir=OUT, require_packets=True):
     twice = {w: [p for p, n in collections.Counter(v).items() if n > 1] for w, v in holds.items()}
     twice = {w: v for w, v in twice.items() if v}
     check('A3.3 no paper appears twice within one workspace (F-R7)', not twice, str(twice))
+    coh = {p: 'affected' for p in A}
+    coh.update({p: 'fresh' for p in F})
+    unbalanced = {w: sorted({coh[p] for p in v}) for w, v in holds.items()
+                  if {coh[p] for p in v} != {'affected', 'fresh'}}
+    check('A3.5 every workspace holds papers from BOTH cohorts (cohort is not confounded with '
+          'extractor)', not unbalanced, str(unbalanced))
     check('A3.4 total readings == %d' % (N_PER_COHORT * 2 + 2 * N_DUPLICATES_PER_COHORT),
           len(every) == N_PER_COHORT * 2 + 2 * N_DUPLICATES_PER_COHORT, 'n=%d' % len(every))
 
@@ -1480,10 +1729,83 @@ def gate(out_dir=OUT, require_packets=True):
                     '%d missing, e.g. %s' % (len(missing), missing[:3]))
     if require_packets and not ok_pack:
         res.append(dict(assertion='A11.2 DISPATCH GATE', passed=False,
-                        detail='NOT MET: %d packets do not exist. The fresh-25 packets must be '
-                               'built with the FINAL v9.3.1 packet builder after workstreams B-F '
-                               'land. This stage ERRORS rather than dispatching a partial cohort.'
-                               % len(missing)))
+                        detail='NOT MET: %d of %d staged packets do not exist. All 50 papers of '
+                               'both cohorts must be packeted by ONE run of the FINAL v9.3.1 '
+                               'builder (see PACKET_STAGING_DO_NOT_SHIP.json -> build_plan), '
+                               'because the patch changes the packet layer and because packets '
+                               'built at different times are distinguishable. This stage ERRORS '
+                               'rather than dispatching a partial cohort.'
+                               % (len(missing), N_PER_COHORT * 2 + 2 * N_DUPLICATES_PER_COHORT)))
+
+    # --- A12 PACKET EVIDENCE: the two arguments that fail silently, and the step order.
+    #     These check the STAGED packets, so they are part of the dispatch gate: while packets
+    #     are absent they FAIL rather than reporting nothing, because "no packet to check" must
+    #     never read as "the check passed" (F-R8, A-24).
+    staged = sorted(glob.glob(P(out_dir, 'workspaces', '*', 'in', '*.json')))
+    want_staged = N_PER_COHORT * 2 + 2 * N_DUPLICATES_PER_COHORT
+    no_repair, no_evidence, no_render, escaped, absent_png, low_dpi = [], [], [], [], [], []
+    n_lost = n_directives = 0
+    dpis = set()
+    pkg_prefix = os.path.relpath(P(out_dir), ROOT) + os.sep
+    for f in staged:
+        rel = os.path.relpath(f, P(out_dir))
+        try:
+            pk = json.load(open(f))
+        except Exception as e:
+            no_evidence.append('%s: unreadable (%s)' % (rel, e))
+            continue
+        if 'repair' not in pk:
+            no_repair.append(rel)
+        pe = pk.get('page_evidence')
+        if not isinstance(pe, dict) or pe.get('version') != PAGE_EVIDENCE_VERSION:
+            no_evidence.append(rel)
+            continue
+        n_lost += len(pe.get('lost_tables') or [])
+        for d in (pe.get('render_directives') or []):
+            n_directives += 1
+            r = d.get('render')
+            if not isinstance(r, dict) or not r.get('path'):
+                no_render.append('%s table %s' % (rel, d.get('table')))
+                continue
+            if not str(r['path']).startswith(pkg_prefix):
+                escaped.append('%s table %s -> %s' % (rel, d.get('table'), r['path']))
+            elif not os.path.exists(P(r['path'])):
+                absent_png.append('%s -> %s' % (rel, r['path']))
+            if r.get('dpi') is not None:
+                dpis.add(r['dpi'])
+                if r['dpi'] < MIN_RENDER_DPI:
+                    low_dpi.append('%s table %s at %s dpi' % (rel, d.get('table'), r['dpi']))
+
+    check('A12.1 every staged packet carries a `repair` block (build step 2 ran)',
+          len(staged) == want_staged and not no_repair,
+          'staged %d/%d; missing repair: %s' % (len(staged), want_staged, no_repair[:5]))
+    check('A12.2 every staged packet carries a `page_evidence` block of version %s (build step 3 '
+          'ran, and ran AFTER step 2 -- an earlier run would have been overwritten by the repair)'
+          % PAGE_EVIDENCE_VERSION,
+          len(staged) == want_staged and not no_evidence,
+          'staged %d/%d; missing page_evidence: %s' % (len(staged), want_staged, no_evidence[:5]))
+    check('A12.3 every render directive carries a rendered PNG path (--render-lost was passed)',
+          len(staged) == want_staged and not no_render,
+          '%d directives with no render path, e.g. %s' % (len(no_render), no_render[:5]))
+    check('A12.4 no render path escapes the package (--cache-dir was passed; the module default '
+          'writes to the SHARED repo cache and fails quietly)',
+          len(staged) == want_staged and not escaped,
+          '%d paths outside %s, e.g. %s' % (len(escaped), pkg_prefix, escaped[:3]))
+    check('A12.5 every referenced PNG exists on disk',
+          len(staged) == want_staged and not absent_png,
+          '%d missing, e.g. %s' % (len(absent_png), absent_png[:3]))
+    check('A12.6 every render is at >= %d dpi (the band six auditors read values in)'
+          % MIN_RENDER_DPI,
+          len(staged) == want_staged and not low_dpi,
+          'below band: %s' % low_dpi[:5])
+    # and the scan must actually have found something -- zero detections across 50 papers would
+    # mean the detector did not run, not that no table was lost. 13 of the 15 adjudicated
+    # direction faults sit on a paper whose source table workstream C's detector flags.
+    check('A12.7 the detector found at least one lost table across the cohort (zero would mean '
+          'it did not run, not that nothing was lost)',
+          len(staged) == want_staged and n_lost > 0,
+          'lost tables %d over %d staged packets, %d directives' % (n_lost, len(staged),
+                                                                   n_directives))
 
     ok = all(r['passed'] for r in res)
     return res, ok
@@ -1522,19 +1844,24 @@ def build(args):
           '%.1f%%' % (fa['rate_pct'], fa['first_attempt_passed'], fa['readings'],
                       fa['ceiling_if_checker_false_failures_vanish_pct']))
 
-    # ---- packet paths
-    packet_of = {}
+    # ---- packet paths. EVERY paper's packet is to be built into ONE directory by ONE builder.
+    packet_of, provenance = {}, {}
     for p in affected:
-        cand = P(V93_PACKETS, p + '.json')
-        if not os.path.exists(cand):
-            cand2 = P(V93_FRESH_PACKETS, p + '.json')
-            if not os.path.exists(cand2):
-                raise PrepError('affected paper %s has no v9.3 packet in %s or %s'
-                                % (p, V93_PACKETS, V93_FRESH_PACKETS))
-            cand = cand2
-        packet_of[p] = os.path.relpath(cand, ROOT)
+        src = None
+        for d in (V93_PACKETS, V93_FRESH_PACKETS):
+            if os.path.exists(P(d, p + '.json')):
+                src = os.path.join(d, p + '.json')
+                break
+        if src is None:
+            raise PrepError('affected paper %s has no v9.3 packet in %s or %s -- it was read in '
+                            'the run, so a missing packet is a real inconsistency and not '
+                            'something to skip past' % (p, V93_PACKETS, V93_FRESH_PACKETS))
+        pdf = (json.load(open(P(src))) or {}).get('source_pdf')
+        packet_of[p] = os.path.join(PACKET_DIR, p + '.json')
+        provenance[p] = dict(rebuild_from_v93_packet=src, source_pdf=pdf)
     for r in fresh:
-        packet_of[r['paper_id']] = os.path.join(NEW_PACKET_DIR, r['paper_id'] + '.json')
+        packet_of[r['paper_id']] = os.path.join(PACKET_DIR, r['paper_id'] + '.json')
+        provenance[r['paper_id']] = dict(rebuild_from_v93_packet=None, source_pdf=r['pdf'])
 
     print('== stage 4: workspaces ==')
     assignments, duplicates = build_workspaces(
@@ -1549,6 +1876,20 @@ def build(args):
     for p in fresh_ids:
         ref[p]['fault_classes'] = []
 
+    dropped = {}
+    for q in sorted(set(AFFECTED_POOL) - set(affected)):
+        dropped[q] = dict(
+            lead_named=q in LEAD_CANDIDATES,
+            classes=sorted(LEDGER[q]),
+            covered_instead_by={c: sorted(x for x in affected if c in LEDGER[x])
+                                for c in sorted(LEDGER[q])},
+            audited_pairs=rows_per_paper.get(q, 0))
+    uncovered = {q: {c: v for c, v in d['covered_instead_by'].items() if not v}
+                 for q, d in dropped.items()}
+    uncovered = {q: v for q, v in uncovered.items() if v}
+    if uncovered:
+        raise PrepError('dropping these papers leaves a class with no cover: %s' % uncovered)
+
     write_json(os.path.join(OUT, 'COHORT_AFFECTED_25.json'), dict(
         cohort='affected', n=len(affected),
         selection=('Deterministic greedy set-cover over the demonstrated-fault ledger. Target '
@@ -1558,6 +1899,13 @@ def build(args):
                    'cannot change the cohort.'),
         pool=AFFECTED_POOL, pool_size=len(AFFECTED_POOL),
         disclosed_additions=DISCLOSED_ADDITIONS,
+        dropped_from_pool=dropped,
+        dropped_note=('%d of the %d candidates do not fit in 25 slots. Every class each dropped '
+                      'paper carried is covered by at least one SELECTED paper -- asserted at '
+                      'build time, and the build fails otherwise. The lead can swap any of these '
+                      'back in: `covered_instead_by` names exactly what would then be '
+                      'double-covered, and `classes` names what the swap would lose.'
+                      % (len(dropped), len(AFFECTED_POOL))),
         papers=[dict(paper_id=p, packet=packet_of[p], fault_classes=sorted(LEDGER[p]),
                      audited_pairs=rows_per_paper.get(p, 0),
                      prior_pairs=ref[p]['n_pairs'],
@@ -1602,7 +1950,7 @@ def build(args):
             'measured below and must be read as a limit on generalisation.',
             'NO PACKETS EXIST FOR THESE 25 PAPERS. They must be built with the FINAL v9.3.1 '
             'packet builder after workstreams B-F land, into %s. The gate refuses to declare the '
-            'run dispatchable until they are present.' % NEW_PACKET_DIR,
+            'run dispatchable until they are present.' % PACKET_DIR,
         ],
         draw_profile=dict(
             journals=dict(collections.Counter(r['journal'] for r in fresh).most_common()),
@@ -1644,7 +1992,13 @@ def build(args):
     cov = {c: sum(1 for p in affected if c in LEDGER[p]) for c in FAULT_CLASSES}
     tested_once = sorted(c for c in FAULT_CLASSES if cov[c] == 1)
     write_json(os.path.join(OUT, 'COVERAGE_MATRIX.json'), dict(
-        coverage=cov, available_in_pool=dict(available), target=target,
+        # sorted explicitly: `available` is built by iterating sets, whose insertion order
+        # varies with Python's per-process string hash seed. The VALUES never varied, but the
+        # key order did, so two identical builds produced two different file hashes -- which
+        # would defeat any later claim that the cohort is reproducible.
+        coverage={c: cov[c] for c in sorted(cov)},
+        available_in_pool={c: available[c] for c in sorted(FAULT_CLASSES)},
+        target={c: target[c] for c in sorted(target)},
         tested_once=tested_once,
         matrix={p: sorted(LEDGER[p]) for p in affected}))
 
@@ -1701,6 +2055,7 @@ def build(args):
         raise PrepError('the brief is not identical across workspaces')
 
     # ---- stage packets into each workspace's own in/, so no path reveals a cohort
+    os.makedirs(P(PACKET_DIR), exist_ok=True)
     staged, unstaged = [], []
     for w, tasks in sorted(assignments.items()):
         for t in tasks:
@@ -1709,23 +2064,63 @@ def build(args):
             if os.path.exists(src):
                 shutil.copy2(src, dst)
                 staged.append(dict(workspace=w, paper_id=t['paper_id'],
-                                   source=packet_of[t['paper_id']],
                                    sha256=sha256_file(dst)[:16]))
             else:
-                unstaged.append(dict(workspace=w, paper_id=t['paper_id'],
-                                     source=packet_of[t['paper_id']]))
+                unstaged.append(dict(workspace=w, paper_id=t['paper_id']))
     write_json(os.path.join(OUT, 'PACKET_STAGING_DO_NOT_SHIP.json'), dict(
         note='Which source each staged packet came from. ANSWER SIDE: the source directory is '
              'the cohort label. Never ship into a workspace.',
         staged=staged, n_staged=len(staged),
         not_yet_built=unstaged, n_not_yet_built=len(unstaged),
-        build_command=('after workstreams B-F land, build the fresh-25 packets with the FINAL '
-                       'v9.3.1 packet builder: '
-                       'python3 experiments/covalentformer/v9/build_v9_tasks.py --pdfs <the 25 '
-                       'PDFs listed in COHORT_FRESH_25.json> --out %s ; then '
-                       'experiments/covalentformer/v9_3_1/packet_repair.py --tasks %s --out %s ; '
-                       'then re-run this script to stage them and re-run the gate.'
-                       % (NEW_PACKET_DIR, NEW_PACKET_DIR, NEW_PACKET_DIR)))
+        provenance=provenance,
+        build_plan=[
+            'ALL 50 packets, both cohorts, must be built by ONE run of the FINAL v9.3.1 builder '
+            'into %s. Reusing the affected cohort\'s original v9.3 packets would leave the '
+            'packet-layer fix (render directives for a lost table) untested on the 25 papers '
+            'chosen to test it, and would make the two cohorts distinguishable by packet '
+            'metadata.' % PACKET_DIR,
+            '1. python3 experiments/covalentformer/v9/build_v9_tasks.py '
+            '--pdfs <a directory holding the 50 source PDFs named in `provenance`> '
+            '--out %s_raw --chembl-db %s' % (PACKET_DIR, CHEMBL_DB),
+            '2. python3 experiments/covalentformer/v9_3_1/packet_repair.py '
+            '--tasks %s_raw --out %s  (the FINAL v9.3.1 version, after workstreams B-F land)'
+            % (PACKET_DIR, PACKET_DIR),
+            '3. python3 experiments/covalentformer/v9_3_1/page_render.py '
+            '--scan %s --annotate-out %s '
+            '--out %s/table_loss_report.json '
+            '--render-lost --dpi %d '
+            '--cache-dir %s/render'
+            % (PACKET_DIR, PACKET_DIR, OUT, RENDER_DPI, OUT),
+            '3a. `--render-lost` is REQUIRED. Without it the render directives are written but '
+            'NO PNG is produced, so the packets look correct and the evidence the confirmation '
+            'exists to test is absent. Gate assertion A12.3 fails if a directive carries no '
+            'render path.',
+            '3b. `--cache-dir` is REQUIRED, and it is the argument that fails QUIETLY. The '
+            'module default is the shared repo cache data/v9_3_1/render/, which would leave '
+            'every packet\'s render.path pointing OUTSIDE this package -- a package that looks '
+            'complete and is not self-contained. Gate assertion A12.4 fails if any render path '
+            'escapes %s.' % OUT,
+            '3c. ORDER IS LOAD-BEARING: step 3 must run AFTER step 2. Run it first and the '
+            'directives sit on pre-repair text. The ordering is also self-enforcing in the form '
+            'given above: step 2 writes %s from %s_raw, so a page_evidence block written before '
+            'the repair is overwritten by it. Gate assertions A12.1 and A12.2 require BOTH the '
+            'repair block and a page_evidence block in the FINAL packet, which only the correct '
+            'order produces.' % (PACKET_DIR, PACKET_DIR),
+            '3d. page_render resolves PDFs itself, from each packet\'s `source_pdf` basename '
+            'over ~/Documents/github/paper_extract and data/v9_3_run/pdfs_fresh. Workstream C '
+            'confirms ALL 50 `provenance` basenames resolve, so step 1\'s single-directory PDF '
+            'staging is needed only for the ChEMBL-side task build, not for rendering. If the '
+            'PDFs are moved for provenance reasons, note that the roots are a MODULE CONSTANT '
+            '(page_render.PDF_ROOTS), not a flag, so a move needs a code change -- which is '
+            'workstream C\'s file, not this one.',
+            '3e. page_render does not read this staging file and does not need to: it keys off '
+            '`task_id` / `source_pdf` and is blind to cohort labels, so it cannot reintroduce '
+            'G-1, where a path was itself a cohort label. It adds one `page_evidence` block plus '
+            'three keys on already-shipped stub table objects and touches nothing else.',
+            '4. re-run this script: it stages the packets into every workspace in/ and re-runs '
+            'the gate. The gate must reach 0 failures before anything is dispatched, and '
+            'dispatch still requires the lead\'s explicit approval.',
+        ]))
     print('   staged %d packets into workspace in/ dirs; %d still to be built'
           % (len(staged), len(unstaged)))
 
@@ -1753,6 +2148,13 @@ def build(args):
     write_text(os.path.join(OUT, 'EVALUATION_CRITERIA.md'), criteria_doc(dict(
         date='2026-12-20', corpus=corpus, fa=fa, class_table=class_table,
         audit_rates=audit_rates)))
+
+    write_text(os.path.join(OUT, 'PREPARATION_FINDINGS.md'), FINDINGS.format(
+        pool_recon=design['pool_size_reconstructed_before_exclusions'],
+        pool_elig=design['eligible_after_exclusions'],
+        pool_recorded=V93_FRESH_POOL_SIZE_RECORDED,
+        fa_rate=fa['rate_pct'], fa_ceil=fa['ceiling_if_checker_false_failures_vanish_pct'],
+        n_dropped=len(dropped)))
 
     write_json(os.path.join(OUT, 'MANIFEST.json'), dict(
         built='2026-12-20', seeds=dict(fresh=SEED_FRESH, assignment=SEED_ASSIGN),

@@ -173,21 +173,38 @@ _INLINE_UNIT = re.compile(
 _ACTIVITY_AT_DOSE = re.compile(r'(?i)\d\s*%?\s*(?:inhibition|activity|effect|reduction|displacement)'
                                r'\b.*\bat\b')
 _NOT_A_NUMBER = ('na', 'n/a', 'nd', 'n.d.', 'none', '-', '--', 'ne', 'nt')
+#: A cell that is ENTIRELY `n/m` -- a count out of a total, not a quotient. Long-term cures,
+#: responders, tumour-free animals, crystallographic occupancy. Reading `5/5` as the scalar 5 is
+#: wrong in every direction: it reads `4/4` as 4 and then calls 100% cures -> 100% cures a 1.25x
+#: DECREASE. The trailing group allows a footnote marker; the anchors are what keep `260 (2/6)`
+#: -- a real T/C percentage with a survivor count annotated beside it -- parsing as 260.
+_COUNT_FRACTION = re.compile(r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\)?\s*[*\u2020\u2021a-d]?\s*$')
+#: SECOND INSTANCE OF THE SAME CLASS, found by sweeping for it rather than for the one record.
+#: `6(1)` (doc_17246/e2/p1/o3, ug/mL, note "n=10") is read as the bare scalar 6, and 4.9 -> 6 is
+#: 1.22x -- just outside the tolerance, so it took a hard error. But `6(1)` is ambiguous between
+#: the standard-uncertainty convention (6 +- 1, which would make `unchanged` correct), a footnote
+#: marker, and a replicate count. We cannot tell which, so we refuse to pick: the cell becomes
+#: undecidable instead of silently becoming 6. Note the digits must be adjacent to the bracket --
+#: `140.0 (98.9-198)` and `260 (2/6)` both have a space and are handled elsewhere.
+_CONCISE_UNCERTAINTY = re.compile(r'^\s*(?P<v>\d*\.?\d+)\((?P<u>\d+)\)\s*$')
 
 
 class Measurement(object):
     """One parsed `value_before` / `value_after` cell."""
 
-    __slots__ = ('raw', 'point', 'censor', 'interval', 'inline_unit', 'different_quantity')
+    __slots__ = ('raw', 'point', 'censor', 'interval', 'inline_unit', 'different_quantity',
+                 'count')
 
     def __init__(self, raw, point=None, censor=None, interval=None, inline_unit=None,
-                 different_quantity=False):
+                 different_quantity=False, count=None):
         self.raw = raw
         self.point = point
         self.censor = censor
         self.interval = interval
         self.inline_unit = inline_unit
         self.different_quantity = different_quantity
+        #: (n, m) when the cell is a count out of a total; `point` is then the proportion n/m.
+        self.count = count
 
     @property
     def present(self):
@@ -220,6 +237,23 @@ def parse_value(raw):
     s = str(raw).strip()
     if not s or s.lower() in _NOT_A_NUMBER:
         return Measurement(raw)
+
+    cu = _CONCISE_UNCERTAINTY.match(s)
+    if cu:
+        return Measurement(raw, point=float(cu.group('v')), different_quantity=True)
+
+    cf = _COUNT_FRACTION.match(s)
+    if cf:
+        n, mm = int(cf.group('n')), int(cf.group('m'))
+        if mm > 0 and n <= mm:
+            # A proportion, so 5/5 and 4/4 are the same result and 1/5 -> 3/5 is a real rise.
+            return Measurement(raw, point=float(n) / mm, count=(n, mm))
+        # n > m is not a count. It is ambiguous between a ratio ('9/4'-fold) and two separate
+        # measurements printed together ('9/4' under units 'nM, total/free'), and guessing either
+        # way invents a number. Refuse it.
+        # `count` is left unset on purpose: it means "this IS a count out of a total", and the
+        # count-scale tolerance exemption keys on it. A refused cell must not claim to be one.
+        return Measurement(raw, point=float(n), different_quantity=True)
 
     unit_hits = _INLINE_UNIT.findall(s)
     inline_unit = _canonical_unit(unit_hits[0]) if unit_hits else None
@@ -310,6 +344,15 @@ def numeric_direction(before, after, units=None, endpoint=None,
         return None, {'reason': 'units_field_names_two_units', 'ratio': None}
 
     scale = endpoint_scale(endpoint, units)
+    #: A COUNT OUT OF A TOTAL HAS NO TOLERANCE BAND. The sign is still worth checking -- cures
+    #: falling 5/5 -> 1/5 recorded as an `increase` is a real fault -- but a handful of animals
+    #: carries uncertainty no ratio expresses and these cells never carry error bars, so
+    #: `unchanged` on a count is never an error. Without this, doc_14594/e1/p6/o2 (5/5 -> 4/4
+    #: long-term cures, both 100%) takes a HARD ERROR on a record the extractor got right, which
+    #: is the one thing a severity rule must never do: it teaches an extractor that a correct
+    #: record is rejected, and the available workaround is to misreport the value.
+    if b.count or a.count:
+        scale = 'count'
     if tolerance is None:
         tolerance = UNCHANGED_LOG_TOLERANCE if scale == 'log' else UNCHANGED_RATIO_TOLERANCE
 
@@ -338,9 +381,15 @@ def numeric_direction(before, after, units=None, endpoint=None,
 
     ratio = _ratio(b.point, a.point)
     if b.point == a.point:
-        return 'unchanged', {'reason': 'identical', 'ratio': 1.0}
+        return 'unchanged', {'reason': 'identical', 'ratio': 1.0, 'scale': scale}
     if intervals_overlap(b.interval, a.interval):
-        return 'unchanged', {'reason': 'intervals_overlap', 'ratio': ratio}
+        return 'unchanged', {'reason': 'intervals_overlap', 'ratio': ratio, 'scale': scale}
+    if scale == 'count':
+        # The sign, but never `outside_tolerance`: `unchanged_outside_tolerance` keys on that
+        # reason, so a count can contradict a recorded sign and can never fail the tolerance.
+        return ('increase' if a.point > b.point else 'decrease',
+                {'reason': 'count_sign', 'ratio': ratio, 'scale': 'count',
+                 'counts': (b.count, a.count)})
     if scale == 'log':
         if abs(a.point - b.point) <= tolerance:
             return 'unchanged', {'reason': 'within_tolerance', 'ratio': ratio,
@@ -563,6 +612,86 @@ CODES = {
 }
 
 
+#: SEVERITY. Everything not listed is an error. THE LEAD'S RULING on `direction_basis_missing` is
+#: recorded here with its reasoning, so that nobody "tightens" it back later. It fires on 918
+#: outcomes / 745 pairs -- 24.7% of every pair in the corpus -- and it WARNS:
+#:   * every one of those 918 rows fails ONLY because the field is new. Not one is a defect in the
+#:     record; it is a migration artifact, and an error would retroactively invalidate a corpus we
+#:     have just spent a validation campaign measuring;
+#:   * 849 of the 918 carry no comparative statement and no outcome-level quote, so "just add a
+#:     quote" is not cheap -- on most of them there is nothing to quote. The realistic responses
+#:     are to invent a quote or to downgrade en masse to `not_determined`, and both destroy
+#:     information. A rule satisfied by DELETING content will be satisfied by deleting content,
+#:     which is what the v7.2 hedge clause did: it passed its own overreach check (5.1% vs 5.3%)
+#:     while usefulness collapsed 25 to 3, because it stripped half-lives, dihedral angles and SAR
+#:     rankings;
+#:   * the severity principle is that heuristics over natural language warn while structural
+#:     violations error. This sits on the boundary -- the field's absence is structural, but what
+#:     the rule asks for is a judgement about evidence -- so it warns.
+#: The 3,000-paper severity is to be decided on the confirmation cohort's evidence, by measuring
+#: whether the warning causes mass downgrade to `not_determined`, and not before.
+#: This table moved here from `check_my_submission.py` at workstream D's request, so the checker
+#: carries no override of its own and there is one severity per code in one place.
+SEVERITY = {
+    'direction_basis_missing': 'warning',
+    'endpoint_collapses_endpoints': 'warning',
+    'units_missing_with_values': 'warning',
+}
+
+#: THE THREE UNIT CODES ARE ERRORS BY RULING, NOT BY OVERSIGHT. They are absent from SEVERITY on
+#: purpose, and this block exists so nobody reads their absence as a gap and "fixes" it.
+#:
+#: `unit_suspect_without_correction` (556 outcomes / 379 pairs), `units_field_carries_prose`
+#: (398 / 266) and `units_field_is_damaged` (94 / 52) were downgraded to warnings in an earlier
+#: draft of the checker on the ground that they are migration artifacts, like
+#: `direction_basis_missing`. The lead reversed that. The ruling and its reasoning:
+#:
+#:   The severity principle is that a rule whose only available responses are INVENTING content or
+#:   DELETING content will be satisfied by deleting content. That premise holds for
+#:   `direction_basis_missing` -- 849 of its 918 rows have nothing to quote and the fix needs the
+#:   PDF -- and FAILS for these three: the information is already in the record. In both confirmed
+#:   1,000x cases the extractor diagnosed the defect correctly in the note and only the
+#:   machine-readable field was wrong. Moving a unit from prose into `units_verbatim` invents
+#:   nothing and deletes nothing. The earlier downgrade was coherent under the same DESCRIPTION
+#:   (migration artifact) but not under the same ARGUMENT, and the argument is what the ruling
+#:   rests on.
+#:
+#:   Two further reasons, each decisive alone. (1) This is the most dangerous defect class in the
+#:   dataset: a 1,000x unit error reaches the consumer silently, with the correction sitting in
+#:   free text no consumer reads -- and weakening it for the 3,000-paper external run, where there
+#:   is no prose note anyone will read and no extractor we can ask, is exactly backwards.
+#:   (2) Whether v9.3's existing rows can be repaired retroactively is a COHORT question, and
+#:   answering a cohort question by weakening a rule for all future submissions is the wrong
+#:   instrument. See V93_COHORT_EXEMPTION below.
+#:
+#: `endpoint_names_no_measured_quantity` (217 / 194) is likewise a hard error and is likewise not a
+#: migration artifact: `endpoint` has always existed, and those records genuinely name a quality
+#: word where a metric belongs. `mixed_units_not_normalised` (8 / 8) is the latent 1000x class --
+#: small, specific and dangerous. The discriminator is "does this fail ONLY because the field is
+#: new", never the share alone.
+ERRORS_BY_RULING = ('unit_suspect_without_correction', 'units_field_carries_prose',
+                    'units_field_is_damaged', 'endpoint_names_no_measured_quantity',
+                    'mixed_units_not_normalised')
+
+#: THE DECLARED COHORT EXEMPTION, so the v9.3 backlog reads as a scope decision and not a quiet
+#: pass. The three unit rules above are errors for every submission from v9.3.1 onward. They are
+#: NOT applied retroactively to the 120-submission v9.3 validation run, where **556 outcomes across
+#: 379 pairs and 10 papers** carry `unit_suspect: true` and **none** can satisfy them, because
+#: `units_verbatim` did not exist when those records were written. Those 556 rows are exempt by
+#: declaration, not by passing: the defect is real, it is recorded, and the per-outcome
+#: `unit_suspect` flag already propagates through the export and the scorer so no consumer reads
+#: them as clean. Re-running the cohort against the new rule is a separate, costed decision; this
+#: exemption does not prejudge it, and it expires with the v9.3 cohort.
+V93_COHORT_EXEMPTION = {
+    'applies_to': 'the 120-submission v9.3 validation run only',
+    'codes': ('unit_suspect_without_correction', 'units_field_carries_prose',
+              'units_field_is_damaged'),
+    'outcomes': 556, 'pairs': 379, 'papers': 10,
+    'reason': 'units_verbatim did not exist when those records were written, so no v9.3 record '
+              'can satisfy the rule; the defect is recorded and unit_suspect already propagates.',
+}
+
+
 def _evidence_text(outcome):
     return ' '.join(str(outcome.get(k) or '') for k in
                     ('direction_quote', 'quote', 'note'))
@@ -577,9 +706,7 @@ def check_outcome(outcome, where='outcome'):
     endpoint = o.get('endpoint') or ''
 
     def add(code, msg):
-        sev = 'warning' if code in ('endpoint_collapses_endpoints',
-                                    'units_missing_with_values') else 'error'
-        F.append(Finding(code, sev, '%s: %s' % (where, msg)))
+        F.append(Finding(code, SEVERITY.get(code, 'error'), '%s: %s' % (where, msg)))
 
     if d not in OBSERVED_DIRECTIONS:
         add('direction_not_in_vocabulary',
@@ -700,8 +827,7 @@ def _check_units(o, b, a, where):
     F = []
 
     def add(code, msg):
-        sev = 'warning' if code == 'units_missing_with_values' else 'error'
-        F.append(Finding(code, sev, '%s: %s' % (where, msg)))
+        F.append(Finding(code, SEVERITY.get(code, 'error'), '%s: %s' % (where, msg)))
 
     units = (o.get('units') or '').strip()
     verbatim = (o.get('units_verbatim') or '').strip()

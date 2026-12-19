@@ -79,6 +79,21 @@ MEASURED = {
     'compliant_stated_series': 690, 'the_trap': 1604,
     'dup_pairs': 440, 'dup_papers': 20,
     'v92_pairs': 2534,
+    #: 96 declared columns after rule 9c-bis's five outcome fields were mapped (was 91 x 3021 =
+    #: 274,911). 5,995 pairs over the three cohorts x 96 = 575,520 cells in all.
+    'run_cells': 290016, 'n_columns': 96, 'all_cohort_cells': 575520,
+}
+
+#: The five columns rule 9c-bis adds, and the outcome field each one carries. The exporter's own
+#: Fix 2 guard REFUSED any record carrying these fields until the map was extended, which
+#: `tests/test_v9_3_1_outcomes.py::test_the_new_fields_are_blocked_by_the_exporter_until_its_map_is
+#: _extended` proved rather than assumed.
+NEW_OUTCOME_FIELDS = {
+    'observed_direction_basis': 'observed_direction_basis',
+    'direction_quote': 'outcome_direction_quote',
+    'units_verbatim': 'units_verbatim',
+    'value_before_normalised': 'values_before_normalised',
+    'value_after_normalised': 'values_after_normalised',
 }
 
 
@@ -263,7 +278,8 @@ def test_the_run_export_agrees_with_its_source_records_cell_by_cell():
     va = json.load(open(os.path.join(d, '_value_agreement.json')))
     assert va['n_rows'] == MEASURED['run_pairs']
     assert va['n_disagreements'] == 0, va['disagreements_by_column']
-    assert va['n_cells_compared'] == 274911, va['n_cells_compared']
+    assert va['n_cells_compared'] == MEASURED['run_cells'], va['n_cells_compared']
+    assert va['n_cells_compared'] == MEASURED['run_pairs'] * MEASURED['n_columns']
 
 
 def test_the_duplicate_readings_are_verified_too():
@@ -304,7 +320,13 @@ def test_the_export_is_otherwise_byte_for_byte_what_it_was():
     with open(frozen, newline='', encoding='utf-8') as fh:
         rd = csv.DictReader(fh)
         header, old = list(rd.fieldnames), {r['pair_uid']: r for r in rd}
-    assert header == list(new[0]), 'the schema changed; only values were meant to'
+    # Rule 9c-bis ADDS five columns and changes no other column's position. Strike the five and
+    # the header must be the frozen one, in order -- a column reordered or renamed still fails.
+    new_header = list(new[0])
+    added = sorted(NEW_OUTCOME_FIELDS.values())
+    assert sorted(set(new_header) - set(header)) == added, sorted(set(new_header) - set(header))
+    assert [c for c in new_header if c not in added] == header, \
+        'the schema changed beyond the five added columns; only values were meant to'
     diff = collections.Counter()
     for r in new:
         o = old[r['pair_uid']]
@@ -312,6 +334,15 @@ def test_the_export_is_otherwise_byte_for_byte_what_it_was():
             if o[c] != r[c]:
                 diff[c] += 1
     assert dict(diff) == {'enumeration_class': MEASURED['run_violations']}, dict(diff)
+    # Every TOKEN of the five is empty on this cohort: no v9.3 record could carry these fields,
+    # because the exporter refused such a record until now. The extension added columns; it
+    # rewrote nothing. (The CELL is not '': a two-outcome pair exports ' || ', two empty tokens
+    # index-aligned with its two endpoints -- which is what keeps endpoint k on column k.)
+    populated = [(r['pair_uid'], c) for r in new for c in added
+                 if any(t.strip() for t in r[c].split(' || '))]
+    assert not populated, populated[:5]
+    assert [r for r in new if r['units_verbatim'] == ' || '], \
+        'the empty-token join itself must be exported, or the alignment promise is void'
 
 
 def test_the_joins_are_reversible_and_index_aligned():
@@ -345,6 +376,189 @@ def test_a_repeated_token_is_one_per_outcome_not_a_duplication_bug():
             assert len(r['units'].split(' || ')) == int(r['n_outcomes'])
             checked += 1
     assert checked > 100, checked
+
+
+# ============ RULE 9c-bis: the five new outcome fields, and the three-field unit guard ========
+#
+# `units` and `units_verbatim` are DIFFERENT BY DESIGN: `units` carries the CORRECTED,
+# machine-readable unit and `units_verbatim` the unit AS PRINTED. A cell where they disagree is
+# CORRECT. The defect is a disagreement with no `unit_suspect: true`, and workstream B measured
+# that at 0 of 5,081 outcomes on the v9.3 run ONLY because nothing could carry `units_verbatim`
+# until the exporter's map was extended -- of the 556 `unit_suspect` outcomes, 387 put a whole
+# sentence in `units`, 94 the damaged unit itself, and 0 a corrected machine-readable unit. A
+# guard whose only evidence is a corpus that cannot exercise it is not proven, so it is exercised
+# here on a SYNTHETIC record, and on an injected mutation, before real data arrives.
+
+
+def _synthetic(outcomes, **pair):
+    """One paper, one episode, one pair, with the outcomes given.
+
+    No cohort on disk: `export_pairs` and `verify_value_agreement` both take records directly, so
+    a synthetic record runs the REAL export path (the same row builder, the same declared
+    transforms, the same CSV read back off disk) without touching a frozen cohort.
+    """
+    p = dict({'before': '1', 'after': '2', 'pair_basis': 'explicit', 'outcomes': outcomes}, **pair)
+    return {'doc_1': {'paper_note': None,
+                      'episodes': [{'episode_id': 'e0', 'pair_changes': [p]}]}}
+
+
+def _export_synthetic(records):
+    csvp = os.path.join(tempfile.mkdtemp(prefix='v931_synth_'), 'v9_2_all_pairs.csv')
+    EXP.export_pairs(records, {}, {}, csvp)
+    return csvp
+
+
+def _one_row(csvp):
+    with open(csvp, newline='', encoding='utf-8') as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 1, len(rows)
+    return rows[0]
+
+
+def test_the_five_new_outcome_fields_are_mapped_with_a_declared_transform():
+    """Each is an outcome field, so each is the index-aligned ' || ' join over `outcomes[]` -- the
+    same transform `units` and `values_before` already declare, and the reason the exported cell
+    for endpoint k lines up with endpoint k of every other outcome column."""
+    for field, col in NEW_OUTCOME_FIELDS.items():
+        assert EXP.OUTCOME_FIELD_MAP.get(field) == col, field
+        assert EXP.VALUE_SPEC[col] == ('pair', field, 'join'), (col, EXP.VALUE_SPEC.get(col))
+        assert col in EXP.PAIR_COLS, col
+    # The verbatim values keep THEIR transform: nothing re-pointed them at the normalised field.
+    assert EXP.VALUE_SPEC['values_before'] == ('pair', 'value_before', 'join')
+    assert EXP.VALUE_SPEC['values_after'] == ('pair', 'value_after', 'join')
+
+
+def test_a_record_carrying_the_five_fields_now_exports_at_all():
+    """The blocker itself: the exporter's Fix 2 guard refused such a record outright."""
+    row = _one_row(_export_synthetic(_synthetic([
+        {'endpoint': 'IC50', 'value_before': '1', 'value_after': '2', 'units': 'nM',
+         'units_verbatim': 'nM', 'observed_direction': 'increase',
+         'observed_direction_basis': 'measured_values', 'direction_quote': '',
+         'value_before_normalised': 1, 'value_after_normalised': 2}])))
+    assert row['n_outcomes'] == '1'
+    assert row['observed_direction_basis'] == 'measured_values'
+
+
+def test_a_corrected_unit_exports_both_forms_and_the_disagreement_is_not_a_defect():
+    """units=uM vs units_verbatim=mM with unit_suspect=true is a CORRECTION. Value agreement must
+    read 0 disagreements -- each column is rebuilt from its OWN source field, so nothing compares
+    the corrected unit against the printed one -- and the unit audit must count it as a flagged
+    correction rather than failing on it."""
+    recs = _synthetic([
+        {'endpoint': 'MCF7 IC50', 'value_before': '30', 'value_after': '7.07',
+         'units': 'uM', 'units_verbatim': 'mM', 'unit_suspect': True,
+         'observed_direction': 'decrease', 'observed_direction_basis': 'measured_values'},
+        {'endpoint': 'HeLa IC50', 'value_before': '1', 'value_after': '2', 'units': 'nM',
+         'observed_direction': 'increase', 'observed_direction_basis': 'author_qualitative',
+         'direction_quote': 'compound 2 was markedly less potent than compound 1'},
+    ])
+    csvp = _export_synthetic(recs)
+    row = _one_row(csvp)
+    assert row['units'] == 'uM || nM', row['units']
+    assert row['units_verbatim'] == 'mM || ', repr(row['units_verbatim'])
+    assert row['outcome_unit_suspect'] == 'True || ', repr(row['outcome_unit_suspect'])
+    assert row['observed_direction_basis'] == 'measured_values || author_qualitative'
+    assert row['outcome_direction_quote'] == \
+        ' || compound 2 was markedly less potent than compound 1'
+    assert row['n_outcomes_unit_suspect'] == '1'
+    va = EXP.verify_value_agreement(recs, {}, {}, csvp)
+    assert va['n_disagreements'] == 0, va['disagreements_by_column']
+    u = EXP.audit_unit_corrections(csvp)
+    assert u['asserted']['outcomes_with_a_corrected_unit_and_no_flag'] == 0
+    assert u['reported_not_asserted']['outcomes_with_a_flagged_unit_correction'] == 1
+
+
+def test_the_normalised_values_sit_beside_the_verbatim_ones_and_repair_neither():
+    """3,068 value tokens in this corpus are not plain numbers, which is exactly why a separate
+    normalised field exists. The verbatim pair must come through UNTOUCHED: repairing a
+    transcribed value at export is the silent transformation this workstream exists to prevent."""
+    recs = _synthetic([
+        {'endpoint': 'Ki', 'value_before': '6.9 +/- 0.3', 'value_after': '140.0 (98.9-198)',
+         'units': 'nM', 'units_verbatim': 'nM', 'observed_direction': 'increase',
+         'observed_direction_basis': 'measured_values',
+         'value_before_normalised': 6.9, 'value_after_normalised': 140.0},
+        {'endpoint': 'cell IC50', 'value_before': 'NSb', 'value_after': '>20',
+         'units': 'uM', 'units_verbatim': 'uM', 'observed_direction': 'not_determined',
+         'observed_direction_basis': 'measured_values'},
+    ])
+    csvp = _export_synthetic(recs)
+    row = _one_row(csvp)
+    assert row['values_before'] == '6.9 +/- 0.3 || NSb', row['values_before']
+    assert row['values_after'] == '140.0 (98.9-198) || >20', row['values_after']
+    assert row['values_before_normalised'] == '6.9 || ', repr(row['values_before_normalised'])
+    assert row['values_after_normalised'] == '140.0 || ', repr(row['values_after_normalised'])
+    va = EXP.verify_value_agreement(recs, {}, {}, csvp)
+    assert va['n_disagreements'] == 0, va['disagreements_by_column']
+
+
+def test_mutation_a_corrected_unit_without_its_flag_is_caught():
+    """INJECTED MUTATION, the guard's reason for existing: the same corrected unit with
+    `unit_suspect` absent. A silent correction then reaches the reviewer looking exactly like a
+    faithful transcription."""
+    recs = _synthetic([
+        {'endpoint': 'IC50', 'value_before': '1', 'value_after': '2',
+         'units': 'uM', 'units_verbatim': 'mM', 'observed_direction': 'increase',
+         'observed_direction_basis': 'measured_values'}])
+    csvp = _export_synthetic(recs)
+    msg = _raises(EXP.audit_unit_corrections, csvp)
+    assert 'unit_suspect' in msg and '9c-bis' in msg, msg
+    # and the same record with the flag passes, so the guard separates the two cases
+    recs['doc_1']['episodes'][0]['pair_changes'][0]['outcomes'][0]['unit_suspect'] = True
+    u = EXP.audit_unit_corrections(_export_synthetic(recs))
+    assert u['asserted']['outcomes_with_a_corrected_unit_and_no_flag'] == 0
+
+
+def test_mutation_overwriting_the_printed_unit_with_the_corrected_one_is_caught():
+    """INJECTED MUTATION, the other direction: an exporter that makes the two columns agree erases
+    the evidence of WHAT was wrong, which is the whole content of `units_verbatim`. The value
+    check must catch it -- it is the same shape as the rewritten cell of Fix 4."""
+    recs = _synthetic([
+        {'endpoint': 'IC50', 'value_before': '1', 'value_after': '2', 'units': 'uM',
+         'units_verbatim': 'mM', 'unit_suspect': True, 'observed_direction': 'increase',
+         'observed_direction_basis': 'measured_values'}])
+    csvp = _export_synthetic(recs)
+    with open(csvp, newline='', encoding='utf-8') as fh:
+        rd = csv.DictReader(fh)
+        header, rows = list(rd.fieldnames), list(rd)
+    rows[0]['units_verbatim'] = rows[0]['units']        # the mutation
+    with open(csvp, 'w', newline='', encoding='utf-8') as fh:
+        w = csv.DictWriter(fh, fieldnames=header)
+        w.writeheader()
+        for r in rows: w.writerow(r)
+    msg = _raises(EXP.verify_value_agreement, recs, {}, {}, csvp)
+    assert 'units_verbatim' in msg, msg
+
+
+def test_mutation_dropping_a_new_field_from_the_map_blocks_its_record_again():
+    """INJECTED MUTATION, one field at a time: remove the mapping and the exporter must refuse the
+    record rather than write a CSV with the field erased. This is the guard that found
+    `unit_suspect`, re-proved for each of the five."""
+    for field, col in NEW_OUTCOME_FIELDS.items():
+        real = dict(EXP.OUTCOME_FIELD_MAP)
+        try:
+            EXP.OUTCOME_FIELD_MAP.pop(field)
+            recs = _synthetic([{'endpoint': 'IC50', field: 'x'}])
+            out = os.path.join(tempfile.mkdtemp(prefix='v931_synth_'), 'p.csv')
+            msg = _raises(EXP.export_pairs, recs, {}, {}, out)
+            assert field in msg and 'extrasaction' in msg, (field, msg)
+        finally:
+            EXP.OUTCOME_FIELD_MAP.clear()
+            EXP.OUTCOME_FIELD_MAP.update(real)
+    assert len(EXP.OUTCOME_FIELD_MAP) == 29, len(EXP.OUTCOME_FIELD_MAP)
+
+
+def test_the_unit_guard_reads_zero_on_the_real_cohort_and_says_why():
+    """On the v9.3 run the guard necessarily reads 0: not one record carries `units_verbatim`,
+    because the exporter refused such a record until now. Asserted here so the 0 is understood as
+    'nothing could exercise it yet', never as 'measured clean'."""
+    d, _ = _export(RUN_COHORT, MEASURED['run_papers'])
+    u = json.load(open(os.path.join(d, '_unit_correction_audit.json')))
+    assert u['asserted']['outcomes_with_a_corrected_unit_and_no_flag'] == 0
+    assert u['reported_not_asserted']['outcomes_with_a_flagged_unit_correction'] == 0
+    assert u['reported_not_asserted']['outcome_rows_read'] == 5081, \
+        u['reported_not_asserted']['outcome_rows_read']
+    # 556 unit_suspect outcomes, not one of them recording the printed form it corrected.
+    assert u['reported_not_asserted']['outcomes_flagged_with_no_printed_form_recorded'] == 556
 
 
 # ===================== MUTATIONS =============================================================

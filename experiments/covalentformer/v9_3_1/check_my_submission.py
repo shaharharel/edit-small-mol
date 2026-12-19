@@ -24,9 +24,18 @@ than no check at all.
 """
 from __future__ import annotations
 import json
+import os
 import re
 import unicodedata
 import sys
+
+# The outcome semantics (direction, units, values) live in ONE place -- workstream B's
+# `outcome_semantics.py` -- so the checker, CONTRACT.md and the tests cannot drift apart. This file
+# imports the rules; it does not restate them. `sys.path` is extended explicitly because the checker
+# is also loaded by absolute path (by the test suite and by the run harness), where Python does not
+# put this directory on the path for us.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import outcome_semantics as OSEM          # noqa: E402
 
 # F-R20 (v9.3.1). Packets print compound ranges with U+2212 MINUS SIGN (`7-11`, `16-23`, `(5m-5p)`)
 # and both range tests accepted only `-`, en dash, or the letter `e`. Interior range members were
@@ -44,14 +53,33 @@ CLASSES = {'author_stated_intent', 'author_interpretation', 'unclear'}
 BASES = {'experimental_structure', 'model', 'sar_only', 'unclear'}
 EVIDENCE = {'prose_names_pair', 'table_row', 'series_member'}
 LINKS = {'explicit', 'paragraph_context', 'series_context', 'inferred', 'unsupported'}
-DIRS = {'increase', 'decrease', 'unchanged'}
-# v9.3.1, workstream B's direction vocabulary, mirrored here so Appendix A and the checker cannot
-# drift. `observed_direction` alone gains `not_determined`; `desired_direction` keeps the three.
-# NOTE: only the VOCABULARY is implemented here. The conditional obligations B's contract text
-# states for `observed_direction_basis` and `direction_quote` still need a checker rule, and this
-# file is workstream D's -- flagged to the lead rather than guessed at.
-OBS_DIRS = DIRS | {'not_determined'}
-OBS_DIR_BASIS = {'measured_values', 'author_qualitative'}
+DIRS = set(OSEM.DESIRED_DIRECTIONS)
+#: `observed_direction` alone gains `not_determined`; `desired_direction` keeps the three.
+OBS_DIRS = set(OSEM.OBSERVED_DIRECTIONS)
+OBS_DIR_BASIS = set(OSEM.OBSERVED_DIRECTION_BASIS)
+
+# SEVERITY IS NOT RESTATED HERE. `outcome_semantics.SEVERITY` is the one severity table for the
+# numerical axis, and this file holds no copy and no override. It used to hold one, and that was
+# the same defect class this patch exists to fix -- two statements of one rule that can drift.
+# THE LEAD'S RULING, in full, so it is not re-litigated:
+#   * `direction_basis_missing` is a WARNING. 849 of its 918 rows have NOTHING TO QUOTE and the fix
+#     needs the PDF, so the only available responses are inventing a quote or deleting the
+#     direction. A rule whose only responses are inventing content or deleting content will be
+#     satisfied by deleting content -- a previous tightening passed its own overreach check
+#     (5.1% vs 5.3%) while usefulness collapsed 25 to 3, by deleting half-lives, dihedral angles
+#     and SAR rankings.
+#   * `unit_suspect_without_correction`, `units_field_carries_prose` and `units_field_is_damaged`
+#     are ERRORS. I argued they were the same migration-artifact class and the lead overruled it on
+#     the premise, not the description: THE INFORMATION IS ALREADY IN THE RECORD. In both confirmed
+#     1,000x cases the extractor diagnosed the defect correctly in its note and only the
+#     machine-readable field was wrong, so moving a unit into `units_verbatim` invents nothing and
+#     deletes nothing. A 1,000x unit error reaches the consumer silently with its correction in
+#     free text no consumer reads, and that is the last rule to weaken before 3,000 externally
+#     extracted papers where there is no note anyone will read and no extractor we can ask.
+#     Whether v9.3's 556 existing rows can be repaired is a COHORT question, now handled as
+#     `outcome_semantics.V93_COHORT_EXEMPTION` -- exempt by declaration, not by passing.
+# The discriminator is "does this fail only because the field is new", never the share alone;
+# `outcome_semantics.ERRORS_BY_RULING` is where that line is written down.
 MET_BASIS = {'author_stated', 'annotator_judgement'}
 SYNTH = {'synthesized', 'proposed', 'unclear'}
 SOURCE_REMOVE = {'firsthand', 'reported', 'reviewer_interpretation'}
@@ -172,6 +200,121 @@ REQUIREMENT = re.compile(r'\b(had to be|has to be|must be|must retain|needed to 
                          re.I)
 RESULTISH = re.compile(r'\b(indicat\w+|suggest\w+|was found|were found|showed|shows|demonstrat\w+|'
                        r'proved|retained|maintained|resulted|fold|confirm\w+)\b', re.I)
+
+
+# ---------------------------------------------------------------------------------------------
+# THE RETROSPECTIVE REWRITE (rule 1 / rule 10). This is the dominant real faithfulness failure in
+# the corpus, now quantified by the blinded 200-pair audit: 10 of 15 retrospective verdicts, across
+# 6 papers and 6 independent auditors, quote a RESULTS sentence and rewrite it as the prospective
+# objective while leaving `intent_class: author_stated_intent`.
+#
+# IT IS A WARNING AND IT MUST STAY ONE. Detection is a heuristic over natural language. A false
+# positive on a correctly handled record would force an extractor to damage a good submission to
+# get it past the checker, and a checker that can do that becomes the author of the record. A
+# warning routes the row to human verification, which is the whole intent.
+#
+# WHAT FIRES IT is a CONJUNCTION, never results-language alone -- a record may legitimately quote a
+# results sentence and declare it honestly, and 3 of the 15 retrospective records do exactly that:
+#   * results-language in the objective or hypothesis quote, AND
+#   * intent_class == author_stated_intent (the record claims the authors attributed an intention),
+#     AND
+#   * the record also asserts a DESIGN DIRECTION (`direction_basis` explicit_design_progression or
+#     contextual_progression) or the quote itself carries a MEASURED VALUE, which is rule 8's own
+#     territory.
+#
+# Calibrated against the audit's own records, all thirteen of them, in
+# tests/test_v9_3_1_checker.py: it fires on 10 of 10 positives (doc_14086/e3/p6 and /e3/p11,
+# doc_16893/e1/p103 and /e1/p47, doc_66602/e4/p9, doc_97455/e3/p0, doc_13344/e2/p3, /e2/p8 and
+# /e3/p5, doc_98319/e4/p18) and on NONE of the 3 honest retrospective declarations
+# (doc_16893/e3/p36 -- objective null, author_interpretation, post_hoc_explanation, with an episode
+# note saying nothing in the paper claims the bis-conjugate was made to test whether two heads beat
+# one; doc_76255/e3/p7; doc_52754/e2/p3). A rule that flagged those three would punish exactly the
+# behaviour the contract wants.
+RESULTS_LANGUAGE = re.compile(
+    r'(?i)\b('
+    r'the data of (?:table|figure)'
+    r'|(?:data|results?|studies|variations?|modifications?|screening|evaluation|amidation|'
+    r'replacement)\s+\S{0,20}\s*(?:reveal|show|confirm|indicat|demonstrat|establish)\w*\s+that'
+    r'|(?:reveal|show|confirm|indicat|demonstrat)\w*\s+that\b'
+    r'|led to (?:several |a number of |)?compounds?\b'
+    r'|w(?:as|ere) (?:the )?most potent\b'
+    r'|could not (?:further )?(?:enhance|improve|increase)\b'
+    r'|gave the best\b|proved to be\b|turned out to\b|w(?:as|ere) found to\b'
+    r'|(?:no|little) (?:significant |further |)(?:increase|improvement|benefit|effect|gain)\b'
+    r'|(?:provided|afforded|resulted in|gave|showed|displayed|exhibited)\s+\S{0,24}\s*'
+    r'(?:improvement|increase|decrease|loss|gain|enhancement|potency|activity|affinity|'
+    r'selectivity)\b'
+    r')')
+#: A measured value inside an INPUT-level quote is rule 8's own territory, and it is the second
+#: limb: it separates doc_98319/e4/p18 ("the most potent analogue in this series (IC50 = 0.34 mM)")
+#: from doc_76255/e3/p7, which is indistinguishable from it on every other recorded field.
+MEASURED_IN_QUOTE = re.compile(r'(?i)\b(?:IC\s?50|EC\s?50|GI\s?50|K\s?[id]|Kd|pIC\s?50'
+                               r'|\d+\s*(?:nM|[uM\u00b5\u03bc]M|mM|pM)|\d+\s*-?\s*fold)\b')
+# Rule 8c. WHAT COUNTS AS CORROBORATION YOU ACTUALLY CHECKED. The flag below must not be
+# escapable by writing something into `order_corroboration`: a flag you can escape by typing is a
+# rule that MANUFACTURES FAKE CORROBORATION, and corroboration is the only mechanism that has ever
+# caught an order error -- poisoning it would be worse than the hole it closes. So the field has to
+# name a place a reader can go and look: an Experimental/IUPAC name, a table or its column, a
+# scheme or figure, an NMR/MS assignment, a named structure, or a literature reference.
+# "Checked and it is fine" is not a reference and does not satisfy it.
+# Rule 8c. WHAT COUNTS AS CORROBORATION YOU ACTUALLY CHECKED. The ambiguity flag below must not be
+# escapable by writing something into `order_corroboration`: a flag you can clear by typing is a
+# rule that MANUFACTURES FAKE CORROBORATION, and corroboration is the only mechanism that has ever
+# caught an order error -- poisoning it would be far worse than the hole it closes.
+#
+# CALIBRATED ON THE CORPUS, NOT ON INTUITION. The run's 472 ordered pairs carry 228 distinct
+# corroboration texts, and the commonest legitimate form is not a citation at all: the extractor
+# QUOTES THE CLAUSE and shows the mapping follows from its own structure -- "'Scaffolds S-1
+# (compound 15) and S-5 (compound 16)' maps two scaffolds onto two compounds in printed order;
+# corroborated by the earlier sentence ...". A first draft of this rule demanded a named location
+# and REJECTED 73 of those 472 real pairs, which is the same false-positive-on-a-hard-error failure
+# this patch exists to prevent. So a text is checkable if it does any ONE of three things, each of
+# which gives a reader somewhere to go: quotes a span of the paper, names a source or location, or
+# states the assignment label by label. "Checked and it is fine" does none of them.
+CORROBORATION_SOURCE = re.compile('(?i)(' + '|'.join([
+    'experimental', 'iupac', 'systematic name', 'chemical name', 'nomenclature',
+    r'table\s*[0-9ivxs]', r'\bcolumns?\b', r'\brows?\s*[0-9]', r'\bentry\s*[0-9]',
+    r'scheme\s*[0-9ivxs]', r'fig(?:ure)?[.]?\s*[0-9ivxs]', r'chart\s*[0-9ivxs]', r'\bNMR\b',
+    r'\bHRMS\b', r'\bMS\b', 'mass spec', 'elemental analys', r'\bformula\b',
+    r'\brefs?[.]?\s*[0-9]', r'\breference[sd]?\s*[0-9]', 'supporting information', r'\bSI\b',
+    r'substituent[s]?\b', r'\bR[0-9]?\s*(?:column|group)s?\b', 'drawn structure',
+    r'\bstructures?\b', 'ring name', r'\bconf(?:iguration)?\s+column',
+    'printed (?:beside|next to|with)', 'named beside', 'named next to', 'precursor',
+    r'(?:see|as\s+for|per)\s+(?:the\s+)?(?:note|entry|pair|above)',
+    'prepared from', 'synthesized from', r'\bsentence\b', r'\bcaption\b',
+]) + ')')
+#: The honest answer when there was nothing to check the order against. The contract calls this a
+#: complete answer and not a failure, so it SATISFIES the corroboration requirement -- and it must
+#: STILL raise the ambiguity flag, because a mapping rested on printed order alone is exactly what
+#: rule 8c exists for.
+NOTHING_TO_CHECK = re.compile('(?i)(' + '|'.join([
+    r'nothing\s+(?:was\s+)?(?:available|to\s+(?:check|corroborate|go\s+on))', r'no\s+corroborat',
+    r'could\s+not\s+(?:be\s+)?(?:checked|corroborat|verif)', r'nothing\s+in\s+the\s+paper',
+    r'no\s+(?:independent\s+)?(?:evidence|source|check)\b', r'no\s+\w+\s+to\s+check\s+it',
+    r'not\s+checkable', r'\bunverifiable\b', r'no\s+way\s+to\s+check',
+    r'rests?\s+(?:only\s+)?on\s+the\s+printed\s+order',
+    r'rests?\s+on\s+(?:list\s+)?order\s+alone', r'is\s+absent', r'\bno\s+table\b',
+    r'only\s+the\s+agreement\s+between', r'\bunchecked\b',
+]) + ')')
+#: A quoted span of the paper: the extractor shows the clause the mapping comes from.
+QUOTED_SPAN = re.compile(r"""['"‘’“”]\s*\S+(?:\s+\S+){1,}\s*['"‘’“”]""")
+#: Two or more distinct compound-label-like tokens: the text states the assignment itself.
+LABEL_TOKEN = re.compile(r'(?<![A-Za-z0-9])((?:[A-Z]{1,3}-)?[0-9]{1,3}[a-z]{0,2})(?![A-Za-z0-9])')
+
+
+def _corroboration_is_checkable(text):
+    """True when `order_corroboration` points at something a second reader can go and verify."""
+    t = str(text or '').strip()
+    if not t:
+        return False
+    if QUOTED_SPAN.search(t) or CORROBORATION_SOURCE.search(t):
+        return True
+    return len(set(LABEL_TOKEN.findall(t))) >= 2
+
+
+
+#: `direction_basis` values that ASSERT the paper established a design progression.
+DIRECTED_BASIS = {'explicit_design_progression', 'contextual_progression'}
 
 
 def check_rationale(s):
@@ -515,6 +658,35 @@ def main():
             continue
         if not pcs and not (e.get('no_change_reason') or '').strip():
             E.append('%s: empty pair_changes needs no_change_reason (rule 12).' % at)
+        # ---- the retrospective rewrite (see RESULTS_LANGUAGE above). One warning per EPISODE,
+        # not per pair: on doc_16893/e1 the same objective quote covers 103 pairs, and 103
+        # identical warnings is noise a human stops reading.
+        _iq = unicodedata.normalize('NFKC', ' \u2026 '.join(
+            (e.get(lv) or {}).get('quote') or '' for lv in ('objective', 'hypothesis')
+            if isinstance(e.get(lv), dict)))
+        if RESULTS_LANGUAGE.search(_iq) and e.get('intent_class') == 'author_stated_intent':
+            _directed = [j for j, q in enumerate(pcs)
+                         if isinstance(q, dict) and q.get('direction_basis') in DIRECTED_BASIS]
+            _measured = bool(MEASURED_IN_QUOTE.search(_iq))
+            if _directed or _measured:
+                _why = []
+                if _directed:
+                    _why.append('%d of its %d pairs assert a design progression in '
+                                'direction_basis' % (len(_directed), len(pcs)))
+                if _measured:
+                    _why.append('the quote itself carries a measured value, which rule 8 keeps '
+                                'out of an input level')
+                W.append('%s: VERIFY -- an objective/hypothesis quote that reads as a RESULTS '
+                         'sentence (%r) is carried with intent_class=author_stated_intent, and %s. '
+                         'This is the commonest faithfulness fault in the corpus: 10 of 15 '
+                         'retrospective verdicts across 6 papers rewrote a result as the '
+                         'prospective objective. If the authors did state the intention, this '
+                         'warning is wrong and you should leave the record as it is. If they did '
+                         'not, the honest record is objective null with '
+                         'intent_class=author_interpretation and '
+                         'hypothesis_role=post_hoc_explanation, and a note saying so '
+                         '(rule 1 / 10).'
+                         % (at, RESULTS_LANGUAGE.search(_iq).group(0)[:60], ' and '.join(_why)))
         sr = e.get('source_remove')
         if sr not in SOURCE_REMOVE:
             E.append('%s: source_remove must be one of %s -- whose decision this is (rule 9e).'
@@ -634,12 +806,38 @@ def main():
                 # already says that "there was nothing to check it against" is a finding and not a
                 # failure, so a non-empty answer is always available and this costs no correct
                 # record anything.
-                if not str(p.get('order_corroboration') or '').strip():
+                _corr = str(p.get('order_corroboration') or '').strip()
+                _nothing = bool(NOTHING_TO_CHECK.search(_corr))
+                if not _corr:
                     E.append('%s: assignment_by_order=true needs order_corroboration -- name where '
                              'you checked the mapping (Experimental-section IUPAC names, a ring '
                              'name in the prose, a surviving substituent column, a scheme '
                              'caption), or say in so many words that there was nothing to check it '
                              'against. The latter is a finding, not a failure (rule 8c).' % w)
+                elif not (_nothing or _corroboration_is_checkable(_corr)):
+                    E.append('%s: order_corroboration %r names no place a reader can go and look. '
+                             'Give the SOURCE you checked against -- an Experimental-section name, '
+                             'a table and column, a scheme or figure, an NMR or MS assignment, a '
+                             'literature reference -- or say that there was nothing to check it '
+                             'against, which is a complete answer and raises an ambiguity flag '
+                             'instead. Do not write something here to clear the flag: inventing '
+                             'corroboration is a rule 5 violation and strictly worse than a '
+                             'flagged pair (rule 8c).' % (w, _corr[:60]))
+                # BALANCED-BUT-UNCORROBORATED. An unbalanced list is the obvious trap; a BALANCED
+                # one with nothing to check it against is the quiet one. doc_57816 carries both in
+                # one paper: e12 is 4-against-4 and WRONG, e14 is balanced and right, and nothing
+                # in the counts tells them apart. So when the counts differ OR there was nothing to
+                # corroborate the mapping with, the pair must carry the flag.
+                _balanced = bool(ok and oc[0] == oc[1])
+                if _balanced and (_nothing or not _corr) and p_amb is not True:
+                    E.append('%s: assignment_by_order=true, the two sides balance, and nothing was '
+                             'available to check the order against -- so the mapping rests on the '
+                             'printed order alone and is not established. Set ambiguous=true with '
+                             '`alternative` naming the other reading, or do not record the pair. '
+                             'A flagged pair is USABLE and is NOT a penalty, and this flag is not '
+                             'meant to be cleared by writing something into order_corroboration: '
+                             'inventing corroboration is a rule 5 violation and strictly worse '
+                             'than a flagged pair (rule 8c).' % w)
                 # A DECLARED REVERSAL is a correct record, not a defect: in doc_76255/e3/p7 the
                 # extractor rejected the paper's printed order and said so, and an auditor's
                 # verdict was "if a checker flags it, the checker is wrong". It is recordable, so
@@ -675,6 +873,12 @@ def main():
             qk = (p.get('change_quote_kind') or '').strip() or None
             _from_table = (p.get('pair_source') == 'table' or p.get('pair_evidence') == 'table_row'
                            or qk == 'table_transcription')
+            # `table_ref` is owed by any table-sourced pair, whichever kind its quote is. It used
+            # to live inside the pair_source=='table' verification branch, which a pair declaring
+            # `verbatim_prose` now skips -- so it is asserted here instead of being skippable.
+            if p.get('pair_source') == 'table' and not (p.get('table_ref') or '').strip():
+                E.append('%s: pair_source=table needs table_ref naming the table and row '
+                         '(rule 4b).' % w)
             if _from_table and qk is None:
                 E.append('%s: this pair is table-derived, so change_quote_kind is required: '
                          '"verbatim_prose" if change_quote is a sentence copied out of paper_text, '
@@ -691,10 +895,17 @@ def main():
                 if not re.search(r'tables?\s*S?\s*[0-9ivx]', tr, re.I):
                     E.append('%s: change_quote_kind=table_transcription needs table_ref to name '
                              'the TABLE ("Table 3"), so the comparison can be found (rule 4b).' % w)
+                # WARNING, not an error, on the lead's severity principle. "Does this free-text
+                # field name a page?" is a SHAPE INFERENCE over natural language, not a structural
+                # test: a reference written "Table 3, printed on 4512" satisfies the requirement
+                # and fails the regex. A false positive here would push an extractor to invent a
+                # page number to get past the checker, which is the exact failure mode the
+                # principle exists to prevent. Naming the TABLE stays an error: the literal word
+                # has to be there, and that is decidable.
                 if not re.search(r'\b(?:pp?\.?|pages?)\s*S?\s*[0-9]', tr, re.I):
-                    E.append('%s: change_quote_kind=table_transcription needs the publication PAGE '
-                             'in table_ref ("p. 4512, Table 3", or "p. S7" for supporting '
-                             'information) -- a table number alone does not locate a table in a '
+                    W.append('%s: change_quote_kind=table_transcription without the publication '
+                             'PAGE in table_ref ("p. 4512, Table 3", or "p. S7" for supporting '
+                             'information). A table number alone does not locate a table in a '
                              'journal (rule 4b).' % w)
                 for side, key in (('before', 'row_before'), ('after', 'row_after')):
                     if not str(p.get(key) or '').strip():
@@ -845,13 +1056,11 @@ def main():
                 ow = '%s outcome %d' % (w, oi)
                 if not (o.get('endpoint') or '').strip():
                     E.append('%s: endpoint is required (rule 9).' % ow)
-                if o.get('observed_direction') not in OBS_DIRS:
-                    E.append('%s: observed_direction must be one of %s (rule 9).'
-                             % (ow, sorted(OBS_DIRS)))
-                odb = o.get('observed_direction_basis')
-                if odb is not None and odb not in OBS_DIR_BASIS:
-                    E.append('%s: observed_direction_basis=%r is not one of %s (rule 9).'
-                             % (ow, odb, sorted(OBS_DIR_BASIS)))
+                # The whole numerical axis -- direction, units, values -- comes from
+                # outcome_semantics, which is the single place those rules live. The checker
+                # routes by the finding's own severity, with the documented overrides above.
+                for f in OSEM.check_outcome(o, where=ow):
+                    (E if f.severity == 'error' else W).append(f.message)
                 if 'objective_met' not in o:
                     E.append('%s: objective_met is required; null is a valid answer (rule 9).' % ow)
                 elif o.get('objective_met') is not None and \

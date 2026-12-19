@@ -3951,3 +3951,419 @@ Two survive as **review**, both one digit character from agreement, now carried 
 `one_digit_from_match`: doc_21693 `44` (`{C:+10}`, plainly C18 misread as C28) and `38` (`{N:+1}`),
 plus doc_14348 `1l` (`{O:-1}`). f3 could not settle 38 and 1l from the packet **and said so in the
 report rather than guessing** -- the correct outcome for a channel that must never auto-quarantine.
+
+---
+
+## 2026-12-20 — v9.3.1 production patch, workstream D: contract and checker
+
+**Motivation.** 28 of the 120 validation-run submissions failed the checker on first attempt
+(76.7% first-attempt pass, 65 recorded errors). Five checker defects had been verified at source
+during the run (F-R20, F-R21, F-R45, F-R49, F-R67) and several contract requirements had been shown
+unmeetable or unauditable. v9.3 is frozen; all work is in `experiments/covalentformer/v9_3_1/`.
+
+**Method.** The baseline was re-derived from the run's own records rather than assumed: every
+`data/v9_3_run/workspaces/*/out/*.meta.json` carries `first_attempt_passed` and
+`first_attempt_errors`. Summing them reproduces 92 passed / 28 failed / 65 errors / 76.7% exactly.
+Impact was then measured three ways: (1) replaying the real packet + submission data behind each
+defect-attributable error through both checkers; (2) re-running all 120 final submissions through
+the patched checker; (3) mutation-testing every fix — 18 reverts, each of which must turn its own
+test red.
+
+### Measured, and a correction to my own framing of the baseline
+
+**The 120 FINAL submissions all pass the frozen v9.3 checker with ZERO errors.** The 76.7% is a
+*first-attempt* rate and the first-attempt submissions were not kept, so **it cannot be re-measured
+by re-running the shipped artifacts** — it lives only in the 120 `*.meta.json` records. Any claim
+of the form "the patched checker raises the pass rate to X%" must be read as a replay of the
+recorded errors, not as a re-run of the run.
+
+**Reconciliation of the two published sums (63 vs 65).** Both count *entries in the
+`first_attempt_errors` lists*; 65 is correct and reproduces exactly. Two further distinctions matter
+and were not previously drawn:
+
+| unit | count |
+|---|---:|
+| recorded error ENTRIES (the 65) | 65 |
+| checker MESSAGES those entries stand for | ~322 (one entry reads "184 errors", another "25 x ...") |
+| entries that carry no checker message at all (root-cause notes, warning summaries) | 14 |
+
+So the 65 is neither the number of checker errors (~322) nor the number of distinct defects (51
+message-bearing entries). Per-cause splits of the 65 are therefore classification-dependent, and the
+earlier 8-row breakdown should be read as one such classification rather than as a measurement.
+
+**Attribution to the five defects — LOWER than the stated upper bound.** Measured: **17 of 65 error
+entries (26%)**, not 27 (42%). F-R20 nine (x03/doc_113700 x2, x03/doc_83263 x3, x05/doc_66602 x4),
+F-R49 four (x13/doc_122555), F-R45 two (x00/doc_122084, x11/doc_64899), F-R67 two (x00/doc_57816,
+x11/doc_7829), **F-R21 zero**. Four further entries are narrative notes *about* those defects, which
+is the likeliest origin of the higher figure.
+
+**F-R21 caused none of the 65, and is recorded as preventive.** x03's 27-error first attempt on
+doc_99275 was ligature *codepoint* typos (U+FF01 fullwidth where the packet has U+FB01 `fi`), which
+no fold can reconcile, plus one page-break join. The `~`/prime defect is real but did not fire in
+this run. Blast radius, measured over the 122 packets: U+2212 in 53 packets (8,435 occurrences),
+U+2032 in 64, U+223C in 48.
+
+**Replayed impact: 7 of the 28 failed submissions would have passed first time → 99/120 = 82.5%.**
+Of those seven, five are replayed directly on real data (doc_113700, doc_83263, doc_66602 — all nine
+F-R20 errors resolve on the ORIGINAL first quote span; doc_57816 and doc_7829 — the rule-12 error
+disappears once the test looks at `pair_changes`, and both episodes do carry pairs). doc_122555 is
+replayed on 2 of its 4 spans, with all four attributed to F-R49 by the extractor's own root-cause
+note. doc_122084's lost pair 5 -> 6 is replayed from the sentence the extractor recorded verbatim in
+`no_change_reason` when the label-stem defect forced the pair to be dropped.
+
+**Fixes that change no real submission's outcome, recorded as such rather than as wins:** the F-R21
+folds (0 of 65); promoting `order_corroboration` from warning to error (all 472 ordered-mapping pairs
+in the run already carry it); `stereo_class: unverifiable` (no submission carries the field).
+
+### Contract defects fixed
+
+- **`hypothesis_role_quote` is now NAMED.** It appeared 0 times in CONTRACT.md while the rule
+  demanded "its own quote" and the exporter had held the column all along — the only requirement in
+  the contract with a 0% satisfaction rate (empty in 24 of 24 audited records while
+  `hypothesis_role` was non-`unclear` in 16 of 24), with two extractors independently reporting that
+  they invented the field name.
+- **`stereo_class` gains `unverifiable`** — the same absent-value defect as `observed_direction`, in
+  a second enum. **Companion change still owed:** `score_all.py`'s `STEREO_ANNOTATIONS` does not
+  contain `unverifiable`; that file is not workstream D's and the gap is flagged, not patched.
+- **Rule 9e carries the doc_16893/e4 worked example** — `source_remove: reported` used for the
+  authors' OWN decision by six independent auditors across ten pairs, reproduced on a second
+  reading. A borrowed *motivation* is `hypothesis_role: prior_knowledge_applied` on a `firsthand`
+  decision; `reported` is reserved for a decision someone else made.
+- **Rule 12 states that `no_change_reason` is about PAIRS, not reasoning** — the contract-side half
+  of F-R67, asked for by the extractor who hit it.
+- **Rule 8c carries doc_17443/e3/p4** as its worked example (the ordered reading of the Aib
+  replacement list gets 5 of 11 assignments wrong), the doc_129713 / doc_13344 vindications, and a
+  new `order_reversed` field so a declared reversal — doc_76255/e3/p7, "if a checker flags it, the
+  checker is wrong" — is recordable and auditable rather than invisible.
+- **Rules 2 and 4b carry `change_quote_kind`** (`verbatim_prose` | `table_transcription`) and the
+  table-evidence set. There is no scientific reason to force a table into a prose quotation, and
+  rule 2's compound-naming demand collided with rule 9 in 7 of 24 audited records because the only
+  compound-naming sentence was a results sentence. The distinction is **enforced**, which is the
+  answer to the audit's warning that "a paid extractor can fabricate here with no detection": a
+  quote declared `verbatim_prose` must be in `paper_text` whatever `pair_source` says, and a
+  transcription must carry page + table, both row identifiers, the column (units warned), and the
+  measurements as reported.
+
+### Cost of the new requirements, measured
+
+Re-running all 120 final submissions through the patched checker: **81 pass, 39 fail, 944 errors —
+every one of them the new `change_quote_kind` requirement** on a table-derived pair, which no
+pre-v9.3.1 submission can carry. **No fix invents an error the frozen checker did not raise**; that
+is asserted as a test. The 39/120 is therefore a measure of how far the existing corpus sits from
+the new standard (32.5% of submissions contain at least one table-derived pair), not a regression,
+and it is not comparable with the 76.7% baseline.
+
+### Regression evidence
+
+`tests/test_v9_3_1_checker.py`, 33 tests, each carrying an injected mutation from the real failing
+case. **18 reverts were applied one at a time and every one turned its own test red**; the suite is
+green with all fixes in place. Full suite: 411 passed. `experiments/covalentformer/v9_3/` is
+untouched, asserted by a test that reads `git status`.
+
+### Deferred, not fixed (no silent scientific corruption)
+
+- F-R73 (`endash_as_e` false positives on labels `5e`/`8e`/`10e` and footnote markers) is a
+  packet-repair flag, not a checker rule.
+- F-R68 (page furniture inside quote spans) is the leading identified cause of first-attempt
+  failures — 7 of the 65 entries — and the fix is packet-side (mark furniture spans), not here.
+- Workstream B's conditional obligations for `observed_direction_basis` / `direction_quote` are
+  stated in CONTRACT.md but **not yet enforced by the checker**: only their vocabulary is mirrored.
+  `check_my_submission.py` is workstream D's exclusive file, so the rule itself needs a handoff
+  rather than a guess.
+- The new vocabulary (`change_quote_kind`, `order_reversed`, `stereo_class: unverifiable`,
+  `hypothesis_role_quote`) and the two worked examples are in CONTRACT.md but **not yet in
+  `experiments/covalentformer/v9_3_1/external/`** (`VOCABULARY_REFERENCE.md`,
+  `EXTRACTION_INSTRUCTIONS.md`, `QUALIFICATION_EXERCISE.md`), which another workstream owns. The
+  external packet must stand alone, so this is a blocking dependency for external extraction.
+
+## F-C1 — PDF EVIDENCE: the two table-loss mechanisms are now DETECTED, and the detector would have flagged 13 of the 15 wrong directions
+
+**Date** 2026-12-20. **Workstream C of the v9.3.1 production patch.** Code:
+`experiments/covalentformer/v9_3_1/page_render.py` (new), additions to
+`experiments/covalentformer/v9_3_1/packet_repair.py`, tests `tests/test_v9_3_1_render.py` and
+`tests/test_v9_3_1_packet_repair.py` (45 tests, each with an injected mutation it proves is
+caught). Artifacts under `data/v9_3_1/render/`. v9.3 is untouched.
+
+**Motivation.** All ten auditors of the 200-pair audit independently concluded that SAR tables
+reach the packet as images or vector drawings, and A-14/A-21/A-33 established that the loss causes
+WRONG records, not merely missing ones: the direction is inferred from prose when the numbers are
+absent.
+
+### C1.1 — a09's and a06's instrumentation reproduces exactly
+`page_profile()` measures embedded-image count, vector drawing-object count and text-character
+count per page. **doc_13917 p.6 = 0 embedded images, 1,073 vector drawing objects, 1,102 text
+characters**, byte-for-byte a09's numbers, and a text search of that page for `1.4` and `4Cl-Ph`
+returns nothing. **apcin (doc_121876) Table 1 is confirmed as a pure vector table with
+image_area_frac 0.0** and 1,692 in-region drawing objects, as a06 reported. Both are pinned as
+regression tests.
+
+### C1.2 — the detector is a CONJUNCTION, and that is the finding
+Neither geometric signal is sufficient alone, measured over the 100-packet v9.3 run cohort:
+- image fraction alone false-positives (doc_97455 T4 0.299, doc_113700 T4 0.395, doc_126343 T7
+  0.49 — figure-rich pages whose tables DID come through);
+- drawing count alone false-positives (doc_126343 T3 251 objects / 51 usable rows, doc_13344 T5
+  308, doc_122084 T1 373).
+
+So a table is reported lost only when **its body is absent from the packet** AND **the PDF
+geometry explains why**. "Body absent" is a DATA-ROW test, not a classification test: doc_121876's
+Table 1 ships a 15-row object the classifier calls `usable` whose cells are the ACS download
+watermark set vertically in the margin (`article-pdf/13/2/188/3904506/...`, `by`, `BAR-ILAN`,
+`14`, `November`) plus the footnote. Measured on 33 tables the audit named lost and 49 it read
+successfully: the lost tables carry **0 data rows in 32 of 33 cases**; a present grid carries up
+to 70. Bare numeric-token counts do not separate them (doc_121876's watermark object scores 34).
+
+### C1.3 — prevalence, and what the detector claims
+| | n |
+|---|---:|
+| packets scanned | 100 |
+| table captions found in the PDFs | 408 |
+| **tables lost** (body absent AND a raster/vector signature) | **107 (26.2%)** |
+| — raster (embedded image) | 71 |
+| — vector (drawing objects) | 36 |
+| **papers with at least one lost table** | **45 of 100** |
+| body-test inconclusive (no loss claimed) | 49 |
+
+45% of papers matches the auditors' own prevalence (a00 8/16, a02 7/20, a04 8/15, a05 ~10/16,
+a06 4, a07 6/17, a09 6/14) without being fitted to it.
+
+**NEGATIVE RESULT, recorded and deferred.** The 49 `inconclusive` tables are NOT a loss claim and
+raise no render directive. Spot-checking showed the bucket is dominated by **transposed property
+tables** — one row per endpoint, one column per compound, `ERK1 IC50 (nM) | 2.75 ± 0.35` — whose
+data DID reach the packet but whose rows do not open with a compound label, so the data-row test
+cannot see them. Calling them lost would put a render directive on a table an extractor can
+already read. This is a known limitation of the body test, not of the PDF.
+
+### C1.4 — THE ACCEPTANCE TEST: 13 of the 15 wrong directions
+For each of the 15 records the consolidated audit marks `numeric_direction = bad`, the source
+table was taken from its auditor's own `numeric_check.paper_prints`. **The detector flags the
+source table for rendering in 13 of 15** (`--validate-directions`, report at
+`data/v9_3_1/render/wrong_direction_validation.json`):
+
+| pair_uid | source table | detector |
+|---|---|---|
+| doc_121876/e2/p0 | T1 | **vector**, p3 |
+| doc_122084/e3/p3 | T3, T2 | **vector**, p3 |
+| doc_124288/e3/p1 | T6 | **vector**, p8 |
+| doc_129493/e3/p4 | T1 | **vector**, p2 |
+| doc_129493/e3/p5 | T1 | **vector**, p2 |
+| doc_13917/e3/p3 | T2 | **vector**, p6 |
+| doc_13917/e5/p1 | T2 | **vector**, p6 |
+| doc_16342/e3/p15 | T3, T2 | **raster**, p7/p6 |
+| doc_45103/e1/p0 | T2 | **raster**, p2 |
+| doc_57816/e15/p0 | T1 | **raster**, p2 |
+| doc_60171/e4/p6 | T2 | **raster**, p6 |
+| doc_72701/e2/p9 | T1 | **raster**, p3 |
+| doc_97455/e3/p0 | T3 | **raster**, p3 |
+| doc_13344/e0/p0 | T1 | not flagged — **body present** |
+| doc_13344/e0/p4 | T1 | not flagged — **body present** |
+
+**The two unflagged are TRUE NEGATIVES, not misses.** doc_13344's Table 1 is in the text layer
+(889 in-region words, 85 numeric, 40 shipped rows), and a08's and a03's own notes locate those two
+faults in `strategy_text` (an amino-versus-carboxyl functional-group error) rather than in a lost
+table. So the causal claim of A-14 is confirmed and sharpened: **every table-loss-caused wrong
+direction in the audit is detectable from the PDF before extraction begins**, and the two that are
+not table-loss faults are correctly left alone. The brief's prior estimate of "9 of 15" is
+superseded upward.
+
+Every brief-named case is also flagged: doc_16342 T1–T4 (all four, raster), doc_113700 T1–T3 (all
+three, raster), doc_57816 T11–T17 (six of seven raster; **T15 is correctly NOT flagged — a07 read
+its text**), doc_124288 T2/T4/T5/T6 (vector; T3's body is present), doc_126343 T1 (vector),
+doc_72701 T1–T2 (raster), doc_52902 T3 (raster).
+
+### C1.5 — measured cost of the render path
+PyMuPDF 1.27.2, CPU, conda env `quris`, one core, 100 papers.
+
+| step | per paper |
+|---|---|
+| diagnose (profile + table regions + figure regions) | **228 ms** |
+| render every lost table's page at 200 dpi, first pass | **76 ms** (mean over all 100; 169 ms over the 45 affected) |
+| re-scan with a warm cache | 0 ms render, 91 ms diagnose |
+| whole 100-paper cohort, cold | **30.4 s** |
+
+Single-page render cost scales as expected: 53 ms / 248 KB at 150 dpi, 58 ms / 293 KB at 170,
+71 ms / 359 KB at 200, 127 ms / 562 KB at 300, 202 ms / 803 KB at 400. The cohort's 88 rendered
+pages occupy 46 MB at 200 dpi. The cache is keyed on (document, page, dpi), so a hit costs a
+`stat()`. **At 3,000 papers the whole render path is ~15 minutes of CPU and ~1.4 GB at 200 dpi.**
+
+### C1.6 — figures carry lead-compound data, and are pointed at, never claimed as lost
+A-13/A-29: doc_128818's Fig. 3 holds AV-2's structure AND its hAChE/hBChE/hBACE-1 values, and the
+record states "the structure of AV-2 appears nowhere" — true of the text, false of the paper.
+`diagnose()` inventories figure captions with their page profile and marks
+`carries_values_risk` on raster/vector-heavy pages. **doc_128818 Fig. 3 (p.4) is flagged.** This is
+deliberately an evidence POINTER and not a loss claim — a figure is a picture by construction, so
+flagging every figure would say nothing — and the packet note tells a reader to check those pages
+before concluding a value does not exist. doc_128818 has **no** detected table loss, so the figure
+pointer is the only signal available on that paper.
+
+### C1.7 — units: the dangerous/benign split, and `unit_suspect` now has somewhere to live
+A-20 traced the doc_98319 1000x error end to end and found the chain ends in the export having
+nowhere to carry the warning. `packet_repair.unit_suspect()` is that place, and it is now written
+into every repaired packet at `repair.unit_suspect`.
+
+The split the audit says must never be conflated is implemented as a taxonomy:
+- **dangerous** — the damage yields a DIFFERENT REAL unit or number, parses cleanly, and is wrong
+  by a factor: `ambiguous_molarity_mM` (×1000), `ambiguous_molarity_pM` (×10⁶),
+  `molarity_dropped`, `orphan_micro_sign`; plus the numeric channel (`endash_as_e`,
+  `ctrl_byte_unresolved` — doc_57816's `75\x0180`) and the structure channel (`C1_chlorine_or_ring`).
+- **benign** — the damage yields a NON-unit and fails loudly: `superscript_power_of_ten`
+  (`10-8`), `bare_g_or_e_inequality`, `star_plusminus`.
+
+**The split goes one level deeper than the brief asked, and it has to.** Summing the unit and
+numeric channels makes the unit flag useless: 79 of 100 packets carry dangerous damage of some
+channel, and the numeric channel alone accounts for 503 of doc_98319's sites. Reported separately:
+**62 of 100 packets carry unit-channel damage, 35 numeric-channel, 6 structure-channel**; 657 /
+1,315 / 18 sites respectively, 344 benign sites, worst factor seen 10⁶. Both audited 1000x cases
+raise the flag with `worst_factor = 1000` and name `ambiguous_molarity_mM` (doc_98319: 48 sites;
+doc_73823: 13). doc_57816 correctly raises `numeric_suspect` and **not** `unit_suspect`. The
+alpha-as-capital-`R` repair fires exactly once on doc_48493 ("R-" → "α-") while leaving a genuine
+CIP `(R)-enantiomer` alone.
+
+### C1.8 — numeric cells survive the repair: measured, not assumed
+`check_cell_preservation()` fingerprints every numeric and unit token by table/row/column
+position, so a repair that MOVES a value is caught as well as one that edits it. Over the 50
+fresh packets, raw versus repaired: **4,034 numeric cells, 7,563 numeric tokens, 0 numbers
+changed, 0 cells lost, 0 units changed.** A unit may change only in the direction the gated repair
+runs (`lM`/`mM` → `µM`); the reverse — a repair turning µM into mM — fails the guard, and that
+mutation is injected in the tests.
+
+### C1.9 — CORRECTION to the brief: whole-span quote checking does NOT produce false fabrication calls
+The brief stated that automated quote checking "will produce FALSE fabrication calls unless it
+checks sentence by sentence". **Measured over all 756 quote spans of the 200 audited records, it
+does not.** 727 of 756 (96.2%) are verbatim-present as whole spans; splitting them into sentences
+recovers **zero** further spans; and **not one** of the 29 failures has all its sentences present
+(`false_fabrication_risk = 0`). The 29 are a06's CONSTRUCTED table-derived quotes (A-26), which a
+containment check is right to reject. Verifying the quotes against the pre-repair packet text as
+well returned 0 spans present in the raw packet and absent in the repaired one, so the repair
+introduces no false fabrication either.
+
+**The real defect runs the other way, and is now detected.** A 2,500-character span that is mostly
+table dump PASSES containment and is therefore accepted, so a checker that only tests containment
+accepts an unusable quote. `quote_contamination()` tests usability instead, and the discriminator
+is TYPESETTING, not prose: a caption is `Table N.` or `Table N:` followed by a capital, or
+`Table N (Continued)`; a cross-reference is followed by lowercase or a bracket. A content-density
+gate was tried first and **missed doc_16893/e2 entirely** (its captions are followed by more
+caption, with the cells later in the span), while scoring 71 false positives on sentences like
+"the data of Table 1 show that". **20 of 756 spans (2.6%) are spliced**: table_dump 3,
+table_caption 6, issn_or_doi 12, copyright 7, running_head 1. Both named cases reproduce —
+doc_16893/e1 `hypothesis_quote` at 2,547 characters (three records) and doc_13344 `strategy_quote`
+at 2,474 (two records) — plus doc_16893/e2 (four spans), doc_76255/e4/p0 and doc_129713/e5 (four
+spans).
+
+`verify_quote()` reports BOTH readings and a `false_fabrication_risk` flag that is True only in
+the state that would make a whole-span checker wrong (span fails, every sentence passes). Since
+that state does not occur on this cohort, a checker reporting it should be believed and the span
+read as a constructed quote.
+
+### C1.10 — residual limitations, recorded and deferred
+1. **The data-row test is blind to transposed property tables** (C1.3). 49 tables sit in the
+   `inconclusive` bucket for this reason; none is claimed as lost. Fix would be a second,
+   column-oriented body test.
+2. **Nothing here reads pixels.** No cell is parsed from a rendered page and no value is written
+   into a packet. Recovering the values still requires a reader or a separately-measured OCR step,
+   which this workstream was explicitly scoped out of.
+3. **~90% of packets still carry publisher watermarks** in `paper_text`. `WATERMARK_CELL` keeps
+   them out of the table grid and `span_furniture` detects them inside a quote, but removing them
+   from the prose is a prepare-time fix in the builder, which is not this workstream's file.
+4. **`unit_suspect` is written into the packet but an exporter must still carry it.** A-24's
+   `order_counts` / `order_corroboration` omissions are a different workstream's.
+5. The 62-of-100 unit-channel rate is a count of SITES WHERE A MISREADING IS POSSIBLE, not of
+   errors: `ambiguous_molarity_mM` fires on genuine millimolar too. Per-site offsets and examples
+   are carried so a consumer can inspect rather than trust the headline.
+
+**Reproduce:**
+```
+python experiments/covalentformer/v9_3_1/page_render.py --scan data/v9_3_run_tasks \
+    --out data/v9_3_1/render/table_loss_report.json --render-lost --dpi 200
+python experiments/covalentformer/v9_3_1/page_render.py --validate-directions data/v9_3_run_tasks
+python experiments/covalentformer/v9_3_1/packet_repair.py --tasks data/v9_3_run_tasks --unit-audit
+python experiments/covalentformer/v9_3_1/packet_repair.py --tasks data/v9_3_run_tasks \
+    --quote-audit 'data/v9_3_audit200/auditors/*/in/records.json'
+python experiments/covalentformer/v9_3_1/packet_repair.py \
+    --cell-guard data/v9_3_run/tasks_fresh_raw data/v9_3_run/tasks_fresh
+pytest tests/test_v9_3_1_render.py tests/test_v9_3_1_packet_repair.py
+```
+
+### 2026-12-20 (same day, later) — workstream D addendum: severity policy, and B's semantics wired in
+
+Two binding instructions from the lead landed after the patch above: **results-language detection
+must warn, never reject**, and **workstream B's `outcome_semantics.py` is the single place the
+numerical-axis rules live, with `direction_basis_missing` shipping as a warning.** Both are
+implemented; this records what was measured.
+
+**The retrospective rewrite, calibrated on the audit's own records rather than on judgement.** The
+rule warns when results-language appears in the objective or hypothesis quote WHILE
+`intent_class == author_stated_intent` AND the record also asserts a design direction
+(`direction_basis` explicit_design_progression / contextual_progression) or the quote itself carries
+a measured value. Measured against all thirteen records the lead named: **it fires on 10 of 10
+positives and on 0 of 3 honest retrospective declarations.**
+
+The conjunction was not optional. The specified rule — results-language plus `author_stated_intent`
+— **flags doc_76255/e3/p7, which the audit judged CORRECT.** `direction_basis` is what separates
+them: p7 records `undirected_comparison`, so it never claims a design progression, while nine of the
+ten positives record `explicit_design_progression` or `contextual_progression`. The tenth,
+doc_98319/e4/p18, is `undirected_comparison` too and is indistinguishable from p7 on every recorded
+field; it is caught by the second limb instead, because its objective quote carries `IC50 = 0.34 mM`
+and a measured value in an input-level quote is rule 8's own territory. p7's quote carries no number.
+
+**Two character-level findings, same family as F-R21.** doc_66602's trigger phrase is printed
+`con(fi)rmed` with the U+FB01 LIGATURE, so the commonest results-language phrase in the corpus is
+invisible without NFKC folding; and doc_97455's trigger is `provided notable improvement`, a shape
+the first draft of the pattern missed. Both are in the pattern and both have tests.
+
+Corpus prevalence of the warning: **52 episodes across 33 of the 120 papers (27.5%)**, never gating.
+
+**`direction_basis_missing`: the lead's ruling, independently re-measured.** On the 120 submissions
+(3,461 pairs / 5,822 outcomes) it fires on **1,128 outcomes / 819 pairs = 23.7% of every pair** —
+consistent with B's 918 / 745 / 24.7% on its own 100-paper export cohort. The lead asked how many
+are resolvable by adding a quote versus by downgrading: **82 could point to an existing quote;
+1,046 (92.7%) have nothing to quote and could only be satisfied by downgrading to
+`not_determined`.** B measured 849 of 918 (92.5%) on a different cohort. Two cohorts, two
+measurements, the same conclusion — an error here is a rule satisfied by deleting information.
+
+**The share principle applied to the units family, and where the line falls.** The lead wrote that
+"the same severity principle applies to any other new rule of B's that fires on a comparable share".
+Three units codes qualify and are now warnings: `unit_suspect_without_correction`
+(567 outcomes / 384 pairs, 11.1%, 11 papers), `units_field_carries_prose` (398 / 266, 7.7%,
+7 papers), `units_field_is_damaged` (94 / 52, 1.5%, 3 papers). All three fire because
+`units_verbatim` and the corrected-unit convention are NEW, and the audit measured `units` at 94.6%
+correct as recorded.
+
+**The discriminator is "does this fail only because the field is new", not the share alone.**
+`endpoint_names_no_measured_quantity` fires on a comparable share (238 outcomes / 212 pairs, 6.1%,
+27 papers) and **stays a hard error**, because the endpoint field has always existed and those
+records genuinely name a quality word instead of a metric — a content fault the lead kept
+deliberately. `mixed_units_not_normalised` is the latent 1000x class (one side in uM, the other in
+nM) and stays an error: small, specific, dangerous.
+
+**One of my own new rules was demoted on the same principle.** The requirement that a table
+transcription's `table_ref` name a PAGE is now a warning: "does this free-text field name a page?"
+is a shape inference, and a reference written "Table 3, printed on 4512" satisfies the requirement
+while failing the regex. A false positive would push an extractor to invent a page number. Naming
+the TABLE stays an error — the literal word has to be there, and that is decidable.
+
+**A FALSE POSITIVE IN B's TOLERANCE RULE, found by running it over the corpus.**
+`unchanged_outside_tolerance` fires exactly once, on doc_14594/e1/p6/o2: long-term cures recorded
+`5/5` -> `4/4` mice, which the rule reads as a 1.25x change. **Both values are 100% cures and the
+extractor is right.** `parse_value` is reading `5/5` as the number 5. This does not contradict B's
+"the 1.20x tolerance catches ZERO existing violations" — there is indeed no genuine violation — but
+it is a hard error firing on a correct record, which is precisely the failure mode the lead's
+severity principle exists to prevent. Recorded for B; not patched here, since the parser is B's.
+
+### First-attempt pass rate, split by hard errors and warnings
+
+| cohort / instrument | result |
+|---|---|
+| validation run's own records (the baseline) | **92/120 = 76.7%**, 65 recorded errors |
+| 120 FINAL submissions through FROZEN v9.3 | 120/120, 0 errors (the finals are post-fix) |
+| 120 FINAL submissions through v9.3.1, HARD ERRORS | **45/120 = 37.5%**, 1,269 errors |
+| ... excluding the new required field `change_quote_kind` | **70/120 = 58.3%** |
+| ... clean of warnings as well | 9/120 = 7.5%, 4,083 warnings |
+| carrying a content fault the lead kept hard | 48/120, of which **21 carry only `endpoint_names_no_measured_quantity`** |
+
+**No warning gates anything** — asserted by a test that checks the exit code agrees with the error
+count on all 120 submissions. The drop from 76.7% is almost entirely new required fields on a corpus
+written before they existed (944 `change_quote_kind` + the OSEM field conventions = 86% of the
+errors before the units downgrade), and is not comparable with the baseline.
+
+Regression: 45 tests in `tests/test_v9_3_1_checker.py`, **25 injected reverts each proven to turn
+its own test red**, full suite 452 passed. `experiments/covalentformer/v9_3/` untouched.

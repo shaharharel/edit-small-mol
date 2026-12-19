@@ -365,6 +365,38 @@ def require_alignment(mismatches, what, max_mismatches=0, report_limit=10):
     return True
 
 
+def require_unit_correction_flagged(occurrences, what, max_occurrences=0, report_limit=10):
+    """Rule 9c-bis's three-field relationship: a CORRECTED unit must carry its flag.
+
+    `units` holds the corrected, machine-readable unit; `units_verbatim` holds the unit AS
+    PRINTED, damaged forms included. THE TWO DISAGREEING IS THE CORRECT SHAPE of a corrected
+    outcome, not a defect and never a value-agreement failure -- each column is rebuilt from its
+    own source field by its own declared transform, so the agreement check never compares one
+    against the other.
+
+    What is a defect is a disagreement with NO `unit_suspect: true` beside it. A silent correction
+    then reaches the reviewer looking exactly like a faithful transcription, and the uncertainty
+    rule 9c-bis exists to carry stops propagating. That is the same shape as every defect this
+    file was written for: the signal is detected upstream and erased on the way out.
+
+    WHY THIS IS ASSERTED ON A SYNTHETIC RECORD. Workstream B measured `corrected_unit_without_flag`
+    at 0 of 5,081 outcomes on the v9.3 run -- but necessarily 0, because no record could carry
+    `units_verbatim` at all until `OUTCOME_FIELD_MAP` was extended (of the 556 `unit_suspect`
+    outcomes, 387 put a whole sentence in `units`, 94 the damaged unit itself, and 0 a corrected
+    machine-readable unit). A guard whose only evidence is a corpus that cannot exercise it is not
+    proven, so the test suite exercises this one on a synthetic record and on an injected mutation,
+    before the first real corrected unit arrives rather than after.
+    """
+    if len(occurrences) > max_occurrences:
+        _fail('%s: %d exported outcome(s) carry `units` != `units_verbatim` with no '
+              '`unit_suspect: true`. A corrected unit without its flag is a SILENT correction: '
+              'the reviewer cannot tell it from a faithful transcription (CONTRACT.md rule '
+              '9c-bis).' % (what, len(occurrences)),
+              n_occurrences=len(occurrences), examples=list(occurrences)[:report_limit],
+              max_occurrences=max_occurrences)
+    return True
+
+
 def require_delimiter_free(occurrences, delim, what, max_occurrences=0, report_limit=10):
     """No source value may contain the join delimiter, or the join stops being reversible.
 

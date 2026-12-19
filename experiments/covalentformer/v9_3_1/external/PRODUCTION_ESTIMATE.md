@@ -56,12 +56,16 @@ half of what actually gets revised.
 ### 1.2 What the first-attempt errors were
 
 The run recorded **65 first-attempt error entries** across the 28 failures. **Those 65 entries are not
-65 individual checker errors.** Entries per failing submission run 1–5 (median 2), and several
-entries are themselves *summaries* of a systematic defect: one reports **184 errors** from two
-omissions in the extractor's own output builder; others report 27, 25, 15 and 9. A defensible reading
-of the individual-error total is **several hundred**, concentrated in a handful of submissions.
+65 individual checker errors, and the list is not homogeneous.** Entries per failing submission run
+1–5 (median 2); several entries are themselves *summaries* of a systematic defect — one reports **184
+errors** from two omissions in the extractor's own output builder, others 27, 25, 15 and 9; and **14
+of the 65 carry no checker message at all**, being the extractor's own commentary. An independent
+count puts the 65 entries at roughly **322 actual checker messages**, concentrated in a handful of
+submissions.
 
-Classified by cause (65 entries; classification rule stated so it can be re-derived):
+So the table below is **one classification of a heterogeneous list, not a measurement.** It is given
+with its rule so it can be re-derived and disagreed with (65 entries, classified by keyword on the
+error text):
 
 | cause | entries | what it is |
 |---|---:|---|
@@ -73,13 +77,29 @@ Classified by cause (65 entries; classification rule stated so it can be re-deri
 | an episode with no pairs and no stated reason, or no reasoning level | 4 | the "nothing is a real answer" rule, applied as an error |
 | ordered mapping, ambiguity-without-alternative, missing table reference | 3 | one each |
 
-*(This is my own classification of the recorded entries, by keyword on the error text; a hand
-classification handed to me earlier distributes the same 65 slightly differently — notably it counts 4
-under the checker defect that penalises a legitimate case, and 2 under the stand-alone-statement rule,
-which my keyword pass files under the summary bucket. The classification choice must be stated with
-the number; the top row is identical under both.)*
+*(A hand classification of the same 65 distributes them slightly differently — notably 4 under the
+checker defect that penalised a legitimate case, and 2 under the stand-alone-statement rule, which the
+keyword pass files under the summary bucket. **The top row is identical under both.** Neither is more
+authoritative; what matters is that the classification rule is stated beside the number, because the
+underlying list mixes checker messages with extractor commentary and with summaries of 184 errors at
+a time.)*
 
-**Two production-relevant readings:**
+**A fifth of the error entries came from checker defects that no longer exist, and the baseline cannot
+be re-measured.** The rules' own change log attributes **9 of the 65** entries to a dash class that
+failed to resolve U+2212 compound ranges and **4** to a case-sensitivity bug on the named-label path,
+both fixed in the current patch. So **76.7% was measured against a checker that has since changed, and
+the change moves it up.**
+
+**It cannot be re-measured by re-running the artifacts.** All 120 *final* submissions pass the frozen
+checker with zero errors, and the first attempts were not kept — the baseline exists **only** in the
+`*.meta.json` records written at the time. Any "new pass rate" is therefore a **replay**, not a
+measurement, and must be labelled one. The replay figure is **82.5%**: 7 of the 28 failures would have
+passed first time under the fixed checker.
+
+Quote 76.7% as the pre-fix measurement it is, and 82.5% as a replay. Do not present either as the
+current toolchain's measured pass rate, because nothing has measured that.
+
+**Two further production-relevant readings:**
 
 - **The single largest cause is mechanical, not interpretive.** 23 of 65 entries are a quote that does
   not name both compounds — and in several cases the extractor was right and the checker was wrong,
@@ -273,35 +293,66 @@ to exceed it; do not quote a specific higher number, because we have not measure
    not yet cover them; a modelling or virtual-screening paper may legitimately yield zero episodes.
    Both appear in the pool and both will cost an extractor time before yielding little or nothing.
 
+**One-off, not per-paper: the table-transcription evidence set.** The requirement that a table-derived
+record carry its page, both row identifiers, the column, the units and the printed numbers **fails 39
+of the 120 reference submissions on its own** — not because any reading was wrong, but because nothing
+in the older record shape could carry those fields. For an external round the cost is in the **output
+template and the briefing**, paid once, not in per-paper effort; an extractor whose template carries
+the fields from the first paper meets the requirement for free. An extractor who meets it as a
+rejection pays it 39 times in 120. This is the strongest argument for putting the field set in front of
+candidates before they start, which the instructions now do.
+
 ---
 
-## 5. Blockers to a production dispatch, as things stand
+## 5. Blockers to a production dispatch — six closed, one open
 
-These are not timeline risks; they are items that would make the spend unsound.
+### Closed in the current rules patch
 
-1. **The constructed-quote channel is undetectable.** Where a pair is read from a table, a
-   hand-written summary of the row can be submitted in place of a verbatim quote, and no check in the
-   pipeline can distinguish it from a fabrication. The external materials now forbid it in terms; a
-   **checker rule requiring the raw cell text, or an empty quote field, is the actual fix** and it is
-   not in place.
-2. **Two enumerated vocabularies have no "cannot be determined" value** — outcome direction and the
-   stereochemistry class. An extractor with an unreadable table must either omit a required key or
-   assert something false, and the field most likely to absorb the guess is the one most likely to be
-   consumed as a training label.
-3. **One contract requirement has no field to satisfy it.** The rules demand a quote for the
-   hypothesis-role field and never name the key; two extractors independently invented the same field
-   name. Measured satisfaction: **0 of 24** records in one auditor's sample carried it, while the role
-   itself was populated in 16 of 24. This is the only requirement in the contract with a 0%
-   satisfaction rate.
-4. **Two rules have an empty intersection on real packets.** In 7 of 24 audited records, the only
-   sentence naming a compound *is* a results sentence — so the rule demanding the quote name a
-   compound and the rule forbidding outcome language in that quote cannot both be satisfied. An
-   external extractor meeting this has no way to comply and no one to ask.
-5. **`reported` has not been used correctly once in anything we have audited.** Of 14 audited readings
-   of records using it, 13 were judged incorrect and 1 ambiguous; none correct, over 3 papers. The
-   sample is small and oversampled for faults, so this is not a rate — but it means the value as
-   currently specified has **no verified correct use** in our corpus, and it is now the subject of two
-   scored qualification items.
+Four of the five blockers recorded against the audited corpus were fixed in the rules while
+these materials were being written. They are listed because the **cost figures in §1 were measured
+before the fix**, and the direction of every one of those fixes is to reduce the external failure rate:
+
+1. **The constructed-quote channel.** A change quote now declares whether it is **verbatim prose** or
+   a **table transcription**, the distinction is enforced rather than merely declared, and a
+   transcription must carry page, both row identifiers, the column, its units and the printed numbers.
+   A transcription is welcome; a transcription presented as a quotation is now an error with a name.
+   This also resolves the genuine two-rule conflict below.
+2. **"Cannot be determined" now exists on both axes that needed it** — outcome direction gains
+   `not_determined` (with a basis field separating measured values from an author's qualitative
+   comparison), and the stereochemistry class gains `unverifiable`.
+3. **The hypothesis-role quote has a named field.** Measured satisfaction before the fix: **0 of 24**
+   records in one auditor's sample, while the role itself was populated in 16 of 24 — the only
+   requirement in the contract with a 0% satisfaction rate, for the simple reason that there was
+   nowhere to put the quote.
+4. **The two rules whose intersection was empty.** In 7 of 24 audited records the only sentence naming
+   a compound *was* a results sentence; declaring a transcription is now the sanctioned answer.
+
+### Still open
+
+5. **`reported` has no verified correct use in anything we have audited.** Of 14 audited readings of
+   records using it, **13 were judged incorrect and 1 ambiguous; none correct**, over 3 papers and 12
+   unique pairs. The sample is small and oversampled for faults, so **this is not a rate** — but the
+   value as specified has not once been applied correctly in our corpus. The rules now carry a worked
+   example, and the qualification exercise carries two scored items on it; whether that is enough is a
+   question for the pilot review, not for me.
+
+That is the only one left. Two items this section previously carried are now closed:
+
+- **Balanced-and-wrong ordered mappings** are covered. The rule now sets out three paths — counts
+  differ, counts balance with no corroboration, counts balance with corroboration — and only the last
+  ends in an unflagged by-order pair. It also carries the clause that makes the rule work rather than
+  backfire: **the ambiguity flag is not a penalty and not a rejection, and inventing corroboration is
+  a worse outcome than a flagged pair.** That clause matters more for paid contractors than for us —
+  an extractor who believes a flag counts against them will learn to write something plausible into
+  the one field that has ever caught this error, improving every metric while destroying the detector.
+  It is in the instructions in those terms and it is a mandatory qualification item.
+- **The candidate edition of the rules document now exists, and is generated rather than written.**
+  The revision chronology, internal paper identifiers, reader ids, repository paths and version
+  numbers are stripped; the rule and its reasoning are kept; worked examples are cited by DOI. The
+  generator refuses to write unless the enumerated vocabulary is carried through byte-identical and no
+  banned pattern survives, and the manifest reports which source hash the edition was built from, so
+  a stale edition shows as stale. **A dispatch must regenerate it**: the source document changed five
+  times during this work.
 
 ---
 

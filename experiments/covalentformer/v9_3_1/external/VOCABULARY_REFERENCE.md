@@ -52,6 +52,10 @@ no marker, that is the signal you meant `firsthand`.
 **The test, in one line:** *Who physically decided to make this compound?* Not: *whose idea was it
 originally?*
 
+Put the other way round, which is how the rules now put it: **reasoning *from* the literature is not
+reasoning *belonging to* the literature.** If the people who made the compound are the people writing
+the sentence, the decision is firsthand, however much of the motivation they borrowed.
+
 ---
 
 ## 2. `pair_basis`: `explicit` / `stated_series` / `systematic`
@@ -227,9 +231,10 @@ paragraph before you claim author-stated intent:
 > resulted in · confirmed that · proved to be · was found to be · afforded compounds exhibiting*
 
 **How common, measured.** Of the **15 retrospective verdicts** in the 200-record audit, **9 carry this
-exact diagnosis, across 5 papers and 5 independent auditors**. Auditors noted repeatedly that *the
-same extractors get it right elsewhere in the same submission* — so it is an inconsistency to be
-caught by habit, not a misreading to be trained out.
+exact diagnosis, across 5 papers and 5 independent auditors** — 10 over 6 and 6 by a second reading of
+the same notes; the two classifications differ on two borderline cases, not on the data. Auditors
+noted repeatedly that *the same extractors get it right elsewhere in the same submission* — so it is
+an inconsistency to be caught by habit, not a misreading to be trained out.
 
 ### The two things this rule does NOT ask for
 
@@ -346,22 +351,30 @@ not balance looks identical to one that does until you count.**
 *J. Med. Chem.* 2003 (10.1021/jm020985q), growth-hormone secretagogues. Confirmed in full by
 an independent auditor against the PDF.
 
-> *"In both compounds 7 and 28, we replaced the Aib residue with …"* — followed by **eleven compound
-> numbers in parentheses**, one group per parenthesis.
+> *"In both compounds 7 and 28, we replaced the Aib residue with A (34, 35), B (36, 37), C (38) …"*
+> — eleven compound numbers in parentheses, in groups.
 
-It reads like an ordered mapping of two parents onto pairs of products. It is not:
+It reads like an ordered mapping of two parents onto pairs of products, one product per parent per
+modification. It is not.
 
-- **the counts do not balance** — two on the left, **eleven** on the right;
-- Table 1's sequence column prints **both 42 and 43 as the same sequence** (two HPLC-separated isomers
-  the paper never distinguishes structurally), so **both descend from the formyl parent 7 and neither
-  from the acetyl parent 28**;
-- the same column shows **the isovaleryl pair printed reversed** — 39 is the acetyl compound, 40 the
-  formyl one;
-- and one member, 41, is a **single** compound with an acetyl C-terminus, not a member of a pair.
+**Count first. This list does not balance: `order_counts` is [2, 11].** Two parents on the left,
+eleven compound numbers on the right. What *looks* tidy is the parentheses — a run of two-number
+groups invites you to read one compound from each parent, straight down the list. Counting is what
+tells you the parenthetical groups cannot line up with the two parents:
 
-The extractor used the sequence column rather than the printed order, flagged the pair ambiguous, and
-gave the order reading as the alternative — which is exactly what the rule asks for. The naive ordered
-reading gets **5 of 11 assignments wrong**, and **no reader notices without counting.**
+- **(38) and (41) are singles**, not pairs;
+- **(42, 43) is one compound twice** — Table 1's sequence column prints both with the same sequence,
+  two HPLC-separated isomers the paper never distinguishes structurally, **both descending from the
+  formyl parent 7** and neither from the acetyl parent 28;
+- **41 descends from 28**, not from 7;
+- and the isovaleryl pair is **printed reversed** — 39 is the acetyl compound, 40 the formyl one.
+
+**Both steps are needed, and this is the part to carry away: the count alone tells you only that order
+is not the mechanism.** Checking the Experimental names and the sequence column is what tells you
+which way round the real pairs go. The extractor did both, used the sequence column rather than the
+printed order, flagged the pair ambiguous and gave the order reading as the alternative — exactly what
+the rule asks for. The naive ordered reading gets **5 of 11 assignments wrong**, and **no reader
+notices without counting.**
 
 ### Balanced counts are necessary and nowhere near sufficient
 
@@ -373,10 +386,47 @@ The clearest single case, with a matched control **inside the same paper** (10.1
 | episode 14 | a 2-vs-2 list of the same shape | balanced | **correct**, and corroborated twice |
 
 Same paper, same shape, opposite truth. **The only difference is whether corroboration was sought.**
-So: **search for corroboration and record it even when the counts balance.** Imbalance is the hazard
-the rule names; balanced-and-wrong is the more dangerous case, because nothing flags it.
+Six independent cases in the reference run say the same thing.
 
-### When the rule says reject the paper's own order, do it
+So the rule has **three paths**, and balance alone is not one of them:
+
+| what you found | what you record |
+|---|---|
+| the counts differ | `ambiguous: true` with an `alternative` |
+| the counts balance, **no corroboration found** | `ambiguous: true` with an `alternative` naming the other reading |
+| the counts balance, **corroboration found** | name it in `order_corroboration`, no flag — **the only unflagged by-order path** |
+
+### And the flag is not a mark against you
+
+This is the most important sentence in this section, because the rule backfires without it.
+
+**`ambiguous: true` is not a penalty and it is not a rejection.** A flagged row is fully usable.
+**Do not go hunting for something to write in `order_corroboration` in order to clear the flag** —
+inventing corroboration is a quote-integrity violation, and it is **far worse than a flagged pair**,
+because it destroys the one signal that has ever caught this error. An uncorroborated by-order mapping
+is precisely "a reading a reasonable second reader could make differently", which is what the ambiguity
+flag is *for*.
+
+> **"Nothing was available to check it against", plus the flag, is a complete and correct record.**
+
+Corroboration is the detector, not a box to clear. A field you can satisfy with a plausible sentence
+is a field that will be satisfied with plausible sentences.
+
+### When the rule says reject the paper's own order, do it — and there is a field for it
+
+**A declared reversal is a legitimate record, not an error**, and it has its own field:
+
+```json
+"assignment_by_order": true,
+"order_reversed": true,
+"order_corroboration": "Table 1's drawn R groups and the Experimental names for 39 and 40 give the
+                        opposite order to the sentence; mapped by fluorine count."
+```
+
+`order_reversed: true` **requires** `order_corroboration` — you may overrule the paper, but not
+silently. One audited extractor declared a reversal and the auditor's verdict was: *"That one is
+correct, not a fault; if a checker flags it, the checker is wrong."* (10.1021/jm4010434, the same
+paper as the attribution case in §1.)
 
 Order was overruled correctly more than once. In 10.1021/acs.jmedchem.3c01961 the "respectively" list
 is printed in an order **the structures refute**; the extractor rejected the printed order and mapped

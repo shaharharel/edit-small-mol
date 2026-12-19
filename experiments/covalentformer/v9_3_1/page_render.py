@@ -568,6 +568,64 @@ def annotate(task, diag):
     return task
 
 
+
+# ---------------------------------------------------------------------------------------------
+# 7. VALIDATION AGAINST THE 15 KNOWN WRONG DIRECTIONS
+# ---------------------------------------------------------------------------------------------
+# The 15 records the consolidated audit table marks `numeric_direction = bad`
+# (data/v9_3_audit200/AUDIT_CONSOLIDATED_200.csv), each with the table its auditor named as the
+# source of the correct numbers, read from `numeric_check.paper_prints` in that auditor's
+# verdicts. This is the detector's acceptance test: would it have told the extractor to render
+# the table that the wrong direction was taken in the absence of?
+WRONG_DIRECTIONS = [
+    # (pair_uid, paper, source tables named by the auditor, auditor)
+    ('doc_121876/e2/p0', 'doc_121876', ['1'],      'a09'),
+    ('doc_122084/e3/p3', 'doc_122084', ['3', '2'], 'a03'),
+    ('doc_124288/e3/p1', 'doc_124288', ['6'],      'a02'),
+    ('doc_129493/e3/p4', 'doc_129493', ['1'],      'a02'),
+    ('doc_129493/e3/p5', 'doc_129493', ['1'],      'a04'),
+    ('doc_13344/e0/p0',  'doc_13344',  ['1'],      'a08'),
+    ('doc_13344/e0/p4',  'doc_13344',  ['1'],      'a03'),
+    ('doc_13917/e3/p3',  'doc_13917',  ['2'],      'a08'),
+    ('doc_13917/e5/p1',  'doc_13917',  ['2'],      'a09'),
+    ('doc_16342/e3/p15', 'doc_16342',  ['3', '2'], 'a03'),
+    ('doc_45103/e1/p0',  'doc_45103',  ['2'],      'a08'),
+    ('doc_57816/e15/p0', 'doc_57816',  ['1', '15'], 'a07'),
+    ('doc_60171/e4/p6',  'doc_60171',  ['2'],      'a05'),
+    ('doc_72701/e2/p9',  'doc_72701',  ['1'],      'a07'),
+    ('doc_97455/e3/p0',  'doc_97455',  ['3'],      'a02'),
+]
+
+
+def validate_directions(tasks_dir, roots=PDF_ROOTS):
+    """-> report. For each known wrong direction, was its source table flagged for rendering?"""
+    rows = []
+    cache = {}
+    for uid, paper, tabs, auditor in WRONG_DIRECTIONS:
+        if paper not in cache:
+            p = os.path.join(tasks_dir, '%s.json' % paper)
+            cache[paper] = (diagnose(json.load(open(p)), roots=roots)
+                            if os.path.exists(p) else None)
+        d = cache[paper]
+        if d is None or d.get('error'):
+            rows.append({'pair_uid': uid, 'paper': paper, 'flagged': None,
+                         'why': 'packet or PDF unavailable'})
+            continue
+        by = {t['table']: t for t in d['tables']}
+        detail = [{'table': tn, 'loss_class': by.get(tn, {}).get('loss_class', 'no_caption'),
+                   'page': by.get(tn, {}).get('page'),
+                   'lost': bool(by.get(tn, {}).get('lost'))} for tn in tabs]
+        rows.append({'pair_uid': uid, 'paper': paper, 'auditor': auditor,
+                     'source_tables': tabs, 'per_table': detail,
+                     'flagged': any(x['lost'] for x in detail)})
+    flagged = [r for r in rows if r['flagged']]
+    return {'n_wrong_directions': len(rows), 'n_flagged': len(flagged),
+            'n_not_flagged': len([r for r in rows if r['flagged'] is False]),
+            'flagged': [r['pair_uid'] for r in flagged],
+            'not_flagged': [r['pair_uid'] for r in rows if r['flagged'] is False],
+            'per_record': rows}
+
+
 # ---------------------------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------------------------
@@ -601,6 +659,9 @@ def main():
                     help='with --scan/--diagnose: render each lost table\'s page into the cache')
     ap.add_argument('--annotate-out', help='with --scan: write annotated packets into this dir')
     ap.add_argument('--cache-dir', default=CACHE_DIR)
+    ap.add_argument('--validate-directions', metavar='TASKS_DIR',
+                    help='measure how many of the 15 audited wrong directions the detector '
+                         'would have flagged the source table for')
     a = ap.parse_args()
 
     if a.profile:
@@ -625,6 +686,21 @@ def main():
             _, ms = render_for_diagnosis(d, dpi=a.dpi, cache_dir=a.cache_dir)
             d['render_ms'] = ms
         print(json.dumps(d, indent=2))
+        return 0
+
+    if a.validate_directions:
+        rep = validate_directions(a.validate_directions)
+        if a.out:
+            os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+            with open(a.out, 'w') as fh:
+                json.dump(rep, fh, indent=1)
+        print('%d of %d wrong directions: the detector flags their source table for rendering'
+              % (rep['n_flagged'], rep['n_wrong_directions']))
+        for r in rep['per_record']:
+            print('  %-20s %-6s %s' % (
+                r['pair_uid'], 'FLAG' if r['flagged'] else 'no',
+                ' '.join('T%s=%s(p%s)' % (x['table'], x['loss_class'], x['page'])
+                         for x in r.get('per_table', []))))
         return 0
 
     if a.scan:

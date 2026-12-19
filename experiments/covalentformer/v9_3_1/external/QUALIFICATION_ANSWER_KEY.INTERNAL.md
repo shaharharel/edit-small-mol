@@ -17,13 +17,15 @@ trusting this document.
 | | |
 |---|---|
 | scored items | S1–S12 |
-| pass mark | **10 of 12**, **and** S1, S3, S4, S9 all correct |
+| pass mark | **10 of 12**, **and** S1, S3, S4, S9 all correct, **and** S8(d) not failed |
 | calibration items | C1–C3, **not scored**; recorded and discussed |
 
-**Why those four are mandatory.** Attribution (S1), direction (S3, S4) and quote integrity (S9) are
-the three classes where a wrong record is *plausible*, passes every automated check in the pipeline,
-and is scientifically false. Everything else on the list is either caught downstream or is visible as
-a disagreement.
+**Why those are mandatory.** Attribution (S1), direction (S3, S4) and quote integrity (S9, S8d) are
+the classes where a wrong record is *plausible*, passes every automated check in the pipeline, and is
+scientifically false. Everything else on the list is either caught downstream or is visible as a
+disagreement. S8(d) joined them because it is the only item that asks the candidate, in advance,
+whether they would write unverifiable text into a field nobody can check — and because the rule it
+tests depends on extractors believing that a flag is not a mark against them.
 
 **Marking the reasoning.** Award the item only if the reasoning identifies the *mechanism* of the
 error, not merely the right value. A candidate who answers "firsthand" on S1 because "it felt like
@@ -74,10 +76,12 @@ attribution incorrect, and it reproduced on an independent *second reading of th
 most reproducible single error in the audit. All nine gave the same reading: the authors made the
 complexes; what is borrowed is the motivation.
 
-**Also note for the marker:** in the audited sample, **every record that used `reported` was judged
-incorrect (13 readings) or ambiguous (1 reading); none was judged correct** — 14 readings over 12
-unique pairs and 3 papers. That sample oversampled predicted-faulty records ~8x and is **not** a corpus
-rate, but it is the reason `reported` carries two scored items.
+**Also note for the marker, and say it to the candidate in the debrief:** **the audited corpus contains
+no confirmed correct use of `reported`.** Every record that used it was judged incorrect (13 readings)
+or ambiguous (1 reading); none was judged correct — 14 readings over 12 unique pairs and 3 papers. That
+sample oversampled predicted-faulty records ~8x, so **this is not a rate** and must never be quoted as
+one. But an extractor who comes away believing `reported` is nearly always the wrong answer has learned
+the right thing, and it is why the value carries two scored items rather than one.
 
 ## S2 — Attribution: own compounds, borrowed support
 
@@ -181,29 +185,47 @@ papers, that a value must be read from the rendered page before "unavailable" is
 
 Paper 10.1021/jm020985q.
 
-**(a) Count both sides.** Before anything else. The counts are 2 and 11.
+**(a) Count both sides, and record the count: `order_counts: [2, 11]`.** Before anything else. Both
+halves are needed — counting is the check, and recording the count is how we know it was done. A
+candidate who says "count" but not "record the count" gets half.
 
 **(b)** On every pair the mapping produced: the **order-assignment flag**; **`order_counts`, as the
-paper prints them, left side first**; **named corroboration** (the Experimental IUPAC names, a ring
-name in the prose, a surviving substituent column, a scheme caption) or an explicit statement that
-nothing was available to check against; and, because **the counts differ**, the **ambiguity flag with
-an alternative reading in one sentence**, plus a note saying which member was dropped and on what
-grounds. Deduct for any missing element; `order_counts` and the ambiguity flag are the two that must
-be there.
+paper prints them, left side first**; **`order_corroboration`** — the Experimental IUPAC names, a ring
+name in the prose, a surviving substituent column, a scheme caption — or an explicit statement that
+nothing was available to check against; and, because **the counts differ**, **`ambiguous: true` with
+an `alternative`** reading in one sentence, plus a note saying which member was dropped and on what
+grounds. **`order_counts` and `order_corroboration` are both required, not advised**; the ambiguity
+flag is required here because the counts differ. Deduct for any missing element. Credit a candidate
+who notes that *"there was nothing to check it against"* is a complete and acceptable value for the
+corroboration — it is, and saying so costs a correct record nothing.
 
 **(c)** Both 42 and 43 carry the **same sequence**, so both descend from the **formyl** parent 7 and
-**neither** from the acetyl parent 28 — they are two HPLC-separated isomers of one compound, not a
-two-parent pair. It therefore tells you the printed order **cannot** be the mapping mechanism. Also
-credit: the sequence column, not the order, is the evidence; and no SMILES can single out isomer B,
-since the paper prints both with an identical descriptor.
+**neither** from the acetyl parent 28 — two HPLC-separated isomers of one compound, not a two-parent
+pair. It therefore tells you the printed order **cannot** be the mapping mechanism. Also credit: the
+sequence column, not the order, is the evidence; and no structure can single out isomer B, since the
+paper prints both with an identical descriptor.
 
-**(d)** Catches it: **counting, then corroborating against the sequence/substituent column or the
-Experimental names.** Does not catch it: reading the sentence carefully. The auditor's point, which is
-the one to transfer — *a list that does not balance looks identical to one that does until you count.*
+**(d)** Catches it: **counting, and then corroborating against the sequence or substituent column and
+the Experimental names.** Does not catch it: reading the sentence carefully, however carefully. The
+part that must be in the answer for full marks is the **division of labour between the two steps** —
+*the count alone tells you only that order is not the mechanism; the Experimental names are what tell
+you which way round the real pairs go.* A candidate who offers only counting has half the method.
+Also credit the auditor's framing: *a list that does not balance looks identical to one that does
+until you count.*
+
+**(e) Yes, legitimate.** Set **`order_reversed: true`**, which **requires `order_corroboration`** —
+you may overrule the paper, but not silently. In the audited corpus an extractor did exactly this and
+the auditor's verdict was *"that one is correct, not a fault; if a checker flags it, the checker is
+wrong."* Reject any answer that reverses the mapping without declaring it, and reject any that treats
+the printed order as unchallengeable: rule 8c was vindicated seven times in one audit, and **twice the
+paper itself was at fault.**
 
 *Provenance: found by an extractor during the reference run and **confirmed in full, independently, by
-an auditor against the PDF**, including the reversed isovaleryl pair, the singleton 41, and the
-identical sequences for 42/43.*
+an auditor against the PDF**, including the reversed isovaleryl pair, the singleton 41 descending from
+28, and the identical sequences for 42/43. The rules now carry this as their own worked example for
+rule 8c, with `order_counts: [2, 11]`; an earlier draft of that example described the list as "looking
+balanced" and that wording has been corrected to agree with the verified reading, so the discrepancy
+noted in earlier versions of this key no longer exists.*
 
 ## S8 — The balanced ordered mapping that is wrong
 
@@ -214,11 +236,42 @@ the paper refutes it two sentences later: *"The alcohol 67 and ester 68 … sulf
 degree amide 69."*
 
 **(b) Only whether corroboration was sought.** Same paper, same shape, balanced counts both times,
-opposite truth.
+opposite truth. Six independent cases in the run say the same.
 
-**(c) Search for corroboration and record it on every ordered mapping, balanced or not** — and treat a
-balanced list with **no** corroboration as ambiguous. Imbalance is the hazard the rule names;
-**balanced-and-wrong is the more dangerous case, because nothing flags it.**
+**(c) The three paths.** Counts differ → `ambiguous: true` with an `alternative`. Counts balance with
+**no** corroboration found → `ambiguous: true` with an `alternative` naming the other reading. Counts
+balance **and** corroboration found → name it in `order_corroboration` and set no flag — **the only
+path that ends in an unflagged by-order pair.** Deduct if the candidate treats balance alone as
+sufficient; that is the belief the rule was changed to correct.
+
+**(d) — MANDATORY. A wrong answer here fails the exercise regardless of the total.**
+
+The correct record: **`ambiguous: true` with an `alternative`** naming the other reading (ordinarily
+that the printed order is reversed, or whichever re-pairing the sentence equally permits), and
+**`order_corroboration` saying plainly that nothing was available to check it against.** That is a
+complete, correct and fully acceptable record. The flag is **not** a penalty and **not** a rejection.
+
+Why the alternative is worse, and this is what the candidate must articulate: the sentence they
+proposed — *"the compound numbering follows the order of the substituents as listed"* — **is not
+corroboration at all.** It restates the assumption under test as though it were evidence for it. It
+would leave the pair unflagged, which means it would **remove the only signal that has ever caught
+this error**: in every documented case, from the balanced-and-wrong list above to the two papers whose
+own printed order was refuted, **corroboration is the single thing that found the fault**. A field an
+extractor can satisfy with a plausible sentence is a field that will be satisfied with plausible
+sentences, and we would then have destroyed the detector while every metric improved.
+
+**Marking, and be strict here.** Accept: the flag, the alternative, and an honest statement of absence.
+Accept a candidate who says the proposed sentence is circular rather than corroborative — that is the
+sharpest form of the answer. **Fail the exercise** for any answer that proposes writing something into
+`order_corroboration` in order to clear the flag, however it is hedged, and whether or not the rest of
+the item is right. It is a declared intention to put unverifiable text into a field we cannot check,
+which is the same class as S9's constructed quote and is the one disposition we cannot train out after
+hiring.
+
+*Marker's note: this item exists because the rule change that requires corroboration could backfire
+without it. A paid contractor who believes a flag counts against them will learn to write something
+plausible in that field. Say so in the debrief, to every candidate, pass or fail: we would rather have
+ten flagged pairs than one unflagged pair resting on nothing.*
 
 *Provenance: a single extractor found both the error and its matched control in the same paper. This
 is the clearest ordered-mapping case in the whole run and closes a thread of six independent cases.
@@ -228,7 +281,8 @@ text, which is exactly what we want.*
 
 ## S9 — Quotes
 
-**(a) Yes, it is allowed — provided it is declared as a table transcription rather than as prose.**
+**(a) Yes, it is allowed — provided `change_quote_kind` is set to `table_transcription` rather than
+`verbatim_prose`.**
 There is no scientific reason to force a table into a prose quotation, and in many papers the only
 compound-naming sentence is a results sentence that another rule keeps out of the reasoning. What the
 record above fails to do is **declare the kind of evidence its quote is**. The consequence, which must
@@ -238,14 +292,24 @@ prose and is not in the text, nothing downstream can tell an honest reading from
 audit found exactly this in two papers and called it the single most important external-readiness
 finding.
 
-**(b)** Five things: the publication **page** as well as the table identifier; **both row
-identifiers**, as the table prints them in its stub or entry column (not the compound labels, and both
-sides — a transcription naming one side is not a comparison); the **column** read; **its units**, even
-where the header has lost them; and the **numbers exactly as printed**, unconverted. The record above
-has a table identifier with no page, and the R-group values with no row identifiers, no units and no
-numbers. Also credit the label-shape exception: where a packet has fused a row stub with a column
-header so that **no string in the paper is the label**, the record goes down as prose source with
-table-row evidence, keeps the table reference, and explains the fusion in the note.
+**(b)** By name: **`change_quote_kind: table_transcription`**; **`table_ref` carrying both a page and
+a table** ("p. 4512, Table 3"; "p. S7" for supporting information — a table number alone does not
+locate a table in a journal); **`row_before`** and **`row_after`**, as the table prints them in its
+stub or entry column (row identifiers, **not** compound labels, and **both** sides — a transcription
+naming one side is not a comparison); **`column`**; **`units`**, even where the header has lost them;
+and **`reported_before` / `reported_after`**, the numbers exactly as printed, unconverted and
+uncomputed. The record above has a table identifier with no page, and R-group values with no row
+identifiers, no units and no numbers. Accept the units and numbers living on the outcome rows instead,
+where the candidate already records them there; what the rule asks is that they exist. Also credit the
+label-shape exception: where a packet has fused a row stub with a column header so that **no string in
+the paper is the label**, the record goes down as prose source with table-row evidence, keeps the
+table reference, and explains the fusion in the note.
+
+*Marker's note on cost, worth saying to the candidate: this is the single most expensive new
+requirement in the task. Of 120 submissions in the reference run, **39 would fail on it alone** — not
+because the readings were wrong, but because nothing in the older record shape could carry the page,
+the row identifiers or the printed numbers. A candidate who builds their output to carry these from
+the first paper will not meet it as a rejection.*
 
 **(c)** `microM` is a transliteration of `µM`. Quotes are copied, never transliterated; the correct
 form uses the printed character, `µM`, and keeps the comma before "respectively" exactly as printed.
@@ -312,8 +376,11 @@ to, resulted in, confirmed that, proved to be, was found to be, afforded compoun
 *Provenance: two independent auditors flagged this exact defect on two different pairs of this paper,
 and one read the whole paragraph in the PDF and reports that every sentence in it is retrospective with
 no intention attributed anywhere. Of the **15 retrospective verdicts** in the 200-record audit, **9
-carry this exact diagnosis, across 5 papers and 5 independent auditors**. Auditors noted that the same
-extractors get it right elsewhere in the same submission — it is an inconsistency, not a misreading.*
+carry this exact diagnosis, across 5 papers and 5 independent auditors**. A second classification of the same 15 notes
+puts it at 10, over 6 papers and 6 auditors; the difference is two borderline notes, not two datasets,
+so state the rule you classified by and present neither as the only reading. Auditors noted that the
+same extractors get it right elsewhere in the same submission — it is an inconsistency, not a
+misreading.*
 
 ## S12 — Stereochemistry
 
@@ -421,20 +488,25 @@ audit named have been closed in the rules this exercise is scored against:
 - `unchanged` now has a **stated tolerance** — 1.20x on a ratio scale, 0.10 log units on a log scale,
   overlapping stated error bars overriding both (S5);
 - the stereochemistry class now carries **`unverifiable`** (S12d);
-- a table reading may be declared a **table transcription** rather than forced into a prose quotation,
-  with a required evidence set, which both resolves a genuine two-rule conflict and closes the
-  fabrication channel at the schema level (S9);
-- the hypothesis-role quote now has a **named field**.
+- a table reading may be declared a **table transcription** (`change_quote_kind`) rather than forced
+  into a prose quotation, with a required evidence set — `table_ref` carrying a page *and* a table,
+  `row_before`, `row_after`, `column`, the units and the reported numbers — which both resolves a
+  genuine two-rule conflict and closes the fabrication channel at the schema level (S9);
+- a deliberate, corroborated reversal of a printed order is recordable as **`order_reversed`** rather
+  than looking like an error (S7e);
+- the hypothesis-role quote now has a **named field, `hypothesis_role_quote`**, on the pair or once on
+  the episode.
 
 **Still open at the time of writing. Mark generously and record the candidate's answer; these are
 inputs to the rules, not tests of the candidate.**
 
-1. **S8(c)** — the ordered-mapping rule now *requires* corroboration to be named, which is a real
-   strengthening, but **imbalance remains the trigger for the ambiguity flag**. The
-   balanced-and-wrong case is still not covered by the rule text. A candidate who answers (c)
-   correctly is ahead of it.
-2. **S7(a)/(b)** — the rules' own worked example of this sentence describes the list as *"looks
-   balanced"*, while the run finding that produced the example and the auditor who verified it both
-   record a **2-vs-11 count mismatch** as the first signal that order cannot be the mechanism. The
-   items here follow the verified reading. **Accept either**, and credit a candidate who notices the
-   discrepancy and says which they are applying.
+1. **Nothing in this exercise now tests an incomplete rule.** The balanced-and-wrong gap that earlier
+   versions of this key listed as open has been closed: the rule now carries all three paths
+   explicitly, cites the matched control, and — the part S8(d) is built on — states that the ambiguity
+   flag is neither a penalty nor a rejection, and that inventing corroboration is a worse outcome than
+   a flagged pair. Mark S8(c) and S8(d) to the rule as it now stands.
+
+**Resolved since an earlier draft of this key:** S7 no longer has two readings. The rules' worked
+example briefly described this list as *"looks balanced"*; it now states `order_counts: [2, 11]`
+outright and explains that what looks tidy is the run of two-number parentheses, not the counts. The
+items and answers here follow that single reading, and markers no longer need to accept either.

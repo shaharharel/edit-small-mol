@@ -16,9 +16,11 @@ happened, in the proportions they actually happened in.
   well-qualified readers genuinely divide. We ask for your reading and your reasoning so we can
   discuss it with you. There is no penalty for either answer; there is a penalty for not engaging
   with the tension.
-- **To pass you need 10 of 12, and you must get S1, S3, S4 and S9 right.** Those four are the
+- **To pass you need 10 of 12, and you must get S1, S3, S4, S8(d) and S9 right.** Those are the
   "silently wrong" classes — a record that fails one of them is plausible, passes every automated
-  check we have, and is scientifically false. They are the reason this exercise exists.
+  check we have, and is scientifically false. They are the reason this exercise exists. S8(d) and S9
+  are there for the same reason as each other: both ask whether you would write something plausible
+  into a field that nobody can check.
 
 Read the Rules document and the Vocabulary reference before you start. You may consult both while you
 work; this is an exercise in applying the rules, not in memorising them.
@@ -118,18 +120,22 @@ off at the page edge.
 ## S7 — An ordered mapping that does not balance
 
 A growth-hormone-secretagogue paper (10.1021/jm020985q). One sentence reads *"In both compounds 7 and
-28, we replaced the Aib residue with …"* and is followed by **eleven compound numbers in parentheses**,
-grouped as pairs and singletons. Read as an ordered two-against-two-against-… mapping, it looks
-routine.
+28, we replaced the Aib residue with A (34, 35), B (36, 37), C (38) …"* and continues to **eleven
+compound numbers in parentheses**, in groups. The run of two-number groups makes it look like an
+ordered mapping of the two parents onto pairs of products.
 
-**(a)** What is the first thing you do, before recording any pair from this sentence?
-**(b)** The counts are 2 on the left and 11 on the right. What exactly does the rule require of you
-now — list every field or flag?
+**(a)** What is the first thing you do, before recording any pair from this sentence? Give the value
+you would record, and in which field.
+**(b)** What exactly does the rule require of you once you have done (a) — name every field and flag,
+and say which are required rather than advised.
 **(c)** Table 1's sequence column prints **both compound 42 and compound 43 with the same sequence**
 (two HPLC-separated isomers the paper never distinguishes structurally). What does that tell you about
 their parents, and what does it tell you about the printed order?
-**(d)** Reading by order gets 5 of these 11 assignments wrong. Name the one habit that catches this
-and the one that does not.
+**(d)** Reading by order gets 5 of these 11 assignments wrong. Name the habit that catches this and
+the habit that does not — and say what each one alone would and would not have told you.
+**(e)** On a different paper you conclude, from the drawn R-groups and the Experimental names, that
+the paper has printed its list in the wrong order and you intend to map it the other way round. Is
+that a legitimate record? What do you set, and what does setting it oblige you to supply?
 
 ---
 
@@ -146,7 +152,14 @@ Four descriptors, four compounds: the counts balance. Two sentences later the sa
 **(a)** What does the order reading give, and is it right?
 **(b)** A second episode in the same paper has a balanced two-against-two list of the same shape, and
 there the order reading is correct. What is the only difference between the two cases?
-**(c)** What does this tell you to do on *every* ordered mapping, balanced or not?
+**(c)** The counts balance in both. State the three paths an ordered mapping can end in, and say which
+one is the only path that ends with no ambiguity flag.
+**(d)** Now a different paper. The counts balance, and you have searched the Experimental section, the
+prose, the table stubs and the scheme captions: **there is nothing in the paper to check the order
+against.** You could write "the compound numbering follows the order of the substituents as listed" in
+`order_corroboration`, which is true as a description of what you did and would leave the pair
+unflagged. What do you record, and why is the alternative worse than a flagged pair? Be specific about
+what the alternative would cost us.
 
 ---
 
@@ -169,10 +182,11 @@ and, in a different record from the same submission, an outcome quote reading
 where the page prints `IC50 values of 20 µM and 1.4 µM, respectively`.
 
 **(a)** The change quote is not a sentence the paper printed. Under the current rules, is recording a
-table reading as the change quote allowed at all? What must the record declare, and what is the
-consequence **for us** if it does not?
-**(b)** List everything a table-derived record must carry so that someone else can reconstruct the
-comparison without you. There are five things and the record above has one and a half of them.
+table reading as the change quote allowed at all? **Name the field that settles it and the value you
+would put in it**, and say what the consequence is **for us** if the record does not carry it.
+**(b)** **Name every field** a table-derived record must carry so that someone else can reconstruct
+the comparison without you, and say what goes in each. There are seven, counting the two parts of the
+table reference; the record above has one and a half of them.
 **(c)** What is wrong with the outcome quote, and what is the correct form?
 **(d)** The same packet elsewhere prints `IC50 = 0.3e1.95`, and a column header reading `mM` in a
 paper that shows no micro sign anywhere. For each, say exactly what goes in which field, and which

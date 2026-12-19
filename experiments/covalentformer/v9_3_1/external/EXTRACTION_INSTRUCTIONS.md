@@ -89,15 +89,17 @@ So, binding:
 
   | the sentence you have | where it goes |
   |---|---|
-  | "no further benefit", "no significant increase", "retaining good activity", "without loss of", "did not improve", "above our targeted level" | the objective-met field, with its basis set to author-stated, **and the note. Never the direction field** |
-  | "in the same range as 7", "equipotent with 7", "comparable IC50 to 7", "2-fold less potent than 7" | the direction, with its basis recorded as **author-qualitative** and the sentence quoted in the direction-quote field |
-  | two numbers | the direction, with its basis recorded as **measured values** |
+  | "no further benefit", "no significant increase", "retaining good activity", "without loss of", "did not improve", "above our targeted level" | `objective_met`, with `objective_met_basis: author_stated`, **and the note. Never `observed_direction`** |
+  | "in the same range as 7", "equipotent with 7", "comparable IC50 to 7", "2-fold less potent than 7" | `observed_direction`, with `observed_direction_basis: author_qualitative` and the sentence verbatim in `direction_quote` |
+  | two numbers | `observed_direction`, with `observed_direction_basis: measured_values` |
 
-- **When the evidence for a sign is not there, say so.** The direction vocabulary carries a
-  *not-determined* value for exactly this: the numbers did not survive into your packet **and** the
+- **When the evidence for a sign is not there, say so.** `observed_direction` carries
+  **`not_determined`** for exactly this: the numbers did not survive into your packet **and** the
   authors state no comparison of this endpoint. It is not a failure, not a reason to drop the pair,
-  and not the easy way out — if the authors compared the endpoint in words, quote them and use the
-  qualitative basis instead, and if decidable numbers are in the record, *not-determined* is an error.
+  and not the easy way out — if the authors compared the endpoint in words, quote them and use
+  `author_qualitative` instead, and if decidable numbers are in the record, `not_determined` is an
+  error. Omit `observed_direction_basis` when the direction is `not_determined`; it is required
+  whenever the direction names a sign.
 - **`unchanged` has a stated tolerance, and it is narrow.** On a ratio scale (concentrations, times,
   rates, clearances, solubilities, percentages) `unchanged` is permitted when the larger value is at
   most **1.20x** the smaller. On a log scale (pIC50, pKi, logP, anything in log units) at most
@@ -110,13 +112,18 @@ So, binding:
   change is a direction" rule would manufacture a different error.
 - **Both values censored at the same bound is not `unchanged`.** `>20 → >20 µM` means neither
   compound reached the assay's range: increase, decrease and unchanged are **all three false**. Record
-  *not-determined*, keep both printed bounds, and say in the note that neither compound was active. A
-  bound on **one** side decides the direction only when it points **away** from the other value.
+  `not_determined`, keep both printed bounds in `value_before` / `value_after`, and say in the note
+  that neither compound was active. A bound on **one** side decides the direction only when it points
+  **away** from the other value — `44 ± 8 → >5000` is an increase; `1 → <1` and `100 → >100` are the
+  same measurement re-reported at the limit.
 - **One endpoint per outcome row, and name the measured quantity, not the quality.** A row whose
   endpoint reads "hERG channel inhibition" or "cellular activity" cannot be read: potency and the
   number move opposite ways whenever the number is an IC50, and the ambiguity is invisible once
   stored. Write "hERG IC50", "Colo205 GI50", "PARP-1 Ki", "rat oral bioavailability %F". Two assays in
   one endpoint string is two rows, not one.
+- **A fold-change with no absolute values is still an outcome.** Where the paper reports only
+  "300-fold more potent", record it verbatim in `fold_change` with its reference compound and
+  direction, leave `value_before` / `value_after` null, and **do not reconstruct absolute values**.
 - **Figures carry data too.** Lead-compound structures and their activity values sometimes exist only
   in a design-strategy figure. A rendered figure has turned an identity we were ready to call
   unverifiable into a verified one with two complete endpoints.
@@ -136,7 +143,9 @@ is the leading cause of first-attempt rejection.
   defect has. A silently corrected quote is indistinguishable from an invented one.
 - **Known damage in this corpus**, so you recognise it rather than "fixing" it: an en dash printed as
   the letter `e`, so `IC50 = 4.6e9.7` is the **range 4.6–9.7** and `121e123` is the compound range
-  121–123; a dropped micro sign, so every µM reads as **mM** — a thousandfold error in the value,
+  121–123 — record no single value and set `value_suspect: true`, **but note that `4.1e-4` is ordinary
+  scientific notation**, because the exponent is signed, and reading it as a range inverts the
+  direction; a dropped micro sign, so every µM reads as **mM** — a thousandfold error in the value,
   though the direction and any fold-change survive it untouched (§6a says what to do about it); Greek alpha printed as a capital
   `R`, which in a stereochemistry paper collides with a genuine CIP descriptor **in the same string**;
   `=` printed as `)`, `±` as `(`, `Cl` as `C1`; ligatures, primes and tildes at the wrong codepoint;
@@ -157,23 +166,46 @@ the pipeline can tell it from a fabrication.** An audit found exactly this in tw
 
 So every pair declares **which kind of evidence its change quote is**:
 
-| kind | what it means | how it is checked |
+| `change_quote_kind` | what it means | how it is checked |
 |---|---|---|
-| verbatim prose | the quote is a sentence copied out of the paper text | found in the paper text, span by span, byte for byte |
-| table transcription | the quote is a structured reading of a table row | by the table evidence below |
+| `verbatim_prose` | the quote is a sentence copied out of the paper text | found in the paper text, span by span, byte for byte |
+| `table_transcription` | the quote is a structured reading of a table row | by the table evidence below |
 
 Declaring a transcription costs you nothing and is the right answer wherever the only
 compound-naming sentence is a results sentence — a genuine conflict between two rules, found in 7 of
 24 audited records, and structural rather than careless. **A quote declared as prose that is not in
 the paper text is an error whatever else the record says.**
 
-**A table transcription must let someone else reconstruct the comparison without you**, so it carries
-all of: the publication **page** as well as the table identifier (a table number alone does not
-locate a table in a journal); **both row identifiers** as the table prints them in its stub or entry
-column — these are row identifiers, not compound labels, and a transcription naming only one side is
-not a comparison; the **column** you read and **its units**, even where the header has lost them; and
-the **numbers exactly as printed**, unconverted and uncomputed. A transcription with no numbers cannot
-be checked against the table it claims to come from.
+**A table transcription must let someone else reconstruct the comparison without you.** Declaring the
+kind is not enough on its own; a transcription carries this whole set:
+
+```json
+"change_quote_kind": "table_transcription",
+"table_ref":   "p. 4512, Table 3",        // the publication PAGE and the table ("p. S7" for SI)
+"row_before":  "entry 4 (R = H)",          // the PARENT's row, as the table prints it
+"row_after":   "entry 9 (R = 4-CF3)",      // the PRODUCT's row, as the table prints it
+"column":      "CDK2 IC50",                // the column you read
+"units":       "nM",                       // its units, as the header gives them
+"reported_before": "120",                  // the numbers AS PRINTED. Not converted, not computed
+"reported_after":  "8"
+```
+
+Four things about that set are worth stating, because each has been got wrong:
+
+- **The page as well as the table.** A table number alone does not locate a table in a journal.
+- **Row identifiers are not compound labels.** A row identifier is what the table prints in its stub
+  or entry column — an entry number, a row stub, an R-group code. **Give both.** A transcription
+  naming one side is not a comparison.
+- **The units go in even where the header has lost them**, or the note says the header carries none.
+- **A transcription with no numbers cannot be checked** against the table it claims to come from. (The
+  units and the numbers may instead live on each outcome row where you already record them there;
+  what matters is that they exist.)
+
+This is the **highest-cost new requirement in the task**, which is why it is here rather than in a
+footnote: of 120 submissions in a reference run, **39 would fail on this requirement alone** — not
+because the readings were wrong, but because nothing in the older record shape could carry the page,
+the row identifiers or the printed numbers. Build your output to carry them from the first paper, not
+from the first rejection.
 
 **One label shape defeats this.** Some packets fuse a table's row stub with its column header or
 section heading into a single compound label, so that **no string in the paper is the label** and no
@@ -191,11 +223,11 @@ of those are true at once, so the fields are split:
 
 | field | holds |
 |---|---|
-| units | the **corrected** unit — the reading you believe is true. **One unit. No sentence**, no "as printed", no "see the note", no two units joined by "for" |
-| units verbatim | exactly what the packet printed, when that differs |
-| unit-suspect flag | **true whenever the two differ** — a corrected unit without the flag stops the uncertainty propagating, which is worse than either alone |
-| the values | **exactly as printed. Nothing is silently converted** |
-| the normalised values | numbers, in the corrected unit, **when the two printed values are not on the same scale** |
+| `units` | the **corrected** unit — the reading you believe is true. **One unit. No sentence**, no "as printed", no "see the note", no two units joined by "for" |
+| `units_verbatim` | exactly what the packet printed, when that differs |
+| `unit_suspect` | **true whenever the two differ** — a corrected unit without the flag stops the uncertainty propagating, which is worse than either alone |
+| `value_before` / `value_after` | **exactly as printed. Nothing is silently converted** |
+| `value_before_normalised` / `value_after_normalised` | numbers, in `units`, **when the two printed values are not on the same scale** |
 
 The note still explains **why** — what the packet printed, and what settles the true reading: a
 footnote, the absence of a micro sign anywhere in the document, a value that is not physically
@@ -208,6 +240,20 @@ verbatim, flag it, explain it.
 **Two values recorded against one empty unit is a thousandfold error waiting for its first consumer.**
 A pair recorded as `0.892 ± 0.051 μM` and `864.1 nM` is correct as transcription and wrong as a
 record. Keep both printed values, put **one** unit in the unit field, and give the normalised numbers.
+
+### 6b. A stereochemical reading you cannot check
+
+Where you record a stereochemical reading, `stereo_class` takes `match` | `representation` |
+`racemate_vs_enantiomer` | `contradicted` | `not_applicable` | **`unverifiable`**.
+
+`unverifiable` means **the paper as you have it cannot settle the question** — the centre is drawn in
+a figure that did not survive the conversion, the text assigns nothing, the Experimental names are
+gone. Use it. An auditor recorded it before the value existed, rather than guess, and warned that
+without it the axis *"will silently absorb guesses at scale"*. **A stereochemical claim you cannot
+check is worth less to us than an admission that you could not check it.**
+
+Keep this class apart from the identity verdict on the endpoint: one says whether the structure is
+right, the other says *how* it is right or wrong. They are two fields answering two questions.
 
 ## 7. The rules, by number
 
@@ -231,13 +277,14 @@ find your way back.
 | 5 | quotes are quotes | paraphrase; silent repair; transliteration inside a quote |
 | 6 | pairs use the labels you were given | a range (`5a-5f`); a plural (`15 and 16`); **a regioisomer mixture label** (`10+11`), even when it appears in the label list — a measurement on a mixture cannot be attributed to either member, and you must not split it, pick the likely major isomer, or fall back to the mixture's partner |
 | 7 | ambiguous labels | a pair on an ambiguous label with no figure or scheme scope |
-| 8 / 8c | say when you inferred something; **"respectively" lists must be counted on both sides** | an ordered mapping with no count of both sides; **corroboration is required, not advised** — "there was nothing to check it against" is a complete answer; an unbalanced list silently closed by dropping a member. Rejecting the paper's own printed order is legitimate, has its own flag, and requires the corroboration |
+| 8 / 8c | say when you inferred something; **"respectively" lists must be counted on both sides** (§7a) | an ordered mapping with no `order_counts` and no `order_corroboration` — **both are required**; an unbalanced list silently closed by dropping a member; **a balanced list with no corroboration and no ambiguity flag**. Rejecting the paper's own printed order is legitimate and has its own field, `order_reversed`, which itself requires `order_corroboration` |
 | 8b | a stated numeric **target** is not an outcome | stripping a pre-specified threshold out of the objective |
 | 9 | outcomes: separate what was measured from what it means | outcome language in the change or mechanism quote — no "-fold", no "improved", no IC50 figures. At the moment of designing, the result was not known |
-| 9b | the classification axes | a value outside the published vocabulary. These fields are optional; an invented value is an error. The hypothesis-role field **needs its own quote**, in the field named for it, on the pair or once on the episode |
+| 9b | the classification axes | a value outside the published vocabulary. These fields are optional; an invented value is an error. The hypothesis-role field **needs its own quote, in `hypothesis_role_quote`** — on the pair, or once on the episode where one passage puts the hypothesis in that role for all of them |
 | 9c and its sub-rules | direction is the direction of the **number**; the endpoint names a measured **quantity**; tolerance, hedges and *not-determined*; censored bounds; one endpoint per row; untrustworthy units; ranges printed as "e" | a direction read off the biology or off a prose hedge; an endpoint naming a quality; `unchanged` outside the stated tolerance; `>20 → >20` called unchanged; two assays in one row; a damaged unit left uncorrected in the unit field; digits either side of an "e" recorded as a measurement — **but** `4.1e-4` is scientific notation, not a damaged dash, because the exponent is signed |
 | 9d | decisions whose compound was never made | mixing a proposed compound into the made ones |
-| 9e / 9g | **whose decision it is**, in the structured field *and* in the text | recording the authors' own decision as someone else's; a non-firsthand record whose text carries no provenance marker |
+| 6b | a stereochemical reading you cannot check | guessing a configuration the source cannot settle, instead of recording `stereo_class: unverifiable` (§6b) |
+| 9e / 9g | **whose decision it is**, in the structured field *and* in the text | recording the authors' own decision as someone else's; a non-firsthand record whose text carries no provenance marker. Reasoning **from** the literature is not reasoning **belonging to** it |
 | 9f | preserve the epistemic strength of what the paper says | firming a possibility into a fact, or widening its scope. **Not** a licence to delete substance: keep half-lives, dihedral angles, positions and SAR rankings |
 | 10 | attribution, not chronology | trying to establish *when* the authors formed a hypothesis. The question is only whether they attribute an intention |
 | 10b | find the decisions first, then the compounds | starting from similar molecules and constructing a reason |
@@ -247,7 +294,72 @@ find your way back.
 The five confusions that cost the most, with worked examples drawn from audited records, are in the
 accompanying **Vocabulary reference**. Read it before your first paper.
 
+### 7a. Ordered mappings: three paths, and the one thing that would destroy the rule
+
+Whenever an assignment rests on the order of a list, there are exactly three outcomes, and you should
+know which one you are in before you write the pair:
+
+| what you found | what you record |
+|---|---|
+| **the counts differ** | `ambiguous: true` with an `alternative` |
+| **the counts balance but you found no corroboration** | `ambiguous: true` with an `alternative` naming the other reading — ordinarily that the printed order is reversed, or whichever re-pairing the sentence equally permits |
+| **the counts balance and you found corroboration** | name it in `order_corroboration`, set no flag. **This is the only path that ends in an unflagged by-order pair** |
+
+Balanced counts are **necessary and nowhere near sufficient**. The clearest failure of this kind in
+the reference corpus is a *balanced* four-against-four list whose order reading is wrong, with a
+matched balanced-and-correct control in the same paper — and the only difference between the two is
+that on one of them somebody looked for corroboration.
+
+**Now the part that matters most, and please read it twice.**
+
+**`ambiguous: true` is not a penalty and it is not a rejection.** A flagged row is fully usable. We
+would rather have ten flagged pairs than one unflagged pair resting on nothing.
+
+**So do not go looking for something to write in `order_corroboration` in order to avoid the flag.**
+Inventing corroboration is a quote-integrity violation under §6, and it is a **far worse outcome than
+a flagged pair**, because it removes the one signal that has ever caught this error. Corroboration is
+not a box to clear; it is the detector.
+
+> **"Nothing was available to check it against", plus `ambiguous: true`, is a complete, correct and
+> fully acceptable record.** It is not a confession and it will not be held against you. It is the
+> right answer whenever it is the true one.
+
+If you ever find yourself reaching for a plausible-sounding sentence to put in that field, the honest
+record is the flag.
+
 ## 8. Before you submit each paper
+
+### The fields that must be there
+
+The rules document is the authority on the schema; this is the pre-flight list, because most
+first-attempt rejections are a missing required field rather than a misreading.
+
+**Every pair:** `before`, `after`, `change_quote`, `pair_evidence`, `intent_pair_link`, `pair_basis`.
+
+**Conditionally required on a pair — check each condition against your record:**
+
+| field | required when |
+|---|---|
+| `intent_pair_link_quote` | the link is `explicit` or `paragraph_context` |
+| `table_ref` **or** `naming_convention` | `pair_basis` is `systematic` |
+| `table_ref` | `pair_source` is `table` |
+| `figure_scope` | the label appears in the ambiguous-labels list |
+| `order_counts` **and** `order_corroboration` | the assignment rests on order |
+| `order_corroboration` | `order_reversed` is true |
+| `alternative` | `ambiguous` is true |
+| `change_quote_kind` | the record is table-derived |
+| `row_before`, `row_after`, `column`, the units and the reported numbers, and a `table_ref` carrying **both a page and a table** | `change_quote_kind` is `table_transcription` (§6) |
+| `hypothesis_role_quote` | `hypothesis_role` is populated — on the pair, or once on the episode |
+
+**Every outcome:** `endpoint` (**naming a measured quantity**, not a quality — §5), `observed_direction`,
+and `objective_met` (where `null` is a valid answer). Then: `observed_direction_basis` whenever the
+direction names a sign, `direction_quote` whenever that basis is the author's qualitative comparison,
+`objective_met_basis` whenever `objective_met` is set, and the unit fields of §6a whenever the printed
+unit is not the true one.
+
+**Everything else is optional, and a null is a finding.**
+
+### The checker
 
 Run the supplied checker on your submission and its packet. **Errors must be fixed. Warnings are for
 you to judge** — no program can recognise every chemical group name, so a clean run is not a pass on
@@ -267,8 +379,10 @@ rules, not your competence, and hiding one costs us more than making one.
 ## 9. What happens after you submit
 
 1. **Mechanical check.** Enum values, required fields, quote presence, label validity. In the
-   reference run, **23% of submissions failed this on the first attempt** and nearly all were clean
-   after one correction round. Expect to be sent work back; it is normal and it is budgeted.
+   reference run, **about one submission in four failed this on the first attempt** — and nearly all
+   were clean after a single correction round, with roughly a fifth of those failures caused by bugs
+   in the checker rather than by the submission. Expect to be sent work back; it is normal, it is
+   budgeted, and a first-attempt failure is not held against you.
 2. **Identity and structure verification.** We map your labels to structures and check the structural
    difference against your stated modification. This is where a plausible number attached to the
    wrong molecule gets caught — and, in the audited corpus, where most faults were.

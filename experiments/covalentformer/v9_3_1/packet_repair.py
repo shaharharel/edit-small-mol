@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repair v9 packet text and tables: font-mojibake, dropped en dashes, stub tables, watermarks.
+r"""Repair v9 packet text and tables: font-mojibake, dropped en dashes, stub tables, watermarks.
 
 WHY THIS EXISTS. The v9.2 packets in data/v9_repr100/tasks are built by v9/build_v9_tasks.py.
 Auditing them found damage in three independent layers, every one of it SILENT -- the packet looks
