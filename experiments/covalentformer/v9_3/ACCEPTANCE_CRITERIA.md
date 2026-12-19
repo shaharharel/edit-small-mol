@@ -400,3 +400,50 @@ Concretely, and checkable before launch:
 **If a v9.2 counterpart for a given pair was never independently audited, that pair is reported as
 unpaired and excluded from the paired statistic, with the count stated.** It is not back-filled with
 a proxy.
+
+---
+
+# AMENDMENT 6 — 2026-12-19: the paired unit is the PAPER, and F7 claims nothing
+
+## A6.1 — pair the comparison by paper, not by matched molecular pair
+Amendments 4 and 5 left the paired comparison implicitly keyed on matching molecular pairs between
+versions. **That silently discards the two effects the validation most needs to see**, because a pair
+that exists in only one version has no counterpart to match:
+
+- a pair v9.3 **newly recovers** (from repaired tables, mined below-floor design parents, or rule 4e's
+  `pair_basis` admitting a supported comparison v9.2 dropped) has no v9.2 twin, and
+- a pair v9.3 **removes** (quarantined on contradicted identity) has no v9.3 twin.
+
+Matched-pair keying would drop both from the measurement -- so the headline improvement would be
+computed over exactly the pairs v9.3 did NOT change. **The primary unit is therefore independently
+audited, reasoning-bearing, usable examples PER PAPER**, under identical definitions on both sides.
+Newly recovered and removed pairs are both inside that count by construction. Exact matched-pair
+analysis is retained as a **supplementary** view, useful for asking whether the SAME pair improved,
+and never as the headline.
+
+## A6.2 — F7: no automated structural detector is claimed to exist
+`STRUCTURAL_BENCHMARK.json` has four cases (A002, A003 as positive control, A044, A090) and **no
+consumer**: no structural-anomaly detector exists. Preflight 3 executed the benchmark with a
+reference probe to prove the fixture is well-formed -- all 8 SMILES parse, deltas and MCS compute --
+and that is the whole of what has been demonstrated.
+
+Development of a detector is **deferred**, and does not delay extraction. In its place, **structural
+edit-versus-rationale consistency is scored by hand in the independent 200-pair audit**, as one of
+its axes.
+
+**No report, table or manuscript sentence may state or imply that automated structural-anomaly
+detection exists.** The benchmark is a fixture awaiting a consumer, and is to be described as such.
+Structural anomalies trigger verification, never automatic rejection -- so even a future detector
+would gate a human look, not a discard.
+
+## A6.3 — what the four preflight checks changed, for the record
+All four passed, and three found defects that would have damaged the run:
+- **F1 would have invalidated the repaired packets outright**: the checker hard-errored on exactly
+  the below-floor design parents the repair had just rescued, so an extractor would have been told
+  the paper's own design parent does not exist. Every component passed in isolation; the chain was
+  unusable. This is the argument for the integration check having been required.
+- **Five silent weighting fallbacks** removed, and `aggregate_faithfulness.py`'s weighted block is
+  now known **never to have run** -- its 36-episode numbers are raw means, not corpus estimates.
+- **Three absent-becomes-pass paths** removed, including one that printed "0.0% PRODUCT LEAKAGE" over
+  zero judgements, vacuously passing the <=10% target. The same unfailable-criterion defect
+  Amendment 4 corrects in prose was also present in code.
