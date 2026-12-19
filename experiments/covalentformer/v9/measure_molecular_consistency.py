@@ -41,6 +41,20 @@ except ImportError:
 LO, HI = 0.25, 0.999
 
 
+class NoObservations(ValueError):
+    """A rate was asked for over zero examined pairs. 0/0 is not 0% and not 100%."""
+
+
+class KeyLookupError(LookupError):
+    """A paper is absent from the answer key, which is not the same as a paper with no entries.
+
+    `idx.get(doc, ({}, {}))` made every pair in that paper `unverifiable`. A doc-id prefix
+    mismatch therefore presented as a ChEMBL coverage limit -- the one verdict the report
+    explicitly tells the reader NOT to read as an extraction error -- and nothing said that the
+    lookup had missed. Absence of the key is a defect in this script's inputs and must stop it.
+    """
+
+
 def norm_key(s):
     """Compound labels carry disambiguators the key does not: '80(S)', '144(isomers A+B)',
     '51; CIP-36'. Reduce to the bare label so resolution is not defeated by annotation."""
@@ -108,7 +122,13 @@ def main():
         if not os.path.exists(tp):
             continue
         doc = str(json.load(open(tp)).get('doc_id'))
-        lookup = idx.get(doc, ({}, {}))
+        if doc not in idx:
+            raise KeyLookupError(
+                'paper %s (doc_id %r) is not in the answer key %s. Falling back to an empty '
+                'lookup marks every one of its pairs `unverifiable`, which is indistinguishable '
+                'from a paper whose labels are genuinely absent from ChEMBL.'
+                % (pid, doc, a.key))
+        lookup = idx[doc]
         sub = json.load(open(f))
         pv = collections.Counter()
         for e in sub.get('episodes') or []:
@@ -140,9 +160,14 @@ def main():
 
     tot = sum(verdict.values())
     ver = tot - verdict['unverifiable']
+    if not tot:
+        raise NoObservations(
+            'no pair was examined across %d papers, so there is no consistency rate. 0/0 printed '
+            'as 0.0%% verifiable, which reads as a measured failure rather than an unrun '
+            'measurement.' % len(per_paper))
     print('=== molecular consistency ===')
     print('pairs examined            : %d  (from %d papers)' % (tot, len(per_paper)))
-    print('structurally verifiable   : %d  (%.1f%%)' % (ver, 100 * ver / max(1, tot)))
+    print('structurally verifiable   : %d  (%.1f%%)' % (ver, 100 * ver / tot))
     if ver:
         print('\nof the verifiable pairs:')
         for k in ('consistent', 'partially', 'contradictory'):
@@ -151,7 +176,7 @@ def main():
               % (100 * (verdict['consistent'] + verdict['partially']) / ver))
         print('   (the approval target is >=98%; `contradictory` is the only true failure)')
     print('\nunverifiable (no ChEMBL structure for a label): %d (%.1f%%) -- a coverage limit, '
-          'not an extraction error' % (verdict['unverifiable'], 100 * verdict['unverifiable'] / max(1, tot)))
+          'not an extraction error' % (verdict['unverifiable'], 100 * verdict['unverifiable'] / tot))
     if sims:
         sims.sort()
         print('\nTanimoto over verifiable pairs: p10 %.2f  median %.2f  p90 %.2f'

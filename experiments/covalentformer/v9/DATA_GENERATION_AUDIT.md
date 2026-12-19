@@ -2888,9 +2888,13 @@ found by B; 86.2% of B's by A.
 differ on WHICH comparisons to record, essentially never on which way round the edit runs. This
 matters because direction is the supervised signal.
 
-**Five papers reach Jaccard 1.00** (doc_13145 at 63/63 pairs identical, doc_14173, doc_6690,
-doc_8136, plus doc_11945 at 0.95). So the earlier "identical count" finding was not coincidence:
-where readers agree, they agree pair-for-pair.
+**FOUR papers reach Jaccard 1.00** (doc_13145 at 63/63 pairs identical, doc_14173, doc_6690,
+doc_8136; doc_11945 is 0.95, not 1.00). So the earlier "identical count" finding was not
+coincidence: where readers agree, they agree pair-for-pair.
+[CORRECTED 2026-12-19: this entry originally said "Five papers reach Jaccard 1.00" and then listed
+four at 1.00 plus one at 0.95 -- an arithmetic slip in my own prose, caught by preflight 2
+reproducing the figure from the data. The shared-pair denominator is 370, not the 374 I later quoted
+in a workstream brief; direction agreement is 366/370 = 98.9% either way.]
 
 **The low tail is entirely rule 4e, confirming E42 from a different direction:** doc_30775 J=0.00
 (30 pairs vs 0 -- disjoint by construction), doc_14594 J=0.29, doc_13777 J=0.50, doc_16201 J=0.53.
@@ -3624,3 +3628,142 @@ standing decision that it ranks rather than classifies.
 
 **Could not verify:** whether the 9 new strong candidates are real beyond the 8 checked by hand;
 doc_17246's `{O:+2}` shape across 3 labels remains unresolved.
+
+---
+
+### E57 -- Scoring-integrity preflight: silent weighting fallbacks removed, absence policy made explicit and tested (2026-12-19)
+
+**Motivation.** Preflight check 2 for the v9.3 validation launch. Two defect classes were suspected
+across the scorer and the six legacy aggregators: (a) a weighted figure silently degrading to an
+unweighted one, and (b) an ABSENT observation silently scoring as a PASS. Both produce a healthy
+looking number that is indistinguishable from a measured one.
+
+**(a) Silent weighting fallbacks -- 4 instances found, all removed.**
+
+| file | defect | now |
+|---|---|---|
+| `v9/aggregate_faithfulness.py` | printed *"(stratum weights in SAMPLE.json not keyed as expected; raw figures above stand)"* and exited 0 | raises `WeightError`; `--unweighted` is the only way to a raw-only figure and labels it |
+| `v9/aggregate_faithfulness.py` | `if w is None: continue` -- an unkeyed stratum left the weighted mean with no trace | `lookup_weight()` raises and names the stratum |
+| `v9/aggregate_faithfulness.py` | stratum key read `meta['population']`, which is **None on every real record** (the field is `src`) | `stratum_key()` names the fields and raises on a missing one |
+| `v9_3/score_all.py` | `float(it.get('weight') or 1.0)` -- a row with no sampling weight silently became weight 1.0 | `row_weight()` raises naming the row; `rate_raw_and_weighted(..., unweighted=True)` / `--unweighted` reports `weighted=None` |
+
+**Finding, recorded because it changes what the v9 faithfulness numbers are.**
+`data/v9_faithfulness/SAMPLE.json` carries **`strata: null`**. The weighted block was therefore
+never entered at all, and the script's own docstring ("Results are reported raw and
+population-weighted") was false for every run it has ever had. The 36-episode level-fidelity
+figures are **raw means over six strata of unequal size and are not corpus estimates.** The script
+now refuses to run without `--unweighted`, so the claim cannot be made by accident again. **No
+previously reported number changes; what changes is what may be said about it.**
+
+**(b) Absence policy -- one decision per metric, declared in `score_all.ABSENCE_POLICY` and tested.**
+
+| metric | absent counts as | why |
+|---|---|---|
+| faithfulness | **PASS (vacuous)** | rule 10b; 18/100 pairs; scoring them as failures gave the spurious 33%. Now flagged `faith_vacuous_pass`, never incidental |
+| coherence | **PASS only with no reasoning** | nothing to disagree with; with a rationale present and no verdict the pair is unmeasured and is refused |
+| identity | **FAIL** | `all([])` is True, so the `bool(eps)` guard is the only thing between an unverified pair and a strict pass |
+| consistency | **FAIL** | never-checked is not checked-and-consistent |
+| leakage | **PASS only with no reasoning** | the probe asks whether the REASONING reveals the withheld product; nothing to leak. Verified on the cohort: **all 18 unjudged pairs are exactly the 18 carrying no reasoning** (0 reasoning-bearing pairs unjudged) |
+
+A reasoning-bearing pair whose leakage or coherence was never judged is now refused joint
+eligibility and counted in a new **"WHAT WAS NOT OBSERVED"** block in the report, so a pass granted
+by absence is visible on the page. In this cohort that count is 0, so **every E46 headline
+reconciles unchanged**: faithfulness 89/100, identity 72/100 both-verified (84.5% coverage / 92.3%
+accuracy), consistency 88/100, leakage 12/100, joint strict 49.6% weighted, strict-with-reasoning
+37.0%.
+
+**Three further absent-becomes-a-pass instances in the legacy aggregators:**
+`100*deepest['product_revealing']/max(1, tot)` printed **0.0% PRODUCT LEAKAGE** over zero parsed
+judgements, passing the <=10% target vacuously (now `NoObservations`); `if ca:` printed **nothing**
+when the blind-repair negative control formed no twin pair, which reads exactly like a control that
+passed (now raises); and `idx.get(doc, ({}, {}))` in `measure_molecular_consistency.py` /
+`K.get(doc) or ({}, {})` in `eligibility_waterfall.py` marked every pair of a key-missing paper
+`unverifiable` -- the one verdict the report tells the reader *not* to read as an extraction error
+(now raises, as `score_all.answer_key_entries` already did).
+
+**(c) Regression tests for the three previously untested legacy metrics.** Each was refactored into
+a pure function the tests drive (`ladder_table` / `deepest_rates`; `agreement` / `pooled_and_median`
+/ `episode_agreement`; `paired_arms` / `negative_control`), and `score_agreement.py` was wrapped in
+`main()` so importing it no longer scans a data directory.
+
+Reference values reproduced on the 20 twice-read papers
+(`workspaces/*/out/*__a.json` vs `dup_workspaces/*/out/*__b.json`): **median unordered Jaccard
+0.821, pooled 0.713, direction agreement 366/370 = 98.9%.** Two figures in the brief did not
+reproduce and are corrected here: the shared-pair denominator is **370, not 374** (98.9% either
+way), and **4 papers reach Jaccard 1.00, not 5**. doc_13145 reproduces the E42 example exactly: 15
+episodes vs 11, 63 pairs both times, pair Jaccard 1.000. Blind-repair negative control: **31/31
+unchanged.**
+
+Two agreement defects were fixed, not just tested: an **empty union now returns `None`**, not 1.00
+(5 such papers in the v9_pilot100 set would have entered a median as perfect agreement out of no
+observation), and the **leakage headline is the deepest POPULATED rung by ladder depth**, not
+whichever entry came last in the list. Unordered and directed Jaccard are reported separately
+(1.00 vs 0.00 on a direction-reversed pair) and the per-paper median beside the pooled figure,
+which differ by 11 points on this set.
+
+**Verification.** 139 tests pass (`test_v9_checker.py`, `test_v9_3_contract.py`,
+`test_v9_3_scoring.py`; was 107 -- 32 added, 2 replaced). **19 mutations injected, 19 caught, 0
+missed**: every absence decision, both weighting fallbacks, the leakage depth rule, the 0/0 leakage
+rate, the null-classification rung, both Jaccard denominators, the empty-union rule, the episode
+refusal, the median/pooled pair, the unkeyed-item count and both negative-control defects.
+
+**Two tests that enshrined the defects were replaced, not deleted:**
+`test_missing_coherence_field_does_not_silently_fail_a_pair` asserted a reasoning-bearing pair with
+no coherence verdict still passed strict eligibility, and
+`test_weight_defaults_to_one_when_the_manifest_has_none` asserted the silent 1.0 default. Both old
+readings are reimplemented inside their replacements and asserted to disagree.
+
+**Not verified / out of scope.** `v9/score_audit.py` carries the same pattern
+(`w = corpus.get(st, 0)`: a stratum absent from `SAMPLING.json` contributes zero weight silently)
+and was NOT in the owned set -- it should get the same treatment. `tests/test_baseline_integration.py`
+fails to import on a pre-existing unrelated missing module and was not touched.
+
+### E57 — preflight 2: four silent weighting fallbacks removed, and a weighted block that NEVER RAN
+
+139 tests pass (107 -> +32, 2 replaced). **19 mutations injected, 19 caught, 0 missed.** Every frozen
+E46 figure reconciles unchanged.
+
+**THE FINDING THAT MATTERS MOST.** `data/v9_faithfulness/SAMPLE.json` carries `strata: null`, so
+**`aggregate_faithfulness.py`'s weighted block was never entered on any run it has ever had**, while
+its docstring promised population weighting. The 36-episode level-fidelity numbers are **raw means
+over six unequal strata, not corpus estimates.** No previously reported number changes -- what changes
+is what may be SAID about those numbers. The script now refuses to run without `--unweighted`, which
+labels its output as raw.
+
+Four silent fallbacks removed: the "raw figures above stand" exit-0 path; `if w is None: continue`
+(an unkeyed stratum left the weighted mean with no trace); a stratum key reading
+`meta['population']`, which is **None on every real record** (the field is `src`); and
+`float(it.get('weight') or 1.0)` in `score_all.py`, where a weightless row silently became weight 1.0.
+
+**I fixed a fifth myself**, in `score_audit.py` (outside pf2's owned set): `w = corpus.get(st, 0)` let
+a stratum absent from `SAMPLING.json` contribute weight 0 silently, so a whole stratum could vanish
+from the printed WEIGHTED column with no trace. Now raises.
+
+**Absence policy, now declared in `score_all.ABSENCE_POLICY` with one tested decision per metric:**
+faithfulness PASS (vacuous, rule 10b) · coherence PASS only when there is no reasoning · identity
+FAIL · consistency FAIL · leakage PASS only when there is no reasoning.
+
+pf2 **verified the leakage pass empirically instead of assuming it**: all 18 unjudged pairs are
+exactly the 18 carrying no reasoning, with zero reasoning-bearing pairs unjudged. A reasoning-bearing
+pair now cannot gain joint eligibility through a missing judgement, and a new **"WHAT WAS NOT
+OBSERVED"** block puts any pass-by-absence on the page.
+
+**Three further absent-becomes-pass instances in legacy code, all now raising:**
+- `.../max(1, tot)` printed **"0.0% PRODUCT LEAKAGE"** over ZERO judgements -- vacuously passing the
+  <=10% target. This is the same shape as Amendment 4's unfailable-criterion problem, in code.
+- `if ca:` printed NOTHING when the blind-repair control formed no twin, reading exactly like a
+  control that passed.
+- `idx.get(doc, ({},{}))` marked every pair of a key-missing paper `unverifiable` -- the one verdict
+  the report explicitly tells readers NOT to read as extraction error.
+
+**Two agreement defects fixed, not merely tested:** an empty union now returns `None` rather than
+1.00 (five papers in v9_pilot100 would have entered a median as PERFECT agreement out of no
+observation), and the leakage headline is the deepest populated rung by ladder depth rather than
+whichever entry came last.
+
+**Two reference values I supplied did not reproduce, and pf2 was right:** the shared-pair denominator
+is **370, not 374**, and **4 papers reach Jaccard 1.00, not 5** -- E43 above is corrected in place.
+The 5-papers figure was an arithmetic slip in my own prose (I listed four at 1.00 and one at 0.95,
+then wrote "five"); the 374 was a transcription error into a brief. Sixth brief-writing error of the
+campaign. Median Jaccard 0.821, pooled 0.713 and direction agreement 98.9% all reproduce exactly, as
+does doc_13145's 15-vs-11 episodes with 63 pairs both times.

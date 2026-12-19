@@ -96,7 +96,18 @@ def main():
             if v:
                 rate = sum(v) / len(v)
                 cells.append('%11.0f%%' % (100 * rate))
-                w = corpus.get(st, 0)
+                # A stratum absent from SAMPLING.json used to contribute weight 0 SILENTLY,
+                # so a whole stratum could vanish from the weighted mean with no trace and the
+                # printed "WEIGHTED" column would quietly be a mean over the strata that happened
+                # to be keyed. Same defect class as the three removed from aggregate_faithfulness.py
+                # (preflight 2). Refuse instead.
+                if st not in corpus:
+                    raise KeyError(
+                        'stratum %r present in the audit sample but absent from the corpus weights '
+                        '(%s). A missing stratum must not silently contribute weight 0 to the '
+                        'WEIGHTED column -- fix the weights or pass --unweighted.'
+                        % (st, sorted(corpus)))
+                w = corpus[st]
                 wsum += rate * w
                 wtot += w
             else:

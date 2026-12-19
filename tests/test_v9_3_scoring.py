@@ -21,6 +21,7 @@ Run:  python tests/test_v9_3_scoring.py        (no pytest dependency)
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import sys
 
@@ -30,6 +31,32 @@ SCORER = os.path.join(ROOT, 'experiments/covalentformer/v9_3/score_all.py')
 _spec = importlib.util.spec_from_file_location('v9_3_score_all', SCORER)
 S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S)
+
+_LEGACY = {}
+
+
+def _legacy(name):
+    """Import one of the legacy v9 aggregators by path.
+
+    These are scripts, not a package. Each is imported once; none of them does any work at import
+    time (score_agreement.py was refactored so that it does not scan a data directory on import).
+    """
+    if name not in _LEGACY:
+        path = os.path.join(ROOT, 'experiments/covalentformer/v9/%s.py' % name)
+        sp = importlib.util.spec_from_file_location('v9_%s' % name, path)
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        _LEGACY[name] = m
+    return _LEGACY[name]
+
+
+def _cohort(_cache={}):
+    """The real v9.3 validation cohort, scored, or None when the data is not present."""
+    if 'r' not in _cache:
+        V = os.path.join(ROOT, 'data/v9_final_validation')
+        _cache['r'] = (S.score_cohort(V, None, n_boot=50)
+                       if os.path.exists(os.path.join(V, 'VALIDATION_SAMPLE.json')) else None)
+    return _cache['r']
 
 
 # --------------------------------------------------------------------- fixtures
@@ -369,11 +396,39 @@ def test_incoherent_pair_is_not_jointly_eligible():
     assert r['joint_practical'] is False
 
 
-def test_missing_coherence_field_does_not_silently_fail_a_pair():
+def test_absent_coherence_on_a_REASONING_BEARING_pair_is_unmeasured_not_a_pass():
+    """SUPERSEDES test_missing_coherence_field_does_not_silently_fail_a_pair.
+
+    The old test asserted that deleting `coherent` from a reasoning-bearing record still passed
+    strict eligibility. That is the absent-observation-becomes-a-pass defect: the pair HAS a
+    rationale, nobody judged whether it matches the transformation, and the pair was passed
+    anyway. An absent coherence verdict is not a False, but it is not a True either.
+    """
     rec = faith({'objective': 'supported'})
     del rec['coherent']
     r = S.joint_eligibility(rec, ident(), cons(), leak('informative_open'))
-    assert r['joint_strict'] is True, 'an absent coherence field is not a False'
+    assert r['coherence_unmeasured_with_reasoning'] is True
+    assert r['coherence_ok'] is False
+    assert r['joint_strict'] is False, 'an unmeasured coherence must not pass strict eligibility'
+    # and the old reading is demonstrably different
+    old_coherence_ok = rec.get('coherent') is not False
+    assert old_coherence_ok is True, 'the old reading passed this pair; the new one refuses it'
+
+
+def test_absent_coherence_on_a_pair_with_NO_reasoning_passes_vacuously():
+    """The other half of the policy, and the reason it is not simply `absent => fail`.
+
+    Coherence is agreement between a rationale and a transformation. With no rationale there is
+    nothing to disagree, so absence is correct behaviour (rule 10b), exactly as for faithfulness.
+    """
+    rec = faith({})                      # no levels at all
+    del rec['coherent']
+    r = S.joint_eligibility(rec, ident(), cons(), None)
+    assert r['carries_reasoning'] is False
+    assert r['coherence_unmeasured_with_reasoning'] is False
+    assert r['coherence_ok'] is True
+    assert r['joint_strict'] is True, 'rule 10b: a bare molecular comparison is eligible'
+    assert r['joint_strict_with_reasoning'] is False, 'but it supplies no rationale'
 
 
 # ============================= coverage and accuracy stay separate ==========================
@@ -403,9 +458,46 @@ def test_every_rate_is_reported_raw_and_weighted():
     assert rw['raw'] != rw['weighted'], 'fixture no longer exercises weighting'
 
 
-def test_weight_defaults_to_one_when_the_manifest_has_none():
-    rw = S.rate_raw_and_weighted([{'hit': True}, {'hit': False}], lambda it: it['hit'])
-    assert rw['raw'] == rw['weighted'] == 0.5
+def test_a_missing_sampling_weight_RAISES_instead_of_defaulting_to_one():
+    """SUPERSEDES test_weight_defaults_to_one_when_the_manifest_has_none.
+
+    The old test asserted that a row with no `weight` silently became weight 1.0 and that the
+    weighted figure then equalled the raw one. That is the silent-weighting-fallback defect: the
+    printed "weighted" number is then a blend of real weights and invented ones, and nothing in
+    the output says which. The manifest promises a weight on every row.
+    """
+    rows = [{'pair_uid': 'a', 'hit': True, 'weight': 10.0},
+            {'pair_uid': 'b', 'hit': False}]                 # no weight
+    try:
+        S.rate_raw_and_weighted(rows, lambda it: it['hit'])
+    except S.WeightError as e:
+        assert 'b' in str(e) and 'weight' in str(e), str(e)
+    else:
+        raise AssertionError('a row with no sampling weight must raise, not default to 1.0')
+    # the OLD behaviour, reimplemented, shows what was being hidden: row b would have been given
+    # weight 1.0, making the weighted figure 10/11 = 90.9% rather than refusing to answer.
+    old = sum(10.0 if r.get('weight') else 1.0 for r in rows if r['hit']) / 11.0
+    assert abs(old - 0.909) < 0.01
+
+
+def test_unweighted_must_be_asked_for_explicitly_and_says_so():
+    rows = [{'pair_uid': 'a', 'hit': True}, {'pair_uid': 'b', 'hit': False}]
+    rw = S.rate_raw_and_weighted(rows, lambda it: it['hit'], unweighted=True)
+    assert rw['raw'] == 0.5
+    assert rw['weighted'] is None, 'an unweighted run reports NO corpus estimate, not a number'
+    assert rw['unweighted'] is True
+    assert 'Raw is not a corpus rate' in rw['definition']
+
+
+def test_a_zero_or_negative_weight_raises():
+    for w in (0, -1.0):
+        try:
+            S.rate_raw_and_weighted([{'pair_uid': 'a', 'hit': True, 'weight': w}],
+                                    lambda it: it['hit'])
+        except S.WeightError:
+            pass
+        else:
+            raise AssertionError('weight %r must raise; a weight is 1/p_include' % w)
 
 
 # ============================= intervals are clustered by paper =============================
@@ -541,6 +633,441 @@ def test_score_all_reproduces_the_audited_headline_rates():
     ]
     bad = [(n, round(got, 2), want) for n, got, want in checks if abs(got - want) > 0.1]
     assert not bad, 'headline rates no longer reconcile with the audit (E46): %r' % bad
+
+
+# ======================= ABSENCE POLICY: every metric, named and tested =====================
+# THE FAILURE CLASS. A missing verdict scoring as a pass produces a high, healthy-looking number
+# that is indistinguishable from a measured one. Every entry in S.ABSENCE_POLICY is asserted here:
+# where absence passes, the test says WHY; where it does not, the test asserts that it FAILS.
+
+def test_absence_policy_is_declared_for_every_metric():
+    assert set(S.ABSENCE_POLICY) == {'faithfulness', 'coherence', 'identity', 'consistency',
+                                     'leakage'}, sorted(S.ABSENCE_POLICY)
+    for name, pol in S.ABSENCE_POLICY.items():
+        assert pol['absent_counts_as'] and pol['why'], name
+        assert 'PASS' in pol['absent_counts_as'] or 'FAIL' in pol['absent_counts_as'], name
+
+
+def test_ABSENT_faithfulness_is_a_VACUOUS_PASS_and_says_so():
+    """WHY THIS PASSES: rule 10b permits a molecular comparison with no stated reason. 18 of the
+    100 validation pairs are exactly this. Scoring them as failures gave a spurious 33%."""
+    r = S.joint_eligibility(faith({}), ident(), cons(), None)
+    assert r['carries_reasoning'] is False
+    assert r['faith_vacuous_pass'] is True, 'the vacuous pass must be NAMED, not incidental'
+    assert r['faith_clean'] is True
+    assert r['joint_strict'] is True
+    assert r['joint_strict_with_reasoning'] is False, 'a vacuous pass supplies no rationale'
+    assert 'rule 10b' in S.ABSENCE_POLICY['faithfulness']['why']
+
+
+def test_ABSENT_identity_verdict_does_NOT_count_as_verified():
+    """A positive claim nobody made. `all([])` is True, so the `bool(eps)` guard is the only thing
+    standing between an unverified pair and a strict pass."""
+    r = S.joint_eligibility(faith({'objective': 'supported'}), {}, cons(),
+                            leak('informative_open'))
+    assert r['identity_unmeasured'] is True
+    assert r['identity_both_verified'] is False, 'no verdict is not a verdict of `verified`'
+    assert r['joint_strict'] is False
+    # the defect, reimplemented: drop the bool(eps) guard and the pair passes
+    eps = S.identity_endpoints({})
+    assert all(v == 'verified' for _, v in eps) is True, 'all([]) is True -- hence the guard'
+
+
+def test_ABSENT_identity_is_not_a_CONTRADICTION_either():
+    """Absence of evidence feeds the PRACTICAL definition, not the strict one; it must not be
+    counted as a contradicted endpoint and inflate the error rate instead."""
+    r = S.joint_eligibility(faith({'objective': 'supported'}), {}, cons(),
+                            leak('informative_open'))
+    assert r['identity_any_contradicted'] is False
+    assert r['joint_practical'] is False, 'practical still needs an endpoint to exist'
+
+
+def test_ABSENT_consistency_verdict_does_NOT_count_as_consistent():
+    r = S.joint_eligibility(faith({'objective': 'supported'}), ident(), {},
+                            leak('informative_open'))
+    assert r['consistency_unmeasured'] is True
+    assert r['consistency_ok'] is False, 'never checked is not checked-and-consistent'
+    assert r['joint_strict'] is False and r['joint_practical'] is False
+
+
+def test_ABSENT_leakage_judgement_passes_ONLY_where_there_is_no_reasoning_to_leak():
+    """WHY THE PASS IS DEFENSIBLE, stated rather than assumed: the probe withholds the product and
+    asks whether the REASONING reveals it. A pair with no reasoning has nothing to leak. In the
+    v9.3 cohort all 18 unjudged pairs are exactly the 18 carrying no reasoning."""
+    vacuous = S.joint_eligibility(faith({}), ident(), cons(), None)
+    assert vacuous['leak_vacuous_pass'] is True
+    assert vacuous['leak_product_revealing'] is False
+    assert vacuous['joint_strict'] is True
+
+
+def test_ABSENT_leakage_judgement_on_a_REASONING_BEARING_pair_is_REFUSED():
+    """The half that was previously assumed. A rationale exists, nobody probed it, so the pass
+    would be a pass nobody measured."""
+    r = S.joint_eligibility(faith({'objective': 'supported'}), ident(), cons(), None)
+    assert r['carries_reasoning'] is True
+    assert r['leak_scored'] is False
+    assert r['leak_unmeasured_with_reasoning'] is True
+    assert r['joint_strict'] is False, 'an unprobed rationale must not pass strict eligibility'
+    assert r['joint_practical'] is False
+    # the old reading, reimplemented: "not any product_revealing" over an empty list is True
+    assert not any(c == 'product_revealing' for _, c in S.leak_levels(None))
+
+
+def test_the_live_cohort_has_no_unmeasured_pass_and_the_report_says_so():
+    """The 18 unjudged leakage pairs in data/v9_final_validation are exactly the 18 with no
+    reasoning. If that ever stops being true, this fails rather than quietly passing them."""
+    res = _cohort()
+    if res is None:
+        return
+    ab = res['absence']
+    assert ab['leak_unmeasured_with_reasoning'] == 0, ab
+    assert ab['coherence_unmeasured_with_reasoning'] == 0, ab
+    assert ab['unmeasured_pairs_refused'] == 0, ab
+    assert ab['faith_vacuous_passes'] == 18, ab
+    assert ab['leak_vacuous_passes'] == 18, ab
+    assert ab['identity_unmeasured'] == 0 and ab['consistency_unmeasured'] == 0, ab
+    txt = S.report(res)
+    assert 'WHAT WAS NOT OBSERVED' in txt, 'absence must be VISIBLE in the printed report'
+
+
+# ======================= LEGACY METRIC 1: the leakage ladder ================================
+# Previously untested and with no second implementation.
+
+def _leak_mod():
+    return _legacy('aggregate_leakage')
+
+
+def test_leakage_ladder_is_cumulative_and_the_DEEPEST_populated_level_is_the_headline():
+    M = _leak_mod()
+    rec = {'levels': {'objective': {'classification': 'too_vague'},
+                      'hypothesis': {'classification': 'informative_open'},
+                      'strategy': {'classification': 'informative_open'},
+                      'constraints': {'classification': 'product_revealing'}}}
+    tab = M.ladder_table([rec])
+    assert tab['n_levels'] == 4 and tab['n_records'] == 1
+    assert dict(tab['deepest']) == {'product_revealing': 1}, dict(tab['deepest'])
+    assert tab['cell'][('objective', 'too_vague')] == 1
+    assert tab['cell'][('constraints', 'product_revealing')] == 1
+
+
+def test_leakage_deepest_is_chosen_by_LADDER_DEPTH_not_list_order():
+    """A ladder written out of order must not hand the headline to whichever rung came last."""
+    M = _leak_mod()
+    out_of_order = {'ladder': [{'level': 'constraints', 'classification': 'product_revealing'},
+                               {'level': 'objective', 'classification': 'too_vague'}]}
+    tab = M.ladder_table([out_of_order])
+    assert dict(tab['deepest']) == {'product_revealing': 1}, 'deepest rung, not last entry'
+    # the old reading, reimplemented: `last` would have been too_vague
+    last = 'too_vague'
+    assert last != max(('constraints', 'objective'), key=M.LEVELS.index)
+
+
+def test_leakage_ABSENT_levels_are_SKIPPED_never_scored_as_too_vague():
+    """too_vague is the OPPOSITE failure -- no design signal at any depth. Inventing it out of an
+    unpopulated level would raise the UNACTIONABLE headline from no observation at all."""
+    M = _leak_mod()
+    tab = M.ladder_table([{'levels': {'objective': {'classification': 'informative_open'}}}])
+    assert tab['n_levels'] == 1
+    assert tab['seen'].get('hypothesis', 0) == 0, 'an absent level enters NO denominator'
+    assert tab['cell'][('hypothesis', 'too_vague')] == 0
+    assert dict(tab['deepest']) == {'informative_open': 1}
+    r = M.deepest_rates(tab)
+    assert r['too_vague'] == 0.0 and r['informative_open'] == 1.0
+
+    # the other shape the validators use: the rung is PRESENT but its classification is null,
+    # because the level was never populated in the record under test. Defaulting that to
+    # too_vague would manufacture the UNACTIONABLE failure out of nothing -- and would move the
+    # headline, because too_vague is scored, not skipped.
+    rung_present_unclassified = {'levels': {
+        'objective': {'classification': 'informative_open'},
+        'hypothesis': {'classification': None},
+        'strategy': {'classification': ''},
+        'constraints': {'note': 'level not populated in this record'}}}
+    tab2 = M.ladder_table([rung_present_unclassified])
+    assert tab2['n_levels'] == 1, 'only the ONE classified rung is a level-judgement'
+    assert tab2['seen'].get('hypothesis', 0) == 0 and tab2['seen'].get('constraints', 0) == 0
+    assert tab2['cell'][('hypothesis', 'too_vague')] == 0, 'null is not too_vague'
+    assert tab2['cell'][('constraints', 'too_vague')] == 0
+    assert dict(tab2['deepest']) == {'informative_open': 1}, (
+        'the headline is the deepest CLASSIFIED rung -- objective -- not an invented '
+        'too_vague at constraints')
+    assert M.deepest_rates(tab2)['too_vague'] == 0.0
+
+
+def test_leakage_rate_over_ZERO_judgements_RAISES_instead_of_printing_zero_percent():
+    """0/0 printed as 0.0% PRODUCT LEAKAGE, which passes the <=10% target vacuously."""
+    M = _leak_mod()
+    tab = M.ladder_table([{'notes': 'nothing parseable'}, {}])
+    assert tab['n_records'] == 2 and tab['n_unparsed'] == 2
+    try:
+        M.deepest_rates(tab)
+    except M.NoObservations as e:
+        assert '0/0' in str(e) or 'not 0' in str(e), str(e)
+    else:
+        raise AssertionError('a leakage rate over zero judgements must raise, not read 0.0%')
+    # the old arithmetic, reimplemented
+    assert 100 * 0 / max(1, 0) == 0.0, 'which is exactly what used to print'
+
+
+def test_leakage_unparsed_records_are_counted_not_silently_dropped():
+    M = _leak_mod()
+    tab = M.ladder_table([{'levels': {'objective': {'classification': 'too_vague'}}},
+                          {'garbage': True}])
+    assert tab['n_records'] == 2
+    assert tab['n_unparsed'] == 1, 'a record with no ladder is a GAP, not a clean record'
+    assert sum(tab['deepest'].values()) == 1
+
+
+def test_leakage_aliases_normalise_to_the_three_classes():
+    M = _leak_mod()
+    tab = M.ladder_table([{'levels': {'objective': {'classification': 'informative'},
+                                      'hypothesis': {'classification': 'revealing'}}}])
+    assert tab['cell'][('objective', 'informative_open')] == 1
+    assert tab['cell'][('hypothesis', 'product_revealing')] == 1
+
+
+# ======================= LEGACY METRIC 2: inter-extractor agreement =========================
+
+def _agree_mod():
+    return _legacy('score_agreement')
+
+
+def _reading(pairs):
+    return {'episodes': [{'pair_changes': [{'before': b, 'after': a} for b, a in pairs]}]}
+
+
+def test_agreement_reports_UNORDERED_and_DIRECTED_jaccard_separately():
+    M = _agree_mod()
+    # both readers find the same relationship; B has the parent/child the other way round
+    g = M.agreement(_reading([('1', '2')]), _reading([('2', '1')]))
+    assert g['jaccard_unordered'] == 1.0, 'they agree about WHICH pair exists'
+    assert g['jaccard_directed'] == 0.0, 'and disagree about its direction'
+    assert g['direction_agreement'] == 0.0
+    assert g['jaccard_unordered'] != g['jaccard_directed'], 'one number cannot carry both'
+
+
+def test_direction_agreement_is_computed_ONLY_over_pairs_BOTH_readers_found():
+    """A pair only one reader found is a SELECTION disagreement and says nothing about direction.
+    Folding it in is the C09 error."""
+    M = _agree_mod()
+    g = M.agreement(_reading([('1', '2'), ('3', '4')]), _reading([('1', '2')]))
+    assert g['n_shared'] == 1 and g['n_direction_scored'] == 1
+    assert g['direction_agreement'] == 1.0, 'the one shared pair agrees'
+    assert g['jaccard_unordered'] == 0.5, 'while selection agreement is only half'
+    # the DENOMINATOR is the shared set, not the union. Over the union this pair would read 50%
+    # direction agreement, blaming direction for what is a selection disagreement.
+    assert g['n_direction_scored'] == g['n_shared'] < g['n_union']
+    assert g['n_direction_same'] / g['n_union'] == 0.5, 'the wrong denominator, for contrast'
+    # and pooled across papers the denominator must still be the shared pairs only
+    agg = M.pooled_and_median([g, g])
+    assert agg['n_direction_scored'] == 2 and agg['direction_agreement'] == 1.0
+    assert agg['n_union'] == 4, agg['n_union']
+
+
+def test_an_EMPTY_UNION_is_UNDEFINED_not_perfect_agreement():
+    """Two readers who both found nothing have not agreed about anything. Scoring that paper 1.00
+    inflates the median and the count of papers at perfect agreement out of no observation."""
+    M = _agree_mod()
+    g = M.agreement(_reading([]), _reading([]))
+    assert g['jaccard_unordered'] is None
+    assert g['direction_agreement'] is None
+    agg = M.pooled_and_median([g, M.agreement(_reading([('1', '2')]), _reading([('1', '2')]))])
+    assert agg['n_papers_with_no_pairs_either_reader'] == 1
+    assert agg['n_papers_at_1.00'] == 1, 'the empty paper must NOT count as perfect agreement'
+    assert agg['median_jaccard_unordered'] == 1.0
+
+
+def test_pooled_and_median_jaccard_are_reported_SIDE_BY_SIDE():
+    """Pooling lets the biggest paper set the number."""
+    M = _agree_mod()
+    big = M.agreement(_reading([(str(i), str(i + 1000)) for i in range(100)]),
+                      _reading([(str(i), str(i + 1000)) for i in range(10)]))
+    small = M.agreement(_reading([('a', 'b')]), _reading([('a', 'b')]))
+    agg = M.pooled_and_median([big, small, small])
+    assert abs(agg['pooled_jaccard_unordered'] - 12 / 102) < 1e-9
+    assert agg['median_jaccard_unordered'] == 1.0, 'the typical paper agrees perfectly'
+    assert agg['pooled_jaccard_unordered'] < agg['median_jaccard_unordered']
+
+
+def test_episode_counts_are_REFUSED_as_an_agreement_or_yield_metric():
+    """E42: readers disagree 27% on episodes against 13% on pairs; doc_13145 gave 15 episodes
+    against 11 with exactly 63 pairs both times."""
+    M = _agree_mod()
+    try:
+        M.episode_agreement(15, 11)
+    except ValueError as e:
+        assert 'episode' in str(e).lower() and '13145' in str(e), str(e)
+    else:
+        raise AssertionError('episode counts must be refused as an agreement metric')
+    try:
+        S.yield_stats([15, 11], unit='episodes')
+    except S.UnitError:
+        pass
+    else:
+        raise AssertionError('yield_stats must refuse episode units too')
+
+
+def test_doc_13145_15_vs_11_episodes_is_still_jaccard_1_on_63_pairs():
+    """The E42 example, as a live regression against the real duplicate readings."""
+    import glob as _g
+    import os as _o
+    a = _g.glob(os.path.join(ROOT, 'data/v9_repr100/workspaces/*/out/doc_13145__a.json'))
+    b = _g.glob(os.path.join(ROOT, 'data/v9_repr100/dup_workspaces/*/out/doc_13145__b.json'))
+    if not (a and b):
+        return
+    M = _agree_mod()
+    A, B = json.load(open(a[0])), json.load(open(b[0]))
+    g = M.agreement(A, B)
+    assert len(A.get('episodes') or []) != len(B.get('episodes') or []), 'episodes differ'
+    assert g['n_pairs_a'] == g['n_pairs_b'] == 63, (g['n_pairs_a'], g['n_pairs_b'])
+    assert g['jaccard_unordered'] == 1.0, g['jaccard_unordered']
+    assert _o.path.exists(a[0])
+
+
+def test_v9_3_duplicate_set_reproduces_the_recorded_agreement_figures():
+    """Reference values for the 20 papers read twice: median unordered Jaccard 0.82, pooled 0.713,
+    direction agreement 98.9%. The per-paper median and the pooled figure differ by 11 points on
+    this set, which is the whole reason both are reported."""
+    import glob as _g
+    A = {os.path.basename(f).split('__')[0]: f
+         for f in _g.glob(os.path.join(ROOT, 'data/v9_repr100/workspaces/*/out/*__a.json'))}
+    B = {os.path.basename(f).split('__')[0]: f
+         for f in _g.glob(os.path.join(ROOT, 'data/v9_repr100/dup_workspaces/*/out/*__b.json'))}
+    both = sorted(set(A) & set(B))
+    if len(both) < 20:
+        return
+    M = _agree_mod()
+    per = [M.agreement(json.load(open(A[p])), json.load(open(B[p]))) for p in both]
+    agg = M.pooled_and_median(per)
+    assert abs(agg['median_jaccard_unordered'] - 0.82) < 0.01, agg['median_jaccard_unordered']
+    assert abs(agg['pooled_jaccard_unordered'] - 0.713) < 0.002, agg['pooled_jaccard_unordered']
+    assert abs(agg['direction_agreement'] - 0.989) < 0.002, agg['direction_agreement']
+    assert agg['n_direction_scored'] == agg['n_shared'] == 370, agg['n_shared']
+    assert agg['n_papers_at_1.00'] == 4, agg['n_papers_at_1.00']
+
+
+# ======================= LEGACY METRIC 3: blind repair aggregation ==========================
+
+def _repair_mod():
+    return _legacy('aggregate_blind_repair')
+
+
+def test_blind_repair_is_a_PAIRED_comparison_over_the_arm_key():
+    M = _repair_mod()
+    key = {'i1': {'arm': 'original', 'src_record': 'r1', 'changed': True},
+           'i2': {'arm': 'repaired', 'src_record': 'r1', 'changed': True}}
+    scored = {'i1': {'objective': 'overstated'}, 'i2': {'objective': 'supported'}}
+    out = M.paired_arms(scored, key)
+    assert out['original_rate'] == 0.0 and out['repaired_rate'] == 1.0
+    assert out['delta_pp'] == 100.0
+    assert out['n_unkeyed'] == 0
+
+
+def test_blind_repair_items_absent_from_the_arm_key_are_COUNTED_not_dropped():
+    M = _repair_mod()
+    key = {'i1': {'arm': 'original', 'src_record': 'r1', 'changed': True}}
+    out = M.paired_arms({'i1': {'objective': 'supported'}, 'ghost': {'objective': 'supported'}},
+                        key)
+    assert out['n_unkeyed'] == 1, 'an item that cannot be assigned to an arm is a GAP'
+
+
+def test_blind_repair_NEGATIVE_CONTROL_on_byte_identical_records():
+    """The control is the only thing separating a repair effect from reader noise."""
+    M = _repair_mod()
+    key = {'o': {'arm': 'original', 'src_record': 'r1', 'changed': False},
+           'r': {'arm': 'repaired', 'src_record': 'r1', 'changed': False}}
+    scored = {'o': {'objective': 'supported', 'hypothesis': 'overstated'},
+              'r': {'objective': 'supported', 'hypothesis': 'overstated'}}
+    nc = M.negative_control(scored, key)
+    assert nc['n_level_judgements'] == 2 and nc['n_agree'] == 2 and nc['agreement'] == 1.0
+    scored['r']['hypothesis'] = 'supported'
+    nc2 = M.negative_control(scored, key)
+    assert nc2['n_agree'] == 1, 'a disagreement on an identical record is reader noise and shows'
+
+
+def test_blind_repair_an_ABSENT_negative_control_RAISES_instead_of_printing_nothing():
+    """`if ca:` printed nothing when no twin pair could be formed, which reads exactly like a
+    control that passed."""
+    M = _repair_mod()
+    key = {'o': {'arm': 'original', 'src_record': 'r1', 'changed': True},
+           'r': {'arm': 'repaired', 'src_record': 'r1', 'changed': True}}
+    try:
+        M.negative_control({'o': {'objective': 'supported'}, 'r': {'objective': 'supported'}}, key)
+    except M.NoObservations as e:
+        assert 'control' in str(e).lower(), str(e)
+    else:
+        raise AssertionError('an absent negative control must raise, not print nothing')
+
+
+def test_blind_repair_live_negative_control_is_still_31_of_31():
+    """The recorded control: 31/31 level-judgements agree on byte-identical records."""
+    import glob as _g
+    kp = os.path.join(ROOT, 'data/v9_repair/blind/ARM_KEY_DO_NOT_SHIP.json')
+    if not os.path.exists(kp):
+        return
+    M = _repair_mod()
+    KEY = {it['item_id']: it for it in json.load(open(kp))['items']}
+    scored = {}
+    for f in sorted(_g.glob(os.path.join(ROOT, 'data/v9_repair/blind/scores_*.json'))):
+        for iid, e in M.iter_items(json.load(open(f))):
+            if iid:
+                scored[iid] = M.levels_of(e)
+    if not scored:
+        return
+    nc = M.negative_control(scored, KEY)
+    assert (nc['n_agree'], nc['n_level_judgements']) == (31, 31), (nc['n_agree'],
+                                                                   nc['n_level_judgements'])
+    assert nc['agreement'] == 1.0
+
+
+# ======================= the silent weighting fallback, in the legacy aggregator ============
+
+def test_aggregate_faithfulness_REFUSES_to_let_raw_figures_stand_as_a_corpus_rate():
+    """The named defect: the script printed "(stratum weights in SAMPLE.json not keyed as
+    expected; raw figures above stand)" and exited 0 -- and when `strata` was absent entirely it
+    printed no weighted line at all, while its own docstring promised one."""
+    M = _legacy('aggregate_faithfulness')
+    rows = [{'levels': {'objective': 'supported'},
+             'meta': {'src': 'repr20', 'source_remove': 'firsthand', 'ambiguous': False}}]
+    for strata in ({}, None):
+        try:
+            M.weighted_fidelity_line(rows, strata)
+        except M.WeightError as e:
+            assert 'unweighted' in str(e), str(e)
+        else:
+            raise AssertionError('absent stratum weights must raise, not let raw figures stand')
+    # a stratum the weights do not key must also raise, not be skipped out of the mean
+    try:
+        M.weighted_fidelity_line(rows, {'(\'other\', \'firsthand\', False)': 1.0})
+    except M.WeightError as e:
+        assert 'not keyed' in str(e), str(e)
+    else:
+        raise AssertionError('an unkeyed stratum must raise, not silently leave the mean')
+    line = M.weighted_fidelity_line(rows, None, unweighted=True)
+    assert 'NOT POPULATION-WEIGHTED' in line and 'NOT an estimate of the corpus' in line
+
+
+def test_aggregate_faithfulness_weighted_mean_is_correct_when_the_weights_resolve():
+    M = _legacy('aggregate_faithfulness')
+    rows = [{'levels': {'objective': 'supported'},
+             'meta': {'src': 'A', 'source_remove': 'firsthand', 'ambiguous': False}},
+            {'levels': {'objective': 'overstated'},
+             'meta': {'src': 'B', 'source_remove': 'firsthand', 'ambiguous': False}}]
+    strata = {"('A', 'firsthand', False)": 9.0, "('B', 'firsthand', False)": 1.0}
+    line = M.weighted_fidelity_line(rows, strata)
+    assert '90.0%' in line, line                      # 9/(9+1), not the raw 50%
+
+
+def test_aggregate_faithfulness_stratum_key_raises_on_a_missing_field():
+    """`meta.get('population')` returned None on every real record (the field is `src`), so every
+    weight lookup missed and the weighted figure silently vanished."""
+    M = _legacy('aggregate_faithfulness')
+    try:
+        M.stratum_key({'source_remove': 'firsthand'})
+    except M.WeightError as e:
+        assert 'src' in str(e), str(e)
+    else:
+        raise AssertionError('a record with no stratum field must raise')
 
 
 # --------------------------------------------------------------------- runner

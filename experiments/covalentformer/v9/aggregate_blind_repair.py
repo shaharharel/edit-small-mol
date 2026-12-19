@@ -5,8 +5,19 @@ Scorers wrote three different container shapes (list of items; dict keyed by ite
 dicts or bare strings). Shape assumptions have produced several false readings in this campaign,
 so this normalises defensively and PRINTS how many items it actually parsed, making an undercount
 visible instead of silent.
+
+THE PAIRED COMPARISON IS ON BYTE-IDENTICAL RECORDS. The arms are the same records, so the
+comparison is paired and the negative control is the records whose repaired arm is byte-identical
+to the original (`changed == False`): those MUST score the same in both arms, and any disagreement
+there is pure reader noise, not repair. The control was 31/31 unchanged. A control that parses
+ZERO twins now says so loudly instead of printing nothing: a silently absent control reads exactly
+like a control that passed.
 """
 import json, glob, collections, sys
+
+
+class NoObservations(ValueError):
+    """A paired figure was asked for over zero paired observations."""
 
 def iter_items(blob):
     """Yield (item_id, entry) from whatever container the scorer used."""
@@ -41,6 +52,65 @@ def levels_of(entry):
             if v: out[str(n).lower()] = v
     return out
 
+def paired_arms(scored, key):
+    """Supported-rate per arm over the levels that were scored. Pure; the tests drive this.
+
+    `scored` is {item_id: {level: verdict}}; `key` is {item_id: {arm, src_record, changed}}. Items
+    whose id is not in the key are counted as `n_unkeyed`, not dropped in silence: an item that
+    cannot be assigned to an arm is a gap in the comparison.
+    """
+    arm = collections.Counter(); sup = collections.Counter(); unkeyed = 0
+    for iid, levels in (scored or {}).items():
+        k = key.get(iid)
+        if not k:
+            unkeyed += 1
+            continue
+        for _L, v in levels.items():
+            arm[k['arm']] += 1
+            sup[k['arm']] += (v == 'supported')
+    out = {'n_levels': dict(arm), 'n_supported': dict(sup), 'n_unkeyed': unkeyed}
+    for a in ('original', 'repaired'):
+        out['%s_rate' % a] = (sup[a] / arm[a]) if arm[a] else None
+    if arm['original'] and arm['repaired']:
+        out['delta_pp'] = 100 * (sup['repaired'] / arm['repaired'] - sup['original'] / arm['original'])
+    else:
+        out['delta_pp'] = None
+    return out
+
+
+def negative_control(scored, key):
+    """Agreement on records whose two arms are BYTE-IDENTICAL. Pure; the tests drive this.
+
+    Raises when no identical twin pair could be formed. Printing nothing in that case is the
+    defect: an absent control is indistinguishable from a control that passed, and the control is
+    the only thing separating a repair effect from reader noise.
+    """
+    same = [iid for iid, k in (key or {}).items() if k.get('arm') == 'repaired'
+            and not k.get('changed')]
+    n = agree = 0
+    pairs_formed = 0
+    for iid in same:
+        k = key[iid]
+        twin = next((j for j, kk in key.items()
+                     if kk.get('src_record') == k.get('src_record') and kk.get('arm') == 'original'),
+                    None)
+        if iid in scored and twin in scored:
+            pairs_formed += 1
+            for L in set(scored[iid]) & set(scored[twin]):
+                n += 1
+                agree += (scored[iid][L] == scored[twin][L])
+    if not n:
+        raise NoObservations(
+            'the negative control formed %d twin pairs and %d comparable level-judgements over %d '
+            'byte-identical records. With no control there is no reader-noise floor, and an '
+            'ABSENT control prints exactly like a control that passed.'
+            % (pairs_formed, n, len(same)))
+    return {'n_identical_records': len(same), 'n_twin_pairs': pairs_formed,
+            'n_level_judgements': n, 'n_agree': agree, 'agreement': agree / n,
+            'definition': 'records whose repaired arm is byte-identical to the original must '
+                          'score the same in both arms; disagreement here is pure reader noise.'}
+
+
 def main():
     KEY = {it['item_id']: it for it in
            json.load(open('data/v9_repair/blind/ARM_KEY_DO_NOT_SHIP.json'))['items']}
@@ -67,6 +137,14 @@ def main():
             arm[k['arm']] += 1; sup[k['arm']] += (v == 'supported')
             bylv[(k['arm'], L)] += 1
             if v == 'supported': bylv[(k['arm'], L, 's')] += 1
+    if not new:
+        raise NoObservations('no blind score was parsed from %s; a paired comparison over zero '
+                             'items is not a null result, it is an unrun measurement'
+                             % 'data/v9_repair/blind/scores_*.json')
+    _pa = paired_arms(new, KEY)
+    if _pa['n_unkeyed']:
+        print('   %d scored items carry an item_id that is NOT in the arm key -- unassignable to '
+              'an arm, reported rather than dropped silently' % _pa['n_unkeyed'])
     print('%-12s %8s %16s' % ('arm', 'levels', 'supported'))
     for a in ('original', 'repaired'):
         if arm[a]: print('%-12s %8d %10d (%5.1f%%)' % (a, arm[a], sup[a], 100*sup[a]/arm[a]))
@@ -108,10 +186,11 @@ def main():
         if iid in new and twin in new:
             for L in set(new[iid]) & set(new[twin]):
                 ca += 1; cb += (new[iid][L] == new[twin][L])
-    if ca:
-        print('\nNEGATIVE CONTROL (records where both arms are byte-identical):')
-        print('   %d/%d level-judgements agree (%.0f%%) -- disagreement here is pure reader noise'
-              % (cb, ca, 100*cb/ca))
+    nc = negative_control(new, KEY)      # raises rather than printing nothing
+    print('\nNEGATIVE CONTROL (records where both arms are byte-identical):')
+    print('   %d/%d level-judgements agree (%.0f%%) -- disagreement here is pure reader noise'
+          % (nc['n_agree'], nc['n_level_judgements'], 100 * nc['agreement']))
+    assert (cb, ca) == (nc['n_agree'], nc['n_level_judgements']), 'control recomputation disagrees'
     if attrib:
         ok = sum(attrib.values())
         print('\n   attribution_ok: %d/%d (%.0f%%)' % (ok, len(attrib), 100*ok/len(attrib)))

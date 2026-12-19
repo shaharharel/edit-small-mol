@@ -5,6 +5,10 @@ Earlier reporting compared 276 episodes against 455 pairs and drew a conclusion 
 different denominators, so the comparison was void. This counts both units at every stage and
 keeps structure RESOLUTION (a SMILES exists for the label) distinct from identity VERIFICATION
 (the structure is the compound the paper calls that label), which is not yet measured.
+
+A PAPER MISSING FROM THE ANSWER KEY RAISES. `K.get(doc) or ({}, {})` resolved zero structures for
+that paper and the waterfall printed a smaller "both structures resolved" row with nothing to say
+a lookup had missed -- an unmeasured path that silently lowers a reported stage count.
 """
 import json, glob, os, re, sys, collections
 from rdkit import Chem, RDLogger
@@ -59,7 +63,15 @@ def main():
             pid = os.path.basename(f).replace('__a.json', '')
             tp = os.path.join(tasks, pid + '.json')
             if not os.path.exists(tp): continue
-            doc = str(json.load(open(tp)).get('doc_id')); maps = K.get(doc) or ({}, {})
+            doc = str(json.load(open(tp)).get('doc_id'))
+            if doc not in K:
+                raise LookupError(
+                    'paper %s (doc_id %r) is absent from the answer key %s. The old fallback to an '
+                    'empty lookup resolved ZERO structures for that paper and looked exactly like '
+                    'a paper whose labels are not in ChEMBL -- the waterfall then understated '
+                    '"both structures resolved" with nothing in the output to say so.'
+                    % (pid, doc, keyp))
+            maps = K[doc]
             for e in json.load(open(f)).get('episodes') or []:
                 lv = {k: as_text(e.get(k)) for k in ('objective','hypothesis','strategy','constraints')}
                 has_reason = any(lv.values())
