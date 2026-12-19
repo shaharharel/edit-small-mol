@@ -1946,3 +1946,96 @@ never contain, and the instrument cannot distinguish that from a mis-mapped `com
 Molecular identity is therefore still unverified, and the 99.9% molecular-consistency figure (E22)
 cannot cover it: consistency sees a mis-mapping as a perfectly sensible pair. An agent-based check
 reading the papers' own IUPAC names against ChEMBL structures is in progress.
+
+## E25 — Leakage re-adjudicated: 8.3%, and the leak is in the PARENT, not the prose
+
+**Date:** 2026-12-19. **Motivation:** the lead challenged the four `product_revealing` calls of E24,
+arguing that naming a site and a property class may still leave several distinct implementations
+open, and supplied a three-category scheme the original panel did not have. **Method:** two
+adjudicators, independent of each other and of the original panel, blind to the product and to the
+source papers, judged the four flagged records plus four unflagged controls as
+`goal_conditioned` / `strategy_conditioned` / `product_revealing`, and were required to NAME at
+least three distinct implementations or explain why fewer exist. Artifacts:
+`data/v9_leakage/adjudication_{A,B}.json`.
+
+**Result: adjudicators agreed on 7 of 8 records (88%) and on all four contested records.**
+
+| record | A | B | n implementations | outcome |
+|---|---|---|---:|---|
+| L001 | strategy_conditioned | strategy_conditioned | 6 / 6 | OVERTURNED |
+| L010 | strategy_conditioned | strategy_conditioned | 7 / 8 | OVERTURNED |
+| L009 | product_revealing | product_revealing | 2 / 2 | upheld |
+| L020 | product_revealing | product_revealing | 2 / 2 | upheld |
+
+**Adjudicated product leakage = 2/24 = 8.3% (95% Wilson CI 2-26%), WITHIN the <=10% target.**
+E24's 16.7% is superseded; it was computed under a rubric that conflated "names a position" with
+"names a compound". That rubric defect was mine: the brief defined `product_revealing` as stating
+"the group, the position, or both".
+
+**The scientifically interesting finding.** Both upheld leaks fail through the PARENT, not the
+wording. L020's reasoning ("two pairs of side chains lie close together, so joining them") is
+ordinary strategy language, but RDKit confirms the parent carries exactly two terminal olefins and
+no other pairable handles, so ring-closing metathesis to one macrocycle is forced. L009's objective
+is itself a positional scan: holding lipophilicity constant pins the substituent and para-symmetry
+leaves exactly {2-F, 3-F}. **Leakage therefore cannot be controlled by a contract rule about
+wording.** It needs a structural check on how many implementations the parent admits. Both
+adjudicators independently reached the same boundary -- *adjudicate against the parent, not the
+prose* -- and the same operational test: *name three implementations a chemist would argue about.*
+
+**Repairability:** L020 is fixable by re-issuing the task with the des-olefin parent, which reopens
+ring size, tether chemistry and which pair to join. L009 is not: the positional-scan framing IS the
+disclosure. The floor on unfixable leakage in this sample is therefore 1/24 (4.2%).
+
+**DISAGREEMENT, recorded rather than resolved.** B holds that the original panel was systematically
+inconsistent (unflagged controls L012/L015 are specified to identical depth as flagged L010);
+A holds it was "neither systematically harsh nor lax -- right half the time", with all four controls
+clean. Two adjudicators who agree on every contested record do NOT agree on the diagnosis. The
+rubric defect is established from the brief's own wording; the claim that the panel applied it
+*inconsistently* is one reader's view and is not established.
+
+## E26 — Eligibility waterfall in consistent units; structure resolution is NOT the constraint
+
+**Date:** 2026-12-19. An earlier claim that "molecular identity is the binding constraint" compared
+276 EPISODES against 455 PAIRS -- different denominators, so the comparison was void. Recomputed in
+both units by `experiments/covalentformer/v9/eligibility_waterfall.py`:
+
+| stage | repr: episodes | repr: unique pairs | pilot: episodes | pilot: unique pairs |
+|---|---:|---:|---:|---:|
+| all extracted | 147 | 452 | 458 | 1,197 |
+| containing reasoning | 120 | 341 | 360 | 870 |
+| containing a molecular pair | 117 | - | 284 | - |
+| both structures RESOLVED | 117 | 452 | 283 | 1,192 |
+| both identities VERIFIED | not measured | - | not measured | - |
+| reasoning AND a resolved pair | **90** | | **186** | |
+
+Combined: **276 episodes with reasoning and a resolved pair; 1,644 unique resolved pairs** over 64
+papers. **Resolution loses almost nothing** (455/455 representative, 1,194/1,199 pilot), so the
+binding constraint is the co-occurrence of reasoning with a recordable pair at the EPISODE level
+(120 have reasoning, 117 have a pair, only 90 have both) -- the same channel as D33. The claim that
+identity/resolution is the bottleneck is WITHDRAWN. Identity verification nevertheless matters more
+now, not less: with resolution near-total, a mis-mapped `compound_key` is the one defect that passes
+every check currently in place.
+
+## E27 — Matched-record informativeness: the hypothesis carries the gain
+
+**Date:** 2026-12-19. E24's level table had changing denominators. Recomputed on the SAME records:
+
+| matched, n=18 (records with both levels) | informative and open-ended | 95% CI |
+|---|---:|---|
+| objective alone | 33% (6/18) | 16-56% |
+| + hypothesis | 78% (14/18) | 55-91% |
+
+Per-record transitions: **9 of 18 records rescued from `too_vague` by the hypothesis, 1 worsened.**
+Exact two-sided McNemar on 10 discordant pairs: **p = 0.0215**. On the 6 records carrying both
+hypothesis and strategy: hypothesis 83% informative / 0% revealing, strategy 67% / 17%.
+
+**Interpretation, with its limits stated.** This is the first evidence for the project's central
+premise -- that mechanistic reasoning converts an underspecified objective into an actionable design
+problem -- and it survives matching. BUT: n=18 supports the direction, not the magnitude; records
+are not independent (several share a paper); the objective baseline of 33% is the LEAST trustworthy
+figure in the table because D38's compromised disclosure means some validators had seen later levels
+before committing a level-1 answer, which would bias that row optimistically. The claim that
+strategy is *detrimental* is NOT supported at n=6 and is withdrawn; the honest statement is that
+strategy showed no informativeness gain over hypothesis here while showing nonzero leakage.
+Replication under the enforced harness (`reveal_harness.py`) on the 40-record joint sample is the
+priority experiment.
