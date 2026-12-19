@@ -2908,3 +2908,60 @@ rule 4e's enumeration ambiguity.
   stereo-inversion sets) rather than by naming a group.
 - **edit consistency 86.8% -- below target**, of which ~6% is corrupting (single-point rationale on a
   multi-point delta) and ~9% representational (tautomer mismatch, normalisation-fixable).
+
+### E44 — CORRECTION: joint usability was understated. 50.6% strict, 38.1% strict-with-reasoning
+
+Found while building the external review export (E45), by recomputing the intersection field-by-
+field instead of by recursive verdict-string collection.
+
+**The bug was mine, in the aggregation, not in any validator's verdicts.** My intersection code
+walked each verdict record recursively and collected every string that looked like a verdict, then
+required all identity strings to equal `verified`. But identity records also carry `stereo_class`
+with values `match`, `representation` and `not_applicable` -- perfectly good annotations. Those are
+not `verified`, so `all(x == 'verified')` failed, and **21 pairs with sound stereo annotation were
+scored as identity failures.**
+
+| | reported (wrong) | corrected |
+|---|---|---|
+| strict joint | 45.5% | **50.6%** |
+| **strict joint, reasoning-bearing** | 32.9% | **38.1%** |
+| practical joint | 63.7% | **68.8%** |
+| practical joint, reasoning-bearing | 49.6% | **54.7%** |
+
+**Per-instrument marginals were NOT affected** and need no correction: faithfulness 89/100,
+identity 72/100 both-verified, consistency 88/100, leakage 12/100 product-revealing. Only the
+intersection was wrong.
+
+Corrected projection at mean 25.34 pairs/paper: **3,000 papers -> ~28,900 strictly usable
+reasoning-bearing pairs** (not ~25,000); 12,880 papers -> ~124,000 (not ~107,000).
+
+**A second aggregation bug, same export, same cause (reading a shape instead of checking it).** My
+first validation-CSV pass read faithfulness verdicts only from the `levels` dict and reported 96/100
+clean. The validator stored `constraints` as a **top-level list**, one entry per constraint item,
+because an episode may carry several -- so all 29 constraint verdicts were silently dropped, and
+since constraints carry 8 of the 12 defects, the clean rate inflated from 89 to 96. Caught by
+disagreement with the validator's own independently reported 89/100.
+
+**Lesson, now twice in one day: never aggregate a verdict file by pattern-matching its values.
+Read the named fields, and reconcile against the validator's own reported total before quoting.**
+Both bugs inflated or deflated a headline; both were caught only because an independent count
+existed to contradict them. The export scripts now recompute joint eligibility from named fields
+with the definition inline, so it is inspectable rather than trusted.
+
+### E45 — external review package exported
+
+`experiments/covalentformer/v9/export_review_package.py`, `export_validation_csv.py` and
+`export_visual_review.py`, written to `~/Downloads/res_pair/` and zipped. Read-only; the frozen
+cohort was not touched.
+
+2,534 pairs x 64 columns; 673 episodes (134 with zero pairs, exported deliberately); the 100-pair
+validation sample x 81 columns carrying every instrument's per-item verdict, note and quote; 100
+unflattened JSONL records; a 51-page visual PDF of 50 depicted examples at seed 424242 across five
+strata, **with validation verdicts withheld** so a reviewer judges the examples first; and a README
+documenting fields, the `|| `-joined index-aligned multi-value convention, eligibility, the
+missing-value convention ('' vs absent key), per-instrument denominators, sampling weights, and the
+four known defect classes including the E44 correction.
+
+**99.7% of pairs (2,527/2,534) carry a SMILES for both endpoints** -- a number worth recording,
+because structure RESOLUTION at 99.7% and identity VERIFICATION at 84.5% coverage / 92.3% accuracy
+are different quantities and have been confused before.
