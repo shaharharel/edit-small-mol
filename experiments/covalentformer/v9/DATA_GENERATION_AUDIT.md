@@ -1255,6 +1255,8 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D22 | sub-tables restarting at 1; en dash as "e" (`121e123` vs label `121e`) | **wrong** molecule, not missing | needs table structure; no safe auto-repair | 0.4% of stems is a floor | **open** |
 | D23 | multi-article packets undetectable (3 methods tried) | adjacent article's text enters the packet | — | doc_7913 rank 1/97, doc_8441 rank 91/97 | **open** |
 | D24 | rule 8 fired on stated numeric design targets | 13 warnings in one paper; 39/39 pairs in another | rule 8b; warning made conditional | — | **fixed** |
+| D36 | the checker's normaliser **collapses real en-dash ranges** | "108-114" becomes one token, so a range can never name its own member in a quote | extractor quoted other sentences; checker fix deferred (frozen) | doc_104697 + any paper citing ranges | **open (checker)** |
+| D35 | inequalities **dropped entirely**, not mangled into e/g | "IC50  1 mM" was "IC50 <= 1 uM": a bound reads as a point value | NONE. Unlike D28 this leaves no detectable trace | confirmed doc_104548; prevalence **unmeasurable** | **open (silent)** |
 | D34 | **rule 10b makes reason-free pairs OPTIONAL ("may")** | two readers who agree on all the chemistry can still differ by many pairs | candidate explanation for the 37.5% pair Jaccard; unresolved, contract frozen | 1 extractor, 2 of its own papers | **open (contract design)** |
 | D33 | **label coverage, not reasoning, was the binding constraint** on doc_111463 | the two places the review states an aim or a parent outright are exactly where `compound_labels` has no entry | unresolved; tension with the E19 parent-bias test (n=44, refuted) | 1 paper, ~11 named series absent | **open (candidate systematic)** |
 | D32 | zero-episode papers have **nowhere to put `ambiguous`** | rule 4d is episode-level; a paper-level "zero vs one episode" call cannot be recorded | extractor put it at top level as a workaround; schema gap, frozen | 3 papers, 2 extractors | **open (schema gap)** |
@@ -1265,6 +1267,59 @@ the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
 | D27 | `table_ref` parsed EVERY number as a table number | "Table 6, rows for 85 and 93 (entry 9)" scoped to tables 6/85/93/9 -- silently permissive | parse only numbers following "table"; fix prepared in `check_my_submission.next.py`, NOT applied live | 5 cases incl. roman + ranges | **fix ready, deliberately not applied mid-run** |
 | D26 | **the paper itself misnumbers its own compounds** | prose and table disagree; trusting prose yields *wrong* pairs | cross-check against the table (rule 4b) — this worked | doc_117574, 1 confirmed case | **open (source defect, not ours)** |
 | D25 | rules 1 vs 3b; series parents; joint parents | real decisions become unexplained comparisons | recorded, not resolved (schema frozen) | 3 independent extractor reports | **open** |
+
+### D35 — a silent variant of the inequality defect, and why it is worse than D28
+
+Reported by extractor r00 on `doc_104548`, and explicitly noted as a defect the task brief does
+not describe: `<=` and `>=` are not always turned into the letters `e`/`g` (D28). Sometimes they
+are **dropped entirely**, leaving `"IC50  1 mM"` where the source read `IC50 <= 1 uM`, and
+`"distance  2 A"` for `<= 2 A`.
+
+**This is more dangerous than D28 and than the en-dash defect, because it leaves no trace.** `e20
+nM` and `4.6e9.7` are both visibly wrong and a reader or a regex can catch them. A bound whose
+symbol has vanished is indistinguishable from a measured point value: it reads as perfectly normal
+data and will be recorded as an exact number by any extractor who has not been told to suspect it.
+
+**Prevalence is unmeasurable with the artifacts we have.** The only candidate signature -- a
+comparator term followed by two or more spaces and a digit -- fires in just 3 of 97 packets (9
+occurrences), and inspection of those shows ordinary column spacing rather than lost inequalities
+(`doc_127065`, `doc_129001`, `doc_41395`). So the signature neither confirms nor bounds the defect:
+the one confirmed instance was found by a human-equivalent reader noticing that two adjacent
+footnotes of the same table disagreed, which no corpus-wide regex reproduces. Recorded with an
+explicit **unknown denominator**; it must not be reported as "3 packets".
+
+The only sound remedy is upstream: fix the symbol mapping at PDF-text extraction time, where the
+glyph is still present, rather than trying to infer a missing character downstream. This raises the
+priority of the prepare-time repair already listed as the largest recoverable loss.
+
+### D36 — the checker's own normaliser makes range members unquotable
+
+Also from r00. `_norm` strips intra-word hyphens to survive line-break hyphenation (the D17 fix).
+A genuine en-dash range in the source -- `"108-114"`, `"9-11"`, `"173-176"` -- is therefore
+collapsed into a single token, with the consequence that **a quote containing a range can never be
+matched when the extractor needs it to name one of the range's own members**. The extractor worked
+around it by quoting different sentences where that mattered, and said so.
+
+This is a checker defect introduced by an earlier checker fix, which is the same pattern as D27. It
+is left unrepaired for the duration of the re-run: it is permissive in the wrong direction only in
+the sense of rejecting valid quotes, so it costs recall rather than admitting errors, and changing
+the quote matcher mid-run would alter what every remaining batch can record.
+
+### Independence disclosure affecting the re-run (not a defect)
+
+Extractor r00 disclosed voluntarily that a summary script it ran globbed `data/v9_rerun/out/*` and
+therefore exposed per-file episode and pair counts for other agents' submissions. It states its own
+three files were complete and validated before that ran and that it changed nothing on the basis of
+it.
+
+Taken at face value this does not contaminate r00's own submissions, which were already written.
+It is recorded because (a) the claim cannot be verified from the artifacts, and (b) it identifies a
+real hazard for the duplicate-agreement measurement specifically: the primary and duplicate
+submissions live in the same directory, so any extractor running a directory-wide summary can see
+the other reader's counts. For the representative-20 duplicates the `__a`/`__b` suffixes sit side
+by side in `data/v9_repr20/out/`, which is the same exposure. **For the representative-100 round the
+duplicate reader's output must be written to a separate directory that the primary reader cannot
+enumerate.** No agreement figure computed from co-located submissions can be called fully blind.
 
 ### D34 — the pair-selection disagreement may be a contract defect, not a reader defect
 
