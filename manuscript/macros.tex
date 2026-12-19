@@ -1,0 +1,27 @@
+% ---------------------------------------------------------------- notation
+% Conditional generation problem. Kept deliberately architecture-free.
+\newcommand{\mol}{x}                       % reference molecule
+\newcommand{\molp}{x'}                      % resulting analogue
+\newcommand{\goal}{g}                       % design objective
+\newcommand{\hyp}{h}                        % mechanistic hypothesis
+\newcommand{\strat}{s}                      % structural strategy
+\newcommand{\ctx}{c}                        % biological / experimental context
+\newcommand{\outcome}{\Delta y}             % measured consequence
+\newcommand{\reasoning}{r}                  % the tuple (g,h,s,c)
+
+\newcommand{\pgen}{p(\molp \mid \mol, \goal, \hyp, \strat, \ctx)}
+\newcommand{\pgenshort}{p(\molp \mid \mol, \reasoning)}
+
+% ---------------------------------------------------------------- housekeeping
+\newcommand{\dataset}{\textsc{MedChemReason}}   % provisional dataset name
+\newcommand{\contract}{extraction contract}
+
+% Provenance: every number in the prose should carry one of these, pointing at the
+% key in manuscript/tables/numbers.json that collect_numbers.py recomputed.
+\newcommand{\num}[1]{#1}                        % \num{2770} -- value as typeset
+\newcommand{\prov}[1]{}                         % \prov{v9_pairs} -- silent provenance key
+
+% Status markers, so provisional material cannot be mistaken for settled results.
+\newcommand{\provisional}[1]{\textcolor{amber}{#1}}
+\newcommand{\planned}[1]{\textit{(planned)}~#1}
+\newcommand{\todo}[1]{}                         % suppressed in the submission build

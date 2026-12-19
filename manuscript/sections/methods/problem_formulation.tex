@@ -1,0 +1,77 @@
+\subsection{Problem formulation}
+\label{sec:problem}
+
+A medicinal chemistry programme advances by repeated intervention: a chemist selects a
+reference compound, forms a view about what limits it, and makes a modification intended to
+address that limit. The record of such a programme, as published, therefore contains three
+logically distinct kinds of statement, which this work keeps separate throughout:
+
+\begin{enumerate}[nosep,leftmargin=*]
+  \item \textbf{what} modification was made -- a relation between two molecular structures;
+  \item \textbf{why} it was pursued -- the objective, hypothesis and strategy behind it;
+  \item \textbf{what followed} -- the measured consequence.
+\end{enumerate}
+
+Conflating these is the central hazard in learning from this literature. A paper that reports a
+potency improvement has not thereby stated an intention, and a retrospective explanation of a
+result is not evidence of a prospective design decision. The extraction protocol
+(Section~\ref{sec:extraction}) is organised around keeping (1), (2) and (3) distinguishable, and
+the validation protocol (Section~\ref{sec:validation}) around testing whether that separation
+holds.
+
+\paragraph{Conditional generation.}
+We formalise the learning problem as conditional generation of an analogue given a reference
+molecule and the reasoning that motivated the change:
+\begin{equation}
+  \pgen,
+  \label{eq:pgen}
+\end{equation}
+where $\mol$ is the reference molecule, $\molp$ the resulting analogue, $\goal$ the design
+objective, $\hyp$ the mechanistic hypothesis, $\strat$ the general structural strategy, and
+$\ctx$ the biological and experimental context, including constraints the programme was
+operating under. We write $\reasoning = (\goal,\hyp,\strat,\ctx)$ and abbreviate
+Eq.~\ref{eq:pgen} as $\pgenshort$.
+
+The experimental outcome is deliberately \emph{not} a conditioning variable. It is represented
+separately as
+\begin{equation}
+  \outcome = y(\molp) - y(\mol),
+  \label{eq:outcome}
+\end{equation}
+for an assay readout $y$ measured on both members of the pair under comparable conditions. Two
+consequences follow. First, a model trained on Eq.~\ref{eq:pgen} is asked to propose what a
+chemist would propose, not what succeeded; outcomes are available for evaluation and for
+outcome-aware objectives, but conditioning on them at training time would convert the task into
+retrodiction. Second, unsuccessful modifications are first-class training data: a design decision
+whose $\outcome$ went the wrong way is still a design decision, and the corpus retains such cases
+explicitly.
+
+\paragraph{A hierarchy, not a schema.}
+The components of $\reasoning$ stand in a rough entailment order -- an objective constrains which
+hypotheses are relevant, a hypothesis constrains which strategies address it, and a strategy
+constrains which concrete edits implement it. They are, however, \emph{independently missing}.
+The literature states objectives far more often than it states strategies
+(Section~\ref{sec:res:stats}), and many reported modifications carry no stated reasoning at all.
+We therefore treat $\reasoning$ as a partially observed tuple rather than a required schema: each
+component may be \texttt{null}, and the conditioning available for a given example is whatever
+the source actually asserted.
+
+This supports a family of tasks at different conditioning strength, which we distinguish by name
+because they have different difficulty and different scientific content:
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{goal-conditioned} design, $p(\molp \mid \mol, \goal)$;
+  \item \emph{hypothesis-conditioned} design, $p(\molp \mid \mol, \goal, \hyp)$;
+  \item \emph{strategy-conditioned} design, $p(\molp \mid \mol, \goal, \hyp, \strat)$;
+  \item \emph{instruction-conditioned} editing, in which $\strat$ already names the transformation
+        and the task reduces to executing it.
+\end{itemize}
+The last is substantially easier than the first three and is not, on its own, evidence that a
+model has learned design reasoning. Distinguishing them requires knowing which components were
+present in the source, which is why the conditioning fields are recorded per example rather than
+aggregated.
+
+\paragraph{What this formulation does not assume.}
+Eq.~\ref{eq:pgen} is a statement of the learning problem, not of an architecture. It does not
+presuppose autoregressive generation over a string representation, a graph decoder, or a
+retrieval component, and the dataset is constructed to be usable under any of these. We defer
+architectural commitments to Section~\ref{sec:model}.

@@ -1,0 +1,1590 @@
+# DATA_GENERATION_AUDIT.md
+
+**Living record of the CovalentFormer design-reasoning dataset: development, experiments,
+validation and production readiness.**
+
+Maintained continuously. Every significant experiment, finding, correction, methodological change
+or production decision is recorded here as part of the work that produced it.
+
+---
+
+> ## STANDING PRODUCTION CONSTRAINT
+>
+> **No external extraction is authorized until the full 100-paper internal pilot has been
+> completed, reviewed and explicitly approved.**
+>
+> The 3,000-paper and 10,000-paper stages are performed by **paid external extractors**, not by
+> Claude agents. Everything the contract, checker and task packets do not say explicitly is
+> unavailable to them. Agreement between Claude extractors is **not** evidence that human
+> extractors will agree.
+
+---
+
+## 0. Executive summary
+
+*Updated 2026-12-19 02:4x IST.*
+
+We are building a corpus of **author-supported medicinal-chemistry design decisions** extracted
+from primary literature, to train and evaluate models that propose molecular edits from stated
+objectives, mechanistic hypotheses and experimental context.
+
+The previous corpus (**v6cap3**, 14,117 rows, used for every shipped model to date) was audited
+this session and found to carry multiple interacting shortcuts. A rebuilt extraction protocol
+(**v9**) was designed, piloted on 10 papers with 2 independent extractors each, and 8 pipeline
+defects were found and fixed. A 100-paper internal pilot is now building.
+
+| Component | Status | Key number |
+|---|---|---|
+| Extraction yield | **promising** | 173 broad-tier eligible unique pairs / 10 papers; median 11, mean 21.6 |
+| Pair-discovery reproducibility | **moderate** | 60.8% pooled Jaccard, 75.6% F1, 138 shared of 227 union |
+| Direction reproducibility | **very encouraging** | 94.2% same direction; **0/111 reversals where both extractors assert a basis** |
+| Textual leakage | **encouraging** | 8.6% name an exact modification; 91.4% still need a design decision (per distinct rationale, n=58) |
+| Structure-conditioned leakage | **PENDING** | blocked on structure resolution |
+| Reasoning informativeness | **needs quantification** | raters report under-specification is the *larger* problem than leakage |
+| Molecular consistency | **PENDING** | no valid measurement exists; my automated proxy failed (§5.3) |
+| PDF / table integrity | **known defective** | 30% of papers lost the micro sign; image-only SAR tables |
+
+**Current gate:** 100-paper internal pilot (100 papers, 20 with duplicate extraction) must pass the
+approval criteria in §8 before external extraction is considered.
+
+**Next actions:** §10.
+
+---
+
+## 1. Research objective
+
+### 1.1 What we are building
+
+A dataset of medicinal-chemistry **design decisions**, each consisting of:
+
+- a **starting molecule** (the design parent) and its experimental context,
+- a hierarchy of stated reasoning — **objective → hypothesis → strategy → constraints**,
+- the **molecular pair(s)** that implement the decision,
+- the **outcome**, including failures.
+
+### 1.2 The four learning tasks
+
+These are *different tasks* and must not be conflated. The distinction drove the entire audit.
+
+| Task | Model input | What it tests |
+|---|---|---|
+| **Goal-conditioned design** | parent + objective | translate a property goal into a structural change |
+| **Hypothesis-conditioned design** | parent + objective + mechanistic hypothesis | translate mechanistic understanding into a design |
+| **Strategy-conditioned design** | parent + objective + hypothesis + structural strategy | implement a stated general strategy |
+| **Instruction-conditioned editing** | parent + explicit edit | follow a specified transformation (positive control) |
+
+The intended contribution is a model that performs the **second**. The central risk, and the
+subject of most of this document, is that a corpus which looks like task 2 is actually task 4.
+
+### 1.3 The guiding principle
+
+> Preserve the authors' chemical reasoning while withholding the specific implementation.
+
+Information that **narrows the solution space through reasoning** is the scientific content and
+must be kept. Information that **specifies the solution** is leakage. The distinction, not the
+quantity of information, is what matters:
+
+| Rationale | Class | Value |
+|---|---|---|
+| "Improve metabolic stability" | property objective | high |
+| "Prevent oxidation at the aromatic ring" | mechanistic hypothesis | very high |
+| "Reduce electron density at the aromatic ring" | physicochemical strategy | very high |
+| "Introduce an electron-withdrawing substituent" | structural strategy | high |
+| "Introduce fluorine at the para position" | implementation | leakage for tasks 1–3 |
+
+**Optimise for information retained per example, not for information disclosed being minimal.**
+
+---
+
+## 2. Historical extraction versions
+
+| Version | Target | Contract asked for | Corpus | Outcome |
+|---|---|---|---|---|
+| **v6** | pairs hunted from papers by labellers | design intent | 36,187 episodes / 85,926 pair_changes / 3,277 papers | base for v6cap3 |
+| **v6cap3** | v6 + `--max-per-prompt-reason 3` | — | **14,117 rows**, 1,001 papers | **best shipped model to date**; audited and found shortcut-laden |
+| **v7** | pre-resolved pairs | design reasoning | 59 papers / 707 pairs | literature reasons about **series** (77.4%), not pairs (11.0%) |
+| **v8** | pre-resolved pairs | change description | 34,111 pairs / 3,315 papers | easier task; **not our task** — change description, not design intent |
+| **v9** | decisions first, pairs second | reasoning hierarchy + evidence | pilot: 10 papers | **current**; see §7 |
+
+### 2.1 Why v6 → v9
+
+v6cap3's measured defects (all §5):
+
+- **47%** of sampled rationales are product-revealing (text-only protocol, see §5.2 caveat).
+- Intent–pair linkage is **37% pair-level**, 63% series-or-weaker.
+- **19.1% of episodes carry 64.0% of all pairs** (max 129 pairs on one episode).
+- The corpus carries **no episode id**, so episode-balanced sampling is impossible on it.
+- `inv_k` reason weighting groups by **raw rationale string**, not episode — record as
+  *rationale-balanced*, never *episode-balanced*.
+
+### 2.2 Naming convention
+
+Corpora should be named `<data>_<arm>_cap<N>_w<words>` so the capping is visible in the name.
+`cap3` = `--max-per-prompt-reason 3`, applied by the corpus builder
+(`build_v6_triplets.py:41-44`), **not** by `cap_rationale_multiplicity.py`. It cut 30,356 → 19,654
+resolved pairs.
+
+---
+
+## 3. Experiment index
+
+| ID | Date | Experiment | Verdict |
+|---|---|---|---|
+| E01 | 2026-12-18 | v6 reason-spray / fan-out concentration | measured |
+| E02 | 2026-12-18 | v6 per-pair evidence vs fan-out | **negative** — cap cannot separate spray |
+| E03 | 2026-12-18 | `inv_k` weighting audit | defect found |
+| E04 | 2026-12-18 | Natural goal-sensitivity controls in v6 | controls exist |
+| E05 | 2026-12-18 | Blind 2-stage hierarchy audit, 50 episodes × 2 raters | measured |
+| E06 | 2026-12-18 | Hypothesis-marker test | **refuted** prior claim |
+| E07 | 2026-12-18 | Semantic diversity panel, 400 items × 4 raters | measured |
+| E08 | 2026-12-18 | Leak symmetry / goal-swap viability | **goal-conditioned arm = 0 cells** |
+| E09 | 2026-12-18 | Verb-register test | **withdrawn as viability evidence** |
+| E10 | 2026-12-19 | Corpus-wide structural audit | clean |
+| E11 | 2026-12-19 | Edit magnitude (MCS) | **corrected E11a** |
+| E12 | 2026-12-19 | Rationale/product consistency by element claim | **RETRACTED** |
+| E13 | 2026-12-19 | Paper-type pre-filter screen | untested |
+| E14 | 2026-12-19 | **v9 10-paper pilot, 2 extractors each** | 20/20 clean |
+| E15 | 2026-12-19 | Inter-extractor agreement | **corrected E15a** |
+| E16 | 2026-12-19 | Direction reversal cross-tab | clean separation |
+| E17 | 2026-12-19 | Blinded **text-only** specificity audit, 160 ratings | encouraging |
+| E18 | 2026-12-19 | Effective dataset size | measured |
+| E19 | *building* | **100-paper internal pilot** | pending |
+
+---
+
+## 4. Experiments: v6 corpus audit
+
+### E01 — Reason-spray and fan-out concentration
+**Date** 2026-12-18 · **Motivation** ensure we are not extracting one reason and spraying it over
+many unrelated pairs · **Method** group `pair_changes` by episode over the full v6 corpus ·
+**Sample** 36,187 episodes / 85,926 pair_changes / 3,277 papers.
+
+**Results**
+
+| | value |
+|---|---|
+| pair_changes carrying a `change_quote` naming one of their own labels | **94.9%** |
+| median pairs per episode | 1 |
+| mean | 2.37 |
+| max | **129** |
+| episodes carrying 64.0% of all pairs | **19.1%** |
+
+**Interpretation** Per-pair evidence was *not* the leak. The leak is **concentration**.
+**Decision** Do not cap; record linkage per pair instead (→ E02).
+
+### E02 — Does per-pair evidence degrade with fan-out?
+**Hypothesis** high-fan-out episodes have weaker per-pair evidence, so a cap separates spray from
+genuine one-to-many exploration.
+
+| pairs in episode | per-pair evidence rate | regex-detectable rule-1 leakage |
+|---|---|---|
+| 1 | 93.2% | 5.4% |
+| 2–3 | 96.1% | — |
+| 4–8 | 96.6% | — |
+| 9–20 | 96.3% | — |
+| 21+ | 90.8% | **0.0%** |
+
+**Result — NEGATIVE.** Evidence is flat across fan-out, and detectable leakage *falls*. A cap
+cannot do the job it was introduced for.
+**Limitation** the regex flags only **3.8%** of 5,848 distinct rationales, so it is a weak detector
+(this became important in E07 — see the 65%-vs-3.8% discrepancy).
+**Decision** **Cap removed.** Replaced by `intent_pair_link` recorded per pair.
+
+### E03 — `inv_k` weighting audit
+`mult = Counter(r.get('sentence') ...)` at `train_sft.py:823`; `k = multiplicity.get(r.get('sentence'), 1)`
+at line 274.
+
+| | value |
+|---|---|
+| distinct rationale strings | 5,848 |
+| strings spanning multiple papers | **0** |
+| punctuation-only splits | 0 |
+| mean k | **2.41** (code help text claims 7.73) |
+| corpus fields | `analogue_smiles, doc_id, input_smiles, intent_class, pair, sentence, split` |
+
+**Defect** grouping is by **raw rationale string**, not episode; the corpus carries **no episode
+id**, so episode-balanced sampling is *impossible* on v6.
+**Decision** `episode_id` became a required v9 field. All v6 weighting is **rationale-balanced**.
+
+### E04 — Natural goal-sensitivity controls
+| | value |
+|---|---|
+| distinct parents | 6,438 |
+| parents with ≥2 distinct rationales | **1,762 (27.4%)**, covering 57.1% of rows |
+| max goals on one parent | 18 |
+| (parent, goal) cells with ≥2 products | 2,711 of 9,695 |
+| max products in one cell | **44** |
+| cells spanning papers | **0** |
+| cells with ≥10 products | 14 |
+| rationale strings distinct | 41.4%; top-10 strings = 2.7% of rows |
+| bare "improve \<endpoint\>" rationales | **0.0%** (literal phrasing only — weak test) |
+
+**The 44-product cell, reconciled:** one paper (doc 14781), one rationale — *"systematically vary
+small substituents at every available position…"* — a **substituent scan**, not a design
+hypothesis.
+
+### E05 — Blind two-stage hierarchy audit
+**Protocol** [`AUDIT_PROTOCOL.md`](AUDIT_PROTOCOL.md) · **Builder**
+[`build_audit_packets.py`](build_audit_packets.py) · **Scorer** [`score_audit.py`](score_audit.py) ·
+**Data** `data/v9_audit/`
+
+**Sampling** 50 episodes, 10 per fan-out stratum `[1, 2–3, 4–8, 9–20, 21+]`, 2 independent raters
+each = **100 ratings**. Stage A identifies an episode **only by its compound pairs**; linkage pairs
+drawn uniformly at random. Corpus reweighting via `SAMPLING.json`.
+
+**Level availability**
+
+| level | corpus-weighted | unweighted |
+|---|---|---|
+| objective | 98% | 99% |
+| **hypothesis** | **51%** | 52% |
+| strategy | 86% (distinct 78%) | 91% |
+| constraints | 64% | — |
+| all three | — | 52% |
+| objective + strategy only | — | 39% |
+| objective only | — | 8% |
+
+**Inter-rater κ** hypothesis **0.84**, strategy **0.88**, constraints 0.59, objective 98% exact
+with κ = 0.00 (degenerate at ceiling).
+
+**Linkage by fan-out** (explicit + paragraph): 55% → 66% → 41% → 27% → **22%**.
+Overall **37% pair-level / 63% series-or-weaker**; `unsupported` 1%, `inferred` 0%.
+**n = 157 unique pairs clustered in 50 episodes** (not 312 — see C04).
+
+**`intent_class`** 71 author_stated_intent / 18 author_interpretation / 11 unclear.
+
+**Limitation** Stage B leakage ratings are **contaminated**: the same agent did Stage A and Stage B
+and therefore knew the products when judging leakage (see C05).
+
+### E06 — Hypothesis-marker test
+**Hypothesis under test** hypotheses exist only where authors explicitly label them.
+
+| | value |
+|---|---|
+| filled hypothesis quotes containing an explicit marker | **21%** |
+| **null**-hypothesis papers containing a marker anyway | **35%** |
+
+**Result — REFUTES the premise.** Absence of a marker does not explain absence of a hypothesis.
+
+### E07 — Semantic diversity panel
+**Builder** [`build_goalswap_bench.py`](build_goalswap_bench.py) · **Data** `data/v9_semantic/`
+**Sample** 400 disjoint items / **800 slots** / 4 raters.
+
+| measure | value |
+|---|---|
+| `structurally_informative` | 52.4% |
+| `product_revealing` | 47.0% |
+| **`goal_only`** | **5 slots = 0.6%** |
+
+per-rater product-revealing 46/47/41/54%; per-rater goal_only 1/1/1/2.
+
+**Semantic relations**
+
+| relation | n | % |
+|---|---|---|
+| different objectives | 183 | 45.8% |
+| **same objective, different hypotheses** | **126** | **31.5%** |
+| different objectives, same modification type | 69 | 17.3% |
+| paraphrase | 15 | 3.8% |
+| conflicting | 7 | 1.8% |
+
+**The 31.5% is the most scientifically valuable finding in the v6 audit**: it permits an experiment
+holding molecule, context and objective fixed while varying only the mechanistic hypothesis —
+`P(x'|x,g,h₁)` vs `P(x'|x,g,h₂)` — which a property-conditioned model cannot distinguish.
+*Not yet established:* that those hypotheses are independently supported, genuinely different, and
+predictive without revealing.
+
+**Limitation (important)** Raters saw **both products**, so this is *"can the sentence distinguish
+two candidates"*, not *"how constrained is the design space"*. The 0.6% is **withdrawn** as an
+estimate of goal-only prevalence (C03). Selection bias also applies: the 400 slots come from
+multi-rationale parents, not a random sample of v6.
+
+### E08 — Leak symmetry and goal-swap viability
+**3×3 contingency of arm classifications (n = 400 items)**
+
+| ↓leak_1 / leak_2→ | goal_only | structurally_informative | product_revealing |
+|---|---|---|---|
+| goal_only | 0 | 2 | 0 |
+| structurally_informative | 2 | **124** | 81 |
+| product_revealing | 1 | 86 | **104** |
+
+Reconciles the 376 product-revealing slots: 104×2 + 168 = 376. The 4-slot gap in the earlier
+reading is `goal_only`-vs-`structurally_informative` asymmetry, not PR-vs-SI.
+
+| symmetry class | n | % |
+|---|---|---|
+| **asymmetric** | 172 | **43%** |
+| matched structurally informative | 124 | 31% |
+| matched product-revealing | 104 | 26% |
+
+**Why the paired Δ metric fails.** `Δ = s(x,g₁,x₁′)+s(x,g₂,x₂′)−s(x,g₁,x₂′)−s(x,g₂,x₁′)` cancels
+additive product preferences but **not goal-specificity asymmetry**: if g₁ names the group present
+in x₁′ and g₂ names nothing, Δ goes positive by transcription alone. 43% of cells have that shape.
+Leak-matching must be an **inclusion criterion**, not a stratification.
+
+**Task decomposition (projection from the sample, not a built benchmark)**
+
+| task | usable cells |
+|---|---|
+| goal-conditioned design | **0** |
+| strategy-conditioned design | ~1,951 |
+| instruction-conditioned editing | ~1,637 |
+
+**Decision** Full goal-swap GPU run **deferred** until after the v9 pilot, so the clean
+goal-conditioned arm and the strategy arm can be measured on the same parents. 6,295 quadruples
+preserved at `data/v9_goalswap/quadruples.jsonl` (1,677 parents, 707 papers, 199 same-endpoint
+cells; dropped 94 near-duplicate-goal and 92 no-unique-product).
+
+**Also found** the 625 chemist-panel-rated rationales have **zero** overlap with v6cap3's 5,848 —
+the designbench was built from papers deliberately untouched by v6cap3, so old labels cannot
+stratify this benchmark.
+
+### E09 — Verb-register test *(withdrawn as viability evidence)*
+Every objective appears in both open and structurally-explicit registers (activity 11%/33%,
+potency 14%/28%, affinity 12%/29%, selectivity 15%/36%, solubility 32%/11%, stability 33%/24%;
+overall neither 44%, open 34%, leaky 15%, both 7%).
+
+**Originally reported as** "leakage is a property of the elicited sentence, not of the chemistry,
+so v9 is viable."
+**Withdrawn.** Finding both registers *across papers* does not establish that a *given* leaky
+rationale can be rewritten faithfully. The correct experiment is same-example rewrite feasibility
+(§9.4). Not re-run.
+
+---
+
+## 5. Experiments: molecular and structural integrity
+
+### E10 — Corpus-wide structural audit
+**Data** `data/v8/leak_v6cap3.jsonl`, **n = 14,117 parseable pairs** (0 unparseable).
+
+| transformation | n | % |
+|---|---|---|
+| identical including stereo | 0 | 0.00% |
+| multi-fragment (salt / mixture) | 0 | 0.00% |
+| racemate → enantiomer (stereo gained) | 88 | 0.62% |
+| enantiomer → racemate (stereo lost) | 8 | 0.06% |
+| stereo swapped (epimer / anomer) | 260 | 1.84% |
+| **duplicate inverse pairs (A→B and B→A both present)** | **103** | **0.73%** |
+
+**Interpretation** The corpus is clean on representation artifacts. Stereochemical transformations
+total **2.52%** and are *candidates for contextual validation, not automatic discards* — a
+deliberate stereochemical probe is legitimate design. The 103 inverse pairs are genuine direction
+ambiguity.
+**Status** `relationship_type` added to the v9 schema to separate `design_analogue`,
+`sar_comparison`, `synthetic_relationship`, `isolation_or_resolution`, `representation_variant`.
+
+### E11a — Edit magnitude *(corrects E11)*
+**Method** MCS via `rdFMCS.FindMCS(ringMatchesRingOnly=True, timeout=5)`, n = 779 sampled
+(21 MCS failures).
+
+| metric | median | mean | p90 |
+|---|---|---|---|
+| **changed atoms** (outside MCS, both sides) | **3** | 5.5 | **15** |
+| net heavy-atom change *(the wrong metric)* | 1 | 1.9 | — |
+
+| changed atoms | share |
+|---|---|
+| 0 | 4.9% |
+| 1–2 | 44.0% |
+| 3–5 | 21.7% |
+| 6–10 | 13.6% |
+| **>10** | **15.8%** |
+
+MCS coverage of the larger molecule: median 0.93, **p10 0.70**. Edit regions: median 1, >1 region
+in only 9%.
+
+**See C02** for the correction. The corpus is a **mixture** of local optimisation and substantial
+restructuring. ~16% of rows would be mishandled by a framework assuming single-site matched-pair
+edits, and that fraction was invisible under net-size change.
+
+### E12 — Rationale/product consistency *(RETRACTED — see C06)*
+**Method attempted** for rationales naming exactly one of {F, Cl, Br, I, N, O, S}, require the
+product to *gain* that element. 1,821 rows had an unambiguous single-element claim.
+
+**Reported** 61.2% mismatch.
+**RETRACTED.** The detector assumed *"mentions element X" ⇒ "product gains X"*, false for:
+
+| reason the flag fired | n | % of 1,114 |
+|---|---|---|
+| unexplained (candidate real mismatch) | 621 | 56% |
+| **probe/removal phrasing** (element is in the *parent*) | 300 | 27% |
+| element genuinely removed (direction, not mismatch) | 105 | 9% |
+| **enumerated alternatives** (this pair took a different option) | 88 | 8% |
+
+Example false positives: *"Investigate the importance of the central pyridine nitrogen using phenyl
+and N-oxide analogues"*; *"Compare oxo, chloro, and amino functions at the 6-position."*
+
+The downstream inference ("57% have another molecule in the same paper satisfying the claim →
+wrong-product assignment") was computed over the contaminated flag set and **also falls**.
+
+**Status** **Molecular consistency remains unmeasured.** Chemist raters independently reported
+3–6% contradictory rows (the "replace C7 carbon with nitrogen" / C7-fluoro case appears in two
+raters' lists). The 621 unexplained rows are **4.4%** of the corpus, which brackets that range by a
+route not trustworthy enough to count as corroboration.
+**Required** an `edit_consistency` validator receiving **both structures plus source evidence** and
+applying chemical judgement:
+`"edit_consistency": "consistent | partially_consistent | contradictory | unverifiable"`.
+
+### E13 — Paper-type pre-filter
+**Screen** synthesis-section presence, over 3,279 papers with body text.
+
+| class | n | % |
+|---|---|---|
+| has synthesis | 2,637 | 80.4% |
+| no synthesis section detected | 391 | 11.9% |
+| QSAR / ML / screening, no synthesis | 173 | 5.3% |
+| review, no synthesis | 42 | 1.3% |
+| compounds from literature, no synthesis | 36 | 1.1% |
+| **cannot or likely cannot contain a design decision** | **642** | **19.6%** |
+
+On the 4 papers then drawn it separated perfectly (flagged all 3 zero-yield, passed the one that
+gave 11 pairs) — **but the test set was skewed by my own selection (C07), so 19.6% is untested, not
+validated.** A later paper-type classifier using first-person markers was **abandoned** (C08).
+
+---
+
+## 6. Experiments: the v9 pilot
+
+### E14 — 10-paper independent pilot
+**Date** 2026-12-19 · **Contract** [`CONTRACT.md`](CONTRACT.md) · **Checker**
+[`check_my_submission.py`](check_my_submission.py) · **Tasks** `data/v9_extraction/tasks/` ·
+**Submissions** `data/v9_pilot/out/` (20 files)
+
+**Design** 10 papers × **2 independent extractors** (`pNa`, `pNb`), no predefined pairs, parents,
+directions or episodes. Extractors read the contract and the task only, were told not to read each
+other's output, and self-validated with the checker.
+
+**Paper selection — biased, see C07.** I preferred table-rich papers; QSAR papers are table-rich
+because they carry large descriptor tables. Of 10 papers, **3 are reviews** (doc_116195,
+doc_120426, doc_97714) and **3 are QSAR/CoMFA re-analyses** (doc_55596, doc_46926, doc_13199).
+
+**Per-paper results (deduplicated on normalised `(before, after)` within paper)**
+
+| paper | raters | episodes | unique pairs | broad-eligible | direction ok |
+|---|---|---|---|---|---|
+| doc_12131 | 2 | 8 | 62 | **57** | 44 |
+| doc_114222 | 2 | 10 | 49 | **48** | 48 |
+| doc_113329 | 2 | 11 | 53 | **46** | 45 |
+| doc_116195 | 2 | 13 | 21 | 17 | 6 |
+| doc_120426 | 2 | 3 | 5 | 5 | 1 |
+| doc_123015 | 2 | — | — | — | — |
+| doc_97714 | 2 | — | — | — | — |
+| doc_13199 | 2 | 4 | 6 | **0** | 0 |
+| doc_46926 | 2 | 3 | 0 | 0 | 0 |
+| doc_55596 | 2 | 0 | 0 | 0 | 0 |
+
+**Eligibility tiers**
+
+| tier | definition | pairs |
+|---|---|---|
+| **strict** | `parent_basis ∈ {explicit_reference, stated_series_parent}` ∧ `direction_basis = explicit_design_progression` ∧ `intent_pair_link = explicit` | **31** |
+| **broad** | + `sar_comparator`, + `contextual_progression`/`undirected_comparison`, + `paragraph_context`/`series_context`/`inferred` | **173** unique |
+
+mean **21.6**, median **11.0** eligible pairs per paper.
+**Concentration: 3 papers contribute 151 of 173 (87.3%).** Three papers yield **zero**, so the
+distribution is bimodal — a pre-filter governs yield more than extraction depth does.
+
+**Field distributions (233 raw pairs before dedup)**
+
+| field | distribution |
+|---|---|
+| `parent_basis` | stated_series_parent 83 · sar_comparator 72 · explicit_reference 52 · unknown 23 · **structural_inference 3** |
+| `direction_basis` | contextual_progression 120 · explicit_design_progression 49 · undirected_comparison 44 · unknown 20 |
+| `intent_pair_link` | series_context 100 · **explicit 87** · paragraph_context 31 · inferred 10 · unsupported 5 |
+
+Only **3 of 233** pairs rest on `structural_inference`, the category the contract forbids.
+
+**The decisive qualitative result.** On doc_13199 both extractors independently identified the
+paper's only genuine design decision (the paracyclophane P1′/P3′ linkage) and **both returned it
+with zero pairs**, for the same reason: no parent is named, the compounds are compared only to
+"the members of the training set" collectively, and the one compound in every figure is the
+docking template. Both also independently checked the activities and found the authors' own
+P2-bulk guideline **fails on 3 of 4 pairs**. On doc_55596 and doc_46926 both returned **0
+episodes** — correctly, these papers synthesise nothing.
+
+**That is the contract working: honest nulls instead of invented intent.**
+
+**Critical limitation.** All 20 submissions were produced against a checker that changed underneath
+them — **8 defects were fixed while the extractors were running** (§6.2). The pilot did its job
+(finding those defects) but its yield and agreement figures measure a moving target. **A frozen
+re-run is required** for a clean baseline.
+
+### E14.1 — The defects were anti-correlated with pair quality
+
+**16 episodes across the 10 papers are pairless because of a checker or label defect**, and they
+are disproportionately the *best-evidenced* decisions. From the extractors' own notes:
+
+- doc_113329: *"The three pairs the paper explicitly ties to this programme objective all have
+  WM-8014 as the parent"* — 3→55, 3→80, 3→133, the headline decision, blocked by label `3; WM-8014`.
+- doc_116195: *"This is one of only two explicit 'motivated the design' statements in the paper"*.
+- doc_123015: *"A clean objective and hypothesis with a pair I cannot record, and the reason is the
+  label"* — `3R,4S-102b`.
+- doc_123015 ep0/ep15: parents are marketed drugs the review numbers 1, 108, 109, absent from
+  `compound_labels`.
+
+**Mechanism** the strongest pairs are tied to *named lead compounds*, and named leads carry house
+codes (`WM-8014`, `CTX-0124143`, `CIP-36`) or stereodescriptors — exactly the strings the
+range/plural regex rejected. **Both yield and quality figures are biased downward, hardest against
+the records we most want.**
+
+### E15a — Inter-extractor agreement *(corrects E15, see C09)*
+
+**Method** canonicalise each pair to an **unordered** `frozenset` of normalised labels, then
+intersect and union consistently.
+
+| paper | A | B | shared | union | Jaccard |
+|---|---|---|---|---|---|
+| doc_114222 | 46 | 46 | 43 | 49 | **0.878** |
+| doc_120426 | 7 | 6 | 6 | 7 | 0.857 |
+| doc_116195 | 16 | 11 | 11 | 16 | 0.688 |
+| doc_12131 | 43 | 53 | 37 | 59 | 0.627 |
+| doc_13199 | 5 | 4 | 3 | 6 | 0.500 |
+| doc_113329 | 30 | 53 | 26 | 57 | 0.456 |
+| doc_97714 | 4 | 6 | 3 | 7 | 0.429 |
+| doc_123015 | 17 | 18 | 9 | 26 | 0.346 |
+| doc_46926 | 0 | 0 | — | — | *exact agreement on zero* |
+| doc_55596 | 0 | 0 | — | — | *exact agreement on zero* |
+
+| metric | value |
+|---|---|
+| A pairs / B pairs | 168 / 197 |
+| shared | **138** |
+| union | **227** |
+| **pooled Jaccard** | **60.8%** |
+| mean per-paper Jaccard (non-empty, n=8) | **59.8%** |
+| **pair-level F1** | **75.6%** |
+| non-shared | 89 |
+
+**Nesting vs divergence** 2 of 8 paired papers nest (doc_116195: p1b's 11 pairs are a *complete
+subset* of p1a's 16; doc_120426 likewise) — depth, not conflict. The other **6 genuinely diverge**.
+
+**Decision** Exhaustive-extraction instruction **rejected** (C10). Precision over recall: with 138
+pairs in the intersection alone (13.8/paper) there is no yield pressure forcing the trade, and an
+exhaustiveness instruction reintroduces rationale propagation.
+
+**Not yet measured** semantic agreement on the 138 shared pairs (objective, hypothesis, direction
+basis, linkage, decision type, values) and **episode-level agreement independent of pair
+selection**. Two extractors may identify the same decision and pick different series
+representatives — far less concerning than contradictory reasoning on the same modification.
+A validated sample of the 89 non-shared pairs is also outstanding.
+
+### E16 — Direction reversal cross-tab
+
+| | value |
+|---|---|
+| shared pairs (direction-agnostic) | 138 |
+| same direction | **130 (94.2%)** |
+| reversed | **8 (5.8%)** |
+
+**Cross-tabulated against `direction_basis` strength**
+
+| | both extractors assert a direction | at least one weak/unknown |
+|---|---|---|
+| same | **111** | 19 |
+| **reversed** | **0** | **8** |
+
+**0/111 (0.0%)** reversals where both assert `explicit_design_progression` or
+`contextual_progression`; **8/27 (29.6%)** where at least one is weak.
+
+**Interpretation** Contradictory supervision is **fully predicted by the metadata**. A downstream
+filter on `direction_basis` removes it with no manual adjudication. The 5.8% is a property of the
+broad tier, not of the extraction. The 8 reversals cluster in three episodes already labelled
+`undirected_comparison`.
+
+### E17 — Blinded **text-only** specificity audit
+
+**Framing (per reviewer):** this is a **text-only specificity audit**, *not* the molecule-conditioned
+leakage assessment. Raters received the parent **label** (e.g. "compound 17"), which carries
+essentially no chemical information; they judged the specificity of the *text*. Reasoning levels
+were also shown **simultaneously**, which can bias assessment of the objective alone.
+
+**Design** 160 items / 4 raters × 40, built by stratified shuffle from 292 eligible episode-pairs.
+Raters received `objective`, `hypothesis`, `strategy`, `constraints`, `parent_label` — **no
+product, no paper, no document id** — and were instructed not to read the pilot outputs.
+**Data** `data/v9_leak/`
+
+| measure | all 160 ratings | **per distinct rationale (n=58)** |
+|---|---|---|
+| names an exact modification | 6.9% | **8.6%** |
+| leaks at no level | 84.4% | **79.3%** |
+| many plausible solutions | 71.2% | 60.3% |
+| **one** plausible solution | 3.8% | **6.9%** |
+| requires a real design decision | 92.5% | **91.4%** |
+| site pinned exactly | 47.5% | **51.7%** |
+| **group pinned exactly** | 5.0% | **8.6%** |
+
+**Denominator correction** 160 ratings rest on only **58 distinct rationale texts** (2.8 ratings
+per text). Three raters flagged this independently (one 9-item cluster, two 5-item clusters, one
+6-item cluster of the same "4e ring scan" text). *Always report the per-rationale denominator.*
+
+**Where leakage lives, when it does:** strategy 10 · hypothesis 9 · objective 4 · constraints 2.
+Strategy is where a writer slips from *why* into *do this*.
+
+**Finding: the characteristic shape is site-specific, group-open** — the text says *where* (51.7%)
+and almost never *what* (8.6%). All four raters described this independently. That is narrowing,
+not leakage.
+
+**Finding: leak by reference — a mode no automated check can catch.** Two raters isolated it:
+*"carry over the substitution at the same ring position that already raised activity"*;
+*"combine the two substitution patterns that each helped on their own."* These contain **no
+chemical noun**, so they score as fully non-specific, yet a reader holding the earlier series
+transcribes rather than designs. Rater-4: *"invisible to any metric that looks for chemical nouns."*
+4 items across 2 raters. **Every regex leak detector we have or could build is blind to this by
+construction.**
+→ **Decision:** contract rule **3b** added (§7.3).
+
+**Finding: under-specification is the larger problem than leakage.** Rater-2: *"roughly 6–8 of 40
+sit at the vague end versus 3 clear leaks."* Worst cases: positions referenced but never
+reproduced; hypotheses saying only *"changing the substitution alters the kinetics of the
+ligand–receptor interaction"* — which states that an experiment happened, not a direction. This is
+the over-correction risk, now measured.
+
+**Do not compare 8.6% against v6's 47%** (C11): different protocols, different populations. The
+comparison requires both corpora through the same blinded, structure-conditioned assessment on
+matched examples.
+
+### E18 — Effective dataset size
+*(10-paper pilot, both extractors pooled)*
+
+| unit | count |
+|---|---|
+| unique papers | 10 |
+| unique design episodes | 153 |
+| **unique reasoning statements** | **130** |
+| unique parent–reasoning combinations | 174 |
+| unique molecular pairs | 227 |
+| raw rows (pairs × raters) | 367 |
+
+**2.8 rows per unique reasoning statement.** Rationales are **episode-level** while pairs are many,
+so an episode with nine pairs repeats one rationale nine times. Episode-balanced sampling must key
+on the **130 reasoning statements**, not the 367 rows. v6's `inv_k` balanced *strings*; keying on
+rows would repeat that error.
+
+**Always report all six denominators.**
+
+---
+
+## 7. Current extraction methodology (frozen)
+
+### 7.1 Schema
+
+Frozen as of 2026-12-19. **No further expansion** without a material data-integrity finding.
+
+```
+episode:
+  episode_id
+  objective   { text, quote }        nullable
+  hypothesis  { text, quote }        nullable
+  strategy    { text, quote }        nullable
+  constraints [{ text, quote }]
+  distinct_from_above
+  intent_class      author_stated_intent | author_interpretation | unclear
+  decision_type     property_optimization | mechanistic_probe | exploratory_sar |
+                    synthetic_feasibility | other | unclear
+  relationship_type design_analogue | sar_comparison | synthetic_relationship |
+                    isolation_or_resolution | representation_variant | unclear
+  hypothesis_role   design_motivation | prior_knowledge_applied | post_hoc_explanation |
+                    background_only | unclear
+  parent_basis      explicit_reference | stated_series_parent | sar_comparator |
+                    structural_inference | unknown
+  direction_basis   explicit_design_progression | contextual_progression |
+                    undirected_comparison | unknown
+  synthesis_status  synthesized | proposed | unclear
+  pair_changes[]:
+    before, after, change_quote, figure_scope
+    pair_source      prose | table        (+ table_ref required when table)
+    pair_evidence    prose_names_pair | table_row | series_member
+    intent_pair_link explicit | paragraph_context | series_context | inferred | unsupported
+                     (+ intent_pair_link_quote for explicit/paragraph)
+    before_inferred, assignment_by_order
+    outcomes[]:      endpoint, value_before, value_after, fold_change, unit_suspect,
+                     observed_direction, desired_direction, objective_met, objective_met_basis
+  no_change_reason   required when pair_changes is empty
+```
+
+### 7.2 The leading instruction
+
+> Never infer a design objective from the structural difference between two compounds, or from
+> their measured outcomes. If the authors describe what they made, or what happened, without
+> stating why they pursued it, leave the design objective `null`. Do not convert a retrospective
+> explanation into an intention.
+
+### 7.3 Key conventions
+
+- **Rule 3b (reference leakage, from E17):** every reasoning statement must be independently
+  interpretable given the starting molecule and supplied context. References to previous
+  modifications, compound numbers or substitution patterns require their scientific rationale to be
+  stated, or the level is `null`.
+- **Rule 10b (decisions first):** find the decisions the authors state, *then* which compounds
+  implement each, *then* parent and direction. Never start from pairs of similar molecules.
+  Decisions with no parent, no hypothesis, or no pair are all valid records.
+- **`parent_basis` / `direction_basis` prohibition:** compound numbering, table order and structural
+  similarity are **never** evidence of direction. Distinguish the **design parent** from the
+  **synthetic precursor**.
+- **`observed_direction` is the direction of the NUMBER** (IC50 100→20 nM = `decrease`).
+  `desired_direction` comes only from the authors' stated goal — raising an off-target IC50 is a
+  success. Fold-change-only reports keep `fold_change` and null the values.
+- **`unit_suspect`:** where a paper shows no micro sign yet quotes mM, record as printed, flag, and
+  never convert. Direction and fold-change survive; absolute values do not — *and only if both
+  measurements share the corruption*.
+- **Rule 8 scope:** outcome language is banned from the **model input** (objective / hypothesis /
+  strategy). `change_quote` is provenance, so outcome language there is a **warning**, not an error.
+
+### 7.4 Eligibility tiers (downstream filter, not an extraction change)
+
+The schema records *what the evidence is* separately from *whether we accept it*, so tiering is a
+pure downstream filter and needs no re-extraction.
+
+| category | treatment |
+|---|---|
+| too vague to guide | downweight or exclude |
+| **informative, solution-open** | **primary training data** |
+| constrained but requiring chemical reasoning | strategy-conditioned training |
+| deterministic or product-revealing | instruction-following only |
+
+**Key metric going forward: % of informative, non-deterministic examples** — not leakage alone.
+
+Strict tier → evaluation. Broad tier + confidence weights → training.
+Strict on three things only: (1) rationale grounded in the paper, (2) pair correct and consistent
+with the rationale, (3) input does not give away the product for the goal-conditioned task.
+
+### 7.5 Validation architecture — information visibility
+
+**Different validation tasks require different information.** This is the generalisation of most
+errors in §C.
+
+| stage | paper | parent | product | extracted reasoning |
+|---|:-:|:-:|:-:|:-:|
+| decision discovery | ✓ | no predefined parent | no predefined product | — |
+| evidence verification | ✓ | ✓ | ✓ | ✓ |
+| molecular consistency | ✓ | ✓ | ✓ | ✓ |
+| **leakage validation** | — | **✓ (structure)** | **—** | ✓ |
+| semantic relationship | — | ✓ | — | both rationales |
+| goal-swap evaluation | — | ✓ | both candidates | both rationales |
+
+| validator input | question actually answered |
+|---|---|
+| rationale alone | does the sentence describe a modification? |
+| parent + rationale | how strongly does it constrain the design space? |
+| parent + rationale + two products | can it distinguish two candidates? |
+| parent + rationale + paper | does it reveal a known historical decision? |
+
+---
+
+## 8. Production-readiness gates
+
+### 8.1 Remaining 10-paper validations
+
+| priority | validation | status |
+|---|---|---|
+| 1 | Blinded **structure-conditioned** leakage, levels revealed progressively | **BLOCKED** on structure resolution |
+| 1b | Blinded text-only specificity | **done** (E17) |
+| 2 | Semantic agreement on the 138 shared pairs + episode-level agreement | not started |
+| 3 | Molecular consistency (`edit_consistency`) and direction | direction **done** (E16); consistency **not started** |
+| 4 | PDF, table, unit and compound-label integrity | diagnosed, **not fixed** |
+| 5 | Non-shared pair quality assessment (89 pairs) | not started |
+| 6 | Frozen 10-paper re-run for a clean baseline | not started |
+
+### 8.2 100-paper internal pilot (E19 — building)
+
+100 papers randomly selected from the production population, **20 with independent duplicate
+extraction**. Tasks building at `data/v9_pilot100/tasks/`.
+
+**Approval criteria**
+
+| metric | target |
+|---|---|
+| usable training pairs per paper | ≥3 desirable, ≥2 acceptable |
+| correct molecular identity | ≥98% |
+| rationale supported by source | ≥90% |
+| correct intent–pair association | ≥90% |
+| goal-conditioned inputs without product giveaway | ≥90% |
+| correct numerical outcomes and units | ≥95% |
+| contradictory rationale–product mappings | ≤3% |
+| mechanistic hypothesis availability | measure, no threshold |
+
+Aggregate metrics are **not sufficient**: episode diversity, yield concentration, failed design
+attempts, direction reliability and representative examples are reviewed manually.
+
+### 8.3 Subsequent stages
+
+| stage | gate |
+|---|---|
+| 3,000 papers (**external extractors**) | **requires explicit approval of the 100-paper results** |
+| 10,000 papers | separate assessment of the 3,000-paper dataset |
+
+---
+
+## 9. Open scientific questions
+
+1. **Incremental value of reasoning.** Measure `Δ_goal = P(x,c,g) − P(x,c)`,
+   `Δ_hypothesis = P(x,c,g,h) − P(x,c,g)`, `Δ_strategy = P(x,c,g,h,s) − P(x,c,g,h)` on the *same*
+   examples, candidates and protocol. Retrieval establishes the conditioning signal; generation and
+   experimental outcome establish design utility.
+2. **The 31.5% hypothesis-contrast experiment** (E07) — hold molecule, context and objective fixed,
+   vary only the mechanistic hypothesis. Candidate for the central experiment of the paper.
+   Needs independent source verification first.
+3. **Strategy-conditioned goal-swap** on ~1,951 leak-matched cells (E08), with benchmark difficulty
+   levels 1–5 (same parent → same specificity → same region → same objective → same edit magnitude)
+   and a **site-matching baseline** to measure how much is explained by localisation alone.
+4. **Same-example rewrite feasibility** (replaces E09): take 100 existing rationales stratified by
+   leakage class, return to the source papers, and measure recoverability, rewrite feasibility,
+   information preservation, attribution, blinded leakage and utility against matched alternatives.
+5. **Extraction recall** — decisions found by both extractors, by one only, and valid decisions
+   missed by both (independent expert review). *Evaluate episode discovery before episode attributes.*
+6. **Review deduplication** — a decision extracted from a review and from its original paper would
+   appear twice across a train/eval split. Record the original reference; deduplicate pairs across
+   papers before splitting.
+7. **Stratified checkpoint evaluation** — score existing checkpoints by leakage class
+   (explicit-product / near-deterministic / clean) as a mixture of reasoning and instruction
+   supervision. Potentially a strong methodological result: is apparent performance driven by
+   trivial transformations and explicit instructions?
+
+### 9.1 Potential contributions
+
+1. A **dataset** of experimentally grounded, author-supported medicinal-chemistry decisions.
+2. A **benchmark** distinguishing genuine goal-conditioned design from structural instruction
+   following.
+3. A **model** that proposes molecular edits from objectives, mechanistic hypotheses and
+   experimental context.
+
+The quality of (1) and (2) bounds how convincing (3) can be. **v6 is preserved permanently as a
+versioned baseline** — it may become a compelling demonstration of how apparently reasonable
+molecular-design datasets contain multiple interacting shortcuts.
+
+---
+
+## 10. Current status and next actions
+
+**Now running**
+- 100-paper task build → `data/v9_pilot100/tasks/`
+- Machine A: `v6R_fromcap3` training, step ~550/12,944, ~28 h remaining
+- Machine B: ZAP70 `programme_v6cap3` generation (mol1 complete, 3 arms × 1,024)
+
+**Immediate**
+1. Finish the 100-paper build; draw the 100 + 20 duplicates; dispatch extraction.
+2. Semantic agreement on the 138 shared pairs + episode-level agreement.
+3. Structure resolution (ChEMBL `compound_key` lookup) → unblocks structure-conditioned leakage and
+   `edit_consistency`.
+4. Frozen 10-paper re-run.
+5. PDF/table prepare-time pass: render table images, repair the micro sign, fix `compound_labels`
+   dropping unnumbered analogues.
+
+**Deferred**
+- Full goal-swap GPU run (after the v9 pilot).
+- `newv6cap3` training; ZAP70 structural scoring and docking (docking protocol needs validation
+  against reference ligands first; 4K2R is 3.0 Å, autoinhibited, D461N kinase-dead — 1U59 is a
+  complementary reference).
+
+---
+
+---
+
+## E19 — 100-paper internal pilot (v9 contract): 97 primary extractions COMPLETE
+
+**Date** 2026-12-19. **Status** primary extraction COMPLETE (97 of 97); 7 duplicate batches
+(20 papers) running under the frozen contract; agreement scoring pending.
+
+**Motivation.** The standing production constraint requires a full internal pilot before any
+external extraction is authorized. The 10-paper pilot (E13) was too small to estimate yield,
+level occupancy or the distribution of linkage evidence, and its paper selection was biased by
+me (see C07).
+
+**Method.** 97 packets built by `build_v9_tasks.py` from `~/Documents/first_100`. Each paper
+extracted by an independent agent reading `CONTRACT.md` in full, with no access to other agents'
+output or to `ANSWER_KEY_DO_NOT_SHIP.json`. Every submission self-validated against
+`check_my_submission.py`. 20 papers additionally assigned to a second extractor for agreement
+(pending).
+
+### Results (67 papers)
+
+| quantity | value |
+|---|---|
+| episodes | 496 |
+| pairs | 1,734 (25.9 per paper) |
+| zero-pair papers | 16 (24%) |
+
+Reasoning-level occupancy, per episode:
+
+| level | 67 papers | **97 papers** |
+|---|---|---|
+| objective | 65% | **498 (65%)** |
+| hypothesis | 51% | **395 (51%)** |
+| strategy | 15% | **119 (15%)** |
+| constraints | 24% | **187 (24%)** |
+| no level at all | 18% | **135 (18%)** |
+
+`intent_pair_link`, per pair (n=1,734):
+
+| value | 67 papers | **97 papers (n=2,770)** |
+|---|---|---|
+| series_context | 51% | **1,531 (55%)** |
+| paragraph_context | 17% | **455 (16%)** |
+| explicit | 15% | **415 (15%)** |
+| unsupported | 16% | **346 (12%)** |
+| inferred | 1% | **23 (1%)** |
+
+### Reason reuse and the cap question (measured on the final 97)
+
+2,770 pairs rest on 539 pair-bearing reasoning statements: **0.20 reasons per pair**, i.e. each
+reason is reused ~5x. The reuse is highly concentrated:
+
+| | share of corpus |
+|---|---|
+| top 1 paper (doc_16893) | 298 pairs, **11%** |
+| top 10 papers | **45%** |
+| 22 episodes with >=20 pairs each | **34% of all pairs** |
+| largest single episode | **198 pairs from one sentence** |
+
+Effect of a per-reason cap:
+
+| cap | pairs kept | % | reasons/pair |
+|---|---|---|---|
+| 1 | 539 | 20% | 1.00 |
+| 2 | 914 | 33% | 0.59 |
+| **3 (v6's setting)** | **1,170** | **42%** | **0.46** |
+| 5 | 1,496 | 54% | 0.36 |
+| 10 | 1,909 | 69% | 0.28 |
+| none | 2,770 | 100% | 0.20 |
+
+Cap 3 keeps **42%** here vs **65%** in v6 (30,356 -> 19,654): v9 is more spray-prone because it
+asks for decisions first and then enumerates implementing compounds, which structurally invites
+one-to-many. **Decision: extraction stays uncapped** (the enumerations are truthful -- doc_16893's
+Table 1 prints each parent's own KI, making 200 genuinely directed pairs) **and the cap moves
+downstream to training**, where `--max-per-prompt-reason` already lives and can be varied. These
+statistics are recorded so that nobody trains uncapped by accident.
+
+**Interpretation.**
+
+1. The protocol works and the contract's nulls behave as designed: 18% of episodes carry no
+   reasoning level, and QSAR re-analyses and method papers correctly return zero episodes
+   (doc_14246, doc_13343, doc_110669, doc_17523, doc_109628).
+2. **The strategy level is nearly empty (15%).** Papers state why they acted and what they
+   believed; they rarely state the plan. This is a property of the literature, not of the
+   contract, and it bears on the four-task framing in §2: strategy-conditioned design is the
+   task this corpus supports least.
+3. **Only 15% of pairs are linked to their reasoning explicitly.** Over half rest on series
+   membership. A strict eligibility tier is therefore roughly the explicit 15% plus part of
+   paragraph_context — a much smaller evaluation set than the raw pair count suggests.
+4. `unsupported` is **concentrated, not diffuse**: 272 pairs across 27 of 52 papers, with 75%
+   coming from six SAR-catalogue papers (doc_11960=87, doc_30584=33, doc_125304=25,
+   doc_126714=22, doc_127553=19, doc_47494=17). Half the papers contribute none. It measures
+   empty papers, not sloppy extraction.
+
+**The binding constraint is packet completeness, not the literature and not the protocol.**
+Measured, in this tranche:
+
+| defect | measurement |
+|---|---|
+| episodes with stated reasoning but no pair | 56 of 139 (**40%**), 29 papers scored |
+| compounds named in prose, absent from `compound_labels` | 832 of 2,408 (**34.6%**) |
+| labels inside a printed series range that never appear as text | 665 of 1,566 (**42%**), 26 papers |
+| packets with zero reconstructed tables | 21 of 97 (**22%**) |
+| reconstructed objects that are furniture, not data tables | 170 of 850 (**20%**) |
+| packets with ambiguous label stems | 5 of 97; 69 of 17,945 stems (0.4%) — a **floor**, see D22 |
+
+The series-range result identifies the mechanism and makes it fixable: papers print `9a-l`
+while the label set holds `9a..9l`, so intermediate members exist in ChEMBL but never occur as
+text and can never satisfy rule 2. The compounds are present; the matching is not.
+
+**Limitations.**
+
+1. Extractors are Claude agents, not the paid human extractors who will run the 3,000-paper stage;
+   agreement among them is not evidence about humans (see `v9_external_extractors_not_us`).
+2. 30 primary papers and all duplicate batches are outstanding, so every number above is
+   provisional. The 40% stated-but-pairless figure rests on 29 papers.
+3. **THE CONTRACT AND CHECKER WERE MODIFIED WHILE THE TRANCHE WAS RUNNING.** This is a confound I
+   introduced, flagged by extractor x100-b16, and it is the most serious limitation on E19. Rules
+   4b, 4c, 8b, 9c-bis, 9c-ter, 9d and roughly ten checker fixes (hyphen/ligature/soft-hyphen/dash
+   normalisation, combined labels, cross-table `table_ref`, truncation fallback, conditional rule-8
+   warning, packet-level unit warning) landed *between* batches. Consequences:
+   - Papers were not all extracted under the same instructions. Early batches had no rule 8b, so
+     stated numeric targets tripped warnings; no 9c-ter, so the range-as-"e" trap was undetected;
+     no truncation fallback, so at least one extractor filed ~50 genuine table rows as
+     `pair_source: "prose"` to avoid errors that the current checker would not raise.
+   - **Per-paper error and warning counts are therefore NOT comparable across batches**, and
+     "0 errors" means different things in batch 2 and batch 30.
+   - Agreement between a primary and a duplicate extraction of the same paper is confounded if the
+     two ran under different versions.
+   The protocol error was treating a live tranche as a development environment. **A frozen re-run
+   of the full 97 under the final contract is required before any number in E19 is quoted as a
+   measurement of the contract rather than of a moving target.** Individual packet-defect
+   measurements (label coverage, series ranges, table quality, the "e" artifact) are computed from
+   the *task files*, not the submissions, and are unaffected.
+
+**Decision.** External extraction remains **NOT APPROVED**. The prepare-time PDF/table pass is
+promoted to the top-priority fix ahead of the structure-conditioned leakage work: it is the
+largest single recoverable loss measured anywhere in this project.
+
+**Artifacts.** `data/v9_pilot100/{tasks,out,PLAN.json}`; contract
+`experiments/covalentformer/v9/CONTRACT.md`; checker
+`experiments/covalentformer/v9/check_my_submission.py`.
+
+---
+
+## E20 — inter-extractor agreement, v9 pilot (COMPLETE: 20 of 20 duplicate papers)
+
+**Date** 2026-12-19. **Status** COMPLETE. All 20 duplicate papers scored. Every headline figure
+was stable across 6 -> 15 -> 18 -> 19 -> 20 papers (Jaccard 38.1/38.6/37.9/37.9/37.5; direction
+98.3/96.7/97.3/97.3/97.2; linkage 54.2/53.5/47.1/47.1/46.7), so none is a small-sample artifact.
+
+**Method.** 20 of the 97 pilot papers were independently extracted a second time by a different
+agent, which was instructed not to read any `__a.json`, any other agent's output, or the answer
+key. Scored by `experiments/covalentformer/v9/score_agreement.py`. Pair identity is matched
+**direction-agnostically** (the unordered {before, after} set), so that two readers who find the
+same chemical relationship but disagree about which compound is the parent are scored as agreeing
+on the pair and disagreeing on the direction. Conflating those two was the C09 error.
+
+### Results
+
+| quantity | value |
+|---|---|
+| pairs shared / union | 285 / 759 |
+| **pair-selection Jaccard (pooled)** | **37.5%** |
+| F1, A as reference | 54.6% |
+| **direction agreement on shared pairs** | **277/285 (97.2%)** |
+| reversals where BOTH readers assert a strong `direction_basis` | **0** |
+| reversals where at least one basis is weak | **8 of 8** |
+| **`intent_pair_link` class agreement** | **133/285 (46.7%)** |
+| level occupancy: objective | A=62, B=82 (~1.3x) |
+| level occupancy: hypothesis | A=73, B=76 (near-identical) |
+| level occupancy: strategy | A=20, B=35 (~1.75x) |
+
+### Interpretation
+
+**1. Direction is solved, and the solution is a metadata filter.** 97.3% agreement, and *every*
+reversal has a weak `direction_basis` on at least one side; there are zero reversals among pairs
+where both readers assert a strong basis. This replicates E16 (0/111 with both strong, 8/27 with
+one weak) on an independent sample: **0 of ~277 strong-basis pairs reversed, across two studies**. Filtering on `direction_basis` removes the contradictory-
+supervision risk with no re-extraction.
+
+**2. Pair selection disagreement is about EXHAUSTIVENESS, not chemistry.** The per-paper spread is
+large and runs in both directions -- doc_11960 91 vs 23, doc_125063 5 vs 95, doc_129007 11 vs 45,
+doc_47494 76 vs 48 -- while papers where both readers enumerate comparably overlap heavily
+(doc_8441 21/22, doc_47494 47 shared, doc_49661 36). Excluding the single worst paper raises
+shared/union to ~75%. **The contract contains no stopping rule**, which is the direct consequence
+of the E19 decision to extract uncapped and cap downstream. Two duplicate readers predicted their
+own disagreement in advance, unprompted: a class-level objective repeated per section can
+legitimately be attached to every parent->hybrid pair via `series_context`, or recorded once and
+left unattached, and both are contract-compliant.
+
+**3. `intent_pair_link` does not replicate (47.1%), and this is a finding AGAINST the eligibility-
+tier proposal recorded in E19.** That field is the foundation of the proposed strict/broad/
+unexplained tiers and of E19's 47% risk-set measurement. Two careful readers reproduce it barely
+better than chance. Pair enumeration can be repaired with a stopping rule; an unreliable linkage
+field undermines every downstream filter built on it. **Any tiering scheme must be revalidated, or
+rebuilt on `direction_basis`/`parent_basis`, which do replicate.**
+
+**4. Readers reliably PREDICT their own disagreements -- the most actionable result here.**
+Three duplicate readers, unprompted and with no sight of the other reading, named in their notes
+the exact call most likely to differ, and in each case they were right:
+- doc_111463: "a second reader could legitimately attach the class-level objective to the
+  parent->hybrid pairs via `series_context`" -- the linkage disagreement.
+- doc_14690: "a zero-episode reading is equally defensible ... the likeliest point of disagreement
+  with the other extractor on this paper" -- and indeed A recorded 3 episodes, B recorded 1.
+- doc_8804/doc_8441: "I used `author_interpretation` throughout rather than `author_stated_intent`.
+  A second reader could defensibly go the other way."
+This suggests most of the 53% linkage disagreement and much of the episode-count spread is
+**identifiable at extraction time by the extractor**. A required `ambiguous: true` + `alternative`
+field would convert silent disagreement into recorded disagreement at near-zero cost, and would let
+a downstream consumer exclude contested rows without a second extraction. That is a far cheaper
+instrument than duplicate extraction of the whole corpus, and it is the one schema change E20
+supports on evidence rather than on reasoning.
+
+**5. Level occupancy differs by WHICH level, not WHETHER reasoning is present.** Hypothesis is
+near-identical (73 vs 76) while strategy differs ~1.75x (20 vs 35) and objective ~1.3x (62 vs 82).
+This is the rule-1-vs-rule-3b tension (D25) surfacing as measurement noise: when a statement names
+the installed group, one reader files it as strategy and another leaves it null.
+
+**Limitations.** Primaries ran under MIXED contract versions and duplicates under the frozen one
+(E19 limitation 3; `FREEZE.json`), so every agreement figure here is a **lower bound** -- some
+disagreement is version drift, not reader disagreement. Both readers are Claude agents; this says
+nothing about human extractors (`v9_external_extractors_not_us`). 2 papers outstanding.
+
+**Decision.** External extraction remains **NOT APPROVED**. Two blocking items are now specific and
+actionable rather than general: (a) the contract needs an explicit **stopping rule** for one-to-many
+enumeration, (b) `intent_pair_link` needs either a sharper definition with worked examples or
+replacement in the tiering scheme by fields that replicate, and (c) an `ambiguous`/`alternative`
+field should be added, per interpretation 4 -- the cheapest high-value change the pilot identified.
+
+**One encouraging control:** on doc_7913, the confirmed three-article packet, BOTH readers
+independently returned 1 episode and 0 pairs. The contract's conservatism holds on the single
+worst packet in the corpus -- the failure mode there is lost data, not fabricated data.
+
+**Artifacts.** `experiments/covalentformer/v9/score_agreement.py`;
+`data/v9_pilot100/out/*__{a,b}.json`; `experiments/covalentformer/v9/FREEZE.json`.
+
+## E21 — the pilot is drawn from the 99.9th percentile of the corpus (2026-12-19)
+
+**Motivation.** Reviewer challenge: 79 of 97 pilot papers carry 121--250 curated compound labels
+and none fewer than 61, which "suggests a possible upstream selection bias". The request was to
+compare label distributions across the full pool, `first_100`, and the built tasks, and to
+establish whether `first_100` was sampled or ranked.
+
+**Method.** Joined PDF filenames (DOI-derived) to `data/literature_intent_papers_reranked_full.csv`
+(41,622 papers, the ChEMBL-derived candidate pool) on DOI, and compared `n_compounds` and
+`est_sar_pairs` for: the whole pool; the 98 of 100 `first_100` papers that matched; the 97 built
+tasks; and each of the eight download batches in `~/Documents/github/paper_extract` (12,880 of
+13,050 PDFs matched). Percentiles are of the pool's own `n_compounds` distribution.
+
+**Results.**
+
+| population | n | median `n_compounds` | median `est_sar_pairs` | pool percentile |
+|---|---:|---:|---:|---:|
+| candidate pool | 41,622 | 22 | 46 | 50% |
+| all downloaded PDFs | 12,880 | 28 | 76 | 65.6% |
+| `first_100` | 98 | 168 | 2,850 | 99.9% |
+| built tasks (E19/E20) | 97 | 169 | 2,867 | 99.9% |
+
+Per download batch: `pdfs_top1000` median 88 (98.8th pctile), `pdfs_next1k` 29, `pdfs_next2k` 28,
+`v4` 29, `v5` 28, `v6` 26, `v7` 25, `v8` 24 (55.1st pctile).
+
+- `first_100`'s **minimum** `n_compounds` is 97, itself the 99.9th percentile; the built tasks'
+  minimum of 73 curated labels is the 97.7th percentile.
+- Only **375 of 41,622 pool papers (0.9%)** meet `first_100`'s own minimum `est_sar_pairs` of 940.
+- Only **366 of 12,880 downloaded papers (3%)** meet its minimum `n_compounds`; **97% sit below it**.
+- Journals: 58 of 98 J Med Chem; median year 2011 vs the pool's 2012 (no material year skew).
+
+**Interpretation.** The pilot is not a sample of the corpus; it is a sample of the corpus's extreme
+upper tail, and specifically of the tail of `pdfs_top1000`, the one download batch that is itself
+extreme. Every batch fetched after the first converges toward the pool median, so **the downloaded
+13k is near-representative while the pilot is not** -- the skew is in paper selection, not in
+acquisition.
+
+The decisive consequence for production: **E19's 28.6 pairs per paper cannot be extrapolated to a
+representative 3,000-paper tranche.** This is not an uncertainty statement. The pilot contains no
+paper resembling the corpus median (28 compounds), so it provides no basis at any confidence for
+predicting yield there. The same caveat applies to the zero-pair rate, the reason-reuse
+distribution and the cap table, all of which plausibly depend on series size.
+
+**Correction to the first reading (C19).** I initially attributed the skew to the scoring function
+in `scripts/extraction/lit_rank_papers.py:64` (`review` +3.0, `qsar_or_methods` -4.0,
+`est_sar_pairs` up to +1.0). That attribution is withdrawn: `first_100`'s `rank_new` spans
+169--41,544 with median 27,420, so that ranking was not the selection axis. The selection acted on
+compound count through some other path. The scoring function's review/QSAR weighting remains a
+real and separate **composition** bias -- it is the most likely origin of E19's 48% secondary-source
+share -- but it is not the cause of the size skew.
+
+**Also retired: `MIN_LABELS = 8` was never binding.** The lowest built task has 73 labels. The
+three papers lost from `first_100` (including the ritonavir discovery paper) were not excluded by
+that floor at the observed margin; lowering it to 2, as directed, is correct but changes nothing on
+this sample.
+
+**Limitations.** `n_compounds` and `est_sar_pairs` are ChEMBL-derived proxies for curated coverage,
+not measures of reasoning content; E19's own strata show hypothesis availability nearly flat
+between its two populated buckets (53% at 121--250 labels, 49% at 251--600), so size and reasoning
+richness are not the same axis and this analysis does not show that smaller papers reason less. Two
+of 100 `first_100` DOIs did not match the pool and are unexamined.
+
+**Decision.** Yield per paper, the zero-pair rate and the retention rate must be measured on a
+stratified sample drawn at the corpus median before any per-paper figure is used to size or price
+the external tranche. Proposed to the reviewer; not yet authorised. Artifacts:
+`data/literature_intent_papers_reranked_full.csv`, `manuscript/scripts/collect_numbers.py`.
+
+## Appendix A — Defect registry
+
+| # | defect | impact | resolution | verified | status |
+|---|---|---|---|---|---|
+| D01 | `SDZ-282967` prose prefix rejected by `(?<![\w-])` lookbehind | correct prose pairs mislabelled `table_row` | optional house-code prefix in the pattern | 6 cases + 2 negative controls | **fixed** |
+| D02 | comma/hyphen labels the task itself supplies rejected as "range or plural" | **killed the best-evidenced pairs** (E14.1) | exempt exact `compound_labels` members | all 20 submissions | **fixed** |
+| D03 | label suffixes `80(S)`, `144(isomers A+B)`, `Ref 34, Cpd 1` | prose-named pairs downgraded to `series_member` | `_stems_of()` stem matcher | 7 label forms | **fixed** |
+| D04 | leading stereo prefix `(R)-52a`, `3R,4S-102b` | same | stem matcher extended | verified | **fixed** |
+| D05 | PDF line-break artifacts `D-glu- curonic`, `com- pounds` | correct quotes rejected by rule 5 | `_norm()` rejoins hyphen-at-linebreak at all 3 check sites | 3 forms + negative control | **fixed** |
+| D06 | `-fold` banned in `change_quote` | mangled the only pair-naming sentence in reviews | downgraded to warning; rule 8 scoped to model input | re-checked | **fixed** |
+| D07 | **`pair_source: "table"` skipped all quote verification** | **exploitable bypass**; external extraction is paid per paper | requires `table_ref`; both labels must appear in the **referenced table**; full-text fallback emits a warning | 41 errors raised on 3 pre-fix submissions | **fixed** |
+| D08 | `pair_source` undocumented — found only by reading the checker | external extractors cannot infer it | documented as rule 4b | — | **fixed** |
+| D09 | micro sign destroyed in PDF extraction | **1000× error** in absolute values; 30% of papers have no µ yet quote mM | contract convention `unit_suspect`; detect both U+00B5 and U+03BC | 50 papers screened | **mitigated, not fixed** |
+| D10 | image-only SAR tables | doc_114222 loses Tables 1/4/5 (3 of 5); doc_113329 Tables 1/2/6; doc_12131 `n_tables: 0` with all SAR in Tables I–IV | render table images at prepare time | — | **OPEN — top task-builder item** |
+| D11 | `compound_labels` numbers the parent, drops the unnumbered analogue | 5 pairless episodes in one paper incl. its best failed attempt | preserve decision + evidence; recover structure downstream | — | **OPEN** |
+| D12 | table-scoped label collisions (`"14, Table 1"` / `"14, Table 2"`) not flagged in `ambiguous_labels` | ambiguity detector misses them | — | — | **OPEN** |
+| D13 | one-digit label mismatch (paper prints 284652, labels hold 284852) | compound unusable; extractor correctly refused to guess | — | — | **OPEN** |
+| D14 | `pdftotext -layout` shreds two-column PDFs | historical | use PyMuPDF geometry | — | fixed (pre-session) |
+| D15 | `hypothesis_role` undefined when hypothesis is null | annotator ambiguity | `null` accepted | — | **OPEN (minor)** |
+| D16 | no field for a hypothesis's **fate** (refuted later in the same paper) | scientifically valuable signal has no home | — | — | **OPEN (deferred — schema frozen)** |
+| D17 | `_norm` hyphen fix applied to one side only | *correct* quotes rejected | strip all intra-word hyphens both sides + NFKC | 4 positive + 1 negative control | **fixed** |
+| D18 | ligatures, series notation `12b,c`, OCR `lOx` for `10x` | false ERRORs on valid labels/quotes | `_stems_of`, `_quote_names_label`, `_norm` | unit tests, 8 + 4 + 7 cases | **fixed** |
+| D19 | `d` shadowed by a per-level dict in the episode loop | later top-level checks would read the wrong object | renamed to `lvd` | — | **fixed** |
+| D20 | 20% of reconstructed table objects are furniture; some mislabelled "Table N" | `table_ref` validates against a scheme footnote | drop junk objects at prepare time | 170 of 850 objects | **open** |
+| D21 | `table_ref` scoping matched one table only | cross-table pairs unrecordable | parse every table named in the ref | — | **fixed** |
+| D22 | sub-tables restarting at 1; en dash as "e" (`121e123` vs label `121e`) | **wrong** molecule, not missing | needs table structure; no safe auto-repair | 0.4% of stems is a floor | **open** |
+| D23 | multi-article packets undetectable (3 methods tried) | adjacent article's text enters the packet | — | doc_7913 rank 1/97, doc_8441 rank 91/97 | **open** |
+| D24 | rule 8 fired on stated numeric design targets | 13 warnings in one paper; 39/39 pairs in another | rule 8b; warning made conditional | — | **fixed** |
+| D33 | **label coverage, not reasoning, was the binding constraint** on doc_111463 | the two places the review states an aim or a parent outright are exactly where `compound_labels` has no entry | unresolved; tension with the E19 parent-bias test (n=44, refuted) | 1 paper, ~11 named series absent | **open (candidate systematic)** |
+| D32 | zero-episode papers have **nowhere to put `ambiguous`** | rule 4d is episode-level; a paper-level "zero vs one episode" call cannot be recorded | extractor put it at top level as a workaround; schema gap, frozen | 3 papers, 2 extractors | **open (schema gap)** |
+| D31 | `compound_labels` filled with **supplementary-table placeholders** | 220 of 249 labels are `Table S1, RnnnC2`, pointing at a table absent from the packet | none; the labels are unusable and inflate `n_compound_labels` | doc_110669 | **open** |
+| D30 | packets do **not record the ChEMBL version** that built them | pilot version unknown; repr20 used ChEMBL 36 and label counts differ from the ranking CSV | record the version per packet (post-freeze) | all packets | **open (provenance)** |
+| D29 | the rule 4d check **shadowed the ambiguous-labels set**, crashing the checker on every pair | nobody could validate any real submission; rule 7 was unreachable | renamed to `ep_amb`; re-frozen as v9.1a | 2 independent extractor reports, reproduced | **fixed mid-run (blocker)** |
+| D28 | `<=`/`>=` print as the letters `e`/`g` (`e20 nM` = `<=20 nM`) | a bound read as a value; NOT the 9c-ter range shape | none; 5 of 8 affected packets get no 9c-ter warning | 18 occurrences, 11 of 97 packets | **open (rare)** |
+| D27 | `table_ref` parsed EVERY number as a table number | "Table 6, rows for 85 and 93 (entry 9)" scoped to tables 6/85/93/9 -- silently permissive | parse only numbers following "table"; fix prepared in `check_my_submission.next.py`, NOT applied live | 5 cases incl. roman + ranges | **fix ready, deliberately not applied mid-run** |
+| D26 | **the paper itself misnumbers its own compounds** | prose and table disagree; trusting prose yields *wrong* pairs | cross-check against the table (rule 4b) — this worked | doc_117574, 1 confirmed case | **open (source defect, not ours)** |
+| D25 | rules 1 vs 3b; series parents; joint parents | real decisions become unexplained comparisons | recorded, not resolved (schema frozen) | 3 independent extractor reports | **open** |
+
+### D33 — the stated-parent cases may be systematically the missing ones (OPEN, contested)
+
+Reported by extractor r02 on `doc_111463`, a 30-page review. The claim is sharper than "labels are
+incomplete": **the specific places where the source does everything we ask are the places we cannot
+record.**
+
+Two instances in one paper:
+- **ep6**, the single point in thirty pages where an aim is attributed to the original workers
+  ("a series of 1,2,3-triazole-pyridine hybrids 72 *were developed as* dual inhibitors of NAMPT and
+  HDAC") -- compound `72a` is absent from `compound_labels`, so the episode carries no pair.
+- **Acadesine -> 115a**, where the review names the parent explicitly ("320- to >5000-fold more
+  active than the **parent** Acadesine") -- *neither* label exists in the packet.
+
+Series discussed in the text with no label entry at all: 72a, 82--87, 95a, 97, 115a, 116a, 123a,
+127g, 132a, 143.
+
+**This is in direct tension with an E19 measurement and I am not resolving it here.** The E19 test
+asked how often a compound described as a parent/lead/reference in prose is absent from
+`compound_labels` and found 8 of 44 (18.2%), *below* the 34.6% rate for prose-named compounds
+generally -- which refuted the parent-bias hypothesis. That test was weak (n=44, and blind to named
+drugs such as Acadesine, which is exactly the class r02's counter-example falls in). So we have one
+quantitative result saying parents are *not* preferentially lost and one detailed paper-level
+reading saying the design-bearing mentions specifically are. The E19 test's blindness to named
+drugs is a plausible reconciliation but is itself untested.
+
+Resolution requires a measurement the pilot cannot supply: over the re-run and the representative
+20, count episodes whose `objective` or `parent_basis` is `author_stated` yet whose pair could not
+be recorded for want of a label, and compare against the base absence rate with named drugs
+included. Deferred until both runs complete; recorded now so the contested state is not lost.
+
+**Also from r02, relevant to D31 and to table reconstruction generally:** `n_tables = 0` on this
+paper is *not* a reconstruction failure -- the review genuinely has no data tables, all numbers
+being in running prose with structures in 29 figures the packet never receives. Roughly 14 further
+series-level pairs were correctly left unexpanded because the member-to-member mapping would have
+had to be guessed from listing order. A zero table count therefore does not by itself indicate a
+defective packet, which matters for how the 6-of-20 zero-table rate in the representative sample is
+read.
+
+**Scale of the symbol defects on this one paper:** 851 en-dash-as-"e" occurrences -- every IC50 in
+the paper is a range printed as `2.5e175.9` -- plus the micro sign absent throughout, which the
+review disproves against itself ("IC50 values in single-digit **micromolar** level" beside
+"5.16e9.44 **mM**"). The extractor recorded no value from any range and set `value_suspect` /
+`unit_suspect` rather than converting. Also 25 comparator drugs in `compound_labels` that are
+activity yardsticks with no structural relation to the series, and two OCR'd drug names
+(`Paciltaxel`, `Nacodazole`).
+
+### D30/D31/D32 — three defects surfaced by the re-run and the representative build
+
+**D30 (provenance).** Task packets record `doc_id`, `doi`, `source_pdf`, `compound_labels`,
+`ambiguous_labels`, `tables`, `paper_text` and counts -- but not which ChEMBL release produced the
+labels. The 97 pilot packets' version is therefore unrecoverable from the artifacts. The
+representative 20 were built against ChEMBL 36 (`~/.data/chembl/36/chembl_36.db`; no ChEMBL 35
+exists on this machine). The two are demonstrably not interchangeable: `10.1021/jm00137a020` has
+`n_compounds` 15 in `literature_intent_papers_reranked_full.csv` but 60 `compound_labels` in its
+ChEMBL-36 packet. Any cross-experiment comparison of label counts is confounded until packets
+carry the release.
+
+**D31.** `doc_110669`'s label set is 249 entries of which **220 are `Table S1, RnnnC2`
+placeholders** referring to a supplementary table that is not in the packet. These are not
+compound identifiers at all: they cannot be matched to prose, they inflate `n_compound_labels`,
+and they would defeat any label-count-based selection rule. Reported by extractor r02. The
+prevalence of placeholder labels corpus-wide is **unmeasured**; it is a candidate explanation for
+part of the gap between curated counts and usable labels.
+
+**D32 (schema gap).** Rule 4d places `ambiguous`/`alternative` on the episode. The commonest
+ambiguity in the representative and review papers is *whether the paper has an episode at all* --
+a zero-versus-one judgement that has no episode to attach to. Extractor r02 recorded it at
+submission top level as a workaround on two papers; r00's doc_14690 case is the same shape. The
+checker neither requires nor rejects a top-level flag, so such calls are currently recorded
+inconsistently or lost. Resolution deferred: the contract is frozen for the duration of the
+re-run.
+
+### D29 — the frozen checker could not validate anything (BLOCKER, fixed mid-run)
+
+Reported independently, within minutes of each other, by re-run extractors r08 and r09; both
+diagnosed it correctly and neither modified the frozen file, validating instead against a local
+copy carrying the one-line rename and saying so.
+
+`check_my_submission.py:164` binds `amb` to the task's `ambiguous_labels` set. The rule 4d check
+I added on 2026-12-19 rebound `amb` at line 247 to the episode's boolean `ambiguous` flag. The
+pair loop at line 282 then evaluated `if lab in amb`, raising
+`TypeError: argument of type 'bool' is not iterable`. **Every** submission containing at least one
+pair crashed; `true`, `false` and an omitted key all failed. Only pair-free submissions validated,
+which is why the 2-paper partial re-run tally looked like zero-pair papers rather than an error.
+
+Two consequences, the second more important than the crash:
+
+1. No extractor could validate a real submission under the frozen version, so the re-run was
+   blocked until this was repaired.
+2. **Rule 7 — `figure_scope` required for an ambiguous compound label — had been dead code.** It
+   was unreachable before the crash too, because the shadowing preceded the first pair test on
+   every path. v9.1a is therefore *stricter* than v9.0 and than the original pilot on rule 7, and
+   this is the one respect in which the re-run is not a pure contract comparison.
+
+Verified after the fix: the TypeError is gone for `ambiguous` true, false and omitted; rule 7
+raises on a genuinely ambiguous label from a real packet (`doc_*` label `Page no 32, R2C1`) and
+clears when `figure_scope` is supplied.
+
+This is the **third** instance in this campaign of a variable-shadowing defect in this checker
+(after D19, `d` -> `lvd`) and the fourth of an edit whose effect I did not verify at the point of
+writing. The standing rule -- assert that an anchor occurs exactly once, and exercise the changed
+branch -- was followed for the anchor and not for the branch: the new checks were tested in
+isolation on episodes without pairs, which is precisely the case that cannot reach line 282.
+
+### D28 — a third symbol-mapping casualty, partly outside the 9c-ter net
+
+The same failed font mapping that drops the micro sign (9c-bis) and turns en dashes into "e"
+(9c-ter) also renders **`<=` as `e` and `>=` as `g`**: `e20 nM` means *at most* 20 nM, `g50%` means
+*at least* 50%. Found by duplicate extractor x100-d5.
+
+Measured: **18 occurrences across 11 of 97 packets** -- rare. But the shape is different from the
+range form (no digit before the `e`), so rule 9c-ter's instruction ("`<number>e<number>` is a
+range") does not cover it, and **5 of the 8 most-affected packets contain no range-`e` at all**, so
+they never trigger the packet-level 9c-ter warning either. `doc_15434`'s `e20 nM` sits in a packet
+the checker calls clean.
+
+Not fixed in the frozen checker (see D27 on why nothing is being patched mid-run). The prepare-time
+repair is the same one D20/D22 need: fix the symbol mapping rather than teach extractors to decode
+its casualties one shape at a time. That is now the third distinct shape from one upstream cause.
+
+### D23 addendum — doc_7913 is THREE articles, independently confirmed
+
+The duplicate reader of doc_7913 reports the packet opens with ~2 pages of the *preceding*
+dihydropyridine paper -- whose compounds 6a/9a/10a could be mistaken for this paper's labels -- and
+ends at the first line of the *next*. The primary reader reached the same conclusion independently.
+So the known multi-article packet is three articles, not two, and the contamination is at both
+ends. It also carries two independent numbering systems (one per assay table), which is the source
+of its 25 ambiguous labels and of its rank-1 position in the duplicate-stem test (D23).
+Prevalence across the corpus remains **unmeasured**; three detector attempts have failed.
+
+### D27 — my cross-table fix traded one bug for another (fix ready, held back)
+
+D21 widened `table_ref` matching to allow cross-table pairs, using `re.findall(r'[0-9ivx]+')` over
+the whole reference string. That also captures compound numbers and entry numbers, so
+`"Table 6, rows for 85 ... and 93 (entry 9)"` scoped verification to tables **6, 85, 93 and 9**, and
+a label present in any of them passed. Found by extractor x100-b24.
+
+The error is **permissive only** -- it produces fewer warnings, never a false ERROR, and corrupts no
+recorded data. The fix is written and unit-tested in `check_my_submission.next.py` (parse only
+numbers that follow the word "table"; handles roman numerals and ranges) but is **deliberately NOT
+applied to the live checker**, because the 7 duplicate batches were already running under the
+frozen version and patching mid-run would repeat precisely the error recorded as E19 limitation 3.
+Apply it as part of the frozen re-run.
+
+**Lesson, the second of its kind tonight (see D17): both self-inflicted checker bugs came from
+widening a pattern without constraining what the wider pattern could now match.**
+
+### D26 — the source is wrong (and rule 4b caught it)
+
+doc_117574's prose states the mono-fluoro analogues are "7-F (**40**), 8-F (**41**), 9-F (**42**)",
+but its Table 4 assigns 41 = 7-Br and 42 = 7-I, with 8-F = 47 and 9-F = 48 — and the three IC50
+values quoted in that same sentence match 40/47/48, not 40/41/42. **The paper misnumbers its own
+compounds.** An extractor trusting the prose produces two confidently wrong pairs with correct-looking
+quotes; no amount of quote verification detects it, because the quote is faithfully transcribed.
+
+This is the first defect class located in the *source* rather than in our pipeline, and it is the
+one argument for the table-verification requirement that nothing else provides: the extractor found
+it only by cross-checking the named compounds against the referenced table, which is exactly what
+rule 4b and `table_ref` were added to force. **Recorded as a positive result for rule 4b** — the
+check has now earned its cost once, against a failure mode that is otherwise invisible.
+
+Prevalence unknown; n=1 confirmed. Cannot be detected automatically without parsing substituent
+definitions out of the tables, which is the same prepare-time work D20 requires.
+
+### Detail on D17–D25
+### D17 — `_norm` hyphen fix was itself a regression (FIXED)
+
+Joining `drug-\nresistant` into `drugresistant` while leaving a typed `drug-resistant` intact made
+*correct* quotes fail. Found by an extractor, not by me. Fixed by stripping all intra-word hyphens
+on both sides plus NFKC; later extended to `/`-at-linebreak and U+00AD soft hyphens. Verified on
+positive and negative controls. **Lesson: a normalisation that is applied to only one side of a
+comparison is a bug by construction.**
+
+### D18 — ligatures, compressed series, OCR digits in labels (FIXED)
+
+`ﬁ`/`ﬂ`/`ﬀ` (NFKC), series notation `12b,c` and `110a-c`, and OCR `lOx` for `10x` / `lOd` for `10d`
+all caused false ERRORs. All handled in `_stems_of` / `_quote_names_label` / `_norm` with unit tests.
+
+### D19 — `d` shadowed in `check_my_submission.py` (FIXED)
+
+The submission dict was overwritten by a per-level dict inside the episode loop; renamed to `lvd`.
+Found by an extractor. Harmless at the time, but any later top-level check added after that loop
+would have read the wrong object.
+
+### D20 — table objects that are furniture, and mislabelled tables (OPEN, prepare-time)
+
+20% of reconstructed table objects (170 of 850) are scheme footnotes, page furniture, download
+watermarks or running text rather than data rows. In doc_104859 these are **mislabelled as
+"Table 2/4/5/6"**, so `table_ref: "Table 2"` validates against a scheme footnote and a compound
+number that happens to occur there passes. This is worse than absence: a missing table is visible,
+a junk table silently verifies nothing. Scoping table verification to the referenced table (added
+this session) made this failure mode possible; the truncation fallback demotes it to a warning.
+The 680/170 split is computable at prepare time, so junk objects can be dropped before extraction.
+
+### D21 — cross-table pairs were unrecordable (FIXED)
+
+My `table_ref` scoping matched a single table, so a parent in Table 4 with its analogue in Table 5
+could only be filed as prose. Now parses every table named in the reference. Self-inflicted.
+
+### D22 — ambiguity invisible to the label set (OPEN, severity: silently wrong)
+
+doc_14246's Table 1 is eight sub-tables each restarting at 1: the paper contains eight different
+"compound 12" while `compound_labels` holds `12` once. 60 of 73 labels are ambiguous *in the paper*
+and 0 are ambiguous *in the label set*, so the packet-level measurement (0.4% of stems, 5 of 97
+packets) is a **floor, not an estimate**. Detecting it requires table structure, not the label list.
+Related: doc_126114 renders the en dash as "e", so the range 121-123 prints as "121e123", colliding
+with the valid label `121e`. Unlike the micro sign this has no safe automatic repair. Both produce
+*wrong* molecules rather than missing ones, which is the most damaging class in the corpus.
+
+### D23 — multi-article packet detector: three failures (OPEN, prevalence unmeasured)
+
+Three attempts: front-matter signatures (scored the known doc_7913 as 0, flagged 21 false
+positives), page-range counting (contaminated by bibliographies; one packet scored 32 "ranges", all
+citations), and duplicate compound numbering (doc_7913 rank 1 of 97 at 25% ambiguous stems,
+doc_8441 rank **91 of 97** at 0%). The third fails for a legible reason: doc_8441's bound-in second
+article contributed no compounds to ChEMBL, so its numbering never enters the label set. A detector
+that depends on the second article having been curated cannot find uncurated ones. **No prevalence
+estimate exists.** 13 of 97 packets are pre-1995, where the defect was observed.
+
+### D24 — rule 8 fired on stated design targets (FIXED)
+
+"Single-digit nanomolar potency and >500-fold selectivity" is a pre-specified goal, not an outcome;
+it tripped 13 warnings in one paper. Added **rule 8b**: a numeric target set before starting is
+allowed, results stay banned. A check that fires on every row trains extractors to ignore it, which
+is worse than no check — the rule-8 warning was separately observed firing on 39 of 39 pairs and is
+now conditional on an input level also carrying outcome language.
+
+### D25 — contract tensions with no clean resolution (OPEN, by design)
+
+Three were raised independently by extractors and none is a bug:
+- **Rules 1 vs 3b on carried-over knowledge.** "Since the amino ethers were quite active, it was
+  decided to replace the amine by imidazole" is an SAR observation plus the name of the group to
+  install, with no property behind it. Writing it into a level breaks rule 1; inventing a property
+  breaks the leading rule. Extractors resolved it by leaving all levels null with
+  `no_change_reason`, which converts a real decision into an unexplained comparison.
+- **Series parents.** Objectives whose parent is "this series" / "the homobivalent beta-carbolines"
+  can only be recorded as `pair_changes: []`, losing the fact that the objective *was* implemented.
+- **Jointly attributed parents.** "Analogues of compounds 1 and 2" has no slot: rule 6 forbids a
+  plural label and rule 9b forbids guessing.
+Recorded, not resolved: the schema is frozen for the pilot.
+
+## Appendix B — Corrections and retractions
+
+Superseded results are preserved deliberately. Each entry: what was reported, how the error
+surfaced, the corrected measurement, and what it changes.
+
+**C01 — Yield arithmetic, mixed denominators.** Reported v6cap3 yield as 16.4% by dividing 14,118
+rows (1,001 papers) by 85,926 pair_changes (3,277 papers). User challenged it. **Corrected:** on the
+971 shared papers, 27,182 pair_changes → 13,733 rows = **50.5%**, 14.1 rows/paper; 1,594 new papers
+→ ~22,500 rows (~36,600 total).
+
+**C02 — Edit magnitude measured net size change, not edit magnitude.** Reported "median edit is 1
+heavy atom, 77% change ≤2" using `|N_heavy(x′) − N_heavy(x)|`, which scores a C→N swap as a
+zero-atom edit. **Corrected (E11a):** by MCS-changed atoms, median **3**, p90 **15**, and only
+**49%** change ≤2, with **15.8% changing >10**. The claim "this corpus is local optimisation, not
+scaffold hopping" was an overstatement built on the wrong metric.
+
+**C03 — The 0.6% goal-only figure is withdrawn.** Presented as an uncontaminated estimate. Raters
+**saw both products**, which changes the question from "how constrained is the design space" to
+"can you distinguish these two candidates." Selection bias also applies. What survives: four raters
+converged tightly *under that protocol*.
+
+**C04 — Linkage sample size.** Reported 312 linkage observations as n. **Corrected:** 157 unique
+pairs clustered in 50 episodes.
+
+**C05 — Stage B leakage contaminated.** The same agent did Stage A and Stage B, so it knew the
+products when judging leakage. The 39/31/30 split (70% leaking) is **not a clean estimate**.
+Also: Stage B linkage summed to 80% because my flattener mangled dict-valued verdicts; parsed
+correctly it is yes 168 (58%) / partly 114 (39%) / no 9 (3%) = 100% of 291.
+
+**C06 — The 61.2% rationale/product mismatch is RETRACTED.** An artifact of my own detector
+(E12). At least 44% of flags are explained artifacts. The 621 unexplained rows (4.4%) bracket the
+chemists' 3–6% reading but by an untrustworthy route. The "57% satisfied elsewhere in the paper →
+wrong-product assignment" inference also falls.
+
+**C07 — Pilot paper selection was biased by me.** I preferred table-rich papers; QSAR papers are
+table-rich because of large descriptor tables (doc_55596 had 17 tables, doc_13199 15). I
+over-sampled papers that cannot contain design decisions, then generalised about yield from them.
+3 of 10 pilot papers are reviews and 3 are QSAR re-analyses. The 19.6% pre-filter is therefore
+**untested**, not validated.
+
+**C08 — Paper-type classifier abandoned.** A first-person-marker classifier called doc_12131 (a
+1993 primary J. Med. Chem. paper, 57 pairs) "secondary" because 1993 papers use passive voice and
+scored 0 first-person hits. The derived "87% concentration is a paper-type effect" claim is
+**withdrawn**.
+
+**C09 — Agreement arithmetic.** Reported union 235, pooled Jaccard 59%, mean per-paper 45%. I
+matched shared pairs **direction-agnostically** but built the union **direction-sensitively**, so
+a pair recorded A→B by one extractor and B→A by the other counted once in the numerator and twice
+in the denominator; I also averaged the two zero-pair papers in as 0.00 when they are *perfect*
+agreement. **Corrected (E15a):** union **227**, pooled **60.8%**, mean per-paper (non-empty)
+**59.8%**, F1 **75.6%**; doc_116195 = 0.688, doc_120426 = 0.857.
+
+**C10 — "Extract until exhaustion" withdrawn.** Proposed after seeing 30-vs-53 pair counts. An
+exhaustiveness instruction pushes extractors to attach reasoning to every constructible comparison
+— rationale propagation by another name, the exact v6 failure. Precision over recall.
+
+**C11 — Do not compare v6's 47% with v9's 8.6%.** Different validation protocols and different
+sampled populations. The comparison requires both corpora through the same blinded,
+structure-conditioned assessment on matched examples.
+
+**C12 — Heterogeneity in hypothesis availability withdrawn.** Reported "51% ± 20" across slices and
+inferred paper-selection heterogeneity. The binomial sd at n=10 is 15.8%; χ²(4) = 7.53 against a
+critical 9.49 → **not distinguishable from sampling noise**. Slice and rater are also confounded by
+design. *Additionally:* the χ² is at best approximate because slice percentages average two
+correlated ratings per episode, so the withdrawal does not rest on that test.
+
+**C13 — Joint distribution vs marginals did not reconcile** (52% all-three > 51% hypothesis
+marginal). Cause: the joint table was **unweighted**, the marginals **corpus-weighted**.
+Unweighted: objective 99%, hypothesis 52%, strategy 91%, all-three 52%, obj+str 39%, obj-only 8%.
+
+**C14 — A teammate pattern that did not replicate.** One rater reported leakage tracking relation
+type (30% vs 62%/83%) and inferred a goal-sensitivity/leak-freedom tradeoff. Pooled over 4 raters:
+46/47/48/53/57% — **flat**.
+
+**C15 — "Goal-swap experiment cancelled" was too absolute.** Dead as a *goal-conditioned* test
+(0 cells) but alive as a **strategy-conditioned** test on ~1,951 leak-matched cells.
+
+**C16 — v9 leakage denominator.** First reported over 160 ratings; the ratings rest on **58
+distinct rationale texts**. Per-rationale rates are 8.6% / 79.3% / 6.9% / 91.4% (E17).
+
+**C17 — "3.4 eligible pairs per paper".** Wrong by ~6×; the deduplicated figure is mean **21.6**,
+median **11.0** (E14).
+
+**C18 — 3.2% structural contamination is "structurally flagged", not a floor.** The detector has
+both false positives (legitimate stereochemical probes) and false negatives (intermediates outside
+five templates). True prevalence could lie either side.
+
+---
+
+## Appendix C — Scripts and artifacts
+
+| path | purpose |
+|---|---|
+| [`CONTRACT.md`](CONTRACT.md) | the frozen extractor contract (what external extractors receive) |
+| [`check_my_submission.py`](check_my_submission.py) | self-validation; ships with the packets |
+| [`DESIGN_NOTES_INTERNAL.md`](DESIGN_NOTES_INTERNAL.md) | internal rationale per rule — **not for extractors** |
+| [`build_v9_tasks.py`](build_v9_tasks.py) | PDF → task packet (text, compound labels, reconstructed tables) |
+| [`build_audit_packets.py`](build_audit_packets.py) | stratified two-stage audit packets (E05) |
+| [`score_audit.py`](score_audit.py) | level availability, κ, linkage by fan-out (E05) |
+| [`build_goalswap_bench.py`](build_goalswap_bench.py) | paired goal-swap quadruples (E08) |
+| [`AUDIT_PROTOCOL.md`](AUDIT_PROTOCOL.md) | the blind two-stage protocol (E05) |
+| `../reconstruct_tables.py` | word-coordinate table reconstruction (PyMuPDF `find_tables()` returns zero on journal SAR PDFs) |
+| `data/v9_extraction/tasks/` | 50 built tasks (10-paper pilot drawn from these) |
+| `data/v9_pilot/out/` | 20 pilot submissions (E14) |
+| `data/v9_pilot100/tasks/` | 100-paper pilot tasks (E19, building) |
+| `data/v9_audit/` | E05 packets, ratings, `SAMPLING.json`, `paper_features.json` |
+| `data/v9_semantic/` | E07 panel items and ratings |
+| `data/v9_goalswap/quadruples.jsonl` | 6,295 quadruples (E08) |
+| `data/v9_leak/` | E17 blinded text-only specificity audit |
+| `data/v8/leak_v6cap3.jsonl` | the v6cap3 corpus, 14,117 rows — **preserved as baseline** |
+
+**Reproduce the agreement figures**
+```bash
+# E15a / E16: canonicalise pairs as unordered frozensets before intersecting
+python - <<'PY'
+# see §E15a; key on frozenset((norm(before), norm(after))) per paper
+PY
+```
+
+---
+
+## Changelog
+
+| date | change |
+|---|---|
+| 2026-12-19 | E20 added (inter-extractor agreement, 18/20 duplicates): direction 97.3% and fully predicted by `direction_basis`; pair Jaccard 37.9% driven by absent stopping rule; `intent_pair_link` 47.1% -- a result against E19's own tiering proposal. Defects D27, D28, D23 addendum. |
+| 2026-12-19 | E19 added (100-paper pilot, first 67 papers). Defects D17–D25 registered. Rule 8b added to the contract. Checker: cross-table `table_ref`, soft hyphen, `/`-at-linebreak, combined labels, conditional rule-8 warning, `lvd` rename. |
+| 2026-12-19 | Document created. E01–E18 recorded; defect registry D01–D16; corrections C01–C18. Schema frozen. 100-paper pilot build started. |

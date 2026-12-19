@@ -1,0 +1,136 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{wawer2014whatnext}
+\citation{peng2022pocket2mol,guan2023targetdiff,schneuing2024diffsbdd,feng2024lingo3dmol,jiang2024pocketflow}
+\citation{zhao2024chemdfm,narayanan2025ether0,cavanagh2024smileyllama,liu2026desro,liu2026drugr,wen2026logos}
+\citation{macdougall2026spatial}
+\citation{liu2026desron,liu2026drugr,wen2026logos}
+\citation{jin2020rationale}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{liu2026desro,liu2026drugr}
+\citation{chemminer2024,materials2025ie}
+\@writefile{toc}{\contentsline {paragraph}{What we find, including what we did not want to find.}{2}{section*.1}\protected@file@percent }
+\citation{wohlwend2024boltz1,passaro2025boltz2}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Methods}{3}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Task, and why the unit of structure is a complex}{3}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Covalent typing.}{3}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Corpora}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces The three supervision regimes. The distinction in the last column is the one that matters for interpreting our strongest result, and we return to it in \S  \ref {sec:leakage}.}}{3}{table.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Literature extraction.}{3}{section*.3}\protected@file@percent }
+\citation{zhao2024chemdfm}
+\citation{narayanan2025ether0}
+\citation{dubey2024llama3}
+\citation{cavanagh2024smileyllama}
+\citation{liu2026desro}
+\@writefile{toc}{\contentsline {paragraph}{Corpus defects, stated here rather than in a footnote.}{4}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Complex coverage.}{4}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Models: generated reasoning, extracted reasoning, and direct training}{4}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Bases and finetuning.}{4}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Leakage controls.}{4}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Checkpoint selection, and the resulting caveat.}{5}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Splits}{5}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Evaluation}{5}{subsection.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Molecular metrics.}{5}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The groundedness ladder.}{5}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Residue specificity, not selectivity.}{5}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Panels, and what they cannot do.}{6}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Results}{6}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Does the stated intent decide the molecule?}{6}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:intent}{{3.1}{6}{Does the stated intent decide the molecule?}{subsection.3.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Intent conditioning on the molecule-level holdout, $n=400$ prompts per arm, PocketPair-21k. Heavy-atom $\Delta $ MAE is 0.374 (oracle), 2.622 ($R\!\rightarrow \!M$) and 3.907 (mismatch): under its own sentence the model moves about one heavy atom, under a foreign one it drifts almost four. Validation-selection caveat applies.}}{6}{table.2}\protected@file@percent }
+\newlabel{tab:arms}{{2}{6}{Intent conditioning on the molecule-level holdout, $n=400$ prompts per arm, PocketPair-21k. Heavy-atom $\Delta $ MAE is \m {0.374} (oracle), \m {2.622} ($R\!\rightarrow \!M$) and \m {3.907} (mismatch): under its own sentence the model moves about one heavy atom, under a foreign one it drifts almost four. Validation-selection caveat applies}{table.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.1}Beyond similarity: does a property-directed intent move that property?}{7}{subsubsection.3.1.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Property response, 349 paired rows. The no-intent arm is exactly $0.00$ in every cell because it echoes the input, which is why it is omitted here. Bucket labels are read from the conditioning sentence and are therefore partly circular with it; the informative comparison is across arms within a row, not across rows.}}{7}{table.3}\protected@file@percent }
+\newlabel{tab:props}{{3}{7}{Property response, 349 paired rows. The no-intent arm is exactly $0.00$ in every cell because it echoes the input, which is why it is omitted here. Bucket labels are read from the conditioning sentence and are therefore partly circular with it; the informative comparison is across arms within a row, not across rows}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}What the pocket governs}{7}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:pocket}{{3.2}{7}{What the pocket governs}{subsection.3.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Pocket ablation, $n=200$ held-out prompts per arm, PocketPair-21k.}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:pocket}{{4}{7}{Pocket ablation, $n=200$ held-out prompts per arm, PocketPair-21k}{table.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{A mechanism, and a fix.}{8}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Generated molecules with a stated reason, and what finetuning buys}{8}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:gen}{{3.3}{8}{Generated molecules with a stated reason, and what finetuning buys}{subsection.3.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Direct joint training. Panel columns come from one model-labeller panel under a fixed rubric and seed; they are not comparable with panel figures elsewhere in this paper. Bases differ in scale, so the only clean contrast is each base against itself.}}{8}{table.5}\protected@file@percent }
+\newlabel{tab:main}{{5}{8}{Direct joint training. Panel columns come from one model-labeller panel under a fixed rubric and seed; they are not comparable with panel figures elsewhere in this paper. Bases differ in scale, so the only clean contrast is each base against itself}{table.5}{}}
+\citation{peng2022pocket2mol}
+\citation{guan2023targetdiff}
+\citation{schneuing2024diffsbdd}
+\citation{schneuing2025drugflow}
+\citation{resgen2023}
+\citation{jiang2024pocketflow}
+\citation{feng2024lingo3dmol}
+\citation{cieplinski2023dockwell,harris2023posecheck,buttenschoen2024posebusters}
+\citation{macdougall2026spatial}
+\citation{zhao2024chemdfm,narayanan2025ether0,cavanagh2024smileyllama,fang2023molinstructions,zhang2024chemllm}
+\citation{liu2026desro}
+\citation{liu2026drugr}
+\citation{wen2026logos}
+\citation{dong2026molecularcanvas}
+\citation{jin2020rationale}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Agent-written versus literature-extracted reasoning}{9}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:agentic}{{3.4}{9}{Agent-written versus literature-extracted reasoning}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Retrospective hit-to-lead}{9}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:retro}{{3.5}{9}{Retrospective hit-to-lead}{subsection.3.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}A worked covalent programme: ZAP70}{9}{subsection.3.6}\protected@file@percent }
+\newlabel{sec:zap70}{{3.6}{9}{A worked covalent programme: ZAP70}{subsection.3.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Related work}{9}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Pocket-conditioned generation.}{9}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reasoning over molecular optimisation.}{9}{section*.15}\protected@file@percent }
+\citation{utgdiff2024}
+\citation{fralish2023deepdelta,feng2024actfound}
+\citation{wawer2014whatnext}
+\citation{loeffler2024reinvent4}
+\citation{chemminer2024,materials2025ie}
+\citation{wohlwend2024boltz1,passaro2025boltz2,abramson2024af3,chai2024chai1}
+\citation{cofold_prospective_2025}
+\@writefile{toc}{\contentsline {paragraph}{Instruction-faithfulness controls.}{10}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Lead optimisation from measured pairs.}{10}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Literature mining.}{10}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cofolding as design input.}{10}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{10}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}What we think this shows}{10}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Leakage, and the part of our headline we do not yet own}{10}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:leakage}{{5.2}{10}{Leakage, and the part of our headline we do not yet own}{subsection.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Limitations}{11}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Reproducibility, ethics and dual use}{11}{subsection.5.4}\protected@file@percent }
+\bibstyle{unsrtnat}
+\bibdata{references}
+\bibcite{wawer2014whatnext}{{1}{2014}{{waw}}{{}}}
+\bibcite{peng2022pocket2mol}{{2}{2022}{{Peng et~al.}}{{Peng, Luo, Guan, Xie, Peng, and Ma}}}
+\bibcite{guan2023targetdiff}{{3}{2023}{{Guan et~al.}}{{Guan, Qian, Peng, Su, Peng, and Ma}}}
+\bibcite{schneuing2024diffsbdd}{{4}{2022}{{Schneuing et~al.}}{{Schneuing, Harris, Du, et~al.}}}
+\bibcite{feng2024lingo3dmol}{{5}{2024{}}{{(author list unconfirmed)}}{{}}}
+\bibcite{jiang2024pocketflow}{{6}{2024{}}{{(author list unconfirmed)}}{{}}}
+\bibcite{zhao2024chemdfm}{{7}{2024}{{Zhao et~al.}}{{}}}
+\bibcite{narayanan2025ether0}{{8}{2025}{{Narayanan et~al.}}{{}}}
+\bibcite{cavanagh2024smileyllama}{{9}{2024}{{Cavanagh et~al.}}{{}}}
+\bibcite{liu2026desro}{{10}{2026{}}{{Liu et~al.}}{{Liu, Wu, Xie, Guo, Zhang, Qin, Liu, and Xia}}}
+\bibcite{liu2026drugr}{{11}{2026{}}{{Liu et~al.}}{{Liu, Zeng, Yan, Chen, and Xiao}}}
+\bibcite{wen2026logos}{{12}{2026}{{Wen et~al.}}{{Wen, Zhao, Wang, Xu, Zhang, Yang, and Wei}}}
+\bibcite{macdougall2026spatial}{{13}{2026}{{MacDougall et~al.}}{{MacDougall, Kuznetsov, Schutski, Shayakhmetov, Malkov, Aladinskiy, Aliper, and Zhavoronkov}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Next}{12}{subsection.5.5}\protected@file@percent }
+\bibcite{jin2020rationale}{{14}{2020}{{Jin et~al.}}{{Jin, Barzilay, and Jaakkola}}}
+\bibcite{chemminer2024}{{15}{2024{}}{{(author list unconfirmed)}}{{}}}
+\bibcite{materials2025ie}{{16}{2025}{{(author list unconfirmed)}}{{}}}
+\bibcite{wohlwend2024boltz1}{{17}{2024}{{Wohlwend et~al.}}{{Wohlwend, Corso, Passaro, et~al.}}}
+\bibcite{passaro2025boltz2}{{18}{2025}{{(author order conflicts across sources -- open bioRxiv before typesetting)}}{{}}}
+\bibcite{dubey2024llama3}{{19}{2024}{{Dubey et~al.}}{{}}}
+\bibcite{schneuing2025drugflow}{{20}{2025}{{Schneuing et~al.}}{{}}}
+\bibcite{resgen2023}{{21}{2023}{{(author list unconfirmed)}}{{}}}
+\bibcite{cieplinski2023dockwell}{{22}{2023}{{Cieplinski et~al.}}{{Cieplinski, Danel, Podlewska, and Jastrzebski}}}
+\bibcite{harris2023posecheck}{{23}{2023}{{Harris et~al.}}{{}}}
+\bibcite{buttenschoen2024posebusters}{{24}{2024}{{Buttenschoen et~al.}}{{Buttenschoen, Morris, and Deane}}}
+\bibcite{fang2023molinstructions}{{25}{2023}{{Fang et~al.}}{{}}}
+\bibcite{zhang2024chemllm}{{26}{2024}{{Zhang et~al.}}{{}}}
+\bibcite{dong2026molecularcanvas}{{27}{2026}{{Dong et~al.}}{{Dong, Sheng, Zhang, Sun, Wu, Chao, Qu, Wu, and Lin}}}
+\bibcite{utgdiff2024}{{28}{2024{}}{{(author list unconfirmed)}}{{}}}
+\bibcite{fralish2023deepdelta}{{29}{2023}{{Fralish et~al.}}{{Fralish, Chen, Skaluba, and Reker}}}
+\bibcite{feng2024actfound}{{30}{2024}{{Feng et~al.}}{{}}}
+\bibcite{loeffler2024reinvent4}{{31}{2024}{{Loeffler et~al.}}{{}}}
+\bibcite{abramson2024af3}{{32}{2024}{{Abramson et~al.}}{{}}}
+\bibcite{chai2024chai1}{{33}{2024}{{Chai Discovery}}{{}}}
+\bibcite{cofold_prospective_2025}{{34}{2025}{{cof}}{{}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Placeholder register}{14}{appendix.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {B}Contributor memos}{16}{appendix.B}\protected@file@percent }
+\gdef \@abspage@last{16}
