@@ -2725,3 +2725,82 @@ They are concentrated, not spread -- 13 endpoints in 7 papers, and the largest i
 **doc_21491 is now implicated by two independent validators** (identity and consistency) for the same
 paper-level carbonyl loss. That is the strongest evidence yet that the correction layer must work by
 PAPER-LEVEL SWEEP, not per compound.
+
+### E40 — faithfulness on the representative-100 cohort: 92.5%, UNREPAIRED
+
+Validator vf2, 100 sampled pairs, 159 populated level instances, scored per level independently.
+Written incrementally across 16 batches after a first attempt (vf1) fanned out to 12 sub-scorers,
+went idle before they reported and produced NO output file at all -- the whole pass was lost. Lesson
+recorded: validator briefs must forbid delegation and require incremental writes.
+
+**147/159 supported = 92.5% raw, 92.6% design-weighted** (agreement to 0.1pp means defects are not
+concentrated in over-sampled strata). 89/100 pairs fully clean. **0 unverifiable. 1 incoherent.**
+
+| level | supported |
+|---|---|
+| objective | 63/65 (97%) |
+| hypothesis | 42/44 (95%) |
+| strategy | **21/21 (100%)** |
+| constraints | **21/29 (72%)** |
+
+**This clears 90% WITHOUT a repair pass.** It is NOT the same measurement as the earlier 64%->92%
+result: that cohort was 64% pre-repair, this one is 92.5% pre-repair. The plausible cause is rules
+9f/9g, written against exactly the overstatement defect -- but this is two different cohorts scored
+by different validators, so **no causal claim is made.**
+
+**CONSTRAINTS CARRY 8 OF THE 12 DEFECTS** (28% defective vs <=5% elsewhere), in two shapes:
+(a) *result-as-requirement*, 4x retrospective: "PKC potency had to be held" resting on a sentence
+    reporting that 21b WAS as active; "keep a substituent at R1" quoted from "indicating the need
+    for an R1 substituent" -- a conclusion drawn from compound 5's data.
+(b) *purpose clause bolted onto a verbatim fact*, 4x overstated: the held-fixed ring is verbatim,
+    "so that the second ring's effect is read on its own" is not.
+doc_104720/e4/p8 and doc_21693/e4/p1 record the identical shape CLEANLY, so this is extractor
+inconsistency, not a contract hole.
+
+**CONVERGENT CASE FOR DROPPING CONSTRAINTS IN v9.3.** Three independent lines now agree:
+- leakage (E38): constraints produce ZERO narrowing, 0 upgrades in 24 items, third confirmation;
+- faithfulness (E40): constraints carry two-thirds of all defects;
+- extraction cost (E34): they are a field extractors must populate.
+A field that adds no information, carries most of the error and costs effort should go.
+
+**Null discipline is the strongest thing in the cohort.** 18 wholly-null pairs, 79 null strategies,
+and exactly **2 omissions in 100 pairs**, both mild. Several records argue the null explicitly under
+rule 1/3b. The contract's hardest instruction -- decline to invent a rationale -- is being followed.
+
+**Zero unverifiable is itself a finding.** Packet damage is severe and ubiquitous (10+ destroyed
+tables, lost micro signs, `±`->`(`), but records DISCLOSE it and several quantify the cost
+(doc_122807: 8 of 16 members unpairable; doc_45103: 6 pairs declined and named). No level was
+undecidable because of damage. All 6 automated quote-NOTFOUNDs were match artifacts (broken hyphens,
+page breaks, ligatures), each verified by eye or grep: **no fabricated quote in 188 scored items.**
+
+**Sensitivity: strict pass ~88%, lenient ~95%**, 20 items flagged at confidence <=3 with the
+alternative reading spelled out. Quote 92.5% as the middle reading with that band.
+
+### E41 — JOINT USABILITY: the intersection on one sample
+
+All five validations scored the SAME 100 pairs, so the intersection is computable.
+
+| criterion | raw | weighted |
+|---|---|---|
+| faithfulness: no defective level | 89% | 88.8% |
+| identity: both endpoints verified | 72% | 73.7% |
+| identity: neither endpoint contradicted | 91% | 91.9% |
+| consistency: consistent | 88% | 88.8% |
+| leakage: not product-revealing | 81% | 80.4% |
+| **JOINT, strict (identity VERIFIED)** | 45% | **45.5%** |
+| **JOINT, practical (identity not CONTRADICTED)** | 63% | **63.7%** |
+| JOINT practical AND carries reasoning | 49% | 49.6% |
+
+The strict/practical gap is entirely **unverifiable** endpoints -- absence of evidence, not evidence
+of error. 63.7% is the production figure; 45.5% is the floor if positive proof of every structure is
+demanded.
+
+**A measurement error of mine, corrected here:** my first intersection scored the 18 wholly-null
+(rule-10b) pairs as faithfulness FAILURES because they have no supported level, giving a spurious
+33%. A record with no stated reason is not unfaithful -- the contract permits it and E40 confirms the
+nulls are correct. Corrected to vacuous-pass, which reconciles exactly with vf2's independent
+"89/100 fully clean".
+
+**Joint by enumeration class**: explicitly_discussed 55.2%, systematically_enumerated 66.2%. The
+enumerated majority scores HIGHER, because table-derived pairs inherit fewer reasoning defects and
+cleaner endpoint identity. This cuts against treating enumerated pairs as the lower-quality tier.
