@@ -31,12 +31,28 @@ THE RULES THIS FILE ENFORCES, each earned by a documented failure:
   * UNITS ARE CHECKED. Papers, episodes, pairs, levels, endpoints and items are different things;
     a ratio that mixes them is void (the 276-episodes-over-455-pairs error).
   * NO POOLED MULTI-TARGET R-SQUARED. Project metrics policy; this file computes no R2 at all.
+  * THREE VIEWS, NEVER A SILENT FILTER (defect F5). Until 2026-12-19 this file mentioned neither
+    the quarantine nor the correction layer, so every quality figure it printed was over the
+    UNCORRECTED cohort: a pair whose molecular identity is KNOWN to be contradicted counted toward
+    validated yield. The fix is not a filter -- a filter replaces one unlabelled number with
+    another. RAW, CORRECTED and QUARANTINED are reported side by side, by SCOPE (scopes are not
+    interchangeable; see CORRECTION_SCOPES), with the exclusion cost beside every figure.
+  * THE PRIMARY UNIT IS AUDITED USABLE PAIRS PER PAPER, paired WITHIN paper. A pair the quarantine
+    removes and a pair a new version recovers both appear in a per-paper delta; neither appears in
+    a matched-pair analysis, which is why matched pairs are supplementary here. No paper is
+    screened on its baseline value, including a baseline of 0% or 100% (Amendment 5); the
+    discordant-paper count is an OUTPUT.
+  * A TARGET GETS ONE OF THREE WORDS: MET, MISSED or UNCERTAIN, read off the paper-clustered
+    interval and not the point estimate. UNCERTAIN is a real outcome and is never a pass.
 
 Usage:
     python experiments/covalentformer/v9_3/score_all.py \
         --cohort 'data/v9_repr100/workspaces/*/out/*__a.json' \
         --validation data/v9_final_validation \
-        [--json out.json] [--boot 2000]
+        --corrections data/v9_3_applicability/correction_layer_report.json \
+        [--json out.json] [--boot 2000] [--recovered recovered.json]
+
+    `--no-corrections` restores the pre-F5 behaviour and prints a warning saying so.
 """
 from __future__ import annotations
 
@@ -633,8 +649,13 @@ def cohort_yield(pattern):
     return per_paper_pairs, per_paper_eps
 
 
-def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False):
-    """Every metric for one cohort, each with one definition."""
+def load_cohort_rows(validation_dir):
+    """The scored rows, and the verdict tables behind them, loaded ONCE.
+
+    Split out of `score_cohort` so the SAME rows can be scored over a subset -- the corrected and
+    quarantined views -- without re-reading the verdict files. Two views built from two separate
+    loads of the cohort could silently differ; one load and an explicit row subset cannot.
+    """
     V = validation_dir
     sample = json.load(open(os.path.join(V, 'VALIDATION_SAMPLE.json')))
     F = load_verdicts(os.path.join(V, 'faithfulness_verdicts.json'))
@@ -658,6 +679,26 @@ def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False
         r = dict(s)
         r.update(joint_eligibility(F.get(uid), I.get(uid), C.get(uid), lk.get(uid)))
         rows.append(r)
+    return rows, {'validation_dir': V, 'sample': sample, 'F': F, 'I': I, 'C': C, 'leak': lk}
+
+
+def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False):
+    """Every metric for one cohort, each with one definition.
+
+    This is the RAW view: every retained pair, with no correction-layer exclusion applied. It is
+    the figure the audit froze (E46) and it is reported beside, never instead of, the corrected
+    and quarantined views -- see `score_views()`.
+    """
+    rows, ctx = load_cohort_rows(validation_dir)
+    return score_rows(rows, ctx, cohort_glob=cohort_glob, n_boot=n_boot, unweighted=unweighted)
+
+
+def score_rows(rows, ctx, cohort_glob=None, n_boot=2000, unweighted=False, view='raw',
+               view_note=None):
+    """Every metric over an EXPLICIT row set, so a view is a subset and never a second load."""
+    V = ctx['validation_dir']
+    sample = ctx['sample']
+    F, I = ctx['F'], ctx['I']
 
     def r_and_w(pred, subset=None):
         return rate_raw_and_weighted([x for x in rows if subset is None or subset(x)], pred,
@@ -673,6 +714,7 @@ def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False
     out = {
         'cohort': {'validation_dir': V, 'n_pairs_sampled': len(rows),
                    'n_papers_contributing': len({x.get('paper') for x in rows}),
+                   'view': view, 'view_note': view_note or VIEW_NOTES.get(view),
                    'sample_meta': sample.get('meta', {})},
         'faithfulness': {
             'definition': 'a pair is clean when no POPULATED reasoning level is defective. A pair '
@@ -803,6 +845,693 @@ def _identity_block(rows, I, n_boot, unweighted=False):
     }
 
 
+# --------------------------------------------------------------------------- views
+
+#: WHAT EACH VIEW IS. Three views are reported, always, and no view is ever reported alone. The
+#: defect this kills (F5, integration smoke test): `score_all.py` mentioned neither the quarantine
+#: nor the correction layer, so every quality figure it printed was over the UNCORRECTED cohort --
+#: a pair whose molecular identity is KNOWN to be contradicted still counted toward validated
+#: yield. The fix is not a filter. A filter would have replaced one unlabelled number with another
+#: unlabelled number, and the exclusion cost would be invisible.
+VIEW_NOTES = {
+    'raw': 'RAW: every retained pair, no correction-layer exclusion. These are the frozen E46 '
+           'figures and they are reproduced exactly, so the corrected view can be read as a '
+           'difference from something that was independently audited.',
+    'corrected': 'CORRECTED: pairs the correction layer removes from primary training are '
+                 'excluded, BY SCOPE. Scopes are not interchangeable -- see CORRECTION_SCOPES; '
+                 'normalise_only and generation-only pairs are NOT removed from quality scoring.',
+    'quarantined': 'QUARANTINED: the excluded set, scored on its own. This is the informative '
+                   'view: if the quarantined pairs score like the retained ones, the quarantine '
+                   'is not selecting for quality, and that is a finding, not a footnote.',
+}
+
+
+#: WHICH PACKET COHORT A FIGURE WAS EXTRACTED FROM. The repaired packets
+#: (`data/v9_3_packets_repaired/tasks`) are a DIFFERENT cohort from the frozen v9.2 packets
+#: (`data/v9_repr100/tasks`), and a quality figure does not carry its provenance in its value. The
+#: audited 100-pair sample was extracted from the FROZEN packets; no v9.3 extraction exists yet,
+#: so every figure in this file is a v9.2 figure and must be labelled one. Scoring a v9.3 run
+#: against this file's output without recording which packets it came from is how the two sides of
+#: a before/after comparison end up measured on different corpora.
+PACKET_COHORTS = {
+    'v9_2_frozen': 'data/v9_repr100/tasks',
+    'v9_3_repaired': 'data/v9_3_packets_repaired/tasks',
+}
+
+
+def packet_provenance(packets=None):
+    """Which packet cohort the scored extraction came from, recorded, never inferred."""
+    pk = packets or PACKET_COHORTS['v9_2_frozen']
+    known = {v: k for k, v in PACKET_COHORTS.items()}
+    return {
+        'packets': pk,
+        'cohort': known.get(str(pk).rstrip('/'), 'UNDECLARED'),
+        'known_cohorts': dict(PACKET_COHORTS),
+        'note': 'the audited validation sample was extracted from the FROZEN v9.2 packets. A '
+                'figure from the repaired packets is a different cohort and must be labelled as '
+                'such before it is compared with anything here.',
+    }
+
+
+class ScopeError(ValueError):
+    """A correction-layer scope string with no declared decision in this file.
+
+    Raised rather than defaulted. A new scope silently treated as "keep" would admit pairs to the
+    corrected view that the correction layer meant to remove, and a new scope silently treated as
+    "drop" would delete good data; both print as a measured number. `correction_layer.py` is owned
+    elsewhere and can add a scope, so an undeclared scope must stop the run.
+    """
+
+
+#: EVERY SCOPE, AND WHAT IT DOES, ONE ROW EACH. Collapsing these into a single boolean is the
+#: error this table exists to prevent: `normalise_only` means the comparison is normalised and the
+#: pair is KEPT, while `quarantine_pair` means the pair is gone from primary training. A boolean
+#: cannot say both, and the counts differ by an order of magnitude (189 vs 16).
+CORRECTION_SCOPES = {
+    'quarantine_pair': {
+        'removes_from_primary_training': True,
+        'removes_from_quality_scoring': True,
+        'undecided': False,
+        'what_it_does': 'the pair leaves primary training: one endpoint identity is contradicted, '
+                        'materially ambiguous (source_conflict), unresolvable by label, or the '
+                        'paper sweep flagged the identity at tier STRONG. It is excluded from the '
+                        'corrected quality view because a pair whose molecule is wrong cannot '
+                        'evidence the quality of the corpus that keeps it.',
+    },
+    'exclude_from_primary_training': {
+        'removes_from_primary_training': True,
+        'removes_from_quality_scoring': True,
+        'undecided': False,
+        'what_it_does': 'BOTH endpoint identities are contradicted. Excluded from primary '
+                        'training even where the local edit itself is preserved.',
+    },
+    'normalise_only': {
+        'removes_from_primary_training': False,
+        'removes_from_quality_scoring': False,
+        'undecided': False,
+        'what_it_does': 'the structures are normalised for COMPARISON only and the originals are '
+                        'never overwritten (spurious tautomer edits). The pair stays in primary '
+                        'training and STAYS IN QUALITY SCORING. Excluding it would be '
+                        'over-exclusion dressed up as a correction.',
+    },
+    'quarantine_from_generation_training_only': {
+        'removes_from_primary_training': False,
+        'removes_from_quality_scoring': False,
+        'undecided': False,
+        'what_it_does': 'null edit under declared salt normalisation: the pair is withheld from '
+                        'MOLECULAR-GENERATION training only. It is not removed from primary '
+                        'training and not removed from quality scoring.',
+    },
+    'generation_only': {                      # short spelling, same decision
+        'removes_from_primary_training': False,
+        'removes_from_quality_scoring': False,
+        'undecided': False,
+        'what_it_does': 'alias of quarantine_from_generation_training_only.',
+    },
+    'review_queue': {
+        'removes_from_primary_training': False,
+        'removes_from_quality_scoring': False,
+        'undecided': True,
+        'what_it_does': 'UNDECIDED. Single-channel (formula-only) sweep evidence at tier REVIEW, '
+                        'whose precision is 3 true of 8 hand-checked, so it never auto-excludes. '
+                        'The pair is NOT removed, and its undecidedness is reported as a '
+                        'sensitivity band rather than resolved by this scorer.',
+    },
+}
+
+
+def scope_policy(scope):
+    """The declared decision for one scope, or a RAISE naming the scope."""
+    s = str(scope or '').strip()
+    if s not in CORRECTION_SCOPES:
+        raise ScopeError(
+            'correction-layer scope %r has no declared decision in CORRECTION_SCOPES. It is NOT '
+            'defaulted: treating an unknown scope as "keep" would admit pairs the correction '
+            'layer meant to remove, and treating it as "drop" would delete good data. Declare it '
+            '(removes_from_primary_training / removes_from_quality_scoring / undecided / '
+            'what_it_does) and add a test.' % scope)
+    return CORRECTION_SCOPES[s]
+
+
+def load_corrections(path):
+    """The correction layer's pair-level decisions, as {pair_uid: decision}.
+
+    Reads `quarantine.decisions` from correction_layer_report.json. The file is produced by code
+    owned elsewhere, so the shape is CHECKED rather than assumed: a report with no quarantine
+    block raises instead of yielding an empty correction set, which would look exactly like a
+    cohort with nothing to correct and would restore the F5 defect in silence.
+    """
+    if not path:
+        return None
+    if not os.path.exists(path):
+        raise IOError('correction-layer report %r not found. Scoring without it reports the '
+                      'UNCORRECTED cohort as if it were final, which is defect F5; pass '
+                      '--no-corrections to say so explicitly.' % path)
+    d = json.load(open(path))
+    q = d.get('quarantine') if isinstance(d, dict) else None
+    if not isinstance(q, dict) or 'decisions' not in q:
+        raise KeyError('correction-layer report %r carries no `quarantine.decisions`; an empty '
+                       'correction set is indistinguishable from a cohort with nothing to '
+                       'correct' % path)
+    by_uid = {}
+    for dec in q.get('decisions') or []:
+        uid = dec.get('pair_uid')
+        if not uid:
+            continue
+        scope_policy(dec.get('scope'))        # raises on an undeclared scope, now, not later
+        by_uid[uid] = dec
+    return {
+        'path': path,
+        'layer_version': (d.get('meta') or {}).get('layer_version'),
+        'n_pairs_considered': q.get('n_pairs_considered'),
+        'n_pairs_with_any_record': q.get('n_pairs_with_any_record'),
+        'scope_counts': q.get('scope_counts') or dict(
+            collections.Counter(x['scope'] for x in by_uid.values())),
+        'rule_hits': q.get('rule_hits') or {},
+        'by_uid': by_uid,
+    }
+
+
+def annotate_corrections(rows, corrections):
+    """Attach the correction-layer decision to every row, by SCOPE, in place.
+
+    A row with no correction record is annotated explicitly (`correction_scope: None`) rather than
+    left without the field, so a later consumer cannot mistake "never looked" for "clean".
+    """
+    by_uid = (corrections or {}).get('by_uid') or {}
+    for r in rows:
+        dec = by_uid.get(r.get('pair_uid'))
+        if dec is None:
+            r['correction_scope'] = None
+            r['correction_reasons'] = []
+            r['removed_from_primary_training'] = False
+            r['excluded_from_quality_scoring'] = False
+            r['correction_undecided'] = False
+        else:
+            pol = scope_policy(dec.get('scope'))
+            r['correction_scope'] = str(dec.get('scope'))
+            r['correction_reasons'] = list(dec.get('reasons') or [])
+            r['removed_from_primary_training'] = bool(pol['removes_from_primary_training'])
+            r['excluded_from_quality_scoring'] = bool(pol['removes_from_quality_scoring'])
+            r['correction_undecided'] = bool(pol['undecided'])
+    return rows
+
+
+def _require_annotated(rows):
+    for r in rows:
+        if 'excluded_from_quality_scoring' not in r:
+            raise AbsenceError(
+                'row %r was never annotated with a correction-layer decision. Treating that as '
+                '"not excluded" is the F5 defect: it would report the uncorrected cohort under a '
+                'corrected label.' % r.get('pair_uid'))
+
+
+def split_views(rows):
+    """(retained, quarantined) by the DECLARED scope policy, never by a guessed boolean."""
+    _require_annotated(rows)
+    retained = [r for r in rows if not r['excluded_from_quality_scoring']]
+    removed = [r for r in rows if r['excluded_from_quality_scoring']]
+    return retained, removed
+
+
+# --------------------------------------------------------------------------- targets
+
+#: THE PRE-REGISTERED SCIENTIFIC TARGETS this file can measure, with the side that is GOOD.
+#: Amendment 5: a target gets a point estimate, a paper-clustered interval and a verdict in
+#: exactly one of three words. UNCERTAIN is a real outcome and is never presented as a pass.
+#: Criteria 6-8 and 11 (agreement, applicability, cost) are NOT computed here and are listed as
+#: not computed rather than quietly omitted.
+TARGETS = {
+    'faithfulness_levels_supported': {'target': 0.90, 'good': 'higher', 'unit': 'levels',
+                                      'criterion': '1 scientific faithfulness'},
+    'identity_accuracy': {'target': 0.95, 'good': 'higher', 'unit': 'endpoints',
+                          'criterion': '2 molecular identity accuracy'},
+    'identity_coverage': {'target': 0.80, 'good': 'higher', 'unit': 'endpoints',
+                          'criterion': '3 molecular identity coverage'},
+    'consistency': {'target': 0.92, 'good': 'higher', 'unit': 'pairs',
+                    'criterion': '4 edit consistency'},
+    'leakage_product_revealing_among_reasoning_bearing': {
+        'target': 0.10, 'good': 'lower', 'unit': 'pairs',
+        'criterion': '5 product leakage, denominator = REASONING-BEARING pairs (the 14.6% raw '
+                     'figure). A pair with no reasoning has nothing to leak, so this denominator '
+                     'is the defensible one -- but it is NOT the denominator the audit quoted '
+                     'its 12.8% under, so both are reported.'},
+    'leakage_product_revealing_all_pairs': {
+        'target': 0.10, 'good': 'lower', 'unit': 'pairs',
+        'criterion': '5 product leakage, denominator = ALL pairs (the 12.0% raw / 12.8% weighted '
+                     'figure the audit quoted). Reported beside the reasoning-bearing '
+                     'denominator because the pre-registration mixed the two and a single '
+                     'number cannot say which it is.'},
+}
+
+TARGETS_NOT_COMPUTED_HERE = {
+    '6 pair-selection agreement': 'experiments/covalentformer/v9/score_agreement.py',
+    '7 direction agreement': 'experiments/covalentformer/v9/score_agreement.py',
+    '8 rationale applicability': 'experiments/covalentformer/v9_3/sample_applicability_audit.py',
+    '11 cost per paper': 'not a scorer output',
+}
+
+
+def target_verdict(lo, hi, target, good='higher'):
+    """MET / MISSED / UNCERTAIN -- exactly one of three words, from the INTERVAL, not the point.
+
+    UNCERTAIN is returned whenever the interval spans the target, including when the point
+    estimate is comfortably on the good side. That is the honest verdict and it is not a pass.
+    """
+    if lo != lo or hi != hi:
+        return 'UNCERTAIN'
+    if good == 'higher':
+        if lo >= target:
+            return 'MET'
+        if hi < target:
+            return 'MISSED'
+    elif good == 'lower':
+        if hi <= target:
+            return 'MET'
+        if lo > target:
+            return 'MISSED'
+    else:
+        raise ValueError('good must be "higher" or "lower", got %r' % good)
+    return 'UNCERTAIN'
+
+
+def _weighted_rate(items, pred, unweighted=False):
+    if not items:
+        return float('nan')
+    if unweighted:
+        return sum(1 for x in items if pred(x)) / len(items)
+    ws = [row_weight(x) for x in items]
+    sw = sum(ws)
+    return (sum(w for w, x in zip(ws, items) if pred(x)) / sw) if sw else float('nan')
+
+
+def _level_units(rows, F):
+    """One row per LEVEL INSTANCE, carrying its paper and its pair's sampling weight."""
+    out = []
+    for r in rows:
+        for name, v in faithfulness_levels(F.get(r['pair_uid']) or {}):
+            out.append({'paper': r.get('paper'), 'level': name, 'verdict': v,
+                        'weight': r.get('weight'), 'pair_uid': r.get('pair_uid')})
+    return out
+
+
+def _endpoint_units(rows, I):
+    """One row per IDENTITY ENDPOINT, carrying its paper and its pair's sampling weight."""
+    out = []
+    for r in rows:
+        for side, v in identity_endpoints(I.get(r['pair_uid']) or {}):
+            out.append({'paper': r.get('paper'), 'side': side, 'verdict': v,
+                        'weight': r.get('weight'), 'pair_uid': r.get('pair_uid')})
+    return out
+
+
+def targets_block(rows, ctx, n_boot=2000, unweighted=False):
+    """Every measurable pre-registered target: point, paper-clustered CI, and one of three words.
+
+    The interval is a cluster bootstrap over PAPERS in every view, including the quarantined one,
+    where it is wide and says so rather than being omitted.
+    """
+    F, I = ctx['F'], ctx['I']
+    levels = _level_units(rows, F)
+    endpoints = _endpoint_units(rows, I)
+    reasoning = [r for r in rows if r['carries_reasoning']]
+    defs = [
+        ('faithfulness_levels_supported', levels, lambda x: x['verdict'] == 'supported', None),
+        ('identity_accuracy',
+         [e for e in endpoints if e['verdict'] in ('verified', 'contradicted')],
+         lambda x: x['verdict'] == 'verified', None),
+        ('identity_coverage', endpoints,
+         lambda x: x['verdict'] in ('verified', 'contradicted'), None),
+        ('consistency', rows, lambda x: x['consistency_ok'], None),
+        ('leakage_product_revealing_among_reasoning_bearing', reasoning,
+         lambda x: x['leak_product_revealing'], None),
+        ('leakage_product_revealing_all_pairs', rows,
+         lambda x: x['leak_product_revealing'], None),
+    ]
+    out = {'_method': 'point = sampling-weighted rate (raw when --unweighted); interval = '
+                      'percentile bootstrap over PAPERS; verdict from the INTERVAL, never the '
+                      'point. MET = interval wholly on the good side, MISSED = wholly on the bad '
+                      'side, UNCERTAIN = spans the target. UNCERTAIN is not a pass.',
+           '_not_computed_here': TARGETS_NOT_COMPUTED_HERE}
+    for name, items, pred, _ in defs:
+        spec = TARGETS[name]
+        ci = cluster_bootstrap_ci(items, lambda it: _weighted_rate(it, pred, unweighted),
+                                  lambda x: x.get('paper'), n_boot=n_boot)
+        out[name] = {
+            'unit': spec['unit'], 'criterion': spec['criterion'],
+            'target': spec['target'], 'good_side': spec['good'],
+            'n_units': len(items),
+            'point': ci['point'], 'ci_lo': ci['lo'], 'ci_hi': ci['hi'],
+            'n_clusters': ci.get('n_clusters', 0),
+            'verdict': target_verdict(ci['lo'], ci['hi'], spec['target'], spec['good']),
+            'weighted': not unweighted,
+        }
+    return out
+
+
+# --------------------------------------------------------------------------- exclusion cost
+
+#: The metrics compared across views, by the path to their figure in a view result.
+COST_METRICS = (
+    ('faithfulness clean (pairs)', ('faithfulness', 'pairs_clean'), 'higher'),
+    ('coherent with transformation', ('faithfulness', 'pairs_coherent'), 'higher'),
+    ('carries reasoning', ('faithfulness', 'carries_reasoning'), 'higher'),
+    ('identity both endpoints verified', ('identity', 'pairs_both_endpoints_verified'), 'higher'),
+    ('identity any contradicted', ('identity', 'pairs_any_contradicted'), 'lower'),
+    ('consistency', ('consistency', 'ok'), 'higher'),
+    ('leakage product_revealing', ('leakage', 'product_revealing'), 'lower'),
+    ('joint strict', ('joint', 'strict'), 'higher'),
+    ('joint strict AND reasoning', ('joint', 'strict_with_reasoning'), 'higher'),
+    ('joint practical', ('joint', 'practical'), 'higher'),
+    ('joint practical AND reasoning', ('joint', 'practical_with_reasoning'), 'higher'),
+)
+
+
+def _figure(view, path):
+    d = view
+    for k in path:
+        d = (d or {}).get(k) or {}
+    if not d:
+        return None
+    return d.get('weighted') if d.get('weighted') is not None else d.get('raw')
+
+
+def exclusion_cost(raw_view, corrected_view, rows, per_paper=None, cohort_cost=None):
+    """What the correction costs: pairs removed, percentage points moved, and the yield cost.
+
+    Amendment 4's rule: a corrected figure reported WITHOUT its cost is not a result. Every row
+    here carries the number of pairs the exclusion removed beside the movement it produced, so a
+    1.5pp "improvement" bought by deleting 12% of the corpus cannot read as an improvement.
+    """
+    _require_annotated(rows)
+    removed = [r for r in rows if r['excluded_from_quality_scoring']]
+    by_scope = collections.Counter(r['correction_scope'] for r in rows if r['correction_scope'])
+    metrics = []
+    for label, path, good in COST_METRICS:
+        a, b = _figure(raw_view, path), _figure(corrected_view, path)
+        if a is None or b is None:
+            continue
+        move = (b - a) if (a == a and b == b) else float('nan')
+        metrics.append({
+            'metric': label, 'good_side': good,
+            'raw': a, 'corrected': b, 'delta_pp': 100 * move if move == move else float('nan'),
+            'direction': ('no change' if (move == move and abs(move) < 1e-12)
+                          else ('toward the good side' if ((move > 0) == (good == 'higher'))
+                                else 'away from the good side')),
+            'n_pairs_removed': len(removed),
+        })
+    return {
+        'definition': 'raw view minus corrected view, on identical definitions and the same '
+                      'loaded rows. Positive delta_pp = the corrected figure is higher.',
+        'n_pairs_scored_raw': len(rows),
+        'n_pairs_removed_from_quality_scoring': len(removed),
+        'pct_pairs_removed': 100 * len(removed) / len(rows) if rows else float('nan'),
+        'removed_by_scope': dict(collections.Counter(r['correction_scope'] for r in removed)),
+        'recorded_by_scope_all': dict(by_scope),
+        'kept_despite_a_record_by_scope': {
+            k: v for k, v in by_scope.items()
+            if not CORRECTION_SCOPES[k]['removes_from_quality_scoring']},
+        'metrics': metrics,
+        'per_paper_audited_yield': per_paper,
+        'cohort_projection': cohort_cost,
+        'amendment_4': 'a corrected figure without its exclusion cost is forbidden; both are '
+                       'printed on the same page or neither is.',
+    }
+
+
+# --------------------------------------------------------------------------- per-paper pairing
+
+def per_paper_usable_yield(rows, recovered=None, n_boot=2000):
+    """The PRIMARY unit: independently audited, reasoning-bearing, USABLE examples per paper.
+
+    Paired BY PAPER, not by matched pair. A pair the quarantine removes and a pair a new version
+    recovers both land in the same per-paper delta, which a matched-pair analysis cannot see
+    because a removed pair has no counterpart to match.
+
+    AMENDMENT 5 IS ENFORCED HERE: every paper is computed, including papers whose raw value is 0
+    or 100%. No paper is screened, excluded or down-weighted on its baseline value; the
+    discordant-paper count is an OUTPUT below, never a filter applied above.
+
+    `recovered` is an optional {paper: n_newly_recovered_usable_pairs}. When it is absent the
+    recovery column is UNMEASURED and says so -- it is NOT zero.
+    """
+    _require_annotated(rows)
+    usable = lambda r: bool(r.get('joint_strict_with_reasoning'))
+    papers = sorted({r.get('paper') for r in rows})
+    per = {}
+    for p in papers:
+        rs = [r for r in rows if r.get('paper') == p]
+        kept = [r for r in rs if not r['excluded_from_quality_scoring']]
+        n_raw = sum(1 for r in rs if usable(r))
+        n_cor = sum(1 for r in kept if usable(r))
+        rec = None if recovered is None else int((recovered or {}).get(p, 0))
+        per[p] = {
+            'n_audited_pairs': len(rs),
+            'n_audited_after_quarantine': len(kept),
+            'n_usable_raw': n_raw,
+            'n_usable_corrected': n_cor,
+            'n_usable_recovered': rec,
+            'n_usable_corrected_plus_recovered': (n_cor if rec is None else n_cor + rec),
+            'delta_usable': ((n_cor - n_raw) if rec is None else (n_cor + rec - n_raw)),
+            'removed_pairs': [r['pair_uid'] for r in rs if r['excluded_from_quality_scoring']],
+            'raw_value_extreme': n_raw in (0, len(rs)),
+        }
+    deltas = [v['delta_usable'] for v in per.values()]
+    disc = [k for k, v in per.items() if v['delta_usable'] != 0]
+    items = [{'paper': k, 'd': v['delta_usable']} for k, v in per.items()]
+    ci = cluster_bootstrap_ci(items,
+                              lambda it: (sum(x['d'] for x in it) / len(it)) if it
+                              else float('nan'),
+                              lambda x: x['paper'], n_boot=n_boot)
+    return {
+        'unit': 'independently audited, reasoning-bearing, usable pairs per paper',
+        'definition': 'usable = joint_strict AND carries_reasoning, on the audited sample. Paired '
+                      'WITHIN paper: corrected (+ recovered, when supplied) minus raw.',
+        'n_papers': len(per),
+        'n_papers_screened_out': 0,
+        'screening_policy': 'NONE. Amendment 5: a baseline of 0%% or 100%% does not make a paper '
+                            'uninformative. Every paper is computed; %d of %d sit at an extreme '
+                            'raw value and all of them are included.'
+                            % (sum(1 for v in per.values() if v['raw_value_extreme']), len(per)),
+        'total_usable_raw': sum(v['n_usable_raw'] for v in per.values()),
+        'total_usable_corrected': sum(v['n_usable_corrected'] for v in per.values()),
+        'total_pairs_removed': sum(len(v['removed_pairs']) for v in per.values()),
+        'numerator_vs_denominator': (
+            'the movement in a corrected RATE decomposes into the usable pairs it loses '
+            '(numerator) and the pairs it removes from the denominator. Both are printed: if the '
+            'numerator is unchanged, the corrected rate rose ENTIRELY because the denominator '
+            'shrank, and no usable example was gained.'),
+        'mean_delta_per_paper': (sum(deltas) / len(deltas)) if deltas else float('nan'),
+        'median_delta_per_paper': statistics.median(sorted(deltas)) if deltas else None,
+        'mean_delta_ci': ci,
+        'n_papers_discordant_OUTPUT': len(disc),
+        'discordant_papers': sorted(disc),
+        'recovery': ('UNMEASURED: no v9.3 recovery set was supplied. This is NOT zero; a recovered '
+                     'pair cannot appear in a delta computed from the v9.2 audit alone.'
+                     if recovered is None else
+                     'supplied for %d papers' % len({k for k, v in (recovered or {}).items() if v})),
+        'matched_pair_analysis': 'SUPPLEMENTARY. Available per row as `correction_scope` and the '
+                                 'joint flags; the per-paper delta above is the primary unit.',
+        'per_paper': per,
+    }
+
+
+def cohort_quarantine_yield(corrections, cohort_glob=None):
+    """The quarantine's yield cost over the WHOLE cohort, per paper, measured where it can be.
+
+    The removal count is MEASURED (every cohort pair carries a scope decision). The usable-pairs
+    figure it implies is a PROJECTION and is labelled one: the usable RATE comes from the 100-pair
+    audited sample, not from the 2,534 pairs this block counts.
+    """
+    if not corrections:
+        return None
+    removed_by_paper = collections.Counter()
+    for dec in corrections['by_uid'].values():
+        if scope_policy(dec.get('scope'))['removes_from_primary_training']:
+            removed_by_paper[dec.get('paper')] += 1
+    out = {
+        'n_pairs_considered': corrections.get('n_pairs_considered'),
+        'n_pairs_with_any_record': corrections.get('n_pairs_with_any_record'),
+        'scope_counts': corrections.get('scope_counts'),
+        'n_pairs_removed_from_primary_training': sum(removed_by_paper.values()),
+        'n_papers_touched': len(removed_by_paper),
+        'removed_per_paper': dict(removed_by_paper),
+        'status': 'removal counts are MEASURED over the full cohort; any usable-pairs figure '
+                  'derived from them is a PROJECTION using the audited sample rate.',
+    }
+    if cohort_glob:
+        pp, _ = cohort_yield(cohort_glob)
+        per = {}
+        for pid, n in pp.items():
+            rem = removed_by_paper.get(pid, 0)
+            per[pid] = {'pairs': n, 'removed': rem, 'retained': n - rem}
+        out['pairs_per_paper_before'] = yield_stats(pp.values(), unit='pairs')
+        out['pairs_per_paper_after'] = yield_stats([v['retained'] for v in per.values()],
+                                                   unit='pairs')
+        out['mean_pairs_lost_per_paper'] = (sum(v['removed'] for v in per.values()) / len(per)
+                                            if per else float('nan'))
+        out['papers_losing_any_pair'] = sum(1 for v in per.values() if v['removed'])
+        out['worst_papers'] = sorted(((k, v['removed'], v['pairs']) for k, v in per.items()),
+                                     key=lambda t: -t[1])[:5]
+    return out
+
+
+# --------------------------------------------------------------------------- the three views
+
+def score_views(validation_dir, cohort_glob=None, corrections_path=None, n_boot=2000,
+                unweighted=False, recovered=None, packets=None):
+    """RAW, CORRECTED and QUARANTINED, on one loaded cohort, plus the exclusion cost.
+
+    Never a silent filter. The three views are returned together and `report_views()` prints them
+    together; there is no code path that returns a corrected figure on its own.
+    """
+    rows, ctx = load_cohort_rows(validation_dir)
+    corr = load_corrections(corrections_path)
+    annotate_corrections(rows, corr)
+    retained, removed = split_views(rows)
+
+    raw = score_rows(rows, ctx, cohort_glob=cohort_glob, n_boot=n_boot, unweighted=unweighted,
+                     view='raw')
+    corrected = score_rows(retained, ctx, cohort_glob=None, n_boot=n_boot, unweighted=unweighted,
+                           view='corrected')
+    quarantined = score_rows(removed, ctx, cohort_glob=None, n_boot=n_boot,
+                             unweighted=unweighted, view='quarantined') if removed else None
+    for name, v in (('raw', raw), ('corrected', corrected),
+                    ('quarantined', quarantined)):
+        if v is not None:
+            v['targets'] = targets_block(v['rows'], ctx, n_boot=n_boot, unweighted=unweighted)
+    per_paper = per_paper_usable_yield(rows, recovered=recovered, n_boot=n_boot)
+    cost = exclusion_cost(raw, corrected, rows, per_paper=per_paper,
+                          cohort_cost=cohort_quarantine_yield(corr, cohort_glob))
+    return {
+        'packet_provenance': packet_provenance(packets),
+        'views': {'raw': raw, 'corrected': corrected, 'quarantined': quarantined},
+        'view_notes': VIEW_NOTES,
+        'correction_scopes': CORRECTION_SCOPES,
+        'corrections': {k: v for k, v in (corr or {}).items() if k != 'by_uid'} if corr else None,
+        'exclusion_cost': cost,
+        'quarantined_view_is_empty': not removed,
+        'guard': 'no code path admits a pair whose scope removes it from primary training to the '
+                 'corrected view; asserted in tests/test_v9_3_scoring.py and mutation-tested.',
+    }
+
+
+def _targets_lines(t):
+    o = ['  %s' % t['_method']]
+    for name, spec in TARGETS.items():
+        d = t.get(name)
+        if not d:
+            continue
+        o.append('  %-46s %s  [%s, %s]  %s %s   -> %s'
+                 % (name, _pct(d['point']), _pct(d['ci_lo']), _pct(d['ci_hi']),
+                    '>=' if d['good_side'] == 'higher' else '<=', _pct(d['target']),
+                    d['verdict']))
+        o.append('  %-46s unit=%s n=%d, %d papers | criterion %s'
+                 % ('', d['unit'], d['n_units'], d['n_clusters'], d['criterion']))
+    o.append('  UNCERTAIN is a real outcome and is NOT a pass. Not computed here: %s'
+             % ', '.join(sorted(t['_not_computed_here'])))
+    return o
+
+
+def report_views(res):
+    """All three views, the scope table and the exclusion cost, in one printed block.
+
+    There is deliberately no function that prints the corrected view alone.
+    """
+    o = ['', '#' * 78,
+         '# v9.3 SCORING -- THREE VIEWS. Raw, corrected and quarantined are reported SEPARATELY,',
+         '# with the exclusion cost. No view is a silent filter and none is reported alone.',
+         '#' * 78, '',
+         '-- CORRECTION-LAYER SCOPES (each scope stated, never collapsed to a boolean) -------']
+    for k, v in CORRECTION_SCOPES.items():
+        if v['what_it_does'].startswith('alias of'):
+            o.append('  %-42s %s' % (k, v['what_it_does']))
+            continue
+        o.append('  %-42s primary-training: %-7s quality-scoring: %-7s %s'
+                 % (k, 'REMOVED' if v['removes_from_primary_training'] else 'kept',
+                    'EXCLUDED' if v['removes_from_quality_scoring'] else 'kept',
+                    'UNDECIDED' if v['undecided'] else ''))
+        o.append('  %-42s %s' % ('', v['what_it_does']))
+    pv = res.get('packet_provenance') or {}
+    if pv:
+        o.append('  packet cohort: %s (%s). %s' % (pv['packets'], pv['cohort'], pv['note']))
+    c = res.get('corrections')
+    if c:
+        o.append('  report: %s (layer %s) | scopes recorded: %s'
+                 % (c.get('path'), c.get('layer_version'), c.get('scope_counts')))
+
+    for name in ('raw', 'corrected', 'quarantined'):
+        v = res['views'].get(name)
+        o.append('')
+        o.append('=' * 78)
+        o.append('VIEW: %s' % name.upper())
+        o.append('  %s' % VIEW_NOTES[name])
+        o.append('=' * 78)
+        if v is None:
+            o.append('  NO PAIRS IN THIS VIEW. The audited sample contains no pair whose scope '
+                     'removes it from primary training, so the quarantine cannot be evaluated on '
+                     'this sample -- that is an ABSENCE of evidence about the quarantine, not '
+                     'evidence that it is harmless.')
+            continue
+        o.append(report(v))
+        o.append('')
+        o.append('-- TARGETS (point, paper-clustered CI, one of three words) ----------------')
+        o.extend(_targets_lines(v['targets']))
+
+    k = res['exclusion_cost']
+    o.append('')
+    o.append('=' * 78)
+    o.append('EXCLUSION COST  (Amendment 4: a corrected figure without its cost is not a result)')
+    o.append('=' * 78)
+    o.append('  pairs scored raw %d | removed from quality scoring %d (%.1f%%) | by scope %s'
+             % (k['n_pairs_scored_raw'], k['n_pairs_removed_from_quality_scoring'],
+                k['pct_pairs_removed'], k['removed_by_scope']))
+    o.append('  kept DESPITE a correction record (scope does not exclude): %s'
+             % (k['kept_despite_a_record_by_scope'] or '{}'))
+    o.append('  %-38s %8s %10s %9s  %s' % ('metric', 'raw', 'corrected', 'delta pp', 'direction'))
+    for m in k['metrics']:
+        o.append('  %-38s %8s %10s %+9.2f  %s'
+                 % (m['metric'], _pct(m['raw']), _pct(m['corrected']), m['delta_pp'],
+                    m['direction']))
+    pp = k.get('per_paper_audited_yield') or {}
+    if pp:
+        o.append('')
+        o.append('-- PER-PAPER AUDITED USABLE YIELD (the PRIMARY unit; pairing is BY PAPER) --')
+        o.append('  %s' % pp['definition'])
+        o.append('  papers %d, screened out %d. %s'
+                 % (pp['n_papers'], pp['n_papers_screened_out'], pp['screening_policy']))
+        ci = pp['mean_delta_ci']
+        o.append('  mean within-paper delta %+0.4f usable pairs/paper  95%% CI [%+0.4f, %+0.4f] '
+                 '(bootstrap over %d papers)'
+                 % (pp['mean_delta_per_paper'], ci['lo'], ci['hi'], ci['n_clusters']))
+        o.append('  median within-paper delta %s | DISCORDANT PAPERS (an OUTPUT): %d'
+                 % (pp['median_delta_per_paper'], pp['n_papers_discordant_OUTPUT']))
+        o.append('  usable audited pairs %d -> %d (numerator) while %d pairs leave the '
+                 'denominator. %s'
+                 % (pp['total_usable_raw'], pp['total_usable_corrected'],
+                    pp['total_pairs_removed'], pp['numerator_vs_denominator']))
+        o.append('  newly recovered pairs: %s' % pp['recovery'])
+        o.append('  %s' % pp['matched_pair_analysis'])
+    cp = k.get('cohort_projection')
+    if cp:
+        o.append('')
+        o.append('-- COHORT-WIDE QUARANTINE COST (removals MEASURED, yield PROJECTED) --------')
+        o.append('  %d of %d cohort pairs leave primary training, across %d of the papers'
+                 % (cp['n_pairs_removed_from_primary_training'], cp['n_pairs_considered'] or -1,
+                    cp['n_papers_touched']))
+        if 'pairs_per_paper_after' in cp:
+            b, a = cp['pairs_per_paper_before'], cp['pairs_per_paper_after']
+            o.append('  pairs/paper  median %.1f -> %.1f | mean %.2f -> %.2f | '
+                     'mean lost %.2f per paper, %d papers lose at least one'
+                     % (b['median'], a['median'], b['mean'], a['mean'],
+                        cp['mean_pairs_lost_per_paper'], cp['papers_losing_any_pair']))
+            o.append('  worst: %s' % ', '.join('%s -%d of %d' % w for w in cp['worst_papers']))
+        o.append('  %s' % cp['status'])
+    o.append('')
+    o.append('GUARD: %s' % res['guard'])
+    return '\n'.join(o)
+
+
 # --------------------------------------------------------------------------- reporting
 
 def _pct(x):
@@ -924,9 +1653,46 @@ def main(argv=None):
     ap.add_argument('--unweighted', action='store_true',
                     help='report RAW rates only and say so. Without this flag a row missing its '
                          'sampling `weight` raises: a missing weight is never silently 1.0.')
+    ap.add_argument('--corrections',
+                    default='data/v9_3_applicability/correction_layer_report.json',
+                    help='the correction-layer report. With it, RAW, CORRECTED and QUARANTINED '
+                         'are all reported, with the exclusion cost.')
+    ap.add_argument('--no-corrections', action='store_true',
+                    help='score the UNCORRECTED cohort only, and say so in the output. This is '
+                         'the pre-F5 behaviour and must be asked for explicitly: a quarantined '
+                         'pair then counts toward validated yield.')
+    ap.add_argument('--packets', default=PACKET_COHORTS['v9_2_frozen'],
+                    help='the packet cohort the scored extraction came from, RECORDED in the '
+                         'output: data/v9_repr100/tasks (frozen v9.2) or '
+                         'data/v9_3_packets_repaired/tasks (repaired v9.3). A figure does not '
+                         'carry its provenance in its value.')
+    ap.add_argument('--recovered', default=None,
+                    help='optional JSON {paper: n_newly_recovered_usable_pairs} for the '
+                         'per-paper delta. Absent, recovery is reported as UNMEASURED, not zero.')
     a = ap.parse_args(argv)
-    res = score_cohort(a.validation, a.cohort, n_boot=a.boot, unweighted=a.unweighted)
-    print(report(res))
+
+    if a.no_corrections or not a.corrections:
+        res = score_cohort(a.validation, a.cohort, n_boot=a.boot, unweighted=a.unweighted)
+        print(report(res))
+        print('\n!! UNCORRECTED VIEW ONLY (--no-corrections). The correction layer quarantines '
+              'pairs whose molecular identity is contradicted; on this view they still count '
+              'toward validated yield. This is defect F5 and was requested explicitly.')
+    else:
+        recovered = json.load(open(a.recovered)) if a.recovered else None
+        views = score_views(a.validation, cohort_glob=a.cohort,
+                            corrections_path=a.corrections, n_boot=a.boot,
+                            unweighted=a.unweighted, recovered=recovered, packets=a.packets)
+        res = views['views']['raw']
+        print(report_views(views))
+        res = dict(res)
+        res['three_views'] = {k: (None if v is None else {kk: vv for kk, vv in v.items()
+                                                          if kk != 'rows'})
+                              for k, v in views['views'].items()}
+        res['exclusion_cost'] = views['exclusion_cost']
+        res['correction_scopes'] = views['correction_scopes']
+        res['corrections'] = views['corrections']
+        res['view_notes'] = views['view_notes']
+        res['packet_provenance'] = views['packet_provenance']
     if a.json:
         dump = {k: v for k, v in res.items() if k != 'rows'}
         dump['rows'] = [{k: v for k, v in r.items() if k != 'defective'} for r in res['rows']]

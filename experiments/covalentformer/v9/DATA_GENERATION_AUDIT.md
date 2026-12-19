@@ -3846,3 +3846,56 @@ textual not identity). Zero crashes. Originals verified preserved by hash.
 - **F7**: `STRUCTURAL_BENCHMARK.json` is consumed by nothing. **No structural-anomaly detector
   exists**; the benchmark is a fixture with no consumer, which is exactly what asking pf3 to
   "actually execute it" was for.
+
+### E60 — F5: scoring now reads the corrections, and the correction "gain" is PURE DENOMINATOR
+
+Entry written by me on f5's behalf (it was barred from `v9/` and said so rather than leave the gap).
+174 tests pass. `score_all.py` reports three views with per-metric exclusion cost.
+
+**Audited 100-pair sample, 60 papers, boot=2000:**
+
+| metric | RAW (n=100) | CORRECTED (n=88) | QUARANTINED (n=12) |
+|---|---|---|---|
+| joint strict (wtd) | 49.6% | 55.9% | **0.0%** |
+| strict + reasoning | 37.0% | 41.7% | **0.0%** |
+| practical | 67.8% | 74.1% | 18.2% |
+| identity accuracy | 92.3% UNCERTAIN | 100.0% **MET** | 44.9% **MISSED** |
+| faithfulness clean | 89/100 | 90.9% | 75.0% |
+| leakage | 12/100 | 10.2% | 25.0% |
+
+RAW still reproduces E46 exactly, now also with the correction layer loaded.
+
+**THE FINDING. The quarantine is selecting hard -- and the improvement is entirely denominator.**
+Not one quarantined pair was strictly usable (0/12), its identity accuracy is 44.9% [26-74] MISSED
+and its leakage 25% vs 12%, so the quarantine is demonstrably not blind. **But audited usable pairs
+go 37 -> 37: mean within-paper delta +0.0000 [0, 0], 0 discordant papers of 60.** Every point of the
++6.27pp strict improvement comes from removing 12 rows from the denominator, not from gaining a
+usable example. **This is exactly the error Amendment 5 was written to prevent, caught by the
+instrument Amendment 5 required**, and the decomposition now prints on the same line as the figure.
+
+A rate that rises only because the denominator shrank is not an improvement in what we can train on.
+Under Amendment 6's per-paper usable-yield metric the correction layer scores **zero gain** -- which
+is the honest number, and the one to carry into the production decision.
+
+**A paper can be emptied.** Cohort-wide, 194 of 2,534 pairs leave primary training (244 records; 50
+carry non-removing scopes) across 18 papers, pairs/paper median 21 -> 18. **`doc_21189` loses 15 of
+15 and `doc_13145` 56 of 63.** The policy's "preserve unaffected pairs from the same paper" is true
+pair-by-pair and still empties a paper, because for those two papers the identity fault is systemic
+(doc_13145's five peptides are registered as complete enantiomers). Pair-level quarantine was the
+right decision and this is its honest consequence, not a defect in it.
+
+**Criterion 5's pre-registered numbers mixed denominators**, now separated and both named: 15.5%
+[7.1-24.8] over reasoning-bearing pairs (12/82) and 12.8% [5.5-21.0] over all pairs, the latter
+reconciling with the audit's 12.8% [5.1-19.8]. **Both UNCERTAIN against <=10%** under Amendment 5's
+three-word verdict.
+
+**Mutations: 3 injected, all caught** -- deleting the exclusion (6 tests fail, both guards), collapsing
+the scopes so `normalise_only` excludes (4 fail, so the guard is NOT satisfiable by over-excluding),
+and screening extreme-baseline papers out of the pairing (6 fail, Amendment 5). The mutation tests
+re-run at suite runtime, so the guards stay self-checking.
+
+**Honest limits f5 stated:** no v9.3 extraction exists, so "newly recovered pairs" is reported as
+`UNMEASURED: NOT zero` behind a `--recovered` hook with a test proving a recovery enters the same
+per-paper delta -- **the per-paper comparison is currently one-sided, removals only.** And the
+per-paper yield is thin: 100 pairs over 60 papers, 53 at an extreme raw value, all included and none
+screened, so the [0,0] interval means nothing moved, not that it is precise.

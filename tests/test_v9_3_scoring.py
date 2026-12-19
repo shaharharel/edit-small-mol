@@ -1070,6 +1070,345 @@ def test_aggregate_faithfulness_stratum_key_raises_on_a_missing_field():
         raise AssertionError('a record with no stratum field must raise')
 
 
+
+
+# ======================= DEFECT F5: the scorer ignored the correction layer =================
+# THE DEFECT. `score_all.py` mentioned neither the quarantine, the correction layer nor the
+# repaired packets, so every quality figure it printed was over the UNCORRECTED cohort: a pair
+# whose molecular identity is KNOWN to be contradicted counted toward validated yield. The fix is
+# three reported views, not a filter. The tests below are written so that REMOVING the exclusion
+# fails them (the mutation is injected explicitly in
+# test_F5_MUTATION_removing_the_exclusion_breaks_the_guard) and so that OVER-excluding fails them
+# too -- a guard satisfiable by dropping everything is not a guard.
+
+CORRECTIONS = os.path.join(ROOT, 'data/v9_3_applicability/correction_layer_report.json')
+
+
+def _qrow(uid, scope, paper='doc_1', **kw):
+    """One scored row carrying a correction-layer scope, as annotate_corrections leaves it."""
+    r = {'pair_uid': uid, 'paper': paper, 'weight': 1.0}
+    r.update(S.joint_eligibility(faith(levels={'objective': 'supported'}), ident(), cons(),
+                                 leak('too_vague')))
+    r.update(kw)
+    S.annotate_corrections([r], {'by_uid': {uid: {'pair_uid': uid, 'scope': scope,
+                                                  'paper': paper, 'reasons': ['x']}}})
+    return r
+
+
+def test_F5_every_scope_has_a_declared_decision_and_is_never_a_boolean():
+    """The scopes are NOT interchangeable. 189 quarantine_pair and 16 normalise_only do opposite
+    things, and a single boolean cannot say both."""
+    for name in ('quarantine_pair', 'exclude_from_primary_training', 'normalise_only',
+                 'quarantine_from_generation_training_only', 'generation_only', 'review_queue'):
+        pol = S.scope_policy(name)
+        for k in ('removes_from_primary_training', 'removes_from_quality_scoring', 'undecided',
+                  'what_it_does'):
+            assert k in pol, (name, k)
+        assert pol['what_it_does'], name
+    assert S.CORRECTION_SCOPES['quarantine_pair']['removes_from_primary_training'] is True
+    assert S.CORRECTION_SCOPES['exclude_from_primary_training']['removes_from_primary_training'] \
+        is True
+    assert S.CORRECTION_SCOPES['normalise_only']['removes_from_quality_scoring'] is False
+    assert S.CORRECTION_SCOPES['quarantine_from_generation_training_only'][
+        'removes_from_quality_scoring'] is False
+    assert S.CORRECTION_SCOPES['review_queue']['undecided'] is True
+
+
+def test_F5_an_UNDECLARED_scope_RAISES_instead_of_defaulting_either_way():
+    """correction_layer.py is owned elsewhere and can add a scope. Defaulting an unknown scope to
+    "keep" re-opens F5; defaulting it to "drop" deletes good data. Both print as a measurement."""
+    try:
+        S.scope_policy('some_new_scope_nobody_declared')
+    except S.ScopeError as e:
+        assert 'no declared decision' in str(e), str(e)
+    else:
+        raise AssertionError('an undeclared correction scope must raise, not be defaulted')
+
+
+def test_F5_GUARD_a_quarantined_pair_cannot_enter_the_corrected_view():
+    """THE GUARD THE USER ASKED FOR, as a test rather than a claim: for a pair carrying
+    `quarantine_pair` or `exclude_from_primary_training`, NO code path admits it to corrected
+    validated yield."""
+    for scope in ('quarantine_pair', 'exclude_from_primary_training'):
+        row = _qrow('doc_1/e0/p0', scope)
+        assert row['joint_strict_with_reasoning'] is True, (
+            'fixture must be USABLE on the raw view, or the guard proves nothing: a pair that '
+            'fails eligibility anyway would be absent from corrected yield for the wrong reason')
+        retained, removed = S.split_views([row])
+        assert retained == [], (scope, 'a quarantined pair reached the corrected view')
+        assert [r['pair_uid'] for r in removed] == ['doc_1/e0/p0'], scope
+        assert row['removed_from_primary_training'] is True, scope
+        assert row['excluded_from_quality_scoring'] is True, scope
+
+
+def test_F5_GUARD_holds_on_the_LIVE_cohort_not_just_a_fixture():
+    """The same guard against the real correction-layer report and the real audited sample."""
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=1)
+    corrected = res['views']['corrected']
+    removing = {u for u, d in S.load_corrections(CORRECTIONS)['by_uid'].items()
+                if S.scope_policy(d['scope'])['removes_from_primary_training']}
+    assert removing, 'the live report quarantines nothing; this guard would be vacuous'
+    leaked = [r['pair_uid'] for r in corrected['rows'] if r['pair_uid'] in removing]
+    assert not leaked, ('pairs whose identity is contradicted reached corrected validated yield: '
+                        '%r' % leaked[:5])
+    # and the quarantined view must actually hold them, so they are reported, not deleted
+    q = res['views']['quarantined']
+    assert q is not None and q['cohort']['n_pairs_sampled'] == 12, q['cohort']
+    assert all(r['pair_uid'] in removing for r in q['rows'])
+
+
+def test_F5_GUARD_the_COMPLEMENT_normalise_only_pairs_MUST_still_be_scored():
+    """The guard must not be satisfiable by over-excluding. `normalise_only` and generation-only
+    pairs carry a correction record but are NOT removed from quality scoring; dropping them would
+    be over-exclusion presented as a correction."""
+    rows = [_qrow('doc_1/e0/p0', 'normalise_only'),
+            _qrow('doc_2/e0/p0', 'quarantine_from_generation_training_only', paper='doc_2'),
+            _qrow('doc_3/e0/p0', 'generation_only', paper='doc_3'),
+            _qrow('doc_4/e0/p0', 'review_queue', paper='doc_4')]
+    retained, removed = S.split_views(rows)
+    assert removed == [], 'a non-removing scope was excluded from quality scoring anyway'
+    assert len(retained) == 4
+    assert all(r['correction_scope'] for r in retained), 'the record must still be visible'
+    assert [r['correction_undecided'] for r in retained] == [False, False, False, True]
+
+
+def test_F5_MUTATION_removing_the_exclusion_breaks_the_guard():
+    """MUTATION TEST. The guard is only a guard if its absence fails. The exclusion is removed
+    (every scope declared harmless), the guard is re-run and asserted to FAIL, then restored."""
+    saved = {k: dict(v) for k, v in S.CORRECTION_SCOPES.items()}
+    try:
+        for v in S.CORRECTION_SCOPES.values():      # the mutation: nothing excludes anything
+            v['removes_from_primary_training'] = False
+            v['removes_from_quality_scoring'] = False
+        row = _qrow('doc_1/e0/p0', 'quarantine_pair')
+        retained, removed = S.split_views([row])
+        assert retained and not removed, 'the mutation did not take effect'
+        caught = False
+        try:
+            test_F5_GUARD_a_quarantined_pair_cannot_enter_the_corrected_view()
+        except AssertionError:
+            caught = True
+        assert caught, ('the guard PASSED with the exclusion removed, so it was never testing the '
+                        'exclusion')
+    finally:
+        S.CORRECTION_SCOPES.clear()
+        S.CORRECTION_SCOPES.update(saved)
+    # restored, and the guard passes again
+    test_F5_GUARD_a_quarantined_pair_cannot_enter_the_corrected_view()
+
+
+def test_F5_MUTATION_over_excluding_also_breaks_a_guard():
+    """The second mutation: exclude EVERYTHING. The complement guard must catch it, otherwise the
+    whole pair of guards is satisfiable by deleting the corpus."""
+    saved = {k: dict(v) for k, v in S.CORRECTION_SCOPES.items()}
+    try:
+        for v in S.CORRECTION_SCOPES.values():
+            v['removes_from_primary_training'] = True
+            v['removes_from_quality_scoring'] = True
+        caught = False
+        try:
+            test_F5_GUARD_the_COMPLEMENT_normalise_only_pairs_MUST_still_be_scored()
+        except AssertionError:
+            caught = True
+        assert caught, 'over-exclusion was not caught: the guard is satisfiable by dropping all'
+    finally:
+        S.CORRECTION_SCOPES.clear()
+        S.CORRECTION_SCOPES.update(saved)
+    test_F5_GUARD_the_COMPLEMENT_normalise_only_pairs_MUST_still_be_scored()
+
+
+def test_F5_an_unannotated_row_RAISES_rather_than_counting_as_not_excluded():
+    """Treating "never looked" as "not excluded" is the F5 defect itself."""
+    try:
+        S.split_views([{'pair_uid': 'doc_1/e0/p0', 'paper': 'doc_1'}])
+    except S.AbsenceError as e:
+        assert 'never annotated' in str(e), str(e)
+    else:
+        raise AssertionError('an unannotated row must raise, not default to kept')
+
+
+def test_F5_a_MISSING_correction_report_RAISES_and_opting_out_is_EXPLICIT():
+    try:
+        S.load_corrections(os.path.join(ROOT, 'data/does_not_exist_correction_report.json'))
+    except IOError as e:
+        assert 'F5' in str(e), str(e)
+    else:
+        raise AssertionError('a missing correction report must raise, not score uncorrected')
+    assert S.load_corrections(None) is None          # the explicit opt-out
+    src = open(SCORER).read()
+    assert '--no-corrections' in src, 'opting out of the correction layer must be explicit'
+
+
+def test_F5_a_report_with_NO_quarantine_block_RAISES():
+    """An empty correction set looks exactly like a cohort with nothing to correct."""
+    import tempfile
+    p = os.path.join(tempfile.mkdtemp(), 'r.json')
+    json.dump({'meta': {'layer_version': 'x'}}, open(p, 'w'))
+    try:
+        S.load_corrections(p)
+    except KeyError as e:
+        assert 'quarantine' in str(e), str(e)
+    else:
+        raise AssertionError('a report with no quarantine block must raise')
+
+
+def test_F5_the_RAW_view_still_reproduces_the_frozen_E46_figures():
+    """The corrected view is only readable as a difference from an audited baseline, so the raw
+    view must still be EXACTLY the frozen figures with the correction layer loaded."""
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=1)
+    raw = res['views']['raw']
+    ca = raw['identity']['endpoint_coverage_and_accuracy']
+    checks = [('identity coverage', 100 * ca['coverage'], 84.5),
+              ('identity accuracy', 100 * ca['accuracy'], 92.3),
+              ('faithfulness clean (raw)', 100 * raw['faithfulness']['pairs_clean']['raw'], 89.0),
+              ('consistency (raw)', 100 * raw['consistency']['ok']['raw'], 88.0),
+              ('leakage (raw)', 100 * raw['leakage']['product_revealing']['raw'], 12.0),
+              ('joint strict (wtd)', 100 * raw['joint']['strict']['weighted'], 49.6),
+              ('strict+reasoning (wtd)',
+               100 * raw['joint']['strict_with_reasoning']['weighted'], 37.0)]
+    bad = [(n, round(g, 2), w) for n, g, w in checks if abs(g - w) > 0.1]
+    assert not bad, 'the RAW view must stay the frozen E46 baseline: %r' % bad
+
+
+def test_F5_all_THREE_views_are_reported_and_none_can_be_reported_alone():
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=30)
+    assert set(res['views']) == {'raw', 'corrected', 'quarantined'}
+    txt = S.report_views(res)
+    for word in ('VIEW: RAW', 'VIEW: CORRECTED', 'VIEW: QUARANTINED', 'EXCLUSION COST'):
+        assert word in txt, word
+    # the scope table is printed, each scope with what it does
+    for scope in ('quarantine_pair', 'normalise_only', 'review_queue'):
+        assert scope in txt, scope
+    assert 'UNDECIDED' in txt, 'review_queue is undecided and the output must say so'
+    # and the absence block survives in every view
+    assert txt.count('WHAT WAS NOT OBSERVED') == 3, txt.count('WHAT WAS NOT OBSERVED')
+
+
+def test_F5_the_exclusion_cost_is_reported_for_EVERY_metric():
+    """Amendment 4: a corrected figure reported without its cost is not a result."""
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=1)
+    k = res['exclusion_cost']
+    assert k['n_pairs_removed_from_quality_scoring'] == 12, k
+    assert k['removed_by_scope'] == {'quarantine_pair': 8, 'exclude_from_primary_training': 4}, k
+    names = {m['metric'] for m in k['metrics']}
+    for required in ('joint strict', 'joint strict AND reasoning', 'consistency',
+                     'identity both endpoints verified', 'leakage product_revealing'):
+        assert required in names, required
+    for m in k['metrics']:
+        assert m['raw'] == m['raw'] and m['corrected'] == m['corrected'], m
+        assert 'delta_pp' in m and 'n_pairs_removed' in m, m
+    # the cost must also be expressed as a yield, per paper
+    assert k['per_paper_audited_yield']['n_papers'] >= 50
+    assert k['cohort_projection']['n_pairs_removed_from_primary_training'] == 194, \
+        k['cohort_projection']
+
+
+def test_F5_per_paper_pairing_screens_NO_paper_on_its_baseline_value():
+    """Amendment 5. A paper at 0 or at 100% is computed like any other; the discordant count is an
+    OUTPUT of the comparison, never a filter applied before it."""
+    rows = [_qrow('doc_1/e0/p0', 'quarantine_pair', paper='doc_1'),        # usable, removed
+            _qrow('doc_2/e0/p0', 'normalise_only', paper='doc_2')]         # usable, kept
+    zero = _qrow('doc_3/e0/p0', 'normalise_only', paper='doc_3')
+    zero.update(S.joint_eligibility(faith(levels={'objective': 'overstated'}), ident(), cons(),
+                                    leak('too_vague')))
+    rows.append(zero)                                                      # a 0-usable paper
+    pp = S.per_paper_usable_yield(rows, n_boot=20)
+    assert pp['n_papers'] == 3 and pp['n_papers_screened_out'] == 0, pp
+    assert set(pp['per_paper']) == {'doc_1', 'doc_2', 'doc_3'}
+    assert pp['per_paper']['doc_3']['n_usable_raw'] == 0, 'a 0-usable paper must still be computed'
+    assert pp['per_paper']['doc_1']['delta_usable'] == -1, pp['per_paper']['doc_1']
+    assert pp['per_paper']['doc_2']['delta_usable'] == 0
+    assert pp['n_papers_discordant_OUTPUT'] == 1, pp
+    assert pp['recovery'].startswith('UNMEASURED'), 'absent recovery is NOT zero'
+    assert pp['mean_delta_ci']['clustered'] is True
+
+
+def test_F5_per_paper_recovery_when_supplied_enters_the_same_delta():
+    """A pair the quarantine removes and a pair a new version recovers must BOTH show up in the
+    per-paper delta -- which is the reason the primary unit is the paper and not the matched
+    pair."""
+    rows = [_qrow('doc_1/e0/p0', 'quarantine_pair', paper='doc_1')]
+    pp = S.per_paper_usable_yield(rows, recovered={'doc_1': 2}, n_boot=20)
+    d = pp['per_paper']['doc_1']
+    assert d['n_usable_raw'] == 1 and d['n_usable_corrected'] == 0, d
+    assert d['n_usable_recovered'] == 2 and d['delta_usable'] == 1, d
+    assert 'supplied' in pp['recovery'], pp['recovery']
+
+
+def test_F5_targets_get_one_of_three_words_and_UNCERTAIN_is_not_a_pass():
+    assert S.target_verdict(0.91, 0.97, 0.90, 'higher') == 'MET'
+    assert S.target_verdict(0.60, 0.88, 0.90, 'higher') == 'MISSED'
+    assert S.target_verdict(0.85, 0.97, 0.90, 'higher') == 'UNCERTAIN'
+    assert S.target_verdict(0.02, 0.09, 0.10, 'lower') == 'MET'
+    assert S.target_verdict(0.12, 0.30, 0.10, 'lower') == 'MISSED'
+    assert S.target_verdict(0.05, 0.20, 0.10, 'lower') == 'UNCERTAIN'
+    # a comfortable point estimate does NOT upgrade an interval that spans the target
+    assert S.target_verdict(0.05, 0.198, 0.10, 'lower') == 'UNCERTAIN'
+    assert S.target_verdict(float('nan'), float('nan'), 0.9) == 'UNCERTAIN'
+
+
+def test_F5_every_view_carries_targets_with_a_paper_clustered_interval():
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=60)
+    for name, v in res['views'].items():
+        if v is None:
+            continue
+        t = v['targets']
+        for crit in S.TARGETS:
+            d = t[crit]
+            assert d['verdict'] in ('MET', 'MISSED', 'UNCERTAIN'), (name, crit, d)
+            assert d['n_clusters'] >= 1, (name, crit, d)
+            assert d['ci_lo'] <= d['point'] + 1e-9 or d['point'] != d['point'], (name, crit, d)
+    # criteria this file does not compute are LISTED, not quietly omitted
+    assert res['views']['raw']['targets']['_not_computed_here'], 'say what is not computed'
+
+
+def test_F5_the_quarantined_view_is_scored_on_its_own_and_is_informative():
+    """If the quarantined pairs score like the retained ones, the quarantine is not selecting for
+    quality -- a finding worth reporting, which requires scoring them rather than deleting them."""
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=1)
+    q = res['views']['quarantined']
+    assert q['cohort']['view'] == 'quarantined'
+    assert q['joint']['strict']['n'] == 12
+    # on this cohort the quarantine does select: not one quarantined pair is strictly usable
+    assert q['joint']['strict']['n_hits'] == 0, (
+        'if this ever becomes non-zero the quarantine is removing usable pairs and the exclusion '
+        'cost has a numerator, not only a denominator')
+
+
+def test_F5_the_packet_cohort_is_RECORDED_not_inferred():
+    """A quality figure does not carry its provenance in its value. The audited sample comes from
+    the FROZEN v9.2 packets; a v9.3 figure comes from the repaired ones, and comparing the two
+    without recording which is which measures the two sides on different corpora."""
+    assert S.PACKET_COHORTS['v9_3_repaired'] == 'data/v9_3_packets_repaired/tasks'
+    assert S.packet_provenance()['cohort'] == 'v9_2_frozen'
+    assert S.packet_provenance('data/v9_3_packets_repaired/tasks')['cohort'] == 'v9_3_repaired'
+    assert S.packet_provenance('data/somewhere_else')['cohort'] == 'UNDECLARED'
+    V = os.path.join(ROOT, 'data/v9_final_validation')
+    if not (os.path.isdir(V) and os.path.exists(CORRECTIONS)):
+        return
+    res = S.score_views(V, cohort_glob=None, corrections_path=CORRECTIONS, n_boot=1)
+    assert res['packet_provenance']['cohort'] == 'v9_2_frozen'
+    assert 'packet cohort' in S.report_views(res)
+
+
 # --------------------------------------------------------------------- runner
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
