@@ -600,20 +600,73 @@ def outcome_reliability(outcomes):
     }
 
 
+PAIR_UID_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9_\-]*/e\d+/p\d+')
+
+
+def glob_search_dir(pattern):
+    """The deepest wildcard-free directory of a glob: the directory it ACTUALLY searched.
+
+    An error that names only the pattern leaves the reader guessing whether the directory exists;
+    naming the directory it reached is the difference between a diagnosable failure and a
+    mysterious one.
+    """
+    lit = re.split(r'[*?\[]', pattern or '', 1)[0]
+    return lit if os.path.isdir(lit) else os.path.dirname(lit)
+
+
 def load_outcome_flags(cohort_glob):
     """{pair_uid: outcome_reliability(...)} read from the extraction submissions themselves.
 
     The submissions are the source of truth; the export CSV is a derived artifact. Both are read
     in `tests/test_v9_3_1_flag_propagation.py` and asserted to agree token for token, which is how
     the three propagation hops (JSON -> export -> scoring) are each proven with a count.
+
+    M-1 / M-2 (v9.3.1). THIS STAGE RAISES RATHER THAN RETURNING AN UNUSABLE RESULT, on both of the
+    ways it could not reach its input:
+
+      * a glob that matches NOTHING. It used to return `{}`, and `load_cohort_rows` guarded the
+        join with `if O:`, so the whole outcome join was skipped and `joint_strict` was still
+        printed -- 49/100, naming a source the run never reached.
+      * a glob pointed at the UN-BRIDGED run layout (`out/<doc_id>.json`). The pid derivation
+        strips only `__a.json` / `__b.json`, so every key came back as `doc_122084.json/e0/p0`
+        with the extension ON THE KEY: 3,187 records, 0 of them joinable to the exported
+        `doc_122084/e0/p0`, returned as though fine. Same family as the `doc_doc_36854` spelling
+        defect that swept 0 of 100 papers and exited 0.
+
+    The key shape is asserted HERE, where the key is built, not left for a downstream join to
+    notice -- a downstream join only notices when a validation sample is in play.
     """
+    files = sorted(glob.glob(cohort_glob or ''))
+    if not files:
+        d = glob_search_dir(cohort_glob)
+        raise AssertionError(
+            'INTEGRITY: the outcome sweep reached 0 submissions. glob=%r; directory searched=%r '
+            '(exists=%s). A glob that matches nothing is an UNREACHABLE INPUT, not a cohort that '
+            'happens to carry no outcomes: every pair would score as unflagged while '
+            'joint_strict was still reported against a source the run never read. If outcomes '
+            'are genuinely not measured, request it explicitly '
+            '(load_cohort_rows(..., outcomes_not_measured=True), or --outcomes-not-measured).'
+            % (cohort_glob, d, os.path.isdir(d)))
     out = {}
-    for f in sorted(glob.glob(cohort_glob or '')):
+    for f in files:
         pid = re.sub(r'__[ab]\.json$', '', os.path.basename(f))
         d = json.load(open(f))
         for ei, ep in enumerate(d.get('episodes') or []):
             for pj, p in enumerate(pairs_of(ep)):
-                out['%s/e%d/p%d' % (pid, ei, pj)] = outcome_reliability(p.get('outcomes'))
+                uid = '%s/e%d/p%d' % (pid, ei, pj)
+                if not PAIR_UID_RE.fullmatch(uid):
+                    raise AssertionError(
+                        'INTEGRITY: the outcome sweep derived the MALFORMED pair_uid %r from %r. '
+                        'The paper id %r is not a bare doc id: the un-bridged run layout writes '
+                        'out/<doc_id>.json, so the `.json` stays ON THE KEY and every record '
+                        'built from it joins to NOTHING downstream while this function reports '
+                        'success. Bridge the layout first -- '
+                        'experiments/covalentformer/v9_3/collect_run_cohort.py writes '
+                        'out/<doc_id>__a.json -- and point the cohort glob at what it wrote.'
+                        % (uid, f, pid))
+                out[uid] = outcome_reliability(p.get('outcomes'))
+    _require_nonempty(out, 'outcome flags from %d submission(s) matching %r (the files were '
+                           'reached but carry no pair at all)' % (len(files), cohort_glob))
     return out
 
 
@@ -820,8 +873,66 @@ def cohort_yield(pattern):
     return per_paper_pairs, per_paper_eps
 
 
+def cohort_papers(cohort_glob):
+    """The distinct paper ids a cohort glob reaches."""
+    return {re.sub(r'__[ab]\.json$', '', os.path.basename(f))
+            for f in glob.glob(cohort_glob or '')}
+
+
+def declared_cohort_size(cohort_glob):
+    """(n, path) as the cohort's OWN `SAMPLE.json` declares it, else (None, None).
+
+    M-3. `collect_run_cohort.py` writes `SAMPLE.json` with `n` RIGHT BESIDE the records it
+    collected, and nothing downstream ever read it: a 50-paper cohort loaded with no error and
+    exported a plausible 1,476-row CSV while the declaration sitting next to the data said 100.
+    A declared count beside the data it describes is the cheapest check available.
+    """
+    d = glob_search_dir(cohort_glob)
+    for _ in range(4):
+        p = os.path.join(d, 'SAMPLE.json')
+        if os.path.isfile(p):
+            try:
+                sm = json.load(open(p))
+            except ValueError:
+                return None, p
+            n = sm.get('n') if isinstance(sm, dict) else None
+            return (n if isinstance(n, int) else None), p
+        nd = os.path.dirname(d)
+        if not nd or nd == d:
+            break
+        d = nd
+    return None, None
+
+
+def require_declared_cohort_size(cohort_glob, expect_papers=None):
+    """M-3. A cohort must hold the number of papers it DECLARES it holds.
+
+    The cardinality check used to be opt-in on every stage that could catch a lost paper
+    (`--expect-papers`, default None), while the cohort shipped the answer in `SAMPLE.json`. It is
+    now read by default. An explicit `expect_papers` overrides the declaration -- it is the
+    stronger statement -- and when neither exists the result says UNCHECKED rather than passing.
+    """
+    found = cohort_papers(cohort_glob)
+    n, src = declared_cohort_size(cohort_glob)
+    want = expect_papers if expect_papers is not None else n
+    who = ('--expect-papers' if expect_papers is not None else src)
+    if want is not None and len(found) != want:
+        raise AssertionError(
+            'INTEGRITY: cohort glob %r reaches %d paper(s), but %s declares %d. A cohort that '
+            'lost a paper still exports a plausible CSV and still scores a plausible rate, so '
+            'the mismatch is fatal here and not a warning. Directory searched: %r.'
+            % (cohort_glob, len(found), who, want, glob_search_dir(cohort_glob)))
+    return {'n_papers_found': len(found), 'n_declared': n, 'declared_by': src,
+            'expect_papers': expect_papers, 'asserted_against': who if want is not None else None,
+            'asserted': want is not None,
+            'why_not_asserted': (None if want is not None else
+                                 'no SAMPLE.json carrying an integer `n` was found beside %r and '
+                                 'no expect_papers was given: the cardinality is UNCHECKED and is '
+                                 'reported as such, never as a pass.' % cohort_glob)}
+
+
 def load_cohort_rows(validation_dir, cohort_glob=None, outcome_csv=None,
-                     max_unjoined_pairs=0):
+                     max_unjoined_pairs=0, outcomes_not_measured=False, expect_papers=None):
     """The scored rows, and the verdict tables behind them, loaded ONCE.
 
     Split out of `score_cohort` so the SAME rows can be scored over a subset -- the corrected and
@@ -829,6 +940,8 @@ def load_cohort_rows(validation_dir, cohort_glob=None, outcome_csv=None,
     loads of the cohort could silently differ; one load and an explicit row subset cannot.
     """
     V = validation_dir
+    # M-3: the cohort's declared cardinality, asserted BEFORE anything is measured.
+    cardinality = require_declared_cohort_size(cohort_glob, expect_papers) if cohort_glob else None
     sample = json.load(open(os.path.join(V, 'VALIDATION_SAMPLE.json')))
     F = load_verdicts(os.path.join(V, 'faithfulness_verdicts.json'))
     I = load_verdicts(os.path.join(V, 'identity_verdicts.json'))
@@ -849,13 +962,33 @@ def load_cohort_rows(validation_dir, cohort_glob=None, outcome_csv=None,
     # source of truth) or, with --outcome-csv, from the export, so the hop under test can be
     # chosen explicitly. FIX 3: the join must be COMPLETE. A pair_uid the cohort cannot supply is
     # an ERROR; before this, no outcome flag was read at all, so the join did not exist to fail.
+    #
+    # M-1 (v9.3.1): AN EMPTY OR UNREACHABLE OUTCOME SOURCE RAISES. This block used to read
+    #   `if O:` -- so a `cohort_glob` matching nothing skipped the join check entirely and the
+    #   run reported `joint_strict` 49/100 while NAMING A SOURCE IT NEVER READ. A published
+    #   metric computed from an input that was never read is an invalid evaluation, not an
+    #   inconvenience. Absence is now a REQUEST (`outcomes_not_measured`), never an inference
+    #   from emptiness, and when it is requested every affected metric says so in the output.
     O, o_src = {}, None
-    if outcome_csv:
+    if outcomes_not_measured:
+        if outcome_csv or cohort_glob:
+            raise AssertionError(
+                'INTEGRITY: outcomes_not_measured was requested together with an outcome source '
+                '(cohort_glob=%r, outcome_csv=%r). "Not measured" is a statement about this run, '
+                'not a fallback for a source that failed to load: name a source or disclaim one, '
+                'not both.' % (cohort_glob, outcome_csv))
+        o_src = 'NOT MEASURED -- requested explicitly (outcomes_not_measured)'
+    elif outcome_csv:
         O, o_src = load_outcome_flags_from_csv(outcome_csv), 'export:%s' % outcome_csv
+        _require_nonempty(O, 'outcome flags from the export %r (the file was read and yielded no '
+                             'pair; a named source that reaches nothing is a broken input, not a '
+                             'cohort without outcomes)' % outcome_csv)
     elif cohort_glob:
         O, o_src = load_outcome_flags(cohort_glob), 'cohort:%s' % cohort_glob
+    else:
+        o_src = 'NOT MEASURED -- no outcome source was named'
     join = None
-    if O:
+    if O or cohort_glob or outcome_csv:
         join = _require_join([s['pair_uid'] for s in sample['pairs']], O.keys(),
                              'validation sample -> outcome flags',
                              max_missing=max_unjoined_pairs)
@@ -868,11 +1001,13 @@ def load_cohort_rows(validation_dir, cohort_glob=None, outcome_csv=None,
         rows.append(r)
     _require_nonempty(rows, 'scored cohort rows')
     return rows, {'validation_dir': V, 'sample': sample, 'F': F, 'I': I, 'C': C, 'leak': lk,
-                  'outcomes': O, 'outcome_source': o_src, 'outcome_join': join}
+                  'outcomes': O, 'outcome_source': o_src, 'outcome_join': join,
+                  'outcomes_not_measured': not O,
+                  'cohort_cardinality': cardinality}
 
 
 def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False,
-                 outcome_csv=None):
+                 outcome_csv=None, outcomes_not_measured=False, expect_papers=None):
     """Every metric for one cohort, each with one definition.
 
     This is the RAW view: every retained pair, with no correction-layer exclusion applied. It is
@@ -880,7 +1015,9 @@ def score_cohort(validation_dir, cohort_glob=None, n_boot=2000, unweighted=False
     and quarantined views -- see `score_views()`.
     """
     rows, ctx = load_cohort_rows(validation_dir, cohort_glob=cohort_glob,
-                                 outcome_csv=outcome_csv)
+                                 outcome_csv=outcome_csv,
+                                 outcomes_not_measured=outcomes_not_measured,
+                                 expect_papers=expect_papers)
     return score_rows(rows, ctx, cohort_glob=cohort_glob, n_boot=n_boot, unweighted=unweighted)
 
 
@@ -953,6 +1090,10 @@ def score_rows(rows, ctx, cohort_glob=None, n_boot=2000, unweighted=False, view=
             'strict_outcome_usable_ci': ci(lambda x: x['joint_strict_outcome_usable']),
             'practical_outcome_usable': r_and_w(lambda x: x['joint_practical_outcome_usable']),
             'practical_outcome_usable_ci': ci(lambda x: x['joint_practical_outcome_usable']),
+            # M-1: the outcome tier carries its own measured-ness beside its value, so a tier
+            # that collapses to 0 because nothing was read cannot be read as a tier that is 0.
+            'outcome_tier_measured': bool(ctx.get('outcomes')),
+            'outcome_tier_source': ctx.get('outcome_source'),
             'outcome_tier_definition':
                 'joint_strict_outcome_usable = joint_strict AND the pair retains at least one '
                 'outcome that no reliability flag touches. A pair with zero outcomes cannot '
@@ -992,9 +1133,17 @@ def _require_join(left, right, what, max_missing=0):
     _require_nonempty(L, '%s: left side' % what)
     missing = sorted(L - R)
     if len(missing) > max_missing:
+        # M-2: when NOTHING joins and the right side is not empty, the cause is almost always a
+        # key SHAPE mismatch, not a missing record. Naming one key from each side turns a
+        # mysterious 0/N into a diagnosable one (`doc_122084.json/e0/p0` vs `doc_122084/e0/p0`).
+        shape = ''
+        if R and not (L & R):
+            shape = (' NOTHING joined while the right side holds %d key(s): this is a key SHAPE '
+                     'mismatch, not a missing record. left example=%r  right example=%r'
+                     % (len(R), sorted(L)[0], sorted(R)[0]))
         raise AssertionError(
-            'INTEGRITY: %s joined %d/%d keys; %d unjoined (budget %d). Examples: %s'
-            % (what, len(L & R), len(L), len(missing), max_missing, missing[:10]))
+            'INTEGRITY: %s joined %d/%d keys; %d unjoined (budget %d). Examples: %s%s'
+            % (what, len(L & R), len(L), len(missing), max_missing, missing[:10], shape))
     return {'n_left': len(L), 'n_right': len(R), 'n_joined': len(L & R), 'missing': missing}
 
 
@@ -1011,6 +1160,11 @@ def _outcome_block(rows, ctx):
                 'why': 'no outcome flags were joined; pass --cohort (submissions) or '
                        '--outcome-csv (export) so the hop is explicit. Absence is reported, '
                        'never scored as clean.',
+                # M-1: the output SAYS it was not measured and names what was (not) read. An
+                # empty source can no longer reach this branch by accident -- it raises -- so
+                # this branch means the absence was requested.
+                'outcomes_not_measured': True,
+                'source': ctx.get('outcome_source'),
                 'policy': ABSENCE_POLICY['outcome_reliability']}
     tot = lambda k: sum(x.get(k) or 0 for x in scored)
     n = lambda pred: sum(1 for x in scored if pred(x))
@@ -1678,14 +1832,17 @@ def cohort_quarantine_yield(corrections, cohort_glob=None):
 # --------------------------------------------------------------------------- the three views
 
 def score_views(validation_dir, cohort_glob=None, corrections_path=None, n_boot=2000,
-                unweighted=False, recovered=None, packets=None, outcome_csv=None):
+                unweighted=False, recovered=None, packets=None, outcome_csv=None,
+                outcomes_not_measured=False, expect_papers=None):
     """RAW, CORRECTED and QUARANTINED, on one loaded cohort, plus the exclusion cost.
 
     Never a silent filter. The three views are returned together and `report_views()` prints them
     together; there is no code path that returns a corrected figure on its own.
     """
     rows, ctx = load_cohort_rows(validation_dir, cohort_glob=cohort_glob,
-                                 outcome_csv=outcome_csv)
+                                 outcome_csv=outcome_csv,
+                                 outcomes_not_measured=outcomes_not_measured,
+                                 expect_papers=expect_papers)
     corr = load_corrections(corrections_path)
     annotate_corrections(rows, corr)
     retained, removed = split_views(rows)
@@ -2005,35 +2162,53 @@ def main(argv=None):
                          'truth. With neither, outcome reliability is reported NOT MEASURED and '
                          'is never scored as clean.')
     ap.add_argument('--expect-papers', type=int, default=None,
-                    help='FIX 3: assert the --cohort glob holds exactly this many papers.')
+                    help='FIX 3: assert the --cohort glob holds exactly this many papers. M-3: '
+                         "without it the cohort's own SAMPLE.json `n` is used, so the check is "
+                         'no longer opt-in; this flag overrides the declaration.')
+    ap.add_argument('--outcomes-not-measured', action='store_true',
+                    help='M-1: score with NO outcome source, deliberately. Every outcome metric '
+                         'is then marked NOT MEASURED in the output. Required because an empty '
+                         'or unreachable --cohort / --outcome-csv now RAISES: a sweep that '
+                         'reaches 0 records must never be inferred to mean "no outcomes".')
     ap.add_argument('--recovered', default=None,
                     help='optional JSON {paper: n_newly_recovered_usable_pairs} for the '
                          'per-paper delta. Absent, recovery is reported as UNMEASURED, not zero.')
     a = ap.parse_args(argv)
 
-    # FIX 3: expected paper count, asserted before anything is measured.
-    if a.expect_papers is not None:
-        found = {re.sub(r'__[ab]\.json$', '', os.path.basename(f))
-                 for f in glob.glob(a.cohort or '')}
-        if len(found) != a.expect_papers:
-            raise SystemExit('INTEGRITY: --cohort glob %r reaches %d papers, expected %d. A half '
-                             'cohort must not be scored silently.'
-                             % (a.cohort, len(found), a.expect_papers))
-        print('cohort paper count ASSERTED: %d' % len(found))
+    # FIX 3 / M-3: the paper count, asserted before anything is measured -- against
+    # --expect-papers when given, otherwise against the count the cohort DECLARES in its own
+    # SAMPLE.json. It used to be checked only when asked for, while the answer sat unread beside
+    # the records: a 50-paper cohort then exported a plausible 1,476-row CSV.
+    cohort_arg = None if a.outcomes_not_measured else a.cohort
+    if cohort_arg:
+        try:
+            card = require_declared_cohort_size(cohort_arg, a.expect_papers)
+        except AssertionError as ex:
+            raise SystemExit(str(ex))
+        if card['asserted']:
+            print('cohort paper count ASSERTED: %d (against %s)'
+                  % (card['n_papers_found'], card['asserted_against']))
+        else:
+            print('cohort paper count UNCHECKED: %d papers reached; %s'
+                  % (card['n_papers_found'], card['why_not_asserted']))
 
     if a.no_corrections or not a.corrections:
-        res = score_cohort(a.validation, a.cohort, n_boot=a.boot, unweighted=a.unweighted,
-                           outcome_csv=a.outcome_csv)
+        res = score_cohort(a.validation, cohort_arg, n_boot=a.boot, unweighted=a.unweighted,
+                           outcome_csv=a.outcome_csv,
+                           outcomes_not_measured=a.outcomes_not_measured,
+                           expect_papers=a.expect_papers)
         print(report(res))
         print('\n!! UNCORRECTED VIEW ONLY (--no-corrections). The correction layer quarantines '
               'pairs whose molecular identity is contradicted; on this view they still count '
               'toward validated yield. This is defect F5 and was requested explicitly.')
     else:
         recovered = json.load(open(a.recovered)) if a.recovered else None
-        views = score_views(a.validation, cohort_glob=a.cohort,
+        views = score_views(a.validation, cohort_glob=cohort_arg,
                             corrections_path=a.corrections, n_boot=a.boot,
                             unweighted=a.unweighted, recovered=recovered, packets=a.packets,
-                            outcome_csv=a.outcome_csv)
+                            outcome_csv=a.outcome_csv,
+                            outcomes_not_measured=a.outcomes_not_measured,
+                            expect_papers=a.expect_papers)
         res = views['views']['raw']
         print(report_views(views))
         res = dict(res)
