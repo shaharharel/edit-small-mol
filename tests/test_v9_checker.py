@@ -34,6 +34,10 @@ import os
 import subprocess
 import sys
 import tempfile
+import re as _re
+import os as _os
+
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKER = os.path.join(ROOT, 'experiments/covalentformer/v9/check_my_submission.py')
@@ -278,3 +282,35 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
+
+
+# --- v9.2 rules -------------------------------------------------------------
+# Rule 9g added a third source_remove value. A frozen checker that rejects it would
+# bounce every valid review submission, so guard the value set in both directions.
+
+def test_rule_9g_reviewer_interpretation_is_accepted():
+    sub = golden()
+    for ep in sub['episodes']:
+        ep['source_remove'] = 'reviewer_interpretation'
+    assert_accepted(sub, 'rule 9g: reviewer_interpretation is a valid source_remove')
+
+
+def test_rule_9g_unknown_source_remove_still_rejected():
+    sub = golden()
+    sub['episodes'][0]['source_remove'] = 'third_hand'
+    assert_rejected(sub, 'rule 9g: an unknown source_remove must still bounce', 'source_remove')
+
+
+def test_contract_and_checker_agree_on_source_remove_values():
+    """The contract's table and the checker's set must not drift apart (D-class defect:
+    a contract rule the checker does not implement is a rule extractors cannot satisfy)."""
+    contract = open(_os.path.join(_ROOT, 'experiments/covalentformer/v9/CONTRACT.md')).read()
+    src = open(_os.path.join(_ROOT, 'experiments/covalentformer/v9/check_my_submission.py')).read()
+    m = _re.search(r"SOURCE_REMOVE\s*=\s*\{([^}]*)\}", src)
+    assert m, 'checker no longer defines SOURCE_REMOVE'
+    values = set(_re.findall(r"'([a-z_]+)'", m.group(1)))
+    for v in values:
+        assert '`%s`' % v in contract or v in contract, (
+            'checker accepts %r but the contract never mentions it' % v)
+    for v in ('firsthand', 'reported', 'reviewer_interpretation'):
+        assert v in values, 'contract documents %r but the checker rejects it' % v

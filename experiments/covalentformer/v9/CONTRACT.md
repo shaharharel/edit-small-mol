@@ -386,6 +386,50 @@ pairs are in scope, not *how many*; thinning for training happens downstream, no
 If you stop at one level while a later level holds many more compounds, say so in the episode
 `note` with a count, so the loss is visible rather than silent.
 
+### 9f. Preserve the epistemic strength of what the paper says
+
+Record reasoning at the **same certainty, scope and causal force** the authors used. A possibility
+stays a possibility; a hypothesis stays a hypothesis; an observed association must not become a
+causal explanation.
+
+| Do not write | Write |
+|---|---|
+| Reducing lipophilicity improves exposure. | Reducing lipophilicity may improve exposure. |
+| This substitution disrupts binding. | The authors expected this substitution might disrupt binding. |
+| Activity is maintained while modifying the linker. | The authors set out to determine whether linker modifications could preserve activity. |
+
+The last form is correct **only if the authors actually stated that intention**.
+
+Two things this rule does NOT ask for:
+
+1. **Do not remove scientific substance.** Keep positions, groups, numeric targets, mechanisms and
+   structural observations. An earlier version of this project added a hedging instruction and it
+   deleted half-lives, dihedral angles and SAR rankings from the records. The correction is to
+   CERTAINTY, not to content. If you find yourself dropping a number or a position to satisfy this
+   rule, you are applying it wrongly.
+2. **Do not weaken an objective because its hypothesis is speculative.** Authors routinely hold a
+   definite goal and an uncertain mechanism. Record each at its own strength.
+
+Scope matters as much as certainty: "there was some indication that substitution near the
+attachment point lowered activity in this series" is not "substitution near the attachment point
+lowers activity".
+
+### 9g. Attribute reasoning that belongs to someone else, in the text
+
+`source_remove` records provenance in a structured field. That is not enough: the reasoning TEXT
+must also say whose reasoning it is, or a reader of the record alone will take it for the paper's
+own. Three cases, all of which you may record:
+
+| case | meaning | what the text must say |
+|---|---|---|
+| `firsthand` | the paper's authors describing their own decision | nothing extra |
+| `reported` | the paper describing another group's decision | name the source: "the authors of ref 26 reasoned ..." |
+| `reviewer_interpretation` | review authors' own gloss on earlier work | mark it: "the review authors suggest ..." |
+
+Set `source_remove` to `firsthand`, `reported` or `reviewer_interpretation` accordingly. For
+`reported` and `reviewer_interpretation`, a record whose text carries no provenance marker is
+incomplete, even when the quote is verbatim.
+
 ### 10. `intent_class` is about attribution, not chronology
 
 - `author_stated_intent` — the authors explicitly attribute a design objective to the modification.

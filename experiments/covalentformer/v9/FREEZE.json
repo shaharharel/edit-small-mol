@@ -1,0 +1,29 @@
+{
+ "frozen_at": "2026-12-19",
+ "freeze": "v9.1a -- approved re-run version, defect D29 repaired",
+ "contract_sha256_16": "5c6c5ead02e3fc7e",
+ "checker_sha256_16": "fadb59868b0e37e7",
+ "changes_since_v9.0": [
+  "rule 4d: ambiguous + alternative (required when ambiguous=true)",
+  "rule 4e: stopping rule for one-to-many enumeration, NO cap",
+  "rule 9e: source_remove firsthand|reported (reviews kept, tagged)",
+  "D27 fix: table_ref parses only numbers following the word \"table\"",
+  "D28: packet warning for <=/>= printed as letters e/g"
+ ],
+ "note": "The 97 pilot primaries ran under MIXED v9.0 versions and the 20 duplicates under frozen v9.0. This v9.1 freeze is the version for the approved clean re-run. No edits during the re-run: defects go to a .next file, as D27 did.",
+ "refrozen_at": "2026-12-19T13:59:37",
+ "checker_sha256_16_v9.1": "30f0b884d5868b25",
+ "D29": "The rule 4d check shadowed the task-level ambiguous_labels set, so the checker raised TypeError on EVERY submission containing a pair; only pair-free submissions validated. Found independently by extractors r08 and r09. Fix: rename the episode variable to ep_amb. Rule 7 (figure_scope on ambiguous labels) was unreachable until this repair and is now enforced for the first time, so v9.1a is STRICTER than every earlier version on that rule. Contract and schema unchanged.",
+ "version": "v9.2",
+ "v9_2_changes": [
+  "rule 9f: preserve epistemic strength, scope and causal force (E28: overstatement was 27% of levels; repair lifted 72->92%)",
+  "rule 9g: in-text attribution for reported and reviewer_interpretation (E28: two readers reached opposite verdicts because the contract never said which was required)",
+  "source_remove gains a third value: reviewer_interpretation"
+ ],
+ "known_open_defects": [
+  "D38 reveal harness required for leakage validation (fixed: reveal_harness.py)",
+  "identity: 84% accuracy at 45% coverage, 7 contradictions, label filter removes 0 of 7",
+  "null edits 0.20% and spurious tautomer edits 0.89% -- detectors exist, quarantine at pair level",
+  "SI retrieval deferred until after the representative pilot"
+ ]
+}

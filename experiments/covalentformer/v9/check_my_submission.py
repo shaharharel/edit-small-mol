@@ -36,7 +36,7 @@ LINKS = {'explicit', 'paragraph_context', 'series_context', 'inferred', 'unsuppo
 DIRS = {'increase', 'decrease', 'unchanged'}
 MET_BASIS = {'author_stated', 'annotator_judgement'}
 SYNTH = {'synthesized', 'proposed', 'unclear'}
-SOURCE_REMOVE = {'firsthand', 'reported'}
+SOURCE_REMOVE = {'firsthand', 'reported', 'reviewer_interpretation'}
 LEVELS = ('objective', 'hypothesis', 'strategy')
 # NO CAP. An earlier draft capped pairs per episode at 3. Measured, per-pair evidence rate is FLAT
 # across fan-out (93.2% at 1 pair, 96.6% at 4-8, 96.3% at 9-20), so a cap cannot tell a sprayed
