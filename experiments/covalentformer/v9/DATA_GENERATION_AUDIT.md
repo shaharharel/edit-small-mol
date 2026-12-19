@@ -2628,3 +2628,51 @@ computable edit is "add HCl", with a real measured delta of 0.04 log.
 **`scaffold_differs` (54/100) is nearly uninformative** as a flag: 3 are stereo-only, 25 are one
 scaffold inside the other, 11 more share the generic framework. **53 of 54 ARE the described change.**
 Only one pair genuinely crosses a series boundary undeclared. Do not use this flag as a defect proxy.
+
+### E38 — leakage on the representative-100 cohort: 14.6% product-revealing at the deepest level
+
+Two passes, 82 items (the 18 of 100 sampled pairs with no populated level are rule-10b records with
+nothing to disclose).
+
+**Pass 1 is SUPERSEDED, by my own defect.** `ANSWER_KEY_DO_NOT_SHIP.json` is keyed by bare doc number
+("6690"), not "doc_6690", so my task builder resolved zero parent SMILES and all 82 items shipped
+label-only. The validator reported 8.5% and flagged the gap itself as its main limitation, which is
+the only reason it was caught. Pass 2 rebuilt with 82/82 parents resolved, fresh validator, no access
+to pass 1.
+
+| | pass 1 (no parent) | pass 2 (with parent) |
+|---|---|---|
+| product_revealing (deepest) | 8.5% | **14.6%** |
+| informative_open | 86.6% | 79.3% |
+| too_vague | 4.9% | 6.1% |
+
+**The parent structure changed or sharpened 73 of 82 judgements (89%)** -- in BOTH directions, which
+is why the label-only number was not merely conservative:
+- *toward revealing*: "the single stereocentre" determines 2 enantiomers once the parent shows
+  exactly one; "lengthen the chain" is unbounded from a label but pins n=2/n=4 from the structure;
+  "the smaller of the two alkylthio groups" fixes locus and direction once the parent shows S-Me.
+- *toward open*: "the intracyclic aromatic residue" reads unique until you count three aromatics in
+  the macrocycle; "a hydroxyl that tolerates a bulkier cap" is 1-of-5 on quercetin.
+- *direction flips*: four items where the named position is ALREADY substituted, so the edit is
+  replacement or enlargement, not installation.
+
+**Defensible range 2.4%-23.2%**; only 2 of the 12 revealing items are uncontested. Quote the range.
+
+**Replicated across both passes and both cohorts: CONSTRAINTS NARROW NOTHING.** Mean confidence gain
++0.00, **0 upgrades out of 24 items**. They are activity/solubility gates or freeze-the-rest clauses
+that confine the edit to one locus without ever naming the group. The earlier cohort found
+constraints never once changed a proposal; this is the third independent confirmation. Hypothesis
+(+0.93) and strategy (+0.67-0.78) do all the narrowing.
+
+**Adding levels moves items OUT of too_vague, almost never INTO product_revealing**: of 24 upgrades,
+22 land on informative_open. No item was ever downgraded.
+
+**The strongest single evidence against leakage is structural.** 18 items in 8 groups carry
+byte-identical reasoning; in FOUR of those groups the identical text sits on the IDENTICAL PARENT
+with two different products. Identical text + identical parent + different products => the text
+cannot determine either. This is a property of the corpus, not of a rubric.
+
+**Per-level comparison limit, stated by the validator:** strategy n=21 and constraints n=24 are not
+random slices -- they are the deeper-curated subset -- so "strategy reveals more than objective"
+partly measures which papers got a strategy field at all. Only the within-item transition table is
+a clean comparison.
