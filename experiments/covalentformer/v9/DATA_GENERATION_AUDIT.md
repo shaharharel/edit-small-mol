@@ -2344,3 +2344,42 @@ restricted every quote to the correct page block and said so). It DOES mean:
 - the extraction step that assembles `paper_text` needs a page-range boundary, not a PDF-wide dump.
 
 **Not fixed in v9.2.** Fixing the assembler mid-run would invalidate the frozen packets.
+
+### D42 — two checker normalisation defects (recorded 2026-12-19, NOT fixed; v9.2 is frozen)
+
+Found by extractor e06 during the representative-100 run. Both make the frozen checker reject
+submissions that satisfy the contract, so extractors route around them and the routing is invisible
+in the output.
+
+1. **`_norm` strips intra-word hyphens on both sides**, so `hydrogen bonding` != `hydrogen-bonding`.
+   A verbatim quote whose hyphenation differs from the packet's fails the quote check.
+2. **`_quote_names_label`'s `(?![a-z]{2})` guard makes en-dash damage block label matching
+   entirely**: `4a-4e` rendered `4aee` matches no label. In doc_73823 this forced the c/d/e series
+   members onto `pair_source: "table"` even though the prose names them.
+
+Neither is fixed: the contract and checker are frozen by hash for the duration of the pilot, and
+changing the checker mid-run would mean different packets were validated by different instruments
+(the D40 mistake, repeated at the validation layer). Both go into the v9.3 queue.
+
+**Consequence for reading the pilot's results:** `pair_source` is not a clean signal of how a reader
+established a pair. Some table-sourced rows are prose-sourced rows that the checker refused.
+
+### E32 — extraction cost per usable pair is wildly uneven, and reviews are the tail
+
+Measured, representative-100 run, from extractor self-reported timings (n=5 papers, one extractor):
+
+| paper | cost |
+|---|---|
+| doc_73823 (primary, 30 pairs) | ~3 min/pair |
+| batch mean | ~5.5 min/pair |
+| doc_127491 (**review**, 2 pairs) | **~50 min/pair** |
+
+The review took ~100 min and produced 2 pairs, both with `direction_basis: unknown`; a second reader
+could decline both and take the paper to 0. It holds 1 damaged table for 44 pages and 0 of 142
+figures were reconstructed.
+
+**Interpretation.** A flat per-paper price for external extraction would pay the same for a 30-pair
+primary and a 2-pair review. This is a contracting problem, not only a yield problem. Reviews are
+identifiable up front (publication type), so they can be priced differently or excluded; but note
+E31 found reviews are also where rule 9g's `reported` / `reviewer_interpretation` values are
+exercised at all, so excluding them removes the only material that tests that part of the contract.
