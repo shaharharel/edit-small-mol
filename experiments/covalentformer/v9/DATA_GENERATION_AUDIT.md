@@ -1851,6 +1851,7 @@ PY
 
 | date | change |
 |---|---|
+| 2026-12-19 | E31 added: frozen gold benchmark INSTRUMENT built (`data/v9_gold/`, 170 items over 67 papers, 640 reviewer-items, seed 20261219, deterministic). Not adjudicated. Empty/thin cells recorded as findings: 4 null edits corpus-wide; E29's three confirmed identity contradictions unreachable from the pair pool, so a `label_identity` item kind was added; unsupported-claim concentrated in 4 papers. Builder: `experiments/covalentformer/v9/build_gold_benchmark.py`. |
 | 2026-12-19 | E20 added (inter-extractor agreement, 18/20 duplicates): direction 97.3% and fully predicted by `direction_basis`; pair Jaccard 37.9% driven by absent stopping rule; `intent_pair_link` 47.1% -- a result against E19's own tiering proposal. Defects D27, D28, D23 addendum. |
 | 2026-12-19 | E19 added (100-paper pilot, first 67 papers). Defects D17–D25 registered. Rule 8b added to the contract. Checker: cross-table `table_ref`, soft hyphen, `/`-at-linebreak, combined labels, conditional rule-8 warning, `lvd` rename. |
 | 2026-12-19 | Document created. E01–E18 recorded; defect registry D01–D16; corrections C01–C18. Schema frozen. 100-paper pilot build started. |
@@ -2154,3 +2155,192 @@ eight sibling ChEMBL keys for one constitution (`10b-36-14(...)`) which the pape
 chromatographically distinct substances with distinct Ki -- if they resolve to identical structures
 any pair set drawn from them carries same-structure pairs with different measured potencies, noise
 shaped exactly like SAR.
+
+## E30 — Series-level identity detection: it ranks, it does not classify
+
+**Date:** 2026-12-19. **Motivation:** E29 showed label->structure errors cluster by series
+(doc_49661: 27/27 of series 20; doc_8441: 21 structures; doc_50305: 13 of 18), so the compound is
+the wrong unit of checking. **Script:** `experiments/covalentformer/v9/verify_series_consistency.py`
+(development only; the frozen v9.2 pilot was not touched). **Corpus:** the mapping tables of
+`data/v9_pilot100` + `data/v9_repr20` — 117 papers, 18,978 labels, read-only. **Outputs:**
+`data/v9_series_check/`.
+
+**Method.** Labels are grouped into series by stem: the trailing lowercase run is the member variant
+(`20l`->`20`), stereo prefixes are stripped (`(-)-21`->`21`), and for hyphenated labels the varying
+hyphen position is read off the paper itself (`4-1`->`4` in doc_8441, `10b-1-8`->`10b-8` in
+doc_36920). No label format is treated as unreliable — the E29 format filter is not reintroduced.
+Per series: dominant Murcko scaffold, the fraction sharing it, the outliers. Three flags, all with
+their feature vocabulary derived from the molecules, none encoding the tert-butyl-ester or triazine
+signatures: **A** minority core inside a consistent series; **B1** a fragment uniform in one series
+that a same-Murcko sibling series lacks; **B2** a ring-heteroatom composition uniform in one series
+and rare in the rest of the paper. **The script flags for human verification and never rewrites,
+corrects or drops a structure.**
+
+**Results.** 13,977 series (12,888 singletons; 481 with >=4 members — i.e. only 3.4% of series are
+large enough to check at all, which is a coverage ceiling, not an accuracy result). 97 flags over 30
+of 117 papers, 807 structures: A 19, A_truncated_core 5, B1 64, B2 9.
+
+**Recall against the 6 audited contradictions: 2 of 6, both for the right mechanism.**
+
+| record | paper / label | caught | why |
+|---|---|---|---|
+| M094 | doc_49661 20l | **yes, B1** | rank 2 of 64; witness fragment `CC(C)(C)OC(=O)CCC` recovered from the data, 27/27 vs 9 of 10 clean siblings |
+| M084 | doc_8441 9-12 | **yes, B2** | rank 1 of 9; 19/19 at 5 ring N vs a paper 94% at 4 |
+| M023 | doc_109135 (-)-21 | no | the dihydrothiazole is uniform across `20`, `(+)-20`, `(-)-20`, `21`, `(+)-21`, `(-)-21` — internally consistent, so no internal evidence exists. Needs the HRMS, i.e. `verify_molecular_identity.py`. |
+| M030 | doc_127553 24b | no | a series offset: 24b and 24a are both in series 24 on the same scaffold. Scaffold consistency is blind to a permutation within a series, by construction. |
+| M086 | doc_50305 25u | no | same, 13 of 18 sit on a different letter; series 25's dominance is 0.39 so it fails the consistency gate too |
+| M034 | doc_50305 33 | no | a bare singleton label; there is no series |
+
+**This is the headline: three of the four misses are not tuning failures, they are out of scope.**
+A within-series label permutation (M030, M086 — and on E29's own evidence the single largest error
+mode) and a uniformly-wrong series (M023) leave no internal inconsistency to find. Series
+consistency and the per-compound formula check are complementary, not substitutes, and neither
+addresses permutation; that needs the paper's R-group table.
+
+**Hand precision (24 type-A flags adjudicated individually, 18 B1, all 9 B2; structures only, papers
+not consulted; `data/v9_series_check/manual_spotcheck.json`).**
+
+| flag | n | error-class-consistent | precision |
+|---|---:|---:|---:|
+| A_minority_scaffold + A_truncated_core | 24 | 10 | 0.42 |
+| A_truncated_core alone | 5 | 4 | **0.80** |
+| B1 (top 18 by score) | 18 | 1 | 0.06 |
+| B2 (all) | 9 | 1 | 0.11 |
+
+False positives on the audit's own 39 `verified` records: 3 (M088, M090, M099), all B1 — 7.7%.
+
+**Two corrections made during the work, both from hand adjudication, neither from the two motivating
+papers.** (1) Murcko scaffold changes when an R-group is cyclic rather than acyclic, so a series
+with a morpholine amide among its alkyl amides splits into several scaffolds; this was the majority
+of type-A false positives. Requiring that a flagged member NOT contain the series' dominant scaffold
+cut type A from 86 flags to 24 with no loss of recall. (2) B1's sibling test used the max over
+siblings, which let doc_49661's genuinely Boc-protected series 75/76/77 suppress the series-20 flag;
+the min (at least one same-chemotype sibling lacking the fragment) is correct and is what recovers
+M094.
+
+**Does it generalise past the two papers that motivated it?** Partly, and the honest answer is that
+it is a triage ranking, not a detector. B1 and B2 each recover their motivating paper at or near
+rank 1 and are each ~1-in-10 right otherwise, because "uniform in this series, absent in a sibling"
+is also the definition of a designed analogue series. No structural rule separates a protected
+precursor from a designed series without potency, paper text, or a protecting-group vocabulary —
+and that vocabulary is exactly the overfit the lead warned against, so it was not added. B2's true
+positive is separated from its 8 false positives by `paper_modal_fraction` (0.94 vs 0.51-0.65), but
+a 0.9 threshold would be tuned on n=1 and the shipped default stays 0.5.
+
+The one sub-signature that stands on its own is **A_truncated_core** (4 of 5, found by adjudication,
+not by either motivating paper): a member whose scaffold is *contained in* the series consensus is
+missing part of the core, which is what a synthetic precursor registered under the product's label
+looks like. doc_125771 `2b`, doc_126641 `52e/52h/52j` and `51d`, doc_126114 `304f/304g` are the
+candidates; none is verified.
+
+**Usable conclusion.** 97 flags over 807 structures is a tractable human queue (E29's audit cost 100
+records for 6 findings). Review order: A_truncated_core (5), then B2 restricted to single-chemotype
+papers (1), then B1's top 3, then A. Do not quote the flag counts as an error count.
+
+## E31 — Frozen gold benchmark: instrument built, 170 items, NOT yet adjudicated
+
+**Date:** 2026-12-19. **Motivation:** every quality round so far drew a fresh sample and wrote a
+fresh rubric, so the sample, the rubric and the pipeline moved together and no comparison was
+possible — faithfulness 64.0% (E23) then ~72% on overlapping material (E27), leakage 16.7% (E24)
+then 8.3% on re-adjudication (E25), and a specificity gap that was defended three times and then
+retracted as 85% paper-ID. A fixed item set with adjudicated reference answers removes two of the
+three degrees of freedom.
+
+**Scope and standing constraint.** Development only; the frozen v9.2 pilot run was not touched.
+Built from the already-extracted v9.1/v9.1a corpora (`data/v9_pilot100`, `data/v9_repr20`), primary
+`__a` submissions only; the 25 duplicate `__b` submissions are a different question
+(inter-extractor agreement) and would put the same pair in twice.
+
+**Method.** `experiments/covalentformer/v9/build_gold_benchmark.py`, seed 20261219, deterministic
+(identical SHA-256 across reruns). Two-stage design: Stage 1 purposive failure-mode cells filled
+scarcest-first, Stage 2 representative backbone (paper type x reasoning depth) and yield cells.
+Per-paper cap 4, relieved to 6 for failure-mode cells and recorded. An item is assigned to exactly
+one cell; every other cell it matches is recorded. **No verdicts were assigned** — this is the
+instrument, not the answers.
+
+**Denominators (distinct, not conflated).** 117 papers = 117 primary submissions; 916 episodes;
+255 episodes with no pairs; 3,225 pair records; 3,199 unique `(doc_id, before, after)`; 19
+zero-yield papers; 6 low-yield (1–2 pairs).
+
+**Output, 170 items over 67 papers:** 131 `pair`, 22 `episode_no_pair`, 17 `label_identity`.
+Adjudication cost **640 reviewer-items** = 257 faithfulness level-decisions (scored per level
+independently) + 279 identity leg-decisions + 104 leakage decisions.
+
+| artifact | role |
+|---|---|
+| `data/v9_gold/CANDIDATES.json` | adjudicator-facing. Anchor + record + evidence. No cells, no detector flags, no prior verdicts. |
+| `data/v9_gold/LEAKAGE_TASK.json` | leakage pass, **product withheld**, in the shape `reveal_harness.py` already consumes (D38's structural fix). |
+| `data/v9_gold/STRATA_DO_NOT_SHIP.json` | ours. Cells, detector definitions, fill log, denominators. |
+| `data/v9_gold/SCHEMA.md`, `FREEZE.md`, `MANIFEST.sha256` | rubric, freeze rules, pre-adjudication hashes. |
+
+**Why strata are withheld from the adjudicator file.** Telling a reader an item came from the
+overstatement cell hands them the hypothesis. Detector flags are sampling filters, never verdicts:
+"hedge in the source quote, absent from the paraphrase" is a reason to look, not a finding.
+
+**NOT A PREVALENCE ESTIMATE.** Failure-mode cells are purposive oversamples. A rate across all 170
+items is not a corpus rate; rates are per cell, reweighted by the recorded denominators for any
+corpus-level claim.
+
+**Empty and thin cells — the important findings, stated rather than padded.**
+1. **Null edits: 4 pairs exist in the entire 3,225-pair pool, across 3 papers.** All four are in.
+   The mode is represented, not measurable.
+2. **Identity contradictions are unreachable from the pair pool.** None of E29's three confirmed
+   contradictions (`doc_127553` 24b, `doc_50305` 33, `doc_109135` (-)-21) is a leg of any extracted
+   pair. A `label_identity` item kind was added — the unit identity is actually decided at — and
+   the three enter mixed with 14 blind controls stratified over E29's four label strata. Those
+   three carry a prior adjudicated verdict and are therefore **not independent evidence about the
+   rate**; they are a calibration check on the adjudication round itself.
+3. **Unsupported-claim items are concentrated in 4 papers** (97 eligible pairs, 4 papers). This
+   replicates E-series finding that `unsupported` is concentrated, not diffuse. Per-paper and
+   per-item effects are not separable in this cell.
+4. **Structure-conditioned leakage detects in only 51 pairs / 13 papers** under a site-and-group
+   proxy, because `strategy` is populated in a minority of episodes at all.
+5. **Paper type has no metadata field in the corpus** and is a regex guess over title, document-type
+   line, presence of an experimental section and compound-label count. The deciding signals travel
+   with every item and adjudicators are asked to correct it. Treat the 2x4 primary/review backbone
+   as approximate until corrections return.
+
+**Known limits of "score without re-adjudicating".** Identity transfers mechanically (label →
+canonical SMILES). Faithfulness transfers only through a required `licensed_claim` field — the
+strongest statement the paper supports at that anchor — and the grader-vs-human gap must be
+measured on first re-score, not assumed. Leakage transfers only through the frozen
+`distinct_implementations` sets and must be reported as such, never as "re-adjudicated". All three
+are written into `FREEZE.md` §2 with the invalidation conditions in §7.
+
+**Decision.** The instrument is ready for an independent adjudication round. Adjudication must be
+blind to `STRATA_DO_NOT_SHIP.json`, and the leakage pass must use different people from the
+faithfulness/identity pass, since the latter sees the product structures. The benchmark is never
+training data: the 67 `doc_id`s are a paper-level blocklist (`FREEZE.md` §3).
+
+### D41 — packet text can contain MORE THAN ONE ARTICLE (recorded 2026-12-19, pilot NOT interrupted)
+
+**Found by** extractor e02 during the representative-100 run, in `doc_10342` (triazoloacridinones,
+J Med Chem 1990): the packet's `paper_text` carries three different articles — the target paper, the
+preceding tiazofurin paper's experimental section (including a cell-line paragraph a reader would
+naturally take for this paper's methods), and the following PAF-antagonist paper's design
+discussion. **Compound numbers 1–6 and 9–14 have three different meanings inside one packet.**
+
+**Why this is the most dangerous defect class found so far.** Every other packet defect (destroyed
+tables, lost glyphs, missing labels) DESTROYS information and is visible as absence. This one ADDS
+information that looks native. A reasoning quote can be lifted, in good faith and with a correct
+verbatim check, from a different paper about different compounds — and the checker cannot catch it,
+because the quote genuinely appears in `paper_text`.
+
+**Scope, measured.** A mechanical scan of all 100 representative packets for multi-article
+front-matter signals (foreign DOIs, repeated Received/Accepted blocks, multiple volume headers;
+flag at >=2 of 3) returns **3 of 100**: doc_92947 (25 foreign DOIs), doc_127491 (5 Received blocks),
+doc_10058 (2 Received blocks, 2 volume headers).
+
+**The detector missed the known case.** doc_10342 scores 0 of 3 — a 1990 scan carries no DOI and no
+parseable volume header. So **3/100 is a FLOOR, not an estimate of prevalence**, and the true rate
+is unknown. Pre-DOI-era papers are exactly the ones the detector is blind to.
+
+**Decision: recorded, pilot NOT interrupted**, per the standing instruction to record noncritical
+defects without interrupting. It does not meet the catastrophic-corruption bar on present evidence
+(3–4% of packets, and the one confirmed case was caught and handled correctly by the extractor, who
+restricted every quote to the correct page block and said so). It DOES mean:
+- quote-verbatim checking is not sufficient evidence that a quote came from the right paper;
+- cross-article contamination must be a `source_conflict`-adjacent class in v9.3;
+- the extraction step that assembles `paper_text` needs a page-range boundary, not a PDF-wide dump.
+
+**Not fixed in v9.2.** Fixing the assembler mid-run would invalidate the frozen packets.
