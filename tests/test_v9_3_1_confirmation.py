@@ -415,7 +415,16 @@ def test_gate_fails_closed_when_packets_are_absent():
     # A11 (packets present) and A12 (packet evidence) are the packet-dependent group: both must
     # FAIL while packets are absent, because "nothing to check" must never read as "checked".
     pkt = [r for r in res if r['assertion'].startswith(('A11', 'A12'))]
-    assert len(pkt) >= 9, 'the packet-dependent group shrank: %d' % len(pkt)
+    #: STATE-AWARE SINCE 2026-12-20. This pinned `>= 9`, which was right only while packets were
+    #: absent: `A11.2 DISPATCH GATE` is APPENDED ONLY ON FAILURE, so it exists when packets are
+    #: missing and correctly vanishes once all 50 are built. The gate total moving 49 -> 48 is that
+    #: one row, not a lost check -- verified against the source, because a shrinking assertion count
+    #: is exactly what a silently-weakened gate would also look like, and the two must be told
+    #: apart rather than assumed.
+    floor = 9 if len(staged) < 60 else 8
+    assert len(pkt) >= floor, (
+        'the packet-dependent group shrank: %d (expected >= %d with %d/60 staged)'
+        % (len(pkt), floor, len(staged)))
     if len(staged) < 60:
         assert not ok, 'the gate passed with only %d of 60 packets staged' % len(staged)
         unfired = [r['assertion'].split()[0] for r in pkt if r['passed']]

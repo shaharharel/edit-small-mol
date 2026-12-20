@@ -225,8 +225,11 @@ RULE_REPL = {}
 # these are reported with their offsets and never rewritten. -------------------------------------
 FLAG_ONLY = [
     ('ctrl_byte_unresolved', re.compile(r'[\x01-\x08\x0b\x0c\x0e-\x1f]'),
-     'a control byte whose glyph this paper\'s font map does not pin down: readings MEASURED '
-     'across this cohort include the degree sign, a minus sign, a multiplication sign, an '
+     #: "MEASURED across this cohort" is internal framing that ships to the extractor inside the
+     #: packet. It tells them they are part of a measured cohort, which is not theirs to know and
+     #: changes nothing they do. The glyph list is the useful half and it is kept verbatim.
+     'a control byte whose glyph this paper\'s font map does not pin down: in papers of this kind '
+     'it has stood for the degree sign, a minus sign, a multiplication sign, an '
      'accented e, alpha, beta and phi, so it is left in place rather than guessed'),
     ('ambiguous_molarity_pM', re.compile(r'(?<![\w.])pM\b'),
      'pM may be a real picomolar or a microM whose micro sign was dropped'),
@@ -1212,9 +1215,13 @@ DANGEROUS, BENIGN, REPAIRED = 'dangerous', 'benign', 'repaired'
 FLAG_TAXONOMY = {
     # --- dangerous, unit channel -------------------------------------------------------------
     'ambiguous_molarity_mM': (DANGEROUS, 'unit', 1000,
+        #: The internal finding id and the two internal paper ids are dropped from the SHIPPED
+        #: text. They are provenance for us and noise to an extractor, and both named papers are
+        #: in the confirmation cohort -- so citing them told an external reader that another of
+        #: their own assignments was one of our examples. The warning itself is unchanged.
         'mM may be a real millimolar or a microM whose micro sign the PDF font dropped. Both '
         'parse as a valid unit, so a consumer reading the structured field inherits a 1000x '
-        'error with nothing to warn it (A-20, doc_98319 and doc_73823).'),
+        'error with nothing to warn it. This has happened in real papers; treat it as live.'),
     'ambiguous_molarity_pM': (DANGEROUS, 'unit', 1000000,
         'pM may be a real picomolar or a microM whose micro sign was dropped: a 1e6 error that '
         'parses cleanly either way.'),
@@ -1231,9 +1238,9 @@ FLAG_TAXONOMY = {
         'of magnitude.'),
     'ctrl_byte_unresolved': (DANGEROUS, 'numeric', None,
         'a control byte whose glyph this font map does not pin down. Between two digits it is a '
-        'dropped en dash and the range fuses into one plausible number (doc_57816 "75\x0180"); '
-        'elsewhere this cohort has it standing for degree, minus, times, an accented e, alpha, '
-        'beta and phi.'),
+        'dropped en dash and the range fuses into one plausible number (a real case read as '
+        '"75\x0180", i.e. 75-80); elsewhere it has stood for degree, minus, times, an accented '
+        'e, alpha, beta and phi.'),
     # --- dangerous, structure channel --------------------------------------------------------
     'C1_chlorine_or_ring': (DANGEROUS, 'structure', None,
         'C1 is either a mojibaked Cl or a genuine ring-closure/carbon-1 label. Both are valid '
@@ -1331,8 +1338,9 @@ def unit_suspect(flags, applied=()):
         'unit_repairs_applied': [a for a in ap if a['channel'] == 'unit'],
         'note': ('unit_suspect is True when UNIT-channel damage was found: a reading that parses '
                  'cleanly as a real unit and is wrong by a factor. It must '
-                 'be carried into any export of this packet\'s records: A-20 traced a real 1000x '
-                 'error to the single fact that there was nowhere for this flag to live. Damage '
+                 'be carried into any export of this packet\'s records: a real 1000x '
+                 'error has been traced to the single fact that there was nowhere for this flag '
+                 'to live. Damage '
                  'that produces a NON-unit (10-8 for 10^-8) is counted under n_benign and is '
                  'never escalated: it fails loudly instead of misleading.'),
     }

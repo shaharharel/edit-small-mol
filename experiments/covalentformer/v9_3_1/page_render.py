@@ -554,8 +554,13 @@ def annotate(task, diag):
                  'reach them. Render the named page and read the printed table. If you cannot, '
                  'record the outcome as unverifiable -- never infer a direction from prose. '
                  'figure_pages_that_could_hide_values is NOT a loss claim: it lists the figure '
-                 'pages whose geometry could be hiding printed values, because doc_128818\'s '
-                 'Fig. 3 carried a lead compound\'s structure and three IC50 values that the '
+                 #: The worked example used to name an internal paper id here. That id ships in
+                 #: EVERY packet, and the paper it names is itself in the confirmation cohort --
+                 #: so it both exposed an internal identifier and told an external extractor that
+                 #: another of their assigned papers was one of ours. The example loses nothing by
+                 #: being anonymous: what teaches is the SHAPE of the loss, not whose paper it was.
+                 'pages whose geometry could be hiding printed values. In one paper a design '
+                 'figure carried a lead compound\'s structure and three IC50 values that the '
                  'packet lost entirely. Check them before concluding a value does not exist.'),
     }
     flag = {t['table']: t['loss_class'] for t in lost}
