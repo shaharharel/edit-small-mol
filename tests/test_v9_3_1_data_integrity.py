@@ -66,6 +66,11 @@ DUP = os.path.join(ROOT, 'data/v9_3_run_cohort_dup')
 RUN_KEY = os.path.join(COHORT, 'ANSWER_KEY_DO_NOT_SHIP.json')
 EXPORT = os.path.join(ROOT, 'data/v9_3_1/export_v93_run_fix45')
 STALE_EXPORT = os.path.join(ROOT, 'data/v9_3_run_export')
+#: The pre-Fix-4 reference export (REFERENCE ONLY, never consumed, never regenerated). It is
+#: where F-1's 91 columns and F-2's 17,839 truthy-but-empty join cells are still MEASURABLE after
+#: both findings were fixed in the consumable EXPORT -- so the two proofs below stay proofs on a
+#: real artifact instead of becoming quoted history.
+PREFIX4_EXPORT = os.path.join(ROOT, 'data/v9_3_1/export_v93_run')
 AUDIT200 = os.path.join(ROOT, 'data/v9_3_audit200')
 CONFIRM = os.path.join(ROOT, 'data/v9_3_1_confirm')
 
@@ -112,7 +117,8 @@ M = {
     'zero_yield_papers': 3, 'pairs_both_smiles': 2969,
     'enumeration_violations_in_stale_export': 914,
     'contract_explicit': 1197, 'contract_enumerated': 1824,
-    'empty_join_cells': 17839,
+    'empty_join_cells': 17839,            # F-2: truthy, zero observations (pre-Fix-4 export)
+    'true_unit_flagged_pairs': 379,       # n_outcomes_unit_suspect > 0; 556 outcomes, 10 papers
     # AUDIT200
     'readings': 240, 'unique_audited': 200, 'double_scored': 40, 'auditors': 10,
 }
@@ -593,24 +599,53 @@ def test_the_restored_fix2_flag_fields_are_present_in_the_export_header():
     assert flagged == 379, flagged          # 379 pairs / 556 outcomes / 10 papers
 
 
-def test_FINDING_the_shipped_export_predates_five_columns_its_own_exporter_declares():
-    """EXPORT is 91 columns; `export_review_package.py` today declares five more.
+#: F-1's five columns: declared by `OUTCOME_FIELD_MAP` after rule 9c-bis, absent from the
+#: 91-column artifact that shipped before the map was extended.
+F1_FIVE = ['observed_direction_basis', 'outcome_direction_quote', 'units_verbatim',
+           'values_after_normalised', 'values_before_normalised']
 
-    MEASURED on RUN (120 submissions): 0 records populate the five SOURCE fields, so no
-    value was lost -- but the artifact on disk is not what the current exporter produces,
-    and a reviewer reading 91 columns would take them for the whole schema. The export
-    must be regenerated before freeze. Pinned so the staleness cannot go unnoticed.
+
+def test_FINDING_F1_the_stale_91_column_export_is_still_measurable_and_is_not_the_consumable():
+    """F-1, AS IT WAS MEASURED, on the artifact that still carries it.
+
+    The consumable EXPORT shipped with **91** columns while `export_review_package.py`
+    declared **96** through `OUTCOME_FIELD_MAP`. No value was lost -- 0 of the 120 RUN
+    submissions populate the five source fields -- but the rule-9c-bis unit-correction guard
+    reads `units_verbatim` token by token, and against a CSV with no such column it can only
+    ever read 0: a guard that cannot see its own input reports clean forever.
+
+    The finding is FIXED in EXPORT (next test). It is still measurable here on
+    `data/v9_3_1/export_v93_run`, the pre-Fix-4 reference export, which is never consumed and
+    was deliberately not regenerated -- so this proof stays a measurement.
     """
-    header = list(export_rows()[0])
+    if not os.path.exists(os.path.join(PREFIX4_EXPORT, 'v9_2_all_pairs.csv')):
+        pytest.skip('pre-Fix-4 reference export not present')
+    header = list(export_rows(PREFIX4_EXPORT)[0])
     declared = [EXP.OUTCOME_FIELD_MAP[k] for k in EXP.OUTCOME_FIELD_MAP]
-    absent = sorted({c for c in declared if c not in header})
-    assert absent == ['observed_direction_basis', 'outcome_direction_quote',
-                      'units_verbatim', 'values_after_normalised',
-                      'values_before_normalised'], absent
+    assert sorted({c for c in declared if c not in header}) == F1_FIVE
     assert len(header) == 91, len(header)
     # No value was lost: the corpus does not populate their source fields.
-    srcs = {k for k, v in EXP.OUTCOME_FIELD_MAP.items() if v in absent}
+    srcs = {k for k, v in EXP.OUTCOME_FIELD_MAP.items() if v in F1_FIVE}
     assert srcs & _populated_outcome_fields() == set(), srcs & _populated_outcome_fields()
+
+
+def test_F1_IS_FIXED_the_consumable_export_header_is_exactly_what_its_exporter_declares():
+    """EXPORT regenerated: 91 -> 96 -> 105 columns, and the header IS the declared schema.
+
+    Equality in both directions, not presence: a header carrying a column nobody declares is
+    the same staleness seen from the other side. `pair_cols()` recomputes the outcome block
+    from `OUTCOME_FIELD_MAP` on every call, so the two cannot drift again. 96 after rule
+    9c-bis's five outcome fields (F-1); 105 after C-1's nine pair-level rule-4b/8c/9e fields.
+    """
+    header = list(export_rows()[0])
+    assert len(header) == 105, len(header)
+    for c in ('change_quote_kind', 'row_before', 'row_after', 'column', 'pair_units',
+              'reported_before', 'reported_after', 'order_reversed', 'stereo_class'):
+        assert c in header, c
+    assert [c for c in F1_FIVE if c not in header] == [], [c for c in F1_FIVE if c not in header]
+    IG.require_schema_exact(header, EXP.pair_cols(), 'EXPORT header vs the declared schema')
+    # and the rule-9c-bis guard can now actually see its input
+    assert 'units_verbatim' in header and 'outcome_unit_suspect' in header
 
 
 def test_INJECTED_dropping_one_field_from_the_map_is_caught_not_silently_ignored():
@@ -695,13 +730,8 @@ def test_a_missing_key_is_absence_and_absence_is_not_a_pass():
     assert bool(row['outcome_unit_suspect']) is True
 
 
-def test_INJECTED_the_naive_truthiness_reading_misreports_1186_rows_as_flagged():
-    """PROOF ON THE REAL CORPUS (D6): EXPORT carries 17,839 truthy-but-empty join cells.
-
-    A consumer writing `if row['outcome_unit_suspect']:` sees 1,186 rows as carrying a
-    unit flag when not one of them does.
-    """
-    rows = export_rows()
+def _empty_join_cells(rows):
+    """Truthy cells carrying zero observations, by column, over the reviewer's column set."""
     join_cols = [c for c in rows[0]
                  if c.startswith('outcome_') or c in ('units', 'units_verbatim', 'endpoints',
                                                       'values_before', 'values_after',
@@ -712,15 +742,62 @@ def test_INJECTED_the_naive_truthiness_reading_misreports_1186_rows_as_flagged()
         for c in join_cols:
             if r[c] and not observations(r[c]):
                 empty[c] += 1
+    return empty
+
+
+def test_FINDING_F2_the_naive_truthiness_reading_misreported_1186_rows_as_flagged():
+    """F-2, AS IT WAS MEASURED (D6), on the artifact that still carries it.
+
+    The pre-Fix-4 reference export carries **17,839** truthy-but-empty join cells over the
+    column set above, **1,186** of them in `outcome_unit_suspect`: a consumer writing
+    `if row['outcome_unit_suspect']:` reads 1,186 rows as carrying a unit flag when not one of
+    them does, against a true flagged count of **379** pairs -- a 3.1x overstatement.
+
+    FIXED in the consumable EXPORT (next test). Measured here on
+    `data/v9_3_1/export_v93_run`, which is never consumed and was not regenerated, so the
+    figure stays a measurement rather than a quotation. (That export is pre-Fix-4, so its
+    `enumeration_class` differs on 914 rows; every join cell is identical to what the
+    consumable shipped, which the stale-vs-fixed test below asserts.)
+    """
+    if not os.path.exists(os.path.join(PREFIX4_EXPORT, 'v9_2_all_pairs.csv')):
+        pytest.skip('pre-Fix-4 reference export not present')
+    rows = export_rows(PREFIX4_EXPORT)
+    empty = _empty_join_cells(rows)
     assert sum(empty.values()) == M['empty_join_cells'], sum(empty.values())
     assert empty['outcome_unit_suspect'] == 1186, empty['outcome_unit_suspect']
 
     naive = sum(1 for r in rows if r['outcome_unit_suspect'])
     honest = sum(1 for r in rows
                  if any(t.lower() == 'true' for t in observations(r['outcome_unit_suspect'])))
-    assert naive - honest >= 1186, (naive, honest)
-    assert honest == sum(1 for r in rows if int(r['n_outcomes_unit_suspect'] or 0) > 0), (
+    assert naive - honest == 1186, (naive, honest)
+    assert honest == M['true_unit_flagged_pairs'] == sum(
+        1 for r in rows if int(r['n_outcomes_unit_suspect'] or 0) > 0), (
         'the honest reading must agree with the exporter own per-pair count')
+
+
+def test_F2_IS_FIXED_no_cell_of_the_consumable_export_is_truthy_and_empty():
+    """EXPORT regenerated: an all-empty join is now '' and the obvious reading is the honest one.
+
+    Both halves, because the fix is only correct if it is narrow:
+      * a cell in which NO outcome populates the field is FALSY, so
+        `if row['outcome_unit_suspect']:` reads 379 -- the true flagged count, not 1,565;
+      * a cell carrying at least one observation KEEPS ITS POSITIONS, so a multi-outcome pair
+        with one real flag still says WHICH endpoint carried it.
+    """
+    rows = export_rows()
+    assert sum(_empty_join_cells(rows).values()) == 0
+    naive = sum(1 for r in rows if r['outcome_unit_suspect'])
+    honest = sum(1 for r in rows
+                 if any(t.lower() == 'true' for t in observations(r['outcome_unit_suspect'])))
+    counted = sum(1 for r in rows if int(r['n_outcomes_unit_suspect'] or 0) > 0)
+    assert naive == honest == counted == M['true_unit_flagged_pairs'], (naive, honest, counted)
+    # position is still significant: at least one row flags a later endpoint and not the first
+    positional = [r for r in rows if int(r['n_outcomes'] or 0) > 1
+                  and r['outcome_unit_suspect'].split(' || ')[:1] == ['']
+                  and observations(r['outcome_unit_suspect'])]
+    assert positional, 'no row proves an empty LEADING token survived; position may be lost'
+    for r in positional:
+        assert len(r['outcome_unit_suspect'].split(' || ')) == int(r['n_outcomes'])
 
 
 def test_a_null_verdict_never_scores_as_a_correct_one():
@@ -1062,22 +1139,65 @@ def test_the_914_figure_is_the_contract_disagreement_not_an_enumeration_band():
     assert new['explicitly_discussed'] - old['explicitly_discussed'] == 362
 
 
-def test_the_stale_and_fixed_exports_differ_in_exactly_one_column():
-    """STALE vs EXPORT: same header minus the restored columns, same 3,021 pair_uids, and
-    `enumeration_class` is the only pair-level cell that moved."""
+def test_the_stale_and_fixed_exports_differ_in_exactly_one_OBSERVATION():
+    """STALE vs EXPORT: same 3,021 pair_uids, and `enumeration_class` is the only pair-level
+    cell whose OBSERVATIONS moved.
+
+    Compared on the honest reading of each cell rather than on its raw bytes, because the F-2
+    fix changes the bytes of every all-empty join cell (' || ' -> '') without touching a single
+    observation. The raw-byte diff is asserted separately below, so neither is taken on trust.
+    """
     if not os.path.exists(os.path.join(STALE_EXPORT, 'v9_2_all_pairs.csv')):
         pytest.skip('stale export not present')
     stale = {r['pair_uid']: r for r in export_rows(STALE_EXPORT)}
     fixed = {r['pair_uid']: r for r in export_rows()}
     assert set(stale) == set(fixed) and len(stale) == M['pairs']
     shared = [c for c in stale[next(iter(stale))] if c in fixed[next(iter(fixed))]]
-    moved = collections.Counter()
+    moved, collapsed = collections.Counter(), collections.Counter()
     for u in stale:
         for c in shared:
-            if stale[u][c] != fixed[u][c]:
+            if stale[u][c] == fixed[u][c]:
+                continue
+            if observations(stale[u][c]) == observations(fixed[u][c]) and fixed[u][c] == '':
+                collapsed[c] += 1          # F-2: the all-empty join, now ''
+            else:
                 moved[c] += 1
     assert set(moved) == {'enumeration_class'}, dict(moved)
     assert moved['enumeration_class'] == 914
+    assert sum(collapsed.values()) > 0, 'the F-2 collapse is not visible; re-point this guard'
+
+
+def test_the_F2_collapse_moved_bytes_and_not_one_observation():
+    """EXPORT vs the pre-Fix-4 reference export, cell by cell, on the 91 shared columns.
+
+    Every differing cell is either `enumeration_class` (Fix 4, 914 rows) or an all-empty join
+    that collapsed to '' -- nothing else moved, which is what makes the F-2 fix narrow.
+    """
+    if not os.path.exists(os.path.join(PREFIX4_EXPORT, 'v9_2_all_pairs.csv')):
+        pytest.skip('pre-Fix-4 reference export not present')
+    before = {r['pair_uid']: r for r in export_rows(PREFIX4_EXPORT)}
+    after = {r['pair_uid']: r for r in export_rows()}
+    assert set(before) == set(after) and len(before) == M['pairs']
+    shared = [c for c in before[next(iter(before))]]
+    assert len(shared) == 91 and set(shared) <= set(after[next(iter(after))])
+    other, collapsed = [], 0
+    for u in before:
+        for c in shared:
+            if before[u][c] == after[u][c]:
+                continue
+            if after[u][c] == '' and not observations(before[u][c]):
+                collapsed += 1
+            elif c != 'enumeration_class':
+                other.append((u, c, before[u][c][:40], after[u][c][:40]))
+    assert other == [], other[:5]
+    # 18,432 over all 29 declared join columns; the reviewer's 23-column set reads 17,839, the
+    # 593-cell difference being `objective_met_basis`, which that set does not name.
+    assert collapsed == 18432, collapsed
+    assert collapsed - M['empty_join_cells'] == 593
+    # and the five rule-9c-bis columns the 91 do not contain are empty on this cohort
+    for u in list(after)[:50]:
+        for c in F1_FIVE:
+            assert after[u][c] == '', (u, c, after[u][c])
 
 
 # =============================== 11. THE LOADER ITSELF, ON THE REAL COHORT AND ON INJECTED FAULTS

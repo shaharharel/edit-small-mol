@@ -187,16 +187,15 @@ def test_C1_B_correct_decrease_in_permeability_is_not_rejected():
     assert errors_of(o) == set(), errors_of(o)
 
 
-def test_C1_B_mirror_case_a_wrong_direction_is_accepted():
-    """The same defect, read as CLASS 2: the inverted record passes clean.
-
-    This is asserted as CURRENT behaviour on purpose -- it is the evidence that C1-B is a
-    two-sided defect and not merely a strictness complaint. Fixing C1-B fixes both.
-    """
+def test_C1_B_mirror_case_a_wrong_direction_is_now_caught():
+    """FIXED 2026-12-20, test INVERTED. This was asserted as CURRENT behaviour on purpose -- it is
+    the evidence that C1-B was a two-sided defect and not merely a strictness complaint, and fixing
+    C1-B fixed both halves. The reversal now hard-errors and the correct record above is clean.
+    See `tests/test_v9_3_1_outcomes.py` section 9 for the enumerated notation table."""
     o = outcome(endpoint='Caco-2 Papp', observed_direction='increase', units='cm/s',
                 value_before='1.2 %s 10%s6' % (TIMES, MINUS),
                 value_after='3.4 %s 10%s7' % (TIMES, MINUS))
-    assert errors_of(o) == set()
+    assert errors_of(o) == {'direction_contradicts_values'}, errors_of(o)
 
 
 # ---- C1-C. The `5/5` fix is anchored, so the annotated table cell still hard-errors --------------
