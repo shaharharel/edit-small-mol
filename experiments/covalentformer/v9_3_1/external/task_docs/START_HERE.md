@@ -13,12 +13,11 @@ several of them are the reason this task is being run at all.
 
 ```
 START_HERE.md          this page -- for you, the coordinator. Do not pass it on.
-assignments/
-  extractor_01/ ... extractor_12/
-                       twelve COMPLETE, SELF-CONTAINED assignments
 dist/
   extractor_01.zip ... extractor_12.zip
-                       the same twelve, packaged for distribution
+                       twelve COMPLETE, SELF-CONTAINED assignments, one per extractor
+assignments/           the same twelve, unpacked, if you want to look inside
+                       (may be absent if you received only the archives)
 ```
 
 **Each assignment folder is complete on its own.** It contains the full scientific instructions, the
@@ -33,8 +32,8 @@ exactly one version of the task.
 
 ## What to do
 
-**1. Give each extractor exactly one thing: their own `dist/extractor_NN.zip`** (or the matching
-folder). That ZIP is the isolation boundary. An extractor who has only their own ZIP cannot see
+**1. Give each extractor exactly one thing: their own `dist/extractor_NN.zip`.** That archive is the
+isolation boundary. An extractor who has only their own ZIP cannot see
 another assignment, cannot see this page, and cannot infer anything about how papers were chosen.
 
 **Do not hand an extractor the whole package**, and do not place two assignments where one extractor
