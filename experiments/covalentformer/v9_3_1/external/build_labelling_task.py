@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import io
 import json
 import os
@@ -342,13 +343,27 @@ def copy_tools(dst):
     would be a poor trade.
     """
     os.makedirs(os.path.join(dst, 'tools'), exist_ok=True)
-    import sanitise_shipped_tools as _san  # noqa: E402
+    # The ONE sanitiser, and the one place the string exceptions are declared. Re-pointed here from
+    # an earlier duplicate module so that this path cannot drift from the bundle build's: a second
+    # scrubber with its own patterns is a second thing to keep correct, and the audit that found
+    # repo paths still in the delivered package found them because two scrubbers disagreed.
+    import sanitise_shipped_tool as _san  # noqa: E402
+    import make_candidate_bundle as _mcb  # noqa: E402
     for f in ('check_my_submission.py', 'outcome_semantics.py'):
-        raw = io.open(os.path.join(V931_DIR, f), encoding='utf-8').read()
-        clean, _, _ = _san.sanitise_source(raw)
-        left = _san.residual(clean)
+        src_path = os.path.join(V931_DIR, f)
+        raw = io.open(src_path, encoding='utf-8').read()
+        exceptions = _mcb.TOOL_STRING_EXCEPTIONS.get('tools/' + f, ())
+        try:
+            clean, _report = _san.sanitise_source(
+                raw, current_version=_mcb.CURRENT_VERSION, string_exceptions=exceptions)
+            # Same guarantee the bundle ships under: the shipped copy is the same program, up to the
+            # declared exceptions, asserted on the tree and on the compiled code object.
+            _san.assert_functional_identity(raw, clean, f, exceptions)
+        except (AssertionError, SyntaxError) as exc:
+            die('refusing to ship %s: %s' % (f, exc))
+        left = _san.scan(_san.prose_only(clean))
         if left:
-            die('refusing to ship %s: internal references remain %s' % (f, left[:4]))
+            die('refusing to ship %s: internal references remain %s' % (f, sorted(left)[:4]))
         compile(clean, f, 'exec')
         io.open(os.path.join(dst, 'tools', f), 'w', encoding='utf-8').write(clean)
     shutil.copy2(os.path.join(TASK_DOCS, 'HOW_TO_RUN.md'),
@@ -505,25 +520,26 @@ def verify(dst, papers, cohort):
 
 ASSIGNMENT_MD = """# Your assignment
 
-You have **{n} papers**. Everything you need is in this folder and in the shared
-`instructions/` folder one level up.
+You have **{n} papers**. **Everything you need is in this folder.** Nothing you need is outside it,
+and you should not need to look outside it for any reason.
 
 ```
-tasks/      your {n} paper packets, one JSON file each
-pdfs/       the original publication for each, as a PDF
-pages/      page images for tables missing from the packet text
-answers/    EMPTY -- your work goes here, one file per paper
-tools/      the checker, and how to run it
+START_HERE_EXTRACTOR.md   read this first
+instructions/             the scientific task: what to record and how
+tasks/                    your {n} paper packets, one JSON file each
+pdfs/                     the original publication for each, as a PDF
+pages/                    page images for tables missing from the packet text
+answers/                  EMPTY -- your work goes here, one file per paper
+tools/                    the checker, and how to run it
 ```
 
 ## Start
 
-Read `../../instructions/README.md`. It tells you what to read, in what order, and points at the
-worked example. Do not start from this page -- it only lists what is in the folder.
+Read `START_HERE_EXTRACTOR.md`, then `instructions/README.md`.
 
 ## Check your work
 
-From inside this folder:
+From this folder:
 
 ```
 python3 tools/check_my_submission.py answers/<paper_id>.json tasks/<paper_id>.json
@@ -538,21 +554,65 @@ for f in answers/*.json; do
 done
 ```
 
-Fix every `ERROR`. Read every `WARN` and decide -- see `../../instructions/README.md`.
+Fix every `ERROR`. Read every `WARN` and decide -- `instructions/README.md` explains the difference.
 
 ## Return
 
-Your `answers/` folder, with one JSON file per packet in `tasks/`, named identically. Save the
-checker output for each paper alongside it. Nothing else.
+Your `answers/` folder, one JSON file per packet in `tasks/`, named identically, plus the checker
+output for each paper and your note on time taken and anything unclear (`instructions/SUBMITTING.md`
+asks for that note).
 
-**Work only from this folder and the shared instructions.** Do not consult, compare with, or share
-work with anyone else doing this task; your submission must be independently yours.
+Your submission must be independently your own work.
+"""
+
+EXTRACTOR_START = """# Start here
+
+You are recovering **design reasoning** from {n} medicinal-chemistry papers: why the chemists made
+each change they made, and what happened when they did -- recorded in a structured form, grounded in
+each paper's own words.
+
+You do not need a chemistry background. You do need to read carefully, and to be strict about one
+thing: **record what the paper says, not what it probably meant.**
+
+## Read these, in this order
+
+1. `instructions/README.md` -- how the task works and what you produce. Twenty minutes.
+2. `instructions/THE_SCIENTIFIC_TASK.md` -- what counts as a design decision, and the distinctions
+   that matter. Read this before your first paper.
+3. `instructions/example/` -- a complete accepted answer for a paper that is not one of yours, with
+   `WALKTHROUGH.md` explaining it field by field.
+4. `instructions/COMMON_MISTAKES.md` -- short, and it will save you more time than anything else.
+
+Then do ONE paper, run the checker on it, fix what it reports, and read its warnings before you do
+the other four.
+
+`instructions/RULES.md` is the full contract. You do not need to read it end to end before starting;
+use it when the checker names a rule, or when something is not settled elsewhere. Where it and any
+other document disagree, **it wins**.
+
+## The two things that matter most
+
+**A quote must be verbatim.** Every quote field is text copied exactly from the paper, including its
+typos and odd spacing. The checker searches the paper for it. Never tidy a quote.
+
+**An empty answer is a real answer.** Many papers state no reason for most of their compounds.
+Leaving the reasoning empty is correct and expected for those. Inventing a plausible rationale is the
+single most damaging thing you can do here, because afterwards nobody can tell it from a real one.
+
+## Everything is in this folder
+
+There is nothing to install -- **Python 3.9 or newer and nothing else**, no pip, no internet.
+
+If something is missing, unreadable, or the checker crashes, report it with your submission rather
+than working around it. A traceback is a bug in our tool, not a verdict on your work.
 """
 
 
 def write_assignment_md(dst, papers):
     io.open(os.path.join(dst, 'ASSIGNMENT.md'), 'w', encoding='utf-8').write(
         ASSIGNMENT_MD.format(n=len(papers)))
+    io.open(os.path.join(dst, 'START_HERE_EXTRACTOR.md'), 'w', encoding='utf-8').write(
+        EXTRACTOR_START.format(n=len(papers)))
 
 
 def main():
@@ -576,9 +636,19 @@ def main():
         shutil.rmtree(base)
     os.makedirs(base)
 
-    #: Shared scientific materials: one copy, so there is exactly one authority for every rule and
-    #: no chance of twelve folders drifting apart.
-    build_instructions(os.path.join(base, 'instructions'), cohort)
+    #: THE INSTRUCTIONS GO INSIDE EACH ASSIGNMENT, not beside them. A shared `instructions/` folder
+    #: one level up forced every document to print `../../instructions/...`, and those paths only
+    #: resolve if the extractor is standing inside the full tree -- where `ls ..` lists all twelve
+    #: assignments (revealing which ten papers are duplicated, i.e. the whole overlap design) and
+    #: `ls ../../` shows the coordinator's own brief, which explains that design in words. The
+    #: coordinator was therefore asked to do two incompatible things: hand over an isolated folder,
+    #: and let the printed paths work. Building them once and copying into each assignment costs a
+    #: few megabytes of byte-identical text and makes isolation PHYSICALLY true instead of a
+    #: promise -- the extractor's folder is the whole world, and the ZIP is the boundary.
+    staged = os.path.join(a.out, '.instructions_staged')
+    if os.path.isdir(staged):
+        shutil.rmtree(staged)
+    build_instructions(staged, cohort)
     shutil.copy2(os.path.join(TASK_DOCS, 'START_HERE.md'), os.path.join(base, 'START_HERE.md'))
 
     all_problems = {}
@@ -586,6 +656,7 @@ def main():
         dst = os.path.join(base, 'assignments', 'extractor_%02d' % i)
         os.makedirs(dst)
         n_pdf, n_png = copy_assignment(dst, papers)
+        shutil.copytree(staged, os.path.join(dst, 'instructions'))
         write_assignment_md(dst, papers)
         probs = verify(dst, papers, cohort)
         all_problems['extractor_%02d' % i] = probs
@@ -594,11 +665,36 @@ def main():
         if a.one:
             break
 
-    #: The shared instructions get the same sweep as the assignments: they are delivered too, and
-    #: the worked example lives there.
-    inst_probs = verify_shared(os.path.join(base, 'instructions'))
-    all_problems['instructions'] = inst_probs
-    log('  instructions   %d problems' % len(inst_probs))
+    #: Every copy of the instructions is delivered, so every copy is swept -- and they must be
+    #: byte-identical to each other, or twelve folders have silently drifted apart.
+    digests = set()
+    for i in range(1, len(assign) + 1):
+        d = os.path.join(base, 'assignments', 'extractor_%02d' % i, 'instructions')
+        if not os.path.isdir(d):
+            continue
+        probs = verify_shared(d)
+        if probs:
+            all_problems['extractor_%02d/instructions' % i] = probs
+        h = hashlib.sha256()
+        for f in sorted(glob.glob(os.path.join(d, '**', '*'), recursive=True)):
+            if os.path.isfile(f):
+                h.update(os.path.relpath(f, d).encode())
+                h.update(open(f, 'rb').read())
+        digests.add(h.hexdigest())
+    if len(digests) > 1:
+        all_problems['instructions'] = ['the %d copies of instructions/ are NOT identical'
+                                        % len(digests)]
+    log('  instructions   %d copies, %d distinct digest(s)' % (len(assign), len(digests)))
+    shutil.rmtree(staged, ignore_errors=True)
+
+    #: No cross-folder path may survive in anything an extractor reads.
+    for i in range(1, len(assign) + 1):
+        d = os.path.join(base, 'assignments', 'extractor_%02d' % i)
+        for f in glob.glob(os.path.join(d, '*.md')) + glob.glob(os.path.join(d, 'instructions/*.md')):
+            t = open(f, encoding='utf-8').read()
+            if '../' in t:
+                all_problems.setdefault('extractor_%02d' % i, []).append(
+                    '%s prints a path that leaves the folder' % os.path.basename(f))
 
     bad = {k: v for k, v in all_problems.items() if v}
     if bad:
@@ -608,6 +704,18 @@ def main():
             for pr in v[:6]:
                 log('  %s: %s' % (k, pr))
         sys.exit(1)
+    #: The per-assignment ZIP is the isolation boundary, not a convenience. An extractor given only
+    #: their own archive cannot list a sibling folder or read the coordinator's brief, which is what
+    #: makes the overlap design undisclosable rather than merely undisclosed.
+    dist = os.path.join(base, 'dist')
+    os.makedirs(dist, exist_ok=True)
+    for i in range(1, len(assign) + 1):
+        src = os.path.join(base, 'assignments', 'extractor_%02d' % i)
+        if not os.path.isdir(src):
+            continue
+        out_zip = os.path.join(dist, 'extractor_%02d' % i)
+        shutil.make_archive(out_zip, 'zip', root_dir=src)
+    log('  dist           %d per-extractor archives' % len(glob.glob(os.path.join(dist, '*.zip'))))
     log('')
     log('package clean -> %s' % base)
 

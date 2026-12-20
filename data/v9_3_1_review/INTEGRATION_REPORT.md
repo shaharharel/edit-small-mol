@@ -30,12 +30,26 @@ never written.
 | Boundaries FAIL | **B6 (export integrity)** |
 | Assertions proved by mutation | **13 / 13** |
 | Findings | 1 Critical, 3 Major, 2 Minor, 1 Enhancement |
-| Suite | `620 passed, 42 xfailed, 0 failed` (`tests/`, excluding `test_baseline_integration.py`) |
+| This workstream's suite | `29 passed, 4 xfailed, 0 failed`, stable across every sweep |
+| Full suite | `620 passed, 42 xfailed, 0 failed` at 01:33; see the churn note below |
 
 `tests/test_baseline_integration.py` is excluded as instructed: it has a **pre-existing, unrelated
 collection error** — `ModuleNotFoundError: No module named
 'src.models.predictors.baseline_property_predictor'` — which predates this patch and has nothing to
 do with v9.3.1.
+
+**The repository is moving while this was measured, and the full-suite number moves with it.**
+The clean `620 passed, 42 xfailed, 0 failed` sweep was taken at 01:33. By 01:40 another workstream
+was mid-edit in `export_review_package.py` (+137 lines) and `integrity.py` (+38), neither of which
+is owned here, and the full suite went to 3-4 failures, every one of them in
+`tests/test_v9_3_1_export_values.py` (`test_the_export_is_otherwise_byte_for_byte_what_it_was`,
+`test_mutation_a_single_rewritten_cell_is_caught`). Those are that workstream's in-flight state, not
+an integration defect and not caused by this file: the failures appear **with
+`tests/test_v9_3_1_integration.py` excluded** as well, and there were in fact *fewer* of them with
+it included (3 vs 4), the two sweeps differing only because the file changed between them.
+**This workstream's own suite was `29 passed, 4 xfailed` in every sweep, before and after that
+edit.** Note also that the live edit does **not** add the nine pair fields (grep count 0 in the
+edited file), so finding C-1 below stands against the current working tree.
 
 **On the expected wsB failure.** The brief predicted 1 failure in wsB's in-flight
 `tests/test_v9_3_1_outcomes.py`. That file is green now and was green at this workstream's baseline

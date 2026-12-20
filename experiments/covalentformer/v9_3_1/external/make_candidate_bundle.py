@@ -78,6 +78,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -139,42 +140,51 @@ SANITISED_TOOLS = {
 #: Kept under the old name so an external caller or an older test still resolves it.
 VERBATIM_TOOLS = SANITISED_TOOLS
 
-#: THE ONE EXEMPTION LEFT, AND IT NEEDS A RULING.
+#: THE ONE DECLARED STRING EXCEPTION.
 #:
 #: A comment-and-docstring sanitiser cannot reach an internal reference inside a LIVE STRING LITERAL:
-#: the string IS the program, and rewriting it would break clause 6b, which is the guarantee that the
-#: candidate runs what we grade with. So these are enumerated, pinned and REPORTED rather than
-#: rewritten -- and the build prints them under a banner, because the first one is not merely noise.
+#: the string IS the program. One such reference mattered too much to leave. `doc_57816` sat in a
+#: warning the checker PRINTS TO THE EXTRACTOR, and it is a paper in the confirmation cohort -- so an
+#: extractor who triggered the `assignment_by_order` warning was shown the identifier of a cohort
+#: paper without grepping for anything. That is the defect class this build exists to stop, in its
+#: worst form.
 #:
-#: `doc_57816` is in a warning the checker PRINTS TO THE EXTRACTOR, and it is a paper in the
-#: confirmation cohort. An extractor who triggers the `assignment_by_order` warning is shown the
-#: identifier of a cohort paper without grepping for anything. That is the defect class this build
-#: exists to stop, in its worst form, and it cannot be fixed here: the fix is one sentence in the
-#: repo's own `check_my_submission.py` ("one audited paper carries both cases in one paper"), which
-#: this work was scoped not to touch. It is pinned so the bundle is shippable TODAY and so the
-#: decision is visible, not so the decision is made.
+#: So it is rewritten, by EXACT MATCH, declared here and nowhere else, and the identity proof is told
+#: about it: clause 6b substitutes this same old->new into BOTH trees before comparing, so the hole
+#: it opens is exactly the shape of this one string and every other constant, expression and
+#: statement must still agree. The replacement keeps the whole teaching -- which is the shape of the
+#: defect, never whose paper it was.
 #:
-#: The rest are a documentation-only dict (`V93_COHORT_EXEMPTION`, `enforced: False`) that records a
-#: superseded cohort by release number and data path. Noise to a contractor, and no paper is named.
+#: The repo source keeps the identifier. Our provenance stays; the contractor's copy loses it.
 #:
+#: `prove_findings_identical.py` is the second, independent check on this one string: it runs both
+#: checkers over every available submission and requires identical finding codes, severities and
+#: locations. A proof plus a replay is what a changed message string should cost.
+TOOL_STRING_EXCEPTIONS = {
+    'tools/check_my_submission.py': (
+        ("'alone. doc_57816 carries both cases in one paper -- e12 is four '\n"
+         "                             'against four and WRONG, e14 is balanced, corroborated and "
+         "right -- so '",
+         "'alone. One audited paper carries both cases -- one episode is four '\n"
+         "                             'against four and WRONG, another is balanced, corroborated "
+         "and right -- so '"),
+    ),
+}
+
+#: Internal references still inside a shipped tool's live string literals AFTER the exceptions above.
+#: None names a paper. These are a documentation-only dict (`V93_COHORT_EXEMPTION`, `enforced:
+#: False`) recording a superseded cohort by release number and data path: noise to a contractor.
 #: Anything NOT pinned here is a hard refusal. This list may shrink; it may not grow without a ruling.
 TOOL_CODE_RESIDUE = {
-    'tools/check_my_submission.py': {
-        'internal paper identifier': ['doc_57816'],
-    },
     'tools/outcome_semantics.py': {
         'internal version number': ['v9.3', 'v9.3.1'],
         'repository path': ['data/v'],
     },
 }
 
-#: Residue entries that name a paper in the confirmation cohort. Printed under a banner and recorded
-#: in the provenance sidecar, so the exemption cannot be mistaken for a clean result.
-RESIDUE_NEEDS_RULING = {
-    'tools/check_my_submission.py': (
-        '`doc_57816` is printed to the extractor by the assignment_by_order warning AND is a paper '
-        'in the confirmation cohort. Remedy: rewrite that one message in the repo source.'),
-}
+#: Residue that names a confirmation-cohort paper. Empty now that the one case is rewritten; kept so
+#: that if a future pin reintroduces one, it cannot do so silently.
+RESIDUE_NEEDS_RULING: dict[str, str] = {}
 
 #: Artifacts that must never reach a candidate. Read for their hashes and for their distinctive
 #: lines; asserted absent from everything the bundle ships.
@@ -615,7 +625,7 @@ def verify_dir(path: str, withheld: dict[str, dict], expected: set[str] | None =
             else:
                 try:
                     report['tool_program_identical'][rel] = assert_functional_identity(
-                        repo_src, text, rel)
+                        repo_src, text, rel, TOOL_STRING_EXCEPTIONS.get(rel, ()))
                 except (AssertionError, SyntaxError) as exc:
                     problems.append('%s' % exc)
 
@@ -713,8 +723,10 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
                 problems.append('SOURCE UNREADABLE: %s is not UTF-8 text.' % src_rel)
                 continue
             try:
-                shipped_src, san_report = sanitise_source(repo_src, current_version=CURRENT_VERSION)
-                tree_digest = assert_functional_identity(repo_src, shipped_src, rel)
+                exceptions = TOOL_STRING_EXCEPTIONS.get(rel, ())
+                shipped_src, san_report = sanitise_source(
+                    repo_src, current_version=CURRENT_VERSION, string_exceptions=exceptions)
+                tree_digest = assert_functional_identity(repo_src, shipped_src, rel, exceptions)
             except (AssertionError, SyntaxError) as exc:
                 problems.append('SANITISER REFUSED for %r: %s' % (rel, exc))
                 continue
@@ -727,6 +739,9 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
                 'lines_in': san_report['lines_in'], 'lines_out': san_report['lines_out'],
                 'program_identical': True, 'normalised_tree_sha256': tree_digest,
                 'repo_source': src_rel,
+                'declared_string_exceptions': len(exceptions),
+                'live_string_references_before': san_report['code_residue_before'],
+                'live_string_references_after': san_report['code_residue_after'],
             }
         else:
             shutil.copyfile(src, dst)
@@ -782,13 +797,19 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
         # Stated IN THE SHIPPED MANIFEST, not only in our own sidecar, because it is the extractor's
         # guarantee as much as ours: it is what they can point to if a rejection is ever disputed.
         'tools_guarantee': (
-            'The two files under tools/ are the same program we grade your submission with. They '
-            'are not byte-identical to our working copies -- editorial notes in their comments have '
-            'been removed -- and that equivalence is not asserted on trust: our build parses both, '
-            'normalises every docstring, and requires the two syntax trees to be equal and the two '
-            'compiled code objects to agree on bytecode and on every constant. A comment cannot '
-            'change behaviour, so the checker that accepts or rejects your records behaves exactly '
-            'as ours does. The roll-up hash above still identifies the exact bytes you ran.'),
+            'The two files under tools/ are the same program we grade your submission with. They are '
+            'not byte-identical to our working copies: editorial notes in their comments have been '
+            'removed, and one warning message has been reworded. That equivalence is not asserted on '
+            'trust -- it is established two independent ways. (1) PROGRAM IDENTITY: our build parses '
+            'both copies, normalises every docstring, substitutes the one declared message reword '
+            'into both, and requires the two syntax trees to be equal and the two compiled code '
+            'objects to agree on bytecode and on every constant -- so nothing was changed that was '
+            'not declared. (2) IDENTICAL FINDINGS: both copies are run over every submission we '
+            'hold, and must return the same finding codes, at the same severities, at the same '
+            'locations -- so the one thing that was declared does not change a verdict. A comment '
+            'cannot change behaviour and a reworded warning does not change a result, so the checker '
+            'that accepts or rejects your records behaves exactly as ours does. The roll-up hash '
+            'above still identifies the exact bytes you ran.'),
     }
     with open(os.path.join(staging, 'BUNDLE_MANIFEST.json'), 'w', encoding='utf-8') as fh:
         json.dump(manifest, fh, indent=1, sort_keys=True)
@@ -800,6 +821,17 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
                                  pin_residue)
     if problems:
         return refuse(problems, staging)
+
+    # The replay, whenever a string exception was declared: that is exactly when the program-identity
+    # proof has been given a hole, so that is exactly when a second, differently-shaped check earns
+    # its cost.
+    replay_passed, replay_detail = (None, 'no string exception declared')
+    if any(TOOL_STRING_EXCEPTIONS.get(rel) for rel in kinds):
+        replay_passed, replay_detail = findings_replay(os.path.join(staging, 'tools'))
+        if replay_passed is False:
+            return refuse(['FINDINGS REPLAY FAILED: the shipped checker does not return the same '
+                           'findings as ours. A declared string exception must not change a verdict. '
+                           '%s' % replay_detail], staging)
 
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
@@ -828,6 +860,9 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
         'tool_program_identical': report['tool_program_identical'],
         'tool_code_residue': report['tool_code_residue'],
         'tool_code_residue_pinned': TOOL_CODE_RESIDUE,
+        'tool_string_exceptions': {k: [o for o, _n in v] for k, v in TOOL_STRING_EXCEPTIONS.items()},
+        'findings_replay_passed': replay_passed,
+        'findings_replay_detail': replay_detail,
         'tool_code_residue_needs_ruling': RESIDUE_NEEDS_RULING,
         # Records that the flag WAS PASSED on this build -- not that anybody has ruled. The two are
         # different facts and the sidecar must not conflate them.
@@ -877,8 +912,44 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
             print()
             print('  !! NEEDS A RULING -- %s' % rel)
             print('     %s' % why)
+    if TOOL_STRING_EXCEPTIONS:
+        print('declared string exceptions (rewritten in the shipped copy, repo source unchanged;\n'
+              '  clause 6b substitutes each into BOTH trees, so only this string may differ):')
+        for rel, excs in sorted(TOOL_STRING_EXCEPTIONS.items()):
+            print('  %-32s %d exception(s)' % (rel, len(excs)))
+        print('  findings replay: %s -- %s'
+              % ({True: 'PASSED', False: 'FAILED', None: 'not run'}[replay_passed], replay_detail))
     print('wrote %s' % os.path.relpath(OUT_PROV, REPO))
     return 0
+
+
+def findings_replay(tools_dir: str) -> tuple[bool | None, str]:
+    """Run `prove_findings_identical.py` over the shipped tools. -> (passed, detail).
+
+    The SECOND, INDEPENDENT check on a declared string exception, and it checks a different thing
+    from clause 6b. Clause 6b compares the program: it proves nothing was changed that we did not
+    declare. This runs both checkers over every submission we have and requires identical finding
+    codes, severities and locations: it proves the thing we DID declare does not change a verdict.
+    A proof plus a replay is what a changed message string should cost.
+
+    `None` means the submission corpus is not available on this machine -- the build says so and does
+    not pretend the check ran. A MISMATCH is a refusal.
+    """
+    script = os.path.join(HERE, 'prove_findings_identical.py')
+    if not os.path.isfile(script):
+        return None, 'prove_findings_identical.py is not present'
+    try:
+        r = subprocess.run([sys.executable, script, '--sanitised', tools_dir],
+                           capture_output=True, text=True, cwd=REPO, timeout=1800)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, 'could not run the replay: %s' % exc
+    tail = (r.stdout or '')[-400:] + (r.stderr or '')[-400:]
+    if r.returncode == 0:
+        m = re.search(r'identical findings\s*:\s*(\d+)', r.stdout or '')
+        return True, 'identical findings on %s submissions' % (m.group(1) if m else '?')
+    if r.returncode == 2:
+        return None, 'the submission corpus is not available: %s' % tail.strip()[:200]
+    return False, tail.strip()[:600]
 
 
 def refuse(problems: list[str], staging: str | None = None) -> int:

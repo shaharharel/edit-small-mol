@@ -84,6 +84,13 @@ DETECTORS: list[tuple[str, str]] = [
     (r'\b(?:experiments|data|tests|src|manuscript)/[A-Za-z0-9_]', 'repository path'),
     (r'(?i)\bworkstream\b|\bWS-[A-Z]\b',                  'workstream name'),
     (r'\bv\d+\.\d+(?:\.\d+)?\b',                          'internal version number'),
+    # Internal adversarial-test case codes. Bounded to the C1/C2 prefixes that exist, a SINGLE
+    # capital, and no trailing word character or hyphen -- so `C1-C4` (an alkyl range) and `C1-H2`
+    # are not matched. See the calibration note below for the residual ambiguity.
+    (r'\bC[12]-[A-Z](?![\w-])',                           'internal case code'),
+    # Internal defect codes. TWO digits are required, which is what keeps `D1`, `D2`, `D3` -- the
+    # dopamine receptor subtypes a paper may well name -- out of it.
+    (r'\bD\d{2}(?:\.\d+[a-z]?)?\b',                        'internal defect code'),
 ]
 
 
@@ -163,6 +170,15 @@ _FINDING_FR = (r'(?:\b(?:the|a|an)\s+)?'
 #: zero-residue assertion REFUSES the build and names it -- and stays out of the rewrite rules. A
 #: human then rules on whether that token is a finding or a compound. Refusing is the safe failure;
 #: silently renaming a compound is not.
+#:
+#: THE CASE CODES ARE REWRITTEN, AND THAT IS A DIFFERENT CALL FROM `A-n`, DELIBERATELY. All 11
+#: occurrences of `C1-H`/`C1-I`/`C2-A`/`C2-F` in the checker are internal case codes (measured), so
+#: rewriting buys something real, where rewriting `A-n` bought nothing. The bound is tight -- only
+#: the C1/C2 prefixes that exist, a single capital, no trailing word character -- so `C1-C4` and
+#: `C1-H2` pass through. The residual ambiguity is a future comment writing `C1-H` to mean a C-H
+#: bond at position 1: it would become "an internal case code". That is a cosmetic error in a
+#: comment, not a renamed molecule and not a code change, so it is a materially smaller failure than
+#: the `A-198401` case -- which would have renamed a compound in shipped prose.
 
 
 def _rules(current_version: str | None) -> list[tuple[re.Pattern, object]]:
@@ -199,6 +215,12 @@ def _rules(current_version: str | None) -> list[tuple[re.Pattern, object]]:
         (re.compile(r'(?i)\bWS-[A-Z]\b'), 'another work item'),
         (re.compile(r'(?i)\bworkstream\b'), 'work item'),
         (re.compile(r'\bv\d+\.\d+(?:\.\d+)?\b'), version_replacement),
+        # "(C2-F / C1-I)" -> one phrase; a lone code -> one phrase.
+        (re.compile(r'\bC[12]-[A-Z](?![\w-])(?:\s*/\s*C[12]-[A-Z](?![\w-]))+'),
+         'two internal case codes'),
+        (re.compile(r'\bC[12]-[A-Z](?![\w-])'), 'an internal case code'),
+        (re.compile(r'(?:\b(?:the|a|an)\s+)?\bD\d{2}(?:\.\d+[a-z]?)?\b'),
+         'an internal defect code'),
     ]
 
 
@@ -238,8 +260,17 @@ def _offsets(src: str) -> list[int]:
     return starts
 
 
-def sanitise_source(src: str, current_version: str | None = None) -> tuple[str, dict]:
-    """-> (sanitised source, report). Only comments and docstrings are touched.
+def sanitise_source(src: str, current_version: str | None = None,
+                    string_exceptions: tuple[tuple[str, str], ...] = ()) -> tuple[str, dict]:
+    """-> (sanitised source, report). Comments, docstrings, and any ENUMERATED string exception.
+
+    `string_exceptions` is a tuple of (old, new) source fragments, each of which must occur EXACTLY
+    ONCE. It exists for the one case a prose-only sanitiser cannot otherwise reach: an internal
+    identifier inside a live string literal that the program prints. Such a rewrite does change the
+    program, so it is never inferred -- it is declared here, applied by exact match, and the identity
+    proof is told about it so that the trees must agree everywhere ELSE. An exception that does not
+    apply exactly once is a refusal: a silent no-op would leave the identifier shipped while
+    reporting success.
 
     Raises `AssertionError` if any internal reference survives in a comment or a docstring, or if the
     result does not parse. A partial job is a refusal, never a ship.
@@ -279,6 +310,16 @@ def sanitise_source(src: str, current_version: str | None = None) -> tuple[str, 
     out.append(src[pos:])
     result = ''.join(out)
 
+    # The enumerated exceptions, by exact match, each exactly once.
+    for old_frag, new_frag in string_exceptions:
+        n = result.count(old_frag)
+        if n != 1:
+            raise AssertionError(
+                'string exception matched %d times, expected exactly 1: %r. An exception that does '
+                'not apply is worse than none -- it reports success and ships the identifier.'
+                % (n, old_frag[:90]))
+        result = result.replace(old_frag, new_frag, 1)
+
     # The refusal. Re-scan exactly the spans we were responsible for.
     residue = scan(prose_only(result))
     if residue:
@@ -287,8 +328,13 @@ def sanitise_source(src: str, current_version: str | None = None) -> tuple[str, 
             'not shippable -- extend the rewrite rules.' % residue)
     ast.parse(result)  # it must still be Python
 
+    # With an exception in play the live-code residue is part of what this module now answers for,
+    # so it is measured and returned rather than left to the caller to discover.
     before, after = scan(prose_only(src)), residue
     return result, {
+        'code_residue_before': {k: len(v) for k, v in scan(code_only(src)).items()},
+        'code_residue_after': {k: len(v) for k, v in scan(code_only(result)).items()},
+        'string_exceptions_applied': len(string_exceptions),
         'before': {k: len(v) for k, v in before.items()},
         'before_examples': {k: v[:8] for k, v in before.items()},
         'after': {k: len(v) for k, v in after.items()},
@@ -342,12 +388,14 @@ def code_only(src: str) -> str:
 _PLACEHOLDER = '<docstring normalised for comparison>'
 
 
-def _normalised_tree(src: str) -> str:
-    """`ast.dump` of `src` with every docstring replaced by one placeholder.
+def _canonical_tree(src: str, string_exceptions: tuple[tuple[str, str], ...] = ()) -> ast.Module:
+    """Parse `src`, normalise every docstring, and apply each declared string exception.
 
-    Docstrings are the one span a comment sanitiser may legitimately rewrite, so they are normalised
-    away. EVERY OTHER string literal is compared verbatim: a rewrite that reached into a live message
-    the checker prints would change this dump and be refused.
+    Applying the exceptions to BOTH sides is what makes the comparison honest. The repo source still
+    says `doc_57816`; the shipped copy says the neutral sentence. Substituting the DECLARED old->new
+    in both collapses exactly that one difference and nothing else -- so if the sanitiser also
+    touched any other constant, any other expression or any statement, the dumps still diverge and
+    the assertion still fires. The exception buys a hole exactly the shape of the string it names.
     """
     tree = ast.parse(src)
     for node in ast.walk(tree):
@@ -357,18 +405,43 @@ def _normalised_tree(src: str) -> str:
                     and isinstance(body[0].value, ast.Constant)
                     and isinstance(body[0].value.value, str)):
                 body[0].value.value = _PLACEHOLDER
-    return ast.dump(tree)
+    if string_exceptions:
+        # The exceptions are SOURCE fragments; adjacent literals have already been concatenated by
+        # the parser, so compare on the constant's own text with the quoting stripped out.
+        subs = [(_literal_text(o), _literal_text(n)) for o, n in string_exceptions]
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                for o, n in subs:
+                    if o and o in node.value:
+                        node.value = node.value.replace(o, n)
+    return tree
 
 
-def assert_functional_identity(repo_src: str, shipped_src: str, label: str = 'tool') -> str:
-    """Assert the two sources compile to the same program. -> the shared tree digest.
+def _literal_text(fragment: str) -> str:
+    """The prose inside a run of adjacent single-quoted literals, as the parser would join it."""
+    return ''.join(re.findall(r"'([^']*)'", fragment))
+
+
+def _normalised_tree(src: str, string_exceptions: tuple[tuple[str, str], ...] = ()) -> str:
+    """`ast.dump` of `src`, docstrings normalised and declared exceptions applied.
+
+    EVERY other string literal is compared verbatim: a rewrite that reached into a live message the
+    checker prints, and was not declared, changes this dump and is refused.
+    """
+    return ast.dump(_canonical_tree(src, string_exceptions))
+
+
+def assert_functional_identity(repo_src: str, shipped_src: str, label: str = 'tool',
+                               string_exceptions: tuple[tuple[str, str], ...] = ()) -> str:
+    """Assert the two sources are the same program, up to the DECLARED exceptions. -> tree digest.
 
     Raises `AssertionError` naming the first divergence otherwise. This is the guarantee that
     REPLACES byte-identity: a candidate runs the program we grade with, and the proof does not
     require us to ship our provenance to get it.
     """
     import hashlib
-    a, b = _normalised_tree(repo_src), _normalised_tree(shipped_src)
+    a = _normalised_tree(repo_src, string_exceptions)
+    b = _normalised_tree(shipped_src, string_exceptions)
     if a != b:
         i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
         raise AssertionError(
@@ -376,9 +449,11 @@ def assert_functional_identity(repo_src: str, shipped_src: str, label: str = 'to
             'First difference at character %d:\n  repo    ...%s...\n  shipped ...%s...'
             % (label, i, a[max(0, i - 60):i + 60], b[max(0, i - 60):i + 60]))
     # The stronger form, free: the same code object, so even a constant the dump renders alike must
-    # agree. Docstrings are normalised in the same way before compiling.
-    ca = compile(_strip_docstrings(repo_src), '<repo>', 'exec')
-    cb = compile(_strip_docstrings(shipped_src), '<repo>', 'exec')
+    # agree. Both sides are canonicalised identically before compiling.
+    ca = compile(ast.fix_missing_locations(_canonical_tree(repo_src, string_exceptions)),
+                 '<repo>', 'exec')
+    cb = compile(ast.fix_missing_locations(_canonical_tree(shipped_src, string_exceptions)),
+                 '<repo>', 'exec')
     if ca.co_code != cb.co_code or ca.co_consts != cb.co_consts:
         raise AssertionError('BYTECODE DIVERGENCE in %s: the shipped tool compiles to a different '
                              'code object than the repo source.' % label)

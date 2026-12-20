@@ -422,3 +422,37 @@ pytest tests/test_v9_3_1_numerical_review.py -v
 Each `test_defect_*` asserts the defect **as it behaves today**, so these footprints stay
 reproducible. **When a defect is fixed, invert its test and close the finding in the same change** —
 a defect test that quietly starts passing the other way is a lie.
+
+---
+
+## Addendum — findings closed 2026-12-20 (by the workstream that owns the file, not by the reviewer)
+
+Appended, not edited: the analysis above stands as written and at the commit it names. Per this
+review's own rule — *"when a defect is fixed, invert its test and close the finding in the same
+change"* — the four findings below are closed and their tests in
+`tests/test_v9_3_1_numerical_review.py` are inverted (20/20 still green). Re-measured on slice A.
+
+| finding | status | what changed |
+|---|---|---|
+| **C1** one-sided inline unit | **CLOSED** | `one_sided_inline_unit` REFUSES the comparison instead of converting (the fix shape in §1b was overridden by the lead: which cell `units` governs is not in the record, so guessing the scale would be the same 1000x fault). Both mirror images now take `mixed_units_not_normalised` and nothing else; the normalised pair clears the correct one and traps the inversion via `normalised_values_contradict_direction`. Fires on 4 outcomes / doc_64899, all already erroring. The module's predicate is narrower than §1b's sweep of 13: it compares the inline unit against the TOKENS `units` names (so `'51%'` under `'% degradation'` agrees) and skips incommensurable cells |
+| **C2** `author_qualitative` accepts either sign | **CLOSED** | `classify_hedge(..., with_polarity=True)` and `comparative_polarity` expose the polarity; `endpoint_polarity` is the explicit table §1c asked for; `qualitative_direction_contradicts_quote` is an ERROR, not a warning, on the argument that it reports an INTERNAL contradiction and that complying deletes nothing (recorded in `ERRORS_BY_ARGUMENT`). Fires only on a strict increase↔decrease opposition, reads `direction_quote` ONLY — never `note`, so M6 is not reproduced. Validated on the 24 real author quotes in slice A: agrees 12/12 where it resolves, declines 12, contradicts 0 |
+| **M4** non-string field crashes | **CLOSED** | `outcome_field_not_a_string`, naming the field and the type; `quote` and `note` covered too. 0 firings on slice A |
+| **M2** exemption declared but not implemented | **RESOLVED by re-labelling** | Not wired in, deliberately — the checker cannot tell a v9.3 record from a v9.3.1 one, so routing would need a submission-asserted flag; the one response that clears `unit_suspect_without_correction` on a v9.3 record is to DELETE `unit_suspect`; and the 1,059 findings are true. Now `enforced: False`, `documentation_only: True`, `effect_on_the_checker: NONE`, with slice A's 567/386/11 and slice B's 556/379/10 both carried and labelled. CONTRACT.md states the cohort does not pass the checker |
+
+**Open, by decision:** C3 (`direction_basis_missing` stays a WARNING — the review's own evidence),
+C4 (**re-measured: 96 of 101, still 95%** — the fixes move the denominator, not the ratio; the +4 is
+doc_64899 entering it), M1, M3, M5, m1–m5.
+
+**Footprints that moved** (re-measure any §1a figure against this): hard errors 1,394 → **1,398**;
+`mixed_units_not_normalised` 9 → **13**; `direction_basis_missing` 1,117 → **1,110** (the
+unit-defect rows the direction axis no longer second-guesses). Full record, including three
+negative results found while validating the polarity reading, in
+`experiments/covalentformer/v9/DATA_GENERATION_AUDIT.md` (2026-12-20, numerical layer).
+
+**Round 2, same day:** the adversarial tester's C1-A…C1-E are closed in the same file (one glyph
+fold for U+2212 and superscript exponents, the count and dispersion anchors widened, the suspended
+tolerance reaching the contradiction, and `fold_change` added as a third `observed_direction_basis`).
+**M3 is therefore half closed** — the provenance half; the `fold_change_direction` cross-check is
+still open. **M1 is still open and gained a second instance** (`kcal/mol`). Slice-A hard errors stay
+**1,398** and every outcome's finding set is byte-identical, so no §1a footprint in this document
+moves. Enumerated notation table: `tests/test_v9_3_1_outcomes.py` section 9.

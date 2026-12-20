@@ -12,43 +12,48 @@ several of them are the reason this task is being run at all.
 ## What is in this folder
 
 ```
-START_HERE.md          this page
-instructions/          the shared scientific task: what to extract and how. ONE copy.
-                       Every extractor reads this. Nobody edits it.
+START_HERE.md          this page -- for you, the coordinator. Do not pass it on.
 assignments/
   extractor_01/ ... extractor_12/
-                       twelve isolated assignments, 5 papers each, with their own
-                       packets, PDFs, page images, checker and empty answers/ folder
+                       twelve COMPLETE, SELF-CONTAINED assignments
+dist/
+  extractor_01.zip ... extractor_12.zip
+                       the same twelve, packaged for distribution
 ```
 
-60 assignments across 12 folders. Each folder is self-contained apart from the shared
-`instructions/`.
+**Each assignment folder is complete on its own.** It contains the full scientific instructions, the
+worked example, the checker, its own five papers with their PDFs and page images, and an empty
+`answers/` folder. An extractor needs nothing outside their own folder, and no document inside it
+refers to anything outside it.
+
+The twelve copies of the instructions are byte-identical — verified at build time — so there is
+exactly one version of the task.
 
 ---
 
 ## What to do
 
-**1. Launch 12 independent extractors, one per assignment folder.**
+**1. Give each extractor exactly one thing: their own `dist/extractor_NN.zip`** (or the matching
+folder). That ZIP is the isolation boundary. An extractor who has only their own ZIP cannot see
+another assignment, cannot see this page, and cannot infer anything about how papers were chosen.
 
-**2. Give each extractor exactly two things:**
-   - its own `assignments/extractor_NN/` folder, and
-   - read access to the shared `instructions/` folder.
+**Do not hand an extractor the whole package**, and do not place two assignments where one extractor
+can read both. Everything below depends on that.
 
-   Each extractor starts by reading `instructions/README.md`, then its own `ASSIGNMENT.md`.
+**2. Launch 12 independent extractors**, one per assignment. Each starts at
+`START_HERE_EXTRACTOR.md` inside its own folder.
 
-**3. Keep them isolated.** No extractor may see another's folder, another's submissions, or
-   another's questions and answers. They must not communicate with each other.
+**3. Keep them isolated.** No extractor may see another's folder, submissions, or questions. They
+must not communicate with one another.
 
-**4. Collect, when all are finished:**
-   - every file written into each `assignments/extractor_NN/answers/`
+**4. Collect, when all are finished**, from each assignment:
+   - every file written into `answers/`
    - the checker output for each paper, as the extractor saw it
-   - each extractor's short note on time taken and anything unclear
-     (`instructions/SUBMITTING.md` asks them for this — please pass it on verbatim)
+   - the extractor's short note on time taken and anything unclear (`instructions/SUBMITTING.md`
+     asks for it — pass that request on verbatim and return the answers unedited)
 
-**5. Return one ZIP** containing all 60 submissions, preserving which extractor produced which, and
-   the notes. Do not merge, reconcile or deduplicate anything.
-
----
+**5. Return one ZIP** containing all 60 submissions, preserving which extractor produced which, plus
+the notes. Do not merge, reconcile or deduplicate anything.
 
 ## What you must not do
 
