@@ -27,10 +27,26 @@ WHAT IT ASSERTS, each one a refusal and not a warning:
   5. NO ADJUDICATION TABLE. No output line attributes an internal record coordinate to a reader
      (`doc_nnn/eN/pN ... aNN`). This is the shape of a verdict row, and it is the shape that kept the
      page-rendering module out of this bundle -- it carries fifteen of them.
-  6. NO INTERNAL REFERENCE IN A DOCUMENT. No candidate-facing document carries an internal paper id,
+  6. NO INTERNAL REFERENCE IN A CANDIDATE-FACING FILE. No bundle file carries an internal paper id,
      reader id, finding id, record coordinate, repository path, workstream name or version number.
-     The two executable tools are exempt from this one clause ALONE, by name, with the reason
-     recorded and every reference they carry counted in the build report -- see VERBATIM_TOOLS.
+     THE TWO EXECUTABLE TOOLS ARE NO LONGER EXEMPT. They used to be, by name, so that a candidate
+     ran byte-identical code -- and that exemption shipped 26 and 18 internal paper identifiers in
+     their comments, 21 of them papers in the confirmation cohort, each attached to the specific
+     defect found in it. An extractor who grepped the checker for their own assigned paper got a
+     hint about the paper they were about to extract. Their comments and docstrings are now
+     SANITISED on the way into the bundle (see `sanitise_shipped_tool.py`) and checked by this
+     clause with no exemption at all. What remains exempt is a short, pinned, reasoned list of
+     references inside LIVE STRING LITERALS, which a comment sanitiser cannot reach without
+     changing the program -- see TOOL_CODE_RESIDUE, which the build prints under a banner because
+     one of them names a confirmation-cohort paper and needs a ruling.
+
+ 6b. THE TOOLS ARE THE SAME PROGRAM. Byte-identity is replaced by a stronger guarantee: the shipped
+     tool and the repo source are parsed, every docstring is normalised to one placeholder, and
+     `ast.dump` of the two trees must be equal -- then their compiled code objects must agree on
+     bytecode and constants too. A comment cannot change behaviour, so this asserts the thing
+     byte-identity was a proxy for -- the candidate runs the program we grade with -- without
+     shipping our provenance to get it. A sanitiser that silently altered code would be far worse
+     than the leak it was written for, and this is the assertion that makes that impossible.
   7. EXTENSION ALLOWLIST. Documents, JSON and Python only. No packet, submission, audit table or
      corpus export can be in the bundle even by accident of path.
   8. NOT STALE. The generated rules edition must be derived from the LIVE rules document, and must
@@ -65,6 +81,11 @@ import shutil
 import sys
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sanitise_shipped_tool import (  # noqa: E402
+    assert_functional_identity, code_only, prose_only, sanitise_source,
+    scan as scan_internal)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 OUT_DIR = os.path.join(REPO, 'data', 'v9_3_1_external', 'candidate_bundle')
@@ -74,9 +95,15 @@ SOURCE_RULES = os.path.join(REPO, 'experiments/covalentformer/v9_3_1/CONTRACT.md
 EXT = 'experiments/covalentformer/v9_3_1/external/'
 V931 = 'experiments/covalentformer/v9_3_1/'
 
+#: The release this bundle belongs to, derived from the directory rather than written twice. The
+#: sanitiser needs it to tell "this release" from "an earlier release" when it rewrites a version
+#: number out of a comment.
+CURRENT_VERSION = '.'.join(V931.rstrip('/').rsplit('/', 1)[-1].lstrip('v').split('_'))
+
 #: (bundle path, repo-relative source, manifest role, kind). `kind` decides which assertions apply:
-#: a 'document' must be free of every internal reference; a 'tool' ships verbatim and is exempt from
-#: clause 6 only, for the reason in VERBATIM_TOOLS.
+#: a 'document' is copied as-is and must be free of every internal reference; a 'tool' is SANITISED
+#: on the way in (comments and docstrings only) and must then satisfy clause 6 in its prose, with
+#: clause 6b asserting it is still the same program.
 SHIPPABLE = [
     ('RULES.md',                     EXT + 'CONTRACT.candidate.md',
      'rules_document_candidate_edition', 'document'),
@@ -92,23 +119,61 @@ SHIPPABLE = [
      'outcome_semantics', 'tool'),
 ]
 
-#: The executables a candidate must RUN, shipped byte-for-byte, exempt from clause 6 alone.
+#: The executables a candidate must RUN. Shipped with their COMMENTS AND DOCSTRINGS SANITISED and
+#: their program asserted identical -- not byte-for-byte, which is how the provenance got out.
 #:
-#: The reason is not convenience. The checker's bytes are the identity of the measurement: we grade a
-#: submission with these bytes, an extractor disputing a rejection must be able to show which bytes
-#: they ran, and a derived checker would be a DIFFERENT MEASUREMENT whose equivalence we would then
-#: have to prove. Their comments carry internal references -- paper ids, finding ids, a record
-#: coordinate, the test-suite path -- which are noise to a contractor rather than a grading secret.
-#: Every one is counted in the build report and in the provenance sidecar, so the exemption is
-#: visible and quantified rather than assumed. Clauses 1-5 and 7-9 still apply to them in full; in
-#: particular clause 5 would refuse any file carrying verdict rows, which is why the page-rendering
-#: module is NOT here: it embeds fifteen auditor verdicts on named internal records.
-VERBATIM_TOOLS = {
+#: The reason bytes mattered is not convenience: we grade a submission with these bytes, an extractor
+#: disputing a rejection must be able to show which bytes they ran, and a derived checker would be a
+#: DIFFERENT MEASUREMENT whose equivalence we would then have to prove. Clause 6b proves exactly that
+#: equivalence instead, at the level that decides it -- the parsed tree and the compiled code object
+#: -- so the candidate still runs the program we grade with, and the roll-up hash still identifies
+#: the exact bytes they worked from. What is given up is a byte-equality that was only ever
+#: satisfied by shipping 44 internal identifiers, 21 of them confirmation-cohort papers.
+SANITISED_TOOLS = {
     'tools/check_my_submission.py':
-        'the candidate runs it and we grade with the same bytes; a derived checker would be a '
-        'different measurement',
+        'the candidate runs it and we grade with the same program; clause 6b asserts the shipped '
+        'tree and code object are identical to the repo source',
     'tools/outcome_semantics.py':
         'the checker imports it at run time; it is not optional and not separable',
+}
+#: Kept under the old name so an external caller or an older test still resolves it.
+VERBATIM_TOOLS = SANITISED_TOOLS
+
+#: THE ONE EXEMPTION LEFT, AND IT NEEDS A RULING.
+#:
+#: A comment-and-docstring sanitiser cannot reach an internal reference inside a LIVE STRING LITERAL:
+#: the string IS the program, and rewriting it would break clause 6b, which is the guarantee that the
+#: candidate runs what we grade with. So these are enumerated, pinned and REPORTED rather than
+#: rewritten -- and the build prints them under a banner, because the first one is not merely noise.
+#:
+#: `doc_57816` is in a warning the checker PRINTS TO THE EXTRACTOR, and it is a paper in the
+#: confirmation cohort. An extractor who triggers the `assignment_by_order` warning is shown the
+#: identifier of a cohort paper without grepping for anything. That is the defect class this build
+#: exists to stop, in its worst form, and it cannot be fixed here: the fix is one sentence in the
+#: repo's own `check_my_submission.py` ("one audited paper carries both cases in one paper"), which
+#: this work was scoped not to touch. It is pinned so the bundle is shippable TODAY and so the
+#: decision is visible, not so the decision is made.
+#:
+#: The rest are a documentation-only dict (`V93_COHORT_EXEMPTION`, `enforced: False`) that records a
+#: superseded cohort by release number and data path. Noise to a contractor, and no paper is named.
+#:
+#: Anything NOT pinned here is a hard refusal. This list may shrink; it may not grow without a ruling.
+TOOL_CODE_RESIDUE = {
+    'tools/check_my_submission.py': {
+        'internal paper identifier': ['doc_57816'],
+    },
+    'tools/outcome_semantics.py': {
+        'internal version number': ['v9.3', 'v9.3.1'],
+        'repository path': ['data/v'],
+    },
+}
+
+#: Residue entries that name a paper in the confirmation cohort. Printed under a banner and recorded
+#: in the provenance sidecar, so the exemption cannot be mistaken for a clean result.
+RESIDUE_NEEDS_RULING = {
+    'tools/check_my_submission.py': (
+        '`doc_57816` is printed to the extractor by the assignment_by_order warning AND is a paper '
+        'in the confirmation cohort. Remedy: rewrite that one message in the repo source.'),
 }
 
 #: Artifacts that must never reach a candidate. Read for their hashes and for their distinctive
@@ -171,21 +236,36 @@ NONDETERMINISM = [
     (r'\bpid[ =:]\d+', 'a process id'),
 ]
 
-#: Clause 10. The fresh confirmation cohort, read for identifiers only -- never for its contents.
-HOLDOUT_COHORT = os.path.join(REPO, 'data/v9_3_1_confirm/COHORT_FRESH_25.json')
+#: Clause 10. The confirmation cohort, read for identifiers only -- never for its contents.
+#:
+#: BOTH halves. This used to name COHORT_FRESH_25.json alone, which is 25 of the 50 papers: every one
+#: of the 21 cohort papers the two tools named in their comments sits in the OTHER half, so clause 10
+#: saw none of them. A guard that reads half the holdout list asserts half the property.
+HOLDOUT_COHORTS = [
+    os.path.join(REPO, 'data/v9_3_1_confirm/COHORT_FRESH_25.json'),
+    os.path.join(REPO, 'data/v9_3_1_confirm/COHORT_AFFECTED_25.json'),
+]
 
 
 def holdout_identifiers() -> tuple[set[str], set[str], str | None]:
-    """-> (paper ids, DOIs, problem). Identifiers only: the scientific contents are never read."""
-    try:
-        with open(HOLDOUT_COHORT, encoding='utf-8') as fh:
-            papers = json.load(fh).get('papers') or []
-    except (OSError, ValueError):
-        return set(), set(), ('HOLDOUT COHORT UNREADABLE: %s. The guard asserts that no bundle file '
-                              'cites a holdout paper and cannot do so without the identifier list.'
-                              % os.path.relpath(HOLDOUT_COHORT, REPO))
-    ids = {p['paper_id'] for p in papers if p.get('paper_id')}
-    dois = {p['doi'].strip().lower() for p in papers if (p.get('doi') or '').strip()}
+    """-> (paper ids, DOIs, problem). Identifiers only: the scientific contents are never read.
+
+    An unreadable cohort file is a REFUSAL, not a skip, and so is a missing one: the clause asserts
+    absence against a list, and half a list asserts half the property.
+    """
+    ids: set[str] = set()
+    dois: set[str] = set()
+    for path in HOLDOUT_COHORTS:
+        try:
+            with open(path, encoding='utf-8') as fh:
+                papers = json.load(fh).get('papers') or []
+        except (OSError, ValueError):
+            return set(), set(), (
+                'HOLDOUT COHORT UNREADABLE: %s. The guard asserts that no bundle file cites a '
+                'holdout paper and cannot do so without the identifier list.'
+                % os.path.relpath(path, REPO))
+        ids |= {p['paper_id'] for p in papers if p.get('paper_id')}
+        dois |= {p['doi'].strip().lower() for p in papers if (p.get('doi') or '').strip()}
     return ids, dois, None
 
 
@@ -362,7 +442,8 @@ def _hits(pattern: str, text: str) -> list[str]:
 
 def verify_dir(path: str, withheld: dict[str, dict], expected: set[str] | None = None,
                kinds: dict[str, str] | None = None,
-               holdout: tuple[set[str], set[str]] | None = None) -> tuple[list[str], dict]:
+               holdout: tuple[set[str], set[str]] | None = None,
+               pin_residue: bool = False) -> tuple[list[str], dict]:
     """Verify an assembled bundle directory. Returns (problems, report).
 
     Separated from the build so the same code verifies a bundle someone else assembled, or one a test
@@ -370,7 +451,8 @@ def verify_dir(path: str, withheld: dict[str, dict], expected: set[str] | None =
     the file it is about.
     """
     problems: list[str] = []
-    report: dict = {'files': {}, 'verbatim_tool_references': {}}
+    report: dict = {'files': {}, 'verbatim_tool_references': {}, 'tool_code_residue': {},
+                    'tool_program_identical': {}}
 
     found: dict[str, str] = {}
     for root, dirs, names in os.walk(path):
@@ -452,9 +534,18 @@ def verify_dir(path: str, withheld: dict[str, dict], expected: set[str] | None =
                 break
 
         # 10. NO HOLDOUT PAPER.
+        #
+        # A paper id pinned in TOOL_CODE_RESIDUE is still a holdout citation and is still refused,
+        # UNLESS the caller passes --pin-tool-code-residue to say that the exemption has been ruled
+        # on. The flag exists so the decision is made by a person and recorded in the provenance,
+        # never by this file defaulting to permissive: the default is refusal.
         if holdout:
             hold_ids, hold_dois = holdout
             cited_ids = set(re.findall(r'doc_\d+', text)) & hold_ids
+            if pin_residue and kind == 'tool':
+                code_pinned = set(TOOL_CODE_RESIDUE.get(rel, {}).get('internal paper identifier', ()))
+                in_prose = set(re.findall(r'doc_\d+', prose_only(text)))
+                cited_ids -= (code_pinned - in_prose)
             cited_dois = {d.lower().rstrip('.,);') for d in
                           re.findall(r'10\.\d{4,5}/[^\s)`,;]+', text)} & hold_dois
             if cited_ids or cited_dois:
@@ -470,18 +561,63 @@ def verify_dir(path: str, withheld: dict[str, dict], expected: set[str] | None =
                 problems.append('NON-DETERMINISTIC: %r contains %s: %s. The bundle must be a pure '
                                 'function of its sources.' % (rel, what, h[:3]))
 
-        # 6. NO INTERNAL REFERENCE IN A DOCUMENT.
-        refs = {}
-        for pat, what in INTERNAL_REFERENCE:
-            h = _hits(pat, text)
-            if h:
-                refs[what] = h
-        if refs and kind == 'document':
+        # 6. NO INTERNAL REFERENCE IN A CANDIDATE-FACING FILE.
+        #
+        # A document is checked whole. A TOOL is split: its comments and docstrings are the
+        # sanitiser's remit and get the same zero-tolerance check a document gets, while a reference
+        # inside a live string literal is part of the program and is checked against the pinned
+        # TOOL_CODE_RESIDUE list. Splitting is what lets the tools lose their blanket exemption: the
+        # 44 references that exemption was shipping were ALL in prose, and prose is now strict.
+        if kind != 'tool':
+            refs = {}
+            for pat, what in INTERNAL_REFERENCE:
+                h = _hits(pat, text)
+                if h:
+                    refs[what] = h
             for what, h in sorted(refs.items()):
                 problems.append('INTERNAL REFERENCE: %r carries %s: %s' % (rel, what, h[:6]))
-        elif refs:
-            report['verbatim_tool_references'][rel] = {
-                k: {'n': len(v), 'examples': v[:6]} for k, v in sorted(refs.items())}
+        else:
+            try:
+                prose_refs = scan_internal(prose_only(text))
+                code_refs = scan_internal(code_only(text))
+            except SyntaxError as exc:
+                problems.append('UNPARSEABLE TOOL: %r does not parse as Python (%s). A tool that '
+                                'does not parse cannot be checked and cannot be run.' % (rel, exc))
+                continue
+            for what, h in sorted(prose_refs.items()):
+                problems.append(
+                    'INTERNAL REFERENCE: %r carries %s in a comment or docstring: %s. The tools are '
+                    'no longer exempt from this clause -- run sanitise_shipped_tool.py on it.'
+                    % (rel, what, h[:6]))
+            pinned = TOOL_CODE_RESIDUE.get(rel, {})
+            for what, h in sorted(code_refs.items()):
+                unpinned = sorted(set(h) - set(pinned.get(what, ())))
+                if unpinned:
+                    problems.append(
+                        'INTERNAL REFERENCE IN LIVE CODE: %r carries %s inside a string literal the '
+                        'program uses: %s. This is not in TOOL_CODE_RESIDUE, so it has had no '
+                        'ruling. A string literal cannot be rewritten here without breaking clause '
+                        '6b -- fix it in the repo source or get it pinned with a reason.'
+                        % (rel, what, unpinned[:6]))
+            if code_refs:
+                report['tool_code_residue'][rel] = {
+                    k: {'n': len(v), 'examples': v[:6]} for k, v in sorted(code_refs.items())}
+
+            # 6b. THE TOOLS ARE THE SAME PROGRAM. Asserted HERE, against the assembled directory, so
+            # that `--verify-only` proves it for a bundle this process did not build -- which is the
+            # case that matters, because that is the bundle someone is about to ship.
+            src_rel = dict((r, sr) for r, sr, _role, _k in SHIPPABLE).get(rel)
+            repo_src = read_text(os.path.join(REPO, src_rel)) if src_rel else None
+            if repo_src is None:
+                problems.append('CANNOT PROVE PROGRAM IDENTITY: %r has no readable repo source at '
+                                '%s. Byte-identity was replaced by a proof; without the source '
+                                'there is no proof and nothing to ship on.' % (rel, src_rel))
+            else:
+                try:
+                    report['tool_program_identical'][rel] = assert_functional_identity(
+                        repo_src, text, rel)
+                except (AssertionError, SyntaxError) as exc:
+                    problems.append('%s' % exc)
 
     return problems, report
 
@@ -538,7 +674,7 @@ def staleness() -> list[str]:
 # build
 # ------------------------------------------------------------------------------------------------
 
-def build(out_dir: str, plant: list[str]) -> int:
+def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
     staging = out_dir + '.staging'
     if os.path.isdir(staging):
         shutil.rmtree(staging)
@@ -554,19 +690,46 @@ def build(out_dir: str, plant: list[str]) -> int:
     expected: set[str] = set()
     kinds: dict[str, str] = {}
     roles: dict[str, str] = {}
+    sanitised: dict[str, dict] = {}
     for rel, src_rel, role, kind in SHIPPABLE:
         src = os.path.join(REPO, src_rel)
         if not os.path.isfile(src):
             problems.append('SOURCE MISSING: %s (bundle path %r, role %r). Nothing is shipped from '
                             'a file that is not there.' % (src_rel, rel, role))
             continue
-        if kind == 'tool' and rel not in VERBATIM_TOOLS:
-            problems.append('ALLOWLIST: %r is marked a verbatim tool but is not in VERBATIM_TOOLS '
-                            'with a reason. The exemption is granted by name, never by kind.' % rel)
+        if kind == 'tool' and rel not in SANITISED_TOOLS:
+            problems.append('ALLOWLIST: %r is marked a tool but is not in SANITISED_TOOLS with a '
+                            'reason. The treatment is granted by name, never by kind.' % rel)
             continue
         dst = os.path.join(staging, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copyfile(src, dst)
+        if kind == 'tool':
+            # Sanitise comments and docstrings, then PROVE the program did not change. Both steps
+            # refuse rather than warn: `sanitise_source` raises if any internal reference survives
+            # its own output, and `assert_functional_identity` raises if the tree or the compiled
+            # code object moved by so much as a constant.
+            repo_src = read_text(src)
+            if repo_src is None:
+                problems.append('SOURCE UNREADABLE: %s is not UTF-8 text.' % src_rel)
+                continue
+            try:
+                shipped_src, san_report = sanitise_source(repo_src, current_version=CURRENT_VERSION)
+                tree_digest = assert_functional_identity(repo_src, shipped_src, rel)
+            except (AssertionError, SyntaxError) as exc:
+                problems.append('SANITISER REFUSED for %r: %s' % (rel, exc))
+                continue
+            with open(dst, 'w', encoding='utf-8') as fh:
+                fh.write(shipped_src)
+            sanitised[rel] = {
+                'references_removed_from_prose': san_report['before'],
+                'examples_removed': san_report['before_examples'],
+                'references_left_in_prose': san_report['after'],
+                'lines_in': san_report['lines_in'], 'lines_out': san_report['lines_out'],
+                'program_identical': True, 'normalised_tree_sha256': tree_digest,
+                'repo_source': src_rel,
+            }
+        else:
+            shutil.copyfile(src, dst)
         expected.add(rel)
         kinds[rel] = kind
         roles[rel] = role
@@ -616,6 +779,16 @@ def build(out_dir: str, plant: list[str]) -> int:
         'how_to_verify': 'python3 verify_bundle.py',
         'note': 'The roll-up is an order-independent hash over (path, sha256) for every file listed. '
                 'Quote it in your first submission: it identifies the exact bytes you worked from.',
+        # Stated IN THE SHIPPED MANIFEST, not only in our own sidecar, because it is the extractor's
+        # guarantee as much as ours: it is what they can point to if a rejection is ever disputed.
+        'tools_guarantee': (
+            'The two files under tools/ are the same program we grade your submission with. They '
+            'are not byte-identical to our working copies -- editorial notes in their comments have '
+            'been removed -- and that equivalence is not asserted on trust: our build parses both, '
+            'normalises every docstring, and requires the two syntax trees to be equal and the two '
+            'compiled code objects to agree on bytecode and on every constant. A comment cannot '
+            'change behaviour, so the checker that accepts or rejects your records behaves exactly '
+            'as ours does. The roll-up hash above still identifies the exact bytes you ran.'),
     }
     with open(os.path.join(staging, 'BUNDLE_MANIFEST.json'), 'w', encoding='utf-8') as fh:
         json.dump(manifest, fh, indent=1, sort_keys=True)
@@ -623,7 +796,8 @@ def build(out_dir: str, plant: list[str]) -> int:
     expected.add('BUNDLE_MANIFEST.json')
     kinds['BUNDLE_MANIFEST.json'] = 'document'
 
-    problems, report = verify_dir(staging, withheld, expected, kinds, (hold_ids, hold_dois))
+    problems, report = verify_dir(staging, withheld, expected, kinds, (hold_ids, hold_dois),
+                                 pin_residue)
     if problems:
         return refuse(problems, staging)
 
@@ -640,7 +814,24 @@ def build(out_dir: str, plant: list[str]) -> int:
         'files': {rel: e['sha256'] for rel, e in manifest['files'].items()},
         'withheld_asserted_absent': {r: w['sha256'] for r, w in withheld.items()},
         'withheld_fingerprints_checked': {r: w['n_fingerprints'] for r, w in withheld.items()},
-        'verbatim_tools': VERBATIM_TOOLS,
+        'shipped_tools': SANITISED_TOOLS,
+        'tool_guarantee': (
+            'FUNCTIONAL IDENTITY, NOT BYTE IDENTITY. Each shipped tool has had internal identifiers '
+            'removed from its COMMENTS AND DOCSTRINGS ONLY. Its executable logic is unchanged, and '
+            'that is asserted, not assumed: the repo source and the shipped file are parsed, every '
+            'docstring is normalised to one placeholder, and ast.dump of the two trees must be '
+            'equal, after which their compiled code objects must agree on both bytecode and '
+            'constants. A comment cannot change behaviour, so this asserts what byte-identity was a '
+            'proxy for -- the candidate runs the program we grade with -- without shipping our '
+            'provenance to obtain it.'),
+        'tool_sanitisation': sanitised,
+        'tool_program_identical': report['tool_program_identical'],
+        'tool_code_residue': report['tool_code_residue'],
+        'tool_code_residue_pinned': TOOL_CODE_RESIDUE,
+        'tool_code_residue_needs_ruling': RESIDUE_NEEDS_RULING,
+        # Records that the flag WAS PASSED on this build -- not that anybody has ruled. The two are
+        # different facts and the sidecar must not conflate them.
+        'tool_code_residue_accepted_by_flag': pin_residue,
         'verbatim_tool_references': report['verbatim_tool_references'],
         'holdout_cohort_papers_asserted_absent': len(hold_ids),
         'verification': 'passed: closed set, withheld absent by hash and by content, no grading '
@@ -662,14 +853,30 @@ def build(out_dir: str, plant: list[str]) -> int:
           % min(w['n_fingerprints'] for w in withheld.values()))
     for role, w in sorted(withheld.items()):
         print('  %-26s %s' % (role, w['sha256'][:16]))
-    if report['verbatim_tool_references']:
-        print('verbatim tools ship with these internal references in their comments and docstrings\n'
-              '  (exempt from clause 6 by name; recorded so the exemption is quantified, not '
-              'assumed):')
-        for rel, refs in sorted(report['verbatim_tool_references'].items()):
+    if sanitised:
+        print('shipped tools: comments and docstrings sanitised, program proved identical')
+        for rel, d in sorted(sanitised.items()):
+            total = sum(d['references_removed_from_prose'].values())
+            print('  %s  (%d reference(s) removed from prose, %d left; %d lines in, %d out)'
+                  % (rel, total, sum(d['references_left_in_prose'].values()),
+                     d['lines_in'], d['lines_out']))
+            for what, n in sorted(d['references_removed_from_prose'].items()):
+                print('      %-28s %3d -> %d   %s'
+                      % (what, n, d['references_left_in_prose'].get(what, 0),
+                         ', '.join(d['examples_removed'][what][:4])))
+            print('      %-28s %s' % ('normalised tree sha256', d['normalised_tree_sha256'][:16]))
+    if report['tool_code_residue']:
+        print('tool references inside LIVE STRING LITERALS -- pinned, not rewritten (a string is the\n'
+              '  program, and rewriting it would break the clause-6b proof):')
+        for rel, refs in sorted(report['tool_code_residue'].items()):
             print('  %s' % rel)
             for what, d in sorted(refs.items()):
                 print('      %-28s n=%-3d %s' % (what, d['n'], ', '.join(d['examples'][:4])))
+    for rel, why in sorted(RESIDUE_NEEDS_RULING.items()):
+        if rel in report['tool_code_residue']:
+            print()
+            print('  !! NEEDS A RULING -- %s' % rel)
+            print('     %s' % why)
     print('wrote %s' % os.path.relpath(OUT_PROV, REPO))
     return 0
 
@@ -690,6 +897,13 @@ def main() -> int:
     ap.add_argument('--out', default=OUT_DIR, help='bundle output directory')
     ap.add_argument('--verify-only', metavar='DIR',
                     help='verify an already-assembled bundle instead of building one')
+    ap.add_argument('--pin-tool-code-residue', action='store_true',
+                    help='accept the internal references pinned in TOOL_CODE_RESIDUE that sit inside '
+                         'a shipped tool\'s LIVE STRING LITERALS, which a comment sanitiser cannot '
+                         'rewrite without breaking the clause-6b program-identity proof. One of them '
+                         'names a confirmation-cohort paper and is printed to the extractor at run '
+                         'time, so this is a RULING and not a convenience: without the flag the '
+                         'build refuses, which is the correct default.')
     ap.add_argument('--plant', action='append', default=[], metavar='FILE|DEST=FILE',
                     help='TEST HOOK: copy FILE into the staging area before verification, to prove '
                          'the guard fires. `DEST=FILE` plants it at bundle path DEST, overwriting '
@@ -703,7 +917,8 @@ def main() -> int:
         hold_ids, hold_dois, hold_problem = holdout_identifiers()
         if hold_problem:
             return refuse([hold_problem])
-        problems, report = verify_dir(a.verify_only, withheld, None, None, (hold_ids, hold_dois))
+        problems, report = verify_dir(a.verify_only, withheld, None, None,
+                                     (hold_ids, hold_dois), a.pin_tool_code_residue)
         if problems:
             return refuse(problems)
         print('bundle verified: %d file(s), roll-up %s'
@@ -711,7 +926,7 @@ def main() -> int:
                                                if k != 'BUNDLE_MANIFEST.json'})[:16]))
         return 0
 
-    return build(os.path.abspath(a.out), a.plant)
+    return build(os.path.abspath(a.out), a.plant, a.pin_tool_code_residue)
 
 
 if __name__ == '__main__':

@@ -29,15 +29,16 @@ The plants, and the mechanism each one proves:
   7. a stray CSV                    -> the closed set and the extension allowlist. Nothing arrives in
                                        a bundle because a path matched.
   8. a verdict row INSIDE the       -> the verdict-row clause applies to EVERY file with no
-     shipped checker                    exception. The two tools are exempt from the
-                                        internal-reference clause ALONE, by name; this plant pins
-                                        that the exemption does not widen. Today the count of verdict
-                                        rows in those files is zero and the ruling to ship them
-                                        byte-for-byte rests on that -- but "safe because it was
-                                        measured tonight" becomes "safe because it cannot pass" only
-                                        if a test says so. An adjudication pasted into a checker
-                                        comment is a plausible future edit, and it is the shape a
-                                        contractor could game.
+     shipped checker                    exception. The two tools no longer have a blanket exemption
+                                        from the internal-reference clause at all: their comments and
+                                        docstrings are SANITISED on the way in and then checked with
+                                        no exemption, and only a pinned list of references inside
+                                        live string literals survives (TOOL_CODE_RESIDUE). This plant
+                                        pins that the verdict-row clause was never part of any of
+                                        that. An adjudication pasted into a checker comment is a
+                                        plausible future edit, and it is the shape a contractor could
+                                        game -- note that the sanitiser would NOT save us here, since
+                                        it rewrites identifiers and not verdicts.
   9. a holdout paper's DOI          -> the holdout clause. A worked example built on a confirmation
                                        -cohort paper would train a candidate on the cohort the pilot
                                        measures against, and the contamination would be invisible
@@ -64,7 +65,13 @@ PAGE_RENDER = os.path.join(REPO, 'experiments/covalentformer/v9_3_1/page_render.
 
 
 def run(out_dir: str, plant: list[str] | None = None) -> subprocess.CompletedProcess:
-    cmd = [sys.executable, BUILDER, '--out', out_dir]
+    # --pin-tool-code-residue accepts the references pinned in TOOL_CODE_RESIDUE, which sit inside a
+    # shipped tool's LIVE STRING LITERALS and cannot be rewritten without breaking the clause-6b
+    # program-identity proof. One of them names a confirmation-cohort paper, so the build refuses
+    # without the flag -- correctly, it is a pending ruling. This test is about whether the PLANTS
+    # are caught, so it opts in to the baseline rather than adjudicating that question here: a plant
+    # that is caught only because an unrelated clause refuses first would prove nothing.
+    cmd = [sys.executable, BUILDER, '--out', out_dir, '--pin-tool-code-residue']
     for p in plant or []:
         cmd += ['--plant', p]
     return subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
