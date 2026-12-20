@@ -126,7 +126,15 @@ GRADING_SECRET = [
     (r'(?i)answer\s*key', 'a reference to an answer key'),
     (r'(?i)do[-\s]not[-\s]distribute', 'a do-not-distribute marker'),
     (r'(?i)\.INTERNAL\b', 'an internal-only filename'),
-    (r'(?i)\badjudicat', 'adjudication'),
+    # An adjudication ARTIFACT, not the word -- the same distinction as the verdict case below, and
+    # for the same reason. The contract legitimately describes AGGREGATE audit findings ("the audit's
+    # largest adjudicated fault group, 15 records over 12 papers"), which carry no record coordinate
+    # and no verdict on a named record; a contractor learns a fault class has 15 instances and can do
+    # nothing with it. Banning the word would delete that teaching and leave the real leak untouched,
+    # because the real leak is clause 5: a verdict attached to a named internal record. Clause 5 is
+    # universal and exempts nothing, so narrowing here loses no coverage.
+    (r'(?i)\badjudicat\w*\s+(?:table|file|sheet|log|export|csv|json)\b', 'an adjudication table'),
+    (r'(?i)\badjudications?\.(?:json|jsonl|csv)\b', 'an adjudication file'),
     (r'(?i)\bquarantin', 'a quarantine prediction'),
     # An ADJUDICATION ARTIFACT, not the word. A verdict QUOTED in prose to teach a rule -- "the
     # auditor's verdict was: that one is correct, not a fault" -- attached to a published DOI and no

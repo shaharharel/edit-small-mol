@@ -4766,6 +4766,79 @@ plant ship, and the test reports `THE PLANTED BYTES ARE IN THE OUTPUT` — so "s
 measured tonight" is now "safe because it cannot pass". The hook grew a `DEST=FILE` form for this;
 a bare plant is still left out of the expected set so the closed-set clause keeps being exercised.
 
+**RELEASE FREEZE BUILD — and one pattern narrowed, because it blocked the build.** Regenerated against
+the final contract `01777622ab815241…`: edition `0d1504794e21a0c5…`, enum block `fe6685c98bbab42c…`
+carried through **byte-identical**, 19 fields, bundle roll-up `89da8dd4d248acd9…`. Determinism 3/3 and
+byte-identical across two consecutive separate-process runs for both the edition and the whole bundle;
+guard test 9 plants all refused; `tests/test_v9_3_1_recorded_digests.py` 4/4; `stale: false`;
+`missing_roles: []`.
+
+The build **refused twice before it wrote**, on the word `adjudicat` in the new contract text and in
+`outcome_semantics.py` — both the AGGREGATE form ("the audit's largest adjudicated fault group, 15
+records over 12 papers"), which carries no record coordinate and no verdict on a named record. The
+pattern was narrowed to adjudication **artifacts** (`adjudicat* table|file|sheet|log|export|csv|json`,
+`adjudications.json|csv`), the same correction already made for `auditor's verdict`, and for the same
+reason: the leak is clause 5, a verdict attached to a **named internal record**, which is universal and
+exempts nothing. Coverage is unchanged — a prose list of record verdicts still trips clause 5; what is
+no longer refused is prose that teaches from an aggregate. Measured on the release bundle: **0 verdict
+rows in any file**, `page_render.py` absent, 0 holdout papers cited, `doc_12345` the only paper id in
+any candidate document.
+
+**OPEN, not fixed (recorded for the owner of rule 9c-decies).** `observed_direction_basis` gained
+`fold_change`, and **neither candidate-facing document moved**: `VOCABULARY_REFERENCE.md`
+(`34afef40…`, unchanged) never mentions `observed_direction_basis` or `fold_change` at all, and
+`EXTRACTION_INSTRUCTIONS.md` §5 still presents a three-row table as the complete basis mapping with
+only two of the three values in it. The contract gives the third a rule, a table row and a required
+companion field. This is the 2026-11 failure mode inverted — then a rule added a value the checker
+rejected; now the contract and checker carry a value the extractor instructions do not teach.
+
+**RETRACTED, same night — half of that finding was my misreading.** §5's table was never an enumeration
+of the basis vocabulary: its three rows are three kinds of **sentence**, and the first routes to
+`objective_met`, not to a basis at all. So "three cases, three rows" was correct and there was no
+internal contradiction; `"2-fold less potent than 7"` is correctly `author_qualitative`, because it is
+PROSE and the contract scopes `fold_change` to a table with only a fold or relative-potency column.
+`VOCABULARY_REFERENCE.md` is likewise out of scope by its own title — "the six distinctions that cost
+the most" is a targeted document, not an enum listing — and **no basis enum is to be added to it.**
+Recorded because the retraction matters: I read a routing table as a vocabulary table and reported a
+contradiction that was not there.
+
+**What WAS real, and is now fixed.** The concise instructions had **no routing row for a fold-only
+table**: `fold_change` appeared once, as a field, never as a basis value, so an extractor working from
+the quick guide alone had nowhere legal to go — `measured_values` errors on a fold-only row and
+`author_qualitative` is for prose. **197 outcomes in our own corpus carry a fold change**, so it is a
+first-attempt-failure generator. One row was added to the §5 table, copied from the contract's own
+routing (9c-decies) so no new reading is introduced, plus the contract's refusal rule: `fold_change`,
+like `author_qualitative`, is refused when the absolute values are present and decide the direction.
+The §5 table now has the same four rows as the contract's.
+
+Two notes on that edit. The lead-in read "the three cases are kept apart" above what became a four-row
+table, so **the count was removed rather than restated** ("the cases are kept apart") — true now and
+true if a fifth row is ever added. And the table's header still reads "the sentence you have" while the
+new row is a column rather than a sentence; the row text was dictated and the header is out of scope,
+so it stands, recorded here.
+
+**Residual recorded by the lead, deferred.** Clause 5's 80-character window means a record coordinate
+and a reader id far apart on one line do not trip it. In documents clause 6 catches both identifiers
+independently; the exposure is only inside the two executables, which are exempt from clause 6 alone.
+`page_render.py` and its fifteen verdicts are correctly outside the exempt list, so nothing exploits
+this today. Minor.
+
+**Header fixed too, and that closed the loop on the row.** The table header read "the sentence you
+have" above a four-row table whose new row is a table COLUMN, so an extractor skimming for a sentence
+shape could skip the one row that exists to catch the fold-only case — the header decides whether the
+row gets read. Changed to "the evidence you have". One word; rows, lead-in and everything else
+untouched.
+
+**FINAL FREEZE HASHES.** Edition `0d1504794e21a0c558fa43f1823a6e7ee99d29606f0c68bac40ccdd66768cd96`
+from contract `01777622ab815241cd7f2bb4a848cae2022d7d5160bfe2fc6f4bc542f6d629ed`; enum block
+`fe6685c98bbab42cbb3996504a9494466406aad7879d942b5ad45474e84fffd9` (19 fields, carried through
+byte-identical); instructions `90226db614808c5c8daeaba3b0e0c5fb5ecde70054b9eedc3204a012865c7e43`;
+**bundle roll-up `0352bea94f3bee6aff1553a8ef36c7f28c7b1ea8f982b69e78e6029354b60563`** over 8 listed
+files + `BUNDLE_MANIFEST.json`. Determinism 3/3 and the bundle byte-identical across two consecutive
+separate-process runs; guard 9/9 plants refused; recorded-digest guard 4/4; both verifiers clean;
+`stale: false`; `missing_roles: []`; `page_render.py` absent from the candidate set; 0 verdict rows;
+0 holdout papers cited. **No external extraction is authorised and none was initiated.**
+
 ---
 
 ## 2026-12-20 — Numerical layer: two silent-corruption defects closed, two majors resolved

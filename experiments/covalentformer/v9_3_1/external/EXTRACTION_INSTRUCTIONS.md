@@ -101,13 +101,19 @@ So, binding:
   **both mean after you have looked at the rendered page** — `unverifiable` is an honest answer about
   a page you have read, not about a text file.
 - **A direction may not rest on a prose hedge.** Where the authors' sentence goes depends on what
-  kind of sentence it is, and the three cases are kept apart:
+  kind of sentence it is, and the cases are kept apart:
 
-  | the sentence you have | where it goes |
+  | the evidence you have | where it goes |
   |---|---|
   | "no further benefit", "no significant increase", "retaining good activity", "without loss of", "did not improve", "above our targeted level" | `objective_met`, with `objective_met_basis: author_stated`, **and the note. Never `observed_direction`** |
   | "in the same range as 7", "equipotent with 7", "comparable IC50 to 7", "2-fold less potent than 7" | `observed_direction`, with `observed_direction_basis: author_qualitative` and the sentence verbatim in `direction_quote` |
   | two numbers | `observed_direction`, with `observed_direction_basis: measured_values` |
+  | a table with only a fold or relative-potency column | `observed_direction`, with `observed_direction_basis: fold_change` and the figure in `fold_change` (plus its comparator in `fold_change_reference`) |
+
+  `fold_change`, like `author_qualitative`, is **refused when the absolute values are present and
+  decide the direction** — a relative column does not override a measurement. And `measured_values`
+  still means *the absolute values in this record decide the sign*, so it errors on a row that has
+  only a fold.
 
 - **When the evidence for a sign is not there, say so.** `observed_direction` carries
   **`not_determined`** for exactly this: the numbers did not survive into your packet **and** the
