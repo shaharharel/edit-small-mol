@@ -1,6 +1,6 @@
 # v9.3.1 release readiness
 
-**Date:** 2026-12-20 · **Branch:** `rlhf-system` · **Release commit:** `143c171`
+**Date:** 2026-12-20 · **Branch:** `rlhf-system` · **Release commit:** `0c1e152`
 
 ---
 
@@ -208,6 +208,8 @@ Reducing the cohort would save one of these at the cost of the question it answe
 ## 9. Release commit and artifact hashes
 
 ```
+0c1e152  re-point tests that pinned now-fixed defects; clean release state
+445f55d  this readiness report
 143c171  not_determined baseline; final suite 702 passed
 fab785d  precondition P1 closed: 0 false positives, 2 true positives
 09f72f4  external package freeze build, roll-up 0352bea9
