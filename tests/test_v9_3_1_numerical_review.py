@@ -278,7 +278,15 @@ def test_fixed_qualitative_basis_no_longer_accepts_either_sign_for_the_same_quot
         return {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': d,
                 'observed_direction_basis': 'author_qualitative', 'direction_quote': q}
     assert _errors(o('increase')) == set()           # correct: "less potent" => the IC50 ROSE
-    assert _errors(o('decrease')) == {'qualitative_direction_contradicts_quote'}
+    #: SEVERITY RULED DOWN TO WARNING, 2026-12-20: no additional hard errors resting on an
+    #: uncertain natural-language reading. The DETECTION is unchanged and is asserted here, because
+    #: the ruling was about consequence, not about ceasing to look. A version of this that quietly
+    #: stopped detecting the contradiction would also show zero errors.
+    assert _errors(o('decrease')) == set()
+    assert 'qualitative_direction_contradicts_quote' in {
+        f.code for f in OSEM.check_outcome(o('decrease'))}
+    assert {f.severity for f in OSEM.check_outcome(o('decrease'))
+            if f.code == 'qualitative_direction_contradicts_quote'} == {'warning'}
     assert _errors(o('unchanged')) == set()          # accepted limitation, not an oversight
     assert OSEM.classify_hedge(q) == 'comparative'   # the old return shape is unchanged
     # and the classifier now exposes a polarity for a caller to cross-check

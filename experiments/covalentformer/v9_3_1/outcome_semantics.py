@@ -1101,6 +1101,18 @@ CODES = {
 #: This table moved here from `check_my_submission.py` at workstream D's request, so the checker
 #: carries no override of its own and there is one severity per code in one place.
 SEVERITY = {
+    #: RULED BY THE PROJECT LEAD, 2026-12-20, for the external confirmation run: "Qualitative
+    #: polarity inconsistencies should generate warnings. Do not introduce additional hard errors
+    #: based on uncertain natural-language interpretation." This code is exactly that -- a
+    #: judgement about what an English comparative clause means -- so it warns. The argument that
+    #: previously made it an error is preserved below under ERRORS_BY_ARGUMENT, marked SUPERSEDED,
+    #: because it was not wrong about the mechanics; it was overruled on the policy, which is the
+    #: lead's to set. CONSEQUENCE, STATED PLAINLY: this was the only check reaching the audit's
+    #: largest adjudicated fault group (15 records / 12 papers, a sign inferred from prose). As a
+    #: warning it no longer blocks that group, so those records reach the dataset carrying a
+    #: flag rather than being bounced. That is the accepted cost of not hard-erroring on a
+    #: natural-language reading, and the confirmation run measures how often the flag fires.
+    'qualitative_direction_contradicts_quote': 'warning',
     'direction_basis_missing': 'warning',
     'endpoint_collapses_endpoints': 'warning',
     'units_missing_with_values': 'warning',
@@ -1161,7 +1173,14 @@ ERRORS_BY_RULING = ('unit_suspect_without_correction', 'units_field_carries_pros
 #: `outcome_field_not_a_string` is structural by construction -- a field that must hold text does
 #: not -- so it errors under the principle rather than against it. Before it existed the same
 #: record raised a traceback, which is strictly worse: the submission stopped being checked.
-ERRORS_BY_ARGUMENT = ('qualitative_direction_contradicts_quote', 'outcome_field_not_a_string')
+#: SUPERSEDED FOR `qualitative_direction_contradicts_quote`, 2026-12-20. The three grounds above
+#: stand as a description of the mechanics -- it really does report an internal contradiction, and
+#: complying really does delete nothing. It was overruled on POLICY, which is the lead's to set:
+#: no additional hard errors resting on an uncertain natural-language reading, however well gated.
+#: The code now warns (see SEVERITY). Ground (3) was the strongest and remains true: a warning on
+#: that fault group is a declaration with limited effect. That cost is accepted knowingly, and the
+#: external confirmation run is where the flag's firing rate becomes measurable.
+ERRORS_BY_ARGUMENT = ('outcome_field_not_a_string',)
 
 #: THE V9.3 COHORT SCOPE NOTE. **DOCUMENTATION ONLY. NO TOOL READS THIS AND NONE SHOULD.**
 #:

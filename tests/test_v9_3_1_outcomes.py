@@ -1362,7 +1362,14 @@ def test_fix2_the_review_example_no_longer_accepts_either_sign():
         return {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': d,
                 'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
     assert errors(OS_.check_outcome(o('increase'))) == []
-    assert errors(OS_.check_outcome(o('decrease'))) == ['qualitative_direction_contradicts_quote']
+    #: SEVERITY RULED DOWN TO WARNING by the project lead, 2026-12-20: no additional hard errors
+    #: resting on an uncertain natural-language reading. The CHECK MUST STILL FIRE -- the ruling
+    #: changed what a firing costs, not whether the contradiction is detected. Asserted both ways
+    #: so that silently losing the detection cannot pass as compliance with the ruling.
+    assert errors(OS_.check_outcome(o('decrease'))) == []
+    assert 'qualitative_direction_contradicts_quote' in codes(OS_.check_outcome(o('decrease')))
+    assert [f.severity for f in OS_.check_outcome(o('decrease'))
+            if f.code == 'qualitative_direction_contradicts_quote'] == ['warning']
     assert OS_.classify_hedge(_C2_QUOTE) == 'comparative'          # unchanged return shape
     assert OS_.classify_hedge(_C2_QUOTE, with_polarity=True, endpoint='hERG IC50') \
         == ('comparative', 'increase')
@@ -1457,7 +1464,9 @@ def test_fix2_mutation_removing_the_inversion_inverts_the_corpus():
         OS_.endpoint_polarity = lambda *a, **k: 'higher_is_better'
         o = {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': 'increase',
              'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
-        assert errors(OS_.check_outcome(o)) == ['qualitative_direction_contradicts_quote']
+        #: Warning-severity since the 2026-12-20 ruling; the mutation's point is that the check
+        #: now FIRES ON A CORRECT RECORD, which is just as visible in the warning channel.
+        assert 'qualitative_direction_contradicts_quote' in codes(OS_.check_outcome(o))
         wrong = 0
         for u, _p, x in _slice_a():
             q = x.get('quote')

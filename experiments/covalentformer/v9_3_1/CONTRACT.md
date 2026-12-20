@@ -633,8 +633,13 @@ papers: a sign inferred from prose) walking straight through the path built to p
 > contract where the quality and the number are related at all. `desired_direction` is still a
 > separate field and no rule joins the two.
 
-Only a **contradiction** is an error — the quote plainly states one direction and the record asserts
-the other. A quote whose direction cannot be read is never punished, and that is most of them:
+Only a **contradiction** is reported — the quote plainly states one direction and the record asserts
+the other — and it is reported as a **warning**, not an error. Your submission is **not rejected**
+for it. The warning asks you to look again at that one outcome: either the sign is wrong, or the
+quote does not say what the check read, in which case leave the record as it is and move on. This is
+deliberately not a hard error, because it rests on reading an English clause, and no submission
+should bounce on a machine's reading of prose. A quote whose direction cannot be read is never
+flagged at all, and that is most of them:
 equivalence statements ("in the same range as 7", "equipotent with 7", "retains the potency of 6")
 are comparatives with **no** polarity, a negated comparative is dropped rather than inverted ("did
 not have better potency than" does not mean "worse"), a sentence carrying two opposite polarity words
