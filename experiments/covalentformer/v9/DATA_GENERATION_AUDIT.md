@@ -5155,3 +5155,123 @@ not this workstream): `data/v9_3_1_external/VERSION_MANIFEST.json → artifacts.
 already one revision behind before this change). **Nothing in the test suite compares either digest
 against the live block**, which is why the suite stayed green and the drift had to be caught by
 reading — a gap worth closing before freeze.
+
+---
+
+## 2026-12-20 — PRECONDITION P1 (replay triage): implemented, run, and it finds NO false positive
+
+**Motivation.** `CONFIRMATION_PROTOCOL.md` §2 and `EVALUATION_CRITERIA.md` §11.5 make the replay
+triage a **precondition of dispatch** — "do this BEFORE the run, it costs nothing" — and gate
+assertion A13.8 reports it as NOT RUN. The check was documented and **nothing implemented it**. All
+three known rule false positives were found exactly this way, each in the same week as the argument
+against it, and a non-empty result changes what should be dispatched.
+
+**Method.** `experiments/covalentformer/v9_3_1/replay_triage.py` (new; nothing frozen was touched).
+The frozen v9.3.1 checker is run as a subprocess over **every v9.3 submission for the affected 25
+plus the named control papers** — 32 submissions / 27 papers, including the 5 duplicate readings —
+each against **the packet its own extractor was given**. No extraction, no GPU, no papers, no
+packet rebuilt. The 25 fresh holdout papers have **no submission in the v9.3 run at all**; the
+target list is asserted disjoint from the pinned holdout before any file is opened, and
+`tests/test_v9_3_1_holdout_uncontaminated.py` still passes 4/4.
+
+Two joins were hazards and are recorded because getting either wrong would have silently
+mis-assigned verdicts. (1) The checker prints `episode <list index>`, but **doc_8136 stores its
+episodes as ep0, ep7, ep1, ep2, …**, so the e-number of a `pair_uid` is taken from `episode_id`,
+never from the index. (2) A duplicate reading writes `out/<doc>.json` while its packet is staged as
+`in/dup__<doc>.json`; run without its packet, **doc_128818 raises 56 hard errors and with it 0**.
+The checker discards the finding code when it prints a message, so codes are recovered by calling
+`OSEM.check_outcome` on the same outcome and matching the message exactly.
+
+**`clean` is the audit's own definition**, not a new one: a `pair_uid` among the 200 adjudicated
+records and absent from `AUDIT_AGGREGATE.json → _meta.union_defective_pairs`. **143 of the 200
+audited pairs sit on the affected 25 and 77 of those are clean**; all 3 audited pairs on the two
+replay-only control papers are clean, so the universe is drawn from **80 clean adjudicated
+records**.
+
+### Result — 1,487 hard errors, 38 on clean records, 0 class 2
+
+| | count | share |
+|---|---|---|
+| hard errors, 32 submissions | **1,487** | — |
+| the two declared new-field classes (`change_quote_kind` 595; unit-convention 789) | **1,384** | 93.1% |
+| residue after the declared exclusions | **103** | 6.9% |
+| residue on records the audit never read | 92 | — |
+| residue on records adjudicated **defective** | 8 | — |
+| residue on records adjudicated **clean** | **3** | — |
+| **triage universe** (every hard error on a clean record) | **38 on 22 records** | — |
+| class 1 — new required field, NOT a regression | **36** | — |
+| **class 2 — genuine false positive** | **0** | — |
+| class 3 — true positive, checker right | **2** | — |
+
+The whole residue is four codes: `endpoint_names_no_measured_quantity` 68,
+`goal_interpretation_as_direction` 17, `both_values_censored_same_bound` 14,
+`mixed_units_not_normalised` 4. The declared share here (93.1%) is higher than §11.5's corpus-wide
+85% because this cohort is 27 papers, not 102.
+
+**The discriminator was applied by name, with the absence measured, not asserted.**
+`change_quote_kind` and `units_verbatim` occur **0 times** in `v9_3/CONTRACT.md`, **0 times** in the
+v9.3 checker and in **0 of the 120 v9.3 submissions**. `doc_76467/e1/p32`'s
+`both_values_censored_same_bound` is class 1 on the same test although it is **not** one of the two
+declared classes: the remedy the checker names is `observed_direction=not_determined`, and across
+**all 5,822 outcomes of the v9.3 run the observed values are decrease 2,927 / increase 2,412 /
+unchanged 483 and `not_determined` 0** — the v9.3 contract and checker admitted only the three. Both
+endpoints are already recorded as the same censored bound (`>20` → `>20`), so the new enum value is
+supplied from what the record already holds. Nothing is invented and nothing is deleted.
+
+### The two class-3 records — doc_129713/e5/p0 and e5/p1
+
+Both carry `endpoint: "5-HT2A receptor affinity"`, `observed_direction: "increase"`, **no values**
+(Table 1 was lost from the packet — the record's own note says so), and a note that reads *"affinity
+worse, so the measured dissociation constant rises"*. **Read as fields, the record states that
+affinity increased** — the opposite of the paper's "replacement of sulfur with oxygen decreases
+activity at the 5-HT2A receptor". That is the realised form of the ambiguity rule 9c names, so the
+checker is right and the records are not complete under the new contract. They are **not class 1**:
+`endpoint` has existed since v9.3, every record carries a value for it, and
+`outcome_semantics.ERRORS_BY_RULING` already rules the same way in the frozen source. The audit
+adjudicated both `numeric_direction = ok` on **one reader (a00)**, with `numeric_values` and
+`numeric_units` both `unknown` because the table was missing — the thinnest form the verdict can
+take. **Nothing was fixed.**
+
+### The five named controls: all UNCHANGED, and none of them vacuously
+
+| control | record present | hard errors in scope | its §11.1 regression condition | verdict |
+|---|---|---|---|---|
+| doc_76255/e3/p7 | yes — `53 → 52` | **0** | any error on the order or direction axes | **UNCHANGED** |
+| doc_57816 e14 | yes — 2 pairs | 2, both rule 9c | any **rule-8c** error | **UNCHANGED** (0 rule-8c) |
+| doc_13917 | yes | 4, all `goal_interpretation_as_direction` | any `direction_without_evidence` error | **UNCHANGED** (0) |
+| doc_53924/e1/p0 | yes — `15c → 17c` | **0** | must stay clean | **UNCHANGED** |
+| doc_129713 | yes | 13, all rule 9c | none — disclosed gap | not testable by replay |
+
+Existence is asserted per control: **an absent control raising no error is not a pass**, and that is
+the shape this release exists to close.
+
+### What this does NOT settle, and a gate tension that is the lead's call
+
+**§14 GO item 5 as literally worded is NOT met.** It requires *zero* hard errors on clean records
+excluding the two declared classes; there are **3**. Zero of the three are class 2 — the thing the
+check exists to detect — and the §14 CONDITIONAL clause "hard errors … all traced to a single rule"
+does not hold either (two rules: 9c and 9c-quinquies). The reading is pre-registered and the
+decision is the lead's; this entry does not resolve it.
+
+**`endpoint_names_no_measured_quantity` fires 68 times and only 2 of them have an adjudication.**
+Both came back class 3. **That is a measurement on 2 records, not a rate on 68**: this replay does
+not measure the rule's false-positive rate on correct records, and the fresh arm is where that rate
+is honest (§6.3). The 92 residue errors on unadjudicated records and the 8 on defective records are
+recorded in `REPLAY_TRIAGE.json` with their codes and are **not** classified — classifying them
+would mean inventing an adjudication.
+
+**A13.8 checks only that the file EXISTS.** It does not read it, so the assertion cannot distinguish
+this triage from an empty file at the same path — the absent-measurement shape again. Recorded, not
+fixed: changing an assertion during the freeze is out of scope. What currently stops the vacuous
+pass is inside the script: a hard error on a clean record whose code has no adjudication, or a
+not-class-1 code with no per-record adjudication, **aborts with exit 2 and writes nothing**. Both
+guards were fired deliberately and both abort, leaving the previous output byte-identical.
+
+**Artifacts.** `experiments/covalentformer/v9_3_1/replay_triage.py` (new),
+`data/v9_3_1_confirm/REPLAY_TRIAGE.json` (81 KB; per-record rows with paper, episode/pair
+coordinate, rule code, full audit verdict, class and the discriminator's one-line reason). Gate:
+**A13.8 now PASSES — 40 of 49** (was 39). The remaining 9 failures are all P2, the packet build,
+still fail-closed at 60/60 absent packets. Frozen files untouched: `experiments/covalentformer/v9_3/`,
+`check_my_submission.py`, `outcome_semantics.py`, `CONTRACT.md` and `external/` are byte-identical;
+`tests/test_v9_3_1_data_integrity.py` + `tests/test_v9_3_1_adversarial.py` 92 passed / 8 xfailed /
+30 xpassed.
