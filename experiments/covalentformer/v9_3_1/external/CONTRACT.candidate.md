@@ -360,10 +360,11 @@ to check it against" is a complete and acceptable answer, so this costs a correc
 
 Until now **imbalance was the only trigger** for `ambiguous: true`. The clearest ordered-mapping
 failure in the whole run is a **balanced** list, with a matched balanced-and-correct control in the
-same paper. 10.1021/jm200279v (episode 12): *"Amide, sulfonamide, alcohol, and ester derivatives in 67-70"* —
-four descriptors, four compounds, `order_counts` [4, 4], perfectly balanced, and the order reading is
-**wrong**; the paper refutes it two sentences later (*"The alcohol 67 and ester 68 ... sulfonamide 70
-and to some degree amide 69"*). Episode 14 of the same paper is also balanced, also two-against-two,
+same paper. A constructed illustration of the exact shape, carrying the real case's counts and
+outcome: *"ketone, sulfone, alcohol, and ether analogues in 21-24"* — four descriptors, four
+compounds, `order_counts` [4, 4], perfectly balanced, and the order reading is **wrong**, because a
+later sentence pairs them in a different order (*"the alcohol 21 and ether 22 ... sulfone 24 and to
+some degree ketone 23"*). A second episode in that paper is also balanced, also two-against-two,
 and **correct** — and the only difference between them is that someone looked for corroboration. Six
 independent cases in the run say the same thing: **balanced counts are necessary and nowhere near
 sufficient, and corroboration is the only thing that ever caught the error.**
@@ -414,22 +415,25 @@ checker can settle — 10.1021/jm1008743's example above is exactly the case a p
 missing `ambiguous: true` on a balanced, apparently-uncorroborated list is a **warning**. It is owed,
 it is reported, and it does not bounce the submission.
 
-#### Worked example — the ordered reading gets 5 of 11 assignments WRONG (10.1021/jm020985q)
+#### Worked example — the ordered reading gets 5 of 11 assignments WRONG
 
-> "In both compounds **7** and **28**, we replaced the Aib residue with **A** (34, 35), **B** (36,
-> 37), **C** (38) ..."
+The sentence below is constructed; its counts, its parenthetical pattern and every error it
+contains are those of a real audited case.
+
+> "In both compounds **3** and **19**, we replaced the central residue with **A** (24, 25), **B** (26,
+> 27), **C** (28) ..."
 
 Read in order, this maps the first-named group to the first-named compound and so on down the list.
 An auditor checked all eleven assignments against the Experimental section and the drawn structures
-and **five are wrong**: 39 is the acetyl and 40 the formyl, so the isovaleryl pair is **reversed**;
-41 descends from **28**, not from 7; and *"(compounds 42, 43)"* is two HPLC-separated isomers of
-**one** compound, both descending from 7, not a two-parent pair at all.
+and **five are wrong**: 29 is the acetyl and 30 the formyl, so that pair is **reversed**; 31
+descends from **19**, not from 3; and *"(compounds 32, 33)"* is two chromatographically separated
+isomers of **one** compound, both descending from 3, not a two-parent pair at all.
 
 **Count first: this list does not balance — `order_counts` is [2, 11].** Two parents on the left,
 eleven compound numbers on the right. What *looks* tidy is the parentheses: a run of two-number
 groups invites you to read two compounds per modification, one from each parent, straight down the
 list. Counting the two sides is what tells you the parenthetical pairs cannot line up with the two
-parents — (38) and (41) are singles and (42, 43) is one compound twice — and checking the
+parents — (28) and (31) are singles and (32, 33) is one compound twice — and checking the
 Experimental names is what tells you which way round the real pairs go. Both steps are needed; the
 count alone says only that order is not the mechanism. **This is the example to work through before
 you record your first `respectively` list.**
@@ -439,7 +443,7 @@ you record your first `respectively` list.**
 Rule 8c was vindicated seven times in one audit, and twice the paper itself was at fault: in
 10.1021/acs.jmedchem.3c01961 the printed order was refuted by the structures, and the extractor who rejected it and
 mapped by fluorine count was proved right by Table 1's drawn R groups and the Experimental names;
-10.1021/jm950372w's clause has inverted adjectives and was caught the same way. In 10.1021/jm4010434 an
+Another audited clause had inverted adjectives and was caught the same way, and in a third case an
 extractor declared a reversal and an auditor's verdict was *"if a checker flags it, the checker is
 wrong."*
 
@@ -571,7 +575,7 @@ and do not reconstruct absolute values.
 unsaid, and it is where the rule was most often lost. `hERG channel inhibition`, `Colo205 cellular
 activity`, `PARP-1 enzyme potency` and `rat oral bioavailability` all name a QUALITY. A direction
 recorded against a quality is ambiguous — the potency and the number move opposite ways whenever
-the number is an IC50 — and the ambiguity is invisible in the stored row. 10.1021/jm200279v stores
+the number is an IC50 — and the ambiguity is invisible in the stored row. One audited record stores
 `endpoint: "hERG channel inhibition"`, `value_after: 63`, `units: uM`, `observed_direction:
 decrease`: an IC50 rising from ~2 to 63 uM is an **increase**, and the record contradicts itself as
 stored. 10.1021/acsmedchemlett.2c00029 does it with "Colo205 cellular activity"; 10.1021/jm801171j's own note says
@@ -585,9 +589,8 @@ and those are exempt.
 
 Three holes here's `observed_direction`, all found independently by several auditors.
 
-**1. `unchanged` now has a stated tolerance.** 10.1021/jm950372w calls 140.0 → 125.2 "unchanged"
-(1.12x) and 122.3 → 99.4 "decrease" (1.23x) **in the same record**, both with overlapping fiducial
-limits; an auditor found the same instability at −15% vs −19%. Any cut is arbitrary, but an unstated one is
+**1. `unchanged` now has a stated tolerance.** One audited record calls a 1.12x move "unchanged"
+and a 1.23x move "decrease" **in the same record**, both with overlapping fiducial limits; an auditor found the same instability at −15% vs −19%. Any cut is arbitrary, but an unstated one is
 arbitrary *and* invisible.
 
 - On a **ratio** scale (concentrations, times, rates, clearances, solubilities, percentages):
@@ -597,9 +600,9 @@ arbitrary *and* invisible.
   conservative, it is wrong: AChE pKinc 5.39 → 4.68 is a 1.15x *ratio* and a 5.1-fold loss.
 - **Stated error bars override the ratio.** If both values carry an uncertainty (`±`, a fiducial
   range, a footnote standard deviation) and the intervals overlap, `unchanged` is correct at any
-  separation — and **the bars go in the note**. 10.1021/acs.jmedchem.1c00047's INMAC row (6.6 → 6.4, footnote
-  "standard deviations are ≤ 0.4") is the case the auditors called correct, and it is the contrast
-  that makes the two unchanged-should-be-increase faults faults.
+  separation — and **the bars go in the note**. An audited row moving 6.6 → 6.4 under a footnote
+  reading "standard deviations are ≤ 0.4" is the case the auditors called correct, and it is the
+  contrast that makes the two unchanged-should-be-increase faults faults.
 - Outside the tolerance with no overlapping bars, `unchanged` is an **error**. Record the sign.
 - Inside the tolerance either answer is acceptable: a 1.05x rise *is* a rise under 9c, and this rule
   bounds only the opposite claim.
@@ -607,8 +610,8 @@ arbitrary *and* invisible.
 **2. A direction may not rest on a prose hedge.** This is the audit's largest single direction-fault
 group — 15 records over 12 papers (independent auditors), all of the same shape: the authors wrote "retaining good
 activity" or "no significant increase" or "no further benefit", the extractor wrote `unchanged`, and
-the paper's own numbers show a change. 10.1021/acsmedchemlett.4c00156 (two records) sit on 45 → 92 nM; 10.1021/acs.jmedchem.5b01321
-on 6.1 → 8.6 uM; 10.1021/jm301824k on 38.90 → 16.64 nM.
+the paper's own numbers show a change. Two of those records sit on 45 → 92 nM, one on 6.1 → 8.6 uM,
+one on 38.90 → 16.64 nM.
 
 The binding distinction: **a numerical increase from 45 to 73 nM is an increase in the measured
 endpoint; "no further benefit" is a qualitative interpretation of that outcome.** Both are
@@ -653,7 +656,7 @@ and declines on the other 12; it contradicts none.
 
 **3. `not_determined` exists so missing evidence is distinguishable from qualitative evidence.**
 Use it when the numbers did not survive the packet AND the authors state no comparison of this
-endpoint. It is the honest value for 10.1021/acsmedchemlett.1c00544, whose Table 1 arrived as an image.
+endpoint. It is the honest value where a paper's Table 1 arrived as an image.
 
 `not_determined` is **not** a quality judgement, it is **not** a reason to drop the pair, and it is
 **not** the easy way out: if the authors compared the endpoint in words, quote them and use
@@ -666,7 +669,7 @@ The third group is what changes value, and it changes to `not_determined` — **
 
 ### 9c-quinquies. Both values censored at the same bound
 
-10.1021/jm401604x records `>20 → >20 uM` as `unchanged`. Neither compound reached the assay's range,
+One audited record stores `>20 → >20 uM` as `unchanged`. Neither compound reached the assay's range,
 so `increase`, `decrease` and `unchanged` are **all three false** — nothing about the change was
 measured. Record `not_determined`, keep both printed bounds in `value_before`/`value_after`, and say
 in the note that neither compound was active. 49 outcomes in the validation run are in this shape and all
@@ -779,7 +782,7 @@ thousand-fold error in the value, though the *direction* and any fold-change sur
 
 **THIS RULE CHANGED SHAPE, because the old shape did not work.** An earlier revision asked for the
 damaged unit verbatim plus an explanation in prose. Extractors did exactly that, and did it well: in
-both confirmed 1,000x cases (10.1016/j.ejmech.2015.12.001, 10.1016/j.ejmech.2013.03.012) the note diagnoses the defect correctly and names
+both confirmed 1,000x cases (one of them 10.1016/j.ejmech.2013.03.012) the note diagnoses the defect correctly and names
 the true reading. The machine-readable `units` field still said `mM` where the PDF meant uM. Of 556
 `unit_suspect` outcomes in the validation run, **387 put a sentence in `units`** ("10-8 mol as printed; see
 the note"), 94 put the damaged unit itself ("mM", "Mg/mL", a bare "µ"), and **zero** carry a
@@ -805,7 +808,7 @@ it in `units_verbatim`, flag it, explain it.
 10.1021/acs.jmedchem.2c01410 keeps `0.892 ± 0.051 μM` and `864.1 nM`, each with its own printed unit, and leaves
 `units` empty. As transcription that is *correct*; as a machine record it is a 1,000x error waiting
 for the first consumer who reads two values against one empty unit. 10.1021/jm100059d is the same
-defect with the units only in prose (0.083 μM → 12 nM, `units` empty), and 10.1021/jm4010434 and 10.1021/acs.jmedchem.5b00752
+defect with the units only in prose (0.083 μM → 12 nM, `units` empty), and two further records
 write both units into the `units` field itself ("nM for an IC50, % for a displacement"). In all of
 these: keep `value_before`/`value_after` verbatim, put **one** unit in `units`, and give
 `value_before_normalised` and `value_after_normalised` as numbers in that unit.
@@ -1006,13 +1009,13 @@ consumer of this dataset must be able to tell them apart.
 retrospective gloss into an intention: if the review explains what a change achieved rather than
 why it was attempted, the objective is still null.
 
-#### Worked example — a borrowed MOTIVATION is still a FIRSTHAND decision (10.1021/jm0108202)
+#### Worked example — a borrowed MOTIVATION is still a FIRSTHAND decision
 
 This episode was recorded `source_remove: reported` and **six independent auditors said it should be
-`firsthand`**, across pairs p5, p6, p7, p8, p9, p11, p13, p17, p19 and p23, and it reproduced on a
+`firsthand`**, across ten pairs, and it reproduced on a
 second independent reading. The whole episode, not a slip.
 
-The authors of 10.1021/jm0108202 **made the zinc complexes themselves**. What they took from the earlier
+The authors **made the metal complexes themselves**. What they took from the earlier
 literature is the *expectation* that the complexes would behave a certain way. That is not someone
 else's decision:
 
