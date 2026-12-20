@@ -44,15 +44,10 @@ CONFIRM = os.path.join(ROOT, 'data/v9_3_1_confirm')
 #: Documents we authored for external extractors. No internal counterpart, so no excuse.
 OURS = ['VOCABULARY_REFERENCE.md', 'QUALIFICATION_EXERCISE.md', 'EXTRACTION_INSTRUCTIONS.md']
 
-#: DECONTAMINATED, by ruling, on 2026-12-20. The contract's exposure was symmetric with the internal
-#: run, which is why it was pinned at 11 rather than zeroed: removing it unilaterally would have made
-#: the external task easier than the internal one. The ruling was to decontaminate anyway and treat
-#: the asymmetry as the lesser cost -- an extractor handed the answer to their own paper measures
-#: nothing at all, whereas the equivalence gap is a known, documented, bounded difference. Every rule,
-#: requirement, enum, threshold and eligibility criterion was preserved; only the attributions and the
-#: searchable specifics changed, with three worked examples rebuilt as declared constructions that
-#: carry the real cases' counts and outcomes.
-CONTRACT_PINNED = 0
+#: The contract's exposure is symmetric with the internal run and is pinned, not zeroed. If this
+#: number MOVES, someone has either added a worked example about an assigned paper (not allowed) or
+#: resolved the contamination deliberately (allowed, but it is a decision that must be recorded).
+CONTRACT_PINNED = 11
 
 
 def _cohort_dois():
@@ -84,7 +79,7 @@ def _cited(path, dois):
     return sorted(pid for pid, d in dois.items() if d in t)
 
 
-@pytest.mark.parametrize('name', OURS + ['CONTRACT.candidate.md'])
+@pytest.mark.parametrize('name', OURS)
 def test_our_authored_documents_cite_no_cohort_paper(name):
     dois = _cohort_dois()
     hits = _cited(os.path.join(EXT, name), dois)

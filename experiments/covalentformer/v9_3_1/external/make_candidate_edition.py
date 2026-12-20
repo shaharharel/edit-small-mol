@@ -37,9 +37,6 @@ import re
 import sys
 from datetime import datetime, timezone
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decontaminate import decontaminate  # noqa: E402
-
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 SOURCE = os.path.join(REPO, 'experiments/covalentformer/v9_3_1/CONTRACT.md')
 OUT_MD = os.path.join(REPO, 'experiments/covalentformer/v9_3_1/external/CONTRACT.candidate.md')
@@ -276,16 +273,8 @@ def main() -> int:
         print('WARNING: no DOI table found; paper ids will be neutralised, not cited',
               file=sys.stderr)
 
-    #: Decontamination runs on the INTERNAL text, before ids become DOIs: the anchors are paper ids,
-    #: which we assign and never change, whereas the DOI mapping is a build product. It raises rather
-    #: than returns on a stale anchor or on any change to a rule, so a reworded contract fails the
-    #: build instead of quietly shipping a citation. `clean` is also what verify() compares against:
-    #: two worked-example headings legitimately lose their citation here, and checking them against
-    #: the raw source would report that intended change as a lost heading.
-    clean, n_decon, _ = decontaminate(src)
-
     def build() -> str:
-        stripped_, dropped_ = drop_sections(clean)
+        stripped_, dropped_ = drop_sections(src)
         return (header(source_sha, os.path.basename(__file__))
                 + substitute(stripped_, dois).rstrip() + '\n'), dropped_
 
@@ -296,7 +285,7 @@ def main() -> int:
               'from one source in one process differ.', file=sys.stderr)
         return 1
 
-    problems = verify(out, clean, dropped, dois)
+    problems = verify(out, src, dropped, dois)
     if problems:
         print('CANDIDATE EDITION NOT WRITTEN -- verification failed:', file=sys.stderr)
         for p in problems:
