@@ -84,3 +84,52 @@ difference cannot be attributed to either alone. The affected-25 arm is what sep
 papers have known internal faults, so recovery there is evidence about the methodology, while the
 fresh-25 arm measures external execution on unseen material. Report the arms separately and do not
 pool them.
+
+---
+
+## Instructional-example overlap with the evaluation cohort (2026-12-20)
+
+**Decision: the frozen contract ships unmodified.** The overlap below is handled analytically, not by
+editing the instructions, so that external extractors read exactly what internal extractors read.
+Methodological consistency between the two runs is the primary requirement; a contract edited for the
+external run would have made the two arms incomparable in a way no analysis could repair.
+
+### What the overlap is
+
+The contract cites real audited papers as worked examples. **Eleven of the fifty assigned papers are
+among them**, and the citation carries the answer: the correct field value, the affected pairs, the
+auditor's verdict, and in three cases a verbatim sentence from the paper, which is a search key for
+whoever holds the PDF.
+
+| | count |
+|---|---|
+| Assigned papers cited in the shipped instructions | **11 of 50** |
+| Of those, papers assigned to **two** readers (both affected) | 2 — `doc_16893`, `doc_98319` |
+| Assigned papers **not** cited anywhere in the instructions | **39 of 50** |
+| Duplicate pairs with **neither** reader affected | **8 of 10** |
+
+The eleven: `doc_13344`, `doc_16893`, `doc_17443`, `doc_57816`, `doc_72701`, `doc_76255`,
+`doc_76467`, `doc_97455`, `doc_98319`, `doc_121876`, `doc_124288`.
+
+### Why this is not an external-packaging defect
+
+**The internal run has the same property** — 12 of its 100 papers were cited in the contract its
+extractors read. The exposure is a property of the methodology, which documents its rules by naming
+the cases that produced them. Removing it from the external edition only would have introduced the
+asymmetry it was meant to prevent.
+
+### How to use it
+
+- **Primary confirmation metrics: the 39 uncited papers.** This is the independent-execution
+  denominator. Report it as 39, not 50.
+- **Inter-reader agreement: the 8 clean duplicate pairs.** The 2 affected pairs are reported
+  separately; agreement there is inflated, because both readers were given the same answer.
+- **The 11 cited papers are evaluated separately** and read as a *ceiling*, not as independent
+  execution: they measure whether an extractor can apply an answer it was handed.
+- A gap between the 39 and the 11 is expected and is not evidence about external extractors.
+
+### Standing limitation
+
+v9.3.1 also contains intentional methodology changes relative to v9.3. This confirmation therefore
+varies two things at once — the methodology and who executes it — and a quality difference cannot be
+attributed to either alone. Stated here so it is not rediscovered as a finding.
