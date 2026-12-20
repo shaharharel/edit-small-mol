@@ -216,6 +216,20 @@ def _rules(current_version: str | None) -> list[tuple[re.Pattern, object]]:
         (re.compile(r'(?i)\bWS-[A-Z]\b'), 'another work item'),
         (re.compile(r'(?i)\bworkstream\b'), 'work item'),
         (re.compile(r'\bv\d+\.\d+(?:\.\d+)?\b'), version_replacement),
+
+        #: EVALUATION FRAMING. Not an identifier, which is why an id-shaped detector missed it, and
+        #: more consequential than most ids: one shipped comment told the reader there is a
+        #: 3,000-paper plan, that they are in a "confirmation cohort", and that THEIR handling of
+        #: the very warning being documented is what decides its severity. An extractor who reads
+        #: that can change their behaviour precisely because they know it is measured, which is the
+        #: one thing a blind confirmation cannot survive. The possessive is what hid it: the earlier
+        #: pattern required `cohort` at a word boundary and `cohort's` slipped through, so the
+        #: possessive is explicit here and in the audit.
+        (re.compile(r"(?i)\b(?:the\s+)?(?:this|that|the|affected|fresh|confirmation)\s+"
+                    r"cohort(?:'s)?\b"), 'a measured sample'),
+        (re.compile(r"(?i)\bcohort(?:'s)?\b"), 'sample'),
+        (re.compile(r'\b3[,.]?000[- ]paper\b'), 'large-scale'),
+        (re.compile(r'\b(?:10|12),?\d{3}[- ]paper\b'), 'large-scale'),
         # "(C2-F / C1-I)" -> one phrase; a lone code -> one phrase.
         (re.compile(r'\bC[12]-[A-Z](?![\w-])(?:\s*/\s*C[12]-[A-Z](?![\w-]))+'),
          'two internal case codes'),

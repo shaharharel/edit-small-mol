@@ -796,20 +796,40 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
                 'Quote it in your first submission: it identifies the exact bytes you worked from.',
         # Stated IN THE SHIPPED MANIFEST, not only in our own sidecar, because it is the extractor's
         # guarantee as much as ours: it is what they can point to if a rejection is ever disputed.
+        # The sentence an auditor reads to learn exactly what was and was not proved. It names the
+        # one constant that differs by design, says what each mechanism does and does NOT cover, and
+        # says which mechanism is the independent check on that constant.
         'tools_guarantee': (
-            'The two files under tools/ are the same program we grade your submission with. They are '
-            'not byte-identical to our working copies: editorial notes in their comments have been '
-            'removed, and one warning message has been reworded. That equivalence is not asserted on '
-            'trust -- it is established two independent ways. (1) PROGRAM IDENTITY: our build parses '
-            'both copies, normalises every docstring, substitutes the one declared message reword '
-            'into both, and requires the two syntax trees to be equal and the two compiled code '
-            'objects to agree on bytecode and on every constant -- so nothing was changed that was '
-            'not declared. (2) IDENTICAL FINDINGS: both copies are run over every submission we '
-            'hold, and must return the same finding codes, at the same severities, at the same '
-            'locations -- so the one thing that was declared does not change a verdict. A comment '
-            'cannot change behaviour and a reworded warning does not change a result, so the checker '
-            'that accepts or rejects your records behaves exactly as ours does. The roll-up hash '
-            'above still identifies the exact bytes you ran.'),
+            'The two files under tools/ are the same program we grade your submission with.\n'
+            '\n'
+            'They are NOT byte-identical to our working copies, and there are exactly two kinds of '
+            'declared difference. FIRST, editorial notes have been removed from their comments and '
+            'docstrings; a comment is not part of the program and cannot change behaviour. SECOND, '
+            'ONE message constant differs by design: the warning raised when assignment_by_order is '
+            'true, the two sides balance, and no corroboration is recorded. Our copy of that one '
+            'sentence cites a record in our own audit by an identifier that means nothing outside '
+            'it; your copy states the same point in general terms. The teaching is the same and '
+            'nothing else differs.\n'
+            '\n'
+            'That is not asserted on trust. It is established two independent ways.\n'
+            '\n'
+            '(1) PROGRAM IDENTITY. The build parses both copies, normalises every docstring, '
+            'substitutes that one declared reword into BOTH sides, and then requires the two syntax '
+            'trees to be equal and the two compiled programs to agree on opcodes, arity, flags, '
+            'names and every constant, recursively through nested functions. Line and column '
+            'metadata are excluded, and only those: removing a comment moves the lines below it, and '
+            'moving a comment is not changing a program. So nothing was changed that is not declared '
+            'above -- a second reworded message, anywhere, would fail this check.\n'
+            '\n'
+            '(2) IDENTICAL FINDINGS. Both copies are then run over every submission we hold, and '
+            'must return the same finding codes, at the same severities, at the same locations. '
+            'This is the independent check on the one reworded message: (1) proves the code is the '
+            'same, and (2) proves the one thing we did declare does not move a verdict. Message '
+            'text is deliberately excluded from that comparison, because changing it is the point.\n'
+            '\n'
+            'So the checker that accepts or rejects your records behaves exactly as ours does. The '
+            'roll-up hash above still identifies the exact bytes you ran, and remains the thing to '
+            'quote if a reading is ever disputed.'),
     }
     with open(os.path.join(staging, 'BUNDLE_MANIFEST.json'), 'w', encoding='utf-8') as fh:
         json.dump(manifest, fh, indent=1, sort_keys=True)
