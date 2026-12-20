@@ -35,6 +35,13 @@ Design notes that matter for interpreting the export:
     text is never substituted for a missing quote.
   * `constraints` is a LIST of such objects; it is joined with ' || ' and the per-item quotes are
     joined in the same order, so column k of one lines up with column k of the other.
+  * A ' || ' CELL MUST BE SPLIT AND STRIPPED, and a cell is not an observation. Token k belongs
+    to endpoint k, so position is significant and a populated cell keeps its empty tokens
+    ('True || ' flags endpoint 0, not endpoint 1). A cell in which NO outcome populates the field
+    exports as '' and not as ' || ', because ' || ' is TRUTHY and carries nothing: the shipped
+    export had 17,839 such cells and a consumer writing `if row['outcome_unit_suspect']:` read
+    1,186 rows as flagged against a true flagged count of 379 pairs. The authoritative per-pair
+    counts are the `n_outcomes_*` columns.
   * Nothing is rewritten, corrected or improved. Damaged packet text (alpha printed as 'R', en
     dashes dropped, micro signs lost) is exported exactly as the extractor recorded it.
   * Empty string and the absent key are DIFFERENT and are preserved as such: '' means the extractor
@@ -215,9 +222,22 @@ OUTCOME_FIELD_MAP = {
     'note_flags': 'outcome_note_flags',
 }
 
-OUTCOME_COLS = ['n_outcomes'] + [OUTCOME_FIELD_MAP[k] for k in OUTCOME_FIELD_MAP] + [
-    'n_outcomes_unit_suspect', 'n_outcomes_value_suspect', 'n_outcomes_suspect_any',
-    'n_outcomes_clean', 'pair_has_a_clean_outcome']
+#: The per-pair convenience counts, BESIDE the per-outcome columns and never instead of them.
+OUTCOME_COUNT_COLS = ['n_outcomes_unit_suspect', 'n_outcomes_value_suspect',
+                      'n_outcomes_suspect_any', 'n_outcomes_clean', 'pair_has_a_clean_outcome']
+
+
+def outcome_cols():
+    """The outcome block of the schema, RECOMPUTED from `OUTCOME_FIELD_MAP` on every call.
+
+    A function, not a frozen list, because the frozen list is what went stale: the map grew five
+    rule-9c-bis fields and the shipped CSV kept the 91 columns the list had when it was written.
+    `export_pairs` compares the header it wrote against this, so the two can no longer drift.
+    """
+    return ['n_outcomes'] + list(OUTCOME_FIELD_MAP.values()) + list(OUTCOME_COUNT_COLS)
+
+
+OUTCOME_COLS = outcome_cols()
 
 
 def _tok(v):
@@ -235,6 +255,44 @@ def _is_true(v):
     return v is True or (isinstance(v, str) and v.strip().lower() == 'true')
 
 
+def _join(values):
+    """One ' || '-joined token per outcome -- and '' when NOT ONE of them carries anything.
+
+    DEFECT (measured on the shipped export, v9.3 run, 3,021 pairs): `' || '.join` over a field
+    no outcome populates produces `' || '`, `' ||  || '`, ... -- strings that are TRUTHY and
+    carry zero observations. 17,839 such cells shipped, 1,186 of them in `outcome_unit_suspect`,
+    where a consumer writing the obvious `if row['outcome_unit_suspect']:` reads 1,186 rows as
+    flagged when not one of them is: a 3.1x overstatement of the unit problem against a true
+    flagged count of 379 pairs. The data was recoverable; the obvious reading of it was wrong.
+
+    THE FIX IS NARROW, and what it does NOT do matters as much as what it does:
+      * the separator is unchanged, and a populated cell joins exactly as before;
+      * POSITION IS STILL SIGNIFICANT. A cell with at least one observation keeps every one of
+        its empty tokens, so `True || ` still says the flag is on endpoint 0 and not endpoint 1.
+        Only the all-empty cell -- the one that distinguishes nothing -- collapses to ''.
+      * it makes the outcome joins agree with the reasoning-level joins, which already return
+        None (and so an empty cell) when no item carries text (`lvl_text`/`lvl_quote`).
+    'Empty' is `token.strip() == ''`, the same reading the honest token parser uses. Measured on
+    all three cohorts: 0 tokens are whitespace-but-not-empty, so nothing is lost by stripping.
+    """
+    toks = [_tok(v) for v in values]
+    if not any(t.strip() for t in toks):
+        return ''
+    return ' || '.join(toks)
+
+
+def _split(cell, n):
+    """A joined cell read back as exactly `n` tokens, the inverse of `_join`.
+
+    An all-empty join is exported as '' (see `_join`), so reading it back positionally means
+    expanding '' to n empty tokens. Every audit below reads the cells token by token and would
+    otherwise count the collapsed cell as a misalignment.
+    """
+    if not cell:
+        return [''] * n
+    return cell.split(' || ')
+
+
 def outcomes_flat(outs):
     """One pair may carry several endpoints. Flattened into one cell per field, ' || '-joined and
     index-aligned, so a row stays one pair. The nested form is in the JSONL.
@@ -243,9 +301,13 @@ def outcomes_flat(outs):
     `endpoints`. Token k of `outcome_unit_suspect` belongs to endpoint k. A pair with one
     unreliable measurement and three reliable ones therefore keeps its three reliable
     measurements; nothing here condemns a pair.
+
+    The join itself is `_join`, which returns '' when no outcome populates the field -- see its
+    docstring for the 17,839 truthy-but-empty cells that motivated it. A cell carrying at least
+    one observation is joined exactly as before, empty tokens and all.
     """
     outs = outs or []
-    g = lambda k: ' || '.join(_tok(o.get(k)) for o in outs)
+    g = lambda k: _join(o.get(k) for o in outs)
     r = {col: g(field) for field, col in OUTCOME_FIELD_MAP.items()}
     r['n_outcomes'] = len(outs)
     # Per-pair counts BESIDE the per-outcome columns, never instead of them.
@@ -259,7 +321,7 @@ def outcomes_flat(outs):
     return r
 
 
-PAIR_COLS = ['paper_id', 'doi', 'title', 'year', 'journal', 'episode_id', 'pair_id', 'pair_uid',
+PAIR_HEAD_COLS = ['paper_id', 'doi', 'title', 'year', 'journal', 'episode_id', 'pair_id', 'pair_uid',
              'source_remove', 'intent_class', 'basis', 'decision_type', 'relationship_type',
              'hypothesis_role', 'hypothesis_role_quote', 'synthesis_status',
              'parent_label', 'product_label', 'parent_smiles', 'product_smiles',
@@ -275,9 +337,48 @@ PAIR_COLS = ['paper_id', 'doi', 'title', 'year', 'journal', 'episode_id', 'pair_
              # restored by Fix 2 (pair level); these had no column and were dropped silently
              'order_counts', 'order_corroboration', 'order_decision', 'axis_quote',
              'pair_note_flags',
-             ] + OUTCOME_COLS + [
-             'episode_ambiguous', 'episode_alternative', 'pair_ambiguous', 'pair_alternative',
-             'episode_note', 'pair_note', 'paper_note', 'episode_section']
+             # --- C-1. Rule 4b's table-transcription block, rule 8c's `order_reversed` and rule
+             # 9e's `stereo_class`: nine PAIR-level fields the contract requires and
+             # `check_my_submission.py` ENFORCES, which had no column and no entry in
+             # PAIR_FIELD_SOURCES. The exporter therefore RAISED on the first conformant
+             # submission -- invisible only because 0 of 3,461 pairs in the v9.3 run populate any
+             # of them, so nothing but a synthetic fixture reached the boundary. Same shape as
+             # F-1: a field the contract requires, the checker enforces, and the export cannot
+             # carry.
+             #
+             # NAMING. This file's convention is that the PAIR level keeps the bare field name
+             # and the OUTCOME level takes the `outcome_` prefix (`fold_change` /
+             # `outcome_fold_change`, `value_suspect` / `outcome_value_suspect`,
+             # `order_counts` / `outcome_order_counts`). Eight of the nine follow it, `column`
+             # among them: the outcome's `column` is exported as `outcome_column`, so a bare
+             # pair-level `column` collides with nothing.
+             # `units` is the one exception, and it is NOT a style choice. The OUTCOME's `units`
+             # is exported under the bare name `units` -- the one place the convention was
+             # broken -- and `r.update(outcomes_flat(...))` runs LAST, so a pair-level `units`
+             # key would be silently OVERWRITTEN by the outcome's. A substitution in the unit
+             # axis is the most dangerous class of defect in this dataset, and renaming the
+             # outcome column is not available (the frozen baseline is asserted byte for byte).
+             # So the pair-level field takes the prefix instead: `pair_units`.
+             'change_quote_kind', 'row_before', 'row_after', 'column', 'pair_units',
+             'reported_before', 'reported_after', 'order_reversed', 'stereo_class',
+             ]
+
+PAIR_TAIL_COLS = [
+    'episode_ambiguous', 'episode_alternative', 'pair_ambiguous', 'pair_alternative',
+    'episode_note', 'pair_note', 'paper_note', 'episode_section']
+
+
+def pair_cols():
+    """The pairs CSV schema the exporter declares TODAY: the pair-level columns, the outcome
+    block recomputed from `OUTCOME_FIELD_MAP`, and the trailing pair/episode notes.
+
+    `export_pairs` reads the header back off disk and asserts it against this, so a CSV written
+    from a column list that predates the map cannot be mistaken for the whole schema (F-1).
+    """
+    return list(PAIR_HEAD_COLS) + outcome_cols() + list(PAIR_TAIL_COLS)
+
+
+PAIR_COLS = pair_cols()
 
 
 # Every field of a `pair_changes[]` entry (other than `outcomes`) that this exporter reads.
@@ -289,6 +390,12 @@ PAIR_FIELD_SOURCES = frozenset({
     'parent_basis', 'direction_basis', 'before_inferred', 'assignment_by_order', 'fold_change',
     'value_suspect', 'table_ref', 'figure_scope', 'ambiguous', 'alternative', 'note',
     'order_counts', 'order_corroboration', 'order_decision', 'axis_quote', 'note_flags',
+    # C-1: rule 4b (table transcription), rule 8c (`order_reversed`), rule 9e (`stereo_class`).
+    # `check_my_submission.py` reads every one of these off the PAIR -- `p.get('column')`,
+    # `p.get('units')`, `p.get('row_before')`, `p.get('order_reversed')`, the `PAIR_ENUMS` loop --
+    # so a submission that obeys the contract carries them and this guard refused the export.
+    'change_quote_kind', 'row_before', 'row_after', 'column', 'units',
+    'reported_before', 'reported_after', 'order_reversed', 'stereo_class',
 })
 
 
@@ -382,6 +489,19 @@ def export_pairs(records, meta, keyidx, out_csv):
                     'pair_evidence': p.get('pair_evidence'), 'pair_source': p.get('pair_source'),
                     'table_ref': p.get('table_ref'), 'figure_scope': p.get('figure_scope'),
                     'before_inferred': p.get('before_inferred'),
+                    # C-1: rule 4b / 8c / 9e, read from the PAIR and nothing else. Rule 4b allows
+                    # the column and its units "on the pair or on every outcome"; these columns
+                    # carry the PAIR's value only, never a coalesce with the outcome's, so a
+                    # reader can tell which grain recorded it. `units` is exported as
+                    # `pair_units` because the outcome's column is the bare `units` -- see
+                    # PAIR_HEAD_COLS.
+                    'change_quote_kind': p.get('change_quote_kind'),
+                    'row_before': p.get('row_before'), 'row_after': p.get('row_after'),
+                    'column': p.get('column'), 'pair_units': p.get('units'),
+                    'reported_before': p.get('reported_before'),
+                    'reported_after': p.get('reported_after'),
+                    'order_reversed': p.get('order_reversed'),
+                    'stereo_class': p.get('stereo_class'),
                     'assignment_by_order': p.get('assignment_by_order'),
                     'fold_change': p.get('fold_change'), 'value_suspect': p.get('value_suspect'),
                     # Fix 2, pair level: these were populated by extractors and had no column.
@@ -418,8 +538,18 @@ def export_pairs(records, meta, keyidx, out_csv):
         w.writeheader()
         for r in rows: w.writerow(r)
     # Output cardinality: what was written is what was built.
-    with open(out_csv, encoding='utf-8') as fh:
-        IG.require_cardinality(sum(1 for _ in csv.DictReader(fh)), len(rows), 'pairs CSV')
+    with open(out_csv, newline='', encoding='utf-8') as fh:
+        rd = csv.DictReader(fh)
+        written_header = list(rd.fieldnames or [])
+        IG.require_cardinality(sum(1 for _ in rd), len(rows), 'pairs CSV')
+    # F-1: the header ON DISK against the schema the exporter DECLARES TODAY, recomputed from
+    # `OUTCOME_FIELD_MAP`. The shipped export carried 91 columns while the map declared 96, and
+    # every presence check passed because the five were never asked for -- which left the
+    # rule-9c-bis unit guard reading `units_verbatim` out of a CSV that had no such column, so
+    # it could only ever read 0. Asserted against what was WRITTEN, not against the list that
+    # wrote it, so a stale list fails here rather than shipping.
+    IG.require_schema_exact(written_header, pair_cols(),
+                            'exported pairs CSV header vs the declared schema')
     return rows
 
 
@@ -502,6 +632,19 @@ VALUE_SPEC = {
     'fold_change': ('pair', 'fold_change', 'identity'),
     'value_suspect': ('pair', 'value_suspect', 'identity'),
     'axis_quote': ('pair', 'axis_quote', 'identity'),
+    # C-1. Each declares the PAIR as its source, so `verify_value_agreement` fails if the row
+    # builder ever coalesces one with the outcome's value of the same name. `pair_units` is the
+    # column, `units` the source field: the mapping is stated here precisely because the two
+    # names differ, and the outcome's own `units` column keeps its own declaration below.
+    'change_quote_kind': ('pair', 'change_quote_kind', 'identity'),
+    'row_before': ('pair', 'row_before', 'identity'),
+    'row_after': ('pair', 'row_after', 'identity'),
+    'column': ('pair', 'column', 'identity'),
+    'pair_units': ('pair', 'units', 'identity'),
+    'reported_before': ('pair', 'reported_before', 'identity'),
+    'reported_after': ('pair', 'reported_after', 'identity'),
+    'order_reversed': ('pair', 'order_reversed', 'identity'),
+    'stereo_class': ('pair', 'stereo_class', 'identity'),
     'pair_ambiguous': ('pair', 'ambiguous', 'identity'),
     'pair_alternative': ('pair', 'alternative', 'identity'),
     'pair_note': ('pair', 'note', 'identity'),
@@ -581,7 +724,7 @@ def expected_cells(pid, rec, ei, ep, pj, p, pm, keyidx):
         elif tf == 'tok':
             out[col] = _tok(raw)
         elif tf == 'join':
-            out[col] = ' || '.join(_tok(o.get(field)) for o in outs)
+            out[col] = _join(o.get(field) for o in outs)
         elif tf == 'level_text':
             out[col] = lvl_text(raw)
         elif tf == 'level_quote':
@@ -606,6 +749,11 @@ def verify_value_agreement(records, meta, keyidx, out_csv):
                 cells = expected_cells(pid, rec, ei, ep, pj, p, pm, keyidx)
                 exp[cells['pair_uid']] = cells
     IG.require_columns(list(PAIR_COLS), list(VALUE_SPEC), 'VALUE_SPEC vs exported schema')
+    # F-1 again, from the consumer's side: the CSV being verified must carry the schema this
+    # exporter declares, or the verification is of a different artifact than the one described.
+    with open(out_csv, newline='', encoding='utf-8') as fh:
+        IG.require_schema_exact(list(csv.DictReader(fh).fieldnames or []), pair_cols(),
+                                'verified pairs CSV header vs the declared schema')
     return IG.require_value_agreement(out_csv, exp, 'exported pairs CSV vs source records')
 
 
@@ -650,6 +798,7 @@ def audit_join_integrity(records, out_csv):
 
     joined_cols = sorted(OUTCOME_FIELD_MAP.values())
     mis_out, mis_lvl = [], []
+    collapsed = collections.Counter()
     dup_tokens = collections.Counter()
     footnote = collections.Counter()
     nonnumeric = collections.Counter()
@@ -660,7 +809,13 @@ def audit_join_integrity(records, out_csv):
             n = int(r['n_outcomes'] or 0)
             for c in joined_cols:
                 v = r.get(c, '')
-                if n and len(v.split(' || ')) != n:
+                if n and v == '':
+                    # The all-empty join, collapsed to '' by `_join` so the obvious truthiness
+                    # reading cannot overstate it. It is aligned by construction -- n empty
+                    # tokens -- and counted here so the convention is visible in the artifact
+                    # rather than only in the README.
+                    collapsed[c] += 1
+                elif n and len(v.split(' || ')) != n:
                     mis_out.append('%s/%s: n_outcomes=%d tokens=%d'
                                    % (r['pair_uid'], c, n, len(v.split(' || '))))
                 toks = [t for t in v.split(' || ') if t.strip()] if v else []
@@ -689,6 +844,12 @@ def audit_join_integrity(records, out_csv):
             'constraints_text_quote_misalignments': len(mis_lvl),
         },
         'reported_not_asserted': {
+            'cells_exported_as_the_empty_join_form': dict(collapsed.most_common()),
+            'empty_join_note': ("a cell in which NO outcome populates the field exports as '' "
+                                "rather than ' || ', so `if row[col]:` cannot read an absent "
+                                "observation as a present one. A cell with at least one "
+                                "observation keeps every empty token, so position stays "
+                                "significant: 'True || ' is endpoint 0, not endpoint 1."),
             'cells_with_a_repeated_identical_token': dict(dup_tokens.most_common()),
             'repeated_token_note': ('mostly correct: the token is PER OUTCOME, so five nanomolar '
                                     'endpoints legitimately export five nM tokens'),
@@ -725,9 +886,11 @@ def audit_unit_corrections(out_csv):
             n = int(r['n_outcomes'] or 0)
             if not n:
                 continue
-            u = (r.get('units') or '').split(' || ')
-            v = (r.get('units_verbatim') or '').split(' || ')
-            k = (r.get('outcome_unit_suspect') or '').split(' || ')
+            # `_split` expands the collapsed all-empty join back to n empty tokens, so a
+            # field no outcome populates stays index-aligned for this token-by-token read.
+            u = _split(r.get('units'), n)
+            v = _split(r.get('units_verbatim'), n)
+            k = _split(r.get('outcome_unit_suspect'), n)
             if not (len(u) == len(v) == len(k) == n):
                 # A misaligned row cannot be read token-by-token, and `require_alignment` is where
                 # that is an error. Skipping it here is not silent: the count is reported, so a

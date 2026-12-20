@@ -1,6 +1,6 @@
 {
  "manifest_version": 1,
- "built_utc": "2026-12-19T23:05:13Z",
+ "built_utc": "2026-12-20T00:29:25Z",
  "purpose": "Identify, by content hash, every artefact an external extraction round was run against, so a run can be reproduced or a disagreement settled without reference to our directory layout.",
  "hash": "sha256",
  "python": "3.11.11",
@@ -9,32 +9,38 @@
   "rules_document": {
    "present": true,
    "path": "experiments/covalentformer/v9_3_1/CONTRACT.md",
-   "sha256": "2f557c36cefb5b91ae61d2ce2af7cd3f3aade704a5483ac384fc27f7563de537",
-   "bytes": 82060
+   "sha256": "01777622ab815241cd7f2bb4a848cae2022d7d5160bfe2fc6f4bc542f6d629ed",
+   "bytes": 103939
   },
   "rules_document_candidate_edition": {
    "present": true,
    "path": "experiments/covalentformer/v9_3_1/external/CONTRACT.candidate.md",
-   "sha256": "e67f08f47230208f220e6d06ba024a1747953617af89e7bf6c05b12a4a62eefa",
-   "bytes": 71207
+   "sha256": "0d1504794e21a0c558fa43f1823a6e7ee99d29606f0c68bac40ccdd66768cd96",
+   "bytes": 84294
+  },
+  "candidate_bundle_builder": {
+   "present": true,
+   "path": "experiments/covalentformer/v9_3_1/external/make_candidate_bundle.py",
+   "sha256": "709d194cb6b7538c3fba398a0e253c93e9eece13947d6532051ebf0223ca0cf1",
+   "bytes": 35033
   },
   "candidate_edition_generator": {
    "present": true,
    "path": "experiments/covalentformer/v9_3_1/external/make_candidate_edition.py",
-   "sha256": "afcaa4e1b59dec49272f5c9aaa53639031a917e6f69a3f0ac5cfdc823bc2ae6f",
-   "bytes": 14349
+   "sha256": "6a732e0af894ec8de1c654ac80e485daa3bf96084146705b1399f98a02a92c5d",
+   "bytes": 16126
   },
   "checker": {
    "present": true,
    "path": "experiments/covalentformer/v9_3_1/check_my_submission.py",
-   "sha256": "792d2c71e79fc883e01e6e43f941059aa1188eb66e90ab5ffb3fefd8fc2504c1",
-   "bytes": 81417
+   "sha256": "b84383643141d234d694619050385e812feb24b0df42f2423999a717df5c6848",
+   "bytes": 111516
   },
   "outcome_semantics": {
    "present": true,
    "path": "experiments/covalentformer/v9_3_1/outcome_semantics.py",
-   "sha256": "c3c67ef48746787901cba75cc66f9ed97d2a3537fc406fd306f2f3b8c82d8ee0",
-   "bytes": 52172
+   "sha256": "1c3000cadfac6b9a53186aa118550da410805c8c847df3a18d71846e74effcbb",
+   "bytes": 94379
   },
   "page_render": {
    "present": true,
@@ -45,8 +51,8 @@
   "extraction_instructions": {
    "present": true,
    "path": "experiments/covalentformer/v9_3_1/external/EXTRACTION_INSTRUCTIONS.md",
-   "sha256": "22a3348111aed73488aad2df8f4582d23239f1f1036bcee10654468bf2b2db6d",
-   "bytes": 30626
+   "sha256": "91265969e4cc5e36872fecb813dd2888a064f48596acf60f1f89db678a7cf8f6",
+   "bytes": 38019
   },
   "vocabulary_reference": {
    "present": true,
@@ -59,12 +65,6 @@
    "path": "experiments/covalentformer/v9_3_1/external/QUALIFICATION_EXERCISE.md",
    "sha256": "a84b4166ea14e0a852f2117c326af6bdf9519c52629a79e7fb9d79d743a72df7",
    "bytes": 16521
-  },
-  "production_estimate": {
-   "present": true,
-   "path": "experiments/covalentformer/v9_3_1/external/PRODUCTION_ESTIMATE.md",
-   "sha256": "fb65a5ae12ada0331e5cbc9b2a538e0281c88f439f64b71d055502bc5fb46a66",
-   "bytes": 23077
   },
   "acceptance_criteria": {
    "present": true,
@@ -91,7 +91,7 @@
    "bytes": 231041
   },
   "rules_enum_block": {
-   "sha256": "3232026cf7dfd3405023f3311b376329e4facde36d240bdbbb36bbce7377ae28",
+   "sha256": "fe6685c98bbab42cbb3996504a9494466406aad7879d942b5ad45474e84fffd9",
    "n_fields": 19,
    "fields": {
     "intent_class": [
@@ -144,7 +144,8 @@
     ],
     "observed_direction_basis": [
      "measured_values",
-     "author_qualitative"
+     "author_qualitative",
+     "fold_change"
     ],
     "desired_direction": [
      "increase",
@@ -208,10 +209,25 @@
  },
  "withheld_from_candidates": {
   "qualification_answer_key": {
-   "path": "experiments/covalentformer/v9_3_1/external/QUALIFICATION_ANSWER_KEY.INTERNAL.md",
+   "present": true,
+   "path": "experiments/covalentformer/v9_3_1/external/internal/QUALIFICATION_ANSWER_KEY.INTERNAL.md",
    "sha256": "570b1c25fee332750afd7713e94268f80389a9614281e2e968af5997b1b6f38c",
    "bytes": 33193,
-   "rule": "MUST NOT appear in any candidate packet or external archive. A dispatch check should assert this hash is absent from everything it ships."
+   "rule": "MUST NOT appear in any candidate packet or external archive. make_candidate_bundle.py asserts this hash is absent from every file it ships, and refuses to write the bundle if it is present."
+  },
+  "production_estimate": {
+   "present": true,
+   "path": "experiments/covalentformer/v9_3_1/external/internal/PRODUCTION_ESTIMATE.md",
+   "sha256": "015ed63a7bbac540bd22aa3e31711e74a7794e441dc2667548002c3b6dba506c",
+   "bytes": 27690,
+   "rule": "MUST NOT appear in any candidate packet or external archive. make_candidate_bundle.py asserts this hash is absent from every file it ships, and refuses to write the bundle if it is present."
+  },
+  "round_pinning_note": {
+   "present": true,
+   "path": "experiments/covalentformer/v9_3_1/external/internal/VERSION_MANIFEST.md",
+   "sha256": "e26dff2e4a813f6ef6b8fb729ac219daadc178b992f89cd0b8b5d31ee5cf9be1",
+   "bytes": 5470,
+   "rule": "MUST NOT appear in any candidate packet or external archive. make_candidate_bundle.py asserts this hash is absent from every file it ships, and refuses to write the bundle if it is present."
   }
  },
  "packet_sets": {
@@ -987,13 +1003,13 @@
  "candidate_edition_provenance": {
   "present": true,
   "path": "experiments/covalentformer/v9_3_1/external/CONTRACT.candidate.md",
-  "generated_from_source_sha256": "2f557c36cefb5b91ae61d2ce2af7cd3f3aade704a5483ac384fc27f7563de537",
-  "live_source_sha256": "2f557c36cefb5b91ae61d2ce2af7cd3f3aade704a5483ac384fc27f7563de537",
+  "generated_from_source_sha256": "01777622ab815241cd7f2bb4a848cae2022d7d5160bfe2fc6f4bc542f6d629ed",
+  "live_source_sha256": "01777622ab815241cd7f2bb4a848cae2022d7d5160bfe2fc6f4bc542f6d629ed",
   "stale": false,
   "note": "Current: generated from the live rules document."
  },
  "git": {
-  "commit": "e8328387c894fa8601525c9590a109d542dd4899",
+  "commit": "1e677bffe614514a665cb30c92864945af2e78a2",
   "branch": "rlhf-system",
   "dirty": true,
   "note": "Recorded for our traceability only. The content hashes above are the identity; a commit id is meaningless to a team without this repository."

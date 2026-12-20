@@ -174,6 +174,44 @@ def require_columns(header, required, what):
     return True
 
 
+def require_schema_exact(header, declared, what):
+    """The written header must be EXACTLY the declared schema -- same columns, same order.
+
+    `require_columns` proves a required column is PRESENT; it passes a header that carries extra
+    columns, and it says nothing about a header written from a stale column list. That is the
+    hole F-1 came through: `OUTCOME_FIELD_MAP` grew five rule-9c-bis fields, the shipped CSV was
+    written before it did, and every presence check still passed on 91 columns because the five
+    were simply never asked for. Worse than a missing value: the rule-9c-bis unit-correction
+    guard reads `units_verbatim` token by token, so against a CSV with no such column it can only
+    ever read 0 -- a guard that cannot see its own input reports clean forever.
+
+    So the header is compared against the schema the exporter DECLARES TODAY, recomputed from
+    `OUTCOME_FIELD_MAP` on every run, and any difference in either direction fails:
+
+      * a declared column absent from the header   the stale-artifact defect (F-1)
+      * a header column nobody declares            a column dropped from the map, or renamed,
+                                                   while the frozen column list kept it
+      * the same columns in a different order      index-aligned joins are read positionally by
+                                                   consumers and by `audit_unit_corrections`
+    """
+    have, want = list(header or []), list(declared or [])
+    if have == want:
+        return True
+    missing = [c for c in want if c not in set(have)]
+    unexpected = [c for c in have if c not in set(want)]
+    if missing or unexpected:
+        _fail('%s: the exported header is not the declared schema. A header written from a stale '
+              'column list passes every presence check, and a guard that reads a column the CSV '
+              'does not carry can only ever read 0.' % what,
+              n_header=len(have), n_declared=len(want),
+              declared_but_absent=missing, present_but_undeclared=unexpected)
+    _fail('%s: the exported header holds the declared columns in a DIFFERENT ORDER. The \' || \' '
+          'joins are read positionally, so column order is part of the schema.' % what,
+          n_columns=len(have),
+          first_difference=next('%d: header=%s declared=%s' % (i, a, b)
+                                for i, (a, b) in enumerate(zip(have, want)) if a != b))
+
+
 def require_fields_exported(row_keys, column_names, what, allow_dropped=()):
     """Every field the row builder populates must have a column, or be exempted by name.
 

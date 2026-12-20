@@ -79,10 +79,32 @@ MEASURED = {
     'compliant_stated_series': 690, 'the_trap': 1604,
     'dup_pairs': 440, 'dup_papers': 20,
     'v92_pairs': 2534,
-    #: 96 declared columns after rule 9c-bis's five outcome fields were mapped (was 91 x 3021 =
-    #: 274,911). 5,995 pairs over the three cohorts x 96 = 575,520 cells in all.
-    'run_cells': 290016, 'n_columns': 96, 'all_cohort_cells': 575520,
+    #: 105 declared columns: 91 as frozen, + rule 9c-bis's five OUTCOME fields (F-1), + C-1's
+    #: nine PAIR-level rule-4b/8c/9e fields. The column count and therefore the cell counts MOVED
+    #: TWICE tonight, and both moves are schema growth, not a value change: 91 x 3,021 = 274,911
+    #: -> 96 x 3,021 = 290,016 -> 105 x 3,021 = 317,205. 5,995 pairs over the three cohorts x 105
+    #: = 629,475 cells in all. `test_the_export_is_otherwise_byte_for_byte_what_it_was` proves no
+    #: pre-existing column's VALUE moved with them.
+    'run_cells': 317205, 'n_columns': 105, 'all_cohort_cells': 629475,
+    #: DEFECT 2, measured on the frozen 91-column export of this cohort: cells that were TRUTHY
+    #: and carried zero observations, over all 29 declared join columns. (The data-integrity
+    #: report's 17,839 is the same measurement over a 23-column subset; the 593-cell difference
+    #: is `objective_met_basis`, which that subset does not name.)
+    'empty_join_cells_collapsed': 18432,
+    #: Cells of the run export in the empty-join form (n_outcomes > 0, cell ''). LARGER than the
+    #: 18,432 above and a different measurement: it also counts the 5 rule-9c-bis columns (absent
+    #: from the frozen artifact, not collapsed in it) and every single-outcome pair, whose
+    #: one-token join rendered '' already. 18,432 is the subset whose BYTES changed.
+    'empty_join_form_cells': 54163,
+    #: pairs with n_outcomes_unit_suspect > 0 -- the TRUE flagged count the naive truthiness
+    #: reading of `outcome_unit_suspect` overstated 1,565 / 379 = 4.1x (1,186 of those rows
+    #: carrying no observation at all).
+    'unit_flagged_pairs': 379, 'unit_flagged_outcomes': 556,
 }
+
+#: The consumable export on disk: this is the artifact a reviewer is handed, and the one that
+#: went stale against its own exporter (91 columns against a map declaring 96).
+SHIPPED_EXPORT = os.path.join(ROOT, 'data/v9_3_1/export_v93_run_fix45')
 
 #: The five columns rule 9c-bis adds, and the outcome field each one carries. The exporter's own
 #: Fix 2 guard REFUSED any record carrying these fields until the map was extended, which
@@ -95,6 +117,30 @@ NEW_OUTCOME_FIELDS = {
     'value_before_normalised': 'values_before_normalised',
     'value_after_normalised': 'values_after_normalised',
 }
+
+#: C-1: the nine PAIR-level fields CONTRACT.md requires (rule 4b's table-transcription block,
+#: rule 8c's `order_reversed`, rule 9e's `stereo_class`) and `check_my_submission.py` enforces,
+#: mapped {pair field: exported column}. Eight keep the bare field name, which is this file's
+#: convention for the pair level (`fold_change`, `value_suspect`, `order_counts` all do).
+#: `units` cannot: the OUTCOME's units column is the bare `units`, and `outcomes_flat` is merged
+#: into the row LAST, so a pair-level `units` key would be silently overwritten by the outcome's
+#: -- a substitution in the unit axis. Hence `pair_units`.
+NEW_PAIR_COLUMNS = {
+    'change_quote_kind': 'change_quote_kind',
+    'row_before': 'row_before',
+    'row_after': 'row_after',
+    'column': 'column',
+    'units': 'pair_units',
+    'reported_before': 'reported_before',
+    'reported_after': 'reported_after',
+    'order_reversed': 'order_reversed',
+    'stereo_class': 'stereo_class',
+}
+
+
+def _obs(cell):
+    """The only sanctioned reading of a ' || ' cell: tokens that carry something."""
+    return [t for t in (x.strip() for x in (cell or '').split(' || ')) if t]
 
 
 def _raises(fn, *a, **kw):
@@ -320,29 +366,38 @@ def test_the_export_is_otherwise_byte_for_byte_what_it_was():
     with open(frozen, newline='', encoding='utf-8') as fh:
         rd = csv.DictReader(fh)
         header, old = list(rd.fieldnames), {r['pair_uid']: r for r in rd}
-    # Rule 9c-bis ADDS five columns and changes no other column's position. Strike the five and
-    # the header must be the frozen one, in order -- a column reordered or renamed still fails.
+    # Rule 9c-bis ADDS five outcome columns and C-1 nine pair columns, and neither changes any
+    # other column's position. Strike the fourteen and the header must be the frozen one, IN
+    # ORDER -- a column reordered or renamed still fails.
     new_header = list(new[0])
-    added = sorted(NEW_OUTCOME_FIELDS.values())
+    added = sorted(set(NEW_OUTCOME_FIELDS.values()) | set(NEW_PAIR_COLUMNS.values()))
     assert sorted(set(new_header) - set(header)) == added, sorted(set(new_header) - set(header))
     assert [c for c in new_header if c not in added] == header, \
         'the schema changed beyond the five added columns; only values were meant to'
-    diff = collections.Counter()
+    diff, collapsed = collections.Counter(), 0
     for r in new:
         o = old[r['pair_uid']]
         for c in header:
-            if o[c] != r[c]:
+            if o[c] == r[c]:
+                continue
+            if r[c] == '' and not _obs(o[c]):
+                collapsed += 1          # DEFECT 2: the all-empty join, now ''
+            else:
                 diff[c] += 1
     assert dict(diff) == {'enumeration_class': MEASURED['run_violations']}, dict(diff)
+    # DEFECT 2: `' || '` over a field no outcome populates is TRUTHY and carries nothing. The
+    # frozen export shipped 18,432 such cells over the 29 declared join columns of this cohort;
+    # they are now '' and NOTHING ELSE about them changed -- the diff above is still exactly
+    # the 914 Fix-4 rows.
+    assert collapsed == MEASURED['empty_join_cells_collapsed'], collapsed
     # Every TOKEN of the five is empty on this cohort: no v9.3 record could carry these fields,
     # because the exporter refused such a record until now. The extension added columns; it
-    # rewrote nothing. (The CELL is not '': a two-outcome pair exports ' || ', two empty tokens
-    # index-aligned with its two endpoints -- which is what keeps endpoint k on column k.)
-    populated = [(r['pair_uid'], c) for r in new for c in added
-                 if any(t.strip() for t in r[c].split(' || '))]
+    # rewrote nothing.
+    populated = [(r['pair_uid'], c) for r in new for c in added if _obs(r[c])]
     assert not populated, populated[:5]
-    assert [r for r in new if r['units_verbatim'] == ' || '], \
-        'the empty-token join itself must be exported, or the alignment promise is void'
+    assert not [r for r in new if r['units_verbatim'] == ' || '], \
+        'an all-empty join must export as the FALSY empty cell, not as a string of separators'
+    assert all(r['units_verbatim'] == '' for r in new)
 
 
 def test_the_joins_are_reversible_and_index_aligned():
@@ -559,6 +614,288 @@ def test_the_unit_guard_reads_zero_on_the_real_cohort_and_says_why():
         u['reported_not_asserted']['outcome_rows_read']
     # 556 unit_suspect outcomes, not one of them recording the printed form it corrected.
     assert u['reported_not_asserted']['outcomes_flagged_with_no_printed_form_recorded'] == 556
+
+
+# ============ DEFECT 1: the shipped artifact vs the schema its own exporter declares =========
+#
+# `export_v93_run_fix45` shipped with 91 columns while `OUTCOME_FIELD_MAP` declared 96. No value
+# was lost -- 0 of 120 RUN submissions populate the five source fields -- but the consequence was
+# worse than a missing value: `audit_unit_corrections` reads `units_verbatim` token by token, and
+# against a CSV with no such column it can only ever read 0. A guard that cannot see its own input
+# reports clean forever, which is the absent-becomes-a-pass shape this project keeps hitting.
+
+
+def _shipped(name='v9_2_all_pairs.csv', d=SHIPPED_EXPORT):
+    with open(os.path.join(d, name), newline='', encoding='utf-8') as fh:
+        rd = csv.DictReader(fh)
+        return list(rd.fieldnames or []), list(rd)
+
+
+def test_the_shipped_export_is_not_stale_against_its_own_exporter():
+    """The artifact ON DISK, not a freshly exported temp copy: 96 columns, and the header IS
+    `pair_cols()` -- same columns, same order."""
+    for d in ('export_v93_run_fix45', 'export_v93_run_dup_fix45', 'export_v92_repr100_fix45'):
+        header, rows = _shipped(d=os.path.join(ROOT, 'data/v9_3_1', d))
+        assert len(header) == MEASURED['n_columns'], (d, len(header))
+        IG.require_schema_exact(header, EXP.pair_cols(), 'shipped %s header' % d)
+
+
+def test_the_declared_schema_is_rebuilt_from_the_map_and_not_from_a_frozen_list():
+    """`pair_cols()` must recompute the outcome block from `OUTCOME_FIELD_MAP` every call --
+    a frozen list is exactly what went stale."""
+    assert EXP.PAIR_COLS == EXP.pair_cols()
+    assert EXP.OUTCOME_COLS == EXP.outcome_cols()
+    for col in EXP.OUTCOME_FIELD_MAP.values():
+        assert col in EXP.pair_cols(), col
+    real = dict(EXP.OUTCOME_FIELD_MAP)
+    try:
+        EXP.OUTCOME_FIELD_MAP['a_brand_new_outcome_field'] = 'outcome_brand_new'
+        assert 'outcome_brand_new' in EXP.pair_cols(), \
+            'pair_cols() is not recomputing from the map'
+    finally:
+        EXP.OUTCOME_FIELD_MAP.clear()
+        EXP.OUTCOME_FIELD_MAP.update(real)
+    assert EXP.pair_cols() == EXP.PAIR_COLS
+
+
+def test_mutation_dropping_a_field_from_the_map_makes_the_export_REFUSE_to_ship():
+    """INJECTED FAULT, the proof the Defect-1 guard fires: drop one field from
+    `OUTCOME_FIELD_MAP` and the export must refuse, because the header it wrote from the frozen
+    column list then carries a column nobody declares.
+
+    This is the direction the real defect ran in -- a column list and a map that disagree -- and
+    `require_fields_exported` could NOT catch it here: no record in this cohort populates
+    `units_verbatim`, so the populated-field guard sees nothing to drop. Only comparing the
+    written header against the live schema does.
+    """
+    for field, col in sorted(NEW_OUTCOME_FIELDS.items()):
+        real = dict(EXP.OUTCOME_FIELD_MAP)
+        try:
+            EXP.OUTCOME_FIELD_MAP.pop(field)
+            out = os.path.join(tempfile.mkdtemp(prefix='v931_stale_'), 'v9_2_all_pairs.csv')
+            msg = _raises(EXP.export_pairs, _synthetic([{'endpoint': 'IC50'}]), {}, {}, out)
+            assert 'not the declared schema' in msg, (field, msg)
+            assert col in msg, (field, msg)
+        finally:
+            EXP.OUTCOME_FIELD_MAP.clear()
+            EXP.OUTCOME_FIELD_MAP.update(real)
+    # and the 91-column artifact that shipped fails the same guard
+    header = [c for c in EXP.pair_cols()
+              if c not in set(NEW_OUTCOME_FIELDS.values()) | set(NEW_PAIR_COLUMNS.values())]
+    assert len(header) == 91, len(header)
+    msg = _raises(IG.require_schema_exact, header, EXP.pair_cols(), 'the 91-column artifact')
+    assert 'not the declared schema' in msg and 'units_verbatim' in msg
+
+
+def test_mutation_a_reordered_header_is_caught_too():
+    """Column order is part of the schema: the joins are read positionally, and
+    `audit_unit_corrections` pairs `units[k]` with `units_verbatim[k]` by index."""
+    hdr = EXP.pair_cols()
+    swapped = hdr[:2][::-1] + hdr[2:]
+    msg = _raises(IG.require_schema_exact, swapped, hdr, 'reordered header')
+    assert 'DIFFERENT ORDER' in msg
+    assert IG.require_schema_exact(hdr, hdr, 'identical header') is True
+
+
+# ============ C-1: the nine PAIR-level contract fields the exporter had no home for ==========
+#
+# `CONTRACT.md` rule 4b requires, on the PAIR, when `change_quote_kind` is `table_transcription`:
+# the kind itself, `row_before`, `row_after`, `column`, `units`, `reported_before`,
+# `reported_after`. Rule 8c adds `order_reversed`; rule 9e adds `stereo_class`.
+# `check_my_submission.py` ENFORCES every one of them off the pair. None had a column or an entry
+# in `PAIR_FIELD_SOURCES`, so `require_fields_exported` RAISED and the export stopped on the first
+# conformant submission -- correct behaviour over a silent drop, but a hard blocker for the
+# external run. Invisible on the real corpus: 0 of 3,461 pairs populate any of them.
+
+
+def _conformant_pair(**over):
+    """A rule-4b table transcription: every one of the nine, on the pair."""
+    p = {'change_quote_kind': 'table_transcription',
+         'row_before': 'entry 4 (R = H)', 'row_after': 'entry 9 (R = 4-CF3)',
+         'column': 'IC50 (nM)', 'units': 'nM',
+         'reported_before': '120', 'reported_after': '8',
+         'order_reversed': True, 'stereo_class': 'unverifiable'}
+    p.update(over)
+    return p
+
+
+def test_the_nine_pair_fields_each_have_a_source_entry_and_a_declared_column():
+    for field, col in NEW_PAIR_COLUMNS.items():
+        assert field in EXP.PAIR_FIELD_SOURCES, field
+        assert col in EXP.pair_cols(), col
+        assert EXP.VALUE_SPEC[col] == ('pair', field, 'identity'), (col, EXP.VALUE_SPEC.get(col))
+    assert len(EXP.pair_cols()) == MEASURED['n_columns']
+
+
+def test_a_conformant_table_transcription_exports_without_raising():
+    """The boundary itself: before C-1 this raised `IntegrityError: ... 9 populated field(s) have
+    no column`. The pair's own values must land in the pair's own columns."""
+    outs = [{'endpoint': 'IC50', 'value_before': '120', 'value_after': '8', 'units': 'nM',
+             'observed_direction': 'increase', 'column': 'IC50 (nM)'}]
+    recs = _synthetic(outs, **_conformant_pair())
+    csvp = _export_synthetic(recs)
+    row = _one_row(csvp)
+    src = recs['doc_1']['episodes'][0]['pair_changes'][0]
+    for field, col in NEW_PAIR_COLUMNS.items():
+        assert row[col] == str(src[field]), (col, row[col], src[field])
+    assert row['order_reversed'] == 'True'
+    va = EXP.verify_value_agreement(recs, {}, {}, csvp)
+    assert va['n_disagreements'] == 0, va['disagreements_by_column']
+    assert va['n_cells_compared'] == MEASURED['n_columns']
+
+
+def test_the_pair_unit_and_the_outcome_unit_cannot_overwrite_each_other():
+    """THE TRAP, with the two values made DIFFERENT so a collision cannot hide.
+
+    `r.update(outcomes_flat(...))` runs last, so a pair-level column named `units` would be
+    silently replaced by the outcome's. `pair_units` keeps the two axes separate; `column` needs
+    no rename because the outcome's `column` is exported as `outcome_column`.
+    """
+    recs = _synthetic([{'endpoint': 'IC50', 'units': 'uM', 'column': 'IC50 (uM)',
+                        'value_before': '0.12', 'value_after': '0.008',
+                        'observed_direction': 'decrease'}],
+                      **_conformant_pair(units='nM', column='IC50 (nM)'))
+    row = _one_row(_export_synthetic(recs))
+    assert row['pair_units'] == 'nM', row['pair_units']          # the PAIR's units
+    assert row['units'] == 'uM', row['units']                    # the OUTCOME's units
+    assert row['column'] == 'IC50 (nM)', row['column']           # the PAIR's column
+    assert row['outcome_column'] == 'IC50 (uM)', row['outcome_column']
+    # No column of this export is written by two different sources.
+    assert 'units' not in EXP.PAIR_HEAD_COLS and 'units' not in EXP.PAIR_TAIL_COLS
+    assert set(EXP.PAIR_HEAD_COLS + EXP.PAIR_TAIL_COLS) & set(EXP.outcome_cols()) == set(), \
+        'a pair-level column shares a name with an outcome column and would be overwritten'
+    assert len(EXP.pair_cols()) == len(set(EXP.pair_cols())), 'duplicate column name'
+
+
+def test_mutation_the_pair_units_column_renamed_to_units_is_caught_by_this_suite():
+    """INJECTED FAULT: take the obvious route -- call the pair column `units` -- and show the
+    collision is real and silent, so the rename is load-bearing rather than cosmetic."""
+    outs = [{'endpoint': 'IC50', 'units': 'uM'}]
+    p = dict(_conformant_pair(units='nM'), before='1', after='2', pair_basis='explicit',
+             outcomes=outs)
+    r = {'pair_units_would_be': p['units']}
+    r['units'] = p['units']                      # the naive pair-level column
+    r.update(EXP.outcomes_flat(outs))            # exactly what the row builder does, LAST
+    assert r['units'] == 'uM', 'the collision did not reproduce; re-check the row builder order'
+    assert r['units'] != r['pair_units_would_be'], \
+        "the outcome's unit silently replaced the pair's -- this is the defect the rename avoids"
+
+
+def test_the_fields_exported_guard_is_still_loud_for_a_genuinely_unmapped_field():
+    """C-1 gave the nine contract fields a home; it must NOT have softened the guard. A field no
+    column declares still stops the export rather than being eaten by
+    `DictWriter(extrasaction='ignore')`."""
+    recs = _synthetic([{'endpoint': 'IC50'}],
+                      **_conformant_pair(a_field_no_contract_declares='x'))
+    out = os.path.join(tempfile.mkdtemp(prefix='v931_unmapped_'), 'p.csv')
+    msg = _raises(EXP.export_pairs, recs, {}, {}, out)
+    assert 'a_field_no_contract_declares' in msg and 'extrasaction' in msg, msg
+    # and the same at the outcome level
+    recs = _synthetic([{'endpoint': 'IC50', 'an_outcome_field_nobody_mapped': 'y'}],
+                      **_conformant_pair())
+    msg = _raises(EXP.export_pairs, recs, {}, {},
+                  os.path.join(tempfile.mkdtemp(prefix='v931_unmapped_'), 'p.csv'))
+    assert 'an_outcome_field_nobody_mapped' in msg and 'extrasaction' in msg, msg
+
+
+def test_the_pair_columns_never_coalesce_with_the_episode_or_the_outcome():
+    """Rule 4b allows the column and its units "on the pair or on every outcome". The pair
+    columns carry the PAIR's value ONLY -- blank when the pair does not record it -- so a reader
+    can tell which grain recorded it. A coalesce would make the two indistinguishable."""
+    recs = _synthetic([{'endpoint': 'IC50', 'units': 'nM', 'column': 'IC50 (nM)'}],
+                      change_quote_kind='verbatim_prose')
+    row = _one_row(_export_synthetic(recs))
+    assert row['pair_units'] == '' and row['column'] == '', (row['pair_units'], row['column'])
+    assert row['units'] == 'nM' and row['outcome_column'] == 'IC50 (nM)'
+    for field, col in NEW_PAIR_COLUMNS.items():
+        src, f, tf = EXP.VALUE_SPEC[col]
+        assert src == 'pair', (col, src)          # never 'pair_or_episode'
+
+
+# ============ DEFECT 2: a join of empty tokens must be FALSY, and position must survive =======
+
+
+def test_an_all_empty_join_is_falsy_and_a_partial_join_keeps_its_positions():
+    """The two halves of the narrow fix, on the real export path.
+
+    A pair whose outcomes populate NOTHING of a field exports '' -- so the obvious
+    `if row[col]:` cannot read an absent observation as a present one. A pair with ONE real
+    observation among three keeps all three positions, so a reader can still tell WHICH endpoint
+    carried it. Anything less than both is either the old defect or a loss of alignment.
+    """
+    row = _one_row(_export_synthetic(_synthetic([
+        {'endpoint': 'IC50', 'value_before': '1', 'value_after': '2', 'units': 'nM'},
+        {'endpoint': 'Ki', 'value_before': '3', 'value_after': '4', 'units': 'nM',
+         'unit_suspect': True},
+        {'endpoint': 'EC50', 'value_before': '5', 'value_after': '6', 'units': 'nM'},
+    ])))
+    assert row['n_outcomes'] == '3'
+    # all three outcomes populate nothing here -> falsy, not ' ||  || '
+    for col in ('outcome_quote', 'units_verbatim', 'outcome_note_flags', 'outcome_value_suspect'):
+        assert row[col] == '', (col, repr(row[col]))
+        assert not row[col], col
+    # one of three populates this one -> all three positions survive, flag on endpoint 1
+    assert row['outcome_unit_suspect'] == ' || True || ', repr(row['outcome_unit_suspect'])
+    assert len(row['outcome_unit_suspect'].split(' || ')) == 3
+    assert _obs(row['outcome_unit_suspect']) == ['True']
+    assert row['n_outcomes_unit_suspect'] == '1'
+    # a trailing-only observation keeps its LEADING empties too
+    row2 = _one_row(_export_synthetic(_synthetic([
+        {'endpoint': 'IC50'}, {'endpoint': 'Ki'}, {'endpoint': 'EC50', 'note': 'last'}])))
+    assert row2['outcome_note'] == ' ||  || last', repr(row2['outcome_note'])
+
+
+def test_the_join_helper_itself_draws_the_line_in_one_place():
+    assert EXP._join([]) == ''
+    assert EXP._join([None]) == ''
+    assert EXP._join([None, None, None]) == ''
+    assert EXP._join(['', '']) == ''
+    assert EXP._join([None, 'x']) == ' || x'
+    assert EXP._join(['x', None]) == 'x || '
+    assert EXP._join([False, None]) == 'False || ', 'False is an OBSERVATION, not an absence'
+    assert EXP._split('', 3) == ['', '', ''], 'the collapsed cell must read back as n tokens'
+    assert EXP._split(None, 2) == ['', '']
+    assert EXP._split('a || b', 2) == ['a', 'b']
+
+
+def test_the_shipped_unit_flag_now_reads_the_true_count_under_the_obvious_reading():
+    """The measured consequence, on the artifact a consumer is handed: `if row[col]:` read
+    1,565 rows (1,186 of them carrying nothing at all) against a true flagged count of 379."""
+    _, rows = _shipped()
+    naive = sum(1 for r in rows if r['outcome_unit_suspect'])
+    honest = sum(1 for r in rows if 'True' in _obs(r['outcome_unit_suspect']))
+    counted = sum(1 for r in rows if int(r['n_outcomes_unit_suspect'] or 0) > 0)
+    assert naive == honest == counted == MEASURED['unit_flagged_pairs'], (naive, honest, counted)
+    assert sum(len(_obs(r['outcome_unit_suspect'])) for r in rows) == \
+        MEASURED['unit_flagged_outcomes']
+    # and not one cell anywhere in the shipped export is truthy with zero observations
+    joined = [c for c in EXP.OUTCOME_FIELD_MAP.values()]
+    assert sum(1 for r in rows for c in joined if r[c] and not _obs(r[c])) == 0
+
+
+def test_the_collapsed_form_is_reported_in_the_export_audit_so_a_reader_sees_the_convention():
+    j = json.load(open(os.path.join(SHIPPED_EXPORT, '_join_and_cosmetic_audit.json')))
+    rep = j['reported_not_asserted']
+    assert sum(rep['cells_exported_as_the_empty_join_form'].values()) == \
+        MEASURED['empty_join_form_cells']
+    # the convention's footprint is strictly larger than the bytes that changed: a single-outcome
+    # pair's unpopulated field joined to '' already, and the five rule-9c-bis columns were absent
+    # from the frozen artifact rather than collapsed in it.
+    assert (MEASURED['empty_join_form_cells']
+            > MEASURED['empty_join_cells_collapsed'])
+    assert 'position stays' in rep['empty_join_note']
+    assert j['asserted']['outcome_join_misalignments'] == 0
+
+
+def test_the_unit_audit_still_reads_every_outcome_after_the_collapse():
+    """The collapse must not blind the rule-9c-bis guard: `units_verbatim` is '' on all 3,021
+    rows of this cohort, and the audit must still read all 5,081 outcomes rather than skipping
+    them as misaligned."""
+    u = json.load(open(os.path.join(SHIPPED_EXPORT, '_unit_correction_audit.json')))
+    assert u['reported_not_asserted']['outcome_rows_read'] == 5081
+    assert u['reported_not_asserted']['pairs_skipped_as_misaligned'] == 0
+    assert u['reported_not_asserted']['outcomes_flagged_with_no_printed_form_recorded'] == 556
+    assert u['asserted']['outcomes_with_a_corrected_unit_and_no_flag'] == 0
 
 
 # ===================== MUTATIONS =============================================================

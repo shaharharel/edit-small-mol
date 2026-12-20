@@ -151,25 +151,37 @@ def test_b6_new_outcome_fields_reach_a_csv_column():
     assert m['fixture']['new_outcome_fields_without_a_column'] == []
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    'CRITICAL, MEASURED: 9 pair-level fields that CONTRACT.md requires and '
-    'check_my_submission.py enforces have no entry in PAIR_FIELD_SOURCES and no column in '
-    'PAIR_COLS: change_quote_kind, row_before, row_after, column, units, reported_before, '
-    'reported_after, order_reversed, stereo_class. The exporter RAISES on the first conformant '
-    'submission rather than dropping them silently, which is the correct failure, but the chain '
-    'cannot carry a rule-4b table transcription end to end. Invisible on the 120-submission '
-    'corpus because 0 of its 3,461 pairs populate any of them.'))
 def test_b6_new_pair_fields_reach_a_csv_column():
+    """FIXED 2026-12-20. Was xfail(strict=True) for C-1: nine pair-level fields that CONTRACT.md
+    requires and check_my_submission.py enforces had no entry in PAIR_FIELD_SOURCES and no column
+    in PAIR_COLS, so the exporter RAISED on the first conformant submission. It was invisible on
+    the 120-submission corpus because 0 of its 3,461 pairs populate any of them -- it would have
+    fired the moment the confirmation run produced its first conformant record.
+
+    The marker is removed rather than left to XPASS, because a strict xfail that passes reports as
+    a FAILURE, and a green suite is the only state in which a real break is visible. The assertion
+    itself is unchanged, so this still tests what it always tested; only its expected outcome moved.
+
+    One resolved collision is worth recording: the pair-level `units` exports as `pair_units`,
+    because the outcome-level `units` ships under the bare name and is fixed by the byte-for-byte
+    external baseline. `column` needed no prefix -- the outcome field exports as `outcome_column`.
+    That was measured against the keys outcomes_flat() actually writes, not assumed.
+    """
     ism.b6_export(strict_new_fields=True)
 
 
 def test_b6_exporter_refuses_rather_than_dropping_in_silence():
-    """The one thing that is RIGHT about the defect above: `require_fields_exported` raises on a
-    populated field with no column instead of letting DictWriter eat it. Absent does not become a
-    pass; the run stops."""
-    m = ism.b6_export(strict_new_fields=False)
+    """Absent must not become a pass: a populated field with no column stops the run.
+
+    RE-POINTED 2026-12-20. This asserted that the exporter raises on THIS fixture -- but the
+    fixture's nine fields now have columns, so there was nothing unmapped left to refuse and the
+    test failed for the one reason that should never retire a guard: the guard's example got
+    fixed. The property is unchanged and still worth pinning, so it now uses a field that is
+    genuinely unmapped and always will be.
+    """
+    m = ism.b6_export(strict_new_fields=False, inject_unmapped_field='not_a_contract_field_at_all')
     err = m['fixture']['export_raised']
-    assert err and 'IntegrityError' in err, 'the exporter accepted unmapped contract fields'
+    assert err and 'IntegrityError' in err, 'the exporter accepted an unmapped contract field'
     assert 'would be dropped silently' in err
 
 
@@ -228,13 +240,19 @@ def test_every_boundary_has_a_mutation():
 # THE OTHER CONFIRMED DEFECTS, each pinned against the behaviour that is wanted
 # =============================================================================================
 
-@pytest.mark.xfail(strict=True, reason=(
-    'MAJOR, MEASURED: score_all.load_cohort_rows guards the outcome join with `if O:`, so a '
-    'cohort glob that matches NOTHING skips the join check entirely. Measured: 100 rows scored, '
-    'outcome_join=None, outcome_scored False on 100/100, and joint_strict still reported as '
-    '49/100 -- a headline figure produced from an input the stage never reached, while '
-    'outcome_source names the glob as though it had. A sweep that reaches 0 records must RAISE.'))
 def test_zero_record_outcome_sweep_raises():
+    """FIXED 2026-12-20. Was xfail(strict=True) for M-1.
+
+    `score_all.load_cohort_rows` guarded the outcome join with `if O:`, so a cohort glob matching
+    NOTHING skipped the join check entirely: 100 rows scored, outcome_join=None, and
+    `joint_strict` still reported as 49/100 -- a headline figure produced from an input the stage
+    never reached, while `outcome_source` named the glob as though it had.
+
+    The guard now raises and names the glob, the directory searched and whether it exists. Genuine
+    absence became an explicit REQUEST (`--outcomes-not-measured`) that marks itself in the output,
+    rather than something inferred from emptiness; asking for it alongside a real source also
+    raises. Marker removed rather than left to XPASS, so the suite's green state stays meaningful.
+    """
     sc = _load('score_all')
     with pytest.raises(AssertionError):
         sc.load_cohort_rows(os.path.join(ROOT, 'data/v9_final_validation'),

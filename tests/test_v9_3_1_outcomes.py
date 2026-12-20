@@ -283,12 +283,20 @@ def test_the_unit_codes_are_errors_by_ruling_and_are_not_in_the_warning_table():
 def test_the_v93_cohort_exemption_is_declared_with_its_denominator():
     """The lead asked for the backlog to read as a scope decision, not a quiet pass. The counts in
     the declaration are recomputed from the corpus here, so the exemption cannot drift from the
-    data it exempts."""
+    data it exempts.
+
+    CORRECTED 2026-12-20 (review finding M2). The declaration carried SLICE B's figures
+    (556 / 379 / 10, the 100-paper export) under an `applies_to` that names SLICE A (the
+    120-submission validation run, where the figures are 567 / 386 / 11). Both slices are now
+    declared, each labelled, and this test recomputes slice B's from slice B while
+    `test_the_v93_exemption_is_documentation_only_and_says_so` recomputes slice A's from slice A.
+    """
     ex = OS_.V93_COHORT_EXEMPTION
+    bee = ex['slice_b']
     rows = [(u, o) for u, o in _all_corpus_outcomes() if o.get('unit_suspect') is True]
-    assert len(rows) == ex['outcomes'] == 556, (len(rows), ex['outcomes'])
-    assert len({u for u, _ in rows}) == ex['pairs'] == 379, len({u for u, _ in rows})
-    assert len({u.split('/')[0] for u, _ in rows}) == ex['papers'] == 10
+    assert len(rows) == bee['outcomes'] == 556, (len(rows), bee['outcomes'])
+    assert len({u for u, _ in rows}) == bee['pairs'] == 379, len({u for u, _ in rows})
+    assert len({u.split('/')[0] for u, _ in rows}) == bee['papers'] == 10
     # Every exempt code is a real code, and none of them is silently a warning instead.
     for code in ex['codes']:
         assert code in OS_.CODES, code
@@ -297,8 +305,8 @@ def test_the_v93_cohort_exemption_is_declared_with_its_denominator():
     # reader of the cohort sees the defect rather than a clean bill.
     fired = sum(1 for _, o in rows
                 if any(f.code in ex['codes'] for f in OS_.check_outcome(o)))
-    print('v9.3 cohort exemption: %d outcomes / %d pairs / %d papers, all %d still reported'
-          % (ex['outcomes'], ex['pairs'], ex['papers'], fired))
+    print('v9.3 cohort exemption: %d outcomes / %d pairs / %d papers (slice B), all %d still '
+          'reported' % (bee['outcomes'], bee['pairs'], bee['papers'], fired))
     assert fired == 556, fired
 
 
@@ -1162,6 +1170,882 @@ def test_contract_states_the_tolerance_as_a_number():
     assert '1.20x' in text or '1.2x' in text, 'the tolerance must be a stated number, not a mood'
     assert 'not_determined' in text
     assert 'units_verbatim' in text
+
+
+# =============================================================================================
+# 8. THE FOUR FIXES OF 2026-12-20, each proven on the record that failed
+#
+# Source: the independent review at `data/v9_3_1_review/NUMERICAL_REVIEW.md` (findings C1, C2, M2,
+# M4), whose own suite asserts each defect AS IT BEHAVED. Those defect tests are inverted in
+# `tests/test_v9_3_1_numerical_review.py` in the same change.
+#
+# EVERY FIX IS PROVEN TWICE: once on the real failing record, and once by INJECTED MUTATION --
+# the fix's own mechanism is neutered inside the test and the pre-fix behaviour must come back.
+# A test that cannot be made to fail is not a test, and a fix whose mechanism can be removed
+# without a test going red was never load-bearing.
+# =============================================================================================
+
+RUN_GLOB = 'data/v9_3_run/workspaces/*/out/*.json'
+_SLICE_A = None
+
+
+def _slice_a():
+    """SLICE A -- the 120-submission v9.3 validation run, 5,822 outcomes over 102 papers. Named,
+    because the same rule reads a different number of cells on slice B (the 100-paper export) and
+    no figure below is quoted without its slice.
+
+    THE 25 FRESH HOLDOUT PAPERS ARE NOT TOUCHED by anything in this file: they live in
+    `data/v9_3_1_confirm/`, which is never opened here, and they have not been extracted."""
+    global _SLICE_A
+    if _SLICE_A is None:
+        rows = []
+        for path in sorted(glob.glob(os.path.join(ROOT, RUN_GLOB))):
+            if path.endswith('.meta.json'):
+                continue
+            ws = os.path.basename(os.path.dirname(os.path.dirname(path)))
+            pid = os.path.basename(path)[:-len('.json')]
+            with open(path, encoding='utf-8') as fh:
+                doc = json.load(fh)
+            rec = doc.get('record') or doc
+            for ei, ep in enumerate(rec.get('episodes') or []):
+                for pj, p in enumerate(ep.get('pair_changes') or []):
+                    for oi, o in enumerate(p.get('outcomes') or []):
+                        rows.append(('%s/%s/e%d/p%d/o%d' % (ws, pid, ei, pj, oi), pid, o))
+        _SLICE_A = rows
+    return _SLICE_A
+
+
+def _find(uid):
+    for u, _pid, o in _slice_a():
+        if u == uid:
+            return o
+    raise AssertionError('%s is not in slice A' % uid)
+
+
+# ---------------------------------------------------------------------------------------------
+# FIX 1 (review C1) -- the one-sided inline unit
+# ---------------------------------------------------------------------------------------------
+
+def test_fix1_the_real_one_sided_record_is_no_longer_silently_unread():
+    """THE REAL RECORD. `x11/doc_64899/e1/p0/o0` stores `'>1 mM' -> '34.2'` under `units='uM'`:
+    1 mM is 1000 uM, so this is a real ~30-fold DECREASE, and the layer could not see it. The two
+    cells are on different scales as recorded and WHICH cell `units` governs is not in the record,
+    so the direction is refused (not guessed) and the units axis asks for the normalised pair."""
+    o = _find('x11/doc_64899/e1/p0/o0')
+    assert o['value_before'] == '>1 mM' and o['value_after'] == '34.2'
+    assert o['units'] == 'μM' and o['observed_direction'] == 'decrease'
+    assert OS_.one_sided_inline_unit(o['value_before'], o['value_after'], o['units']) \
+        == ('mM', 'uM')
+    nd, detail = OS_.numeric_direction(o['value_before'], o['value_after'], units=o['units'],
+                                       endpoint=o['endpoint'])
+    assert nd is None and detail['reason'] == 'one_sided_inline_unit', detail
+    assert 'mixed_units_not_normalised' in errors(OS_.check_outcome(o))
+    # It is 4 outcomes on 2 submissions of ONE paper, and all four already hard-error on
+    # `unit_suspect_without_correction`, so no submission newly bounces because of this fix.
+    hits = [u for u, _p, x in _slice_a()
+            if OS_.one_sided_inline_unit(x.get('value_before'), x.get('value_after'),
+                                         x.get('units'))]
+    assert len(hits) == 4 and {u.split('/')[1] for u in hits} == {'doc_64899'}, hits
+    assert all('unit_suspect_without_correction' in errors(OS_.check_outcome(_find(u)))
+               for u in hits)
+    print('slice A: %d outcomes carry a one-sided inline unit, all on %s, all already erroring'
+          % (len(hits), ', '.join(sorted({u.split('/')[1] for u in hits}))))
+
+
+#: THE TWO MIRROR IMAGES FROM THE REVIEW, verbatim. Same numbers, same science (892 nM -> 864 nM),
+#: opposite annotation. Before the fix the CORRECT one took a hard `direction_contradicts_values`
+#: and the 1000x INVERSION passed completely clean.
+_C1_CORRECT = {'endpoint': 'JNK3 IC50', 'observed_direction_basis': 'measured_values',
+               'value_before': '0.892 μM', 'value_after': '864.1', 'units': 'nM',
+               'observed_direction': 'decrease'}
+_C1_INVERTED = {'endpoint': 'JNK3 IC50', 'observed_direction_basis': 'measured_values',
+                'value_before': '0.892', 'value_after': '864.1 nM', 'units': 'μM',
+                'observed_direction': 'increase'}
+
+
+def test_fix1_the_two_mirror_images_now_behave_alike():
+    """Neither may pass as recorded, and neither may be accused of the wrong thing. The CORRECT
+    record is no longer told its direction contradicts its values -- it is told its two cells are
+    on different scales, which is true and is what needs fixing."""
+    ce, ie = errors(OS_.check_outcome(_C1_CORRECT)), errors(OS_.check_outcome(_C1_INVERTED))
+    assert 'direction_contradicts_values' not in ce, ce       # the false accusation is gone
+    assert ce == ['mixed_units_not_normalised'], ce
+    assert ie == ['mixed_units_not_normalised'], ie           # the silent pass is gone
+    assert ce == ie, (ce, ie)                                 # mirror images, identical verdict
+
+
+def test_fix1_the_prescribed_remedy_clears_the_correct_record_and_traps_the_inversion():
+    """THE WHOLE MECHANISM, END TO END. The rule asks for the normalised pair. Supply it and the
+    correct record is CLEAN; supply it on the inverted record and the inversion is caught by
+    `normalised_values_contradict_direction`. There is no state in which the 1000x inversion
+    passes, and the correct record has a path to clean that deletes nothing -- both value cells
+    stay verbatim."""
+    fixed = dict(_C1_CORRECT, value_before_normalised=892.0, value_after_normalised=864.1)
+    assert errors(OS_.check_outcome(fixed)) == [], errors(OS_.check_outcome(fixed))
+    assert fixed['value_before'] == _C1_CORRECT['value_before']    # nothing was deleted
+    caught = dict(_C1_INVERTED, units='nM', value_before_normalised=892.0,
+                  value_after_normalised=864.1)
+    assert errors(OS_.check_outcome(caught)) == ['normalised_values_contradict_direction']
+
+
+def test_fix1_mutation_reverting_the_guard_brings_both_failures_back():
+    """INJECTED MUTATION. Neuter `one_sided_inline_unit` -- the single mechanism the fix rests on
+    -- and the pre-fix behaviour returns exactly: a hard error on the correct record, a clean pass
+    on the 1000x inversion."""
+    real = OS_.one_sided_inline_unit
+    try:
+        OS_.one_sided_inline_unit = lambda *a, **k: None
+        assert 'direction_contradicts_values' in errors(OS_.check_outcome(_C1_CORRECT))
+        assert errors(OS_.check_outcome(_C1_INVERTED)) == []
+    finally:
+        OS_.one_sided_inline_unit = real
+    assert 'direction_contradicts_values' not in errors(OS_.check_outcome(_C1_CORRECT))
+
+
+def test_fix1_a_unit_field_that_merely_qualifies_the_same_unit_is_not_a_conflict():
+    """THE OVER-REACH CONTROL, and it is not hypothetical: `doc_127471` stores `'51%'` under
+    `units='% degradation'` on six outcomes. Token membership, not string equality, is the test --
+    an earlier draft compared `_canonical_unit(units)` directly and made all six look like a 1000x
+    hazard. `% degradation` NAMES `%`; `uM` does not name `mM`."""
+    assert OS_.units_field_unit('% degradation') == '%'
+    assert OS_.units_field_unit('nM (IC50)') == 'nM'
+    assert OS_.units_field_unit('qualitative') is None       # names no unit -> cannot differ
+    assert OS_.units_field_unit('nM for an IC50, % for a displacement') is None   # names two
+    o = _find('x13/doc_127471/e0/p0/o1')
+    assert o['value_after'] == '51%' and o['units'] == '% degradation'
+    assert OS_.one_sided_inline_unit(o['value_before'], o['value_after'], o['units']) is None
+    assert 'mixed_units_not_normalised' not in errors(OS_.check_outcome(o))
+    # and an incommensurable cell stays incommensurable rather than becoming a unit defect
+    inc = _find('x02/doc_48493/e0/p1/o1')
+    assert inc['value_after'] == '35% inhibition at 10 uM'
+    assert OS_.one_sided_inline_unit(inc['value_before'], inc['value_after'],
+                                     inc['units']) is None
+    assert errors(OS_.check_outcome(inc)) == [], errors(OS_.check_outcome(inc))
+
+
+def test_fix1_complying_with_the_units_rule_is_not_punished_by_the_basis_rule():
+    """A TRAP THE FIX WOULD OTHERWISE HAVE CREATED, and the second half of why the correct record
+    stops hard-erroring. The direction axis must stay SILENT on an unreconciled scale, not merely
+    stop accusing the record of the wrong thing: with `one_sided_inline_unit` refusing the
+    comparison, a record carrying `observed_direction_basis: measured_values` would otherwise take
+    `measured_basis_without_numbers` -- a second hard error, aimed at the one field that is not
+    wrong -- on top of `mixed_units_not_normalised`, which already names the defect and the fix.
+
+    `unit_mismatch` (both cells annotated) and `units_field_names_two_units` are the same fault at
+    other annotation depths, and the module already routed the third of them this way: *'handled by
+    _check_units: a direction here is a unit defect, not a sign defect'*. All three now behave
+    alike, which is what makes the mirror images comparable at all."""
+    for u, extra in (('nM', {'value_before': '0.892 \u03bcM', 'value_after': '864.1'}),
+                     ('nM', {'value_before': '0.892 \u03bcM', 'value_after': '864.1 nM'}),
+                     ('nM for an IC50, % for a displacement',
+                      {'value_before': '0.892', 'value_after': '864.1'})):
+        o = dict(_C1_CORRECT, units=u, **extra)
+        got = errors(OS_.check_outcome(o))
+        assert 'measured_basis_without_numbers' not in got, (u, got)
+        assert 'direction_contradicts_values' not in got, (u, got)
+        assert 'mixed_units_not_normalised' in got, (u, got)
+
+
+# ---------------------------------------------------------------------------------------------
+# FIX 2 (review C2) -- `author_qualitative` accepted either sign
+# ---------------------------------------------------------------------------------------------
+
+#: The review's own example, verbatim. All three directions used to pass clean.
+_C2_QUOTE = 'compound 7 was 10-fold less potent than 6'
+
+
+def test_fix2_the_review_example_no_longer_accepts_either_sign():
+    """`less potent` on an IC50 endpoint means the NUMBER ROSE. `increase` is correct and clean;
+    `decrease` is the contradiction and is caught. `unchanged` is deliberately NOT flagged -- see
+    the accepted limitation below."""
+    def o(d):
+        return {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': d,
+                'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
+    assert errors(OS_.check_outcome(o('increase'))) == []
+    assert errors(OS_.check_outcome(o('decrease'))) == ['qualitative_direction_contradicts_quote']
+    assert OS_.classify_hedge(_C2_QUOTE) == 'comparative'          # unchanged return shape
+    assert OS_.classify_hedge(_C2_QUOTE, with_polarity=True, endpoint='hERG IC50') \
+        == ('comparative', 'increase')
+
+
+def test_fix2_endpoint_polarity_is_not_property_polarity():
+    """THE TRAP THE LEAD NAMED, asserted directly. `observed_direction` is the direction of the
+    NUMBER. The inversion runs in exactly one direction -- a stated change in a QUALITY becomes a
+    change in the number on a lower-is-better endpoint -- and nowhere else, so the contract's
+    separation of `observed_direction` from `desired_direction` is untouched."""
+    assert OS_.endpoint_polarity('hERG IC50') == 'lower_is_better'
+    assert OS_.endpoint_polarity('JNK3 pIC50') == 'higher_is_better'     # NOT read as IC50
+    assert OS_.endpoint_polarity('aqueous solubility') == 'higher_is_better'
+    assert OS_.endpoint_polarity('% inhibition at 10 uM') is None         # undecidable: refuse
+    assert OS_.endpoint_polarity('p-ERK inhibition', units='nM (IC50)') == 'lower_is_better'
+    # the same words, the two scales, opposite numbers
+    assert OS_.comparative_polarity('10-fold less potent than 6', endpoint='IC50') == 'increase'
+    assert OS_.comparative_polarity('10-fold less potent than 6', endpoint='pIC50') == 'decrease'
+    # the metric NAMED is read directly, with no inversion at all
+    assert OS_.comparative_polarity('the IC50 was 10-fold higher than 6',
+                                    endpoint='hERG IC50') == 'increase'
+    assert OS_.comparative_polarity('reduced clearance relative to 4',
+                                    endpoint='CLint') == 'decrease'
+    # NO rule joins the number to the goal: an opposite observed/desired pair is still clean
+    opp = {'endpoint': 'hERG IC50', 'units': 'nM', 'value_before': '2000', 'value_after': '8000',
+           'observed_direction': 'increase', 'desired_direction': 'increase',
+           'observed_direction_basis': 'measured_values'}
+    assert errors(OS_.check_outcome(opp)) == []
+
+
+def test_fix2_polarity_agrees_with_the_authors_on_every_real_quote_in_the_run():
+    """GROUND TRUTH, not a fixture. 24 outcome-level `quote` fields in slice A classify comparative
+    -- author verbatim sentences, the exact shape `direction_quote` will carry on the external run.
+    Where the polarity resolves it must agree with the direction the extractor recorded; where it
+    does not resolve it must say so rather than guess. Both halves matter: the first is the check
+    working, the second is the check not firing on equivalence statements ('retain the potency of
+    6', 'potency similar to the ethyl ester 6'), which are comparatives with NO polarity."""
+    quotes = [(u, o) for u, _p, o in _slice_a()
+              if isinstance(o.get('quote'), str) and OS_.classify_hedge(o['quote']) == 'comparative']
+    assert len(quotes) == 24, len(quotes)
+    agree, undecided, disagree = [], [], []
+    for u, o in quotes:
+        pol = OS_.comparative_polarity(o['quote'], endpoint=o.get('endpoint'),
+                                       units=o.get('units'))
+        if pol is None:
+            undecided.append(u)
+        elif pol == o.get('observed_direction'):
+            agree.append(u)
+        else:
+            disagree.append((u, pol, o.get('observed_direction'), o['quote'][:90]))
+    print('slice A author quotes classifying comparative: %d -- polarity agrees with the recorded '
+          'direction on %d, declines on %d, contradicts %d'
+          % (len(quotes), len(agree), len(undecided), len(disagree)))
+    assert disagree == [], disagree
+    assert len(agree) == 12, len(agree)
+    # and every quote it declines on is recorded `unchanged` or has no readable polarity -- none
+    # of them would have been punished.
+    assert len(undecided) == 12, len(undecided)
+
+
+def test_fix2_a_quote_whose_direction_cannot_be_read_is_never_punished():
+    """THE SECOND THING THE LEAD ASKED FOR. Only a CONTRADICTION is flagged. An equivalence
+    statement, a negated comparative, an unlisted property and an endpoint of unknown polarity all
+    resolve to None, and None never raises anything."""
+    for quote, ep in (('possessed potency in the same range as amide 7', 'ELISA IC50'),
+                      ('equipotent with 7', 'IC50'),
+                      ('comparable inhibitory effects to 13a-h', 'IC50'),
+                      # negated: "not better" does not mean "worse" (a real corpus sentence)
+                      ('did not have better potency than the unsubstituted phenyl compounds', 'Ki'),
+                      ('without any loss of EP2 agonist activity', 'hEP2 EC50'),
+                      # a conflict inside one sentence is UNREADABLE, not resolved by regex order
+                      ('a more significant loss in binding affinity', 'Kd'),
+                      # the property is not in the table
+                      ('showed much stronger fluorescence than H1l', 'fluorescence intensity'),
+                      # the endpoint's polarity is not in the table
+                      ('10-fold more potent than 6', '% inhibition')):
+        assert OS_.comparative_polarity(quote, endpoint=ep) is None, (quote, ep)
+        for d in ('increase', 'decrease', 'unchanged'):
+            o = {'endpoint': ep, 'observed_direction': d,
+                 'observed_direction_basis': 'author_qualitative', 'direction_quote': quote}
+            assert 'qualitative_direction_contradicts_quote' not in errors(OS_.check_outcome(o)), \
+                (quote, d)
+
+
+def test_fix2_mutation_removing_the_inversion_inverts_the_corpus():
+    """INJECTED MUTATION, and the one that matters most. Drop the endpoint-polarity inversion --
+    pretend every endpoint is higher-is-better, which is what a naive reading of 'less potent'
+    does -- and the check immediately contradicts the records the extractors got RIGHT. That is the
+    failure mode the lead warned about, demonstrated rather than asserted."""
+    real = OS_.endpoint_polarity
+    try:
+        OS_.endpoint_polarity = lambda *a, **k: 'higher_is_better'
+        o = {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': 'increase',
+             'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
+        assert errors(OS_.check_outcome(o)) == ['qualitative_direction_contradicts_quote']
+        wrong = 0
+        for u, _p, x in _slice_a():
+            q = x.get('quote')
+            if not isinstance(q, str) or OS_.classify_hedge(q) != 'comparative':
+                continue
+            pol = OS_.comparative_polarity(q, endpoint=x.get('endpoint'), units=x.get('units'))
+            if pol is not None and pol != x.get('observed_direction'):
+                wrong += 1
+        assert wrong >= 11, wrong      # the real quotes now read backwards
+        print('mutation (inversion removed): %d of the 24 real author quotes read BACKWARDS' % wrong)
+    finally:
+        OS_.endpoint_polarity = real
+
+
+def test_fix2_mutation_removing_the_polarity_check_restores_the_either_sign_pass():
+    """INJECTED MUTATION of the check itself: with no polarity exposed, both signs pass again."""
+    real = OS_.comparative_polarity
+    try:
+        OS_.comparative_polarity = lambda *a, **k: None
+        for d in ('increase', 'decrease', 'unchanged'):
+            o = {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': d,
+                 'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
+            assert errors(OS_.check_outcome(o)) == [], (d, errors(OS_.check_outcome(o)))
+    finally:
+        OS_.comparative_polarity = real
+
+
+def test_fix2_the_polarity_check_reads_the_author_and_never_the_annotator():
+    """REVIEW FINDING M6, NOT REPEATED HERE. `goal_interpretation_as_direction` reads the
+    extractor's own `note` and 81% of its firings clear when the note is blanked. The polarity
+    check reads `direction_quote` ONLY -- never `note`, never `quote` -- so a candid annotation
+    cannot create a contradiction. Proven by putting an opposite-signed sentence in each."""
+    base = {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': 'increase',
+            'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
+    assert errors(OS_.check_outcome(base)) == []
+    for field in ('note', 'quote'):
+        o = dict(base, **{field: 'compound 7 was 10-fold more potent than 6'})
+        assert 'qualitative_direction_contradicts_quote' not in errors(OS_.check_outcome(o)), field
+
+
+# ---------------------------------------------------------------------------------------------
+# FIX 3 (review M4) -- a non-string field crashed the checker
+# ---------------------------------------------------------------------------------------------
+
+def test_fix3_a_non_scalar_outcome_value_is_real_and_no_longer_a_traceback():
+    """THE REAL RECORD. `x03/doc_99275/e2/p0/o1` carries a DICT in `fold_change`; slice A holds 46
+    of them. `fold_change` happens to be a field this module never touches -- but the same
+    extractor that wrote a dict there can write one in `endpoint`, and `endpoint`, `units`,
+    `units_verbatim` and `direction_quote` all reached regexes and `.strip()` unguarded. A
+    traceback stops the submission being checked AT ALL and gives a paid extractor no line to fix."""
+    o = _find('x03/doc_99275/e2/p0/o1')
+    assert isinstance(o['fold_change'], dict), type(o['fold_change'])
+    dicts = [u for u, _p, x in _slice_a() if isinstance(x.get('fold_change'), dict)]
+    assert len(dicts) == 46, len(dicts)
+    print('slice A: %d dict-valued fold_change fields -- non-scalar outcome values are real' % 46)
+    # The same dict, in each field that is read as text. A finding, with a field name in it.
+    for field in ('endpoint', 'units', 'units_verbatim', 'direction_quote', 'quote', 'note'):
+        bad = dict(o, observed_direction='decrease')
+        bad[field] = o['fold_change']
+        found = OS_.check_outcome(bad, where='x03/doc_99275/e2/p0/o1')
+        assert 'outcome_field_not_a_string' in errors(found), (field, errors(found))
+        msg = [f.message for f in found if f.code == 'outcome_field_not_a_string'][0]
+        assert field in msg and 'dict' in msg, msg
+    # ints, lists and bools too, and the record is still checked afterwards rather than abandoned
+    for value in (5, ['a'], True):
+        got = OS_.check_outcome(dict(o, endpoint=value, observed_direction='decrease'))
+        assert 'outcome_field_not_a_string' in errors(got), (value, errors(got))
+    # the caller's dict is never modified
+    assert isinstance(o['fold_change'], dict)
+    # and nothing in slice A trips it, so this is a guard and not a new bounce
+    assert sum(1 for _u, _p, x in _slice_a()
+               if 'outcome_field_not_a_string' in errors(OS_.check_outcome(x))) == 0
+
+
+def test_fix3_mutation_removing_the_guard_restores_the_traceback():
+    """INJECTED MUTATION. Empty the text-field list and the crash comes straight back, on the same
+    record, with the same exception types the review measured."""
+    o = dict(_find('x03/doc_99275/e2/p0/o1'), observed_direction='decrease')
+    real = OS_._TEXT_FIELDS
+    try:
+        OS_._TEXT_FIELDS = ()
+        for field in ('endpoint', 'units', 'direction_quote'):
+            bad = dict(o, observed_direction_basis='author_qualitative',
+                       direction_quote='was more potent than 7')
+            bad[field] = {'text': 'IC50'}
+            try:
+                OS_.check_outcome(bad)
+            except (AttributeError, TypeError):
+                continue
+            raise AssertionError('%s no longer crashes without the guard' % field)
+    finally:
+        OS_._TEXT_FIELDS = real
+
+
+# ---------------------------------------------------------------------------------------------
+# FIX 4 (review M2) -- a cohort exemption declared in a dict nothing reads
+# ---------------------------------------------------------------------------------------------
+
+def test_fix4_the_v93_exemption_is_documentation_only_and_says_so():
+    """THE RULING, RECORDED. The exemption is NOT wired into the severity routing, and it now says
+    so in the declaration itself and in CONTRACT.md. Wiring it in would have to key on a cohort
+    flag the SUBMISSION asserts -- a switch for turning the 1000x rules off on the 3,000-paper
+    external run -- and on a v9.3 record the one response that clears
+    `unit_suspect_without_correction` is to DELETE `unit_suspect`, the sole record that a 1000x
+    defect exists. The 1,059 findings are TRUE of those records; suppressing them would mask the
+    real faults among them. So the standing position is stated instead: the v9.3 cohort does not
+    pass the v9.3.1 checker, and whether it is re-run is a separate, costed cohort decision."""
+    ex = OS_.V93_COHORT_EXEMPTION
+    assert ex['enforced'] is False and ex['documentation_only'] is True
+    assert ex['enforced_by'] is None
+    assert 'NONE' in ex['effect_on_the_checker']
+    checker = open(os.path.join(V931, 'check_my_submission.py'), encoding='utf-8').read()
+    assert 'OSEM.V93_COHORT_EXEMPTION' not in checker        # still read by nothing, now declared
+    contract = open(os.path.join(V931, 'CONTRACT.md'), encoding='utf-8').read()
+    assert 'documentation only' in contract.lower()
+    assert 'does not pass the v9.3.1 checker' in contract
+    # ITS SLICE LABELS, CORRECTED. `applies_to` names slice A; the figures used to be slice B's.
+    assert ex['applies_to'].startswith('the 120-submission')
+    assert ex['slice'].startswith('A ')
+    susp = [u for u, _p, o in _slice_a() if o.get('unit_suspect') is True]
+    assert len(susp) == ex['outcomes'] == 567, (len(susp), ex['outcomes'])
+    assert len({u.rsplit('/', 1)[0] for u in susp}) == ex['pairs'] == 386
+    assert len({u.split('/')[1] for u in susp}) == ex['papers'] == 11
+    assert ex['slice_b']['outcomes'] == 556 and ex['slice_b']['papers'] == 10
+    print('exemption: enforced=%s; slice A %d outcomes / %d pairs / %d papers, slice B %d / %d / %d'
+          % (ex['enforced'], ex['outcomes'], ex['pairs'], ex['papers'],
+             ex['slice_b']['outcomes'], ex['slice_b']['pairs'], ex['slice_b']['papers']))
+
+
+# ---------------------------------------------------------------------------------------------
+# THE RE-MEASUREMENT the lead asked for, and the limitations accepted
+# ---------------------------------------------------------------------------------------------
+
+def test_the_slice_a_hard_error_count_after_the_four_fixes():
+    """BEFORE 1,394 -> AFTER 1,398. The only movement is `mixed_units_not_normalised` 9 -> 13: the
+    four `doc_64899` outcomes whose 1000x hazard was previously invisible. Every one of them was
+    already bouncing on `unit_suspect_without_correction`, so no submission newly fails."""
+    counts = collections.Counter()
+    for _u, _p, o in _slice_a():
+        for f in OS_.check_outcome(o):
+            if f.severity == 'error':
+                counts[f.code] += 1
+    total = sum(counts.values())
+    for code in sorted(counts):
+        print('  %-42s %5d' % (code, counts[code]))
+    assert total == 1398, (total, dict(counts))
+    assert counts['mixed_units_not_normalised'] == 13, dict(counts)
+    assert counts['direction_contradicts_values'] == 7, dict(counts)
+    # the two new codes fire on nothing in v9.3: they are guards for the external run
+    assert counts['qualitative_direction_contradicts_quote'] == 0
+    assert counts['outcome_field_not_a_string'] == 0
+
+
+def test_the_self_poisoning_measure_after_the_fixes():
+    """THE FIGURE THE LEAD ASKED ABOUT (review C4/Q4). Nulling the two value cells and blanking
+    `note` and `quote` -- adding nothing, leaving `observed_direction` as recorded -- used to clear
+    92 of 97 direction-axis hard errors on slice A (95%). Re-measured with the identical code set
+    and the identical mutation.
+
+    THE FIXES DO NOT CLOSE IT, and are not claimed to: deletion is still the cheapest compliant
+    response on most of the direction axis. What moves is the denominator, because the one-sided
+    unit hazard is now counted. Closing C4 needs a rule that makes an EMPTY cell as expensive as a
+    wrong one, which is a severity decision on `direction_basis_missing` -- and that is the
+    decision the lead has explicitly deferred to the confirmation cohort."""
+    DIRCODES = {'direction_contradicts_values', 'unchanged_outside_tolerance',
+                'both_values_censored_same_bound', 'goal_interpretation_as_direction',
+                'direction_without_evidence', 'measured_basis_without_numbers',
+                'qualitative_basis_with_numbers', 'not_determined_with_decidable_numbers',
+                'mixed_units_not_normalised', 'qualitative_direction_contradicts_quote'}
+    before = after = 0
+    for _u, _p, o in _slice_a():
+        before += len(set(errors(OS_.check_outcome(o))) & DIRCODES)
+        m = dict(o, value_before=None, value_after=None, note='', quote='')
+        after += len(set(errors(OS_.check_outcome(m))) & DIRCODES)
+    print('slice A direction-axis hard errors: %d as submitted -> %d after nulling the values and '
+          'blanking note/quote (%.0f%% cleared by deleting content)'
+          % (before, after, 100.0 * (before - after) / before))
+    assert (before, after) == (101, 5), (before, after)
+
+
+def test_the_deferred_items_are_recorded_as_accepted_limitations():
+    """NOT FIXED, ON PURPOSE, and written down so the next reader does not mistake them for gaps.
+
+    * `direction_basis_missing` STAYS A WARNING. The review confirmed the ruling on the rows it
+      fires on: `measured_values` errors on 100% of them, `author_qualitative` on 98.0%, and only
+      2.0% carry a promotable quote, so `not_determined` -- deleting the direction -- is the single
+      error-free answer. Raising it would be a rule satisfied by deletion.
+    * review M3 is now HALF closed. `fold_change` is a legal `observed_direction_basis` as of
+      2026-12-20, which fixes the PROVENANCE half (a measured fold change no longer has to be filed
+      as the author's wording). Still deferred: `fold_change_direction` is null on all 114 rows in
+      the prescribed shape and is NOT checked against `observed_direction` through the endpoint's
+      polarity, and `fold_change_reference` is not required.
+    * `not_determined` still has no downstream counter (review M5), so the deferred severity
+      decision still cannot be measured. One counter in `score_all.py`'s outcome block, which this
+      workstream does not own.
+    * Minor m1-m5 are unaddressed, including `direction_within_tolerance` sitting in `CODES` while
+      being unraisable (m2), kept deliberately as the record of a removed warning.
+    * `unchanged` against a quote that states a fold-change is NOT flagged by fix 2. `unchanged` is
+      not the strict opposite of a direction, and reading a magnitude out of prose is a second
+      inference on top of the polarity one.
+    """
+    assert OS_.SEVERITY['direction_basis_missing'] == 'warning'
+    assert 'fold_change' in OS_.OBSERVED_DIRECTION_BASIS          # the provenance half, closed
+    # ...and the rest of M3 is still open, asserted as such: a `fold_change_direction` that flatly
+    # contradicts `observed_direction` draws nothing.
+    assert errors(OS_.check_outcome(
+        {'endpoint': 'EP2 EC50', 'units': 'nM', 'observed_direction': 'increase',
+         'observed_direction_basis': 'fold_change', 'fold_change': '3.3-fold',
+         'fold_change_direction': 'decrease', 'fold_change_reference': '8'})) == []
+    assert 'direction_within_tolerance' in OS_.CODES
+    fc = [u for u, _p, o in _slice_a() if o.get('fold_change')]
+    assert len(fc) == 197, len(fc)
+    o = {'endpoint': 'hERG IC50', 'units': 'nM', 'observed_direction': 'unchanged',
+         'observed_direction_basis': 'author_qualitative', 'direction_quote': _C2_QUOTE}
+    assert errors(OS_.check_outcome(o)) == []        # the accepted limitation, asserted as such
+
+
+# =============================================================================================
+# 9. THE VALUE-NOTATION TABLE (2026-12-20, round 2)
+#
+# Source: the adversarial tester's C1-A..C1-F, routed here because every one of them is a
+# value-parsing defect in this module with ONE failure mode:
+#
+#     A NUMBER THE PARSER MISREADS PRODUCES A HARD ERROR ON THE CORRECT RECORD AND A CLEAN PASS
+#     ON ITS REVERSAL.
+#
+# THE TABLE IS THE ARTIFACT, not the individual fixes. Every spelling we know about is enumerated
+# below with (a) what it must parse to and (b) which way round the correct/reversed pair must
+# resolve -- including the spellings we deliberately DO NOT handle, named with the reason, because
+# a table that hides what it cannot read is worse than no table.
+# =============================================================================================
+
+MINUS = '−'            # U+2212 MINUS SIGN, what a packet actually prints
+SUPMINUS = '⁻'         # U+207B SUPERSCRIPT MINUS
+TIMES = '×'
+
+#: (cell, expected point, expected count, tolerance suspended?, refused?)
+#: `None` for the point means "this cell is not a number", which is itself a decision.
+NOTATION = [
+    # -- scientific notation. The 2026-12-19 fix covered `e-` only; the typographic spellings are
+    #    the ones a PDF prints, and they were reading as the MANTISSA (C1-B, Critical).
+    ('4.1e-4',                      4.1e-4,   None,   False, False),
+    ('6.2e+6',                      6.2e6,    None,   False, False),
+    ('1.2E-6',                      1.2e-6,   None,   False, False),
+    ('1.2 x 10-6',                  1.2e-6,   None,   False, False),
+    ('1.2 ' + TIMES + ' 10-6',      1.2e-6,   None,   False, False),
+    ('1.2 ' + TIMES + ' 10' + MINUS + '6',              1.2e-6, None, False, False),
+    ('1.2 ' + TIMES + ' 10' + SUPMINUS + '⁶',      1.2e-6, None, False, False),
+    ('1.2 ' + TIMES + ' 10' + MINUS + '6 cm s' + MINUS + '¹', 1.2e-6, None, False, False),
+    ('4.6e9.7',                     4.6,      None,   False, False),   # a DAMAGED RANGE (9c-ter):
+    ('121e123',                     121.0,    None,   False, False),   # unsigned exponent, not sci
+    # -- the minus sign. Any legitimately negative endpoint -- logP, logD, dTm, dG -- was
+    #    unreadable, so a measurement that IS present raised `measured_basis_without_numbers`
+    #    and the cheapest responses deleted it (C1-A, Major).
+    ('-1.2',                        -1.2,     None,   False, False),
+    (MINUS + '1.2',                 -1.2,     None,   False, False),
+    (MINUS + '0.5',                 -0.5,     None,   False, False),
+    (MINUS + '8.5',                 -8.5,     None,   False, False),
+    # -- counts out of a total. The 2026-12-19 fix was anchored to the BARE form, so one printed
+    #    annotation re-broke it and `unchanged` on 100% -> 100% cures hard-errored (C1-C, Major).
+    ('5/5',                         1.0,      (5, 5), True,  False),
+    ('4/4',                         1.0,      (4, 4), True,  False),
+    ('5/5 (100%)',                  1.0,      (5, 5), True,  False),
+    ('3/6 (50%)',                   0.5,      (3, 6), True,  False),
+    ('2/6 (33%)',                   1.0 / 3,  (2, 6), True,  False),   # rounding tolerated
+    ('5/5 mice',                    1.0,      (5, 5), True,  False),
+    ('4/4 animals',                 1.0,      (4, 4), True,  False),
+    ('5 of 5',                      1.0,      (5, 5), True,  False),
+    ('5 out of 5',                  1.0,      (5, 5), True,  False),
+    ('1/5',                         0.2,      (1, 5), True,  False),
+    ('5/5*',                        1.0,      (5, 5), True,  False),   # footnote marker
+    # ...and the three cells the anchors exist to PROTECT, which must not become counts
+    ('260 (2/6)',                   260.0,    None,   False, False),   # T/C %, survivors annotated
+    ('140.0 (98.9-198)',            140.0,    None,   False, False),   # a value with its range
+    ('9/4',                         9.0,      None,   False, True),    # n > m: refused, not guessed
+    ('5/5 (80%)',                   5.0,      None,   False, True),    # count and % DISAGREE
+    # -- an adjacent parenthetical dispersion: keep the point, suspend the tolerance. The `$`
+    #    anchor meant doc_17246's OWN printed form did not reach its own rule (C1-D, Major).
+    ('6(1)',                        6.0,      None,   True,  False),
+    ('4.9(4)',                      4.9,      None,   True,  False),
+    ('3.5(2.7)',                    3.5,      None,   True,  False),
+    ('3.5(2.7) (N=28)',             3.5,      None,   True,  False),
+    ('6(1) (n=10)',                 6.0,      None,   True,  False),
+    # -- censoring, ranges, dispersion: unchanged by this round, enumerated so a regression shows
+    ('>20',                         20.0,     None,   False, False),
+    ('>=5000',                      5000.0,   None,   False, False),
+    ('44 ± 8',                 44.0,     None,   False, False),
+    ('4.6-9.7',                     4.6,      None,   False, False),
+    ('6 or above',                  6.0,      None,   False, False),
+    ('5% inhibition at 10 uM',      5.0,      None,   False, True),    # a different quantity
+    ('n/a',                         None,     None,   False, False),
+    ('nd',                          None,     None,   False, False),
+]
+
+#: SPELLINGS WE KNOW ABOUT AND DO NOT HANDLE. Named, with the reason, and asserted as they
+#: behave -- so nobody reads their absence from the table above as coverage.
+NOT_HANDLED = [
+    # C1-F (the tester graded it Minor, and it was not in this brief). A comma is ambiguous
+    # between a thousands separator, a European decimal point and a list, and `1,25` is 1.25 in
+    # half of Europe. Deciding it is a CONTRACT question, not a parser tweak.
+    ('1,250',   1.0),
+    ('12,500',  12.0),
+    # FOUND WHILE VERIFYING THIS ROUND, in the corpus, and deliberately left: a +- cell with a
+    # TRAILING exponent loses the exponent, because `_PM` matches first.
+    # doc_128818/e0/p1/o1 stores '5.82 +- 0.26 x 10-6' against a partner of '6.03 +- 0.48' -- both
+    # are mantissas under a header that carries the 10^-6, so the record is CORRECT as stored and
+    # the comparison of 5.82 with 6.03 is the right one. Multiplying the annotated cell alone would
+    # hard-error that correct record. This is the C1 one-sided problem with a scale FACTOR instead
+    # of a unit, and it needs C1's refuse-don't-guess treatment, not a parse tweak. Recorded, open.
+    ('5.82 ± 0.26 ' + TIMES + ' 10' + MINUS + '6', 5.82),
+]
+
+
+def test_the_value_notation_table_parses():
+    """(a) WHAT EACH SPELLING PARSES TO. One table, every spelling we know about."""
+    bad = []
+    for cell, point, count, tol_na, refused in NOTATION:
+        m = OS_.parse_value(cell)
+        got = (m.point, m.count, m.tolerance_na, m.different_quantity)
+        want = (point, count, tol_na, refused)
+        ok = (got[1:] == want[1:] and
+              (got[0] is None and point is None or
+               got[0] is not None and point is not None and abs(got[0] - point) <= 1e-9 * max(1.0, abs(point))))
+        print('  %-5s %-34r point=%-12s count=%-8s tol_na=%-5s refused=%s'
+              % ('ok' if ok else 'FAIL', cell, m.point, m.count, m.tolerance_na,
+                 m.different_quantity))
+        if not ok:
+            bad.append((cell, want, got))
+        # `raw` is always the packet's own characters, never the folded copy (rule 5)
+        assert m.raw == cell, m.raw
+    assert bad == [], bad
+
+
+def test_the_value_notation_table_resolves_correct_and_reversed_the_right_way_round():
+    """(b) THE FAILURE MODE ITSELF. For every spelling where the numbers decide a direction, the
+    CORRECT record must be clean and its REVERSAL must hard-error. This is the single assertion
+    that would have caught C1-A, C1-B and C1-F on the day each was written."""
+    PAIRS = [
+        # (label, endpoint, units, before, after, the direction the numbers actually show)
+        ('ascii sci notation', 'Caco-2 Papp', 'cm/s', '1.2e-6', '3.4e-7', 'decrease'),
+        ('typographic sci notation', 'Caco-2 Papp', 'cm/s',
+         '1.2 ' + TIMES + ' 10' + MINUS + '6', '3.4 ' + TIMES + ' 10' + MINUS + '7', 'decrease'),
+        ('superscript sci notation', 'Caco-2 Papp', 'cm/s',
+         '1.2 ' + TIMES + ' 10' + SUPMINUS + '⁶',
+         '3.4 ' + TIMES + ' 10' + SUPMINUS + '⁷', 'decrease'),
+        ('minus sign, log endpoint', 'logD7.4', 'log units', '1.2', MINUS + '0.5', 'decrease'),
+        ('minus sign, both cells', 'dTm', 'degC', MINUS + '2.1', MINUS + '0.4', 'increase'),
+        ('plain decrease (control)', 'JNK3 IC50', 'nM', '892', '614', 'decrease'),
+        ('a real count falling', 'long-term cures', 'mice', '5/5 mice', '1/5 mice', 'decrease'),
+        ('a count falling, annotated', 'long-term cures', 'mice', '5/5 (100%)', '1/5 (20%)',
+         'decrease'),
+    ]
+    opposite = {'increase': 'decrease', 'decrease': 'increase'}
+    for label, ep, units, vb, va, truth in PAIRS:
+        base = {'endpoint': ep, 'units': units, 'value_before': vb, 'value_after': va,
+                'observed_direction_basis': 'measured_values'}
+        correct = errors(OS_.check_outcome(dict(base, observed_direction=truth)))
+        reversed_ = errors(OS_.check_outcome(dict(base, observed_direction=opposite[truth])))
+        print('  %-28s correct(%s)=%-34s reversed(%s)=%s'
+              % (label, truth, correct, opposite[truth], reversed_))
+        assert correct == [], (label, correct)
+        assert 'direction_contradicts_values' in reversed_, (label, reversed_)
+
+
+def test_the_spellings_we_do_not_handle_are_named_not_hidden():
+    """The other half of an honest table. Each of these still parses WRONG; the reason is in
+    `NOT_HANDLED`, and the assertion is what stops a future reader assuming coverage."""
+    for cell, wrong_point in NOT_HANDLED:
+        got = OS_.parse_value(cell).point
+        assert got == wrong_point, (cell, got, wrong_point)
+        print('  NOT HANDLED %-40r parses as %s' % (cell, got))
+    # and the thousands-separator case still shows the signature failure, which is why it is listed
+    o = {'endpoint': 'IC50', 'units': 'nM', 'value_before': '1,250', 'value_after': '950',
+         'observed_direction': 'decrease', 'observed_direction_basis': 'measured_values'}
+    assert 'direction_contradicts_values' in errors(OS_.check_outcome(o))
+
+
+# ---------------------------------------------------------------------------------------------
+# The five fixes, each on its own record
+# ---------------------------------------------------------------------------------------------
+
+def test_fix5_c1b_the_typographic_exponent_no_longer_inverts_a_permeability_direction():
+    """C1-B (CRITICAL). `'1.2 x 10-6'` parsed; `'1.2 (times) 10(U+2212)6'` -- the spelling this
+    module's OWN docstring quotes as a real corpus unit -- parsed as the MANTISSA, so a correct
+    Papp decrease hard-errored and its reversal passed clean. Same root as C1-A: the exponent's
+    sign and digits must be ASCII before the number is read."""
+    o = {'endpoint': 'Caco-2 Papp', 'units': 'cm/s',
+         'value_before': '1.2 ' + TIMES + ' 10' + MINUS + '6',
+         'value_after': '3.4 ' + TIMES + ' 10' + MINUS + '7',
+         'observed_direction': 'decrease', 'observed_direction_basis': 'measured_values'}
+    assert errors(OS_.check_outcome(o)) == []
+    assert 'direction_contradicts_values' in errors(
+        OS_.check_outcome(dict(o, observed_direction='increase')))
+
+
+def test_fix5_mutation_removing_the_glyph_fold_restores_both_failures():
+    """INJECTED MUTATION on the one mechanism: empty the glyph map and the mantissa reading, the
+    false error and the silent pass all come straight back -- for the exponent AND for the minus
+    sign, which is the evidence that they are one defect."""
+    real = OS_._VALUE_GLYPHS
+    try:
+        OS_._VALUE_GLYPHS = {}
+        o = {'endpoint': 'Caco-2 Papp', 'units': 'cm/s',
+             'value_before': '1.2 ' + TIMES + ' 10' + MINUS + '6',
+             'value_after': '3.4 ' + TIMES + ' 10' + MINUS + '7',
+             'observed_direction_basis': 'measured_values'}
+        assert OS_.parse_value(o['value_before']).point == 1.2          # the mantissa
+        assert 'direction_contradicts_values' in errors(
+            OS_.check_outcome(dict(o, observed_direction='decrease')))  # correct record, ERROR
+        assert errors(OS_.check_outcome(dict(o, observed_direction='increase'))) == []   # reversal
+        assert OS_.parse_value(MINUS + '0.5').point is None             # and C1-A returns
+    finally:
+        OS_._VALUE_GLYPHS = real
+
+
+def test_fix6_c1a_a_negative_endpoint_is_recordable_at_all():
+    """C1-A (MAJOR). `parse_value('(U+2212)0.5').point` was None, so logP, logD, dTm, dG and ddG --
+    every endpoint that is legitimately negative -- raised `measured_basis_without_numbers`, whose
+    two cheapest responses are to drop the basis or record `not_determined`: deleting a measurement
+    that is present. Rule 5 tells the extractor to copy the packet's characters, and
+    `check_my_submission._norm` already folds U+2212 inside quotes; this is the same fold for the
+    field where it changes a number rather than a word."""
+    for ep, units, vb, va, truth in (('logD7.4', 'log units', '1.2', MINUS + '0.5', 'decrease'),
+                                     ('dTm', 'degC', MINUS + '2.1', '3.4', 'increase'),
+                                     ('logP', '', MINUS + '0.5', MINUS + '1.8', 'decrease')):
+        o = {'endpoint': ep, 'units': units, 'value_before': vb, 'value_after': va,
+             'observed_direction': truth, 'observed_direction_basis': 'measured_values'}
+        assert errors(OS_.check_outcome(o)) == [], (ep, errors(OS_.check_outcome(o)))
+    # the raw cell is never rewritten in the record -- only the parsed copy is folded (rule 5)
+    assert OS_.parse_value(MINUS + '0.5').raw == MINUS + '0.5'
+
+
+def test_fix7_c1c_a_count_survives_the_annotations_a_table_actually_prints():
+    """C1-C (MAJOR). `_COUNT_FRACTION` was anchored to a cell that is ENTIRELY `n/m`, so
+    `5/5 (100%)`, `5/5 mice` and `5 of 5` fell back to the scalar reading -- 5 against 4, a 1.25x
+    change -- and a correct `unchanged` took `unchanged_outside_tolerance`. The 2026-12-19 defect,
+    surviving a parenthesis, with misreporting the value as the only visible workaround."""
+    for vb, va in (('5/5', '4/4'), ('5/5 (100%)', '4/4 (100%)'), ('5/5 mice', '4/4 mice'),
+                   ('5 of 5', '4 of 4'), ('5 out of 5', '4 out of 4')):
+        o = {'endpoint': 'long-term cures', 'units': 'mice', 'value_before': vb,
+             'value_after': va, 'observed_direction': 'unchanged',
+             'observed_direction_basis': 'measured_values'}
+        assert errors(OS_.check_outcome(o)) == [], (vb, va, errors(OS_.check_outcome(o)))
+    # THE ANCHORS STILL DO THEIR OTHER JOB. Widening them is what would have broken these.
+    assert OS_.parse_value('260 (2/6)').count is None
+    assert OS_.parse_value('260 (2/6)').point == 260.0
+    assert OS_.parse_value('140.0 (98.9-198)').count is None
+    assert OS_.parse_value('9/4').different_quantity is True      # n > m: refused
+    assert OS_.parse_value('5/5 (80%)').different_quantity is True  # count and % disagree
+    # a closed noun list, not `\\w+`: `1/2 mL` is a volume, not one of two millilitres
+    assert OS_.parse_value('1/2 mL').count is None
+
+
+def test_fix7_mutation_re_anchoring_the_count_pattern_restores_the_hard_error():
+    """INJECTED MUTATION: put the bare-form anchor back and the annotated counts hard-error again."""
+    real = OS_._COUNT_FRACTION
+    try:
+        OS_._COUNT_FRACTION = re.compile(
+            r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\)?\s*[*†‡a-d]?\s*$')
+        o = {'endpoint': 'long-term cures', 'units': 'mice', 'value_before': '5/5 (100%)',
+             'value_after': '4/4 (100%)', 'observed_direction': 'unchanged',
+             'observed_direction_basis': 'measured_values'}
+        assert 'unchanged_outside_tolerance' in errors(OS_.check_outcome(o))
+    finally:
+        OS_._COUNT_FRACTION = real
+
+
+def test_fix8_c1d_the_suspended_tolerance_reaches_its_own_motivating_record():
+    """C1-D (MAJOR), and the lesson is the test, not the patch: VERIFY A FIX END TO END, not just
+    the rule you changed. `_DISPERSION_IN_PARENS` kept `6(1)`'s point value and suspended the
+    tolerance -- and `numeric_direction` then returned reason `sign_only`, which is not
+    `outside_tolerance`, so a recorded `unchanged` fell PAST the `unchanged_outside_tolerance`
+    branch into `direction_contradicts_values`. Only the error's NAME had changed, on doc_17246's
+    MIC `4.9(4) -> 6(1)` -- the record the suspension was written to spare."""
+    o = {'endpoint': 'MIC', 'units': 'ug/mL', 'value_before': '4.9(4)', 'value_after': '6(1)',
+         'observed_direction': 'unchanged', 'observed_direction_basis': 'measured_values',
+         'note': 'n=10'}
+    assert errors(OS_.check_outcome(o)) == [], errors(OS_.check_outcome(o))
+    # the paper's OWN printed form, which the `$` anchor had excluded from its own rule
+    assert OS_.parse_value('3.5(2.7) (N=28)').tolerance_na is True
+    assert errors(OS_.check_outcome(dict(o, value_before='3.5(2.7) (N=28)'))) == []
+    # A REVERSED SIGN IS STILL AN ERROR -- the suspension buys `unchanged`, not immunity. This is
+    # what the suspension's own comment promised: cures falling 5/5 -> 1/5 recorded as an
+    # `increase` is a real fault and must keep hard-erroring.
+    cures = {'endpoint': 'long-term cures', 'units': 'mice', 'value_before': '5/5',
+             'value_after': '1/5', 'observed_direction': 'increase',
+             'observed_direction_basis': 'measured_values'}
+    assert 'direction_contradicts_values' in errors(OS_.check_outcome(cures))
+    assert errors(OS_.check_outcome(dict(cures, observed_direction='decrease'))) == []
+    assert errors(OS_.check_outcome(dict(cures, observed_direction='unchanged'))) == []
+
+
+def test_fix8_end_to_end_on_the_real_doc_17246_records():
+    """THE MOTIVATING PAPER ITSELF, not a fixture. All 91 of doc_17246's outcomes carry an
+    adjacent-parenthetical cell; after the fix none of them raises a direction-axis hard error."""
+    rows = [(u, o) for u, pid, o in _slice_a() if pid == 'doc_17246']
+    assert len(rows) == 91, len(rows)
+    withdisp = [(u, o) for u, o in rows
+                if OS_.parse_value(o.get('value_before')).tolerance_na
+                or OS_.parse_value(o.get('value_after')).tolerance_na]
+    assert len(withdisp) == 91, len(withdisp)
+    DIR = {'direction_contradicts_values', 'unchanged_outside_tolerance'}
+    still = [(u, errors(OS_.check_outcome(o))) for u, o in withdisp
+             if set(errors(OS_.check_outcome(o))) & DIR]
+    print('  doc_17246: %d outcomes, %d with a suspended tolerance, %d still direction-erroring'
+          % (len(rows), len(withdisp), len(still)))
+    assert still == [], still
+
+
+def test_fix9_c1e_a_measured_fold_change_may_declare_itself():
+    """C1-E (MAJOR) -- a PROVENANCE fix, not a severity one. A table printing only a
+    relative-potency column got `measured_basis_without_numbers` on `measured_values`, and the one
+    escape that cleared it was `author_qualitative` + a quote -- which files a number the paper
+    PRINTED in the same class as a sentence someone wrote about it, so a consumer can no longer
+    tell a measurement from an interpretation.
+
+    `fold_change` is now its own basis. `measured_values` deliberately still errors: it means THE
+    ABSOLUTE VALUES IN THIS RECORD decide the direction, which `qualitative_basis_with_numbers`,
+    the exporter and the scorer all rely on, and widening it would destroy the very distinction
+    this fix exists to protect."""
+    o = {'endpoint': 'relative potency (fold)', 'units': 'fold', 'value_before': None,
+         'value_after': None, 'fold_change': '300-fold', 'fold_change_reference': '76',
+         'observed_direction': 'increase'}
+    assert errors(OS_.check_outcome(dict(o, observed_direction_basis='fold_change'))) == []
+    # it must be backed by the field it names
+    assert errors(OS_.check_outcome(dict(o, observed_direction_basis='fold_change',
+                                         fold_change=None))) \
+        == ['fold_change_basis_without_fold_change']
+    # and it is refused when the absolute values are present and decide the direction, exactly as
+    # `author_qualitative` is -- a relative column cannot override a measurement
+    withvals = dict(o, observed_direction_basis='fold_change', value_before='100',
+                    value_after='20', units='nM', endpoint='JNK3 IC50')
+    assert 'qualitative_basis_with_numbers' in errors(OS_.check_outcome(withvals))
+    # the vocabulary moved, so the checker's enum and the contract must have moved with it
+    assert OS_.OBSERVED_DIRECTION_BASIS == ('measured_values', 'author_qualitative', 'fold_change')
+    assert 'fold_change' in OS_.check_outcome(
+        {'endpoint': 'IC50', 'observed_direction': 'increase'})[0].message
+
+
+def test_fix9_the_escape_that_misdescribed_the_evidence_is_no_longer_the_only_one():
+    """The point of C1-E restated as the measurement that matters: 197 slice-A outcomes carry a
+    fold change and 163 of them sit on rows warned by `direction_basis_missing`. Before this fix
+    the only basis they could legally declare was the author's wording."""
+    rows = [(u, o) for u, _p, o in _slice_a() if str(o.get('fold_change') or '').strip()]
+    assert len(rows) == 197, len(rows)
+    warned = [(u, o) for u, o in rows
+              if any(f.code == 'direction_basis_missing' for f in OS_.check_outcome(o))]
+    assert len(warned) == 163, len(warned)
+    # each of those can now declare `fold_change` and clear the direction axis without inventing
+    # a quote or deleting the direction
+    DIRCODES = {'direction_basis_missing', 'measured_basis_without_numbers',
+                'qualitative_direction_without_quote', 'direction_without_evidence',
+                'fold_change_basis_without_fold_change'}
+    unresolved = [u for u, o in warned
+                  if {f.code for f in OS_.check_outcome(
+                      dict(o, observed_direction_basis='fold_change'))} & DIRCODES]
+    print('  %d outcomes carry a fold change, %d of them warned by direction_basis_missing; '
+          '%d still unresolved after declaring it' % (len(rows), len(warned), len(unresolved)))
+    assert unresolved == [], unresolved[:5]
+
+
+def test_round_two_changed_no_verdict_on_the_v93_run():
+    """THE BLAST RADIUS, measured rather than argued. All five fixes are PROSPECTIVE guards: the
+    defective spellings are rare in v9.3 and happened not to collide with a recorded direction, so
+    the finding set of every one of the 5,822 slice-A outcomes is byte-identical before and after,
+    and the hard-error total stays 1,398.
+
+    ONE SILENT SEMANTIC CHANGE, reported rather than buried: doc_126779 writes its MIC ranges with
+    U+2212 as the RANGE dash (`'7.94(U+2212)30.5'`). Folding the glyph makes `_BARE_RANGE` match, so
+    those cells now parse as the ranges they are and two of them read as `unchanged` (overlapping
+    intervals) where they previously read as a point comparison. No finding changes -- an
+    `nd == 'unchanged'` on overlapping intervals is deliberately not a finding -- and this is the
+    existing hyphen-range policy applied uniformly, not a new one."""
+    counts = collections.Counter()
+    for _u, _p, o in _slice_a():
+        for f in OS_.check_outcome(o):
+            if f.severity == 'error':
+                counts[f.code] += 1
+    assert sum(counts.values()) == 1398, (sum(counts.values()), dict(counts))
+    assert counts['mixed_units_not_normalised'] == 13
+    assert counts['direction_contradicts_values'] == 7
+    assert counts['unchanged_outside_tolerance'] == 0
+    assert counts['fold_change_basis_without_fold_change'] == 0
+    ranges = [u for u, _p, o in _slice_a()
+              if '−' in str(o.get('value_before') or '') + str(o.get('value_after') or '')]
+    assert len({u.split('/')[1] for u in ranges}) == 2, ranges
+    print('  slice A: hard errors 1,398 before and after round 2; %d value cells carry U+2212 or a '
+          'superscript, on %d papers' % (len(ranges), len({u.split('/')[1] for u in ranges})))
 
 
 # =============================================================================================

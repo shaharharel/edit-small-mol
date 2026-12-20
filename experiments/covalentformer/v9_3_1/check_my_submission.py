@@ -37,6 +37,19 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outcome_semantics as OSEM          # noqa: E402
 
+# F-R47 (v9.3.1): the value-in-table placement already exists, in
+# `identity_policy.check_values_before_provenance` -- it puts `value_before` in the parent label's
+# own row at the column where `value_after` sits exactly -- and this checker had never imported it.
+# Two implementations of one rule is the drift defect this patch exists to fix, so it is reused and
+# not rewritten. The import is OPTIONAL because the external candidate bundle ships only the
+# checker and `outcome_semantics.py`: where it is absent the structural half of the placement (the
+# transcribed value must appear in the paper at all) still runs, and only the column-aware
+# `mismatch` warning is lost. The bundle manifest should carry `tools/identity_policy.py`.
+try:
+    import identity_policy as IDP         # noqa: E402
+except Exception:                         # pragma: no cover - absent in the external bundle
+    IDP = None
+
 # F-R20 (v9.3.1). Packets print compound ranges with U+2212 MINUS SIGN (`7-11`, `16-23`, `(5m-5p)`)
 # and both range tests accepted only `-`, en dash, or the letter `e`. Interior range members were
 # therefore invisible while the range ENDPOINTS passed as bare tokens -- so the checker's own
@@ -278,21 +291,74 @@ MEASURED_IN_QUOTE = re.compile(r'(?i)\b(?:IC\s?50|EC\s?50|GI\s?50|K\s?[id]|Kd|pI
 # (compound 15) and S-5 (compound 16)' maps two scaffolds onto two compounds in printed order;
 # corroborated by the earlier sentence ...". A first draft of this rule demanded a named location
 # and REJECTED 73 of those 472 real pairs, which is the same false-positive-on-a-hard-error failure
-# this patch exists to prevent. So a text is checkable if it does any ONE of three things, each of
-# which gives a reader somewhere to go: quotes a span of the paper, names a source or location, or
-# states the assignment label by label. "Checked and it is fine" does none of them.
-CORROBORATION_SOURCE = re.compile('(?i)(' + '|'.join([
-    'experimental', 'iupac', 'systematic name', 'chemical name', 'nomenclature',
-    r'table\s*[0-9ivxs]', r'\bcolumns?\b', r'\brows?\s*[0-9]', r'\bentry\s*[0-9]',
-    r'scheme\s*[0-9ivxs]', r'fig(?:ure)?[.]?\s*[0-9ivxs]', r'chart\s*[0-9ivxs]', r'\bNMR\b',
-    r'\bHRMS\b', r'\bMS\b', 'mass spec', 'elemental analys', r'\bformula\b',
-    r'\brefs?[.]?\s*[0-9]', r'\breference[sd]?\s*[0-9]', 'supporting information', r'\bSI\b',
-    r'substituent[s]?\b', r'\bR[0-9]?\s*(?:column|group)s?\b', 'drawn structure',
-    r'\bstructures?\b', 'ring name', r'\bconf(?:iguration)?\s+column',
-    'printed (?:beside|next to|with)', 'named beside', 'named next to', 'precursor',
-    r'(?:see|as\s+for|per)\s+(?:the\s+)?(?:note|entry|pair|above)',
-    'prepared from', 'synthesized from', r'\bsentence\b', r'\bcaption\b',
+# this patch exists to prevent. That draft was replaced by a DISJUNCTION -- a text was checkable if
+# it did any ONE of three things: quoted a span of the paper, named a source or location, or stated
+# the assignment label by label -- and the paragraph that follows is why the disjunction is gone
+# too. The calibration above still stands and still binds: the commonest legitimate form is the
+# QUOTED CLAUSE, and 73 rejections on real records is the failure mode to avoid.
+# F-R46 (C2-F, v9.3.1). THE DISJUNCTION DID NOT HOLD, AND IT WAS MEASURED. An adversarial tester
+# working as an external extractor cleared this flag with NINE plausible sentences that name no
+# place a second reader can go, and the worst path needed no reading at all: `'6a then 10a.'` is
+# two label tokens the record already carries in `before`/`after`, so path 3 was satisfiable
+# MECHANICALLY on every ordered pair with the PDF closed. A quoted span was never checked against
+# `paper_text`, so a fabricated quotation cleared it too. A field satisfiable with plausible text
+# is a detector destroyed while every metric improves, and the 3,000-paper stage is extracted by
+# PAID EXTERNALS, so "the real 472 texts happen to be substantive" is not the property we need.
+#
+# WHAT REPLACES IT: no single path establishes corroboration any more. The field must do BOTH
+# halves of what a corroborating note does --
+#   (a) POINT AT A PLACE: a numbered table/scheme/figure/chart/entry/row/reference, a named
+#       section or analytical method (Experimental, IUPAC name, NMR, HRMS, SI), a caption or
+#       column -- or quote the paper's own words in a span THIS CHECKER FOUND in paper_text; and
+#   (b) SAY WHAT IS THERE: two or more distinct compound labels, a chemical group or name, or a
+#       value/assignment.
+# 'Confirmed against the Experimental section.' does (a) and not (b). '6a then 10a.' does (b) and
+# not (a). A fabricated quotation does neither, because an unfound span is not a span.
+#
+# MEASURED BEFORE IT WAS WRITTEN, on the same 472 ordered pairs (data/v9_3_run/workspaces/*/out):
+# 441 are established, 7 more declare the gap in so many words, and 24 (5.1%) newly draw the
+# VERIFY warning -- 13 of them one paper's repeated text that names Table 2 but no cell in it,
+# 3 bare cross-references ("see the note on 59."), 4 honest gap phrasings now matched by
+# NOTHING_TO_CHECK, 4 descriptions of the list's shape rather than of any evidence. ZERO become
+# errors: everything this predicate decides it says as a warning, because whether a sentence
+# amounts to corroboration is a reading of free text and a hard error on a correct record is worse
+# than the hole it closes. The earlier draft that demanded a named location alone rejected 73 of
+# 472; requiring a verified quotation ALONE would have rejected 426, including the best records in
+# the corpus (a verbatim quote plus the labels, naming no table) -- both measured, both refused.
+#: (a) A PLACE: where the extractor says they looked. A bare 'structures'/'substituents'/
+#: 'precursor'/'prepared from'/'see above' is a thing or a gesture, not a place, and is gone.
+CORROBORATION_LOCATION = re.compile('(?i)(' + '|'.join([
+    r'tables?\s*S?\s*(?:[0-9]+|[IVX]{1,4})(?![A-Za-z])',
+    r'schemes?\s*S?\s*(?:[0-9]+|[IVX]{1,4})(?![A-Za-z])',
+    r'fig(?:ure)?s?\.?\s*S?\s*(?:[0-9]+|[IVX]{1,4})(?![A-Za-z])',
+    r'charts?\s*S?\s*(?:[0-9]+|[IVX]{1,4})(?![A-Za-z])',
+    r'entr(?:y|ies)\s*[0-9]', r'\brows?\s*[0-9]', r'\brefs?\.?\s*[0-9]',
+    r'\breference[sd]?\s*[0-9]',
+    'experimental', 'iupac', 'systematic name', 'chemical name', 'nomenclature', 'ring name',
+    r'\bNMR\b', r'\bHRMS\b', r'\bMS\b', 'mass spec', 'elemental analys',
+    'supporting information', r'\bSI\b', r'\bESI\b',
+    r'\bcolumns?\b', r'\bcaptions?\b', r'\btables?\b', r'\bschemes?\b',
+    r'\babstract\b', r'\bresults?\b', r'\bdiscussion\b', r'\bintroduction\b', r'\bchemistry\b',
+    r'\bconclusion', r'\bsynthes[ie]s\b', r'\bsections?\b', r'\bheading\b', r'\btitle\b',
+    r'\bsentences?\b', r'\bparagraphs?\b', r'\bprose\b', r'\btext\b',
+    r'\bnames?\b', r'\blabels?\b', r'\bassignments?\b', r'\bstereodescriptors?\b', r'\bsuffix\b',
 ]) + ')')
+#: (b) WHAT IS THERE: a chemical group, ring, residue or name -- the content a reader would find
+#: at the place named. Deliberately CHEMICAL: 'the drawn structures agree' names no chemistry.
+CORROBORATION_CONTENT = re.compile(r'(?i)(?:[A-Za-z]*\d[A-Za-z]*-?[A-Za-z]{2,}'
+                                   r'|\b(?:meth|eth|prop|but|pent|hex)yl\w*'
+                                   r'|\b(?:phenyl|benzyl|aryl|alkyl|amino|amide|amine|oxy|'
+                                   r'hydroxy|carbonyl|carboxy|ester|acid|chloro|fluoro|bromo|'
+                                   r'iodo|nitro|cyano|sulfon|acetyl|acetamide|pyridyl|pyrrolidin|'
+                                   r'piperidin|piperazin|morpholin|imidazol|thiophen|furan|indol|'
+                                   r'quinolin|naphth|cyclohexyl|cyclopropyl|trifluoro|halogen|'
+                                   r'substituents?|residues?|peptides?|sequences?|'
+                                   r'configurations?|enantiomer|diastereomer|'
+                                   r'boc|cbz|fmoc|tbs|tms)\w*)')
+#: (b), second limb: a measured value or an explicit assignment ('17 = 4-Cl-phenyl').
+CORROBORATION_VALUE = re.compile(r'(?<![A-Za-z0-9.])\d+(?:\.\d+)?\s*'
+                                 r'(?:nM|[uUµμ]M|mM|pM|%|fold|kcal|°C)\b'
+                                 r'|=\s*\S')
 #: The honest answer when there was nothing to check the order against. The contract calls this a
 #: complete answer and not a failure, so it SATISFIES the corroboration requirement -- and it must
 #: STILL raise the ambiguity flag, because a mapping rested on printed order alone is exactly what
@@ -305,23 +371,100 @@ NOTHING_TO_CHECK = re.compile('(?i)(' + '|'.join([
     r'rests?\s+(?:only\s+)?on\s+the\s+printed\s+order',
     r'rests?\s+on\s+(?:list\s+)?order\s+alone', r'is\s+absent', r'\bno\s+table\b',
     r'only\s+the\s+agreement\s+between', r'\bunchecked\b',
+    # F-R46. Four real gap declarations the pattern missed, and under the tightened predicate a
+    # missed gap is a VERIFY warning on the most candid records in the corpus -- the C1-I
+    # inversion, moved to a new shape. 'NONE AVAILABLE; see the 18m -> 18p pair.' (doc_60171) and
+    # 'nothing in the packet to check the order against: Table 2 did not survive' (doc_45103).
+    r'\bnone\s+available', r'\bnot\s+available\b', r'nothing\s+in\s+the\s+packet',
+    r'nothing\s+\w+\s+\w+\s+to\s+check', r'did\s+not\s+survive',
 ]) + ')')
-#: A quoted span of the paper: the extractor shows the clause the mapping comes from.
+#: A quoted span of the paper: the extractor shows the clause the mapping comes from. KEPT for the
+#: shape test only -- on real texts this regex mis-pairs on every English apostrophe ("the
+#: sentence's own '5-fold'"), which is why 275 of the 320 quote-bearing corpus texts looked
+#: "unverified" to a naive extract-then-contain check. Containment is measured by
+#: `_quotes_a_found_span` over word runs instead, which is apostrophe-proof.
 QUOTED_SPAN = re.compile(r"""['"‘’“”]\s*\S+(?:\s+\S+){1,}\s*['"‘’“”]""")
 #: Two or more distinct compound-label-like tokens: the text states the assignment itself.
 LABEL_TOKEN = re.compile(r'(?<![A-Za-z0-9])((?:[A-Z]{1,3}-)?[0-9]{1,3}[a-z]{0,2})(?![A-Za-z0-9])')
+#: A number that belongs to its CITATION, not to a compound: 'Table 1', 'entry 3', 'p. 7'. Without
+#: this, 'Table 1.' carries a label token and 'Table 1 and 2' carried two.
+_LABEL_IS_CITED = re.compile(r'(?i)(?:tables?|schemes?|fig(?:ure)?s?|charts?|entr(?:y|ies)|rows?|'
+                             r'refs?|references?|pages?|pp?|sections?|eq(?:uation)?s?|'
+                             r'columns?|notes?)\s*\.?\s*S?\s*$')
+#: How many consecutive words of `order_corroboration` must be found verbatim in the paper before
+#: the text counts as QUOTING it. Five: four-word runs of ordinary English occur by chance, and a
+#: five-word run of a paper's own prose is not available to someone who has not opened it.
+CORROBORATION_RUN_WORDS = 5
 
 
-def _corroboration_is_checkable(text):
-    """True when `order_corroboration` points at something a second reader can go and verify."""
+def _corroboration_labels(text):
+    """Distinct compound-label-like tokens in `text`, minus the ones that are citation numbers."""
+    out = set()
+    for m in LABEL_TOKEN.finditer(text):
+        if _LABEL_IS_CITED.search(text[:m.start()]):
+            continue
+        out.add(m.group(1))
+    return out
+
+
+def _quotes_a_found_span(text, norm_text, norm, min_words=CORROBORATION_RUN_WORDS):
+    """True when some run of >= min_words consecutive words of `text` is verbatim in the paper.
+
+    Word runs, not quote marks: the corpus texts nest quotations and carry English apostrophes, so
+    pairing the quote characters picks the wrong span four times in five. A run is normalised with
+    the checker's own `_norm`, so line breaks, hyphenation and glyph spellings fold exactly as they
+    do for rule 5. Returns False when there is no paper to check against -- an unverified
+    quotation establishes nothing, which is the whole point of C2-F.
+    """
+    if not norm_text or norm is None:
+        return False
+    words = [w for w in re.split(r'\s+', str(text or '')) if w]
+    # The window must be FULL. Slicing past the end gave short windows, and the last of them is a
+    # single word: 'The substituents are printed beside each compound.' established corroboration
+    # on the word 'compound' alone, which is the C2-F hole in a new place.
+    for i in range(len(words) - min_words + 1):
+        frag = norm(' '.join(words[i:i + min_words]).strip('\'"()[],;:.'))
+        if len(frag) >= 6 and frag in norm_text:
+            return True
+    return False
+
+
+def _corroboration_is_checkable(text, norm_text=None, norm=None):
+    """True when `order_corroboration` both names a place and says what is there (rule 8c).
+
+    `norm_text`/`norm` are the checker's normalised paper and its normaliser. Called with the text
+    alone -- as an extractor's draft tool or a test does -- a quotation cannot be verified, so only
+    a NAMED location can supply half (a), and the text must still supply (b).
+    """
     t = str(text or '').strip()
     if not t:
         return False
-    if QUOTED_SPAN.search(t) or CORROBORATION_SOURCE.search(t):
-        return True
-    return len(set(LABEL_TOKEN.findall(t))) >= 2
+    says_what = (len(_corroboration_labels(t)) >= 2 or bool(CORROBORATION_CONTENT.search(t))
+                 or bool(CORROBORATION_VALUE.search(t)))
+    if not says_what:
+        return False
+    return bool(CORROBORATION_LOCATION.search(t)) or _quotes_a_found_span(t, norm_text, norm)
 
 
+
+# ---- rule 4b, `table_transcription` (F-R47 / F-R48, v9.3.1) ------------------------------------
+#: A REAL table identifier, bound to the word: a number or an uppercase roman numeral with no
+#: letter after it. The predecessor was `tables?\s*S?\s*[0-9ivx]` under re.I, which the `i` of the
+#: next word satisfied -- "the table is not numbered" passed the only decidable half of the
+#: transcription requirement.
+TABLE_IDENTIFIER = re.compile(r'(?i:tables?)\s*(?i:S)?\s*(?:[0-9]+[a-z]?|[IVX]{1,4})(?![A-Za-z])')
+#: A STRUCTURE table: substituent / R-group columns, no activity column. Such a transcription has
+#: no measurements to give, and demanding them left it with no recordable form at all (C1-H).
+STRUCTURE_COLUMN = re.compile(r'(?i)(?:substituent|\bR[0-9\']?\s*(?:/|and|,|\s)*\s*'
+                              r'(?:[A-Z][0-9\']?\s*)?(?:group|column|substituent)|'
+                              r'\bR\s*/\s*[A-Z]|structure\s+table|no\s+activity\s+column|'
+                              r'carries\s+no\s+activity|structural\s+columns?|'
+                              r'\bX\s*(?:and|,|/)\s*Y\b|scaffold\s+column)')
+#: Any trace of the table a transcription claims to read: a cell separator, an assignment, or the
+#: words a table is read by. Its ABSENCE from 20+ words is what marks a quotation dressed as a
+#: transcription -- see the note at the test itself.
+TRANSCRIPTION_STRUCTURE = re.compile(r'(?i)[|;=:→\t\n]|->|\brows?\b|\bentr(?:y|ies)\b'
+                                     r'|\bcolumns?\b|\btables?\b')
 
 #: `direction_basis` values that ASSERT the paper established a design progression.
 DIRECTED_BASIS = {'explicit_design_progression', 'contextual_progression'}
@@ -420,6 +563,31 @@ def _label_is_unreachable(lab):
     if not lab or _stems_of(lab) != {lab}:
         return False                      # a usable stem exists; the ordinary tests apply
     return bool(re.search(r'[A-Za-z]{3}', lab) and re.search(r'[\s\-]', lab))
+
+
+def _table_scope(table_ref, tbl_rows, norm):
+    """The normalised rows of the table(s) `table_ref` names, or None if none was reconstructed.
+
+    ONE implementation, used by the rule-4 label check and by the F-R47 transcription placement.
+    Two implementations of one rule is the drift defect this patch exists to fix, and the parsing
+    here is not obvious: D27 -- read only the numbers that FOLLOW the word 'table', because a
+    findall over all digits scoped "Table 6, rows for 85 and 93 (entry 9)" to tables 6/85/93/9 and
+    a label present in ANY of them passed, which is silently permissive. table_ref may legitimately
+    name SEVERAL tables: a parent in Table 4 and its analogue in Table 5 is one pair.
+    """
+    if not tbl_rows:
+        return None
+    ref = str(table_ref or '')
+    groups = re.findall(r'tables?\s*((?:[0-9ivx]+(?:\s*(?:,|and|&|-|to)\s*)?)+)', ref, re.I)
+    keys = [x.lower() for grp in groups for x in re.findall(r'[0-9ivx]+', grp, re.I)]
+    if not keys:
+        return None
+    hit = [t for t in tbl_rows
+           if str(t.get('table', '')).lower() in keys
+           or any(k in str(t.get('caption', '')).lower() for k in keys)]
+    if not hit:
+        return None
+    return norm(' '.join(json.dumps(t.get('rows', '')) for t in hit))
 
 
 def _label_parts_present(lab, hay_norm, norm):
@@ -565,6 +733,14 @@ def main():
                 'the true reading in the note instead.') if TRANSLIT.search(span) else ''
 
     norm_text = _norm(text) if text else None
+    # Every reconstructed table, both renderings, in one normalised haystack. F-R47 places a
+    # transcription's rows and values against the table it CITES first; this is the fallback, so a
+    # cell that reached `tables`/`tables_original` but never reached paper_text (image-only tables,
+    # and the activity columns the repaired objects dropped -- doc_17246's own note says so) cannot
+    # be mistaken for an invented one.
+    _hay_tables = _norm(' '.join(
+        json.dumps(t.get('rows', '')) for field in ('tables', 'tables_original')
+        for t in (task.get(field) or []))) if task else ''
 
     E, W = [], []
     eps = d.get('episodes')
@@ -839,10 +1015,25 @@ def main():
                 # empty order_corroboration -- so v9.3's "required, not advised" already landed in
                 # full -- only 4 state nothing was available, and 24 name a source AND record a gap.
                 # Those 24 are the candid records, and they are not the target.
+                #
+                # F-R46 (C2-F / C1-I, v9.3.1). TWO CHANGES, and the second is why the first can be
+                # made at all. (1) `_corroboration_is_checkable` now needs a place AND the content
+                # found there, and verifies a quoted span against paper_text -- see its own note.
+                # (2) THE GRADIENT IS REVERSED. The contract calls "nothing was available to check
+                # it against" plus ambiguous=true with an `alternative` a complete, correct and
+                # fully acceptable record, and this code tested `not _established` BEFORE it
+                # consulted the gap, so that record drew a VERIFY warning whose remedy it had
+                # already applied -- while nine content-free sentences drew nothing at all. An
+                # extractor reading those two outcomes learns to write something else instead,
+                # which is precisely the behaviour rule 8c exists to prevent. The declared gap is
+                # now consulted first and, when the pair is flagged, it is CLEAN.
                 _corr = str(p.get('order_corroboration') or '').strip()
-                _established = _corroboration_is_checkable(_corr)
+                _established = _corroboration_is_checkable(_corr, norm_text, _norm)
                 _gap = bool(NOTHING_TO_CHECK.search(_corr))
                 _balanced = bool(ok and oc[0] == oc[1])
+                _no_paper = '' if norm_text else (
+                    ' NOTE: no packet was supplied, so a quoted span could not be checked against '
+                    'paper_text; run the checker with the task file before you submit.')
                 if not _corr:
                     # STRUCTURAL and unambiguous, so it errors -- and it costs a correct record
                     # nothing, because no pair in the cohort is in this state.
@@ -851,6 +1042,24 @@ def main():
                              'name in the prose, a surviving substituent column, a scheme '
                              'caption), or say in so many words that there was nothing to check it '
                              'against. The latter is a finding, not a failure (rule 8c).' % w)
+                elif _gap and p_amb is True:
+                    # THE CONTRACT'S IDEAL RECORD, and it must come out clean. "There was nothing
+                    # to check it against" + ambiguous=true + `alternative` (rule 4d errors if the
+                    # alternative is missing) is a complete answer and a finding, not a failure.
+                    # It said so before this branch existed; the checker did not.
+                    pass
+                elif _gap:
+                    # The gap is declared and the flag is NOT set. Nothing here is invented -- the
+                    # only thing missing is the flag that carries it downstream, so this says that
+                    # and nothing else. doc_57816 carries both cases in one paper: e12 is four
+                    # against four and WRONG, e14 is balanced, corroborated and right, so the
+                    # counts do not tell them apart.
+                    W.append('%s: order_corroboration says there was nothing to check the order '
+                             'against%s, so the mapping rests on the printed order alone. That is '
+                             'a complete answer, not a failure -- carry it downstream with '
+                             'ambiguous=true and `alternative` naming the other reading, and this '
+                             'pair becomes finding-free (rule 8c).'
+                             % (w, ' for part of the mapping' if _established else ''))
                 elif not _established:
                     # WARNING, not an error. Whether a sentence amounts to "nothing was available"
                     # is a reading of free text no checker can settle, and a pattern match gets
@@ -862,23 +1071,18 @@ def main():
                     # happen is corroboration invented to clear a flag: that is a rule 5 violation
                     # and strictly worse than a flagged pair, because it removes the one signal that
                     # has ever caught this error.
-                    W.append('%s: VERIFY -- order_corroboration %r names no source this checker '
-                             'recognises. If you did check it, name the place a reader can go and '
-                             'look: the table and column, the Experimental-section name, a scheme '
-                             'or figure, an NMR or MS assignment, a literature reference. If '
+                    W.append('%s: VERIFY -- order_corroboration %r does not both NAME A PLACE and '
+                             'SAY WHAT IS THERE. Name the place (a numbered table and its column, '
+                             'a scheme or figure, the Experimental-section name, an NMR or MS '
+                             'assignment, a reference) AND what you found at it: the two compound '
+                             'labels, the group or ring name, the value -- or quote the paper\'s '
+                             'own words, which this checker then looks for in paper_text. If '
                              'nothing was available for THIS pair, say so and set ambiguous=true '
-                             'with `alternative` -- that is a complete and fully acceptable record. '
-                             'Do not write something here to clear a flag (rule 8c).'
-                             % (w, _corr[:60]))
-                elif _gap and _balanced and p_amb is not True:
-                    # The candid record: a source WAS checked for this pair and a gap is recorded
-                    # alongside it. Nothing here is wrong; the flag is worth considering and that
-                    # is all this says.
-                    W.append('%s: order_corroboration names a source AND records what could not be '
-                             'checked, which is the best form of this record. If the part that '
-                             'could not be checked touches THIS pair\'s mapping, ambiguous=true '
-                             'with `alternative` carries that honestly; a flagged pair is usable '
-                             'and is not a penalty (rule 8c).' % w)
+                             'with `alternative` -- that is a complete and fully acceptable record '
+                             'and draws no finding at all. Do not write something here to clear a '
+                             'flag: an invented corroboration is a rule 5 violation and strictly '
+                             'worse than a flagged pair (rule 8c).%s'
+                             % (w, _corr[:60], _no_paper))
                 if _balanced and not _corr and p_amb is not True:
                     W.append('%s: assignment_by_order=true, the two sides balance and no '
                              'corroboration is recorded, so the mapping rests on the printed order '
@@ -940,9 +1144,29 @@ def main():
                          'pair_source=table (rule 4b).' % w)
             if qk == 'table_transcription':
                 tr = (p.get('table_ref') or '').strip()
-                if not re.search(r'tables?\s*S?\s*[0-9ivx]', tr, re.I):
-                    E.append('%s: change_quote_kind=table_transcription needs table_ref to name '
-                             'the TABLE ("Table 3"), so the comparison can be found (rule 4b).' % w)
+                # F-R47 (C2-A, v9.3.1). THE LOCATOR TEST WAS A SUBSTRING MATCH, and the substring
+                # was one character long: `tables?\s*S?\s*[0-9ivx]` with re.I is satisfied by the
+                # `i` of the NEXT WORD, so `table_ref: "the table is not numbered"` passed the one
+                # decidable half of the transcription requirement. It now has to be a real
+                # identifier bound to the word -- a number, or an uppercase roman numeral, with no
+                # letter after it. An UNNUMBERED table stays recordable: say so and give the page,
+                # because a rule with no honest form for a real shape is how the four
+                # hard-errors-on-correct-records of 2026-12-19 happened.
+                _unnumbered = re.search(r'(?i)(?:un-?numbered|not\s+numbered|no\s+(?:table\s+)?'
+                                        r'number|without\s+a\s+number)', tr)
+                _has_page = re.search(r'\b(?:pp?\.?|pages?)\s*S?\s*[0-9]', tr, re.I)
+                if not TABLE_IDENTIFIER.search(tr):
+                    if _unnumbered and _has_page:
+                        W.append('%s: change_quote_kind=table_transcription on a table you say is '
+                                 'not numbered. Accepted on the page you give; name the caption\'s '
+                                 'first words in the note as well, so a reader lands on the same '
+                                 'table (rule 4b).' % w)
+                    else:
+                        E.append('%s: change_quote_kind=table_transcription needs table_ref to '
+                                 'name the TABLE ("Table 3", "Table S2", "Table IV"), so the '
+                                 'comparison can be found. %r names no table identifier. If the '
+                                 'table really carries no number, say so in table_ref AND give the '
+                                 'page ("p. 4512, the unnumbered table") (rule 4b).' % (w, tr[:50]))
                 # WARNING, not an error, on the lead's severity principle. "Does this free-text
                 # field name a page?" is a SHAPE INFERENCE over natural language, not a structural
                 # test: a reference written "Table 3, printed on 4512" satisfies the requirement
@@ -950,7 +1174,7 @@ def main():
                 # page number to get past the checker, which is the exact failure mode the
                 # principle exists to prevent. Naming the TABLE stays an error: the literal word
                 # has to be there, and that is decidable.
-                if not re.search(r'\b(?:pp?\.?|pages?)\s*S?\s*[0-9]', tr, re.I):
+                if not _has_page:
                     W.append('%s: change_quote_kind=table_transcription without the publication '
                              'PAGE in table_ref ("p. 4512, Table 3", or "p. S7" for supporting '
                              'information). A table number alone does not locate a table in a '
@@ -977,12 +1201,141 @@ def main():
                     str(p.get(k) or '').strip() for k in ('reported_before', 'reported_after')) or \
                     any(o.get('value_before') is not None or o.get('value_after') is not None
                         or str(o.get('fold_change') or '').strip() for o in outs)
-                if not has_vals:
+                # F-R48 (C1-H, v9.3.1). A STRUCTURE TABLE HAS NO NUMBERS, and demanding them left
+                # the commonest way a matched pair is established with NO recordable form: an
+                # R-group / substituent table with no activity column. The three available
+                # responses were to invent numbers, to mislabel the kind, or to drop the pair. A
+                # transcription of a STRUCTURE table is exempt from the measurements and owes the
+                # rows instead -- which is the same obligation in the only currency that table has.
+                # Inferred, not declared: there is no field for it, and an inference that only ever
+                # REMOVES an error cannot create a false rejection. If a declared field is added to
+                # the contract, read it here instead.
+                _structure_only = (not any(
+                    o.get('value_before') is not None or o.get('value_after') is not None
+                    or str(o.get('fold_change') or '').strip() for o in outs)
+                    and bool(STRUCTURE_COLUMN.search(
+                        '%s %s %s' % (p.get('column') or '', p.get('note') or '', cq))))
+                if not has_vals and not _structure_only:
                     E.append('%s: change_quote_kind=table_transcription needs the ORIGINAL REPORTED '
                              'MEASUREMENTS as the table prints them (reported_before / '
                              'reported_after on the pair, or value_before / value_after / '
                              'fold_change on an outcome). A transcription with no numbers cannot be '
-                             'checked against the table it claims to come from (rule 4b).' % w)
+                             'checked against the table it claims to come from. If the table you '
+                             'read is a STRUCTURE table with no activity column, say so in the '
+                             'note and name the substituent columns in `column` (rule 4b).' % w)
+                # F-R47 (C2-A), the heart of it. The obligations above are all satisfiable FROM
+                # THE PACKET ALONE, with the paper closed: the table number, two row ids, a column
+                # and the numbers are copyable from `compound_labels` and the table headers. So a
+                # declared transcription is now placed in the table it cites. Rows and values are
+                # checked with the SAME two-tier severity the label check uses, because table
+                # reconstruction truncates (in the carrier packet Table 1 keeps the 6a-6n half and
+                # drops 10a-10n): absent from the reconstructed table but present in the paper is a
+                # WARNING, absent from the paper altogether is an ERROR -- the invented-row and
+                # invented-number cases, which no truncation can explain.
+                if norm_text:
+                    # F-R47, the escape hatch itself. The SAME invented clause, spliced into a real
+                    # change_quote, hard-errors on the default path, hard-errors under
+                    # `verbatim_prose`, and passed with ZERO errors the moment the extractor typed
+                    # `table_transcription` -- one word switching rule 5 off. The checker's own
+                    # comment records that `pair_source: table` "used to skip verification entirely
+                    # -- an escape hatch that would pass ANY invented change_quote"; the hatch was
+                    # open again under a new name.
+                    # A transcription is exempt from span containment because a reading of a table
+                    # is NOT a sentence of the paper, and C1-H shows the honest form it takes:
+                    # separators, row stubs, `R = H`. A long run of flowing prose with no trace of
+                    # a table is not that -- it is a quotation, and a quotation is verified by
+                    # containment whatever kind it is declared. The inference is a SHAPE inference,
+                    # so it is kept conservative (20+ words AND not one separator, assignment, or
+                    # the words row/entry/column/table) and its consequence is decidable: either
+                    # those words are in the paper or they are not. An honest extractor caught by
+                    # it has two cheap repairs, both of which improve the record -- name the row or
+                    # column in the quote, or declare `verbatim_prose` if it really is a span.
+                    _words = len([x for x in re.split(r'\s+', cq) if x])
+                    if _words >= 20 and not TRANSCRIPTION_STRUCTURE.search(cq):
+                        for span in [x.strip() for x in cq.split('...') if x.strip()]:
+                            if _norm(span) not in norm_text:
+                                E.append(
+                                    '%s: change_quote_kind=table_transcription, but this quote is '
+                                    '%d words of continuous prose with no row, entry, column or '
+                                    'table in it -- and it is not in the paper: %r. A reading of a '
+                                    'table names its cells ("row 6a: R = H | row 10a: R = H, '
+                                    'N-(coumarin-3-carbonyl)"); a sentence copied from the paper '
+                                    'is change_quote_kind=verbatim_prose and must be there span by '
+                                    'span. Declaring a transcription does not suspend rule 5.%s'
+                                         % (w, _words, span[:60], _translit_hint(span)))
+                    _tscope = _table_scope(tr, tbl_rows, _norm)
+                    for key in ('row_before', 'row_after'):
+                        rid = str(p.get(key) or '').strip()
+                        if not rid:
+                            continue
+                        if _tscope is not None and any(_norm(y) in _tscope
+                                                       for y in _stems_of(rid)):
+                            continue
+                        if any(_norm(y) in norm_text or _norm(y) in _hay_tables
+                               for y in _stems_of(rid)):
+                            if _tscope is not None:
+                                W.append(
+                                    '%s: %s=%r is not in the reconstructed table (table_ref %r) '
+                                    'but is in the paper; the table is probably truncated. Verify '
+                                    'against the printed table before training use (rule 4b).'
+                                         % (w, key, rid, tr[:30] or 'table'))
+                            continue
+                        # WARNING, deliberately, and measured: a row identifier is a FREE-TEXT
+                        # description of a row ("entry 4 (R = H)"), and a reconstruction whose row
+                        # stubs are the compound labels contains no such string even when the
+                        # record is perfect -- the checker's own fixture is exactly that shape. An
+                        # error here would be the fifth hard-error-on-a-correct-record of the day.
+                        # The invented transcription is caught by the prose test above and by the
+                        # value placement below, both of which are decidable.
+                        W.append('%s: VERIFY -- %s=%r appears nowhere in the paper, so this '
+                                 'transcription cannot be placed in the table it cites. Give the '
+                                 'row identifier AS THE TABLE PRINTS IT (its entry number or row '
+                                 'stub); if the reconstruction dropped the column that carries it, '
+                                 'say so in the note (rule 4b).' % (w, key, rid))
+                    _vals = [str(p.get(k) or '').strip()
+                             for k in ('reported_before', 'reported_after')]
+                    _vals += [str(o.get(k) or '').strip() for o in outs
+                              for k in ('value_before', 'value_after')]
+                    for v in [x for x in _vals if x]:
+                        toks = re.findall(r'\d+(?:\.\d+)?', v)
+                        if not toks:
+                            continue
+                        # The haystack is the cited table, the whole paper AND every reconstructed
+                        # table: a packet can carry a table the extractor read whose cells never
+                        # reached paper_text (image-only tables are rebuilt into `tables`, and
+                        # `tables_original` keeps activity columns the repaired objects dropped).
+                        # Erroring on a value that is sitting in one of them would punish a correct
+                        # record for where the builder happened to put the cell. What is left is
+                        # the number that is in NO rendering of the paper at all, which is the
+                        # invented measurement and nothing else.
+                        if any(t in _hay_tables or _norm(t) in norm_text for t in toks):
+                            continue
+                        E.append('%s: the transcribed value %r appears nowhere in the paper, so it '
+                                 'cannot be placed in %s. Give the measurement AS THE TABLE PRINTS '
+                                 'IT -- do not convert, round or reconstruct it (rule 4b / 5).'
+                                 % (w, v[:30], tr[:30] or 'the table it cites'))
+                    # And the richer placement, from the module that already owns this rule:
+                    # `identity_policy.check_values_before_provenance` puts value_before in the
+                    # parent's OWN row at the column where value_after sits exactly. A `mismatch`
+                    # is a determinate contradiction, not a truncation artifact -- but it is still
+                    # a warning, because a repeated value elsewhere in the product's row can pick
+                    # the wrong column, and the audit treats a mismatch as a finding to read, not
+                    # as a verdict. Optional import: the external candidate bundle ships the
+                    # checker and outcome_semantics only (see the report to the lead).
+                    if IDP is not None and (task.get('tables') or task.get('tables_original')):
+                        _rend = IDP.packet_table_renderings(task)
+                        for oi, o in enumerate(outs):
+                            res = IDP.check_values_before_provenance(
+                                b_lab, a_lab, o.get('table_id') or tr,
+                                o.get('value_before'), o.get('value_after'), _rend)
+                            if res.get('verdict') == 'mismatch':
+                                W.append('%s outcome %d: VERIFY -- %r\'s own row in %s carries %r '
+                                         'at the column where %r sits exactly, not the %r you '
+                                         'report. Read the two cells again against the printed '
+                                         'table (rule 4b / 9c).'
+                                         % (w, oi, b_lab, o.get('table_id') or tr[:20],
+                                            res.get('parent_cell'), o.get('value_after'),
+                                            o.get('value_before')))
             if not cq:
                 E.append('%s: change_quote is empty (rule 2).' % w)
             elif norm_text and qk == 'verbatim_prose':
@@ -1009,24 +1362,7 @@ def main():
                 # reconstructed; fall back to the whole text only when it was not (image-only
                 # tables), and say so, so the gap is visible rather than silently forgiven.
                 ref = (p.get('table_ref') or '')
-                scope, scope_name = None, 'the referenced table'
-                if tbl_rows:
-                    # table_ref may name SEVERAL tables: a parent in Table 4 and its analogue in
-                    # Table 5 is one pair, and scoping to a single table made it unrecordable.
-                    # D27: parse only numbers that FOLLOW the word 'table'. The previous
-                    # findall grabbed compound and entry numbers too, so
-                    # "Table 6, rows for 85 and 93 (entry 9)" scoped to tables 6/85/93/9
-                    # and a label present in ANY of them passed -- silently permissive.
-                    keys = [k.lower() for k in re.findall(
-                        r'tables?\s*((?:[0-9ivx]+(?:\s*(?:,|and|&|-|to)\s*)?)+)', ref, re.I)]
-                    keys = [x.lower() for grp in keys
-                            for x in re.findall(r'[0-9ivx]+', grp, re.I)]
-                    if keys:
-                        hit = [t for t in tbl_rows
-                               if str(t.get('table', '')).lower() in keys
-                               or any(k in str(t.get('caption', '')).lower() for k in keys)]
-                        if hit:
-                            scope = _norm(' '.join(json.dumps(t.get('rows', '')) for t in hit))
+                scope, scope_name = _table_scope(ref, tbl_rows, _norm), 'the referenced table'
                 if scope is None:
                     scope, scope_name = norm_text, 'the paper (table not reconstructed)'
                     W.append('%s: table_ref %r could not be matched to a reconstructed table; '

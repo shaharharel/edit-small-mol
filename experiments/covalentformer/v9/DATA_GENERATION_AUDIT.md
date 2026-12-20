@@ -4746,3 +4746,339 @@ id or DOI, asserted on every build. The cohort file was read for its identifier 
 Bundle roll-up `5a975d62…`, rules edition `ec326993…` (not stale, source `cc427a0a…`), enum block
 `3232026c…`, checker `f2e8a742…`. Determinism test 3/3, guard test 8 plants all refused.
 **No external extraction is authorised and none was initiated; no fresh-holdout paper was opened.**
+
+**RESOLVED, same day — the verbatim-shipping question is closed, and the exemption is narrowed.**
+Ruling: ship `check_my_submission.py` and `outcome_semantics.py` **byte-for-byte**; do not build the
+derived-checker generator. We grade with those bytes, so a parse-tree identity would trade a property
+that matters for one that does not, and a second generator is a second thing that can drift. The
+check that decided it: **neither file contains the verdict-row shape** — zero lines pairing a record
+coordinate with a reader id, zero reader ids in the checker, and the two in `outcome_semantics.py`
+are aggregates (`a06: 15 records over 12 papers`, `a08 found the same instability at -15%`), not
+verdicts on named records. The line is **the verdict on a named record**, and these files are on the
+right side of it; a contractor learning a fault class has 15 instances learns nothing usable.
+
+The by-name exemption is therefore **narrowed to the internal-reference clause alone** — which is how
+`make_candidate_bundle.py` was already written (`kind` is consulted in exactly one place in
+`verify_dir`), but it was not pinned. It is now: `plant_verdict_in_tool` plants an adjudication line
+inside a copy of the shipped checker **at its own bundle path**, so it is checked as a verbatim tool,
+and asserts the build refuses. A mutation widening the exemption to the verdict-row clause makes that
+plant ship, and the test reports `THE PLANTED BYTES ARE IN THE OUTPUT` — so "safe because it was
+measured tonight" is now "safe because it cannot pass". The hook grew a `DEST=FILE` form for this;
+a bare plant is still left out of the expected set so the closed-set clause keeps being exercised.
+
+---
+
+## 2026-12-20 — Numerical layer: two silent-corruption defects closed, two majors resolved
+
+**Motivation.** An independent review of the v9.3.1 numerical-integrity layer
+(`data/v9_3_1_review/NUMERICAL_REVIEW.md`, 20/20 green, every figure recomputed on slice A) found
+that the two rules written to catch the dataset's most dangerous defect classes were both failing,
+and failing *silently in the dangerous direction*. Development is closing, so the brief was: fix
+exactly these, prove each, stop.
+
+**Slices, named.** **Slice A** = `data/v9_3_run/workspaces/*/out/*.json`, 120 submissions over 102
+papers, 5,822 outcomes — every figure below. **Slice B** = `data/v9_3_run_export/v9_2_source_records.jsonl`,
+100 papers / 5,081 outcomes. **None of the 25 fresh holdout papers was opened**; the cohort file was
+read for its identifier list only, to exclude them. No extraction, no dispatch, no agents, no GPU.
+
+### C1 — the one-sided inline unit: a hard error on the correct record, a silent pass on a 1000x inversion
+
+`mixed_units_not_normalised` required **both** value cells to carry an inline unit. With one
+annotated the guard never fired and the direction check then compared two numbers a thousand-fold
+apart, in both directions at once:
+
+| record | science | before | after |
+|---|---|---|---|
+| `'0.892 μM' → '864.1'`, `units='nM'`, `decrease` | 892 → 864 nM, **correct** | `direction_contradicts_values` **[ERROR]** | `mixed_units_not_normalised` only |
+| `'0.892' → '864.1 nM'`, `units='μM'`, `increase` | **a 1000x inversion** | **CLEAN** | `mixed_units_not_normalised` |
+
+**Method, and the one judgement call.** The review proposed converting through `_UNIT_CANON` (take
+the annotated cell's unit as authoritative for that cell and `units` for the other). The lead
+overrode that and the override is right: *which* cell `units` governs is not recoverable from the
+record, so the fix **refuses the comparison and says why** rather than picking a scale. Guessing
+here would be the same 1000x fault committed by the checker. `numeric_direction` returns reason
+`one_sided_inline_unit`; the units axis asks for `value_before_normalised` /
+`value_after_normalised`. Supply them and the correct record is **clean with both cells still
+verbatim**; supply them on the inversion and `normalised_values_contradict_direction` catches it —
+**there is no state in which the inversion passes.**
+
+Two secondary corrections were needed to stop the fix creating new faults, both measured:
+`units_field_unit` tests the inline unit against the **tokens** the `units` field names, so `'51%'`
+under `'% degradation'` agrees (an earlier draft compared canonical strings and made six
+doc_127471 rows look like a hazard); and `unit_mismatch` / `one_sided_inline_unit` now join
+`units_field_names_two_units` in the branch the module already labelled *"a direction here is a
+unit defect, not a sign defect"*, so the record takes one hard error naming the defect instead of a
+second aimed at `observed_direction_basis`, the one field that is not wrong.
+
+**Measured footprint.** 4 outcomes, 2 submissions, **one paper** (doc_64899, `'>1 mM' → '34.2'`
+under `units='μM'` — a real ~30-fold decrease the layer declined to read). **All four were already
+hard-erroring on `unit_suspect_without_correction`, so no submission newly bounces.** The
+false-pass half has no slice-A instance, which is the point: nothing would have detected one.
+
+### C2 — `author_qualitative` accepted either sign for the same quote
+
+`classify_hedge` returned only `'comparative'` and exposed no polarity, so on `endpoint='hERG IC50'`
+with `direction_quote='compound 7 was 10-fold less potent than 6'`, **all three of `increase`,
+`decrease` and `unchanged` passed clean** — the audit's largest adjudicated fault group (a06, 15
+records / 12 papers: a sign inferred from prose) walking through the path built to *preserve* those
+rows.
+
+The classification now exposes its polarity (`classify_hedge(..., with_polarity=True)`,
+`comparative_polarity`), resolved through an explicit, reviewable **endpoint-polarity table**
+(`endpoint_polarity`): IC50/EC50/Ki/Kd/MIC/CL lower-is-better, pIC50/pKi/solubility/t½/AUC/%F/Papp
+higher-is-better. **Endpoint polarity is not property polarity** — "10-fold less potent" on an IC50
+means the NUMBER goes UP — and the inversion runs in exactly one direction (a stated change in a
+*quality*, on a lower-is-better endpoint), so the contract's separation of `observed_direction`
+from `desired_direction` is untouched; an opposite observed/desired pair is still clean.
+
+**Hypothesis under test: does the polarity reading invert correct records?** Measured against the
+only ground truth available — the **24 outcome-level `quote` fields in slice A that classify
+comparative**, author verbatim sentences of exactly the shape `direction_quote` will carry: polarity
+**agrees with the extractor's recorded direction on all 12 where it resolves, declines on the other
+12, and contradicts none**. The declines are the equivalence statements ("retain antiischemic
+potency", "potency similar to the ethyl ester 6") recorded as `unchanged` — the rows that must not
+be flagged.
+
+**Three negative results found and fixed during that sweep**, each a hard error on a correct record
+that the first draft would have shipped:
+1. the clause regex **consumed** its match, so "a more significant loss in binding affinity" matched
+   `more … binding` first, swallowed the word `loss`, and returned a confident *opposite* reading.
+   Wrapping the clause in a lookahead makes the scan overlap; the two polarity words now disagree
+   and the sentence is correctly reported unreadable. **A conflict must never be resolved by
+   whichever clause the regex engine reaches first.**
+2. a **negated** comparative read as its opposite — "did not have better potency than…", "without
+   any loss of EP2 agonist activity", both real corpus sentences. Negation within three words now
+   **drops** the clause: "not better" does not mean "worse".
+3. whole words instead of stems lost "led to a reduction in … potency" entirely, the same suffix bug
+   `COMPARATIVE_STATEMENT` was already fixed for.
+
+**Footprint today: zero** (no `author_qualitative` rows exist in v9.3). Prospectively: every
+qualitative row of the 3,000-paper external run. **Severity: error, by argument not by oversight** —
+recorded in `ERRORS_BY_ARGUMENT`. It reports an *internal contradiction* between the record's own
+quote and its own direction field (the shape of `direction_contradicts_values`, with the quote
+standing in for the numbers); complying deletes nothing (flip the sign, or record `not_determined`
+and keep the quote); and it is the only check on a06. It fires **only** on a strict
+increase↔decrease opposition, with every clause agreeing and the endpoint polarity resolved, and it
+reads `direction_quote` **only** — never `note`, never `quote`, so review finding M6 (the
+annotator's own prose deciding a severity) is not reproduced here.
+
+### M4 — `check_outcome` crashed on a non-string field
+
+`endpoint`, `units`, `units_verbatim` and `direction_quote` reached regexes and `.strip()`
+unguarded. Slice A already carries **46 dict-valued `fold_change` fields**, so non-scalar outcome
+values are not hypothetical. A traceback is worse than a missed rule: the submission stops being
+checked at all and a paid external extractor gets no line to fix. Now
+`outcome_field_not_a_string` (error, structural), naming the field and the type, with the rest of
+the outcome still checked. `quote` and `note` are covered too — they reach GOAL_INTERPRETATION
+through `str()`, which does not crash but reads a dict's *repr* as prose. **0 firings on slice A**:
+a guard, not a new bounce.
+
+### M2 — the cohort exemption resolved by RE-LABELLING, not by wiring
+
+`V93_COHORT_EXEMPTION` was declared and **read by nothing**: `check_my_submission.py` mentions it
+in a comment and routes purely by severity, so **1,059 of slice A's 1,394 outcome-level hard errors
+(76.0%) were "exempt" by declaration and bounced anyway**, 524 of them on `x12/doc_13344`.
+
+**Decision: documentation only, stated as such.** It was *not* wired in, for three reasons: the
+checker cannot tell a v9.3 record from a v9.3.1 one, so routing would need a cohort flag the
+*submission* asserts — a switch for turning the 1000x rules off on 3,000 externally extracted
+papers; on a v9.3 record the one response that clears `unit_suspect_without_correction` is to
+**delete `unit_suspect`**, the sole record that a 1000x defect exists; and the 1,059 findings are
+*true* of those records, so suppressing them would mask the real faults among them. The dict now
+carries `enforced: False`, `documentation_only: True` and `effect_on_the_checker: NONE`, and
+CONTRACT.md states plainly that **the 120-submission v9.3 validation run does not pass the v9.3.1
+checker and is not expected to**; whether it is re-run or re-labelled stays a separate costed cohort
+decision. Its slice labels are corrected: `applies_to` named slice A while the counts were slice B's
+(556 / 379 / 10); slice A is **567 / 386 / 11** and both are now carried, each labelled.
+
+### Re-measurement
+
+| | before | after |
+|---|---|---|
+| slice-A outcome-level hard errors | 1,394 | **1,398** |
+| `mixed_units_not_normalised` | 9 | **13** |
+| `direction_basis_missing` (warning) | 1,117 | **1,110** |
+| `direction_contradicts_values` | 7 | 7 |
+| `qualitative_direction_contradicts_quote` | — | 0 |
+| `outcome_field_not_a_string` | — | 0 |
+| direction-axis errors clearable by **deleting content** (review C4) | 92 / 97 (95%) | **96 / 101 (95%)** |
+
+The +4 is doc_64899's now-visible 1000x hazard; the −7 is the unit-defect rows the direction axis no
+longer second-guesses. **The self-poisoning measure did not move** — deleting the values and
+blanking `note`/`quote` still clears 95% of the direction axis, and these fixes are not claimed to
+close it. Closing C4 requires an EMPTY cell to cost what a wrong one costs, i.e. the deferred
+severity decision on `direction_basis_missing`, which stands on its own evidence: on the rows it
+warns about, `measured_values` errors on **100%**, `author_qualitative` on **98.0%**, and only
+**2.0%** carry a promotable quote, so `not_determined` — deleting the direction — is the single
+error-free answer. **It stays a WARNING.**
+
+### Accepted limitations, recorded and NOT acted on
+
+* review **M3**: `fold_change` is still invisible to the whole axis (197 slice-A outcomes carry one,
+  `fold_change_direction` null on all 114 in the prescribed shape, no code mentions it);
+* review **M5**: `not_determined` still has no downstream counter, so the deferred severity decision
+  still cannot be measured — one counter in `score_all.py`'s outcome block, not this workstream's
+  file;
+* review **M1** (`endpoint_names_no_measured_quantity` ignoring the `units` field that names the
+  metric, 72 of 238 firings) and **M6** (the `note` channel deciding `goal_interpretation_as_direction`,
+  81% of its firings) are **open**; they were outside this brief;
+* minors **m1–m5**, including `direction_within_tolerance` sitting unraisable in `CODES`;
+* fix 2 does **not** flag `unchanged` against a quote stating a fold-change: `unchanged` is not the
+  strict opposite of a direction, and reading a magnitude out of prose is a second inference.
+
+### Proof and artifacts
+
+Each fix is proven **twice** — on the real failing record, and by **injected mutation**: the fix's
+own mechanism is neutered inside the test and the pre-fix behaviour must return. Neutering
+`one_sided_inline_unit` brings back both the false error and the silent pass; neutering
+`endpoint_polarity` to a constant makes **11 of the 24 real author quotes read backwards**;
+emptying `_TEXT_FIELDS` restores the traceback. Changed:
+`experiments/covalentformer/v9_3_1/outcome_semantics.py`,
+`experiments/covalentformer/v9_3_1/CONTRACT.md` (9c-bis extended, 9c-quater's polarity clause,
+new 9c-nonies, the scope note rewritten, four Appendix B2 rows),
+`tests/test_v9_3_1_outcomes.py` (section 8: 19 new tests, 83/83 green) and
+`tests/test_v9_3_1_numerical_review.py` (the four defect tests **inverted** and the moved footprints
+re-measured, per that suite's own rule that a defect test which quietly starts passing the other way
+is a lie; 20/20 green). `experiments/covalentformer/v9_3/` is byte-identical.
+
+---
+
+## 2026-12-20 (same day, round 2) — Numerical layer: the value-notation class closed as one table
+
+**Motivation.** An adversarial tester found C1-A…C1-F, all in `outcome_semantics.py`, all one
+failure mode — **a number the parser misreads produces a hard error on the correct record and a clean
+pass on its reversal.** The lead stacked them on one workstream rather than opening a second front,
+on the ground that three passes over `parse_value` means three chances to re-break each other, and
+asked for **one enumerated table of every spelling we know about** as the artifact.
+
+**Slice A** throughout (`data/v9_3_run/workspaces/*/out/*.json`, 5,822 outcomes / 102 papers). The
+25 fresh holdout papers were not opened; the cohort file was read for its id list only, and every
+loader asserts no holdout id appears. No extraction, no dispatch, no agents, no GPU.
+
+### C1-B (Critical) and C1-A (Major) are ONE defect: ASCII-only number glyphs
+
+`1.2 × 10−6` — **the spelling this module's own docstring quotes as a real corpus unit**
+(`'× 10−6 cm s−¹'`) — parsed as the **mantissa** `1.2`, so Caco-2 Papp falling 1.2e-6 → 3.4e-7 read
+as a *rise*: the correct `decrease` hard-errored and `increase` passed clean. The same root made
+`−0.5` (U+2212) parse as *nothing*, so logP, logD, ΔTm, ΔG and ΔΔG — every legitimately negative
+endpoint — raised `measured_basis_without_numbers` on a measurement that is present, whose two
+cheapest responses both delete it. The 2026-12-19 fix for `4.1e-4` (doc_9720) had covered the `e-`
+spelling only, so the typographic form was never reached.
+
+**Fix: `_VALUE_GLYPHS` / `_fold_value_glyphs`** — U+2212, U+207B and the superscript digits, folded
+in `parse_value`'s own copy. `Measurement.raw` keeps the packet's characters (rule 5).
+**Field-typed, as wsB's ligature fold is:** value cells only, never `units`, because `_UNIT_SHAPED`
+deliberately accepts `× 10−6 cm s−¹` as a real compound unit and a full NFKC fold would rewrite the
+superscripts it depends on. The map touches no letter, slash, middot or micro sign.
+
+### C1-C (Major) — the `5/5` fix was anchored to the bare form
+
+`_COUNT_FRACTION` required a cell that is *entirely* `n/m`, so `5/5 (100%)`, `5/5 mice` and `5 of 5`
+— the same result transcribed as a table prints it — fell back to the scalar reading, 5 against 4,
+a 1.25× change, and a correct `unchanged` took `unchanged_outside_tolerance`. **The 2026-12-19
+defect surviving one parenthesis**, with misreporting the value as the only visible workaround.
+
+Widened in **three closed ways, never by relaxing the anchors** (the anchors are what keep
+`260 (2/6)` = 260 and `140.0 (98.9-198)` = 140.0): the written form `n of m` / `n out of m`; one
+trailing parenthetical percentage that must **agree** with n/m — `5/5 (80%)` states two readings and
+is **refused** rather than guessed, on the `9/4` precedent; and one trailing noun from a **closed
+list** of what gets counted, because `1/2 mL` is a volume, not one of two millilitres, and an open
+`\w+` reads it as 0.5.
+
+### C1-D (Major) — the fix did not reach its own motivating record
+
+`tolerance_na` kept `6(1)`'s point value and suspended the tolerance — and `numeric_direction` then
+returned reason `sign_only`, which is not `outside_tolerance`, so a recorded `unchanged` fell *past*
+the `unchanged_outside_tolerance` branch into `direction_contradicts_values`. **Only the error's name
+had changed**, on doc_17246's MIC `4.9(4) → 6(1)`, the record the suspension was written to spare.
+Two parts: `unchanged` on reason `sign_only` is no longer a finding (we cannot know whether the move
+sits inside a dispersion we cannot read), and `_DISPERSION_IN_PARENS` gained one optional trailing
+parenthetical so doc_17246's own printed form `3.5(2.7) (N=28)` reaches its own rule. **A reversed
+sign still hard-errors** — cures falling 5/5 → 1/5 recorded as an `increase` remains a fault, which
+is exactly what the suspension's own comment promised.
+**Verified end to end on the paper, not on a fixture: all 91 of doc_17246's outcomes carry an
+adjacent-parenthetical cell, and 0 now raise a direction-axis hard error.** *The lesson is the test:
+verify a fix end to end, not just the rule you changed.*
+
+### C1-E (Major) — a measured fold change could not declare itself
+
+Tables printing **only** a relative-potency column got `measured_basis_without_numbers` on
+`measured_values`, and the one escape that cleared it was `author_qualitative` + a quote — which
+files a number the paper **printed** in the same class as a sentence somebody **wrote about it**.
+That corrupts the provenance of the evidence, not merely the severity.
+
+**`fold_change` is now a third `observed_direction_basis`**, requiring the `fold_change` field
+(`fold_change_basis_without_fold_change`), and refused when the absolute values are present and
+decide the direction. **`measured_values` deliberately still errors on such a row**: it means *the
+absolute values in this record decide the sign*, which `qualitative_basis_with_numbers`, the exporter
+and the scorer all read, and widening it would destroy the distinction this fix exists to protect.
+This is why the tester's own `test_C1_E_fold_change_only_row_may_declare_measured_values` stays
+xfail: the remedy is a new basis, not a wider one. **197 slice-A outcomes carry a fold change, 163
+of them sit on rows warned by `direction_basis_missing`, and 0 remain unresolved once they declare
+it** — the only change in either round that *adds* information rather than flagging.
+
+### Blast radius: measured, not argued
+
+**Every one of the 5,822 slice-A outcomes has a byte-identical finding set before and after round 2,
+and the hard-error total is 1,398 either way.** All five are prospective guards: these spellings are
+rare in v9.3 and happened not to collide with a recorded direction. Six value cells on two papers
+carry U+2212 or a superscript; 27 cells parse as counts and 118 carry a suspended tolerance, both
+unchanged.
+
+**One silent semantic change, reported rather than buried.** doc_126779 writes its MIC ranges with
+U+2212 as the **range dash** (`'7.94−30.5'`). Folding the glyph makes `_BARE_RANGE` match, so two
+cells now read as `unchanged` (overlapping intervals) where they previously read as a point
+comparison. No finding moves — `nd == 'unchanged'` on overlapping intervals is deliberately not one
+— and this is the existing hyphen-range policy applied uniformly, not a new policy. It does mean a
+reversed sign on those two rows is no longer refutable, identically to every hyphen-written range in
+the corpus.
+
+### Found while verifying, and deliberately NOT fixed
+
+* **C1-F, thousands separator** (`'1,250'` → 1.0). The tester graded it Minor and the lead did not
+  route it here. A comma is ambiguous between a thousands separator, a European decimal point and a
+  list — `1,25` is 1.25 in half of Europe — so deciding it is a **contract** question, not a parser
+  tweak. Named in the table and in 9c-decies, which tells the extractor to write `1250`.
+* **A `±` cell with a trailing exponent** (`'5.82 ± 0.26 × 10−6'` → 5.82), found in the corpus at
+  `doc_128818/e0/p1/o1` while proving C1-B, because `_PM` matches before the exponent. **Left on
+  purpose, and the reason matters:** its partner cell is `'6.03 ± 0.48'`, both are mantissas under a
+  header carrying the 10⁻⁶, so **the record is correct as stored and comparing 5.82 with 6.03 is the
+  right comparison**. Multiplying the annotated cell alone would hard-error a correct record — this
+  is C1's one-sided problem with a scale *factor* instead of a unit, and it needs C1's
+  refuse-don't-guess treatment, not a parse tweak. Recorded, open.
+* **Review M1** is still open and now has a second instance: `ΔG binding (kcal/mol)` raises
+  `endpoint_names_no_measured_quantity` because `MEASURED_QUANTITY` has no `kcal`.
+* **Review M3's other half**: `fold_change_direction` is still null on all 114 rows in the
+  prescribed shape and is **not** checked against `observed_direction` through the endpoint's
+  polarity; `fold_change_reference` is not required.
+* A **stale duplicate** of `_NOT_A_NUMBER` and `_COUNT_FRACTION` was deleted (two identical copies
+  sat 20 lines apart, so an edit to the first would silently have changed nothing — the exact drift
+  hazard this module keeps warning about). `_CONCISE_UNCERTAINTY` is kept, now labelled dead.
+
+### Proof and artifacts
+
+**The table is the artifact.** `tests/test_v9_3_1_outcomes.py` section 9 enumerates **42 spellings**
+with their expected point, count, tolerance-suspension and refusal, plus **3 named as not handled**,
+and asserts separately that for every spelling where the numbers decide a direction **the correct
+record is clean and its reversal hard-errors** — the single assertion that would have caught C1-A,
+C1-B and C1-F on the day each was written. Injected mutations: emptying `_VALUE_GLYPHS` restores the
+mantissa reading, the false error, the silent pass *and* C1-A together (the evidence that they are
+one defect); re-anchoring `_COUNT_FRACTION` restores `unchanged_outside_tolerance`. Changed:
+`outcome_semantics.py`, `CONTRACT.md` (new 9c-decies and 9c-undecies, the basis enum, four
+Appendix B2 rows), `tests/test_v9_3_1_outcomes.py` (96/96), and the inverted defect tests in
+`tests/test_v9_3_1_numerical_review.py` (20/20) and `tests/test_v9_3_1_adversarial.py`.
+`experiments/covalentformer/v9_3/` is byte-identical.
+
+**Enum-block hash event (2026-12-20).** Adding `fold_change` changed CONTRACT.md's machine-readable
+vocabulary block for the first time in seven source revisions:
+`3232026cf7dfd340…` → **`62f9723f65ec7b79…`** (`sha256` of the `<!-- ENUMS:BEGIN -->` fence,
+`n_fields` 19 unchanged, `observed_direction_basis` 2 → 3 values). This is the event the hash exists
+to make visible, so it is recorded rather than absorbed. `external/CONTRACT.candidate.md` is already
+regenerated and its block is byte-identical to the source's. **Two recorded digests are now stale and
+need regeneration by the workstream that owns them** (`external/internal/make_version_manifest.py`;
+not this workstream): `data/v9_3_1_external/VERSION_MANIFEST.json → artifacts.rules_enum_block`
+(`sha256` 3232026cf7dfd340…, and `fields.observed_direction_basis` still lists two values) and
+`data/v9_3_1_external/CANDIDATE_EDITION.provenance.json → enum_block_sha256` (fe6685c98b…, which was
+already one revision behind before this change). **Nothing in the test suite compares either digest
+against the live block**, which is why the suite stayed green and the drift had to be caught by
+reading — a gap worth closing before freeze.

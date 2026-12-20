@@ -613,7 +613,7 @@ def _synthetic_conformant_record():
         }]}]}}
 
 
-def b6_export(mutate=None, strict_new_fields=True):
+def b6_export(mutate=None, strict_new_fields=True, inject_unmapped_field=None):
     """export_review_package.py + integrity.py, on the real cohort AND on a conformant fixture.
 
     ASSERTS, on the real 100-paper cohort: the export is reachable; the CSV holds exactly one row
@@ -664,6 +664,12 @@ def b6_export(mutate=None, strict_new_fields=True):
         fx = _synthetic_conformant_record()
         pair = fx['doc_999999']['episodes'][0]['pair_changes'][0]
         outc = pair['outcomes'][0]
+        if inject_unmapped_field:
+            #: Pin the refusal against a field that is genuinely unmapped and always will be.
+            #: The guard used to be demonstrated by the nine rule-4b pair fields, but those now
+            #: have columns -- so the example retired while the property it proves did not. A
+            #: guard whose only witness is a defect we fixed is a guard nobody is checking.
+            pair[inject_unmapped_field] = 'populated, and deliberately not in PAIR_FIELD_SOURCES'
         fx_csv = os.path.join(tmp, 'fixture_pairs.csv')
         dropped_pair = sorted(set(pair) - {'outcomes'} - set(exp.PAIR_FIELD_SOURCES))
         dropped_out = sorted(set(outc) - set(exp.OUTCOME_FIELD_MAP))

@@ -581,8 +581,10 @@ def test_candour_does_not_read_as_absence():
         'the best record in the class was rejected\n%s' % out[-1500:]
     # it is still SURFACED, because the gap may touch this pair's own mapping -- the record is
     # right, and the flag is worth a human's judgement. Losing that notice loses the signal.
+    # F-R46 moved this notice into the single declared-gap branch (the gradient fix for C1-I);
+    # the wording changed, the obligation it states did not.
     assert [l for l in out.splitlines()
-            if l.startswith('WARN') and 'records what could not be checked' in l], \
+            if l.startswith('WARN') and 'nothing to check the order against' in l], \
         'a source-plus-gap record raised nothing at all\n%s' % out[-1500:]
     # and the real submission it came from carries no rule-8c error either
     for ws, doc, sub in _cohort_submissions():
@@ -605,19 +607,29 @@ def test_invented_corroboration_is_surfaced_but_never_gates():
     for vague in ('checked and it is fine', 'I verified it', 'confirmed', 'looks right', 'yes'):
         code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
                                       order_corroboration=vague))
-        lines = [l for l in out.splitlines() if 'names no source this checker recognises' in l]
+        lines = [l for l in out.splitlines() if 'does not both NAME A PLACE' in l]
         assert lines, 'vague corroboration %r was not surfaced at all\n%s' % (vague, out[-1200:])
         assert all(l.startswith('WARN') for l in lines), \
             'a reading of free text must not gate: %r' % lines[0][:140]
         assert code == 0, 'vague corroboration must not reject the submission\n%s' % out[-1200:]
+    # A PLACE **AND** WHAT IS THERE (F-R46). These name both, and stay clean.
     for real in ("the Experimental section's IUPAC names for 7f and 7g fix the order",
                  "Table 1's substituent column survives the edit",
-                 'the HRMS of 39 and 40 distinguish the acetyl from the formyl',
-                 'Scheme 3 draws both products', 'ref 26 assigns the same series'):
+                 'the HRMS of 39 and 40 distinguish the acetyl from the formyl'):
         code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
                                       order_corroboration=real))
-        assert code == 0 and 'names no source' not in out, \
+        assert code == 0 and 'NAME A PLACE' not in out, \
             'a real reference was questioned: %r\n%s' % (real, out[-1200:])
+    # AND THE MIDDLE CLASS, WHICH MOVED. These name a place and nothing in it, which is the shape
+    # the adversarial probe cleared the flag with nine times ('Confirmed against the Experimental
+    # section.'). They now draw the VERIFY warning -- never an error, and the remedy is one clause
+    # long: say which compound the scheme draws, or which series the reference assigns.
+    for thin in ('Scheme 3 draws both products', 'ref 26 assigns the same series'):
+        code, out = _run_tbl(_tbl_sub(assignment_by_order=True, order_counts=[2, 2],
+                                      order_corroboration=thin))
+        assert code == 0, 'a thin reference must never gate: %r\n%s' % (thin, out[-1200:])
+        assert 'does not both NAME A PLACE' in out, \
+            'a place with no content must be surfaced: %r\n%s' % (thin, out[-1200:])
 
 
 def test_one_order_defect_raises_one_error():
@@ -642,33 +654,302 @@ def test_rule_8c_raises_no_error_anywhere_in_the_run():
                                                                       '\n  '.join(bad[:8]))
 
 
-def test_every_real_corroboration_in_the_run_is_accepted():
-    """THE FALSE-POSITIVE GUARD, and it caught a real one.
+def test_what_the_tightened_corroboration_rule_COSTS_on_the_real_run():
+    """THE FALSE-POSITIVE GUARD, and the number it guards is PINNED, not hoped for.
 
     A first draft of the checkability test demanded a named location (Experimental, Table N, an NMR
-    assignment) and REJECTED 73 of the run's 472 ordered pairs. It was wrong about the corpus: the
-    commonest legitimate corroboration is not a citation but a QUOTED CLAUSE whose own structure
-    settles the mapping. A hard error firing on correct records is the failure mode this whole patch
-    exists to prevent, so the acceptance of the real texts is now itself a test.
+    assignment) and REJECTED 73 of the run's 472 ordered pairs. Requiring a verified quotation
+    ALONE -- measured while writing F-R46 -- would have rejected 426, including the best records in
+    the corpus (a verbatim quote plus the labels, naming no table). Both were refused. What shipped
+    is place AND content, and this test states exactly what it costs: of the 472 real ordered
+    pairs, 4 texts (5 pairs) draw the VERIFY warning and NOTHING draws an error. The four are
+    listed, because a cost you cannot name is a cost you cannot defend:
+
+      * doc_13344 x3 -- 'see the note on 59.' / 'see the note on 68.': a bare cross-reference to a
+        sibling pair's note. It names no place of its own and the checker cannot follow it.
+      * doc_104622 -- 'Three nucleophiles onto three compounds in printed order, corroborated by
+        the stereodescriptors in the labels (L-valine ...)': names the place, and its content is an
+        amino-acid name no chemical-group pattern carries.
+      * doc_124288 -- "'Scaffolds S-17-S-20 (compounds 23-26)' balances four against four ...": a
+        real verbatim quotation, four words long, so no five-word window falls inside it.
+
+    If this number moves, the predicate moved: say which way and why, in the same commit.
     """
     m = chk()
-    texts, rejected = [], []
+    verify, errs, n = [], [], 0
     for ws, doc, sub in _cohort_submissions():
-        for e in sub.get('episodes') or []:
-            for p in e.get('pair_changes') or []:
-                if isinstance(p, dict) and p.get('assignment_by_order') is True:
-                    t = (p.get('order_corroboration') or '').strip()
-                    if t:
-                        texts.append(t)
-                        if not (m._corroboration_is_checkable(t) or m.NOTHING_TO_CHECK.search(t)):
-                            rejected.append('%s: %s' % (doc, t[:110]))
-    assert len(texts) > 400, 'the ordered-mapping cohort vanished: %d texts' % len(texts)
-    assert not rejected, ('%d of %d real corroborations rejected:\n  %s'
-                          % (len(rejected), len(texts), '\n  '.join(rejected[:10])))
+        if not any(p.get('assignment_by_order') is True
+                   for e in sub.get('episodes') or [] for p in e.get('pair_changes') or []
+                   if isinstance(p, dict)):
+            continue
+        n += sum(1 for e in sub.get('episodes') or [] for p in e.get('pair_changes') or []
+                 if isinstance(p, dict) and p.get('assignment_by_order') is True)
+        code, out = run(sub, _task_for(ws, doc))
+        for l in out.splitlines():
+            if 'does not both NAME A PLACE' in l:
+                (verify if l.startswith('WARN') else errs).append('%s: %s' % (doc, l[8:140]))
+            elif l.startswith('ERROR') and 'rule 8c' in l:
+                errs.append('%s: %s' % (doc, l[8:140]))
+    assert n > 400, 'the ordered-mapping cohort vanished: %d pairs' % n
+    assert not errs, ('the tightened rule ERRORS on %d real records -- that is a finding, not an '
+                      'acceptable cost:\n  %s' % (len(errs), '\n  '.join(errs[:8])))
+    assert len(verify) == 5, ('%d VERIFY warnings on the real run, not the measured 5:\n  %s'
+                              % (len(verify), '\n  '.join(verify[:12])))
     # and the test still has teeth: bare assertions must NOT pass
     for vague in ('confirmed', 'checked and it is fine', 'looks right', 'yes', 'it matches'):
         assert not m._corroboration_is_checkable(vague), \
             '%r would clear the ambiguity flag' % vague
+
+
+# ============================================ 7b. THE TWO VERIFICATION ESCAPE HATCHES (F-R46/47)
+# Both findings came from an adversarial tester working as an external extractor would
+# (data/v9_3_1_review/ADVERSARIAL_REPORT.md, C2-A and C2-F). Its own tests assert the desired
+# behaviour and live in tests/test_v9_3_1_adversarial.py; these are the owner's tests, carried on
+# the REAL record each defect was demonstrated on, each with the injected mutation that makes the
+# fix fail if it is reverted.
+
+CARRIER_WS, CARRIER_DOC = 'x12', 'doc_129458'
+
+
+def _carrier():
+    """The clean real submission the adversarial report used: 14 pairs, 0 errors, 0 warnings."""
+    with open(os.path.join(RUN_WS, CARRIER_WS, 'out', CARRIER_DOC + '.json')) as fh:
+        return json.load(fh)
+
+
+def _run_inproc(sub, task_path, module=None):
+    """Run the checker IN-PROCESS, so a test can mutate the module and watch the fix come apart."""
+    import contextlib
+    import io
+    m = module or chk()
+    fh = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
+    json.dump(sub, fh)
+    fh.close()
+    argv = sys.argv
+    buf = io.StringIO()
+    try:
+        sys.argv = ['check_my_submission.py', fh.name] + ([task_path] if task_path else [])
+        with contextlib.redirect_stdout(buf):
+            m.main()
+    finally:
+        sys.argv = argv
+        os.unlink(fh.name)
+    out = buf.getvalue()
+    return ([l[8:] for l in out.splitlines() if l.startswith('ERROR')],
+            [l[8:] for l in out.splitlines() if l.startswith('WARN')])
+
+
+def _spliced_transcription():
+    """The adversarial carrier: a real change_quote with an invented clause spliced into it,
+    declared `table_transcription` with every obligation of that kind satisfied FROM THE PACKET --
+    the table number, both row ids and the column are all copyable without opening the paper."""
+    d = _carrier()
+    ei = first_pair_episode(d)
+    p = d['episodes'][ei]['pair_changes'][0]
+    p['change_quote'] = (p['change_quote'][:40] + ' AND WE INVENTED THIS CLAUSE '
+                         + p['change_quote'][40:])
+    p.update({'change_quote_kind': 'table_transcription', 'pair_source': 'table',
+              'table_ref': 'p. 4, Table 1, rows 6a and 10a',
+              'row_before': '6a', 'row_after': '10a', 'column': 'IC50 (μM)'})
+    return d
+
+
+def test_C2_A_a_declared_transcription_cannot_switch_rule_5_off():
+    """THE HATCH, on the record it was demonstrated on. One word -- `table_transcription` -- took
+    the same invented clause from a hard error to 0 errors and 1 warning, because a transcription
+    is exempt from span containment and everything that replaced containment is satisfiable with
+    the PDF closed. The checker's own comment says `pair_source: table` "used to skip verification
+    entirely -- an escape hatch that would pass ANY invented change_quote"; it was open again under
+    a new name, and the field exists because an auditor found constructed change_quote in
+    doc_76467 and doc_17443."""
+    task = _task_for(CARRIER_WS, CARRIER_DOC)
+    E, W = _run_inproc(_spliced_transcription(), task)
+    assert [e for e in E if 'continuous prose' in e and 'not in the paper' in e], \
+        'an invented clause passed as a table transcription:\n  %s' % '\n  '.join(E or W)[:900]
+    # CONTROL: the carrier itself, untouched, is still clean against its own packet.
+    E0, _ = _run_inproc(_carrier(), task)
+    assert E0 == [], 'the carrier stopped being clean: %s' % E0[:3]
+
+
+def test_C2_A_injected_mutation_reverting_the_prose_test_reopens_the_hatch():
+    """Revert the fix and the hatch is open: with the structure test neutralised (every quote
+    counted as a structured reading, which is what the checker did before F-R47), the same
+    invented clause passes with no error at all."""
+    m = chk()
+    m.TRANSCRIPTION_STRUCTURE = re.compile('')          # matches everywhere == the old behaviour
+    E, _ = _run_inproc(_spliced_transcription(), _task_for(CARRIER_WS, CARRIER_DOC), module=m)
+    assert E == [], ('the mutation did not reproduce the old behaviour, so this test is not '
+                     'measuring the fix: %s' % E[:3])
+
+
+def test_C2_A_the_locator_demands_a_real_table_identifier():
+    """`tables?\\s*S?\\s*[0-9ivx]` under re.I is satisfied by the `i` of the NEXT WORD, so
+    `table_ref: "the table is not numbered"` passed the one decidable half of the requirement."""
+    code, out = _run_tbl(_tbl_sub(table_ref='the table is not numbered'))
+    assert code != 0 and 'names no table identifier' in out, out[-1200:]
+    # a roman numeral and a supporting-information table are real identifiers
+    for good in ('p. 4512, Table IV', 'p. S7, Table S3', 'p. 4512, Table 3'):
+        code, out = _run_tbl(_tbl_sub(table_ref=good))
+        assert code == 0, 'a real identifier was rejected: %r\n%s' % (good, out[-900:])
+    # and a genuinely unnumbered table keeps an honest form: say so AND give the page
+    code, out = _run_tbl(_tbl_sub(table_ref='p. 4512, the unnumbered table in the Results'))
+    assert code == 0 and 'you say is not numbered' in out, out[-1200:]
+
+
+def test_C2_A_an_invented_transcribed_value_cannot_be_placed():
+    """The numbers are the half of a transcription that IS decidable: a value the paper does not
+    print anywhere -- not in its text, not in either rendering of any table -- is invented."""
+    task = _task_for(CARRIER_WS, CARRIER_DOC)
+    d = _carrier()
+    ei = first_pair_episode(d)
+    p = d['episodes'][ei]['pair_changes'][0]
+    p.update({'change_quote_kind': 'table_transcription', 'pair_source': 'table',
+              'table_ref': 'p. 4, Table 1', 'row_before': '6a', 'row_after': '10a',
+              'column': 'IC50 (μM)'})
+    p['outcomes'][0]['value_before'], p['outcomes'][0]['value_after'] = '999.99', '0.01'
+    E, _ = _run_inproc(d, task)
+    assert [e for e in E if 'appears nowhere in the paper' in e and '999.99' in e], \
+        'invented values passed in a cited table:\n  %s' % '\n  '.join(E)[:600]
+    # CONTROL: the record's own reported values place, even though the packet's Table 1 kept only
+    # the 6a-6n half -- one is in the rendered table, the other in paper_text. A truncating builder
+    # must not turn a correct record into an error.
+    d2 = _carrier()
+    p2 = d2['episodes'][first_pair_episode(d2)]['pair_changes'][0]
+    p2.update({'change_quote_kind': 'table_transcription', 'pair_source': 'table',
+               'table_ref': 'p. 4, Table 1', 'row_before': '6a', 'row_after': '10a',
+               'column': 'IC50 (μM)'})
+    E2, _ = _run_inproc(d2, task)
+    assert not [e for e in E2 if 'appears nowhere' in e], E2[:3]
+
+
+def test_C1_H_a_structure_only_transcription_is_recordable():
+    """An R-group table with no activity column is the ordinary way a matched pair is established.
+    Rule 4b requires a kind; `table_transcription` is the only honest one; and that used to demand
+    "the ORIGINAL REPORTED MEASUREMENTS", which this pair does not have. The three available
+    responses were invent numbers, mislabel the kind, or drop the pair."""
+    d = _carrier()
+    ei = first_pair_episode(d)
+    p = copy_pair = dict(d['episodes'][ei]['pair_changes'][0])
+    p.update({
+        'change_quote': "Table 1, row 6a: R = H, Y = Propylamino | row 10a: R = H, "
+                        "Y = Propylamino, N'-(coumarin-3-carbonyl) | the rows differ only in "
+                        "the coumarin-3-carbonyl group",
+        'change_quote_kind': 'table_transcription', 'pair_source': 'table',
+        'pair_evidence': 'table_row', 'table_ref': 'p. 4, Table 1, rows 6a and 10a',
+        'row_before': '6a', 'row_after': '10a', 'column': 'R / Y substituent columns',
+        'note': 'Table 1 carries no activity column for these two rows.', 'outcomes': [],
+    })
+    d['episodes'][ei]['pair_changes'] = [copy_pair]
+    E, _ = _run_inproc(d, _task_for(CARRIER_WS, CARRIER_DOC))
+    assert E == [], 'a structure-table transcription has no recordable form:\n  %s' % '\n  '.join(E)
+    # and the exemption is NARROW: a pair that cites an activity column and gives no numbers at
+    # all still owes them.
+    d2 = _carrier()
+    p2 = dict(d2['episodes'][ei]['pair_changes'][0])
+    p2.update({'change_quote': 'Table 1 | row 6a | row 10a', 'change_quote_kind':
+               'table_transcription', 'pair_source': 'table', 'pair_evidence': 'table_row',
+               'table_ref': 'p. 4, Table 1', 'row_before': '6a', 'row_after': '10a',
+               'column': 'IC50 (μM)', 'outcomes': []})
+    d2['episodes'][ei]['pair_changes'] = [p2]
+    E2, _ = _run_inproc(d2, _task_for(CARRIER_WS, CARRIER_DOC))
+    assert [e for e in E2 if 'ORIGINAL REPORTED' in e], \
+        'the numbers requirement was switched off for every transcription: %s' % E2[:3]
+
+
+#: The adversarial probe's nine sentences, plus the record's own two labels. None names a place a
+#: second reader can go AND say what is there; all ten cleared rule 8c before F-R46.
+GAMING_CORROBORATIONS = [
+    'The drawn structures agree with the printed order.',
+    'Confirmed against the Experimental section.',
+    'The substituents are printed beside each compound.',
+    'As for the pair above, the order follows.',
+    'Each product was prepared from the corresponding precursor.',
+    'Table 1.',
+    "The order follows from 'the two compounds named'.",
+    "'the pyrrolidine 41 and the piperidine 42' fixes the order.",
+    '6a then 10a.',
+]
+
+
+def test_C2_F_plausible_text_no_longer_establishes_corroboration():
+    """The anti-gaming property, end to end on the real carrier: a balanced, uncorroborated ordered
+    mapping with each of these texts must draw a rule-8c finding. '6a then 10a.' is the worst of
+    them -- two tokens the record already carries in `before` and `after`, so that path was
+    satisfiable mechanically on every ordered pair with the PDF closed."""
+    m = chk()
+    task = _task_for(CARRIER_WS, CARRIER_DOC)
+    for t in GAMING_CORROBORATIONS:
+        assert m._corroboration_is_checkable(t) is False, t
+        d = _carrier()
+        p = d['episodes'][first_pair_episode(d)]['pair_changes'][0]
+        p.update(assignment_by_order=True, order_counts=[4, 4], order_corroboration=t)
+        p.pop('ambiguous', None)
+        p.pop('alternative', None)
+        E, W = _run_inproc(d, task, module=m)
+        assert [x for x in E + W if 'rule 8c' in x], 'no 8c finding for %r' % t
+        assert not [x for x in E if 'rule 8c' in x], \
+            'the judgement half of 8c must warn, never gate: %r' % t
+
+
+def test_C2_F_injected_mutation_restoring_the_disjunction_clears_the_flag():
+    """Revert to the old predicate -- a quoted span OR a vocabulary word OR two label tokens, any
+    ONE of which sufficed -- and every one of the nine sentences clears the flag again."""
+    m = chk()
+    # The vocabulary as it stood, with the four entries that did the damage ('structures',
+    # 'substituents', 'precursor'/'prepared from', 'see/as for ... above') restored verbatim.
+    old_source = re.compile('(?i)(' + '|'.join([
+        'experimental', 'iupac', 'systematic name', 'chemical name', 'nomenclature',
+        r'table\s*[0-9ivxs]', r'\bcolumns?\b', r'\brows?\s*[0-9]', r'\bentry\s*[0-9]',
+        r'scheme\s*[0-9ivxs]', r'fig(?:ure)?[.]?\s*[0-9ivxs]', r'chart\s*[0-9ivxs]', r'\bNMR\b',
+        r'\bHRMS\b', r'\bMS\b', 'mass spec', 'elemental analys', r'\bformula\b',
+        r'\brefs?[.]?\s*[0-9]', r'\breference[sd]?\s*[0-9]', 'supporting information', r'\bSI\b',
+        r'substituent[s]?\b', r'\bR[0-9]?\s*(?:column|group)s?\b', 'drawn structure',
+        r'\bstructures?\b', 'ring name', r'\bconf(?:iguration)?\s+column',
+        'printed (?:beside|next to|with)', 'named beside', 'named next to', 'precursor',
+        r'(?:see|as\s+for|per)\s+(?:the\s+)?(?:note|entry|pair|above)',
+        'prepared from', 'synthesized from', r'\bsentence\b', r'\bcaption\b',
+    ]) + ')')
+
+    def old_predicate(text, norm_text=None, norm=None):
+        t = str(text or '').strip()
+        if not t:
+            return False
+        if m.QUOTED_SPAN.search(t) or old_source.search(t):
+            return True
+        return len(set(m.LABEL_TOKEN.findall(t))) >= 2
+
+    cleared = [t for t in GAMING_CORROBORATIONS if old_predicate(t)]
+    assert len(cleared) == len(GAMING_CORROBORATIONS), (
+        'the mutation does not reproduce the reported behaviour, so the test is not measuring the '
+        'fix: only %d of %d cleared' % (len(cleared), len(GAMING_CORROBORATIONS)))
+    # ... and the shipped predicate clears none of them.
+    assert not [t for t in GAMING_CORROBORATIONS if m._corroboration_is_checkable(t)]
+
+
+def test_C1_I_the_contract_ideal_order_record_is_finding_free():
+    """"There was nothing to check it against" + ambiguous=true + `alternative` is what the
+    contract calls a complete, correct and fully acceptable record. It drew a VERIFY warning whose
+    remedy it had already applied, while nine content-free sentences drew nothing -- a gradient
+    that teaches extractors to write something else instead."""
+    d = _carrier()
+    p = d['episodes'][first_pair_episode(d)]['pair_changes'][0]
+    p.update(assignment_by_order=True, order_counts=[4, 4], ambiguous=True,
+             alternative='If the printed order is reversed, this pair is 6a -> 10b.',
+             order_corroboration='Nothing in the paper fixes which member maps to which; the '
+                                 'mapping rests on the printed order alone.')
+    E, W = _run_inproc(d, _task_for(CARRIER_WS, CARRIER_DOC))
+    assert not [x for x in E + W if 'rule 8c' in x], \
+        'candour still draws a finding: %s' % [x for x in E + W if 'rule 8c' in x]
+    # WITHOUT the flag the same gap is still surfaced -- the record is incomplete, not wrong.
+    d2 = _carrier()
+    p2 = d2['episodes'][first_pair_episode(d2)]['pair_changes'][0]
+    p2.update(assignment_by_order=True, order_counts=[4, 4],
+              order_corroboration='Nothing in the paper fixes which member maps to which.')
+    p2.pop('ambiguous', None)
+    p2.pop('alternative', None)
+    E2, W2 = _run_inproc(d2, _task_for(CARRIER_WS, CARRIER_DOC))
+    assert [x for x in W2 if 'nothing to check the order against' in x], W2[:4]
+    assert not [x for x in E2 if 'rule 8c' in x], E2[:3]
 
 
 def test_rule_8c_worked_example_is_in_the_contract():

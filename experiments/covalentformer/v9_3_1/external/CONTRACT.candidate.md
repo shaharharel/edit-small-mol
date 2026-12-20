@@ -1,5 +1,5 @@
 <!-- GENERATED FILE. Do not edit by hand.
-     Derived from the rules document at sha256 cc427a0a6ee07d07511b2d04b579175435b0260a891d00ea8197216134697b34
+     Derived from the rules document at sha256 01777622ab815241cd7f2bb4a848cae2022d7d5160bfe2fc6f4bc542f6d629ed
      by make_candidate_edition.py. Regenerate after any change to the source; do not patch this file.
      These bytes are a pure function of the source: regenerating from the same source must
      reproduce this file exactly. Generation time is recorded in the provenance sidecar. -->
@@ -463,7 +463,7 @@ keep them apart:
 - `observed_direction`: `increase` | `decrease` | `unchanged` | `not_determined` — what the
   **numbers** did. `not_determined` is not a failure: it says the evidence
   for a sign is not in the record. See 9c-quater.
-- `observed_direction_basis`: `measured_values` | `author_qualitative` — **required whenever the
+- `observed_direction_basis`: `measured_values` | `author_qualitative` | `fold_change` — **required whenever the
   sign does not already follow from two recorded values.** When `value_before` and `value_after` are
   both present and decide the sign between them, the basis is `measured_values` by construction and
   you may omit it; the checker reads it off the values. Omit it for `not_determined` too. It is
@@ -471,6 +471,11 @@ keep them apart:
   so that they decide nothing, or not on the same scale. Setting it to `author_qualitative` on a row
   whose values *do* decide the sign is an error — an author's wording does not override a
   measurement.
+  `fold_change` is for a row whose evidence is a **relative** measurement the paper printed — a
+  table with only a fold or relative-potency column — and it requires the `fold_change` field. Use
+  it instead of `author_qualitative` there: a fold change is a *measurement*, and filing it as the
+  author's wording misdescribes the evidence to every consumer downstream. (New Here; see
+  9c-decies.)
 - `direction_quote`: the author's comparative sentence, verbatim. **Required when
   `observed_direction_basis` is `author_qualitative`.**
 - `desired_direction`: what the objective wanted.
@@ -614,6 +619,32 @@ recordable. Only the first belongs in `observed_direction`.
 | "no further benefit", "no significant increase", "retaining good activity", "without loss of", "did not improve", "was detrimental to", "above our targeted level" | `objective_met` (+ `objective_met_basis: author_stated`) and the note. **Never** `observed_direction`. |
 | "in the same range as 7", "equipotent with 7", "comparable IC50 to 7", "2-fold less potent than 7", "lower than 7" | `observed_direction` with `observed_direction_basis: author_qualitative` and the sentence in `direction_quote` |
 | two numbers | `observed_direction` with `observed_direction_basis: measured_values` |
+| only a fold / relative-potency column | `observed_direction` with `observed_direction_basis: fold_change` and the figure in `fold_change` (9c-decies) |
+
+**The quote must point the same way as the sign.** `author_qualitative` used to check only
+that the quote *was* a comparison, never *which way* it pointed, so on `endpoint='hERG IC50'` with
+`direction_quote='compound 7 was 10-fold less potent than 6'`, all three of `increase`, `decrease`
+and `unchanged` passed clean — the audit's largest adjudicated fault group (an auditor, 15 records over 12
+papers: a sign inferred from prose) walking straight through the path built to preserve it.
+
+> **Read this twice, because getting it backwards inverts every potency record in the corpus.**
+> `observed_direction` is the direction of the **NUMBER**. On an IC50, EC50, Ki, Kd, MIC or
+> clearance — where a *smaller* number is the better result — **"10-fold less potent" means the
+> number went UP**, so `observed_direction: increase`. On a pIC50, pKi, solubility, half-life, AUC
+> or %F, the quality and the number move together. The checker holds that polarity table
+> explicitly; it is a scientific artifact, not a word list, and it is the only place in this
+> contract where the quality and the number are related at all. `desired_direction` is still a
+> separate field and no rule joins the two.
+
+Only a **contradiction** is an error — the quote plainly states one direction and the record asserts
+the other. A quote whose direction cannot be read is never punished, and that is most of them:
+equivalence statements ("in the same range as 7", "equipotent with 7", "retains the potency of 6")
+are comparatives with **no** polarity, a negated comparative is dropped rather than inverted ("did
+not have better potency than" does not mean "worse"), a sentence carrying two opposite polarity words
+is unreadable, and an endpoint or property outside the table resolves to nothing. `unchanged` against
+a stated fold-change is **not** flagged either. On the 24 author quotes in the validation run that classify
+comparative, the polarity agrees with the extractor's recorded direction on all 12 where it resolves
+and declines on the other 12; it contradicts none.
 
 **3. `not_determined` exists so missing evidence is distinguishable from qualitative evidence.**
 Use it when the numbers did not survive the packet AND the authors state no comparison of this
@@ -774,12 +805,84 @@ write both units into the `units` field itself ("nM for an IC50, % for a displac
 these: keep `value_before`/`value_after` verbatim, put **one** unit in `units`, and give
 `value_before_normalised` and `value_after_normalised` as numbers in that unit.
 
+**One annotated cell is the same defect as two, and it used to be the dangerous one.**
+The rule above asked for both value cells to carry their own printed unit before it would fire. With
+only **one** annotated it fired on nothing, and the direction check then compared two numbers that
+were a thousand-fold apart:
+
+| what the record says | the science | what the checker used to say |
+|---|---|---|
+| `value_before='0.892 μM'`, `value_after='864.1'`, `units='nM'`, `decrease` | 892 nM → 864 nM, a **correct** decrease | `direction_contradicts_values` — a hard error on a correct record |
+| `value_before='0.892'`, `value_after='864.1 nM'`, `units='μM'`, `increase` | the same numbers called an increase — **a 1000x inversion** | nothing. It passed clean |
+
+So the most dangerous defect class in the dataset failed in both directions at once, in the one rule
+written to catch it, and the dangerous direction was the silent one.
+
+**From this revision: when exactly one cell carries an inline unit and `units` names a different one, the
+two cells are on different scales as recorded and the direction is not judged at all.** Which cell
+`units` governs is not recoverable from the record — it may be the unannotated cell, or it may be
+your correction of the annotated one — so the checker refuses the comparison rather than picking a
+scale, and `mixed_units_not_normalised` asks for the reconciliation. **It does not convert for you.**
+Guessing the scale here would be the same 1000x fault, committed by the checker instead of the
+extractor. The real instance in the validation run is 10.1021/ml300068r, `'>1 mM' → '34.2'` under
+`units='μM'`: a genuine ~30-fold decrease the layer declined to read.
+
+The response is the same as for every other shape in this rule, and it deletes nothing: keep both
+cells **verbatim**, put **one** unit in `units`, and add `value_before_normalised` /
+`value_after_normalised` as numbers in it. With those present the record is clean — and if the sign
+disagrees with them, `normalised_values_contradict_direction` catches it, so the inversion above has
+no state in which it passes. A `units` field that merely *qualifies* the same unit is not a conflict:
+`'51%'` under `units='% degradation'` agrees, because `% degradation` names `%`.
+
 A value recorded with **no** `units` at all is always owed an explanation; 280 outcomes in the earlier run are in that state.
 
 `observed_direction` and `fold_change` stay usable through all of this, and they are what the
 training signal rests on — but note that a unit defect surfaces *through* the sign more often than
 through the unit: 10.1021/jm100059d's 1,000x error is visible only because the record says `decrease` while
 the bare numbers rise 0.083 → 12.
+
+### 9c-decies. How a number is printed (this revision, 2026-12-20)
+
+**Write the value exactly as the packet prints it.** Rule 5 says so for quotes and it holds here:
+`value_before` and `value_after` are never rewritten, converted or tidied. The checker folds a
+small, closed set of typographic glyphs **in its own copy** before reading the number, and this
+section says which, because four of them used to make a cell parse as something else entirely —
+always in the direction that **rejects the correct record and accepts its reversal.**
+
+| printed | read as | why it matters |
+|---|---|---|
+| `1.2 × 10−6`, `1.2 × 10⁻⁶` | `1.2e-6` | these used to read as the **mantissa** `1.2`, so a Caco-2 Papp falling 1.2e-6 → 3.4e-7 looked like a *rise*: the correct `decrease` hard-errored and `increase` passed clean. The 9c-ter fix covered the `e-` spelling only |
+| `−0.5` (U+2212) | `-0.5` | a real minus sign made the cell unreadable, so **logP, logD, ΔTm, ΔG, ΔΔG** — every legitimately negative endpoint — raised `measured_basis_without_numbers` on a measurement that is present |
+| `5/5 (100%)`, `5/5 mice`, `5 of 5` | the proportion `1.0`, a count of 5 out of 5 | the 9c-septies count rule was anchored to a cell that is *entirely* `n/m`, so one printed annotation sent it back to the scalar reading — 5 against 4, a 1.25× change — and a correct `unchanged` hard-errored |
+| `3.5(2.7) (N=28)` | `3.5`, tolerance suspended | the same over-tight anchor on 9c-septies' *other* rule, on the very record it was written for |
+
+The glyph fold is **field-typed and deliberately narrow**: U+2212, the superscript minus and the
+superscript digits, in the two value fields only. It is never applied to `units`, because a real
+compound unit depends on those superscripts — `× 10−6 cm s−¹` is unit-shaped and must stay that way.
+
+**What is still NOT read, so you can avoid it:** a **thousands separator** (`1,250` reads as `1`) —
+write `1250`, because a comma is a decimal point in half of Europe and the checker will not guess;
+and a `±` cell with a **trailing exponent** (`5.82 ± 0.26 × 10−6` reads as `5.82`) — if the exponent
+belongs to both cells it is a header unit, so put it in `units` and leave the mantissas in the
+value fields.
+
+### 9c-undecies. A fold change is a measurement (this revision, 2026-12-20)
+
+Some tables print **only** a relative column — "300-fold more potent than 76", a relative-potency
+ratio, a fold shift — and no absolute values at all. That is a measured comparison and it has its
+own basis: `observed_direction_basis: fold_change`, with the figure in `fold_change` (and its
+comparator in `fold_change_reference`).
+
+Before this existed, such a row got `measured_basis_without_numbers` on `measured_values`, and the
+one response that cleared it was `author_qualitative` + a `direction_quote` — which files a number
+the paper **printed** in the same class as a sentence somebody **wrote about it**. That corrupts the
+provenance of the evidence, not merely the severity, and a consumer downstream can no longer tell a
+measurement from an interpretation.
+
+`measured_values` still means *the absolute values in this record decide the sign*, and it still
+errors on a fold-change-only row — that distinction is what the export and the scorer read. And
+`fold_change`, like `author_qualitative`, is refused when the absolute values **are** present and
+decide the direction: a relative column does not override a measurement.
 
 ### 9c-ter. Ranges printed as "e"
 
@@ -822,6 +925,17 @@ which rule 5 and 9c-quater both depend on.
 The same fold repairs subscripted endpoint names, so `IC₅₀` and `Kᵢ` are read as `IC50` and `Ki`.
 It is deliberately **not** applied to `units` or to the value fields, because it would rewrite the
 superscripts a real compound unit depends on (`× 10⁻⁶ cm s⁻¹`).
+
+### 9c-nonies. Every text field holds text
+
+`endpoint`, `units`, `units_verbatim`, `direction_quote`, `quote` and `note` are **strings or
+null** — never an object, a list or a number. This is not pedantry: the validation run already carries
+**46 outcomes whose `fold_change` is a JSON object**, and the checker used to raise a Python
+traceback rather than a finding when a structured value reached a field it reads as text. A
+traceback is worse than a missed rule, because the submission stops being checked at all and you get
+no line to fix. A non-string in any of those fields is now reported as
+`outcome_field_not_a_string`, by name, and the rest of the outcome is still checked. If you have
+structure to record, flatten it to a sentence or put it in a field that holds one.
 
 ### 9c-septies. Two notations that are not scalars
 
@@ -1145,7 +1259,7 @@ pair_source:         prose | table
 source_remove:       firsthand | reported | reviewer_interpretation
 synthesis_status:    synthesized | proposed | unclear
 observed_direction:  increase | decrease | unchanged | not_determined
-observed_direction_basis: measured_values | author_qualitative
+observed_direction_basis: measured_values | author_qualitative | fold_change
 desired_direction:   increase | decrease | unchanged
 objective_met_basis: author_stated | annotator_judgement
 decision_type:       property_optimization | mechanistic_probe | exploratory_sar | synthetic_feasibility | other | unclear

@@ -13,14 +13,101 @@ baseline that proves nothing ELSE changed.
 | `export_v93_run_dup_fix45/` | Fix 4 + Fix 5 | from `pair_basis` (contract) | the 20 duplicate readings (440 pairs) |
 | `export_v92_repr100_fix45/` | Fix 4 + Fix 5 | `unavailable_pre_v9_3_no_pair_basis` on all 2,534 rows | the v9.2 pilot export. The v9.2 cohort records no `pair_basis`, so the class does not exist for it and is NOT back-filled from a proxy. |
 
+---
+
+## How to read a `' || '` cell (READ THIS BEFORE COUNTING ANYTHING)
+
+A pair may carry several endpoints. Every outcome field is exported as ONE CELL holding one token
+per outcome, joined with `' || '` and **index-aligned**: token *k* of `units`, of
+`outcome_unit_suspect`, of `values_before` and of every other outcome column belongs to endpoint
+*k* of `endpoints`. Three rules follow, and the second one was a live defect:
+
+1. **Split on `' || '` and strip each token.** A cell is not an observation; a token is.
+2. **A cell may be non-empty and still carry zero observations in some positions**, because
+   POSITION IS SIGNIFICANT: a three-endpoint pair with the unit hazard on endpoint 1 exports
+   `outcome_unit_suspect = ' || True || '`. The two empty tokens are what say the flag is on
+   endpoint 1 and not on endpoint 0 or 2. Do not strip them, and do not compact the cell.
+3. **A cell in which NO outcome populates the field is `''`, never `' || '`.** `' || '` is a
+   TRUTHY string carrying nothing, and the previous exports shipped **18,432** such cells: a
+   consumer writing the obvious `if row['outcome_unit_suspect']:` read **1,565** of 3,021 rows as
+   flagged -- 1,186 of them carrying no observation at all -- against a true flagged count of
+   **379 pairs / 556 outcomes / 10 papers**. Fixed 2026-12-20: an all-empty join now collapses to
+   the falsy empty cell, the separator and populated cells are unchanged, and no cell carrying an
+   observation was altered. The reasoning-level joins (`constraints_text` / `constraints_quote`)
+   always behaved this way; the outcome joins now agree with them.
+4. **The authoritative per-pair counts are the `n_outcomes_*` columns**
+   (`n_outcomes`, `n_outcomes_unit_suspect`, `n_outcomes_value_suspect`, `n_outcomes_suspect_any`,
+   `n_outcomes_clean`, `pair_has_a_clean_outcome`). They sit BESIDE the per-outcome columns, never
+   instead of them, and the honest token reading must agree with them -- which the test suite
+   asserts on the shipped CSV.
+
+`_join_and_cosmetic_audit.json :: reported_not_asserted.cells_exported_as_the_empty_join_form`
+reports the per-column footprint of rule 3 for each export.
+
+---
+
+## Schema
+
+Each `*_fix45` pairs CSV carries **105 columns**, which is exactly what
+`export_review_package.pair_cols()` declares: the pair-level columns, the outcome block
+recomputed from `OUTCOME_FIELD_MAP`, and the trailing notes. The export asserts its own written
+header against that schema (`integrity.require_schema_exact`), in both directions and including
+order, so a CSV written from a stale column list fails instead of shipping. The three `*_fix45`
+exports were regenerated on 2026-12-20 for this reason: they had **91** columns against a map
+declaring 96, which left `units_verbatim`, `values_before_normalised`, `values_after_normalised`,
+`observed_direction_basis` and `outcome_direction_quote` absent, and the rule-9c-bis
+unit-correction guard reading `units_verbatim` out of a CSV that had no such column -- so it could
+only ever read 0. No value was lost (0 of the 120 v9.3 run submissions populate the five source
+fields), but a reviewer handed 91 columns would have taken them for the whole schema.
+
+They were regenerated a second time the same day, 96 -> **105**, for the nine **pair-level**
+fields `CONTRACT.md` requires and `check_my_submission.py` enforces, which likewise had no column
+(and no entry in `PAIR_FIELD_SOURCES`, so the exporter *raised* rather than dropping them):
+
+| rule | pair field | exported column |
+|---|---|---|
+| 4b | `change_quote_kind` | `change_quote_kind` |
+| 4b | `row_before` / `row_after` | `row_before` / `row_after` |
+| 4b | `column` | `column` |
+| 4b | `units` | **`pair_units`** |
+| 4b | `reported_before` / `reported_after` | `reported_before` / `reported_after` |
+| 8c | `order_reversed` | `order_reversed` |
+| 9e | `stereo_class` | `stereo_class` |
+
+**`pair_units`, and why only that one is renamed.** This file's convention is that the pair level
+keeps the bare field name and the outcome level takes the `outcome_` prefix (`fold_change` /
+`outcome_fold_change`, `value_suspect` / `outcome_value_suspect`). `column` follows it: the
+outcome's `column` is exported as `outcome_column`, so a bare pair-level `column` collides with
+nothing. The outcome's **`units`** is the one place that convention was broken -- it is exported
+under the bare name -- and the outcome block is merged into the row LAST, so a pair-level `units`
+key would be **silently overwritten by the outcome's**. A substitution in the unit axis is the
+most dangerous defect class in this dataset, so the pair-level field takes the prefix instead.
+`pair_units` and `units` therefore mean different things and must never be read as one column.
+
+Rule 4b permits the column and its units "on the pair or on every outcome". These columns carry
+the **pair's** value only -- never coalesced with the outcome's -- so a consumer can tell which
+grain recorded it. A pair that records neither leaves `column` and `pair_units` blank while
+`outcome_column` and `units` are populated, and that distinction is information.
+
+All nine are blank on all three cohorts: 0 of 3,461 pairs in the v9.3 run (and 0 of the 2,534
+v9.2 pilot pairs) populate any of them, because the corpus predates the fields. The columns exist
+so that the first conformant submission of the confirmation run exports instead of halting.
+
+---
+
 Every `*_fix45` directory also carries:
 
 * `_value_agreement.json` -- every exported cell rebuilt from the source record by a declared
-  transformation and compared against what is on disk. 545,545 cells over the three cohorts,
-  **0 disagreements**.
+  transformation and compared against what is on disk. **629,475** cells over the three cohorts
+  (5,995 pair rows x 105 declared columns), **0 disagreements**. (545,545 at 91 columns, 575,520
+  at 96 -- the figure moved because the schema grew, not because any value did.)
 * `_enumeration_restratification.json` -- old derived class vs contract class, per cohort.
 * `_join_and_cosmetic_audit.json` -- ' || ' join reversibility and index alignment (asserted),
-  plus repeated-token / footnote-letter / non-numeric-value counts (reported, never repaired).
+  plus repeated-token / footnote-letter / non-numeric-value counts and the empty-join-form
+  footprint (reported, never repaired).
+* `_unit_correction_audit.json` -- rule 9c-bis on the exported, index-aligned cells: `units` vs
+  `units_verbatim` vs `outcome_unit_suspect`. `outcomes_with_a_corrected_unit_and_no_flag` is
+  asserted at 0; a disagreement WITH the flag is a correction and is counted, never failed.
 
 The only diff between `export_v93_run/` and `export_v93_run_fix45/` is `enumeration_class` on
 exactly 914 rows. Same header, same 3,021 pair_uids, every other cell identical.
@@ -74,11 +161,14 @@ contract's own classes the two bands are indistinguishable on this sample.
 
 ### Fix 5 -- value agreement over every field
 
-545,545 cells (5,995 pair rows x 91 declared columns) rebuilt from the source records by a
-declared transformation and compared against the CSV on disk: **0 disagreements**. All 120
-structured records of `data/v9_3_run/workspaces/*/out/*.json` are covered and proven
-byte-identical to the two cohort copies. Every one of the 91 columns is declared in `VALUE_SPEC`
-with its source field and transform; an undeclared column fails the export.
+**629,475** cells (5,995 pair rows x **105** declared columns) rebuilt from the source records by
+a declared transformation and compared against the CSV on disk: **0 disagreements** (317,205 on
+the v9.3 run, 46,200 on the duplicates, 266,070 on the v9.2 pilot). All 120 structured records of
+`data/v9_3_run/workspaces/*/out/*.json` are covered and proven byte-identical to the two cohort
+copies. Every one of the 105 columns is declared in `VALUE_SPEC` with its source field and
+transform; an undeclared column fails the export. (Before the 2026-12-20 regenerations this
+read 545,545 cells over 91 columns, and 575,520 over 96; all three readings are 0 disagreements --
+the figure moved because the SCHEMA grew, never because a value did.)
 
 ### Join integrity (asserted) and cosmetics (reported, never repaired)
 

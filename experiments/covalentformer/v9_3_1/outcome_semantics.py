@@ -22,7 +22,12 @@ WHAT IT ADDS TO THE SCHEMA (all additive -- no existing field changes meaning ex
 
     observed_direction        += not_determined        missing evidence, distinguishable from
                                                       an author's explicit qualitative statement
-    observed_direction_basis   measured_values | author_qualitative
+    observed_direction_basis   measured_values | author_qualitative | fold_change
+                                                      `fold_change` added 2026-12-20: a RELATIVE
+                                                      measurement the paper printed is evidence in
+                                                      its own right, and filing it as the author's
+                                                      wording misdescribed the evidence. Requires
+                                                      the `fold_change` field. See 9c-undecies.
     direction_quote            the comparative sentence, required for author_qualitative
     units                      the CORRECTED, machine-readable unit (was: the damaged one)
     units_verbatim             exactly what the packet printed
@@ -86,7 +91,22 @@ OBSERVED_DIRECTIONS = ('increase', 'decrease', 'unchanged', 'not_determined')
 #: What the recorded sign rests on. Required whenever `observed_direction` names a sign.
 #: `author_qualitative` preserves the 129 explicitly-supported qualitative rows the lead's brief
 #: requires be kept; it demands a comparative quote, and it is refused when numbers are available.
-OBSERVED_DIRECTION_BASIS = ('measured_values', 'author_qualitative')
+#:
+#: `fold_change` ADDED 2026-12-20, and it is a PROVENANCE fix, not a severity one. Many tables print
+#: only a relative-potency column, and `check_my_submission` already counts `fold_change` as a
+#: reported measurement (rule 4b's `has_vals`) -- but `check_outcome` read only
+#: `value_before`/`value_after`, so such a row got `measured_basis_without_numbers` on
+#: `measured_values` and the ONE escape that cleared it was `author_qualitative` + a quote. That
+#: escape **misdescribes a measurement as the author's wording**: it files a number the paper
+#: printed in the same class as a sentence someone wrote about it, and the consumer can no longer
+#: tell them apart. A fold change is a MEASURED comparison and now says so. It requires the
+#: `fold_change` field to be populated, and like `author_qualitative` it is refused when the
+#: absolute values are present and decide the direction. 197 slice-A outcomes carry a fold change;
+#: 131 of them sit on rows currently warned by `direction_basis_missing` with no other legal basis.
+#: WHAT THIS DOES *NOT* DO (review M3, still open): `fold_change_direction` is not checked against
+#: `observed_direction` through the endpoint's polarity, and `fold_change_reference` is not
+#: required. Those are the rest of M3 and are deferred.
+OBSERVED_DIRECTION_BASIS = ('measured_values', 'author_qualitative', 'fold_change')
 
 DESIRED_DIRECTIONS = ('increase', 'decrease', 'unchanged')
 
@@ -149,9 +169,25 @@ _AT_A_DOSE = re.compile(r'(?i)\bat\s+\d+\.?\d*\s*(?:nM|[uµμ]M|mM|pM|mg/kg|µg/
 def units_field_names_two_units(units):
     """True when one `units` field names two different units, so the two values are on different
     scales and their bare numbers cannot be compared."""
+    return len(_units_field_tokens(units)) > 1
+
+
+def _units_field_tokens(units):
+    """The set of canonical units a `units` field NAMES. An assay condition ('at 100 uM') is not
+    one of them."""
     text = _AT_A_DOSE.sub(' ', _unligature(str(units or '')))
-    toks = {_canonical_unit(m.group(0)) for m in _UNIT_TOKEN.finditer(text)}
-    return len(toks) > 1
+    return {_canonical_unit(m.group(0)) for m in _UNIT_TOKEN.finditer(text)}
+
+
+def units_field_unit(units):
+    """The ONE canonical unit a `units` field names, or None when it names none or several.
+
+    Token membership, not string equality, is the test: `units='% degradation'` names `%` and a
+    value cell reading `51%` agrees with it, while `units='uM'` and a cell reading `1 mM` do not.
+    An earlier draft compared `_canonical_unit(units)` with the inline unit directly and made six
+    `% degradation` rows look like a unit conflict."""
+    toks = _units_field_tokens(units)
+    return toks.pop() if len(toks) == 1 else None
 
 
 _CENSOR = re.compile(r'^\s*(>=|<=|≥|≤|>|<|~|ca\.?)\s*')
@@ -179,7 +215,29 @@ _NOT_A_NUMBER = ('na', 'n/a', 'nd', 'n.d.', 'none', '-', '--', 'ne', 'nt')
 #: wrong in every direction: it reads `4/4` as 4 and then calls 100% cures -> 100% cures a 1.25x
 #: DECREASE. The trailing group allows a footnote marker; the anchors are what keep `260 (2/6)`
 #: -- a real T/C percentage with a survivor count annotated beside it -- parsing as 260.
-_COUNT_FRACTION = re.compile(r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\)?\s*[*\u2020\u2021a-d]?\s*$')
+#: WIDENED 2026-12-20. The anchors were doing two jobs and only one of them was wanted: they keep
+#: `260 (2/6)` parsing as 260, and they also threw away every count a table ACTUALLY prints.
+#: `5/5 (100%)`, `5/5 mice` and `5 of 5` each fell straight back to the scalar reading -- 5 against
+#: 4, a 1.25x change -- so a correct `unchanged` took `unchanged_outside_tolerance` and the only
+#: visible workaround was to misreport the value. That is the 2026-12-19 defect surviving a
+#: parenthesis.
+#:
+#: WIDENED IN THREE CLOSED WAYS, never by relaxing the anchors:
+#:   * `n of m` / `n out of m`, the written form;
+#:   * ONE trailing parenthetical percentage, which must AGREE with n/m (checked in `parse_value`,
+#:     and a disagreement REFUSES the cell rather than picking a reading);
+#:   * ONE trailing noun, from a closed list of what gets counted. A closed list and not `\w+`:
+#:     `1/2 mL` is a volume, not one of two millilitres, and an open pattern reads it as 0.5.
+#: The cell must still be ENTIRELY the count, and `260 (2/6)` / `140.0 (98.9-198)` still are not.
+_COUNT_SUBJECT = (r'(?:mice|mouse|rats?|animals?|dogs?|rabbits?|subjects?|patients?|cells?|'
+                  r'tumou?rs?|compounds?|analogues?|cures?|responders?|survivors?|'
+                  r'tumou?r[-\s]free|long[-\s]term\s+cures?|treated|tested|evaluated|screened)')
+_COUNT_FRACTION = re.compile(r"""(?xi)^\s*\(?\s*(?P<n>\d{1,4})
+    (?:\s*/\s*|\s+of\s+|\s+out\s+of\s+)
+    (?P<m>\d{1,4})\s*\)?\s*
+    (?:\(\s*(?P<pct>\d{1,3}(?:\.\d+)?)\s*%\s*\)\s*)?
+    (?:""" + _COUNT_SUBJECT + r"""\s*)?
+    [*\u2020\u2021a-d]?\s*$""")
 #: SECOND INSTANCE OF THE SAME CLASS, found by sweeping for it rather than for the one record.
 #: A number with an ADJACENT parenthetical number -- `6(1)`, `4.9(4)`, `7.5(10)`, `3.5(2.7)`.
 #:
@@ -196,22 +254,56 @@ _COUNT_FRACTION = re.compile(r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\
 #: direction, and because that draft required an INTEGER in the parentheses it matched only 44 of
 #: the 123, reading `4.9(4)` and `3.5(2.7)` by two different rules inside a single table. This is the same treatment counts get, for the same reason:
 #: a tolerance has no meaning on a quantity whose spread we cannot read.
-_DISPERSION_IN_PARENS = re.compile(r'^\s*(?P<v>\d*\.?\d+)\((?P<d>\d*\.?\d+)\)\s*$')
-_NOT_A_NUMBER = ('na', 'n/a', 'nd', 'n.d.', 'none', '-', '--', 'ne', 'nt')
-#: A cell that is ENTIRELY `n/m` -- a count out of a total, not a quotient. Long-term cures,
-#: responders, tumour-free animals, crystallographic occupancy. Reading `5/5` as the scalar 5 is
-#: wrong in every direction: it reads `4/4` as 4 and then calls 100% cures -> 100% cures a 1.25x
-#: DECREASE. The trailing group allows a footnote marker; the anchors are what keep `260 (2/6)`
-#: -- a real T/C percentage with a survivor count annotated beside it -- parsing as 260.
-_COUNT_FRACTION = re.compile(r'^\s*\(?\s*(?P<n>\d{1,4})\s*/\s*(?P<m>\d{1,4})\s*\)?\s*[*\u2020\u2021a-d]?\s*$')
-#: SECOND INSTANCE OF THE SAME CLASS, found by sweeping for it rather than for the one record.
-#: `6(1)` (doc_17246/e2/p1/o3, ug/mL, note "n=10") is read as the bare scalar 6, and 4.9 -> 6 is
-#: 1.22x -- just outside the tolerance, so it took a hard error. But `6(1)` is ambiguous between
-#: the standard-uncertainty convention (6 +- 1, which would make `unchanged` correct), a footnote
-#: marker, and a replicate count. We cannot tell which, so we refuse to pick: the cell becomes
-#: undecidable instead of silently becoming 6. Note the digits must be adjacent to the bracket --
-#: `140.0 (98.9-198)` and `260 (2/6)` both have a space and are handled elsewhere.
+#: ANCHOR WIDENED 2026-12-20 by ONE optional trailing parenthetical, because doc_17246's own note
+#: prints `3.5(2.7) (N=28)` -- the very spelling quoted above as the evidence for this rule -- and
+#: the `$` anchor meant that cell did NOT suspend its tolerance. The replicate-count annotation is
+#: not part of the value. The brackets must still be ADJACENT to the digits, which is what keeps
+#: `140.0 (98.9-198)` (a range) and `260 (2/6)` (a value with a survivor count) out.
+_DISPERSION_IN_PARENS = re.compile(
+    r'^\s*(?P<v>\d*\.?\d+)\((?P<d>\d*\.?\d+)\)(?:\s*\([^()]*\))?\s*$')
+#: DEAD PATTERN, kept deliberately as the record of a superseded draft: `_CONCISE_UNCERTAINTY`
+#: required an INTEGER in the brackets and so matched only 44 of doc_17246's 123 cells, reading
+#: `4.9(4)` and `3.5(2.7)` by two different rules inside one table. `_DISPERSION_IN_PARENS` above
+#: replaced it. Nothing calls this.
 _CONCISE_UNCERTAINTY = re.compile(r'^\s*(?P<v>\d*\.?\d+)\((?P<u>\d+)\)\s*$')
+
+
+#: TYPOGRAPHIC GLYPHS THAT ARE PART OF A NUMBER. Packets print the real minus sign (U+2212) and
+#: superscript exponents, and every pattern in this module is written in ASCII, so a cell that
+#: carries them parses as something else entirely -- silently, and in the one place where being
+#: wrong inverts a sign:
+#:
+#:   '1.2 \u00d7 10\u22126'   -> 1.2        the MANTISSA, so Papp 1.2e-6 -> 3.4e-7 reads as a RISE.
+#:                                  A correct `decrease` hard-errored; its REVERSAL passed clean.
+#:   '1.2 \u00d7 10\u207b\u2076'   -> 1.2        the same cell with a superscript exponent
+#:   '\u22120.5'          -> None       so logP, logD, \u0394Tm, \u0394G -- every legitimately negative
+#:                                  endpoint -- raised `measured_basis_without_numbers`
+#:
+#: The 2026-12-19 fix for `4.1e-4` (doc_9720) covered the `e-` spelling only, so the `\u00d7 10\u22126`
+#: form was never reached. `check_my_submission._norm` already folds U+2212 inside quotes; this is
+#: the same fold, for the field where it changes a number instead of a word.
+#:
+#: FIELD-TYPED, exactly as `_fold` vs `_unligature` is. This runs on `value_before`/`value_after`
+#: ONLY. A full NFKC fold would rewrite the superscripts a compound unit DEPENDS on -- `_UNIT_SHAPED`
+#: deliberately accepts '\u00d7 10\u22126 cm s\u207b\u00b9' as a real unit -- so `units` is never passed through
+#: here, and nothing in this map touches a letter, a slash, a middot or the micro sign.
+_VALUE_GLYPHS = {
+    '\u2212': '-',    # MINUS SIGN -> hyphen-minus
+    '\u207b': '-',    # SUPERSCRIPT MINUS -> hyphen-minus
+    '\u2070': '0', '\u00b9': '1', '\u00b2': '2', '\u00b3': '3', '\u2074': '4',
+    '\u2075': '5', '\u2076': '6', '\u2077': '7', '\u2078': '8', '\u2079': '9',
+}
+
+
+def _fold_value_glyphs(text):
+    """Expand the typographic glyphs that are PART OF A NUMBER, and nothing else. For value cells
+    only -- see `_VALUE_GLYPHS`."""
+    if not isinstance(text, str):
+        return text
+    for glyph, plain in _VALUE_GLYPHS.items():
+        if glyph in text:
+            text = text.replace(glyph, plain)
+    return text
 
 
 class Measurement(object):
@@ -262,7 +354,8 @@ def parse_value(raw):
     """Parse one value cell. Never raises; an unparseable cell comes back with `point is None`."""
     if raw is None:
         return Measurement(raw)
-    s = str(raw).strip()
+    # `raw` is kept VERBATIM on the Measurement; only the parsed copy is folded.
+    s = _fold_value_glyphs(str(raw)).strip()
     if not s or s.lower() in _NOT_A_NUMBER:
         return Measurement(raw)
 
@@ -273,6 +366,12 @@ def parse_value(raw):
     cf = _COUNT_FRACTION.match(s)
     if cf:
         n, mm = int(cf.group('n')), int(cf.group('m'))
+        pct = cf.group('pct')
+        if pct is not None and mm > 0 and abs(float(pct) - 100.0 * n / mm) > 0.5:
+            # The cell states a count AND a percentage and they disagree ('5/5 (80%)'). Two
+            # readings, no way to choose, so the cell is refused -- the `9/4` precedent, for the
+            # same reason: guessing either way invents a number.
+            return Measurement(raw, point=float(n), different_quantity=True)
         if mm > 0 and n <= mm:
             # A proportion, so 5/5 and 4/4 are the same result and 1/5 -> 3/5 is a real rise.
             return Measurement(raw, point=float(n) / mm, count=(n, mm))
@@ -338,6 +437,46 @@ def _canonical_unit(u):
     return _UNIT_CANON.get(u, _UNIT_CANON.get(u.lower(), u))
 
 
+def one_sided_inline_unit(before, after, units):
+    """(annotated_unit, units_field_unit) when EXACTLY ONE value cell carries an inline unit and
+    the `units` field names a single, DIFFERENT unit -- else None.
+
+    WHY THIS EXISTS, AND WHY IT REFUSES RATHER THAN CONVERTS. `mixed_units_not_normalised` used to
+    require BOTH cells to be annotated, and with only one the 1000x guard went blind in BOTH
+    directions at once -- the dangerous direction silently:
+
+        value_before='0.892 uM', value_after='864.1', units='nM', decrease
+            892 nM -> 864 nM, a CORRECT decrease, took a hard `direction_contradicts_values`
+        value_before='0.892', value_after='864.1 nM', units='uM', increase
+            the same numbers called an increase -- a genuine 1000x INVERSION -- passed CLEAN
+
+    Both records are the same defect: one cell is annotated, the other is not, and `units` names a
+    third thing. WHICH cell the `units` field governs is not recoverable from the record -- it may
+    be the unannotated cell, or it may be the extractor's correction of the annotated one -- so
+    this function does NOT convert and does NOT pick a scale. It reports the condition, the
+    direction axis refuses the comparison (`numeric_direction` reason `one_sided_inline_unit`), and
+    `mixed_units_not_normalised` asks for the normalised pair. Guessing a scale here is exactly the
+    1000x fault the rule exists to catch, committed by the checker instead of the extractor.
+
+    GATED ON THE DANGEROUS SHAPE ONLY: both cells must parse to a number and neither may be a
+    different quantity ('35% inhibition at 10 uM'), because that is precisely the shape where a
+    consumer dividing the two bare numbers gets a wrong answer. A cell that is not a number at all
+    cannot be misread as a ratio, and an incommensurable cell is already refused upstream."""
+    b = before if isinstance(before, Measurement) else parse_value(before)
+    a = after if isinstance(after, Measurement) else parse_value(after)
+    if not (b.present and a.present):
+        return None
+    if b.different_quantity or a.different_quantity:
+        return None
+    if (b.inline_unit is None) == (a.inline_unit is None):
+        return None                      # none annotated, or both (handled by `unit_mismatch`)
+    annotated = b.inline_unit or a.inline_unit
+    field = units_field_unit(units)
+    if field is None or annotated == field:
+        return None
+    return (annotated, field)
+
+
 def intervals_overlap(a, b):
     """True when two stated uncertainty intervals overlap -- the one principled reason two
     different numbers may be called `unchanged`. doc_124288/e3/p1's INMAC row (6.6 -> 6.4, table
@@ -349,8 +488,8 @@ def intervals_overlap(a, b):
 
 
 #: What `numeric_direction` could not decide, and why. Returned so the caller can say which.
-UNDECIDABLE = ('missing_value', 'incommensurable', 'unit_mismatch', 'censored_same_bound',
-               'censored_indeterminate', 'units_field_names_two_units')
+UNDECIDABLE = ('missing_value', 'incommensurable', 'unit_mismatch', 'one_sided_inline_unit',
+               'censored_same_bound', 'censored_indeterminate', 'units_field_names_two_units')
 
 
 def numeric_direction(before, after, units=None, endpoint=None,
@@ -368,6 +507,11 @@ def numeric_direction(before, after, units=None, endpoint=None,
         return None, {'reason': 'incommensurable', 'ratio': None}
     if b.inline_unit and a.inline_unit and b.inline_unit != a.inline_unit:
         return None, {'reason': 'unit_mismatch', 'ratio': None}
+    # ONE cell annotated, and `units` names something else: the two cells are on different scales
+    # AS RECORDED, and which one `units` governs is not in the record. Refuse. See
+    # `one_sided_inline_unit` -- this is the half of the 1000x class that used to pass clean.
+    if one_sided_inline_unit(b, a, units):
+        return None, {'reason': 'one_sided_inline_unit', 'ratio': None}
     if units_field_names_two_units(units):
         return None, {'reason': 'units_field_names_two_units', 'ratio': None}
 
@@ -652,15 +796,199 @@ def _fold(text):
     return unicodedata.normalize('NFKC', text)
 
 
-def classify_hedge(text):
+def classify_hedge(text, with_polarity=False, endpoint=None, units=None):
     """'goal_interpretation' | 'comparative' | None. Goal interpretation wins: a sentence that
-    says both ("retaining good activity, comparable to 7") is still a goal claim first."""
+    says both ("retaining good activity, comparable to 7") is still a goal claim first.
+
+    With `with_polarity=True` it returns (classification, polarity) instead, where polarity is the
+    direction OF THE NUMBER the statement asserts -- 'increase', 'decrease', or None when it is not
+    confidently readable. The default return shape is unchanged so no existing caller moves."""
     t = _fold(text or '')
     if GOAL_INTERPRETATION.search(t):
-        return 'goal_interpretation'
+        return ('goal_interpretation', None) if with_polarity else 'goal_interpretation'
     if COMPARATIVE_STATEMENT.search(t):
+        if with_polarity:
+            return ('comparative', comparative_polarity(text, endpoint=endpoint, units=units))
         return 'comparative'
-    return None
+    return (None, None) if with_polarity else None
+
+
+# --------------------------------------------------------------------------------------------
+# Polarity -- WHICH WAY a comparative statement points
+# --------------------------------------------------------------------------------------------
+#
+# THE FAULT THIS CLOSES. `classify_hedge` returned only 'comparative' and exposed no polarity, so
+# nothing checked the recorded sign against the sign the quote states:
+#
+#     endpoint='hERG IC50', direction_quote='compound 7 was 10-fold less potent than 6'
+#         observed_direction='increase'  -> CLEAN   (correct: the IC50 ROSE)
+#         observed_direction='decrease'  -> CLEAN   (wrong, and it passed)
+#         observed_direction='unchanged' -> CLEAN
+#
+# That is the audit's largest adjudicated fault group (a06, 15 records over 12 papers -- a sign
+# inferred from prose) passing straight through the path built to PRESERVE qualitative evidence.
+#
+# THE TRAP IN FIXING IT, and the one thing this code must not do. **Endpoint polarity is not
+# property polarity.** "10-fold less potent" on an IC50 means the NUMBER goes UP. `observed_direction`
+# is the direction of the measured NUMBER (rule 9c); `desired_direction` is the goal. The review
+# confirmed the contract does NOT conflate them anywhere -- 2,021 of 4,701 slice-A outcomes carry
+# opposite observed/desired signs and no rule joins them -- so the inversion below is the ONLY
+# place in the module where the two frames meet, and it is deliberately one-directional: a stated
+# change in a QUALITY is inverted into a change in the NUMBER, never the reverse.
+
+#: Words that say the thing they govern went UP, and the ones that say it went DOWN. Prenominal
+#: comparatives ("more potent") and motion verbs ("potency fell") are both needed: the literature
+#: writes the subject on either side of the word.
+#: STEMS, not whole words, for the same reason COMPARATIVE_STATEMENT uses them: "reduce" + "tion"
+#: is not "reduced", and the corpus quote "led to a reduction in cardioprotective potency" read as
+#: no polarity at all until `reduced` became `reduc\w*`. `rise` is spelled out rather than stemmed
+#: because `ris\w*` matches "risk".
+_UP_PRE = (r'(?:more|higher|greater|stronger|better|superior|elevated|improv\w*|increas\w*|'
+           r'enhanc\w*|gain\w*|rise|rises|rising)')
+_DOWN_PRE = (r'(?:less|lower|weaker|poorer|worse|inferior|fewer|devoid|reduc\w*|decreas\w*|'
+             r'diminish\w*|attenuat\w*|abolish\w*|los[st]\w*|drop\w*|declin\w*|weaken\w*|'
+             r'erod\w*|erosion)')
+#: The same judgement with the subject in front of it -- "the IC50 was 10-fold higher", "affinity
+#: fell". Bare `more`/`less` are deliberately NOT here: at four words' distance they reach across a
+#: clause boundary ("activity ... less than 5% of control") and invent a comparison.
+_UP_POST = (r'(?:improv\w*|increas\w*|enhanc\w*|rose|rise\w*|climb\w*|gain\w*|strengthen\w*|'
+            r'higher|greater|stronger|better|superior|elevated)')
+_DOWN_POST = (r'(?:reduc\w*|decreas\w*|diminish\w*|attenuat\w*|abolish\w*|fell|fall\w*|drop\w*|'
+              r'declin\w*|weaken\w*|worsen\w*|erod\w*|los[st]\w*|lower|weaker|poorer|worse|'
+              r'inferior)')
+
+#: The subject the polarity word governs, split by WHAT IT NAMES.
+#:  * a QUALITY -- potency, activity, affinity: more of it means a SMALLER number on a
+#:    lower-is-better endpoint. This is the only clause that inverts.
+#:  * the METRIC itself -- 'IC50', 'clearance', 'AUC': the stated direction IS the number's
+#:    direction and no endpoint table is consulted.
+#: `stability` and `exposure` are QUALITIES on purpose: "improved metabolic stability" on a CLint
+#: endpoint means the clearance number FELL, which only the inverting clause gets right.
+_QUALITY_SUBJECT = (r'(?:potenc(?:y|ies)|potent|activit(?:y|ies)|active|affinit(?:y|ies)|'
+                    r'inhibition|inhibitory|efficac(?:y|ies)|efficacious|effective(?:ness)?|'
+                    r'binding|inhibitor\w*|antagonis\w*|agonis\w*|cytotoxic\w*|'
+                    r'selectivit(?:y|ies)|stabilit(?:y|ies)|stable|exposure)')
+_METRIC_SUBJECT = (r'(?:p?(?:IC|EC|GI|LC|CC|LD|TD|ED|DC)\s?\d{1,3}|p?K\s?[idm]\b|MIC\b|MBC\b|'
+                   r'CL\s?int\b|CL\b|clearance|solubilit(?:y|ies)|soluble|half[-\s]?life|'
+                   r't\s?1/2|AUC|C\s?max|permeabilit\w*|bioavailab\w*|T\s?m\b)')
+_SUBJECT = r'(?:' + _METRIC_SUBJECT + r'|' + _QUALITY_SUBJECT + r')'
+
+#: Up to three words may sit between the polarity word and its subject ("10-fold less *significantly*
+#: potent"), and up to four the other way ("the affinity of 7 *was* reduced"). Wider windows were
+#: tried and dropped: at five the clause reached across clause boundaries and picked up a second,
+#: contradicting subject.
+#:
+#: WRAPPED IN A LOOKAHEAD ON PURPOSE, so the scan OVERLAPS. With an ordinary consuming match,
+#: "a more significant loss in binding affinity" matched `more ... binding` first, consumed the
+#: word `loss`, and returned a confident `increase in the property` -- the exact opposite of what
+#: the sentence says, which on a Kd endpoint would have hard-errored a correct record. Zero-width
+#: matching finds BOTH polarity words, the two disagree, and the sentence is correctly reported as
+#: unreadable. A conflict must never be resolved by whichever clause the regex engine reaches
+#: first.
+_POLARITY_CLAUSE = re.compile(
+    r'(?i)(?=(?:'
+    r'\b(?P<up_pre>' + _UP_PRE + r')\b[-\s]+(?:\w+[-\s]+){0,3}?(?P<subj_up_pre>' + _SUBJECT + r')'
+    r'|\b(?P<down_pre>' + _DOWN_PRE + r')\b[-\s]+(?:\w+[-\s]+){0,3}?(?P<subj_down_pre>'
+    + _SUBJECT + r')'
+    r'|\b(?P<subj_up_post>' + _SUBJECT + r')\b[-\s]+(?:\w+[-\s]+){0,4}?(?P<up_post>'
+    + _UP_POST + r')\b'
+    r'|\b(?P<subj_down_post>' + _SUBJECT + r')\b[-\s]+(?:\w+[-\s]+){0,4}?(?P<down_post>'
+    + _DOWN_POST + r')\b'
+    r'))')
+
+#: A negation standing within a few words in front of the polarity word. See `comparative_polarity`:
+#: a negated comparative is dropped, never inverted.
+_NEGATED_BEFORE = re.compile(r"(?i)\b(?:not|no|never|without|nor|lack(?:ing|s|ed)?|"
+                             r"fail(?:ed|s|ing)?|n't|hardly|barely|scarcely)\b"
+                             r"(?:\s+\w+){0,3}[\s-]*$")
+
+#: ENDPOINT POLARITY. A reviewed scientific artifact, not a regex convenience: it says whether the
+#: recorded NUMBER falls or rises when the property improves. Concentration-to-effect metrics and
+#: clearances fall; their logarithms, exposures, solubilities, half-lives and stabilities rise.
+#: p-metrics are listed FIRST and the lower-is-better pattern refuses a letter before its metric
+#: name, so `pIC50` is never read as `IC50`.
+_HIGHER_IS_BETTER = re.compile(r"""(?xi)
+  (?: \bp(?:IC|EC|GI|LC|CC)\s?\d{1,3}\b | \bpK\s?[idab]\w*\b | \bpA2\b | \bpD2\b
+    | \bsolubilit(?:y|ies)\b | \bsoluble\b
+    | \bt\s?1/2\b | \bhalf[-\s]?life\b | \bAUC\b | \bC\s?max\b
+    | \bbioavailabilit\w*\b | \%\s?F\b | \bF\s?\% | \bEmax\b
+    | \bpermeabilit\w*\b | \bP\s?app\b
+    | \bLE\b | \bLLE\b | \bT\s?m\b | \bdT\s?m\b | ΔTm
+    | \bselectivity\s+(?:index|ratio)\b
+    | \bk\s?inact\b | \bk\s?obs\b | kinact/K
+  )""")
+_LOWER_IS_BETTER = re.compile(r"""(?xi)
+  (?<![A-Za-z])
+  (?: (?:IC|EC|GI|LC|CC|LD|TD|ED|DC)\s?\d{1,3}
+    | K\s?[idm]\b | KI\b | MIC\b | MBC\b | MFC\b
+    | CL\s?int\b | Cl\s?int\b | CL\b | clearance
+  )""")
+
+
+def endpoint_polarity(endpoint, units=None):
+    """'lower_is_better' | 'higher_is_better' | None -- whether the recorded NUMBER falls or rises
+    when the property improves. None means undecidable, and every caller must then refuse to judge
+    rather than assume a default. `units` is read as well, because several records name the metric
+    only in the unit ('nM (IC50)', 'pIC50'), exactly as `endpoint_scale` does."""
+    text = _fold('%s %s' % (endpoint or '', units or ''))
+    hi = bool(_HIGHER_IS_BETTER.search(text))
+    lo = bool(_LOWER_IS_BETTER.search(text))
+    if hi and lo:
+        return None          # 'IC50 and pIC50 shift' -- two scales in one name. Refuse.
+    return 'higher_is_better' if hi else ('lower_is_better' if lo else None)
+
+
+_OPPOSITE = {'increase': 'decrease', 'decrease': 'increase'}
+
+
+def comparative_polarity(text, endpoint=None, units=None):
+    """The direction OF THE NUMBER that a comparative statement asserts: 'increase', 'decrease', or
+    None when it cannot be read confidently.
+
+    CONSERVATIVE BY CONSTRUCTION, in three ways, because a check that fires on a correct record
+    teaches an extractor that candour is punished:
+      1. a QUALITY subject resolves only when `endpoint_polarity` resolves; otherwise the clause is
+         dropped, not guessed;
+      2. every clause in the sentence must agree. "a more significant loss in binding affinity"
+         yields both an up-clause and a down-clause, so it reads as UNDETECTABLE and is not judged;
+      3. a sentence with no polarity clause at all returns None. Equivalence statements ("in the
+         same range as amide 7", "equipotent with 7") are comparatives with NO polarity, and that
+         is the correct answer for them, not a sign.
+    """
+    t = _fold(text or '')
+    if not t:
+        return None
+    # Goal interpretation wins here as it does in `classify_hedge`: "no significant increase in
+    # binding" is a claim about the OBJECTIVE, and reading a sign out of it is the fault rule
+    # 9c-quater exists to stop. `check_outcome` never reaches this function on a goal hedge; the
+    # guard is here so a direct caller cannot either.
+    if GOAL_INTERPRETATION.search(t):
+        return None
+    pol = endpoint_polarity(endpoint, units)
+    seen = set()
+    for m in _POLARITY_CLAUSE.finditer(t):
+        g = m.groupdict()
+        if g['up_pre'] or g['up_post']:
+            stated, subj = 'increase', (g['subj_up_pre'] or g['subj_up_post'] or '')
+            word = 'up_pre' if g['up_pre'] else 'up_post'
+        else:
+            stated, subj = 'decrease', (g['subj_down_pre'] or g['subj_down_post'] or '')
+            word = 'down_pre' if g['down_pre'] else 'down_post'
+        # A NEGATED COMPARATIVE IS NOT THE OPPOSITE COMPARATIVE, it is unreadable. "did not have
+        # better potency than the unsubstituted phenyl compounds" and "without any loss of EP2
+        # agonist activity" are both real corpus sentences, and both read backwards without this
+        # guard -- on a lower-is-better endpoint that is a hard error on a correct record. The
+        # clause is DROPPED rather than inverted: "not better" does not mean "worse".
+        if _NEGATED_BEFORE.search(t[max(0, m.start(word) - 40):m.start(word)]):
+            continue
+        if re.match(r'(?i)^' + _METRIC_SUBJECT + r'$', subj.strip()):
+            seen.add(stated)                       # the metric itself: the number, stated directly
+        elif pol == 'higher_is_better':
+            seen.add(stated)                       # quality and number move together
+        elif pol == 'lower_is_better':
+            seen.add(_OPPOSITE[stated])            # THE ONE INVERSION: better quality, lower number
+        # pol is None on a quality subject -> undecidable; drop the clause rather than guess.
+    return seen.pop() if len(seen) == 1 else None
 
 
 # --------------------------------------------------------------------------------------------
@@ -732,6 +1060,8 @@ CODES = {
     'direction_without_evidence': 'rule 9c-quater',
     'goal_interpretation_as_direction': 'rule 9c-quater',
     'qualitative_direction_without_quote': 'rule 9c-quater',
+    'qualitative_direction_contradicts_quote': 'rule 9c-quater',
+    'fold_change_basis_without_fold_change': 'rule 9c',
     'not_determined_with_decidable_numbers': 'rule 9c',
     # endpoint
     'endpoint_names_no_measured_quantity': 'rule 9c',
@@ -745,6 +1075,8 @@ CODES = {
     'mixed_units_not_normalised': 'rule 9c-bis',
     'normalised_value_not_numeric': 'rule 9c-bis',
     'normalised_values_contradict_direction': 'rule 9c-bis',
+    # schema
+    'outcome_field_not_a_string': 'rule 9',
 }
 
 
@@ -809,23 +1141,122 @@ ERRORS_BY_RULING = ('unit_suspect_without_correction', 'units_field_carries_pros
                     'units_field_is_damaged', 'endpoint_names_no_measured_quantity',
                     'mixed_units_not_normalised')
 
-#: THE DECLARED COHORT EXEMPTION, so the v9.3 backlog reads as a scope decision and not a quiet
-#: pass. The three unit rules above are errors for every submission from v9.3.1 onward. They are
-#: NOT applied retroactively to the 120-submission v9.3 validation run, where **556 outcomes across
-#: 379 pairs and 10 papers** carry `unit_suspect: true` and **none** can satisfy them, because
-#: `units_verbatim` did not exist when those records were written. Those 556 rows are exempt by
-#: declaration, not by passing: the defect is real, it is recorded, and the per-outcome
-#: `unit_suspect` flag already propagates through the export and the scorer so no consumer reads
-#: them as clean. Re-running the cohort against the new rule is a separate, costed decision; this
-#: exemption does not prejudge it, and it expires with the v9.3 cohort.
+#: TWO FURTHER CODES ARE ERRORS BY ARGUMENT, and the argument is written here for the same reason.
+#:
+#: `qualitative_direction_contradicts_quote` is a judgement about natural language, and the
+#: severity principle says those warn. It errors anyway, on three grounds. (1) What it reports is
+#: not an interpretation of the paper but an INTERNAL CONTRADICTION: the record's own quote and the
+#: record's own `observed_direction` state opposite things, which is the same shape as
+#: `direction_contradicts_values` (an error) with the quote standing in for the numbers.
+#: (2) Nothing is deleted by complying: the extractor flips a sign, or sets `not_determined` and
+#: keeps the quote. Neither response destroys information, which is the test the lead's severity
+#: ruling actually turns on. (3) It is the ONLY check on the audit's largest adjudicated fault
+#: group (a06, 15 records / 12 papers -- a sign inferred from prose), and it reaches that group
+#: through the very path built to preserve it; a warning there is a declaration with no effect.
+#: It is gated hard against over-reach -- see `comparative_polarity`: it fires only when the quote
+#: classifies comparative, every polarity clause in it agrees, the endpoint's polarity resolves
+#: from a reviewed table, and the recorded direction is the STRICT OPPOSITE. `unchanged` against a
+#: stated fold-change is NOT flagged; an unreadable quote is NOT punished.
+#:
+#: `outcome_field_not_a_string` is structural by construction -- a field that must hold text does
+#: not -- so it errors under the principle rather than against it. Before it existed the same
+#: record raised a traceback, which is strictly worse: the submission stopped being checked.
+ERRORS_BY_ARGUMENT = ('qualitative_direction_contradicts_quote', 'outcome_field_not_a_string')
+
+#: THE V9.3 COHORT SCOPE NOTE. **DOCUMENTATION ONLY. NO TOOL READS THIS AND NONE SHOULD.**
+#:
+#: It was written as a "declared exemption", and an independent review then measured what the
+#: declaration actually did: nothing. `check_my_submission.py` mentions it in a comment, never
+#: imports it, and routes purely by `f.severity`. On slice A, **1,059 of the 1,394 outcome-level
+#: hard errors (76.0%) are exempt by this declaration and bounce in practice** -- 524 of them on
+#: `x12/doc_13344` alone, every one unfixable -- which is what a reviewer re-running the checker on
+#: a v9.3 record sees today. A declaration with no effect is worse than no declaration: it reads as
+#: a decision that was made.
+#:
+#: IT IS NOT WIRED IN, DELIBERATELY, for three reasons:
+#:   1. the checker cannot tell a v9.3 record from a v9.3.1 one. Any routing would have to key on a
+#:      cohort flag the SUBMISSION asserts -- a self-declared exemption, which on the 3,000-paper
+#:      external run is a switch for turning the 1000x rules off;
+#:   2. on a v9.3 record the only response that clears `unit_suspect_without_correction` is to
+#:      DELETE `unit_suspect` -- the sole record that a 1000x defect exists. A silent pass makes
+#:      that deletion invisible instead of merely cheap;
+#:   3. the 1,059 findings are TRUE of those records. Suppressing them would mask the real faults
+#:      among them, and the cohort question ("is v9.3 re-run or re-labelled?") is a costed decision
+#:      for the lead, not something a severity table should answer by default.
+#:
+#: SO THE STANDING POSITION, stated plainly here and in CONTRACT.md: **the 120-submission v9.3
+#: validation run does not pass the v9.3.1 checker, and is not expected to.** The three unit rules
+#: are errors for every submission from v9.3.1 onward; no v9.3 record can satisfy them because
+#: `units_verbatim` did not exist when those records were written. The defect is real, it is
+#: recorded, and the per-outcome `unit_suspect` flag already propagates through the export and the
+#: scorer, so no consumer reads those rows as clean. This note expires with the v9.3 cohort.
+#:
+#: ITS COUNTS WERE ALSO MISLABELLED: `applies_to` names slice A (the 120-submission run) while the
+#: figures were slice B's (the 100-paper export). Both slices are now given, each labelled.
 V93_COHORT_EXEMPTION = {
+    'enforced': False,
+    'enforced_by': None,
+    'documentation_only': True,
     'applies_to': 'the 120-submission v9.3 validation run only',
     'codes': ('unit_suspect_without_correction', 'units_field_carries_prose',
               'units_field_is_damaged'),
-    'outcomes': 556, 'pairs': 379, 'papers': 10,
+    #: SLICE A -- data/v9_3_run/workspaces/*/out/*.json, the cohort `applies_to` names.
+    'slice': 'A (data/v9_3_run/workspaces/*/out/*.json; 120 submissions / 102 papers)',
+    'outcomes': 567, 'pairs': 386, 'papers': 11,
+    #: SLICE B -- data/v9_3_run_export/v9_2_source_records.jsonl, the 100-paper export. These are
+    #: the figures this dict used to carry under a slice-A label.
+    'slice_b': {'slice': 'B (data/v9_3_run_export/v9_2_source_records.jsonl; 100 papers)',
+                'outcomes': 556, 'pairs': 379, 'papers': 10},
     'reason': 'units_verbatim did not exist when those records were written, so no v9.3 record '
               'can satisfy the rule; the defect is recorded and unit_suspect already propagates.',
+    'effect_on_the_checker': 'NONE. The checker routes by severity only. The v9.3 cohort does not '
+                             'pass the v9.3.1 checker; whether it is re-run or re-labelled is a '
+                             'separate, costed cohort decision.',
 }
+
+
+#: Outcome fields `check_outcome` reads AS TEXT. `endpoint`, `units`, `units_verbatim` and
+#: `direction_quote` reach regexes and `.strip()` directly, so a dict, list or int in any of them
+#: raised `AttributeError`/`TypeError` out of the checker; `quote` and `note` reach
+#: GOAL_INTERPRETATION through `str()`, which does not crash but reads a dict's *repr* as prose and
+#: can decide a finding from punctuation. Slice A already carries 46 dict-valued `fold_change`
+#: fields, so non-scalar outcome values are not hypothetical -- `fold_change` simply happens to be
+#: a field this module never touches.
+_TEXT_FIELDS = ('endpoint', 'units', 'units_verbatim', 'direction_quote', 'quote', 'note')
+
+
+def _text_field_findings(outcome, where):
+    """A structural finding per text field that does not hold text. Reported, never raised."""
+    F = []
+
+    def add(code, msg):
+        F.append(Finding(code, SEVERITY.get(code, 'error'), '%s: %s' % (where, msg)))
+
+    for key in _TEXT_FIELDS:
+        v = outcome.get(key)
+        if v is None or isinstance(v, str):
+            continue
+        add('outcome_field_not_a_string',
+            '%s must be a string (or null), not %s -- got %s. A structured value here cannot be '
+            'read as text, so the rules that depend on this field are not applied to this outcome. '
+            'Flatten it to a sentence, or move the structure to a field that holds one (rule 9).'
+            % (key, type(v).__name__,
+               repr(v) if len(repr(v)) <= 80 else repr(v)[:77] + '...'))
+    return F
+
+
+def _sanitise_text_fields(outcome):
+    """`outcome` with every non-string text field replaced by None, so the remaining rules still
+    run. A checker that stops checking is worse than one that misses a rule; the type error is
+    already reported by `_text_field_findings`. The caller's dict is never modified."""
+    bad = [k for k in _TEXT_FIELDS
+           if outcome.get(k) is not None and not isinstance(outcome.get(k), str)]
+    if not bad:
+        return outcome
+    clean = dict(outcome)
+    for k in bad:
+        clean[k] = None
+    return clean
 
 
 def _evidence_text(outcome):
@@ -836,7 +1267,11 @@ def _evidence_text(outcome):
 def check_outcome(outcome, where='outcome'):
     """Every numerical-axis finding for one outcome dict. Pure; the record is never modified."""
     F = []
-    o = outcome
+    # A NON-STRING IN A TEXT FIELD IS A SCHEMA ERROR, NEVER A TRACEBACK. See `_text_fields`: a
+    # crash in the checker is worse than a missed rule, because the submission stops being checked
+    # at all and a paid extractor gets no line to fix.
+    F.extend(_text_field_findings(outcome, where))
+    o = _sanitise_text_fields(outcome)
     d = o.get('observed_direction')
     basis = o.get('observed_direction_basis')
     endpoint = o.get('endpoint') or ''
@@ -878,6 +1313,18 @@ def check_outcome(outcome, where='outcome'):
                         'bars do, and then they belong in the note (rule 9c-quater).'
                         % (o.get('value_before'), o.get('value_after'), detail['ratio'],
                            UNCHANGED_RATIO_TOLERANCE, nd))
+            elif d == 'unchanged' and reason == 'sign_only':
+                # NOT a finding, and this is the whole point of `tolerance_na`. The cell carries a
+                # dispersion we cannot read (`4.9(4)`, `3.5(2.7) (N=28)`) or a bounded count, so the
+                # tolerance was suspended -- and then a recorded `unchanged` fell past the
+                # `unchanged_outside_tolerance` branch (whose reason is `outside_tolerance`) into
+                # `direction_contradicts_values`. Only the error's NAME had changed, on doc_17246's
+                # MIC `4.9(4) -> 6(1)`, the record the suspension was written to spare. We cannot
+                # know whether the move sits inside the stated dispersion, so `unchanged` is not
+                # refutable here. A REVERSED sign still is -- cures falling 5/5 -> 1/5 recorded as
+                # an `increase` keeps hard-erroring, which is what the suspension's own comment
+                # promised and what `test_a_count_can_still_contradict_a_recorded_sign` asserts.
+                pass
             elif nd == 'unchanged' and reason in ('within_tolerance', 'intervals_overlap',
                                                   'identical'):
                 # NOT a finding. Rule 9c makes the sign of a small-but-real move defensible, so an
@@ -896,8 +1343,14 @@ def check_outcome(outcome, where='outcome'):
                 'direction. An author\'s wording cannot override a measurement (rule 9c).' % basis)
     else:
         # ---- 2. no usable numeric comparison --------------------------------------------------
-        if reason == 'units_field_names_two_units':
-            pass  # handled by _check_units: a direction here is a unit defect, not a sign defect
+        if reason in ('units_field_names_two_units', 'unit_mismatch', 'one_sided_inline_unit'):
+            # handled by _check_units: a direction here is a unit defect, not a sign defect, and
+            # `mixed_units_not_normalised` already names it and the fix. WHY ALL THREE: the basis
+            # axis used to add `measured_basis_without_numbers` on top -- a second hard error for
+            # the same defect, aimed at the one field (`observed_direction_basis: measured_values`)
+            # that is not wrong. The three reasons are the same fault at different annotation
+            # depths and they must behave alike; the record bounces on the units axis either way.
+            pass
         elif reason == 'censored_same_bound' and d != 'not_determined':
             add('both_values_censored_same_bound',
                 'both values are censored at the same bound (%r -> %r), so increase, decrease and '
@@ -916,11 +1369,33 @@ def check_outcome(outcome, where='outcome'):
                     add('qualitative_direction_without_quote',
                         'observed_direction_basis=author_qualitative requires direction_quote: the '
                         'author\'s comparative sentence, verbatim (rule 9c-quater).')
-                elif classify_hedge(o.get('direction_quote')) != 'comparative':
-                    add('direction_without_evidence',
-                        'direction_quote %r does not compare this endpoint with the comparator. A '
-                        'direction may not rest on a hedge (rule 9c-quater).'
-                        % (o.get('direction_quote') or '')[:80])
+                else:
+                    kind, polarity = classify_hedge(
+                        o.get('direction_quote'), with_polarity=True, endpoint=endpoint,
+                        units=o.get('units'))
+                    if kind != 'comparative':
+                        add('direction_without_evidence',
+                            'direction_quote %r does not compare this endpoint with the '
+                            'comparator. A direction may not rest on a hedge (rule 9c-quater).'
+                            % (o.get('direction_quote') or '')[:80])
+                    elif polarity is not None and d in _OPPOSITE and polarity != d:
+                        # ONLY a contradiction, never an unreadable quote. See
+                        # `comparative_polarity`: it returns None unless every clause agrees AND
+                        # the endpoint's polarity resolves.
+                        add('qualitative_direction_contradicts_quote',
+                            'observed_direction=%s but direction_quote %r states a %s of the '
+                            'recorded NUMBER on a %s endpoint. observed_direction is the direction '
+                            'of the NUMBER, not of the potency: on an IC50, "less potent" means '
+                            'the number ROSE. Correct the sign, or -- if the quote is being '
+                            'misread -- record not_determined and keep the quote in the note '
+                            '(rule 9c-quater).'
+                            % (d, (o.get('direction_quote') or '')[:80], polarity,
+                               endpoint_polarity(endpoint, o.get('units')) or 'unknown-polarity'))
+            elif basis == 'fold_change':
+                if not str(o.get('fold_change') or '').strip():
+                    add('fold_change_basis_without_fold_change',
+                        'observed_direction_basis=fold_change requires the `fold_change` field: '
+                        'the relative measurement the sign rests on (rule 9c).')
             elif basis == 'measured_values':
                 add('measured_basis_without_numbers',
                     'observed_direction_basis=measured_values but the values do not decide a '
@@ -929,8 +1404,10 @@ def check_outcome(outcome, where='outcome'):
             elif basis is None:
                 add('direction_basis_missing',
                     'observed_direction=%s with no usable numeric comparison (%s) and no '
-                    'observed_direction_basis. Set author_qualitative with direction_quote, or '
-                    'record not_determined (rule 9c-quater).' % (d, reason))
+                    'observed_direction_basis. Set fold_change if the paper printed a relative '
+                    'measurement, author_qualitative with direction_quote if it stated the '
+                    'comparison in words, or record not_determined (rule 9c-quater).'
+                    % (d, reason))
             else:
                 add('direction_basis_not_in_vocabulary',
                     'observed_direction_basis=%r is not one of %s (rule 9c).'
@@ -1026,6 +1503,23 @@ def _check_units(o, b, a, where):
                 'value_before_normalised and value_after_normalised in a single `units`; a '
                 'consumer reading the two values naively produces a 1000x error (rule 9c-bis).'
                 % (b.inline_unit, a.inline_unit))
+    else:
+        # THE ONE-SIDED HALF OF THE SAME CLASS. Exactly one cell annotated and `units` naming a
+        # different unit is the shape that used to hard-error the correct record and pass the
+        # 1000x inversion. It raises here, on the UNITS axis, where the defect is -- the direction
+        # axis has already refused to compare the two cells.
+        osu = one_sided_inline_unit(b, a, units)
+        if osu:
+            nb, na = o.get('value_before_normalised'), o.get('value_after_normalised')
+            if nb is None or na is None:
+                add('mixed_units_not_normalised',
+                    'one value cell is annotated %s while units=%r, so the two cells are on '
+                    'different scales as recorded and which cell `units` governs is not in the '
+                    'record. The direction cannot be read from the bare numbers (%r -> %r) and is '
+                    'NOT being judged. Keep both cells verbatim and add value_before_normalised '
+                    'and value_after_normalised in one unit; a consumer reading the two bare '
+                    'numbers produces a 1000x error (rule 9c-bis).'
+                    % (osu[0], units[:60], o.get('value_before'), o.get('value_after')))
 
     for key in ('value_before_normalised', 'value_after_normalised'):
         v = o.get(key)
