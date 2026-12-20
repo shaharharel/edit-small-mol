@@ -29,7 +29,7 @@ work; this is an exercise in applying the rules, not in memorising them.
 
 ## S1 — Whose decision is it?
 
-A paper on carbonic-anhydrase inhibitors (10.1021/jm0108202). The authors synthesise sulfonamide
+A paper. The authors synthesise sulfonamide
 conjugates and then make metal complexes of them, with their own preparations given in the
 Experimental section. The sentence motivating the complexes reads:
 
@@ -50,8 +50,7 @@ tell you?
 
 ## S2 — Whose decision is it (second shape)?
 
-A paper reporting fourteen compounds the authors made and measured in their own assay
-(10.1021/jm4010434). The reasoning cites an earlier group's work and published ion-channel crystal
+A paper reporting fourteen compounds the authors made and measured in their own assay. The reasoning cites an earlier group's work and published ion-channel crystal
 structures as support for an observation about substituent size. The record sets
 `source_remove: reported`.
 
@@ -66,7 +65,7 @@ rendering, and what should `hypothesis_role` and `intent_class` be?
 
 ## S3 — Direction, where the authors gloss the result
 
-A SOS1 inhibitor paper (10.1021/acsmedchemlett.4c00156). For one pair, Table 1 prints a p-ERK IC50 of
+A kinase-inhibitor paper (10.1021/acsmedchemlett.4c00156). For one pair, Table 1 prints a p-ERK IC50 of
 **45 nM for the parent and 73 nM for the product**. The authors' text says the modification gave
 **"no further benefit"**. The record carries `observed_direction: unchanged`, and no values.
 
@@ -80,7 +79,7 @@ they have done instead?
 
 ## S4 — Direction, where the authors state a threshold
 
-A proteasome-inhibitor paper (10.1021/acs.jmedchem.1c00047). Table 6 prints mouse intrinsic clearance
+A paper. Table 6 prints mouse intrinsic clearance
 of **2.5 mL/min/g for compound 28 and 1.8 mL/min/g for compound 29**. The authors write: *"However,
 the CLi was above our targeted level of <1 mL/min/g."* The record carries `observed_direction:
 increase` and `objective_met: false`.
@@ -119,7 +118,7 @@ off at the page edge.
 
 ## S7 — An ordered mapping that does not balance
 
-A growth-hormone-secretagogue paper (10.1021/jm020985q). One sentence reads *"In both compounds 7 and
+A peptide-analogue paper. One sentence reads *"In both compounds 7 and
 28, we replaced the Aib residue with A (34, 35), B (36, 37), C (38) …"* and continues to **eleven
 compound numbers in parentheses**, in groups. The run of two-number groups makes it look like an
 ordered mapping of the two parents onto pairs of products.
@@ -141,7 +140,7 @@ that a legitimate record? What do you set, and what does setting it oblige you t
 
 ## S8 — An ordered mapping that *does* balance
 
-A different paper (10.1021/jm200279v) contains:
+A different paper contains:
 
 > "Amide, sulfonamide, alcohol, and ester derivatives in 67-70 …"
 
@@ -196,7 +195,7 @@ flag you set. Then say what you would do differently if the printed value were `
 
 ## S10 — `pair_basis` on two sibling pairs
 
-A P2X7 antagonist paper (10.1021/jm8015848). One episode states a design objective and names compound
+A receptor-antagonist paper. One episode states a design objective and names compound
 13 as the parent. Table 1 lists 13 and its analogues. Two pairs are recorded from it, 13 → 16 and
 13 → 23. Both rest on the same table, the same stated parent, and a prose sentence of the same shape —
 one that **names only the analogue, never compound 13**. They are recorded `pair_basis: stated_series`
@@ -230,12 +229,12 @@ sentence, such that you would catch it on a different paper?
 
 ## S12 — Stereochemistry
 
-**(a)** A covalent-inhibitor paper (10.1021/acsmedchemlett.8b00382) describes *"racemic compound 12"*,
+**(a)** A paper describes *"racemic compound 12"*,
 and its table draws no stereobond at that centre. The record encodes compound 12 as the (*S*)
 enantiomer; the enantiomer seen bound in the paper's structure is (*R*). Name **both** errors in that
 record, and say what should have been encoded.
 
-**(b)** In a spiroglumide paper (10.1021/jm950372w), Table 4 prints the configuration of compound 72
+**(b)** In a spiroglumide paper, Table 4 prints the configuration of compound 72
 as *R*, while the recorded product structure encodes *S*. A reader checked the CIP priorities in both
 possible amide frames and confirmed they are identical, so the two descriptors really do denote
 opposite configurations. Is this `representation` or `contradicted`? And what is the **chemical**
@@ -274,12 +273,12 @@ agreement of any axis measured. Where do you think the disagreement sits?
 
 ## C2 — Does the reasoning actually apply to *this* edit?
 
-**(a)** In a spiroglumide paper (10.1021/jm950372w), an episode's recorded hypothesis is specifically
+**(a)** In a spiroglumide paper, an episode's recorded hypothesis is specifically
 that *"**aromatic** amino groups gave the best contribution to receptor affinity"*. One pair recorded under that episode has a product carrying a
 **dipropylamino** group — aliphatic. Only a series-level statement about acylation covers it. How do
 you score the applicability of the reasoning to that pair, and what should the extractor have done?
 
-**(b)** In a piperazine paper (10.1021/jm5004599), a pair sits under an episode whose only populated
+**(b)** In a piperazine paper, a pair sits under an episode whose only populated
 reasoning concerns (i) the **length** of a spacer across compounds 32–36 and (ii) a 4–10-fold gain from a 4-substituent. The pair changes
 **neither**: it swaps CH2 for NH at constant length, with no 4-substituent on either side. Same
 question.

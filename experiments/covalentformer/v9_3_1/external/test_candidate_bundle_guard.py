@@ -65,13 +65,11 @@ PAGE_RENDER = os.path.join(REPO, 'experiments/covalentformer/v9_3_1/page_render.
 
 
 def run(out_dir: str, plant: list[str] | None = None) -> subprocess.CompletedProcess:
-    # --pin-tool-code-residue accepts the references pinned in TOOL_CODE_RESIDUE, which sit inside a
-    # shipped tool's LIVE STRING LITERALS and cannot be rewritten without breaking the clause-6b
-    # program-identity proof. One of them names a confirmation-cohort paper, so the build refuses
-    # without the flag -- correctly, it is a pending ruling. This test is about whether the PLANTS
-    # are caught, so it opts in to the baseline rather than adjudicating that question here: a plant
-    # that is caught only because an unrelated clause refuses first would prove nothing.
-    cmd = [sys.executable, BUILDER, '--out', out_dir, '--pin-tool-code-residue']
+    # No ruling flag: the default build is clean again. The cohort paper id that used to sit in a
+    # live warning string is now rewritten by a declared string exception, so clause 10 has nothing
+    # to refuse and every plant below is caught on its own merits -- a plant that only failed because
+    # an unrelated clause refused first would prove nothing.
+    cmd = [sys.executable, BUILDER, '--out', out_dir]
     for p in plant or []:
         cmd += ['--plant', p]
     return subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)

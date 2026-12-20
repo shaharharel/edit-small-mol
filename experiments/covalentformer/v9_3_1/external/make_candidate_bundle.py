@@ -874,8 +874,14 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
                         'allowlist, edition not stale, nothing per-run in the bundle, no holdout '
                         'paper cited',
     }
-    os.makedirs(os.path.dirname(OUT_PROV), exist_ok=True)
-    with open(OUT_PROV, 'w', encoding='utf-8') as fh:
+    # The sidecar follows the OUTPUT. It used to be a fixed path, so a build to a scratch --out
+    # silently overwrote the delivery folder's provenance with a description of the scratch build:
+    # the one file whose whole job is to say what was shipped, describing something that was not.
+    out_prov = (OUT_PROV if os.path.abspath(out_dir) == os.path.abspath(OUT_DIR)
+                else os.path.join(os.path.dirname(os.path.abspath(out_dir)),
+                                  os.path.basename(out_dir) + '.provenance.json'))
+    os.makedirs(os.path.dirname(out_prov), exist_ok=True)
+    with open(out_prov, 'w', encoding='utf-8') as fh:
         json.dump(prov, fh, indent=1)
         fh.write('\n')
 
@@ -919,7 +925,7 @@ def build(out_dir: str, plant: list[str], pin_residue: bool = False) -> int:
             print('  %-32s %d exception(s)' % (rel, len(excs)))
         print('  findings replay: %s -- %s'
               % ({True: 'PASSED', False: 'FAILED', None: 'not run'}[replay_passed], replay_detail))
-    print('wrote %s' % os.path.relpath(OUT_PROV, REPO))
+    print('wrote %s' % os.path.relpath(out_prov, REPO))
     return 0
 
 

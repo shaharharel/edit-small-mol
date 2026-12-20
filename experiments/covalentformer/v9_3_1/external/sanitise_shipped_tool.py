@@ -60,6 +60,7 @@ import io
 import re
 import sys
 import tokenize
+import types
 
 # ------------------------------------------------------------------------------------------------
 # detectors -- what counts as an internal reference. Used to measure BEFORE, to assert zero AFTER,
@@ -448,16 +449,40 @@ def assert_functional_identity(repo_src: str, shipped_src: str, label: str = 'to
             'AST DIVERGENCE in %s: the shipped tool is not the same program as the repo source. '
             'First difference at character %d:\n  repo    ...%s...\n  shipped ...%s...'
             % (label, i, a[max(0, i - 60):i + 60], b[max(0, i - 60):i + 60]))
-    # The stronger form, free: the same code object, so even a constant the dump renders alike must
-    # agree. Both sides are canonicalised identically before compiling.
+    # The stronger form, free: the same compiled code, so even a constant the dump renders alike must
+    # agree. Both sides are canonicalised identically before compiling, and compared on a STRUCTURAL
+    # signature rather than with `==`.
+    #
+    # `code.__eq__` factors in source POSITIONS, and positions are not behaviour. Removing an
+    # identifier from a comment shifts nothing, but rewriting a declared message string to a
+    # different length shifts the column offsets of that line -- which made the raw comparison fail
+    # on a program that was provably identical. (Caught by the undeclared-change test, which is the
+    # point of having it.) The signature therefore covers the opcodes, the names, the flags and every
+    # constant RECURSIVELY, and omits line and column metadata.
     ca = compile(ast.fix_missing_locations(_canonical_tree(repo_src, string_exceptions)),
                  '<repo>', 'exec')
     cb = compile(ast.fix_missing_locations(_canonical_tree(shipped_src, string_exceptions)),
                  '<repo>', 'exec')
-    if ca.co_code != cb.co_code or ca.co_consts != cb.co_consts:
+    if _code_signature(ca) != _code_signature(cb):
         raise AssertionError('BYTECODE DIVERGENCE in %s: the shipped tool compiles to a different '
-                             'code object than the repo source.' % label)
+                             'program than the repo source.' % label)
     return hashlib.sha256(a.encode('utf-8')).hexdigest()
+
+
+def _code_signature(code: types.CodeType) -> tuple:
+    """Everything about a code object that is the PROGRAM, and nothing that is only its position.
+
+    Opcodes, arity, flags, names and constants -- the last recursively, so a nested function body is
+    compared as a program too and not by object identity. Line and column tables are excluded: they
+    move when a comment is removed, and moving a comment is not changing the program.
+    """
+    return (
+        code.co_name, code.co_argcount, code.co_posonlyargcount, code.co_kwonlyargcount,
+        code.co_flags, code.co_nlocals, code.co_stacksize, code.co_code,
+        code.co_names, code.co_varnames, code.co_freevars, code.co_cellvars,
+        tuple(_code_signature(c) if isinstance(c, types.CodeType) else (type(c).__name__, c)
+              for c in code.co_consts),
+    )
 
 
 def _strip_docstrings(src: str) -> ast.Module:

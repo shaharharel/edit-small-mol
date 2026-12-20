@@ -22,13 +22,12 @@ decision whose motivation came from prior work — and the borrowed expectation 
 hypothesis-role field, value `prior_knowledge_applied`, which the rules explicitly bless as a
 legitimate design motivation.
 
-**Worked example — the most reproducible error in the entire audit.**
-*J. Med. Chem.* 2002 (10.1021/jm0108202), carbonic-anhydrase inhibitors.
+**Worked example — a borrowed motivation is still a firsthand decision.**
 
-The paper's authors prepare sulfonamide–metal complexes themselves: *"Furthermore, metal complexes of
-such derivatives were also obtained **because it was recently shown that** …"*, with their own
-preparation in the Experimental. One episode's records set `source_remove: reported`, justified in the
-note as *"the expectation is taken wholesale from earlier work."*
+The authors prepare the derivatives themselves, and say they did so *because* an effect had recently
+been shown elsewhere, with their own preparation in the Experimental. One episode's records set
+`source_remove: reported`, justified in the note as *"the expectation is taken wholesale from earlier
+work."*
 
 That justification confuses the provenance of the **hypothesis** with the provenance of the
 **decision**.
@@ -76,11 +75,10 @@ A pair admitted by more than one row takes the strongest basis available, in the
 `explicit` > `stated_series` > `systematic`.
 
 **The error — and it is an internal-consistency error, not a judgement call.**
-*J. Med. Chem.* 2009 (10.1021/jm8015848), cyanoguanidine P2X7 antagonists.
 
-Two sibling pairs from one episode, 13 → 16 and 13 → 23, rest on **the same Table 1, the same stated
-parent 13, and the same shape of prose sentence** — one that names only the analogue, never the
-parent. They were recorded `stated_series` and `systematic` respectively. Under the strongest-basis
+Two sibling pairs from one episode rest on **the same table, the same stated parent, and the same
+shape of prose sentence** — one that names only the analogue, never the parent. They were recorded
+`stated_series` and `systematic` respectively. Under the strongest-basis
 ordering they must agree. Neither can be `explicit`: no sentence names both compounds.
 
 The auditor's phrasing is the one to keep: *"same table, same stated parent, same shape of prose
@@ -132,16 +130,15 @@ outcome — because the table was absent from the text layer. It renders fine fr
 benefit" is not a measurement of no change.
 
 **Worked example B — an absolute threshold misread as a pairwise comparison.**
-*J. Med. Chem.* 2021 (10.1021/acs.jmedchem.1c00047), proteasome inhibitors.
 
-Mouse intrinsic clearance recorded `increase`. Table 6 prints 2.5 → 1.8 mL/min/g: a **decrease**. The
-error comes from reading *"However, the CLi was above our targeted level of <1 mL/min/g"* as a
-comparison with the parent when it is a statement about an **absolute threshold**. Note what is right
+An intrinsic-clearance endpoint was recorded `increase` where the table prints a **decrease**. The
+error comes from reading a sentence of the form *"however, the clearance was above our targeted level
+of <X"* as a comparison with the parent, when it is a statement about an **absolute threshold**. Note what is right
 in that same record: `objective_met: false` against the authors' stated threshold is correct. The
 threshold judgement and the direction are different fields and here they point different ways.
 
-**Worked example C — the principled contrast, from the same paper.** A third endpoint in that record
-moves 6.6 → 6.4 where the table states its standard deviations are ≤ 0.4. `unchanged` is **correct**
+**Worked example C — the principled contrast, from the same record.** A third endpoint moves
+6.6 → 6.4 where the table states its standard deviations are ≤ 0.4. `unchanged` is **correct**
 there, and the note should say which stated precision was applied. A blanket "any change is a
 direction" rule would manufacture a different error.
 
@@ -214,7 +211,7 @@ the PDF reports that **every sentence in it is retrospective and the authors att
 intention.** Two independent auditors flagged this same defect on two different pairs of this paper.
 
 **Worked example — both shapes of the constraint defect at once.**
-*J. Med. Chem.* 1996 (10.1021/jm950372w), spiroglumide amides.
+*J. Med. Chem.* 1996, spiroglumide amides.
 
 The objective quote is *"The amidation of spiroglumide with α-amidoglutamic and -aspartic acid
 derivatives **led to** several compounds exhibiting potent … antagonism"* — a result. The recorded
@@ -285,8 +282,8 @@ ambiguity, name the alternative.**
 | mode | example | why it is wrong |
 |---|---|---|
 | **total erasure** | 10.1021/jm010538v — a methanocarba nucleotide recorded with **zero** stereocentres defined (seven unassigned) while the parent nucleotide is fully specified | the pair is stereochemically asymmetric: one side is specified and the other is not, so the recorded "change" includes a change in specification |
-| **half-specification** | 10.1021/jm00378a014 — only one of two ring-fusion centres defined, so **four separately assayed compounds collapse onto two strings** (including a *trans* and its *cis* diastereomer, listed as separate table rows) | the structure can no longer distinguish compounds the paper assays separately |
-| **a racemate asserted as a single enantiomer — and the wrong hand** | 10.1021/acsmedchemlett.8b00382 — a parent recorded as (*S*) where the paper says *"racemic compound 12"*, the table draws no stereobond, and **the bound enantiomer is (*R*)** | two errors stacked: a configuration asserted where none exists, and the one asserted is the opposite of the active one |
+| **half-specification** | only one of two ring-fusion centres defined, so **four separately assayed compounds collapse onto two strings** (including a *trans* and its *cis* diastereomer) | the structure can no longer distinguish compounds the paper assays separately |
+| **a racemate asserted as a single enantiomer — and the wrong hand** | a parent recorded as a single enantiomer where the paper itself calls the compound racemic, the table draws no stereobond, and **the bound enantiomer is the opposite hand** | two errors stacked: a configuration asserted where none exists, and the one asserted is the opposite of the active one |
 | **gratuitous over-specification** | 10.1021/jm990456v — an amidine C=N geometry fixed where the paper leaves it undefined | asserting geometry the literature does not support trains a model to predict it |
 
 ### Representation versus genuine contradiction
@@ -298,7 +295,7 @@ Keep these apart; they are different verdicts.
   authors say they *"observe E- and Z- isomers separately"*. The recorded structure over-specifies
   what the paper leaves open. That is a representation problem.
 - **Contradicted.** The paper **states** a configuration and the record carries the opposite. Worked
-  example: in 10.1021/jm950372w, Table 4 prints conf = *R* for compound 72 while the recorded product
+  example: a table prints an explicit configuration for a compound while the recorded product
   encodes *S*. The auditor checked CIP priorities in **both** amide frames and confirmed they are
   identical, so *S* and *R* here are **genuinely opposite configurations, not a CIP artefact of the
   regiochange.** The consequence is chemical, not clerical: under the table that pair carries **two**
@@ -348,7 +345,7 @@ not balance looks identical to one that does until you count.**
 
 ### Worked example — the naive ordered reading gets 5 of 11 wrong
 
-*J. Med. Chem.* 2003 (10.1021/jm020985q), growth-hormone secretagogues. Confirmed in full by
+*J. Med. Chem.* 2003, growth-hormone secretagogues. Confirmed in full by
 an independent auditor against the PDF.
 
 > *"In both compounds 7 and 28, we replaced the Aib residue with A (34, 35), B (36, 37), C (38) …"*
@@ -378,7 +375,7 @@ notices without counting.**
 
 ### Balanced counts are necessary and nowhere near sufficient
 
-The clearest single case, with a matched control **inside the same paper** (10.1021/jm200279v):
+The clearest single case, with a matched control **inside the same paper**:
 
 | | list | counts | order reading |
 |---|---|---|---|
@@ -425,8 +422,7 @@ is a field that will be satisfied with plausible sentences.
 
 `order_reversed: true` **requires** `order_corroboration` — you may overrule the paper, but not
 silently. One audited extractor declared a reversal and the auditor's verdict was: *"That one is
-correct, not a fault; if a checker flags it, the checker is wrong."* (10.1021/jm4010434, the same
-paper as the attribution case in §1.)
+correct, not a fault; if a checker flags it, the checker is wrong."*
 
 Order was overruled correctly more than once. In 10.1021/acs.jmedchem.3c01961 the "respectively" list
 is printed in an order **the structures refute**; the extractor rejected the printed order and mapped

@@ -117,6 +117,36 @@ def test_a_rewritten_live_string_is_caught():
         assert_functional_identity(good, bad, 'mutant')
 
 
+def test_the_code_signature_itself_is_not_vacuous():
+    """The bytecode check is defence in depth behind the AST dump, so nothing else would notice if
+    it silently compared nothing. A mutation that made `_code_signature` return a constant passed
+    every other test in this file -- so it is asserted here directly."""
+    import ast as _ast
+    from sanitise_shipped_tool import _code_signature
+
+    def sig(src):
+        return _code_signature(compile(_ast.parse(src), '<t>', 'exec'))
+
+    assert sig('def f(x):\n    return x + 1\n') == sig('def f(x):\n    return x + 1\n')
+    # A different constant, a different operator, a different name, a different arity: each must
+    # change the signature, or the comparison is not comparing the program.
+    base = 'def f(x):\n    return x + 1\n'
+    for other in ('def f(x):\n    return x + 2\n',
+                  'def f(x):\n    return x - 1\n',
+                  'def g(x):\n    return x + 1\n',
+                  'def f(x, y):\n    return x + 1\n',
+                  'def f(x):\n    return bar(x) + 1\n'):
+        assert sig(base) != sig(other), 'the code signature does not distinguish %r' % other
+    # And it must see INSIDE a nested function, which is why it recurses through co_consts.
+    n1 = 'def outer():\n    def inner():\n        return 1\n    return inner\n'
+    n2 = 'def outer():\n    def inner():\n        return 2\n    return inner\n'
+    assert sig(n1) != sig(n2), 'the code signature does not recurse into a nested function'
+    # But a pure position shift must NOT change it, which is the whole reason it is not `==`.
+    p1 = 'def f():\n    return "a"\n'
+    p2 = '# a comment that shifts every line below it\ndef f():\n    return "a"\n'
+    assert sig(p1) == sig(p2), 'the code signature is sensitive to position; comments move lines'
+
+
 def test_a_docstring_rewrite_is_permitted():
     a = 'def f():\n    """Found on doc_17246."""\n    return 1\n'
     b = 'def f():\n    """Found on one audited paper."""\n    return 1\n'
