@@ -1,0 +1,97 @@
+{
+  "method_id": "drugassist",
+  "checkpoint_id": "blazerye/DrugAssist-7B@83337f83d30c",
+  "weights_dir": "/home/shaharh_quris_ai/_lm_checkpoints_baselines/blazerye__DrugAssist-7B",
+  "run_fingerprint": "2b3d1cb8197a8047",
+  "decoding": {
+    "source": "blazerye/DrugAssist-7B publishes no recommended decoding settings (model card and generation_config.json checked, revision 83337f83). These are OUR choice: Llama-2 community defaults (temperature 0.7, top_p 0.9, top_k 40) with no repetition penalty. Flagged as a confound: a weak DrugAssist result may be ours and not the model's.",
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 40,
+    "min_p": 0.0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 192,
+    "eos_token_ids": [],
+    "eos_from_tokenizer": true,
+    "stop_strings": [
+      "</s>"
+    ],
+    "enable_thinking": null,
+    "max_prompt_tokens": 3072
+  },
+  "prompt": "<s>[INST] <<SYS>>\nYou are a medicinal chemist proposing the next analogue in a lead optimisation campaign.\n<</SYS>>\n\nStarting molecule (SMILES): Cc1ccc(C(=O)Nc2ccccc2)cc1\n\nPropose a single modified molecule.\n\nAnswer in exactly this format and nothing else:\nSTRATEGY: <one sentence giving your reasoning>\nPRODUCT: <a single SMILES string for your proposed molecule>\n\nPropose ONE molecule. Do not list alternatives, do not number candidates, and do not repeat the starting molecule unchanged. [/INST]",
+  "gpu": {
+    "name": "Tesla V100-SXM2-16GB",
+    "total_bytes": 16935682048,
+    "compute_capability": "7.0"
+  },
+  "dtype": "float16",
+  "batch_size": 1,
+  "k": 4,
+  "seed": 1,
+  "load_seconds": 8.7,
+  "generation_seconds_total": 27.5,
+  "peak_memory_allocated_bytes_after_load": 13476848128,
+  "peak_memory_allocated_bytes": 13603306496,
+  "peak_memory_reserved_bytes": 13627293696,
+  "peak_memory_allocated_gib": 12.669,
+  "peak_memory_reserved_gib": 12.691,
+  "n_forward_passes_ok": 4,
+  "n_parsed_ok": 4,
+  "attempts": [
+    {
+      "attempt_index": 0,
+      "status": "ok",
+      "forward_pass_ok": true,
+      "parsed_ok": true,
+      "n_new_tokens": 53,
+      "runtime_s": 20.71,
+      "product_smiles_raw": "NC(=[NH2+])c1ccc(C(=O)Nc2ccccc2)cc1",
+      "parse_tier": "tier1_marker",
+      "parse_reason": "",
+      "backend_error": "",
+      "raw_text": "STRATEGY: Replace one or two hydrogens with nitrogenous groups.\nPRODUCT: \"NC(=[NH2+])c1ccc(C(=O)Nc2ccccc2)cc1\""
+    },
+    {
+      "attempt_index": 1,
+      "status": "ok",
+      "forward_pass_ok": true,
+      "parsed_ok": true,
+      "n_new_tokens": 64,
+      "runtime_s": 2.549,
+      "product_smiles_raw": "NC(=[NH2+])c1ccc(C(=O)Nc2ccccc2)cc1",
+      "parse_tier": "tier1_marker",
+      "parse_reason": "",
+      "backend_error": "",
+      "raw_text": "STRATEGY: Substitute the hydrogen on the carbon atom near the positive end with a single bond to create a new molecule.\n\nPRODUCT:NC(=[NH2+])c1ccc(C(=O)Nc2ccccc2)cc1"
+    },
+    {
+      "attempt_index": 2,
+      "status": "ok",
+      "forward_pass_ok": true,
+      "parsed_ok": true,
+      "n_new_tokens": 51,
+      "runtime_s": 1.852,
+      "product_smiles_raw": "Cc1ccc(C(=O)Nc2ccccc2)cc1B(O)O",
+      "parse_tier": "tier1_marker",
+      "parse_reason": "",
+      "backend_error": "",
+      "raw_text": "STRATEGY: Replace one of the hydrogen atoms with an allyl bond.\nPRODUCT: \"Cc1ccc(C(=O)Nc2ccccc2)cc1B(O)O\""
+    },
+    {
+      "attempt_index": 3,
+      "status": "ok",
+      "forward_pass_ok": true,
+      "parsed_ok": true,
+      "n_new_tokens": 62,
+      "runtime_s": 2.17,
+      "product_smiles_raw": "NC(=[NH2+])c1ccc(C(=O)Nc2ccccc2)cc1",
+      "parse_tier": "tier1_marker",
+      "parse_reason": "",
+      "backend_error": "",
+      "raw_text": "STRATEGY: Replace one side of the current molecule's current bond with a bridge to create a new molecule.\n\nPRODUCT:NC(=[NH2+])c1ccc(C(=O)Nc2ccccc2)cc1"
+    }
+  ],
+  "torch": "2.9.1+cu128"
+}
