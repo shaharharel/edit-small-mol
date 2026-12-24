@@ -1,0 +1,192 @@
+"""Task serialization and completion-only loss masks for M1, M2, M3-R and M3-M.
+
+TEMPLATE. The pinned backbone's OWN chat template, applied through
+tokenizer.apply_chat_template, not the Alpaca format v6/v6cap3 used. That costs
+comparability with every v6/v7/v8 number and the roadmap requires a tokenizer
+round-trip check before anything here is trusted -- see assert_round_trip below,
+which is why it exists and why it is not optional.
+
+POCKET. pocket_mode is a logged CONDITION, not three code paths:
+    none      -- P0. The default for the first comparison.
+    residues   -- the one-line residue block, ~40 tokens:
+                  "POCKET RESIDUES WITHIN 5.0 A of any ligand atom, with closest approach:"
+                  (experiments/covalentformer/add_residue_block_to_corpus.py:50)
+    contacts   -- the v6cap3 per-atom table, ~960 prompt tokens against ~100 for
+                  the answer, so it dominates context and cost:
+                  "MEASURED POCKET CONTACTS of the input ligand, one row per heavy
+                   atom (nearest protein atom within 5.0 A):" with the
+                  atom/el/faces/chain/dist/ang/interaction columns
+                  (experiments/covalentformer/build_w3_pocket_prompts.py:294)
+Both strings are reproduced verbatim from those emitters so a v6cap3 prompt and a
+v9.3 prompt are byte-comparable. Neither representation is extended or optimized
+here.
+
+MISSING FIELDS NEVER BECOME TARGETS. A field that is absent contributes no
+completion tokens and no loss. It is never serialized as an empty tag, never
+filled with a placeholder, and never reconstructed from a quote in another field.
+build_example raises rather than emitting a supervised empty string.
+"""
+from dataclasses import dataclass, field as _field
+from typing import Dict, List, Optional, Sequence, Tuple
+
+# Verbatim from the two existing emitters. Do not reword: v6cap3 prompts carry these bytes.
+POCKET_RESIDUE_HDR = ('POCKET RESIDUES WITHIN %.1f A of any ligand atom, '
+                      'with closest approach:\n%s\n')
+POCKET_CONTACT_HDR = ('MEASURED POCKET CONTACTS of the input ligand, one row per heavy atom '
+                      '(nearest protein atom within %.1f A):\n'
+                      '%-5s %-2s %-15s %-6s %5s  %4s | %s\n%s')
+POCKET_CONTACT_COLS = ('atom', 'el', 'faces', 'chain', 'dist', 'ang', 'interaction')
+POCKET_MODES = ('none', 'residues', 'contacts')
+DEFAULT_POCKET_CUTOFF = 5.0
+
+# Field markers. Existing tokens only -- no vocabulary additions, so no new embedding
+# or output row has to be proven to train, save and reload.
+TAGS = {'hypothesis': ('<hypothesis>', '</hypothesis>'),
+        'strategy': ('<strategy>', '</strategy>'),
+        'product': ('<product>', '</product>')}
+
+# task -> (required input fields, supervised output fields in emission order)
+TASK_SPECS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
+    # The four complete paths. These alone carry the matched first comparison.
+    'M1':    (('parent_smiles', 'objective'), ('product',)),
+    'M2':    (('parent_smiles', 'objective'), ('hypothesis', 'strategy', 'product')),
+    'M3-R':  (('parent_smiles', 'objective'), ('hypothesis', 'strategy')),
+    'M3-M':  (('parent_smiles', 'objective', 'hypothesis', 'strategy'), ('product',)),
+    # Partial tasks. DISABLED BY DEFAULT -- they must not enter the matched comparison,
+    # which uses the same complete-record population for M1, M2 and M3.
+    'P-H':   (('parent_smiles', 'objective'), ('hypothesis',)),
+    'P-S':   (('parent_smiles', 'objective'), ('strategy',)),
+    'P-HY':  (('parent_smiles', 'objective'), ('hypothesis', 'product')),
+    'P-MH':  (('parent_smiles', 'objective', 'hypothesis'), ('product',)),
+    'P-MS':  (('parent_smiles', 'objective', 'strategy'), ('product',)),
+}
+COMPLETE_TASKS = ('M1', 'M2', 'M3-R', 'M3-M')
+PARTIAL_TASKS = ('P-H', 'P-S', 'P-HY', 'P-MH', 'P-MS')
+
+# Each partial task states its OWN expected outputs. A generator asked for a product
+# given only a hypothesis is a different instruction from one given a full plan;
+# sharing one instruction would teach the model to guess which fields it was denied.
+INSTRUCTIONS = {
+    'M1':   'Propose one analogue of the input ligand that serves the stated objective. '
+            'Answer with the product only.',
+    'M2':   'Propose a testable hypothesis, a strategy for testing it, and one analogue '
+            'of the input ligand that serves the stated objective. Answer with the '
+            'hypothesis, then the strategy, then the product.',
+    'M3-R': 'Propose a testable hypothesis and a strategy for testing it, for the stated '
+            'objective on the input ligand. Answer with the hypothesis, then the strategy. '
+            'Do not propose a product.',
+    'M3-M': 'Given the input ligand, the objective, and a hypothesis and strategy already '
+            'chosen, propose one analogue that carries out that plan. Answer with the '
+            'product only.',
+    'P-H':  'Propose a testable hypothesis for the stated objective on the input ligand. '
+            'Answer with the hypothesis only.',
+    'P-S':  'Propose a strategy for the stated objective on the input ligand. '
+            'Answer with the strategy only.',
+    'P-HY': 'Propose a testable hypothesis and one analogue of the input ligand that '
+            'serves the stated objective. Answer with the hypothesis, then the product.',
+    'P-MH': 'Given the input ligand, the objective and a hypothesis already chosen, propose '
+            'one analogue consistent with it. Answer with the product only.',
+    'P-MS': 'Given the input ligand, the objective and a strategy already chosen, propose '
+            'one analogue consistent with it. Answer with the product only.',
+}
+
+IGNORE_INDEX = -100
+
+
+class FieldMissing(ValueError):
+    """A task asked for a field the record does not have.
+
+    Raised rather than emitting an empty tag: a supervised empty string teaches the
+    model that absence is a valid answer, and a fabricated value is worse.
+    """
+
+
+@dataclass
+class Record:
+    parent_smiles: str
+    objective: str
+    hypothesis: Optional[str] = None
+    strategy: Optional[str] = None
+    product: Optional[str] = None
+    pocket_residues: Optional[Sequence[Tuple[str, float]]] = None
+    pocket_contacts: Optional[str] = None
+    # Provenance travels with the record and NEVER enters the prompt.
+    paper_id: Optional[str] = None
+    episode_uid: Optional[str] = None
+    pair_uid: Optional[str] = None
+    plan_id: Optional[str] = None
+    engine: Optional[str] = None
+    meta: dict = _field(default_factory=dict)
+
+    def get_field(self, name: str) -> Optional[str]:
+        v = getattr(self, name, None)
+        if v is None:
+            return None
+        v = str(v).strip()
+        # Whitespace-only is ABSENT, not present-and-empty. The corpus carries both.
+        return v or None
+
+
+def render_pocket(rec: Record, pocket_mode: str, cutoff: float = DEFAULT_POCKET_CUTOFF) -> str:
+    if pocket_mode not in POCKET_MODES:
+        raise ValueError('pocket_mode must be one of %r, got %r' % (POCKET_MODES, pocket_mode))
+    if pocket_mode == 'none':
+        return ''
+    if pocket_mode == 'residues':
+        if not rec.pocket_residues:
+            return ''
+        body = ', '.join('%s %.1f' % (name, dist)
+                         for name, dist in sorted(rec.pocket_residues, key=lambda kv: kv[1]))
+        return '\n' + POCKET_RESIDUE_HDR % (cutoff, body)
+    if not rec.pocket_contacts:
+        return ''
+    return '\n' + POCKET_CONTACT_HDR % ((cutoff,) + POCKET_CONTACT_COLS + (rec.pocket_contacts,))
+
+
+def render_prompt_body(rec: Record, task: str, pocket_mode: str = 'none',
+                       cutoff: float = DEFAULT_POCKET_CUTOFF) -> str:
+    """The user-turn content. No product bytes, no quotes, no paper text, no engine."""
+    required, _ = TASK_SPECS[task]
+    parts = ['INPUT SMILES: %s' % rec.get_field('parent_smiles'),
+             'OBJECTIVE: %s' % rec.get_field('objective')]
+    for name in ('hypothesis', 'strategy'):
+        if name in required:
+            v = rec.get_field(name)
+            if v is None:
+                raise FieldMissing('%s requires %s as INPUT and the record has none' % (task, name))
+            parts.append('%s: %s' % (name.upper(), v))
+    return '\n'.join(parts) + render_pocket(rec, pocket_mode, cutoff)
+
+
+def render_completion(rec: Record, task: str) -> Tuple[str, List[Tuple[str, int, int]]]:
+    """Returns the completion string and [(field, start_char, end_char)] spans of the
+    VALUES only -- tags excluded, so per-field loss never averages over markup."""
+    _, outputs = TASK_SPECS[task]
+    out, spans = [], []
+    pos = 0
+    for name in outputs:
+        v = rec.get_field(name)
+        if v is None:
+            raise FieldMissing('%s supervises %s and the record has none; '
+                               'an absent field is not an empty target' % (task, name))
+        open_t, close_t = TAGS[name]
+        out.append(open_t)
+        pos += len(open_t)
+        spans.append((name, pos, pos + len(v)))
+        out.append(v)
+        pos += len(v)
+        out.append(close_t)
+        pos += len(close_t)
+    return ''.join(out), spans
+
+
+def eligible_tasks(rec: Record, include_partial: bool = False) -> List[str]:
+    """Which tasks this record can supply WITHOUT inventing anything."""
+    names = list(COMPLETE_TASKS) + (list(PARTIAL_TASKS) if include_partial else [])
+    ok = []
+    for t in names:
+        required, outputs = TASK_SPECS[t]
+        if all(rec.get_field(f) is not None for f in required) and \
+           all(rec.get_field(f) is not None for f in outputs):
+            ok.append(t)
+    return ok
