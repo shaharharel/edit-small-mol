@@ -460,9 +460,18 @@ class Mol2MolAdapter(SequenceBaselineAdapter):
         try:
             import torch
             from reinvent.runmodes.samplers.mol2mol import Mol2MolSampler
+
+            # LOAD BEFORE SEEDING, and never inside the sampler's argument list.
+            # load() consumes RNG on its first, uncached call. While the load call sat in the
+            # constructor's argument list it was evaluated AFTER torch.manual_seed(seed), so the
+            # first run() sampled from a post-load RNG state and every later one from a pre-load
+            # state -- the same seed and the same k returned DIFFERENT molecules. Measured
+            # 2026-12-25 against the real prior: seed-then-load is non-deterministic, load-then-
+            # seed is deterministic. Guarded by TestMol2MolIsReproducible.
+            model = self.load()
             torch.manual_seed(seed)
             sampler = Mol2MolSampler(
-                model=self.load(), batch_size=k, sample_strategy="multinomial",
+                model=model, batch_size=k, sample_strategy="multinomial",
                 isomeric=False, randomize_smiles=False,
                 unique_sequences=False,     # see the class docstring: the budget stays the budget
             )

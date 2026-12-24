@@ -87,7 +87,8 @@ from rdkit import Chem
 
 from .molkey import mol_key
 from .io.predictions import (
-    assert_single_checkpoint, attempts_for_query, load_predictions, reconcile, reconcile_cells,
+    assert_one_checkpoint_per_method, assert_single_checkpoint, attempts_for_query,
+    load_predictions, reconcile, reconcile_cells,
     assert_unique_attempts,
 )
 from .interventions.cases import (
@@ -309,7 +310,15 @@ def score_everything(preds, manifest: dict, k: Optional[int] = None) -> dict:
     if not queries:
         raise CliError("manifest declares no queries")
 
-    checkpoint = assert_single_checkpoint(preds)
+    # Per METHOD, not per file: a multi-method run carries one checkpoint per method by
+    # definition. Each row is stamped with ITS OWN method's checkpoint rather than with one value
+    # for the whole file, so a row can never advertise a checkpoint that did not produce it.
+    checkpoints = assert_one_checkpoint_per_method(preds)
+    # Kept for the single-method case so accounting.json reads as before. None means the run spans
+    # several methods on DIFFERENT checkpoints -- not that the checkpoint is unknown. The
+    # authoritative field is "checkpoints", which is always written.
+    distinct_cks = sorted({ck for ck in checkpoints.values() if ck is not None})
+    checkpoint = distinct_cks[0] if len(distinct_cks) == 1 else None
 
     # Isolate reference sets by publication BY DEFAULT. Keyed by parent alone, one popular
     # starting material collapses several unrelated programmes into one query whose D is the
@@ -412,7 +421,8 @@ def score_everything(preds, manifest: dict, k: Optional[int] = None) -> dict:
                     f"({unsupported!r}) but returned {len(attempts)} attempts. A task held out of "
                     "the denominator cannot also be a task the method answered.")
             per_query.append({
-                "query_id": qid, "method": method, "checkpoint": checkpoint,
+                "query_id": qid, "method": method,
+                "checkpoint": checkpoints.get(method),
                 "mode": qmeta.get("mode"), "split": qmeta.get("split"),
                 "condition": cond, "seed": seed,
                 "n_attempts": None, "n_unique": None, "uniqueness": None,
@@ -432,7 +442,8 @@ def score_everything(preds, manifest: dict, k: Optional[int] = None) -> dict:
         mt = max_tan_at_k(stream, sorted(levels.get("D") or set()), k_used)
         pd = parent_distance_summary(stream, k_used)
         per_query.append({
-            "query_id": qid, "method": method, "checkpoint": checkpoint,
+            "query_id": qid, "method": method,
+            "checkpoint": checkpoints.get(method),
             "mode": qmeta.get("mode"), "split": qmeta.get("split"),
             "condition": cond, "seed": seed,
             "n_attempts": sc.n_attempts_read, "n_unique": len(sc.u_k),
@@ -476,7 +487,8 @@ def score_everything(preds, manifest: dict, k: Optional[int] = None) -> dict:
     return {"per_query": per_query, "hit_by_method": dict(hit_by_method),
             "methods": methods, "conditions": conditions, "budget": k_used,
             "scheduled_budget": int(budget),
-            "checkpoint": checkpoint, "primary_condition": primary_condition,
+            "checkpoint": checkpoint, "checkpoints": checkpoints,
+            "primary_condition": primary_condition,
             "schedule": [list(c) for c in schedule]}
 
 
@@ -1363,7 +1375,7 @@ def run(predictions_path: str, manifest_path: str, out_dir: str) -> dict:
     assert_unique_attempts(preds)
     # attempt_uid includes the checkpoint, so the uniqueness assertion above passes for a mixed
     # stream precisely BECAUSE it is mixed. Checked separately, before anything is aggregated.
-    assert_single_checkpoint(preds)
+    assert_one_checkpoint_per_method(preds)
     rec = reconcile(preds, manifest.get("scheduled") or {})
 
     scored = score_everything(preds, manifest)
@@ -1467,6 +1479,7 @@ def run(predictions_path: str, manifest_path: str, out_dir: str) -> dict:
                    "paired_statistics": stats, "source": src,
                    "schedule": scored["schedule"],
                    "checkpoint": scored["checkpoint"],
+                   "checkpoints": scored["checkpoints"],
                    "seed_aggregation": seed_aggregation,
                    "profile": profile,
                    "production_profiles": {k: v.as_dict()

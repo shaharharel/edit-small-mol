@@ -24,6 +24,8 @@ from __future__ import annotations
 
 import random
 from collections import Counter
+
+from .ids import attempt_rng_seed
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -364,7 +366,11 @@ def generate(
     for i in range(k):
         # One stream per (query, condition, seed, attempt). Deriving each attempt's randomness from
         # the full tuple keeps seeds independent; a single shared generator would correlate them.
-        rng = random.Random(f"{query_id}|{condition}|{seed}|{i}")
+        #
+        # The seed comes from ids.attempt_rng_seed rather than from the id STRING. Those were one
+        # and the same before 2026-12-25, so a truncated query_id merged two parents in the counts
+        # and fused their random streams at once. See baselines/ids.py.
+        rng = random.Random(attempt_rng_seed(query_id, condition, seed, i))
 
         if not applicable:
             out.append(Attempt(query_id=query_id, method=method, condition=condition, seed=seed,
