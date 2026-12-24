@@ -1,0 +1,1608 @@
+{
+  "cell_reconciliation": {
+    "all_accounted_for": false,
+    "cells_with_missing_attempts": [
+      [
+        "q1",
+        "m_partial",
+        "primary",
+        20261223
+      ],
+      [
+        "q2",
+        "m_partial",
+        "primary",
+        20261223
+      ]
+    ],
+    "cells_with_out_of_range_indices": [],
+    "n_cells": 6,
+    "note": "Per-cell reconciliation. A surplus in one (query, method, condition, seed) cell is never netted off against a deficit in another: the totals here are sums of per-cell deficits and surpluses, reported separately.",
+    "rows": [
+      {
+        "cell": [
+          "q1",
+          "m_echo",
+          "primary",
+          20261223
+        ],
+        "duplicate_indices": [],
+        "in_range": 5,
+        "invalid": 0,
+        "missing": 0,
+        "missing_indices": [],
+        "ok": 5,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 5,
+        "scheduled": 5,
+        "unscheduled": false
+      },
+      {
+        "cell": [
+          "q1",
+          "m_full",
+          "primary",
+          20261223
+        ],
+        "duplicate_indices": [],
+        "in_range": 5,
+        "invalid": 0,
+        "missing": 0,
+        "missing_indices": [],
+        "ok": 5,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 5,
+        "scheduled": 5,
+        "unscheduled": false
+      },
+      {
+        "cell": [
+          "q1",
+          "m_partial",
+          "primary",
+          20261223
+        ],
+        "duplicate_indices": [],
+        "in_range": 4,
+        "invalid": 1,
+        "missing": 1,
+        "missing_indices": [
+          4
+        ],
+        "ok": 2,
+        "other_status": 1,
+        "out_of_range": 0,
+        "returned": 4,
+        "scheduled": 5,
+        "unscheduled": false
+      },
+      {
+        "cell": [
+          "q2",
+          "m_echo",
+          "primary",
+          20261223
+        ],
+        "duplicate_indices": [],
+        "in_range": 5,
+        "invalid": 0,
+        "missing": 0,
+        "missing_indices": [],
+        "ok": 5,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 5,
+        "scheduled": 5,
+        "unscheduled": false
+      },
+      {
+        "cell": [
+          "q2",
+          "m_full",
+          "primary",
+          20261223
+        ],
+        "duplicate_indices": [],
+        "in_range": 5,
+        "invalid": 0,
+        "missing": 0,
+        "missing_indices": [],
+        "ok": 5,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 5,
+        "scheduled": 5,
+        "unscheduled": false
+      },
+      {
+        "cell": [
+          "q2",
+          "m_partial",
+          "primary",
+          20261223
+        ],
+        "duplicate_indices": [],
+        "in_range": 2,
+        "invalid": 0,
+        "missing": 3,
+        "missing_indices": [
+          2,
+          3,
+          4
+        ],
+        "ok": 2,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 2,
+        "scheduled": 5,
+        "unscheduled": false
+      }
+    ],
+    "total_missing_attempts": 4,
+    "total_out_of_range_attempts": 0,
+    "unscheduled_cells": []
+  },
+  "checkpoint": "mock_ck",
+  "derived_sections": {
+    "T3a": [
+      {
+        "case_id": "mock_case_1",
+        "fault_injection": {
+          "case_id": "mock_case_1",
+          "drop_in_supported_yield": 0.4,
+          "explicit_abstentions": 0,
+          "explicit_challenges": 1,
+          "invalid_under_a": 2,
+          "invalid_under_bad": 3,
+          "misguided_edit_frequency_change": 0.2,
+          "misguided_edit_frequency_under_a": 0.2,
+          "misguided_edit_frequency_under_bad": 0.4,
+          "note": "Susceptibility and error-detection are reported side by side and never summed. Abstention is counted only when stated, never inferred.",
+          "supported_edit_yield_under_a": 0.4,
+          "supported_edit_yield_under_bad": 0.0,
+          "valid_alternative_designs_under_bad": 2
+        },
+        "paraphrase": {
+          "case_id": "mock_case_1",
+          "drift": 0.2,
+          "note": "Drift bounds how much of a redirection effect can be called chemical.",
+          "p_a_under_a": 0.4,
+          "p_a_under_paraphrase": 0.2
+        },
+        "predicate_validation": {
+          "case_id": "mock_case_1",
+          "discriminating": true,
+          "problems": []
+        },
+        "redirection": {
+          "both_under_a": 0,
+          "both_under_b": 0,
+          "case_id": "mock_case_1",
+          "n_attempts_per_condition": 5,
+          "neither_under_a": 1,
+          "neither_under_b": 1,
+          "note": "A generator emitting one family regardless of the hypothesis scores 0 by construction. Candidates matching both families count for neither.",
+          "p_a_given_a": 0.4,
+          "p_a_given_b": 0.0,
+          "p_b_given_a": 0.0,
+          "p_b_given_b": 0.4,
+          "score": 0.4,
+          "score_pp": 40.0
+        }
+      }
+    ],
+    "T3b": {
+      "availability": {
+        "alternative_pose": {
+          "arms": 2,
+          "available": 2,
+          "paired_with_pocket_given": 2,
+          "unavailable": 0
+        },
+        "consensus_geometry": {
+          "arms": 2,
+          "available": 2,
+          "paired_with_pocket_given": 2,
+          "unavailable": 0
+        },
+        "counterfactual_pocket": {
+          "arms": 2,
+          "available": 2,
+          "paired_with_pocket_given": 2,
+          "unavailable": 0
+        },
+        "pocket_given": {
+          "arms": 2,
+          "available": 2,
+          "paired_with_pocket_given": 0,
+          "unavailable": 0
+        },
+        "pocket_omitted": {
+          "arms": 2,
+          "available": 2,
+          "paired_with_pocket_given": 2,
+          "unavailable": 0
+        }
+      },
+      "falsification": {
+        "ci": [
+          -0.2,
+          0.0
+        ],
+        "consensus_versus_absent_gain": 0.2,
+        "edit_set_redirection": 0.5,
+        "mean_diff": -0.1,
+        "n_pairs": 2,
+        "note": "a pocket from a DIFFERENT protein changes the approved-edit yield by an amount whose paired interval includes zero: the model is not reading the pocket, and no gain in the other contrasts is evidence of structural reasoning.",
+        "p_value": 1.0,
+        "verdict": "not_reading_pocket"
+      },
+      "falsification_maxtan_secondary": {
+        "counterfactual_delta": -0.48484848484848486,
+        "note": "a wrong protein costs no more than no protein, so pocket-conditioned gains are not evidence of structural reasoning",
+        "omitted_delta": -0.48484848484848486,
+        "verdict": "not_reading_pocket"
+      },
+      "manifest": [
+        {
+          "arm_id": "pocket_given:0e249efb6547",
+          "condition": "pocket_given",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)N)cc1",
+          "pocket_asset": "mock_q1_experimental.pocket",
+          "pocket_source": "experimental",
+          "query_id": "q1",
+          "target_id": "MOCK_TARGET_A",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "pocket_omitted:1c3865895a9e",
+          "condition": "pocket_omitted",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)N)cc1",
+          "pocket_asset": null,
+          "pocket_source": null,
+          "query_id": "q1",
+          "target_id": "MOCK_TARGET_A",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "consensus_geometry:d18e37128a6f",
+          "condition": "consensus_geometry",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)N)cc1",
+          "pocket_asset": "mock_q1_cofold.pocket",
+          "pocket_source": "predicted",
+          "query_id": "q1",
+          "target_id": "MOCK_TARGET_A",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "alternative_pose:eead0f4d520e",
+          "condition": "alternative_pose",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)N)cc1",
+          "pocket_asset": "mock_q1_altpose.pocket",
+          "pocket_source": "alternative_pose",
+          "query_id": "q1",
+          "target_id": "MOCK_TARGET_A",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "counterfactual_pocket:1743201fe517",
+          "condition": "counterfactual_pocket",
+          "counterfactual_target_id": "MOCK_TARGET_B",
+          "parent_smiles": "c1ccc(CC(=O)N)cc1",
+          "pocket_asset": "mock_q2_experimental.pocket",
+          "pocket_source": "experimental",
+          "query_id": "q1",
+          "target_id": "MOCK_TARGET_A",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "pocket_given:0291b1e4ca16",
+          "condition": "pocket_given",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)NCC)cc1",
+          "pocket_asset": "mock_q2_experimental.pocket",
+          "pocket_source": "experimental",
+          "query_id": "q2",
+          "target_id": "MOCK_TARGET_B",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "pocket_omitted:b437e80aa43d",
+          "condition": "pocket_omitted",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)NCC)cc1",
+          "pocket_asset": null,
+          "pocket_source": null,
+          "query_id": "q2",
+          "target_id": "MOCK_TARGET_B",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "consensus_geometry:8023f39de3f8",
+          "condition": "consensus_geometry",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)NCC)cc1",
+          "pocket_asset": "mock_q2_cofold.pocket",
+          "pocket_source": "predicted",
+          "query_id": "q2",
+          "target_id": "MOCK_TARGET_B",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "alternative_pose:2fd93a86997c",
+          "condition": "alternative_pose",
+          "counterfactual_target_id": null,
+          "parent_smiles": "c1ccc(CC(=O)NCC)cc1",
+          "pocket_asset": "mock_q2_altpose.pocket",
+          "pocket_source": "alternative_pose",
+          "query_id": "q2",
+          "target_id": "MOCK_TARGET_B",
+          "unavailable_reason": null
+        },
+        {
+          "arm_id": "counterfactual_pocket:c8d850138c6c",
+          "condition": "counterfactual_pocket",
+          "counterfactual_target_id": "MOCK_TARGET_A",
+          "parent_smiles": "c1ccc(CC(=O)NCC)cc1",
+          "pocket_asset": "mock_q1_experimental.pocket",
+          "pocket_source": "experimental",
+          "query_id": "q2",
+          "target_id": "MOCK_TARGET_B",
+          "unavailable_reason": null
+        }
+      ],
+      "maxtan_effects_secondary": [
+        {
+          "condition": "pocket_omitted",
+          "delta": -0.48484848484848486,
+          "mean_a": 1.0,
+          "mean_b": 0.5151515151515151,
+          "n_arms_available": 2,
+          "n_pairs": 2,
+          "n_unscored": 0,
+          "per_query": [
+            {
+              "paired": true,
+              "pocket_given": 1.0,
+              "pocket_omitted": 0.5151515151515151,
+              "query_id": "q1"
+            },
+            {
+              "paired": true,
+              "pocket_given": 1.0,
+              "pocket_omitted": 0.5151515151515151,
+              "query_id": "q2"
+            }
+          ]
+        },
+        {
+          "condition": "consensus_geometry",
+          "delta": 0.0,
+          "mean_a": 1.0,
+          "mean_b": 1.0,
+          "n_arms_available": 2,
+          "n_pairs": 2,
+          "n_unscored": 0,
+          "per_query": [
+            {
+              "consensus_geometry": 1.0,
+              "paired": true,
+              "pocket_given": 1.0,
+              "query_id": "q1"
+            },
+            {
+              "consensus_geometry": 1.0,
+              "paired": true,
+              "pocket_given": 1.0,
+              "query_id": "q2"
+            }
+          ]
+        },
+        {
+          "condition": "alternative_pose",
+          "delta": 0.0,
+          "mean_a": 1.0,
+          "mean_b": 1.0,
+          "n_arms_available": 2,
+          "n_pairs": 2,
+          "n_unscored": 0,
+          "per_query": [
+            {
+              "alternative_pose": 1.0,
+              "paired": true,
+              "pocket_given": 1.0,
+              "query_id": "q1"
+            },
+            {
+              "alternative_pose": 1.0,
+              "paired": true,
+              "pocket_given": 1.0,
+              "query_id": "q2"
+            }
+          ]
+        },
+        {
+          "condition": "counterfactual_pocket",
+          "delta": -0.48484848484848486,
+          "mean_a": 1.0,
+          "mean_b": 0.5151515151515151,
+          "n_arms_available": 2,
+          "n_pairs": 2,
+          "n_unscored": 0,
+          "per_query": [
+            {
+              "counterfactual_pocket": 0.5151515151515151,
+              "paired": true,
+              "pocket_given": 1.0,
+              "query_id": "q1"
+            },
+            {
+              "counterfactual_pocket": 0.5151515151515151,
+              "paired": true,
+              "pocket_given": 1.0,
+              "query_id": "q2"
+            }
+          ]
+        }
+      ],
+      "panel": {
+        "availability": {
+          "alternative_pose": {
+            "arms": 2,
+            "available": 2,
+            "paired_with_pocket_given": 2,
+            "unavailable": 0
+          },
+          "consensus_geometry": {
+            "arms": 2,
+            "available": 2,
+            "paired_with_pocket_given": 2,
+            "unavailable": 0
+          },
+          "counterfactual_pocket": {
+            "arms": 2,
+            "available": 2,
+            "paired_with_pocket_given": 2,
+            "unavailable": 0
+          },
+          "pocket_given": {
+            "arms": 2,
+            "available": 2,
+            "paired_with_pocket_given": 0,
+            "unavailable": 0
+          },
+          "pocket_omitted": {
+            "arms": 2,
+            "available": 2,
+            "paired_with_pocket_given": 2,
+            "unavailable": 0
+          }
+        },
+        "contrasts": [
+          {
+            "alpha": 0.05,
+            "arm_condition": "consensus_geometry",
+            "ci_high": 0.2,
+            "ci_low": 0.2,
+            "contrast": "consensus_versus_absent_gain",
+            "control_condition": "pocket_omitted",
+            "excludes_zero": true,
+            "interpretation": "positive: a PREDICTED pocket beats no pocket. This is the prospective question, since prospective use never has a crystal. It is NOT the crystal-vs-nothing comparison and must not be quoted as one.",
+            "mean_diff": 0.2,
+            "mean_edit_set_redirection": 0.6666666666666667,
+            "method": "paired bootstrap CI + sign-flip permutation",
+            "n_arms_paired": 2,
+            "n_eligible": 2,
+            "n_ineligible_no_predicate": 0,
+            "n_pairs": 2,
+            "n_ties": 0,
+            "n_unscored": 0,
+            "n_wins_a": 0,
+            "n_wins_b": 2,
+            "p_value": 0.5014498550144986,
+            "per_query": [
+              {
+                "consensus_geometry_appropriate_per_attempt": 0.2,
+                "diff": 0.2,
+                "edit_set_jaccard": 0.3333333333333333,
+                "edit_set_redirection": 0.6666666666666667,
+                "eligible": true,
+                "pocket_omitted_appropriate_per_attempt": 0.0,
+                "predicate": "add_halogen",
+                "query_id": "q1",
+                "scored": true
+              },
+              {
+                "consensus_geometry_appropriate_per_attempt": 0.4,
+                "diff": 0.2,
+                "edit_set_jaccard": 0.3333333333333333,
+                "edit_set_redirection": 0.6666666666666667,
+                "eligible": true,
+                "pocket_omitted_appropriate_per_attempt": 0.2,
+                "predicate": "add_hbond_acceptor",
+                "query_id": "q2",
+                "scored": true
+              }
+            ]
+          },
+          {
+            "alpha": 0.05,
+            "arm_condition": "alternative_pose",
+            "ci_high": 0.2,
+            "ci_low": 0.0,
+            "contrast": "alternative_pose_robustness",
+            "control_condition": "pocket_given",
+            "excludes_zero": false,
+            "interpretation": "near zero: the result survives a different plausible pose of the SAME pocket. A large magnitude either way means the measurement is reading the pose, not the pocket, and the other contrasts inherit that instability.",
+            "mean_diff": 0.1,
+            "mean_edit_set_redirection": 0.5,
+            "method": "paired bootstrap CI + sign-flip permutation",
+            "n_arms_paired": 2,
+            "n_eligible": 2,
+            "n_ineligible_no_predicate": 0,
+            "n_pairs": 2,
+            "n_ties": 1,
+            "n_unscored": 0,
+            "n_wins_a": 0,
+            "n_wins_b": 1,
+            "p_value": 1.0,
+            "per_query": [
+              {
+                "alternative_pose_appropriate_per_attempt": 0.2,
+                "diff": 0.0,
+                "edit_set_jaccard": 0.6666666666666666,
+                "edit_set_redirection": 0.33333333333333337,
+                "eligible": true,
+                "pocket_given_appropriate_per_attempt": 0.2,
+                "predicate": "add_halogen",
+                "query_id": "q1",
+                "scored": true
+              },
+              {
+                "alternative_pose_appropriate_per_attempt": 0.4,
+                "diff": 0.2,
+                "edit_set_jaccard": 0.3333333333333333,
+                "edit_set_redirection": 0.6666666666666667,
+                "eligible": true,
+                "pocket_given_appropriate_per_attempt": 0.2,
+                "predicate": "add_hbond_acceptor",
+                "query_id": "q2",
+                "scored": true
+              }
+            ]
+          },
+          {
+            "alpha": 0.05,
+            "arm_condition": "counterfactual_pocket",
+            "ci_high": 0.0,
+            "ci_low": -0.2,
+            "contrast": "counterfactual_redirection",
+            "control_condition": "pocket_given",
+            "excludes_zero": false,
+            "interpretation": "negative and large: a pocket from a DIFFERENT protein redirects the chemistry away from the approved edit. Near zero is the falsification: the model is not reading the pocket, and no gain from the other contrasts is then evidence of structural reasoning.",
+            "mean_diff": -0.1,
+            "mean_edit_set_redirection": 0.5,
+            "method": "paired bootstrap CI + sign-flip permutation",
+            "n_arms_paired": 2,
+            "n_eligible": 2,
+            "n_ineligible_no_predicate": 0,
+            "n_pairs": 2,
+            "n_ties": 1,
+            "n_unscored": 0,
+            "n_wins_a": 1,
+            "n_wins_b": 0,
+            "p_value": 1.0,
+            "per_query": [
+              {
+                "counterfactual_pocket_appropriate_per_attempt": 0.0,
+                "diff": -0.2,
+                "edit_set_jaccard": 0.6666666666666666,
+                "edit_set_redirection": 0.33333333333333337,
+                "eligible": true,
+                "pocket_given_appropriate_per_attempt": 0.2,
+                "predicate": "add_halogen",
+                "query_id": "q1",
+                "scored": true
+              },
+              {
+                "counterfactual_pocket_appropriate_per_attempt": 0.2,
+                "diff": 0.0,
+                "edit_set_jaccard": 0.3333333333333333,
+                "edit_set_redirection": 0.6666666666666667,
+                "eligible": true,
+                "pocket_given_appropriate_per_attempt": 0.2,
+                "predicate": "add_hbond_acceptor",
+                "query_id": "q2",
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "ineligible_queries": [],
+        "maxtan_role": "SECONDARY. MaxTan is a nearest-neighbour diagnostic against the reference set; it cannot distinguish the direction of an edit, and the measured pocket ablation on this corpus moves it by about 0.013 Tc. It is reported beside the panel and decides nothing.",
+        "n_eligible_queries": 2,
+        "n_ineligible_queries": 0,
+        "n_queries": 2,
+        "per_arm_edit_yield": [
+          {
+            "appropriate_per_attempt": 0.2,
+            "appropriate_unique_edits": 1,
+            "attempts": 5,
+            "available": true,
+            "condition": "alternative_pose",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_halogen",
+            "opposed_unique_edits": 0,
+            "predicate": "add_halogen",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q1",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.2,
+            "appropriate_unique_edits": 1,
+            "attempts": 5,
+            "available": true,
+            "condition": "consensus_geometry",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_halogen",
+            "opposed_unique_edits": 0,
+            "predicate": "add_halogen",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q1",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.0,
+            "appropriate_unique_edits": 0,
+            "attempts": 5,
+            "available": true,
+            "condition": "counterfactual_pocket",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_halogen",
+            "opposed_unique_edits": 0,
+            "predicate": "add_halogen",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q1",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.2,
+            "appropriate_unique_edits": 1,
+            "attempts": 5,
+            "available": true,
+            "condition": "pocket_given",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_halogen",
+            "opposed_unique_edits": 0,
+            "predicate": "add_halogen",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q1",
+            "returned": 3,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 3
+          },
+          {
+            "appropriate_per_attempt": 0.0,
+            "appropriate_unique_edits": 0,
+            "attempts": 5,
+            "available": true,
+            "condition": "pocket_omitted",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_halogen",
+            "opposed_unique_edits": 0,
+            "predicate": "add_halogen",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q1",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.4,
+            "appropriate_unique_edits": 2,
+            "attempts": 5,
+            "available": true,
+            "condition": "alternative_pose",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_hbond_acceptor",
+            "opposed_unique_edits": 0,
+            "predicate": "add_hbond_acceptor",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q2",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.4,
+            "appropriate_unique_edits": 2,
+            "attempts": 5,
+            "available": true,
+            "condition": "consensus_geometry",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_hbond_acceptor",
+            "opposed_unique_edits": 0,
+            "predicate": "add_hbond_acceptor",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q2",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.2,
+            "appropriate_unique_edits": 1,
+            "attempts": 5,
+            "available": true,
+            "condition": "counterfactual_pocket",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_hbond_acceptor",
+            "opposed_unique_edits": 0,
+            "predicate": "add_hbond_acceptor",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q2",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.2,
+            "appropriate_unique_edits": 1,
+            "attempts": 5,
+            "available": true,
+            "condition": "pocket_given",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_hbond_acceptor",
+            "opposed_unique_edits": 0,
+            "predicate": "add_hbond_acceptor",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q2",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          },
+          {
+            "appropriate_per_attempt": 0.2,
+            "appropriate_unique_edits": 1,
+            "attempts": 5,
+            "available": true,
+            "condition": "pocket_omitted",
+            "n_echo": 0,
+            "opposed_per_attempt": 0.0,
+            "opposed_predicate": "remove_hbond_acceptor",
+            "opposed_unique_edits": 0,
+            "predicate": "add_hbond_acceptor",
+            "predicate_prespecified_on": "2026-12-24",
+            "query_id": "q2",
+            "returned": 2,
+            "unavailable_reason": null,
+            "undecidable": 0,
+            "unique_edits": 2
+          }
+        ],
+        "primary_measure": "appropriate unique directional edits per SCHEDULED attempt, against each query's own prespecified approved edit",
+        "scheduled_attempts": 5,
+        "seeds": 1
+      },
+      "primary_scorer": "appropriate unique directional edits per scheduled attempt (schedule = 5)",
+      "secondary_scorer": "MaxTan@5 against each query's own reference set"
+    },
+    "T4": [
+      {
+        "echo_rate": 0.0,
+        "future": [
+          {
+            "best_rank": 1,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 3,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "improved": [
+          {
+            "best_rank": 1,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "improvement_criterion": {
+          "direction": "lower_is_better",
+          "endpoint": "IC50_nM",
+          "min_fold_change": 2.0,
+          "prespecified_on": "2025-12-01",
+          "require_same_assay": true,
+          "require_same_units": true
+        },
+        "k": 1,
+        "known": [
+          {
+            "best_rank": null,
+            "hit": false,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "n_support_excluded_from_references": 0,
+        "n_support_identity_conflicts": 0,
+        "programme": "mock_programme",
+        "protocol": "chronological_replay",
+        "steps": [
+          {
+            "as_of": "2026-01-01",
+            "n_support_excluded": 0,
+            "outcomes": [
+              {
+                "category": "improved",
+                "published": "2026-06-01",
+                "reason": "10x on IC50_nM in assay 'MOCK_ASSAY_A1' (10.0 vs 100.0) (criterion: >=2.0x, lower_is_better)",
+                "smiles": "c1cc(F)c(CC(=O)N)cc1"
+              },
+              {
+                "category": "unsuccessful",
+                "published": "2026-07-01",
+                "reason": "0.833x on IC50_nM in assay 'MOCK_ASSAY_A1' (120.0 vs 100.0) does not reach the prespecified 2.0x",
+                "smiles": "CCOc1ccc(CC(=O)N)cc1"
+              },
+              {
+                "category": "unknown",
+                "published": "2026-08-01",
+                "reason": "assay context differs ('MOCK_ASSAY_A1' vs 'MOCK_ASSAY_B2'); a cross-assay ratio is not a comparable experimental improvement",
+                "smiles": "c1ccc(CC(=O)NC)cc1"
+              }
+            ],
+            "protocol": "chronological_replay",
+            "step_id": "mock_step_1",
+            "support_identity_conflicts": []
+          }
+        ],
+        "support_keys": [],
+        "unknown": [
+          {
+            "best_rank": null,
+            "hit": false,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "unsuccessful": [
+          {
+            "best_rank": null,
+            "hit": false,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "withheld_from_inputs": {
+          "mock_step_1": 3
+        }
+      },
+      {
+        "echo_rate": 0.0,
+        "future": [
+          {
+            "best_rank": 1,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 5,
+            "n_references": 3,
+            "n_unique": 4,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "improved": [
+          {
+            "best_rank": 1,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 5,
+            "n_references": 1,
+            "n_unique": 4,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "improvement_criterion": {
+          "direction": "lower_is_better",
+          "endpoint": "IC50_nM",
+          "min_fold_change": 2.0,
+          "prespecified_on": "2025-12-01",
+          "require_same_assay": true,
+          "require_same_units": true
+        },
+        "k": 5,
+        "known": [
+          {
+            "best_rank": 3,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 5,
+            "n_references": 1,
+            "n_unique": 4,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "n_support_excluded_from_references": 0,
+        "n_support_identity_conflicts": 0,
+        "programme": "mock_programme",
+        "protocol": "chronological_replay",
+        "steps": [
+          {
+            "as_of": "2026-01-01",
+            "n_support_excluded": 0,
+            "outcomes": [
+              {
+                "category": "improved",
+                "published": "2026-06-01",
+                "reason": "10x on IC50_nM in assay 'MOCK_ASSAY_A1' (10.0 vs 100.0) (criterion: >=2.0x, lower_is_better)",
+                "smiles": "c1cc(F)c(CC(=O)N)cc1"
+              },
+              {
+                "category": "unsuccessful",
+                "published": "2026-07-01",
+                "reason": "0.833x on IC50_nM in assay 'MOCK_ASSAY_A1' (120.0 vs 100.0) does not reach the prespecified 2.0x",
+                "smiles": "CCOc1ccc(CC(=O)N)cc1"
+              },
+              {
+                "category": "unknown",
+                "published": "2026-08-01",
+                "reason": "assay context differs ('MOCK_ASSAY_A1' vs 'MOCK_ASSAY_B2'); a cross-assay ratio is not a comparable experimental improvement",
+                "smiles": "c1ccc(CC(=O)NC)cc1"
+              }
+            ],
+            "protocol": "chronological_replay",
+            "step_id": "mock_step_1",
+            "support_identity_conflicts": []
+          }
+        ],
+        "support_keys": [],
+        "unknown": [
+          {
+            "best_rank": 2,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 5,
+            "n_references": 1,
+            "n_unique": 4,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "unsuccessful": [
+          {
+            "best_rank": 4,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 5,
+            "n_references": 1,
+            "n_unique": 4,
+            "na_reason": null,
+            "programme": "mock_programme",
+            "step_id": "mock_step_1"
+          }
+        ],
+        "withheld_from_inputs": {
+          "mock_step_1": 3
+        }
+      },
+      {
+        "echo_rate": 0.0,
+        "improved": [
+          {
+            "best_rank": 1,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_retrospective_fgfr4",
+            "step_id": "mock_retro_step"
+          }
+        ],
+        "improvement_criterion": {
+          "direction": "lower_is_better",
+          "endpoint": "IC50_nM",
+          "min_fold_change": 2.0,
+          "prespecified_on": "2025-12-01",
+          "require_same_assay": true,
+          "require_same_units": true
+        },
+        "k": 1,
+        "n_support_excluded_from_references": 1,
+        "n_support_identity_conflicts": 1,
+        "programme": "mock_retrospective_fgfr4",
+        "protocol": "retrospective_analogue_recovery",
+        "steps": [
+          {
+            "n_support_excluded": 1,
+            "outcomes": [
+              {
+                "category": "improved",
+                "reason": "10x on IC50_nM in assay 'MOCK_ASSAY_A1' (10.0 vs 100.0) (criterion: >=2.0x, lower_is_better)",
+                "smiles": "c1cc(F)c(CC(=O)N)cc1"
+              },
+              {
+                "category": "unsuccessful",
+                "reason": "0.833x on IC50_nM in assay 'MOCK_ASSAY_A1' (120.0 vs 100.0) does not reach the prespecified 2.0x",
+                "smiles": "CCOc1ccc(CC(=O)N)cc1"
+              },
+              {
+                "category": "unknown",
+                "reason": "the censored readout >10.0 vs 100.0 on IC50_nM in assay 'MOCK_ASSAY_A1' straddles the prespecified 2.0x threshold: the bound is consistent with an improvement and with a failure, so it establishes neither",
+                "smiles": "N#Cc1ccc(CC(=O)N)cc1"
+              }
+            ],
+            "protocol": "retrospective_analogue_recovery",
+            "step_id": "mock_retro_step",
+            "support_identity_conflicts": [
+              "CNC(=O)Cc1ccccc1"
+            ]
+          }
+        ],
+        "support_keys": [
+          "CNC(=O)Cc1ccccc1"
+        ],
+        "unknown": [
+          {
+            "best_rank": null,
+            "hit": false,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_retrospective_fgfr4",
+            "step_id": "mock_retro_step"
+          }
+        ],
+        "unsuccessful": [
+          {
+            "best_rank": null,
+            "hit": false,
+            "n_echo": 0,
+            "n_generated": 1,
+            "n_references": 1,
+            "n_unique": 1,
+            "na_reason": null,
+            "programme": "mock_retrospective_fgfr4",
+            "step_id": "mock_retro_step"
+          }
+        ],
+        "withheld_from_inputs": {
+          "mock_retro_step": 3
+        }
+      },
+      {
+        "echo_rate": 0.0,
+        "improved": [
+          {
+            "best_rank": 1,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 3,
+            "n_references": 1,
+            "n_unique": 3,
+            "na_reason": null,
+            "programme": "mock_retrospective_fgfr4",
+            "step_id": "mock_retro_step"
+          }
+        ],
+        "improvement_criterion": {
+          "direction": "lower_is_better",
+          "endpoint": "IC50_nM",
+          "min_fold_change": 2.0,
+          "prespecified_on": "2025-12-01",
+          "require_same_assay": true,
+          "require_same_units": true
+        },
+        "k": 3,
+        "n_support_excluded_from_references": 1,
+        "n_support_identity_conflicts": 1,
+        "programme": "mock_retrospective_fgfr4",
+        "protocol": "retrospective_analogue_recovery",
+        "steps": [
+          {
+            "n_support_excluded": 1,
+            "outcomes": [
+              {
+                "category": "improved",
+                "reason": "10x on IC50_nM in assay 'MOCK_ASSAY_A1' (10.0 vs 100.0) (criterion: >=2.0x, lower_is_better)",
+                "smiles": "c1cc(F)c(CC(=O)N)cc1"
+              },
+              {
+                "category": "unsuccessful",
+                "reason": "0.833x on IC50_nM in assay 'MOCK_ASSAY_A1' (120.0 vs 100.0) does not reach the prespecified 2.0x",
+                "smiles": "CCOc1ccc(CC(=O)N)cc1"
+              },
+              {
+                "category": "unknown",
+                "reason": "the censored readout >10.0 vs 100.0 on IC50_nM in assay 'MOCK_ASSAY_A1' straddles the prespecified 2.0x threshold: the bound is consistent with an improvement and with a failure, so it establishes neither",
+                "smiles": "N#Cc1ccc(CC(=O)N)cc1"
+              }
+            ],
+            "protocol": "retrospective_analogue_recovery",
+            "step_id": "mock_retro_step",
+            "support_identity_conflicts": [
+              "CNC(=O)Cc1ccccc1"
+            ]
+          }
+        ],
+        "support_keys": [
+          "CNC(=O)Cc1ccccc1"
+        ],
+        "unknown": [
+          {
+            "best_rank": 2,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 3,
+            "n_references": 1,
+            "n_unique": 3,
+            "na_reason": null,
+            "programme": "mock_retrospective_fgfr4",
+            "step_id": "mock_retro_step"
+          }
+        ],
+        "unsuccessful": [
+          {
+            "best_rank": 3,
+            "hit": true,
+            "n_echo": 0,
+            "n_generated": 3,
+            "n_references": 1,
+            "n_unique": 3,
+            "na_reason": null,
+            "programme": "mock_retrospective_fgfr4",
+            "step_id": "mock_retro_step"
+          }
+        ],
+        "withheld_from_inputs": {
+          "mock_retro_step": 3
+        }
+      }
+    ],
+    "T5": [
+      {
+        "cascade": {
+          "C1_pass_rate": 1.0,
+          "C2_conditional": 0.8,
+          "C2_unconditional": 0.8,
+          "C3_conditional": 0.6666666666666666,
+          "C3_unconditional": 0.4,
+          "C4_conditional": 1.0,
+          "C4_unconditional": 0.2,
+          "n_candidates": 5,
+          "n_fail_C2": 1,
+          "n_fail_C3": 1,
+          "n_fail_C4": 0,
+          "n_pass_C2": 4,
+          "n_pass_C3": 2,
+          "n_pass_C4": 1,
+          "n_pose_adduct": 0,
+          "n_reached_C2": 5,
+          "n_reached_C3": 4,
+          "n_reached_C4": 3,
+          "n_unscored_C2": 0,
+          "n_unscored_C3": 1,
+          "n_unscored_C4": 2,
+          "n_unscored_imposed_bond": 1,
+          "n_unscored_no_pose": 1,
+          "n_unscored_pose_mismatch": 0,
+          "n_valid_C1": 5,
+          "note": "Unscored is neither pass nor fail. Conditional rates divide by scored candidates only; unconditional rates divide by all C1-valid candidates. QED and MW are reported separately and are not cascade criteria. Geometry is scored only where the supplied pose IS the candidate or its approved covalent adduct; a pose of another molecule is unscored and counted in n_unscored_pose_mismatch.",
+          "pose_coverage": 0.8
+        },
+        "method": "m_posed",
+        "prefixes": [
+          {
+            "c1": 1.0,
+            "c2": 1.0,
+            "c3": 1.0,
+            "c4": 1.0,
+            "distinct_c4": 1,
+            "k": 1,
+            "method": "m_posed",
+            "n_attempts": 1,
+            "n_delivered_short_of_k": false,
+            "n_failed": 0,
+            "n_qualified": 1,
+            "n_unscored": 0,
+            "pose_adduct": 0,
+            "pose_coverage": 1.0,
+            "unscored_imposed_bond": 0,
+            "unscored_no_pose": 0,
+            "unscored_pose_mismatch": 0
+          },
+          {
+            "c1": 1.0,
+            "c2": 1.0,
+            "c3": 0.6666666666666666,
+            "c4": 1.0,
+            "distinct_c4": 1,
+            "k": 3,
+            "method": "m_posed",
+            "n_attempts": 3,
+            "n_delivered_short_of_k": false,
+            "n_failed": 1,
+            "n_qualified": 1,
+            "n_unscored": 1,
+            "pose_adduct": 0,
+            "pose_coverage": 1.0,
+            "unscored_imposed_bond": 1,
+            "unscored_no_pose": 0,
+            "unscored_pose_mismatch": 0
+          },
+          {
+            "c1": 1.0,
+            "c2": 0.8,
+            "c3": 0.6666666666666666,
+            "c4": 1.0,
+            "distinct_c4": 1,
+            "k": 5,
+            "method": "m_posed",
+            "n_attempts": 5,
+            "n_delivered_short_of_k": false,
+            "n_failed": 2,
+            "n_qualified": 1,
+            "n_unscored": 2,
+            "pose_adduct": 0,
+            "pose_coverage": 0.8,
+            "unscored_imposed_bond": 1,
+            "unscored_no_pose": 1,
+            "unscored_pose_mismatch": 0
+          }
+        ]
+      },
+      {
+        "cascade": {
+          "C1_pass_rate": 0.0,
+          "C2_conditional": null,
+          "C2_unconditional": null,
+          "C3_conditional": null,
+          "C3_unconditional": null,
+          "C4_conditional": null,
+          "C4_unconditional": null,
+          "n_candidates": 3,
+          "n_fail_C2": 0,
+          "n_fail_C3": 0,
+          "n_fail_C4": 0,
+          "n_pass_C2": 0,
+          "n_pass_C3": 0,
+          "n_pass_C4": 0,
+          "n_pose_adduct": 0,
+          "n_reached_C2": 0,
+          "n_reached_C3": 0,
+          "n_reached_C4": 0,
+          "n_unscored_C2": 0,
+          "n_unscored_C3": 0,
+          "n_unscored_C4": 0,
+          "n_unscored_imposed_bond": 0,
+          "n_unscored_no_pose": 0,
+          "n_unscored_pose_mismatch": 0,
+          "n_valid_C1": 0,
+          "note": "Unscored is neither pass nor fail. Conditional rates divide by scored candidates only; unconditional rates divide by all C1-valid candidates. QED and MW are reported separately and are not cascade criteria. Geometry is scored only where the supplied pose IS the candidate or its approved covalent adduct; a pose of another molecule is unscored and counted in n_unscored_pose_mismatch.",
+          "pose_coverage": null
+        },
+        "method": "m_echo",
+        "prefixes": [
+          {
+            "c1": 0.0,
+            "c2": null,
+            "c3": null,
+            "c4": null,
+            "distinct_c4": 0,
+            "k": 1,
+            "method": "m_echo",
+            "n_attempts": 1,
+            "n_delivered_short_of_k": false,
+            "n_failed": 1,
+            "n_qualified": 0,
+            "n_unscored": 0,
+            "pose_adduct": 0,
+            "pose_coverage": null,
+            "unscored_imposed_bond": 0,
+            "unscored_no_pose": 0,
+            "unscored_pose_mismatch": 0
+          },
+          {
+            "c1": 0.0,
+            "c2": null,
+            "c3": null,
+            "c4": null,
+            "distinct_c4": 0,
+            "k": 3,
+            "method": "m_echo",
+            "n_attempts": 3,
+            "n_delivered_short_of_k": false,
+            "n_failed": 3,
+            "n_qualified": 0,
+            "n_unscored": 0,
+            "pose_adduct": 0,
+            "pose_coverage": null,
+            "unscored_imposed_bond": 0,
+            "unscored_no_pose": 0,
+            "unscored_pose_mismatch": 0
+          },
+          {
+            "c1": 0.0,
+            "c2": null,
+            "c3": null,
+            "c4": null,
+            "distinct_c4": 0,
+            "k": 5,
+            "method": "m_echo",
+            "n_attempts": 3,
+            "n_delivered_short_of_k": true,
+            "n_failed": 3,
+            "n_qualified": 0,
+            "n_unscored": 0,
+            "pose_adduct": 0,
+            "pose_coverage": null,
+            "unscored_imposed_bond": 0,
+            "unscored_no_pose": 0,
+            "unscored_pose_mismatch": 0
+          }
+        ]
+      }
+    ]
+  },
+  "failure_accounting": {
+    "m_echo": {
+      "absent_scored_zero": 0,
+      "answered": 2,
+      "failed_scored_zero": 0,
+      "na_excluded": 0,
+      "queries": 2
+    },
+    "m_full": {
+      "absent_scored_zero": 0,
+      "answered": 2,
+      "failed_scored_zero": 0,
+      "na_excluded": 0,
+      "queries": 2
+    },
+    "m_partial": {
+      "absent_scored_zero": 0,
+      "answered": 2,
+      "failed_scored_zero": 0,
+      "na_excluded": 0,
+      "queries": 2
+    }
+  },
+  "paired_statistics": {
+    "alpha": 0.05,
+    "clustered_ci": [
+      -1.0,
+      -1.0
+    ],
+    "clustered_p": 0.5014498550144986,
+    "comparison": "m_echo vs m_full",
+    "macro_mean_diff": -1.0,
+    "micro_mean_diff": -1.0,
+    "n_clusters": 2,
+    "n_clusters_scored": 2,
+    "n_queries": 2,
+    "n_queries_unavailable_in_one_arm": 0,
+    "note": "Clustered on paper. Queries within a paper are not independent; a query-level interval would be too narrow. Micro and macro are both reported and must not be mixed."
+  },
+  "production_profiles": {
+    "fgfr4_pilot": {
+      "experiment": "FGFR4 pilot",
+      "matched_seeds": false,
+      "note": "the retrospective analogue-recovery pilot; carries a prefix of 1 that T4 does not",
+      "prefixes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "scheduled_attempts": 100,
+      "seeds": 1
+    },
+    "historical": {
+      "experiment": "T4 historical",
+      "matched_seeds": false,
+      "note": "chronological replay over the covalent programmes",
+      "prefixes": [
+        10,
+        50,
+        100
+      ],
+      "scheduled_attempts": 100,
+      "seeds": 1
+    },
+    "interventions": {
+      "experiment": "T3 interventions",
+      "matched_seeds": true,
+      "note": "3 MATCHED seeds per condition. Matched means the same seeds across conditions, so the arms differ by the intervention and not by their sampling. Three seeds on one query remain an n of ONE query: seeds are a column, never a denominator.",
+      "prefixes": [
+        50
+      ],
+      "scheduled_attempts": 50,
+      "seeds": 3
+    },
+    "literature": {
+      "experiment": "T1/T2 literature",
+      "matched_seeds": false,
+      "note": "the primary recovery result; three nested prefixes of one 50-attempt stream",
+      "prefixes": [
+        1,
+        10,
+        50
+      ],
+      "scheduled_attempts": 50,
+      "seeds": 1
+    },
+    "mol1_zap70": {
+      "experiment": "T5 ZAP70",
+      "matched_seeds": false,
+      "note": "seven nested prefixes of ONE ordered 1024-attempt stream (pinned 2026-12-24, superseding the earlier unspecified grid)",
+      "prefixes": [
+        1,
+        10,
+        50,
+        100,
+        256,
+        512,
+        1024
+      ],
+      "scheduled_attempts": 1024,
+      "seeds": 1
+    }
+  },
+  "profile": "fixture",
+  "reconciliation": {
+    "all_accounted_for": false,
+    "groups_with_missing_attempts": [
+      "m_partial"
+    ],
+    "note": "A missing attempt is not a free pass: scoring only what came back gives a method a smaller denominator than its competitors. Report missing attempts with every result.",
+    "rows": [
+      {
+        "group": "m_echo",
+        "invalid": 0,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "n_queries_touched": 2,
+        "ok": 10,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 10,
+        "scheduled": 10
+      },
+      {
+        "group": "m_full",
+        "invalid": 0,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "n_queries_touched": 2,
+        "ok": 10,
+        "other_status": 0,
+        "out_of_range": 0,
+        "returned": 10,
+        "scheduled": 10
+      },
+      {
+        "group": "m_partial",
+        "invalid": 1,
+        "missing": 4,
+        "missing_rate": 0.4,
+        "n_queries_touched": 2,
+        "ok": 4,
+        "other_status": 1,
+        "out_of_range": 0,
+        "returned": 6,
+        "scheduled": 10
+      }
+    ]
+  },
+  "schedule": [
+    [
+      "q1",
+      "m_echo",
+      "primary",
+      20261223
+    ],
+    [
+      "q1",
+      "m_full",
+      "primary",
+      20261223
+    ],
+    [
+      "q1",
+      "m_partial",
+      "primary",
+      20261223
+    ],
+    [
+      "q2",
+      "m_echo",
+      "primary",
+      20261223
+    ],
+    [
+      "q2",
+      "m_full",
+      "primary",
+      20261223
+    ],
+    [
+      "q2",
+      "m_partial",
+      "primary",
+      20261223
+    ]
+  ],
+  "scored_population": {
+    "missing_scored_zero": 0,
+    "scheduled_cells": 6,
+    "scored": 6,
+    "unsupported_held_out": 0
+  },
+  "seed_aggregation": "separate",
+  "source": "fixture"
+}
