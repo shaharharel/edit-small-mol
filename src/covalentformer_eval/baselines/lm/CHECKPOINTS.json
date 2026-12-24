@@ -1,0 +1,247 @@
+{
+ "checkpoints": {
+  "chemdfm_base": {
+   "aux_files": [
+    "config.json",
+    "generation_config.json",
+    "tokenizer_config.json",
+    "tokenizer.json",
+    "special_tokens_map.json",
+    "model.safetensors.index.json"
+   ],
+   "checkpoint_id": "OpenDFM/ChemDFM-v2.0-14B@b3b1d2143bb3",
+   "fetch_command": "huggingface-cli download OpenDFM/ChemDFM-v2.0-14B --revision b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef --local-dir /mnt/bescratch/_lm_checkpoints_baselines/OpenDFM__ChemDFM-v2.0-14B",
+   "gated": false,
+   "is_stand_in": false,
+   "key": "chemdfm_base",
+   "license": "agpl-3.0",
+   "local_path": null,
+   "notes": "THE FINE-TUNING BASE. Its unmodified weights, chat template and decoding settings are recorded so a later fine-tune can be compared against the same base rather than against a differently-sampled version of it. Licence is AGPL-3.0, which is not the apache-2.0 the others carry and constrains redistribution of anything derived from it. GOTCHA, verified 2026-12-24: the shipped generation_config.json declares eos_token_id=151643 (<|endoftext|>) while the chat template ends an assistant turn with <|im_end|> (151645). Generating with the shipped config alone therefore runs past the turn boundary to max_new_tokens; the upstream README overrides it with tokenizer.eos_token_id. decoding.CHEMDFM_DECODING pins the README's behaviour.",
+   "preserve_unmodified": true,
+   "repo_id": "OpenDFM/ChemDFM-v2.0-14B",
+   "revision": "b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef",
+   "revision_observed": "2026-12-24",
+   "source": "huggingface",
+   "staging_path": "/mnt/bescratch/_lm_checkpoints_baselines/OpenDFM__ChemDFM-v2.0-14B",
+   "total_weight_gb": 29.54,
+   "weight_files": [
+    {
+     "path": "model-00001-of-00006.safetensors",
+     "sha256": "9e7ec9412c3eaccfe61c2fb05e3f19116df88a4a7dce7fa9408385b8c4389cf1",
+     "size_bytes": 4986211280
+    },
+    {
+     "path": "model-00002-of-00006.safetensors",
+     "sha256": "dcb71757abd05e63d7d36246fb4884c3459212711ff7f45dea2ac00ad3669483",
+     "size_bytes": 4954847344
+    },
+    {
+     "path": "model-00003-of-00006.safetensors",
+     "sha256": "0a5079d11b1995320f17c7e5b53f6522ff620a9314059485e52430960e2571ae",
+     "size_bytes": 4954847392
+    },
+    {
+     "path": "model-00004-of-00006.safetensors",
+     "sha256": "03fda60347498171b7be5e8b54ba7eaf52c2eaf0be7dedd442605324258071e6",
+     "size_bytes": 4954847392
+    },
+    {
+     "path": "model-00005-of-00006.safetensors",
+     "sha256": "72c4b1b11ab7f56ac5b47c496e4c4826a0ec154519beddf5501f0a8b42e849e8",
+     "size_bytes": 4954847392
+    },
+    {
+     "path": "model-00006-of-00006.safetensors",
+     "sha256": "d0cccc18c42a18ce8d22a83f12487318d10549909f12a1ca76174896ac1929aa",
+     "size_bytes": 4734533160
+    }
+   ]
+  },
+  "drugassist": {
+   "aux_files": [
+    "config.json",
+    "generation_config.json",
+    "tokenizer_config.json",
+    "tokenizer.model",
+    "pytorch_model.bin.index.json"
+   ],
+   "checkpoint_id": "blazerye/DrugAssist-7B@83337f83d30c",
+   "fetch_command": "huggingface-cli download blazerye/DrugAssist-7B --revision 83337f83d30caca6c1dae77dccf8f3f13e119cb7 --local-dir /mnt/bescratch/_lm_checkpoints_baselines/blazerye__DrugAssist-7B",
+   "gated": false,
+   "is_stand_in": false,
+   "key": "drugassist",
+   "license": "llama2",
+   "local_path": null,
+   "notes": "CORRECTION to REGISTRY.md, which records 17.3 GB. The fp16 weights are 13.48 GB: the 17.3 GB figure adds the separate DrugAssist-7B-4bit.gguf (3.83 GB), which is a DIFFERENT model and under this benchmark's rules would need its own method id and its own approval before scoring. The gguf is deliberately NOT registered here. Licence is the Llama 2 community licence, inherited from the base model. DOWNLOADED AND VERIFIED 2026-12-24. Staged on ai-gpu (us-central1-c, braided-course-312015) at ~/_lm_checkpoints_baselines/blazerye__DrugAssist-7B -- NOT at `staging_path` above, which names the machine-B volume the other three are destined for. Both shards match their pinned size and sha256, checked with sha256sum before the model was loaded. Only the 8 files listed here were fetched: the download was given an explicit --include list, because `hf download` with no filter pulls the 4-bit GGUF too and that is a different model. `local_path` stays None because it describes THIS machine and the weights are on ai-gpu; a remote staging location is recorded in prose, not as a path that would fail to open here. CORRECTED PREDICTION, recorded because it was wrong in two directions: this note previously said 13.48 GB 'leaves under 2.5 GB for KV cache and activations, and ai-gpu has no disk to hold the download at all'. ai-gpu's root volume had 20 GB free, which was enough, and the MEASURED peak was 12.669 GiB allocated / 12.691 GiB reserved of 15.77 GiB, leaving about 3 GiB -- so the model fits a V100 at batch 1 with a short prompt. The arithmetic was close enough to be worth measuring rather than predicting.",
+   "preserve_unmodified": false,
+   "repo_id": "blazerye/DrugAssist-7B",
+   "revision": "83337f83d30caca6c1dae77dccf8f3f13e119cb7",
+   "revision_observed": "2026-12-24",
+   "source": "huggingface",
+   "staging_path": "/mnt/bescratch/_lm_checkpoints_baselines/blazerye__DrugAssist-7B",
+   "total_weight_gb": 13.48,
+   "weight_files": [
+    {
+     "path": "pytorch_model-00001-of-00002.bin",
+     "sha256": "634478181496732d2207e8fd725711c5a3d95f0e86dbfd6218f201ede0743ea8",
+     "size_bytes": 9976634558
+    },
+    {
+     "path": "pytorch_model-00002-of-00002.bin",
+     "sha256": "b3836b89682fcb83bd24ff31f0b14a54d9dfb12ece20674bac0d2062bebc55f9",
+     "size_bytes": 3500315539
+    }
+   ]
+  },
+  "mol2mol": {
+   "aux_files": [],
+   "checkpoint_id": "MolecularAI/REINVENT4@priors/mol2m",
+   "fetch_command": "",
+   "gated": false,
+   "is_stand_in": false,
+   "key": "mol2mol",
+   "license": "apache-2.0",
+   "local_path": null,
+   "local_path_note": "Resolved at run time from $REINVENT4_ROOT + priors/mol2mol_mmp.prior (checkpoints._resolved_local_path). An absolute per-developer home path is not provenance and resolves to nothing on any other machine, so it is not recorded here.",
+   "notes": "REGISTRY.md records this as PENDING / 'upstream download'. The prior is in fact already on disk, verified 2026-12-24, at priors/mol2mol_mmp.prior under the REINVENT4 checkout. The absolute location is MACHINE-SPECIFIC and is resolved from the REINVENT4_ROOT environment variable rather than hardcoded here: one developer's home directory is not provenance, and a registry that ships someone's absolute path cannot be checked out and used by anyone else. Its sha256 is not recorded because it has not been hashed yet; until it is, the file is identified by relative path alone, which is weaker provenance than the HuggingFace rows above and is marked as such in READINESS.md.",
+   "preserve_unmodified": false,
+   "repo_id": "MolecularAI/REINVENT4",
+   "revision": "priors/mol2mol_mmp.prior",
+   "revision_observed": "2026-12-24",
+   "source": "local_file",
+   "staging_path": null,
+   "total_weight_gb": 0.0,
+   "weight_files": []
+  },
+  "molact": {
+   "aux_files": [
+    "config.json",
+    "generation_config.json",
+    "tokenizer_config.json",
+    "tokenizer.json",
+    "chat_template.jinja",
+    "model.safetensors.index.json"
+   ],
+   "checkpoint_id": "little1d/MolOptAgent-7B@9873d2660155",
+   "fetch_command": "huggingface-cli download little1d/MolOptAgent-7B --revision 9873d2660155212f6a31042466a53b21cca5eeeb --local-dir /mnt/bescratch/_lm_checkpoints_baselines/little1d__MolOptAgent-7B",
+   "gated": false,
+   "is_stand_in": false,
+   "key": "molact",
+   "license": "apache-2.0",
+   "local_path": null,
+   "notes": "Qwen2ForCausalLM, fine-tuned from little1d/MolEditAgent-7B. GOTCHA, verified 2026-12-24: its chat template ships as a standalone chat_template.jinja, a format transformers only reads from 4.49 onward. Under the installed transformers 4.46.3 the tokenizer loads with chat_template=None, so apply_chat_template would raise or fall back to a default and the prompt would silently stop being the one the model was trained on. prompts.CHATML is pinned here instead and is byte-identical to the shipped template for a system+user turn.",
+   "preserve_unmodified": false,
+   "repo_id": "little1d/MolOptAgent-7B",
+   "revision": "9873d2660155212f6a31042466a53b21cca5eeeb",
+   "revision_observed": "2026-12-24",
+   "source": "huggingface",
+   "staging_path": "/mnt/bescratch/_lm_checkpoints_baselines/little1d__MolOptAgent-7B",
+   "total_weight_gb": 15.23,
+   "weight_files": [
+    {
+     "path": "model-00001-of-00004.safetensors",
+     "sha256": "4829b4153a62f44bcdc79af7df8612d6f7d54dac03bb82737ac0be4b36c8a807",
+     "size_bytes": 4896074728
+    },
+    {
+     "path": "model-00002-of-00004.safetensors",
+     "sha256": "ba7dd6f006216bc5e1826a50709fcce167e619ba611f22b537e633e610d57a6e",
+     "size_bytes": 4932694784
+    },
+    {
+     "path": "model-00003-of-00004.safetensors",
+     "sha256": "07b3e8fbfb6776217297f2f82441ae33b74c68207c0048f798b05bb87aa9598b",
+     "size_bytes": 4929030560
+    },
+    {
+     "path": "model-00004-of-00004.safetensors",
+     "sha256": "f83e389cd8876b013c6669720e9f9aaa97c3a92d1e3292197c73e07b5150f34f",
+     "size_bytes": 473471776
+    }
+   ]
+  },
+  "qwen3": {
+   "aux_files": [
+    "config.json",
+    "generation_config.json",
+    "tokenizer_config.json",
+    "tokenizer.json",
+    "model.safetensors.index.json"
+   ],
+   "checkpoint_id": "Qwen/Qwen3-8B@b968826d9c46",
+   "fetch_command": "huggingface-cli download Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --local-dir /mnt/bescratch/_lm_checkpoints_baselines/Qwen__Qwen3-8B",
+   "gated": false,
+   "is_stand_in": false,
+   "key": "qwen3",
+   "license": "apache-2.0",
+   "local_path": null,
+   "notes": "Needed twice: as a baseline in its own right and as PROBE's local OpenAI-compatible backend, so fetching it unblocks two rows. Qwen3 has a thinking mode that is ON by default in the chat template; which mode is used changes both the prompt and the recommended sampling settings, so it is pinned explicitly rather than defaulted.",
+   "preserve_unmodified": false,
+   "repo_id": "Qwen/Qwen3-8B",
+   "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+   "revision_observed": "2026-12-24",
+   "source": "huggingface",
+   "staging_path": "/mnt/bescratch/_lm_checkpoints_baselines/Qwen__Qwen3-8B",
+   "total_weight_gb": 16.38,
+   "weight_files": [
+    {
+     "path": "model-00001-of-00005.safetensors",
+     "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+     "size_bytes": 3996250744
+    },
+    {
+     "path": "model-00002-of-00005.safetensors",
+     "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+     "size_bytes": 3993160032
+    },
+    {
+     "path": "model-00003-of-00005.safetensors",
+     "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+     "size_bytes": 3959604768
+    },
+    {
+     "path": "model-00004-of-00005.safetensors",
+     "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+     "size_bytes": 3187841392
+    },
+    {
+     "path": "model-00005-of-00005.safetensors",
+     "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff",
+     "size_bytes": 1244659840
+    }
+   ]
+  },
+  "tiny_stand_in": {
+   "aux_files": [
+    "config.json",
+    "tokenizer_config.json",
+    "vocab.json",
+    "merges.txt"
+   ],
+   "checkpoint_id": "hf-internal-testing/tiny-random-gpt2@71034c5d8bde",
+   "fetch_command": "huggingface-cli download hf-internal-testing/tiny-random-gpt2",
+   "gated": false,
+   "is_stand_in": true,
+   "key": "tiny_stand_in",
+   "license": null,
+   "local_path": null,
+   "notes": "A randomly initialised 2-layer GPT-2 with a 1000-token vocabulary. It cannot emit a valid SMILES and is not expected to: the tests assert that the adapter ACCOUNTS for that correctly, not that it succeeds. is_stand_in forces the manifest source to 'fixture' downstream.",
+   "preserve_unmodified": false,
+   "repo_id": "hf-internal-testing/tiny-random-gpt2",
+   "revision": "71034c5d8bde858ff824298bdedc65515b97d2b9",
+   "revision_observed": "2026-12-24",
+   "source": "huggingface",
+   "staging_path": null,
+   "total_weight_gb": 0.0,
+   "weight_files": [
+    {
+     "path": "model.safetensors",
+     "sha256": "8111d5afb0715dbf5a31396d31432cb56370ba23f6650a035ea0fc8a20b4e500",
+     "size_bytes": 453864
+    }
+   ]
+  }
+ },
+ "recorded": "2026-12-24",
+ "staging_root": "/mnt/bescratch/_lm_checkpoints_baselines"
+}
