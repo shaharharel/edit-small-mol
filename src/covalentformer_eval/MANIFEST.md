@@ -15,6 +15,29 @@ thresholds stay provisional and stay labelled provisional until specificity vali
 
 ---
 
+## 0a. THIS PACKAGE IS THE AUTHORITATIVE COPY OF THE EVALUATOR
+
+Not only a review artifact. `git status --porcelain src/covalentformer_eval` in the project
+repository returns `?? src/covalentformer_eval/` — the whole evaluator is **untracked and has
+never been committed**, and the working tree there predates v5: it has no `profiles.py`, no
+`ZAP70_PREFIXES`, and `tests/covalentformer_eval/` holds neither `test_v5_review.py` nor
+`test_v6_review.py`. The v5, v6 and v7 work exists only inside the review ZIPs.
+
+**v7 supersedes the live tree for everything under `src/covalentformer_eval/` — EXCEPT
+`src/covalentformer_eval/baselines/`.** That one directory carries newer work in the live tree
+than this package does (its `INCREMENTAL_CLM_FINDING.md` and
+`tests/covalentformer_eval/test_baseline_review_corrections.py` exist only there, and `rules.py`,
+`exclusions.py`, `readiness.py`, `lm/adapters.py`, `lm/checkpoints.py`, `READINESS.json`,
+`READINESS.md` and `REGISTRY.md` all differ), so the live `baselines/` must be **preserved**, not
+overwritten from here.
+
+Reconciliation is therefore path-selective and is not attempted inside this package: nothing in
+v7 was built by merging the two trees, and no file under `baselines/` was touched while v7 was
+made. v7 is reproducible from a clean extraction on its own terms (§3), which is what makes the
+selective merge safe to do afterwards.
+
+---
+
 ## 0. What v7 changes
 
 **One change, in two places, and the second place was not expected to need it.**
@@ -200,9 +223,17 @@ Run from the unpacked package root, `quris` environment, CPU only.
 | v4-review findings | `python -m pytest tests/covalentformer_eval/test_v5_review.py -q` | **69 passed** |
 | v5-review findings | `python -m pytest tests/covalentformer_eval/test_v6_review.py -q` | **21 passed** |
 | v7 prefix reporting | `python -m pytest tests/covalentformer_eval/test_v7_review.py -q` | **20 passed** |
+| prefixes exercised, not gated | `python bin/probe_prefixes_exercised.py` | T2 **[1, 3, 5]**, T5 **[1, 3, 5]**, exit **0** |
+| the same probe, v6 tree (recorded) | same command, run in an unpacked v6 package | T2 **[]**, T5 **[]**, exit **1** |
 | dry run, twice | `python bin/eval_dry_run.py --out A; ... --out B; diff -r A B` | empty |
 | dry run vs committed | `diff -r A dry_run` | empty |
 | developer paths | `grep -rn "/Users/" . --exclude=README.md --exclude=MANIFEST.md` | **no output** |
+
+`bin/probe_prefixes_exercised.py` is the diagnostic that found the v7 defect, kept as the
+regression's red state. It is not a unit test on purpose: it declares a nested grid on the
+shipped fixture, runs the real CLI, and asks the REPORT what it computed, because a grid
+that is checked and then discarded looks correct in the source. It exits 1 when any
+declared prefix was only gated, so it reads as a check as well as a record.
 
 **What the 10 skips are, honestly:** the `test_reference_adapter.py` exact-count regressions,
 which require the full frozen reference corpus. That corpus is a large dataset and is deliberately
@@ -606,13 +637,23 @@ to nothing else; scoring took a single scalar `budget`. The row above was true o
 `AttemptStream.prefix(k)` — the mechanism was right — but only one K ever reached it. Measured on
 the v6 tree by giving the shipped dry-run fixture a nested grid of its own:
 
-    declared k_values      : [1, 3, 5]
-    T2 tables rendered     : 1
-    title                  : Historical literature recovery at k=5
-    DISTINCT K ACTUALLY COMPUTED IN T2: [5]  (expected [1, 3, 5])
+    T2  declared k_values : [1, 3, 5]
+        title             : Historical literature recovery at k=5
+        DISTINCT K COMPUTED: []
+    T5  declared k_values : [1, 3, 5]
+        DISTINCT K COMPUTED: []
+
+Read the two T2 lines together. v6 *did* compute one recovery result and titled it correctly, `at
+k=5`; the distinct-K count is empty because no T2 row carried a per-row `@K` label at all, and a
+per-row label is what has to exist for three results to be distinguishable. The first version of
+this probe counted K off `notes.budget` and printed `[5]` — the more flattering of the two
+numbers, since it reports that the budget was recorded rather than that the grid was reported at.
+Either way the finding is identical: of 1, 3 and 5, exactly one was computed.
 
 So the budget gate proved both schedules were *declared* correctly, and nothing proved recovery
-was *computed* at each K. Both are now computed:
+was *computed* at each K. The probe ships as `bin/probe_prefixes_exercised.py` and the figures
+above are what it prints on the v6 tree, where it exits 1; here it prints `[1, 3, 5]` for both and
+exits 0. The red state is reproducible rather than quoted. Both are now computed:
 
 * **T5** reports one row per method per prefix, in the `T5-prefix` subpanel beneath T5 — a
   subpanel, not a sixth top-level table, because two reviewer test files index the table list by
