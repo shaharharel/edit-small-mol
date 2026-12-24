@@ -54,6 +54,11 @@ TASK_SPECS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     'M3-M':  (('parent_smiles', 'objective', 'hypothesis', 'strategy'), ('product',)),
     # Partial tasks. DISABLED BY DEFAULT -- they must not enter the matched comparison,
     # which uses the same complete-record population for M1, M2 and M3.
+    # P-XY is the transformation warm-up and the only task with NO objective: it asks
+    # what a chemist did to this molecule, not what they were trying to achieve. It
+    # therefore needs its own prompt -- reusing the M1 instruction would imply a goal
+    # the record does not carry, and an absent objective must not be read as a blank one.
+    'P-XY':  (('parent_smiles',), ('product',)),
     'P-H':   (('parent_smiles', 'objective'), ('hypothesis',)),
     'P-S':   (('parent_smiles', 'objective'), ('strategy',)),
     'P-HY':  (('parent_smiles', 'objective'), ('hypothesis', 'product')),
@@ -61,7 +66,7 @@ TASK_SPECS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     'P-MS':  (('parent_smiles', 'objective', 'strategy'), ('product',)),
 }
 COMPLETE_TASKS = ('M1', 'M2', 'M3-R', 'M3-M')
-PARTIAL_TASKS = ('P-H', 'P-S', 'P-HY', 'P-MH', 'P-MS')
+PARTIAL_TASKS = ('P-XY', 'P-H', 'P-S', 'P-HY', 'P-MH', 'P-MS')
 
 # Each partial task states its OWN expected outputs. A generator asked for a product
 # given only a hypothesis is a different instruction from one given a full plan;
@@ -78,6 +83,8 @@ INSTRUCTIONS = {
     'M3-M': 'Given the input ligand, the objective, and a hypothesis and strategy already '
             'chosen, propose one analogue that carries out that plan. Answer with the '
             'product only.',
+    'P-XY': 'Propose one analogue of the input ligand. No objective is supplied for this '
+            'molecule, so do not assume one. Answer with the product only.',
     'P-H':  'Propose a testable hypothesis for the stated objective on the input ligand. '
             'Answer with the hypothesis only.',
     'P-S':  'Propose a strategy for the stated objective on the input ligand. '
@@ -147,8 +154,9 @@ def render_prompt_body(rec: Record, task: str, pocket_mode: str = 'none',
                        cutoff: float = DEFAULT_POCKET_CUTOFF) -> str:
     """The user-turn content. No product bytes, no quotes, no paper text, no engine."""
     required, _ = TASK_SPECS[task]
-    parts = ['INPUT SMILES: %s' % rec.get_field('parent_smiles'),
-             'OBJECTIVE: %s' % rec.get_field('objective')]
+    parts = ['INPUT SMILES: %s' % rec.get_field('parent_smiles')]
+    if 'objective' in required:
+        parts.append('OBJECTIVE: %s' % rec.get_field('objective'))
     for name in ('hypothesis', 'strategy'):
         if name in required:
             v = rec.get_field(name)

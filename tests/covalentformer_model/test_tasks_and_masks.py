@@ -200,3 +200,22 @@ def test_field_loss_is_zero_where_the_model_is_certain_and_masks_the_prompt():
     # Shifting the wrong way would score the prompt positions and blow this up.
     bad = field_losses(logits.roll(1, dims=1), labels, [('product', 2, 6)])
     assert bad['product'] > out['product']
+
+
+# --- X->Y, the objective-free warm-up -------------------------------------------------
+
+def test_xy_warmup_carries_no_objective_and_stays_disabled_by_default():
+    """P-XY is the one task with no objective. Its prompt must not mention one, and a
+    record with no objective at all must still serialize -- that is the point of it."""
+    rec = _rec(objective=None)
+    body = render_prompt_body(rec, 'P-XY')
+    assert 'OBJECTIVE' not in body and rec.parent_smiles in body
+    assert rec.product not in body
+    enc = encode_example(CharTok(), rec, 'P-XY')
+    assert [f for f, _, _ in enc['field_spans']] == ['product']
+    assert all(l == -100 for l in enc['labels'][:enc['n_prompt_tokens']])
+    # Disabled by default, and its instruction is its own -- reusing M1's would imply a
+    # goal the record does not carry.
+    assert eligible_tasks(rec) == [] and eligible_tasks(rec, include_partial=True) == ['P-XY']
+    from covalentformer_model.tasks import INSTRUCTIONS
+    assert INSTRUCTIONS['P-XY'] != INSTRUCTIONS['M1']

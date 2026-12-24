@@ -17,6 +17,9 @@ does not re-derive it.
 - Split seed: 20261222, grouped by paper/DOI, 75/10/15 target. **Not frozen.**
 
 ## Pocket
+
+Six partial-field tasks exist, all disabled by default: P-XY (X→Y, objective-free
+transformation warm-up), P-H, P-S, P-HY, P-MH, P-MS.
 `pocket_mode ∈ {none, residues, contacts}` is a logged condition, defaulting to **none**.
 Both existing serializations are preserved byte-for-byte from their emitters and neither
 is extended:
