@@ -2284,3 +2284,49 @@ def test_the_epoch_remainder_is_flushed_as_its_own_step_not_carried_forward():
     # And the floor that was there before drops work on the floor.
     assert (849 * 3) // 16 == 159
     assert 162 - 159 == 3, 'three optimizer steps, and the examples in them'
+
+
+def test_field_correspondence_is_measured_by_pair_cardinality_not_equal_marginals():
+    """|distinct H| == |distinct S| does NOT establish a one-to-one correspondence.
+
+    I reported unique H = unique S = 124 on the stage-2 cells and concluded hypothesis
+    and strategy "are 1:1 in the panel", so they were not independent coverage axes.
+    **Two equal totals cannot show that.** They are equally consistent with a bijection,
+    a permutation, or any many-to-many arrangement whose marginals happen to match.
+
+    Measured properly on fit_only_v3, the claim is false:
+
+        |distinct H| 463   |distinct S| 464   |distinct (H,S)| 465
+
+    Near-diagonal -- 461 of 463 hypotheses carry exactly one strategy -- but not a
+    bijection, and the marginals I quoted could not have distinguished the two cases in
+    either direction. One-to-one requires all THREE cardinalities equal.
+    """
+    import collections
+
+    panel = 'data/covf_v93_panels/fit_only_v3.jsonl'
+    if not os.path.exists(panel):
+        pytest.skip('fit_only_v3 not present -- unmeasured, not satisfied')
+
+    rows = [json.loads(l) for l in open(panel)]
+    pairs = [(r['hypothesis'], r['strategy']) for r in rows
+             if r.get('hypothesis') and r.get('strategy')]
+    assert pairs, 'no rows carry both fields; the test would be vacuous'
+
+    nH = len({h for h, _ in pairs})
+    nS = len({s for _, s in pairs})
+    nP = len(set(pairs))
+
+    # The guard: equal marginals with a larger pair count is exactly the situation that
+    # makes the inference invalid, and it is the situation we are actually in.
+    assert nP >= max(nH, nS)
+    assert not (nH == nS == nP), (
+        'all three are equal, so the panel now IS one-to-one. Update the coverage '
+        'reporting -- but only on this measurement, never on the marginals alone.')
+
+    h2s = collections.defaultdict(set)
+    for h, s in set(pairs):
+        h2s[h].add(s)
+    assert max(len(v) for v in h2s.values()) > 1, (
+        'no hypothesis carries more than one strategy, which would make the pair count '
+        'and the H count agree; they do not, so something else is being counted')
