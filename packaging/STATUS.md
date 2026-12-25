@@ -120,10 +120,26 @@ These come from hand-reading records and from the fanout tables, not from a test
   extraction contract, not in the labelling. Measured rather than patched: **11.6% of
   PROXY_FILTERED pairs are below Tanimoto 0.40 and only 40.4% share a Murcko scaffold.**
   Nothing was removed — a scaffold hop is a real design move and this corpus records them.
-- **M3-R's fanout is clean and its supervision is not.** 98.6% of M3-R prompt groups are
-  single-answer, which looks ideal — but its most-repeated targets carry 106, 97, 76, 69
-  and 64 raw rows each. **One rationale is the gold answer for up to 106 rows.** Low
-  fanout and high target repetition are different problems, and M3-R has the second one.
+- **M3-R's fanout is clean and its supervision is not — and the top-5 list understated
+  it.** 98.6% of M3-R prompt groups are single-answer, which reads as ideal. Rows per
+  distinct target tell the opposite story, and the whole distribution is shifted rather
+  than carrying a heavy tail:
+
+  | task | completions/prompt = 1 | rows per target p50 / p90 / p99 / max | targets answering ≥10 rows | top-1% share |
+  |---|---|---|---|---|
+  | M1 | 55.8% | 1 / 1 / 2 / 9 | 0 | 2.5% |
+  | M2 | 52.1% | 1 / 1 / 2 / 4 | 0 | 2.2% |
+  | **M3-R** | **98.6%** | **5 / 18 / 42 / 106** | **421 of 1,648** | **7.5%** |
+  | M3-M | 52.6% | 1 / 1 / 2 / 4 | 0 | 2.5% |
+
+  **M3-R's median rationale answers 5 rows against 1 for every other task, and 421 of its
+  1,648 distinct rationales each answer ten or more — the other three tasks have no target
+  answering ten rows at all.** Under row-uniform sampling the planner trains on far fewer
+  effective targets than its 3,200 prompt groups suggest. The two measurements are
+  different axes — completions per prompt against rows per completion — so one table
+  column cannot show both, and the figure now ships in the fanout table rather than beside
+  it. A test asserts the two axes **disagree** on M3-R; if they ever stop disagreeing, one
+  of them is redundant and the test fails rather than passing quietly.
 - **The extraction engine is a token pattern inside the supervision target.** Claude writes
   epistemic hedges into the hypothesis *field* ("the authors state this as a possibility,
   not an established mechanism") where GPT states the claim. The engine is kept out of
@@ -206,6 +222,23 @@ matters more than the number.
   `query_id` returns nothing. The populations are provably identical — both manifests carry
   the same 246 pair_rows and the same 48 (parent, paper, episode) triples. A reversible map
   ships; the stored stream keeps its names rather than being rewritten.
+
+### Real-weight gates
+
+Run on A100-B against the pinned ChemDFM-v2.0-14B. **All overfit results below are
+memorization of 16 HAND-WRITTEN records; the rerun on the real panel is owed and no
+generalization result exists.**
+
+| gate | result | evidence held locally |
+|---|---|---|
+| r03 four independent adapters | ALL_PASS — each arm 137,625,600 trainable params in 672 tensors; 672/672 intended LoRA tensors changed; **0 of 579 frozen backbone tensors moved; 0 inactive-adapter tensors moved** | yes |
+| r04 overfit M1 | PASS — 16/16 greedy exact recovery, loss 2.9004 → 2.24e-05, replay after save+reload identical | yes |
+| r05 overfit M3-M | PASS — 16/16 exact recovery, loss 2.5270 → 1.14e-05, replay identical | yes |
+| r06 overfit M2 | PASS — 16/16 exact recovery **and well-formed plans**; per-field at the end hypothesis 1.2e-04, strategy 8.4e-05, product 2.1e-05, `_structure` 5.5e-05 | **NO — reported, not yet held.** The local copy stops at step 19 (loss 6.7e-04); auth expired before the gate JSON was pulled |
+| r07 M3-R, r08 resume, r09 one-to-many, r10 autonomous M3 chain | running unobserved | no |
+
+M2 is the first gate where the structure loss and all three field losses fall together,
+which is what distinguishes learning the format from learning the answer.
 
 ## Open blockers
 
