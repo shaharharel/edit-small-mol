@@ -230,3 +230,25 @@ and refuses an absent, relative or hostless destination with distinct exit codes
 > Prefer mechanical rules over dispositions - not because mechanical rules don't fail, but
 > because a failing mechanical rule can be caught by a control, and a failing disposition
 > leaves no trace.
+
+### Cross-host comparison: what is and is not a valid instrument (2026-12-25)
+
+Established while reconciling three hosts after the repository loss. Each of these produced a
+confident wrong answer:
+
+- **A directory rollup hash is NOT valid across macOS and Linux.** `find -print0 | sort -z`
+  collates by locale, so the same files hash in a different ORDER and the rollup differs while
+  every file is byte-identical. **Compare per-file and `join` on the path.** Equal file counts
+  and equal rollups are both unfit as evidence.
+- **macOS `tar` injects AppleDouble `._*` files, and `._foo.py` matches `*.py`.** A 120-file
+  tree arrived as 240. Use `COPYFILE_DISABLE=1` and `--exclude='._*'`, then verify the count.
+- **A comparison tool's SCOPE is part of its result.** `sarsmith_compare.py` declares only
+  `src/sarsmith_model` and `src/sarsmith_eval` plus explicit `--file` entries. Reporting
+  "0 differences" from it says nothing about `experiments/`, where the generation drivers
+  live — one of which was absent from the checkout entirely while running in production.
+  **State the scope with the verdict, every time.**
+- **Never overwrite a shell script while a job is executing it.** Bash reads scripts
+  incrementally. Deploy to a fresh versioned directory instead; this rule was written here and
+  then broken 25 minutes later, and the running job survived only by luck.
+- **`pgrep -c` prints `0` AND exits 1.** `n=$(pgrep -c -x python || echo 0)` yields `"0\n0"`,
+  which fails an integer test and can take an accept-path down with it. Capture stdout only.
