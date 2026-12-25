@@ -705,7 +705,8 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
                         n_queries: Optional[int] = None,
                         parse_policy: str = 'strict_tags',
                         n_scheduled: Optional[int] = None,
-                        has_planning_stage: bool = True) -> dict:
+                        has_planning_stage: bool = True,
+                        n_invalid_total: Optional[int] = None) -> dict:
     """Our run-cost setting, reported as an INSTRUCTION when it fired -- at a RATE.
 
     `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save run
@@ -850,12 +851,25 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
             'exposure_rate': ((n_plan_trunc + n_prod_trunc) / n_attempts_total
                               if n_attempts_total else None),
             'cost_rate': worst,
+            # The THIRD denominator, and the one most easily collapsed into the other two:
+            # truncation's share OF THE INVALID RATE sits over invalids, not over attempts.
+            # None rather than 0 when the invalid total was not supplied -- an unmeasured
+            # share is not a zero share.
+            'share_of_invalid': ((n_plan_trunc_bad + n_prod_trunc_bad) / n_invalid_total
+                                 if n_invalid_total else None),
             'rate_note': (
-                'exposure_rate counts every completion that stopped at the cap; cost_rate '
-                'counts only those that then failed to parse, and is what drives the '
-                'verdict. A truncated row that still parsed cost nothing, so equating the '
-                'two would abort runs over rows that were fine -- and reporting cost_rate '
-                'as the exposure understates how many completions the budget touched.'),
+                'THREE denominators over three populations, and each must be quoted WITH '
+                'its denominator every time: exposure_rate = truncated/attempts (rows that '
+                'hit the ceiling); cost_rate = truncated-and-invalid/attempts (truncations '
+                'that cost an attempt, and what drives the verdict); share_of_invalid = '
+                'truncated-and-invalid/invalids (how much of the invalid rate is ours). On '
+                'the reference stream these are 1.82%, 1.45% and 7.48% -- the same 8 rows '
+                'three ways. Equating exposure and cost aborts runs over rows that '
+                'truncated and still parsed; reporting cost as exposure understates how '
+                'many completions the budget touched; and quoting share_of_invalid as '
+                'either inflates our contribution five-fold. A later reader quoting any of '
+                'these BARE is the remaining risk, which is why the denominator is in the '
+                'key name and not only in this note.'),
             'budget_hit': None,              # filled by the caller, which knows the task
             'charged_to': 'decoding_policy (ours), NOT the method',
             'precedence': (

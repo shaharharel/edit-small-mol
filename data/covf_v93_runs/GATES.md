@@ -1560,3 +1560,44 @@ backend errors — 92.5% of invalid attempts are ChemDFM's own output.** So the 
 flagged is mostly real and mostly not ours, which cuts against my worry rather than for it.
 The honest line is *"7.5% of the invalid rate is our configuration, and here is which
 7.5%"*, not *"the invalid rate is a confound"*.
+
+### Three denominators, not two — the third was the one relayed to me
+
+```
+exposure_rate     10 / 550 attempts  = 1.82%   rows that hit the ceiling
+cost_rate          8 / 550 attempts  = 1.45%   truncations that cost an attempt (verdict)
+share_of_invalid   8 / 107 invalids  = 7.48%   truncation's share of the invalid rate
+```
+
+**The same 8 rows, three ways.** Nothing was mislabelled when it was relayed — each figure
+carried its denominator where it was written — but `1.82%` and `7.5% of the invalid rate`
+sat in one paragraph, over different populations, and **my column was one line from
+collapsing them.**
+
+All three are now emitted, and the denominator is **in the key name** rather than only in
+the note, because the remaining risk is a later reader quoting one bare. Quoting
+`share_of_invalid` as either of the others **inflates our contribution five-fold**.
+
+`share_of_invalid` is `None`, not `0`, when the invalid total was not supplied — **an
+unmeasured share is not a zero share**, which is the defaulted return in the one place it
+would be easiest to excuse.
+
+### Two rules now sit in the artifact, because a refactor reverses both silently
+
+1. **Attribution order**: truncated-and-unparseable is charged to truncation, because a
+   SMILES cut in half is unparseable *because* it was cut.
+2. **Denominator discipline**: each rate is quoted with its population, every time.
+
+Neither survives as a convention. Both are in the emitted block.
+
+### The generalisation worth keeping over either instance
+
+*A figure reported at the precision of an impression when the measured one was one command
+away.* Their rounded `≈0%`, my 789-minute ETA, and the coordinator's `shasum` claim about a
+directory the files had already left — **three people, one day, and in every case the
+producer was publishing the exact number.**
+
+And its sibling, from my 16.4% flag: **an explanation that fits is not evidence, and the
+absence of a competing explanation is not support for the one you have.** I inferred
+configuration from the absence of a training explanation on a frozen backbone; the
+measurement came back **92.5% against me.**

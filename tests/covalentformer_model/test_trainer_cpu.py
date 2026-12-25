@@ -1600,6 +1600,22 @@ def test_truncation_exposure_and_cost_are_two_rates_not_one():
         'exposure went to zero because nothing failed -- that hides a budget that touched '
         '10 completions')
 
+    # THREE denominators over three populations: the same 8 rows, three ways. All three
+    # must be present and distinct, because the coordinator relayed the first and the third
+    # in one paragraph and the collapse this column was one line from committing is exactly
+    # what that invites.
+    h3 = _truncation_verdict(0, 0, 10, 8, 10, 0, 550, n_queries=48,
+                             has_planning_stage=False, n_invalid_total=107)['hit_token_limit']
+    assert abs(h3['share_of_invalid'] - 8 / 107) < 1e-9, h3['share_of_invalid']
+    assert len({round(h3['exposure_rate'], 6), round(h3['cost_rate'], 6),
+                round(h3['share_of_invalid'], 6)}) == 3, 'two of the three rates collapsed'
+    # An unmeasured share is not a zero share.
+    assert h['share_of_invalid'] is None, (
+        'reported a share with no invalid total -- that is a defaulted return')
+    for k in ('exposure_rate', 'cost_rate', 'share_of_invalid'):
+        assert k.endswith('_rate') or k.startswith('share_of'), k
+    assert 'attempts' in h['rate_note'] and 'invalids' in h['rate_note']
+
     # Attribution order: a row both truncated and unparseable is charged to the budget.
     assert 'decoding_policy' in h['charged_to']
     assert 'parse_reason' in h['precedence'], (
