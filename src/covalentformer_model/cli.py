@@ -883,7 +883,20 @@ def op_infer(a):
     from .checkpoint import load_trainer_state
     tasks = a.tasks or ['M1']
     recs = load_records(a.records)
-    adapters = tuple(sorted({'M3-R', 'M3-M'} if tasks == ['M3'] else set(tasks)))
+    # Arm M0 is FROZEN ChemDFM: no adapter, ever. Without this branch the task name
+    # becomes an adapter name and a fresh LoRA gets attached. A freshly-initialised LoRA
+    # has B=0 and is mathematically the identity, so the outputs would very likely be
+    # right -- which is exactly why this must be explicit. "The adapter happened to be an
+    # identity" is a property of PEFT's init, not of our intent, and a reader of the
+    # artifact cannot tell a deliberate frozen run from an accidental one that worked.
+    if getattr(a, 'frozen', False):
+        if a.adapter_path:
+            raise ConfigError('--frozen takes no --adapter-path; M0 is the frozen '
+                              'backbone and loading a trained adapter into it would make '
+                              'the arm something else while still producing numbers')
+        adapters = ()
+    else:
+        adapters = tuple(sorted({'M3-R', 'M3-M'} if tasks == ['M3'] else set(tasks)))
     model, tok, ev = backbone.build_arm(a.model, adapters=adapters, rank=a.rank,
                                         alpha=a.alpha, dropout=0.0, dtype=a.dtype,
                                         device_map=a.device_map,
@@ -1003,7 +1016,12 @@ def op_infer(a):
                'rows': rows}
     else:
         task = tasks[0]
-        spec = _inf.METHODS[task]
+        # The METHOD, not the task. M0-Y and M0-HSY run tasks M1 and M2 on the frozen
+        # backbone, so keying the spec on the task would select the adapter-bearing M1/M2
+        # methods and the loaded-adapter guard would (correctly) refuse. Naming the method
+        # is also what keeps the per-TASK budget attached: M0-HSY runs task M2 and
+        # resolves to 384, where M0-Y resolves to 192.
+        spec = _inf.METHODS[getattr(a, 'method', None) or task]
         decoding = _inf.decoding_for_method(base_decoding, spec)
         rows = []
         n_trunc = n_trunc_bad = n_att = 0
@@ -1043,8 +1061,27 @@ def op_infer(a):
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}
     out['backbone_evidence'] = {k: ev[k] for k in ('target_modules', 'trainable',
-                                                   'activation_checkpointing')
+                                                   'activation_checkpointing',
+                                                   'dtype_requested', 'dtype_realized',
+                                                   'dtype_request_honoured',
+                                                   'dtype_realized_counts')
                                 if k in ev}
+    # Provenance the FLAG alone does not leave behind. --frozen stops a fresh adapter from
+    # being attached, but without these keys the artifact cannot distinguish a deliberate
+    # frozen M0 run from an adapter run -- which is the exact distinction the flag exists
+    # to make. A fix living only in the code path is the shape this repo keeps finding.
+    out['method_id'] = getattr(a, 'method', None) or '_'.join(tasks)
+    out['frozen_backbone'] = bool(getattr(a, 'frozen', False))
+    out['adapters_attached'] = list(adapters)
+    out['resolved_max_new_tokens'] = decoding.max_new_tokens
+    out['n_trainable_tensors'] = ev.get('trainable', {}).get('n_trainable_tensors')
+    if out['frozen_backbone']:
+        assert not adapters, 'frozen run has adapters attached: %r' % (adapters,)
+        assert out['n_trainable_tensors'] in (0, None), out['n_trainable_tensors']
+        out['frozen_evidence'] = (
+            'no adapter attached and %s trainable tensors. NOT relying on a fresh LoRA '
+            'being the identity by virtue of its B=0 init -- that is a property of PEFT\'s '
+            'default, not of our intent.' % out['n_trainable_tensors'])
     return dump(out, os.path.join(a.run_dir, 'infer_%s.json' % '_'.join(tasks)))
 
 
@@ -1533,6 +1570,16 @@ def main(argv=None):
     p.add_argument('--run-dir', default=None)
     p.add_argument('--tasks', nargs='*', default=None)
     p.add_argument('--adapter', default='M1')
+    p.add_argument('--method', default=None,
+                   help='decode under this METHOD id (M0-Y, M0-HSY, ...) instead of the '
+                        'method whose id equals the task. Required for arm M0, whose two '
+                        'methods run tasks M1 and M2 on the frozen backbone.')
+    p.add_argument('--frozen', action='store_true',
+                   help='arm M0: decode from the FROZEN backbone with no adapter '
+                        'attached. Without this the task name becomes an adapter name and '
+                        'a fresh LoRA is attached; its B=0 init makes it an identity, so '
+                        'the numbers would look right for a reason that is PEFT\'s '
+                        'default rather than our intent.')
     p.add_argument('--adapter-path', nargs='*', default=None,
                    help='NAME=/path/to/checkpoint_dir, repeatable')
     p.add_argument('--pocket-mode', default='none', choices=('none', 'residues', 'contacts'))
