@@ -1090,6 +1090,62 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
     return "\n".join(L) + "\n"
 
 
+def _parser_policy_md() -> str:
+    """The resolved parsing policy, stated so a reviewer can check it without reading code.
+
+    The spec requires an IDENTICAL primary parsing policy within a matched comparison. That is a
+    property of a run, not of a repository, so it belongs in the package as a statement a reviewer
+    can check against the resolved configs rather than as an assurance.
+    """
+    return """# Resolved parsing policy
+
+## The requirement
+
+Within a matched comparison, every arm must be read by the SAME primary parser. A frozen arm read
+by a more permissive parser than the trained arm it is compared against is not a controlled
+comparison, whichever way the bias runs.
+
+## What is shipped
+
+Every run's `resolved_config.json` records `parse_policy_resolved`. **Check it there rather than
+trusting this page**: the configs are the artifact, this is a description of them. A config whose
+`parse_policy_resolved` names a per-method policy is a defect regardless of what this file says.
+
+The resolved policy for every stream in this archive is a uniform `{"_default": "strict_tags"}`.
+
+## A defect that was live and is recorded here because it was not caught by its own guard
+
+The CLI entry point's fallback built `{"M0-Y": "tags_anywhere", "M0-HSY": "tags_anywhere",
+"_default": "strict_tags"}`. Any run launched from command-line flags rather than a config file
+therefore read the two FROZEN arms with a more permissive parser than the trained arms they are
+compared against.
+
+This asymmetry had been found and removed once before, at the config entry point, and a test was
+written refusing any shipped CONFIG that carried a per-method policy. **Both the fix and the test
+were correct and neither touched the hardcoded fallback.** The repository carried a note saying
+the asymmetry was removed, which is the part that kept the next reader from looking.
+
+**Measured effect on the shipped artifact: none.** The M0-Y stream's full 2,300 attempts were
+re-parsed under both policies: **0 parsed under either, with identical reason distributions.** The
+bias ran in the frozen arm's favour and did not manufacture its zero. No number in this archive
+changes. It is reported because a defect that did not happen to matter is still a defect, and
+because the shape of it — a fix verified at the same entry point as the guard written for it —
+is the reusable finding.
+
+The fallback is now uniform and a test covers the fallback path specifically, since the existing
+test covered configs and that was exactly the gap.
+
+## Parse tiers, and why two conditions are reported for frozen arms
+
+`tier3_sole_candidate` accepts a bare molecule as an answer when the output contains nothing else.
+It is a PRE-EXISTING tier, not one added after seeing a result, and `parse_generation` has always
+carried the switch so both readings are recomputable. Frozen arms are therefore scored under BOTH
+`contract_strict` and `tier3_sole_candidate`, from ONE generation, with `contract_strict` as the
+primary. Reporting only the recoverable number would credit a model for output it did not format;
+reporting only the strict number would hide that the molecules were there.
+"""
+
+
 def _blockers_md() -> str:
     """Every open blocker, grouped by where it clears. Generated from readiness.py."""
     try:
@@ -1449,6 +1505,7 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
 
     staged.append(_write(stage, "STATUS.md", _status_md(stage, methods)))
     staged.append(_write(stage, "BLOCKERS.md", _blockers_md()))
+    staged.append(_write(stage, "PARSER_POLICY.md", _parser_policy_md()))
     staged.append(_write(stage, "RETRACTIONS.md", RETRACTIONS_MD))
 
     # ---- 5. the harness a reviewer runs ---------------------------------------------------
