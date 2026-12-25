@@ -1868,3 +1868,36 @@ the same rule that keeps `data/` unrenamed.
 The distinction that decided each case is not the brand and not the spelling: **does this string name
 something that already happened, or something we are about to produce?** A delivered zip, a Downloads
 directory and a `command.txt` are all the first. An output filename in a build script is the second.
+
+## 2026-12-25 — the archive gate truncated its own evidence, and cannot pass by construction
+
+Built the code archive post-migration and ran the clean-extraction test. Two findings, neither
+caused by the rename.
+
+**It reported `7 failed` and named three.** Line 109 piped pytest through `tail -5`. The four it hid
+included `test_the_launcher_blocks_on_every_non_passing_verdict` — **the test that had just caught
+the 499 broken path literals.** The exit status was always honest: `set -o pipefail` is on, the
+script aborted at 1 and wrote no `.identity.txt`, so nothing shipped. **Only the naming was lost,
+which is enough: a count a reader cannot act on is not evidence.** Now `--tb=no -rf`, which is
+shorter than the old output and complete. All seven are named.
+
+**And all seven fail for one reason: the archive excludes `data/` and `experiments/`, and these
+seven tests read files from them.**
+
+```
+tests/.../test_panels.py::test_the_shipped_inputs_jsonl_is_loadable_and_gold_free
+  AssertionError: the inference owner is blocked without this file
+  .../code/tests/sarsmith_model/../../data/covf_v93_panels/dev_query_inputs_v1.jsonl
+```
+
+So the clean-extraction gate **cannot go green by construction**, and has not been able to since the
+exclusions were written. Either it has been read and discounted every time, or archives have shipped
+with it failing. **A gate that always fails is not a gate** — it trains its reader to skip the
+result, and it would say exactly the same thing on the day something real broke.
+
+**Not fixed here, deliberately.** The obvious repair is to make these seven skip when their data is
+absent, using the `SKIPPED = could not run, here is why` vocabulary already in `verify_package.py`.
+But that converts seven present failures into passes, and the only question that reaches such a
+change is **which failures become passes under this** — the lesson from endorsing a third state
+earlier today without asking it. These are the training and baselines owners' test files; the
+reclassification is theirs to make, with the question put that way round.

@@ -106,7 +106,13 @@ if [ "$SKIP_CLEAN" != "--skip-clean-test" ]; then
   ( cd "$T" && unzip -q "$OUT/SARsmith_code_review_v4.zip" -d code \
       && unzip -q "$OUT/SARsmith_model_runs_v2.zip" -d ev \
       && echo "--- pytest with an EMPTY PYTHONPATH ---" \
-      && ( cd code && env -u PYTHONPATH PYTHONPATH=src python3 -m pytest tests/sarsmith_model -q 2>&1 | tail -5 ) \
+      `# tail -5 here showed 3 of 7 failures and hid 4, among them the launcher test` \
+      `# that had just caught 499 broken path literals. A gate that truncates its own` \
+      `# evidence reports a count a reader cannot act on. --tb=no -rf keeps it short` \
+      `# AND complete; the exit status was always honest (set -o pipefail is on and the` \
+      `# script aborted at 1, writing no identity files), so only the naming was lost.` \
+      && ( cd code && env -u PYTHONPATH PYTHONPATH=src python3 -m pytest tests/sarsmith_model \
+             -q --tb=no -rf 2>&1 | grep -Ev '^$' | tail -40 ) \
       && echo "--- offline verifier ---" \
       && env -u PYTHONPATH python3 -I "$T/code/packaging/verify_package.py" \
            --code "$T/code" --evidence "$T/ev" --report "$T/verify_report.json" )
