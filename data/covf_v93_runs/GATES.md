@@ -348,3 +348,28 @@ which. A required field that is absent now lands in `malformed`, and `ok` is set
 `product_recovery` and `plan_quality` take `expected` and report
 **`contract_failure_rate` separately from `parse_rate`**, so "it parsed" cannot stand in for
 "it answered". Every gate call site passes `TASK_SPECS[task][1]`.
+
+---
+
+## One-to-many gate verified end to end on CPU with the combined panel (2026-12-25)
+
+Last uncovered gate path, run after `load_records` and the report structure changed.
+`onetomany --records ONETOMANY_PANEL.json,handwritten_onetomany_v1.jsonl`, M3-M, both
+samplers. Report came out correct:
+
+- **10 multi-reference groups: 6 corpus + 4 synthetic**, split and counted separately.
+- **Repeated-label imbalance sub-gate: exactly 1 group, `provenance:
+  synthetic_handwritten`**, with its row distribution visible (6 rows on one reference,
+  1 each on two others). The corpus supplied none at this size and the artifact says so
+  rather than the gate silently having nothing to report.
+- `references_were_presented`: grouped drew 49 distinct rotation buckets.
+
+Recall is 0.0 throughout because the stand-in is randomly initialised — this verified the
+**path and the report**, not any learning.
+
+**One defect found by reading the output rather than the code.** The row-uniform arm's
+rotation-bucket count was reported as `0`. Rotation buckets are a `GroupedSampler`
+concept and the comparator has no sampler, so the true value is *not applicable* — but a
+`0` reads as "no reference was ever presented", the opposite of what it means, on exactly
+the arm whose exposure spread is the question being asked. Now a named string pointing at
+`per_sampler.row_uniform.per_query_sampled`, with a test that the `or 0` cannot come back.

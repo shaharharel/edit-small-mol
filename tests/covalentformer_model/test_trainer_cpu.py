@@ -818,3 +818,22 @@ def test_contract_failure_is_reported_separately_from_parse_rate():
     assert r['parse_rate'] == 0.5
     assert r['contract_failure_rate'] == 0.5
     assert r['expected_fields'] == ['hypothesis', 'strategy', 'product']
+
+
+def test_row_uniform_exposure_is_not_applicable_rather_than_zero():
+    """A rotation-bucket count of 0 for the row-uniform arm would read as 'no reference
+    was ever presented' -- the opposite of the truth, on exactly the comparator arm whose
+    exposure spread is the question. It must be absent or named, never a zero."""
+    from covalentformer_model.sampling import GroupedSampler, row_uniform_order
+    recs = _onetomany_panel()
+    s = GroupedSampler(recs, ['M3-M'], 'none', 7, 'chemdfm-official-v1')
+    for gk in s.epoch_order():
+        s.sample(gk)
+    assert len(s.realized_exposures()) > 0
+    # row_uniform has no sampler object at all, so there is nothing to count.
+    assert len(row_uniform_order(recs, ['M3-M'], 7)) > 0
+    import inspect
+    from covalentformer_model import cli
+    src = inspect.getsource(cli.op_onetomany)
+    assert 'not_applicable' in src
+    assert "or 0) for m in results" not in src

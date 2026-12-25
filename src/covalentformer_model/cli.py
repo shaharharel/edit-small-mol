@@ -669,8 +669,17 @@ def op_onetomany(a):
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
     out['per_sampler'] = results
+    # 'not_applicable', never 0. Rotation buckets are a GroupedSampler concept; the
+    # row-uniform comparator has no sampler and therefore no exposure count, and a 0
+    # here reads as "no reference was ever presented" -- the opposite of what it means,
+    # and precisely the comparator arm whose exposure spread is the thing in question.
     out['references_were_presented'] = {
-        m: (results[m]['n_distinct_rotation_buckets'] or 0) for m in results}
+        m: (results[m]['n_distinct_rotation_buckets']
+            if results[m]['n_distinct_rotation_buckets'] is not None
+            else 'not_applicable: row_uniform draws rows directly and has no rotation '
+                 'buckets; see per_sampler.row_uniform.per_query_sampled for what it '
+                 'actually presented')
+        for m in results}
     return dump(out, os.path.join(a.run_dir, 'one_to_many.json'))
 
 
