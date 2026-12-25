@@ -69,7 +69,17 @@ $PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r16b_plan_pre
   --tasks M3-R --k 5 --rank 32 --alpha 64 --decoding chemdfm_base \
   --backbone-revision b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef \
   --adapter-path M3-R=$R/r14_overfit_real_M3-R/adapter_final 2>&1 | grep -vE "$NOISE"
-echo "--- if plans_truncated > 0, RAISE max_new_tokens for the planner and RERUN ---"
+# BLOCKING, not advisory. A full 5x10 whose plan failures are mostly our token budget
+# would be read as a result about the planner, so the driver refuses to spend it.
+V=$($PY -c "import json,sys; print(json.load(open(sys.argv[1]))['truncated_by_our_token_budget']['verdict'])" \
+      $R/r16b_plan_preflight/infer_M3-R.json)
+echo "--- preflight verdict: $V ---"
+if [ "$V" = "RAISE_MAX_NEW_TOKENS_AND_RERUN" ]; then
+  $PY -c "import json,sys; b=json.load(open(sys.argv[1]))['truncated_by_our_token_budget']; print(b.get('action',''))" \
+      $R/r16b_plan_preflight/infer_M3-R.json
+  echo "ABORT: not spending a 5x10 whose plan failures would mostly be our token budget."
+  exit 1
+fi
 
 echo "=== r17 M3 autonomous chain at the SCORED shape 5x10 ==="
 $PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r17_m3_chain_real \

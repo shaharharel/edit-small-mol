@@ -673,6 +673,40 @@ def op_onetomany(a):
     return dump(out, os.path.join(a.run_dir, 'one_to_many.json'))
 
 
+def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: int,
+                        products_per_plan: int) -> dict:
+    """Our run-cost setting, reported as an INSTRUCTION when it fired.
+
+    `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save
+    run time. A completion stopped at that cap instead of at EOS loses its closing tag
+    and parses as malformed, so our own budget appears as the model failing. On a PLAN the
+    cost is multiplied by products-per-plan, because an invalid plan spends its slots and
+    is never backfilled -- two truncated plans on a 2x10 shape cost twenty attempts.
+
+    `verdict` is machine-readable on purpose: the gate driver aborts on
+    RAISE_MAX_NEW_TOKENS_AND_RERUN rather than letting a full run proceed and be read as a
+    result about the planner.
+    """
+    out = {
+        'plans_truncated': int(n_plan_trunc),
+        'plans_truncated_and_unparseable': int(n_plan_trunc_bad),
+        'slots_spent_by_truncated_plans': int(n_plan_trunc_bad) * int(products_per_plan),
+        'products_truncated': int(n_prod_trunc),
+        'verdict': ('RAISE_MAX_NEW_TOKENS_AND_RERUN' if n_plan_trunc_bad
+                    else ('PRODUCTS_TRUNCATED_INSPECT' if n_prod_trunc else 'OK')),
+        'note': ('stopped at OUR max_new_tokens, not at EOS; a truncated completion '
+                 'parses as malformed, so this is a run-cost setting appearing as the '
+                 'model failing, multiplied by products-per-plan for a plan'),
+    }
+    if n_plan_trunc_bad:
+        out['action'] = (
+            '%d plan(s) were cut by max_new_tokens and spent %d product slots. RAISE '
+            'max_new_tokens AND RERUN before reading any number from this run: the '
+            'planner was not given room to finish.'
+            % (n_plan_trunc_bad, n_plan_trunc_bad * products_per_plan))
+    return out
+
+
 def op_infer(a):
     """Decode through the INFERENCE OWNER's path, not a second implementation of it.
 
@@ -735,6 +769,7 @@ def op_infer(a):
             raise SystemExit('chain shape %d x %d != budget %d; the shape IS the budget'
                              % (a.n_plans, a.n_products, a.budget_k))
         rows, n_failed, n_attempts = [], 0, 0
+        n_plan_trunc = n_plan_trunc_bad = n_prod_trunc = 0
         for i, r in enumerate(recs):
             q = _query(i, r)
             attempts, plans, m_inputs = _inf.decode_chain(
@@ -744,6 +779,14 @@ def op_infer(a):
             n_attempts += len(attempts)
             failed = [at for at in attempts if at.status == _inf.ST_PLAN_MALFORMED]
             n_failed += len(failed)
+            # OUR token budget, not the model: a cut completion loses its closing tag
+            # and parses as malformed. On a PLAN the cost is multiplied by
+            # products-per-plan, because the slots are spent and never backfilled.
+            pt = [pl for pl in plans if getattr(pl, 'hit_token_limit', False)]
+            n_plan_trunc += len(pt)
+            n_plan_trunc_bad += sum(1 for pl in pt if not pl.ok)
+            n_prod_trunc += sum(1 for at in attempts
+                                if getattr(at, 'hit_token_limit', False))
             rows.append({
                 'query_id': q.query_id, 'pair_uid': r.pair_uid, 'paper_id': r.paper_id,
                 'n_plans': a.n_plans, 'n_products_per_plan': a.n_products,
@@ -775,24 +818,40 @@ def op_infer(a):
                'parse_policy': _inf.POLICY_STRICT,
                'adapter_checkpoint_ids': ckpt_ids,
                'n_attempts_total': n_attempts, 'n_failed_plan_slots': n_failed,
+               'max_new_tokens': decoding.max_new_tokens,
+               'truncated_by_our_token_budget': _truncation_verdict(
+                   n_plan_trunc, n_plan_trunc_bad, n_prod_trunc, a.n_products),
                'rows': rows}
     else:
         task = tasks[0]
         spec = _inf.METHODS[task]
         rows = []
+        n_trunc = 0
         for i, r in enumerate(recs):
             q = _query(i, r)
             attempts = _inf.decode_direct(backend, q, spec, renderer=renderer,
                                           decoding=decoding, budget=a.k,
                                           root_seed=a.root_seed, condition_id='gate')
+            n_trunc += sum(1 for at in attempts
+                           if getattr(at, 'hit_token_limit', False))
             rows.append({'query_id': q.query_id, 'pair_uid': r.pair_uid,
                          'attempts': [{'attempt_index': at.attempt_index,
                                        'status': at.status,
+                                       'hit_token_limit': bool(
+                                           getattr(at, 'hit_token_limit', False)),
                                        'product_raw': at.product_smiles_raw,
                                        'product_canonical': at.product_canonical,
                                        'parse_reason': at.parse_reason,
                                        'raw_text': at.raw_text} for at in attempts]})
+        # M3-R run alone is the PREFLIGHT: it is read before any 5x10 is spent.
+        plan_trunc_bad = sum(
+            1 for row in rows for at_ in row['attempts']
+            if at_.get('hit_token_limit') and at_['status'] != _inf.ST_OK)
         out = {'mode': task, 'decoder': 'inference.decode_direct', 'n_queries': len(recs),
+               'max_new_tokens': decoding.max_new_tokens,
+               'truncated_by_our_token_budget': _truncation_verdict(
+                   n_trunc, plan_trunc_bad, 0,
+                   a.n_products if task == 'M3-R' else 0),
                'budget_k': a.k, 'decoding_profile': a.decoding,
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}
@@ -946,6 +1005,7 @@ def op_train(a):
                 res['consumed_example_ids'],
                 {'epoch': res['epoch'], 'stream_pos': res['stream_pos']})
     ev.update({'task': task, 'arms_sharing_the_panel': arms,
+               'sampler': a.sampler, 'comparator_axis': a.comparator_axis,
                'max_episodes': a.max_episodes,
                'target_repetition': target_repetition(eligible, task, a.pocket_mode),
                'sampler_exposures': (sampler.realized_exposures()
@@ -1135,6 +1195,10 @@ def main(argv=None):
     p.add_argument('--sampler', default='grouped', choices=('grouped', 'row_uniform'))
     p.add_argument('--max-episodes', type=int, default=0,
                    help='cap EPISODES (not rows); 0 means all')
+    p.add_argument('--comparator-axis', default=None,
+                   help="which axis this row_uniform run probes: completion_fanout or "
+                        "target_repetition. Recorded in the evidence file so a pair of "
+                        "comparator runs is not read as one control run twice.")
     p.add_argument('--arms', nargs='*', default=None,
                    help='the arms that must share this panel; an episode is kept only '
                         'if every one of them can train on it. Default: all four.')

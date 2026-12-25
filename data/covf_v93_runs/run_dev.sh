@@ -31,14 +31,25 @@ for task in M1 M2 M3-R M3-M; do
     --sampler grouped --save-every 10 2>&1 | grep -vE "$NOISE"
 done
 
-# The mandated comparator, on M3-M only: it is the arm the one-to-many question is about,
-# and running it on all four would double a 6 h run for three arms whose rows-per-target
-# is max 3 (measured on this exact panel), where the two samplers can barely differ.
-echo "=== dev comparator: M3-M under row_uniform ==="
-$PY -u -m covalentformer_model.cli train --records $TRAIN \
-  --run-dir $R/d1_M3-M_rowuniform --tasks M3-M \
-  --arms M1 M2 M3-R M3-M --max-episodes $EPISODES \
-  --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 --accum 32 --epochs 1 --steps 0 \
-  --sampler row_uniform --save-every 10 2>&1 | grep -vE "$NOISE"
+# The mandated row-uniform comparator, on TWO arms, because grouped-vs-row-uniform bites
+# on two different axes and "the arm where the samplers differ most" has two answers:
+#
+#   M3-M  -- the COMPLETION-FANOUT axis: 4.19 completions per plan, max_fanout 64,
+#            but only 1-3 rows on any distinct target.
+#   M3-R  -- the TARGET-REPETITION axis: 1.00 completions per plan and max_fanout 1,
+#            but 128 distinct targets for 927 rows, p90 18, max 76.
+#
+# M1 and M2 are skipped: measured on THIS panel they are identical to M3-M on both axes
+# (4.19 / 64 / max 3 rows), so they would re-measure the fanout axis a third time.
+# Two comparator arms, not four. Which axis each probes is recorded in its evidence file.
+for CMP in M3-M:completion_fanout M3-R:target_repetition; do
+  task=${CMP%%:*}; axis=${CMP#*:}
+  echo "=== dev comparator: $task under row_uniform (probing $axis) ==="
+  $PY -u -m covalentformer_model.cli train --records $TRAIN \
+    --run-dir $R/d1_${task}_rowuniform --tasks $task \
+    --arms M1 M2 M3-R M3-M --max-episodes $EPISODES \
+    --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 --accum 32 --epochs 1 --steps 0 \
+    --sampler row_uniform --comparator-axis $axis --save-every 10 2>&1 | grep -vE "$NOISE"
+done
 
 echo "=== ALL DEV ARMS DONE ==="

@@ -216,3 +216,52 @@ Was M1 64 / M3-M 64 / M2 160 / M3-R 128 in `run_gates_v2.sh` — above the gate 
 gold maxima but with as little as 12 tokens of headroom on M1, which is not enough for a
 model that is more verbose than its target. A gate that fails because of our token budget
 is a gate that tested our budget.
+
+---
+
+## The row-uniform comparator probes two axes, and M3-M is only one of them (2026-12-25)
+
+Corrected after the lead overruled running the comparator on M3-M alone. Grouped-vs-
+row-uniform bites on **two** axes and "the arm where the samplers differ most" has two
+answers; I had picked one without naming which. Measured per arm on the shared
+128-episode panel (927 rows):
+
+| Arm | Prompt groups | Completions/plan | max_fanout | Distinct targets | Rows/target p90 | Rows/target max |
+|---|---|---|---|---|---|---|
+| M1 | 221 | 4.19 | 64 | 900 | 1 | 3 |
+| M2 | 221 | 4.19 | 64 | 900 | 1 | 3 |
+| M3-M | 221 | 4.19 | 64 | 900 | 1 | 3 |
+| **M3-R** | 221 | **1.00** | **1** | **128** | **18** | **76** |
+
+Comparator runs: **M3-M for the completion-fanout axis, M3-R for the target-repetition
+axis.** M1 and M2 skipped. Each run records `comparator_axis` in its own evidence file so
+the pair cannot be read as one control run twice.
+
+**One correction to the premise, in the lead's favour but worth stating:** M3-M is not the
+*extreme* of the fanout axis, it is a *representative* of it. On this panel M1, M2 and
+M3-M are byte-identical on both axes (4.19 / 64 / max 3). So a fanout result on M3-M
+generalises to M1 and M2 rather than being a property of M3-M — which is the stronger
+reading, and is why skipping M1 and M2 costs nothing. M3-R is the only arm that differs
+from the other three on **either** axis, and it is the inverse on both.
+
+## The truncation preflight is BLOCKING, not advisory
+
+`op_infer` now emits `truncated_by_our_token_budget` with a machine-readable `verdict`,
+and `run_gates_v2.sh` **aborts** on `RAISE_MAX_NEW_TOKENS_AND_RERUN` rather than printing
+a warning and proceeding. A full 5×10 whose plan failures are mostly our own token budget
+would be read as a result about the planner, so the driver refuses to spend it.
+
+Verified end to end on CPU: the randomly-initialised stand-in never emits EOS, so all 24
+attempts hit the 192-token cap and the block came out as
+
+```json
+{"plans_truncated": 24, "plans_truncated_and_unparseable": 24,
+ "slots_spent_by_truncated_plans": 240, "verdict": "RAISE_MAX_NEW_TOKENS_AND_RERUN",
+ "action": "24 plan(s) were cut by max_new_tokens and spent 240 product slots. RAISE
+            max_new_tokens AND RERUN before reading any number from this run: the planner
+            was not given room to finish."}
+```
+
+That is the machinery proven, not a measurement of ChemDFM. On real weights the count
+should be 0 — gold M3-R on this panel maxes at 71 tokens against a 192 cap — and r16b is
+what confirms it rather than assumes it.
