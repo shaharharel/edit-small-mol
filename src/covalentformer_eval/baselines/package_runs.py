@@ -524,6 +524,201 @@ def _checkpoint_of(preds_path: str, method: str) -> Optional[str]:
     return found.pop() if found else None
 
 
+# Columns are the handoff's: requirement -> code entry point -> executable test -> status ->
+# evidence -> limitation. Status vocabulary is the handoff's too and is deliberately narrow:
+# PASS | FAIL | PARTIAL | NOT_RUN | BLOCKED, from measured runs only.
+#
+# Every PASS row's evidence_file is CHECKED to exist in the staged tree before the file is
+# written, and a PASS whose evidence is missing is downgraded to FAIL with the path named. A
+# filename is not a claim.
+_G2T = [
+ ("G01 replay the three scored streams exactly, do not regenerate them",
+  "covalentformer_eval.cli.run",
+  "verify_baseline_runs.py verify --root . (check: scoring_replay_matches_shipped_report)",
+  "PASS", "evidence/e2e_rules/report/report.json",
+  "none -- report.md AND report.json came back byte-identical for both packages"),
+ ("G02 Hit@50 of 10 / 8 / 4 on the 48 mode-A problems",
+  "covalentformer_eval.cli (T2 literature recovery)",
+  "verify_baseline_runs.py verify --root .", "PASS",
+  "evidence/e2e_mol2mol_v7/report/report.json",
+  "COUNTS of 48, not rates; the mol2mol-over-frequent_edit margin is TWO PROBLEMS and is not a "
+  "significant difference"),
+ ("G03 ship the exact predictions.jsonl, so a reviewer can recount rather than trust a report",
+  "baselines.writers.write_streams",
+  "verify_baseline_runs.py (checks: per_method_slots_complete, ordered_slots_contiguous)",
+  "PASS", "evidence/e2e_rules/predictions.jsonl",
+  "none -- the previous package shipped reports without them"),
+ ("G04 distinguish a genuine absence of applicable transforms from a rejected application",
+  "baselines.rules.Attempt.no_match_kind; writers._RAW_FIELDS",
+  "tests/test_baseline_no_match_kind.py (9 tests)", "PASS",
+  "src/covalentformer_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md",
+  "The split for the SHIPPED streams is a documented POST-HOC reconstruction: their raw log "
+  "predates the fix and the streams were deliberately not regenerated. uncovered 0 / "
+  "inconsistent 420 of 420, and reported validity 0.872 / 0.850 is depressed by our own salt bug"),
+ ("G05 the archive stands alone: dependency closure, clean extraction, no inherited path",
+  "baselines.package_runs.closure_with_inits", "run_tests.sh --all", "PASS",
+  "PACKAGE_SCOPE.md",
+  "Tranche 2 needs huggingface.co for upstream tokenizer pins; tranche 3 is the subtraction "
+  "baseline and is NOT generative evidence"),
+ ("G06 content-addressed query ids across both scored packages",
+  "baselines.ids.stable_query_id",
+  "tests/test_baseline_ids.py", "PARTIAL",
+  "evidence/MOL2MOL_QUERY_ID_MAP.json",
+  "e2e_mol2mol_v7 names queries POSITIONALLY; 0 of 48 re-derive from content. A join on "
+  "query_id across the two packages returns ZERO rows until the map is applied. Stored ids NOT "
+  "rewritten -- the replay proved those bytes reproduce the reports. The 48 (parent, paper, "
+  "episode) triples and the 246 pair_rows are identical, which is what was checked"),
+ ("G07 DrugAssist-7B real inference on the V100 and scored through the dev evaluator",
+  "baselines.lm.backends.HFCausalBackend; run_end_to_end_drugassist.py",
+  "runners/run_end_to_end_drugassist.py score", "BLOCKED",
+  "evidence/real_inference/drugassist_v100_2026-12-24.json",
+  "Generation RAN on real hardware (48x50 launched, detached, 3.3 s/attempt, peak 12.722 GiB of "
+  "15.77). COLLECTION is blocked: gcloud auth expired mid-run and needs an interactive "
+  "`gcloud auth login`. Downstream is proven on 500 real attempts end to end. NO RESULT IS "
+  "CLAIMED -- 0 hits on 10 of 48 queries is a partial denominator, not a null"),
+ ("G08 Qwen3 non-thinking: verify the exact chat-template flags",
+  "baselines.lm.prompts.render(CHATML, enable_thinking=...)",
+  "tests/covalentformer_eval/test_lm_adapters.py (9 tests, 0 skipped)", "PASS",
+  "src/covalentformer_eval/baselines/lm/prompts.py",
+  "Verified BYTE- and TOKEN-identical to Qwen3-8B's own template at pinned revision b968826d in "
+  "BOTH thinking modes. The GENERATION is unrun: 16.38 GB does not fit the V100"),
+ ("G09 frozen ChemDFM as M0 and as a baseline",
+  "baselines.lm.adapters.CHEMDFM_BASE", "(none -- never executed)", "BLOCKED",
+  "src/covalentformer_eval/baselines/READINESS.md",
+  "29.54 GB; needs A100-B, which belongs to the training owner and was not contended for. "
+  "A100-A is cofolding and must not be touched"),
+ ("G10 PROBE against the real intended backend with budgeted tool calls",
+  "baselines.lm.adapters.ProbeAdapter", "tests/test_probe_loop.py (interface only)", "BLOCKED",
+  "src/covalentformer_eval/baselines/READINESS.md",
+  "Needs a served OpenAI-compatible endpoint; intended model is 16.38 GB against 15.77 GiB "
+  "usable. verified_against is empty and a test asserts it STAYS empty, so a green stub suite "
+  "cannot quietly become a claim"),
+ ("G11 separate MolOpt single-turn from genuinely agentic MolAct",
+  "baselines.lm.adapters.MOLOPT_SINGLE_TURN / molact_agentic",
+  "tests/covalentformer_eval/test_lm_adapters.py", "PARTIAL",
+  "RETRACTIONS.md",
+  "The IDENTITIES are separated and the bare id `molact` is refused by name. Whether "
+  "molact_agentic reproduces the published workflow is UNVERIFIED and is reported as "
+  "unverified; a scripted single-turn backend is never promoted as agentic"),
+ ("G12 Delete and Diffleop on real compatible assets",
+  "baselines.adapters (structure adapters)", "tests/test_structure_adapters.py", "BLOCKED",
+  "src/covalentformer_eval/baselines/READINESS.md",
+  "Weights present and hash-verified and the interface is tested on CPU, but neither checkpoint "
+  "has been LOADED -- deliberately: a .pt is a pickle and loading it executes code"),
+ ("G13 incremental CLM",
+  "baselines.lm.adapters (incremental_clm)", "(none -- not applicable)", "NOT_RUN",
+  "src/covalentformer_eval/baselines/READINESS.md",
+  "UNSUPPORTED, not blocked: it is history-dependent, so a single-shot Hit@K over independent "
+  "queries is not a defined quantity for it. ELIGIBILITY ONLY, no training this sprint. Held "
+  "OUT of the denominator and never counted as a miss"),
+ ("G14 a per-method readiness matrix that says what may be USED, not only what runs",
+  "baselines.readiness.SCIENTIFIC_READINESS",
+  "tests/covalentformer_eval/test_readiness_matrix.py (12 tests)", "PASS",
+  "src/covalentformer_eval/baselines/READINESS.json",
+  "ZERO of twelve methods are scientifically DONE. Five axes; a method can be complete for "
+  "engineering and still blocked for scientific use"),
+ ("G15 refresh the FGFR4 exclusion closure before using any new vocabulary or split",
+  "covalentformer_eval.molkey.mol_key", "(measured intersection, shipped as evidence)", "PASS",
+  "evidence/CLOSURE_INTERSECTION.json",
+  "ZERO overlap on all six arms of both programmes, molecule AND scaffold, over 294 distinct "
+  "scored molecules. Carries a POSITIVE CONTROL because a broken join returns zero and reads as "
+  "a legitimate empty result. Current-snapshot, not frozen"),
+ ("G16 preserve the development-vocabulary label on the rule baselines",
+  "baselines.vocabulary.VocabularyProvenance",
+  "tests/covalentformer_eval/test_baseline_vocabulary.py", "PASS",
+  "evidence/vocab_dev_full.report.json",
+  "9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen=FALSE. Scoring against a "
+  "provisional vocabulary cannot produce a benchmark result however well the code works"),
+ ("G17 never present mode A as a head-to-head against a goal-conditioned model",
+  "covalentformer_eval.generation.interface.Mode",
+  "tests/covalentformer_eval/test_generation.py", "PASS",
+  "evidence/e2e_rules/manifest.json",
+  "All three scored streams are mode A (parent only, no objective). The manifest carries "
+  "mode_note; the two modes must never be pooled"),
+ ("G18 declare an asset shared by two methods, with the reason written out",
+  "baselines.package_runs (SHARED_ASSETS.json)",
+  "packaging/verify_package.py --code . (check: methods)", "PASS",
+  "SHARED_ASSETS.json",
+  "An arm scored with another arm's weights looks IDENTICAL in that field, which is why the "
+  "reason is written rather than inferred"),
+ ("G19 prompt-side leakage check on the scored streams",
+  "packaging/verify_package.py (check: leakage)", "packaging/verify_package.py --code .",
+  "NOT_RUN", "STATUS.md",
+  "CANNOT be run from this archive and that is not a pass. 7,200 rows read, no prompt under any "
+  "spelling: the rule baselines and Mol2Mol are not LMs and have no prompt, and the frozen "
+  "contract's FORBIDDEN_FIELDS keeps raw text off a scored row by design. A reviewer cannot "
+  "verify prompt-side leakage here. It becomes checkable when DrugAssist lands -- its raw log "
+  "carries prompts"),
+ ("G20 the shipped extractor tool is the same program as the repo source",
+  "experiments/covalentformer/v9_3_1/outcome_semantics.py",
+  "tests/test_v9_3_1_shipped_tool_program_identity.py", "FAIL",
+  "src/covalentformer_eval/baselines/READINESS.md",
+  "CONFIRMED DEFECT, BLOCKED ON A DECISION that is the user's. All 25 shipped bundles lack the "
+  "censoring spellings >> << U+226B U+226A that the working-tree source has. "
+  "data/v9_3_1_external/candidate_bundle is NOT SHIPPABLE until reconciled. The test is "
+  "correctly RED and must stay red. The other 27 v9_3_1 failures are NOT confirmed stale"),
+]
+
+
+#: Two files under the subtraction tranche spell their imports with the repo-root prefix
+#: (`from src.data.utils.chemistry import ...`). That resolves only with the REPO ROOT on
+#: sys.path, not with `src/` itself, so `import models` raises ModuleNotFoundError inside an
+#: extracted archive whose convention is `src/`-on-path -- which is the convention a reviewer's
+#: packaging/verify_package.py uses. Our own conftest inserts BOTH, which is exactly why the
+#: tranche passed here and failed there.
+#:
+#: The staged copies are normalised to the `src/`-relative spelling, which works under BOTH
+#: conventions. This is a REAL MUTATION of shipped bytes, so it is listed in PACKAGE_MANIFEST
+#: rather than applied quietly, and the repository is NOT touched: `src/models/` is not this
+#: owner's path, and the permanent fix belongs there.
+_IMPORT_NORMALISATIONS = (("from src.data.", "from data."),
+                          ("from src.models.", "from models."),
+                          ("import src.data.", "import data."),
+                          ("import src.models.", "import models."))
+
+
+def _copy_normalised(src_rel: str, stage: str, dest_rel: Optional[str] = None):
+    """Copy, rewriting root-prefixed imports, and REPORT what was rewritten."""
+    dest_rel = _copy(src_rel, stage, dest_rel)
+    if not dest_rel.endswith(".py"):
+        return dest_rel, []
+    dst = os.path.join(stage, dest_rel)
+    text = open(dst, encoding="utf-8").read()
+    hits = []
+    for before, after in _IMPORT_NORMALISATIONS:
+        if before in text:
+            hits.append("%s -> %s (x%d)" % (before, after, text.count(before)))
+            text = text.replace(before, after)
+    if hits:
+        with open(dst, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    return dest_rel, hits
+
+
+def _goal_to_test(stage: str) -> str:
+    """Build the TSV, downgrading any PASS whose evidence file is not actually in the tree."""
+    rows, downgraded = [], []
+    for req, entry, test, status, ev, lim in _G2T:
+        if status == "PASS" and ev and not os.path.exists(os.path.join(stage, ev)):
+            downgraded.append(ev)
+            status, lim = "FAIL", "EVIDENCE FILE MISSING FROM THE ARCHIVE (%s). %s" % (ev, lim)
+        rows.append((req, entry, test, status, ev, lim))
+    hdr = ["# requirement -> code entry point -> executable test -> status -> evidence "
+           "-> limitation",
+           "# status: PASS | FAIL | PARTIAL | NOT_RUN | BLOCKED. Filled from measured runs only.",
+           "# A filename is not a claim. Every PASS row's evidence_file was checked to exist in "
+           "this archive at build time; a PASS with a missing file is emitted as FAIL.",
+           "# NOT_RUN is not a pass. BLOCKED is a scheduled task that produced nothing. "
+           "UNSUPPORTED tasks are named in the limitation column and held out of denominators.",
+           "\t".join(("requirement", "code_entry_point", "executable_test", "status",
+                      "evidence_file", "limitation"))]
+    body = ["\t".join(c.replace("\t", " ").replace("\n", " ") for c in r) for r in rows]
+    if downgraded:
+        print("  GOAL_TO_TEST: %d PASS row(s) downgraded, missing evidence: %s"
+              % (len(downgraded), downgraded))
+    return "\n".join(hdr + body) + "\n"
+
+
 def _status_md(stage: str, methods: Dict[str, dict]) -> str:
     """One page: what actually ran, what is blocked, what hardware, what next."""
     import datetime
@@ -593,7 +788,23 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
           "`test_the_bundle_on_disk_is_the_same_program` is **correctly red and must stay red**. "
           "External extraction is gated behind the 100-paper internal pilot regardless, so this "
           "blocks nothing that was about to happen.", "",
-          "### 3. Query ids do not join across the two packages", "",
+          "### 3. Prompt-side leakage CANNOT be verified from this archive", "",
+          "`packaging/verify_package.py`'s `leakage` check reports **SKIPPED** here, having read "
+          "**7,200 rows and found no prompt under any spelling**. That is honest, and it is "
+          "**not a pass** — a reviewer cannot verify prompt-side leakage from this archive.", "",
+          "Two reasons, both structural rather than accidental:", "",
+          "* The rule baselines and Mol2Mol are **not language models**. They have no prompt, so "
+          "for those arms there is nothing to check and nothing is missing.",
+          "* The frozen evaluator contract's `FORBIDDEN_FIELDS` keeps raw text and evidence OFF "
+          "a scored row by design, so a compliant stream never carries a prompt even for a "
+          "method that has one.", "",
+          "It becomes checkable the moment DrugAssist lands — its raw log carries prompts. Until "
+          "then, read the skip as \"not verifiable here\", never as \"verified clean\".", "",
+          "What CAN be stated, and was measured independently: zero of the 294 distinct "
+          "molecules in these streams falls inside any arm of the FGFR4 or ZAP70 held-out "
+          "closures, at molecule and scaffold level (`evidence/CLOSURE_INTERSECTION.json`). That "
+          "is content-side leakage, not prompt-side, and the two are not substitutes.", "",
+          "### 4. Query ids do not join across the two packages", "",
           "`e2e_mol2mol_v7` names queries POSITIONALLY (`q0000`..`q0047`); `e2e_rules` names the "
           "same problems by content (`q_<16hex>`). **A join on `query_id` across the two "
           "packages returns ZERO rows until `MOL2MOL_QUERY_ID_MAP.json` is applied.** The stored "
@@ -732,7 +943,10 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     sub_code, sub_unresolved = closure_with_inits(sub_seeds)
     for rel in sub_code:
         dest = ("tests/optional/" + os.path.basename(rel)) if rel.startswith("tests/") else rel
-        staged.append(_copy(rel, stage, dest))
+        d, hits = _copy_normalised(rel, stage, dest)
+        staged.append(d)
+        if hits:
+            notes.setdefault("import_spellings_normalised", {})[d] = hits
     notes["subtraction_tranche_files"] = len(sub_code)
     notes["subtraction_unresolved_imports"] = sub_unresolved
 
@@ -767,6 +981,7 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
                 "data/baselines/vocab_dev_full.report.json",
                 "data/baselines/vocab_dev_reduced.report.json",
                 "data/baselines/FGFR4_CLOSURE_COMBINED.json",
+                "data/baselines/CLOSURE_INTERSECTION.json",
                 "data/baselines/checkpoints_upstream/PROVENANCE.json",
                 "src/covalentformer_eval/baselines/lm/CHECKPOINTS.json",
                 "src/covalentformer_eval/baselines/READINESS.json",
@@ -840,6 +1055,9 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
 
     # ---- 5. the harness a reviewer runs ---------------------------------------------------
     staged.append(_write(stage, "PACKAGE_SCOPE.md", PACKAGE_SCOPE_MD))
+    # LAST of the generated documents, deliberately: it asserts that every PASS row's evidence
+    # file is really in the tree, so it has to run after everything it can cite has been staged.
+    staged.append(_write(stage, "GOAL_TO_TEST.tsv", _goal_to_test(stage)))
     staged.append(_write(stage, "REQUIREMENTS.txt", REQUIREMENTS_TXT))
     staged.append(_write(stage, "conftest.py", TOP_CONFTEST))
     staged.append(_write(stage, "run_tests.sh", RUN_TESTS_SH))
