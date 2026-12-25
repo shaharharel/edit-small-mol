@@ -1239,6 +1239,64 @@ def to_markdown() -> str:
     return "\n".join(L) + "\n"
 
 
+def observed_streams(repo: Optional[str] = None) -> Dict[str, list]:
+    """Which methods actually have a scored stream on disk, read from the rows themselves.
+
+    Not from a manifest's `scheduled` block, which records what was ASKED for: a stream can be
+    scheduled and produce nothing. The method_id on an emitted prediction row is the only
+    evidence that a method really ran.
+    """
+    import glob
+    root = repo or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    out: Dict[str, list] = {}
+    for path in sorted(glob.glob(os.path.join(root, "data", "baselines", "*",
+                                              "predictions.jsonl"))):
+        stream = os.path.basename(os.path.dirname(path))
+        try:
+            with open(path) as fh:
+                for line in fh:
+                    if not line.strip():
+                        continue
+                    m = json.loads(line).get("method_id")
+                    if m and stream not in out.setdefault(m, []):
+                        out[m].append(stream)
+        except Exception:                                                # noqa: BLE001
+            continue              # an unreadable stream is not evidence either way
+    return out
+
+
+#: States that CLAIM a method really ran. A claim here is checkable against the build.
+_RAN_STATES = (DONE, PARTIAL)
+
+
+def disagreements_with_build_state(repo: Optional[str] = None) -> list:
+    """Compare every `real_inference` claim against the streams actually on disk.
+
+    Why this exists: `GOAL_TO_TEST.tsv` carried a hand-written `BLOCKED` for DrugAssist that
+    stayed wrong after the run succeeded, because a status typed into a table is a status nobody
+    edits on the day it changes. This reports BOTH directions -- a row claiming a method ran
+    when no stream carries its rows, and a row claiming a method has not run when one does --
+    because only the first is usually looked for, and the second is how a finished run goes
+    unreported.
+
+    Returns a list of dicts; empty means the matrix and the build agree.
+    """
+    seen = observed_streams(repo)
+    out = []
+    for row in MATRIX:
+        claimed = row.real_inference.state
+        streams = seen.get(row.method_id, [])
+        if claimed in _RAN_STATES and not streams:
+            out.append({"method_id": row.method_id, "axis": "real_inference",
+                        "claimed": claimed, "observed_streams": [],
+                        "problem": "claims it ran, but no predictions.jsonl carries its rows"})
+        elif claimed not in _RAN_STATES and streams:
+            out.append({"method_id": row.method_id, "axis": "real_inference",
+                        "claimed": claimed, "observed_streams": streams,
+                        "problem": "claims it has not run, but a scored stream carries its rows"})
+    return out
+
+
 def write(dirpath: Optional[str] = None) -> Tuple[str, str]:
     d = dirpath or HERE
     md = os.path.join(d, "READINESS.md")
@@ -1253,3 +1311,12 @@ def write(dirpath: Optional[str] = None) -> Tuple[str, str]:
 if __name__ == "__main__":
     a, b = write()
     print(f"wrote {a}\nwrote {b}")
+    bad = disagreements_with_build_state()
+    if bad:
+        print("\nMATRIX DISAGREES WITH THE BUILD ON %d ROW(S):" % len(bad))
+        for d in bad:
+            print("  %-16s %-12s %s (streams: %s)"
+                  % (d["method_id"], d["claimed"], d["problem"],
+                     ", ".join(d["observed_streams"]) or "none"))
+    else:
+        print("\nevery real_inference claim agrees with the streams on disk")

@@ -225,3 +225,76 @@ def test_counts_partition_holds_when_there_is_no_overlap():
     assert c["papers_seed_and_named"] == 0
     assert c["papers_named_only"] == 0
     assert c["papers_seed_only"] == c["papers_excluded"]
+
+
+# =============================================================================================
+# The readiness matrix must be checkable against the build, in BOTH directions.
+#
+# GOAL_TO_TEST.tsv carried a hand-written BLOCKED for DrugAssist that stayed wrong after the run
+# succeeded. A status typed into a table is a status nobody edits on the day it changes. These
+# tests include planted failures, because "every claim agrees" is not evidence that a check works.
+# =============================================================================================
+
+def test_the_build_state_check_catches_a_claim_that_a_method_ran_when_it_did_not():
+    from covalentformer_eval.baselines import readiness as R
+
+    planted = R.Row(
+        method_id="not_a_real_method", family="planted",
+        implementation=R.Cell(R.DONE), checkpoint=R.Cell(R.DONE),
+        real_inference=R.Cell(R.DONE),                       # the lie
+        end_to_end=R.Cell(R.DONE),
+    )
+    original = list(R.MATRIX)
+    try:
+        R.MATRIX.append(planted)
+        bad = R.disagreements_with_build_state()
+    finally:
+        R.MATRIX[:] = original
+    hits = [d for d in bad if d["method_id"] == "not_a_real_method"]
+    assert hits, "a DONE claim with no stream on disk must be reported"
+    assert hits[0]["observed_streams"] == []
+    assert "claims it ran" in hits[0]["problem"]
+
+
+def test_the_build_state_check_also_catches_the_direction_nobody_looks_for():
+    """A finished run whose row still says NOT_STARTED. This is how a result goes unreported."""
+    from covalentformer_eval.baselines import readiness as R
+
+    observed = R.observed_streams()
+    ran = sorted(observed)
+    assert ran, "precondition: at least one method has a stream on disk"
+    victim = ran[0]
+
+    original = list(R.MATRIX)
+    try:
+        R.MATRIX[:] = [r for r in R.MATRIX if r.method_id != victim] + [R.Row(
+            method_id=victim, family="planted",
+            implementation=R.Cell(R.DONE), checkpoint=R.Cell(R.DONE),
+            real_inference=R.Cell(R.NOT_STARTED),            # the stale claim
+            end_to_end=R.Cell(R.NOT_STARTED),
+        )]
+        bad = R.disagreements_with_build_state()
+    finally:
+        R.MATRIX[:] = original
+    hits = [d for d in bad if d["method_id"] == victim]
+    assert hits, f"{victim} has a stream on disk; a NOT_STARTED claim must be reported"
+    assert hits[0]["observed_streams"], "the report must name the streams that contradict it"
+    assert "has not run" in hits[0]["problem"]
+
+
+def test_observed_streams_reads_emitted_rows_not_the_scheduled_block():
+    """A stream can be scheduled and emit nothing; only an emitted row proves a method ran."""
+    from covalentformer_eval.baselines import readiness as R
+    observed = R.observed_streams()
+    assert observed, "precondition: some stream exists"
+    for method, streams in observed.items():
+        assert streams and all(isinstance(s, str) for s in streams)
+    # the rule methods really did run, and are the stable anchor for this assertion
+    assert "random_edit" in observed and "frequent_edit" in observed
+
+
+def test_the_matrix_and_the_build_currently_agree():
+    """The live assertion. Meaningful only because the two tests above prove it can fail."""
+    from covalentformer_eval.baselines import readiness as R
+    bad = R.disagreements_with_build_state()
+    assert bad == [], f"readiness matrix disagrees with the build: {bad}"
