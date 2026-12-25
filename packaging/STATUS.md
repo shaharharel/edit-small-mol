@@ -15,6 +15,7 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
 | What | Result | On what | Not what it shows |
 |---|---|---|---|
 | M1 one-Adam-step, four-adapter gate | 672/672 intended LoRA tensors changed, 0/579 frozen backbone tensors moved; loss 3.3379 → 2.2543 | real ChemDFM-v2.0-14B, A100-B | M2/M3-R/M3-M still running |
+| M3-M real-weight overfit | **exact_recovery 1.0** (threshold 0.8), PASS | same 16 hand-written records, A100-B | memorization, as above |
 | M1 real-weight overfit | **16/16 greedy exact product recovery** (threshold 80%); loss 2.9004 → 2.24e-05; structure loss 5.17 → 0; greedy replay after save+reload identical | 16 **hand-written** training-only records (`engine=handwritten`, `HW-*` ids) | memorization on training data. NOT generalization. Rerun on the real panel owed |
 | Template | ChatML renders byte-identically under transformers 4.46.3 and 5.9.0; no Alpaca path in the shipped modules | pinned checkpoint | — |
 | Field spans | `_structure` mask verified on the real tokenizer; straddling token inside the field; tags and EOS trained exactly once | pinned Qwen2 BPE vocabulary | — |
@@ -60,11 +61,20 @@ cleanliness by going blind.
   counterion is dropped before an atom-conservation gate kills the product. Those two
   queries score 0/50 on both rule methods for a reason that is ours. **The reported
   validity (0.872 / 0.850) must not be quoted as the rule baseline's chemistry.**
-- **M0 emits valid chemistry in the wrong format.** The frozen backbone produces bare
-  SMILES with no contract tags. Under strict parsing that is a failed attempt, which is
-  correct — but M0's score therefore measures format compliance as well as chemistry, and
-  the untagged-but-valid count is the quantity separating the two. No lenient parse mode
-  was given to M0 that the learned arms do not get.
+- **M0 emits valid chemistry in the wrong format, and only two distinct molecules.**
+  Measured on the frozen backbone: `by_native_status` = ok 21, `unparseable_output` 24,
+  `untagged_valid_smiles` 35 — and **all 59 non-ok rows land as contract `invalid`**,
+  which is why the native status line has to exist. The 35 untagged-but-valid outputs are
+  only **2 distinct molecules**, so the failure is not one string repeated but it is close
+  to it: a format problem on top of a diversity problem. `recovered_as_products` is 0,
+  asserted — promoting untagged output would hand the frozen control credit the learned
+  arms earn by following the format. M0's score therefore measures format compliance as
+  well as chemistry, and that count is the quantity separating the two.
+  **An asymmetry was found and removed**: the shipped configs had been giving M0
+  `tags_anywhere` while the learned arms got `strict_tags`. It would not have changed this
+  result — a missing tag fails under both — but it is exactly the bias the execution order
+  warns about. Defaults are uniform and a test now refuses any shipped config carrying a
+  per-method parse policy at all.
 - **E is roughly two-fifths usable, not three-quarters.** Map coverage is 77.2%, but
   against the pinned tokenizer **54.5% of atoms (5,844/10,726) share a BPE token with a
   neighbour** and are therefore indistinguishable to a per-atom head. The two ceilings
