@@ -990,3 +990,80 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
     # And the cut plan really did cost every one of its slots, unbackfilled.
     spent = [a for a in attempts if a.status == inf.ST_PLAN_MALFORMED]
     assert len(spent) == N_PRODUCTS == mine['slots_spent_by_truncated_plans']
+
+
+def test_the_counters_agree_on_DIRECT_arms_too_including_M2():
+    """The cross-check extended to the arms that would have broken it.
+
+    The chain-only version read `theirs['plans']['verdict']`, and a direct arm's block had
+    no `plans` key at all -- so it passed on M3 and would have raised KeyError the moment
+    M2 joined, which is the arm most likely to be added because it is the one truncating
+    8% of gold rows at 192. Drift arriving through a key that was never there rather than
+    one that changed.
+
+    Both blocks now distinguish three states that must never collapse into one another:
+    `not_applicable` (a direct arm has no planning stage), `not_examinable` (a chain whose
+    plans all died, an absence of evidence and a problem), and a measured zero.
+    """
+    from covalentformer_model import inference as inf
+    from covalentformer_model.cli import _truncation_verdict
+
+    class Clean:
+        is_stand_in = True
+
+        def checkpoint_for(self, adapter):
+            return 'stub+%s' % adapter
+
+        def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
+            from covalentformer_eval.baselines.lm.backends import GenerationResult
+            text = ('<hypothesis>H</hypothesis><strategy>S</strategy>'
+                    '<product>CCO</product>' if task == 'M2' else '<product>CCO</product>')
+            return GenerationResult(text=text, n_prompt_tokens=1, n_new_tokens=5,
+                                    runtime_s=0.0)
+
+    q = inf.Query(query_id='q1', parent_smiles='CCO', objective='improve potency')
+    for method in ('M1', 'M2'):
+        spec = inf.METHODS[method]
+        attempts = inf.decode_direct(
+            Clean(), q, spec, renderer=inf.PromptRenderer(None),
+            decoding=inf.decoding_for_method(inf.resolve_decoding('stand_in'), spec),
+            budget=4, root_seed=1, condition_id='x')
+        run = inf.GenerationRun(method_id=method, checkpoint='stub', condition_id='x',
+                                root_seed=1, budget=4, attempts=list(attempts))
+        theirs = inf._truncation_block(run, 0)
+        # THE KEY THAT WAS NEVER THERE. This is the assertion that would have failed.
+        assert 'plans' in theirs, (method, sorted(theirs))
+        assert theirs['plans'].get('not_applicable') is True, theirs['plans']
+
+        mine = _truncation_verdict(0, 0, 0, 0, 0, 0, len(attempts), n_queries=1,
+                                   n_scheduled=len(attempts),
+                                   has_planning_stage=False)
+        assert mine['plans_state'] == 'not_applicable'
+        assert mine['plan_truncation_rate'] is None, 'a zero rate implies a measurement'
+        assert mine['abort'] is theirs['abort'] is False
+        assert mine['verdict'] == 'OK'
+
+    # And the three states are genuinely distinct in my block: a dead CHAIN may not claim
+    # the direct arm's exemption, or its failure disappears into a shrug.
+    dead = _truncation_verdict(0, 0, 0, 0, 10, 5, 0, n_queries=12, n_scheduled=50,
+                               has_planning_stage=True)
+    assert dead['plans_state'] != 'not_applicable'
+    assert dead['verdict'] == 'NOT_EXAMINABLE'
+    measured = _truncation_verdict(0, 0, 0, 0, 10, 16, 160, n_queries=400,
+                                   n_scheduled=200, has_planning_stage=True)
+    assert measured['plans_state'] == 'measured' and measured['verdict'] == 'OK'
+
+    # The three states are distinguished by a PAIR of fields, not one, because they live
+    # on different axes: `plans_state` describes whether a planning stage exists at all,
+    # and `verdict` describes whether its products were examinable. The dead chain and the
+    # clean chain both have plans_state 'measured' -- plans really were drawn in both --
+    # and are told apart by NOT_EXAMINABLE. Asserting a single field would have forced
+    # these two axes into one value, which is the collapse being guarded against.
+    na = _truncation_verdict(0, 0, 0, 0, 0, 0, 4, n_queries=1, n_scheduled=4,
+                             has_planning_stage=False)
+    signatures = {(na['plans_state'], na['verdict']),
+                  (dead['plans_state'], dead['verdict']),
+                  (measured['plans_state'], measured['verdict'])}
+    assert signatures == {('not_applicable', 'OK'), ('measured', 'NOT_EXAMINABLE'),
+                          ('measured', 'OK')}, signatures
+    assert len(signatures) == 3

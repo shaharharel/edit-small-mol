@@ -489,3 +489,47 @@ The negative control matters and is asserted in the cross-check: a *genuine* 0 o
 still reads `OK`. Otherwise the fix is just a gate nothing can pass — which is the same
 mistake as the abort-on-any-truncation rule from earlier today, and the reason it is
 tested in both directions.
+
+### The cross-check would have broken on the arm most likely to be added
+
+The inference owner checked what their block emits for a **direct** arm: no `plans` key at
+all — present only for the chain. My cross-check read `theirs['plans']['verdict']`, so it
+passed on M3 and would have raised `KeyError` the moment M2 joined it. **M2 is the arm most
+likely to be added**, being the one truncating 8% of gold rows at 192. Drift arriving
+through a key that was never there rather than one that changed.
+
+Mine had the same omission from the other side: on a direct arm my block reported
+`plans_truncated: 0, plan_truncation_rate: 0.0` — **a measured zero for a stage that does
+not exist.**
+
+Three states now, in both blocks, none permitted to collapse into another:
+
+| State | Meaning | Is it a pass? |
+|---|---|---|
+| `not_applicable` | a direct arm has no planning stage | by design, not a measurement |
+| `not_examinable` | a chain whose plans all died generated nothing | **no** — absence of evidence |
+| measured zero | plans ran, none truncated | yes, a genuine pass |
+
+A chain with dead plans must not claim the direct arm's exemption, or the failure
+disappears into a shrug. Asserted in both directions, and the cross-check now runs M1 and
+M2 as well as the chain.
+
+**One assertion of mine was wrong and the code was right:** I first asserted the three
+states were three distinct `plans_state` values. They are not — they are distinguished by a
+**pair** of fields on different axes. `plans_state` says whether a planning stage exists;
+`verdict` says whether its products were examinable. The dead chain and the clean chain
+both have `plans_state: measured`, because plans really were drawn in both, and are told
+apart by `NOT_EXAMINABLE`. Asserting one field would have forced two axes into one value —
+the very collapse the states exist to prevent.
+
+### The limit of the cross-check, recorded
+
+From the inference owner, and it should stay attached to every number this produced:
+**two implementations converging is evidence of agreement, not of correctness.** We agreed
+on the wrong denominator for several hours. What settled it was reasoning about *which
+question the number answers*, not the comparison. Same caution as the standing one in this
+project — agreement between Claude extractors is not evidence about human extractors.
+
+What the cross-check is genuinely good for is the thing neither of us could do alone:
+produce the same number from different code and notice when they differ. It is a detector
+of divergence, not a proof of either side.

@@ -688,7 +688,8 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
                         n_plans_total: int, n_attempts_total: int,
                         n_queries: Optional[int] = None,
                         parse_policy: str = 'strict_tags',
-                        n_scheduled: Optional[int] = None) -> dict:
+                        n_scheduled: Optional[int] = None,
+                        has_planning_stage: bool = True) -> dict:
     """Our run-cost setting, reported as an INSTRUCTION when it fired -- at a RATE.
 
     `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save run
@@ -728,6 +729,8 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
     small = bool(n_queries is not None and n_queries <= GATE_PANEL_MAX_QUERIES)
     tail_rate = 0.0 if small else TRUNCATION_ABORT_RATE
     plan_rate = (n_plan_trunc_bad / n_plans_total) if n_plans_total else 0.0
+    if not has_planning_stage:
+        plan_rate = 0.0        # cannot contribute to `worst`: there is nothing to rate
     prod_rate = (n_prod_trunc_bad / n_attempts_total) if n_attempts_total else 0.0
     worst = max(plan_rate, prod_rate)
     # Zero out of zero generations is not a pass. If every scheduled slot failed upstream
@@ -736,6 +739,15 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
     # generated". Same rule as refusing to pass a prompt scan on zero examinable prompts.
     nothing_examinable = (n_scheduled is not None and n_scheduled > 0
                           and n_attempts_total == 0)
+    # THREE distinct states for the plan axis, none of which may collapse into another:
+    #   not_applicable -- a direct arm has no planning stage. By design, not a zero.
+    #   not_examinable -- a chain whose plans all died generated nothing. An absence of
+    #                     evidence, and a problem.
+    #   a measured zero -- plans ran and none truncated. A genuine pass.
+    # A chain with dead plans must NOT claim the not-applicable exemption, or the failure
+    # disappears into a shrug.
+    plans_state = ('not_applicable' if not has_planning_stage
+                   else ('measured' if n_plans_total else 'no_plans_drawn'))
     if worst > tail_rate:
         verdict = 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
     elif nothing_examinable:
@@ -748,7 +760,12 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         'plans_truncated': int(n_plan_trunc),
         'plans_truncated_and_unparseable': int(n_plan_trunc_bad),
         'plans_total': int(n_plans_total),
-        'plan_truncation_rate': round(plan_rate, 5),
+        'plans_state': plans_state,
+        'plans_note': ('this method has no planning stage, so the plan counts below are '
+                       'NOT a measurement of zero' if plans_state == 'not_applicable'
+                       else 'plans were drawn and counted'),
+        'plan_truncation_rate': (None if plans_state == 'not_applicable'
+                                 else round(plan_rate, 5)),
         'slots_spent_by_truncated_plans': int(n_plan_trunc_bad) * int(products_per_plan),
         'products_truncated': int(n_prod_trunc),
         'products_truncated_and_unparseable': int(n_prod_trunc_bad),
@@ -988,7 +1005,8 @@ def op_infer(a):
                    0 if planner else n_trunc, 0 if planner else n_trunc_bad,
                    a.n_products if planner else 0,
                    n_att if planner else 0, 0 if planner else n_att,
-                   n_queries=len(recs), parse_policy=_inf.POLICY_STRICT),
+                   n_queries=len(recs), parse_policy=_inf.POLICY_STRICT,
+                   n_scheduled=n_att, has_planning_stage=planner),
                'budget_k': a.k, 'decoding_profile': a.decoding,
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}
