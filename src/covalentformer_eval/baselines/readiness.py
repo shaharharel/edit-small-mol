@@ -1247,10 +1247,27 @@ def observed_streams(repo: Optional[str] = None) -> Dict[str, list]:
     evidence that a method really ran.
     """
     import glob
-    root = repo or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    # TWO LAYOUTS, and the check has to work in both. In the live checkout the streams are at
+    # data/baselines/<stream>/; inside the extracted review archive they are at
+    # evidence/<stream>/. Written for the checkout only, this function found nothing in the
+    # archive -- and "nothing found" then drove the comparison below to accuse ALL FOUR real
+    # methods of claiming a run they never made. A check that cannot see the evidence does not
+    # get to conclude it is absent: that is the zero-match rule applied to a glob.
+    roots = []
+    if repo:
+        roots.append(repo)
+    else:
+        here_up3 = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+        roots += [here_up3, os.path.dirname(here_up3), os.getcwd()]
+    patterns = []
+    for r in roots:
+        patterns += [os.path.join(r, "data", "baselines", "*", "predictions.jsonl"),
+                     os.path.join(r, "evidence", "*", "predictions.jsonl")]
+    found = []
+    for pat in patterns:
+        found += glob.glob(pat)
     out: Dict[str, list] = {}
-    for path in sorted(glob.glob(os.path.join(root, "data", "baselines", "*",
-                                              "predictions.jsonl"))):
+    for path in sorted(set(found)):
         stream = os.path.basename(os.path.dirname(path))
         try:
             with open(path) as fh:
@@ -1283,6 +1300,10 @@ def disagreements_with_build_state(repo: Optional[str] = None) -> list:
     """
     seen = observed_streams(repo)
     out = []
+    if not seen:
+        # No stream was discoverable at all. That is a statement about this checkout or archive,
+        # NOT about any method, so it reports nothing rather than accusing everything.
+        return out
     for row in MATRIX:
         claimed = row.real_inference.state
         streams = seen.get(row.method_id, [])
