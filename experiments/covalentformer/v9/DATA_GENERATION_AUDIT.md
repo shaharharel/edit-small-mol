@@ -7127,3 +7127,138 @@ other arms.**
 - `src/covalentformer_model/data/panels.py` — `COUNTERION_CRITERION`, `split_fragments`,
   `classify_disconnection`, `reference_eligibility`, `connectivity_report`
 - Commits `e2d2ecb`, `23ca3e1`, `fbcc3d7`
+
+### 2026-12-25 (same day, addendum) — the counterion criterion was circular; superseded
+
+**Correction to Result 2/3 above, raised by the inference owner and upheld.** The criterion
+published earlier today was *"a fragment is a counterion iff it is a species that occurs as a
+pharmaceutical counterion or crystallisation solvent"*, and the list behind it was built by
+**enumerating the minor fragments actually present in the matched core**. That makes a fragment a
+counterion **because it recurs**, so the error category could only ever hold *rare* fragments
+whatever their chemistry — and **the 8 → 0 reported above was partly guaranteed by the
+construction rather than demonstrated by it.** A genuinely substantive co-former appearing 13
+times would have crossed into the formulation bucket on exactly the evidence that moved formate.
+
+This is the same defect this entry criticised in someone else's `count > 0` guard (Result 5),
+arriving back at its author. Frequency is a serviceable proxy — there are only ~20
+pharmaceutically common counterions — but **a proxy that coincides with the truth is still a
+proxy**, and the earlier numbers are not retracted because the labels were independently correct,
+only the reasoning offered for them.
+
+**Superseding criterion (provenance form), which does not depend on counting:**
+
+> A disconnected record is a **formulation artifact** if every fragment but one comes from how
+> the compound was salted, solvated or co-crystallised. It is an **extraction or encoding error**
+> if two or more fragments are substantive species.
+
+| record | class | why |
+|---|---|---|
+| formate solvate | formulation | how it was crystallised |
+| `doc_46215` racemate as two enantiomers | **encoding** error | one substance, written as two |
+| `doc_17142` appended benzamidine | **extraction** error | a fragment that is not there |
+
+**The reason values were renamed with it**, because `salt_or_counterion` and
+`multiple_substantive_fragments` describe the *shape* of the SMILES while the criterion is about
+provenance: `salt_or_counterion` → `formulation_artifact`, `multiple_substantive_fragments` →
+`extraction_or_encoding_error`. `doc_46215` is the case that separates them — a racemate is two
+substantive fragments and is an *encoding* error, not a failed extraction. Old spellings ship as
+`reason_vocabulary_migration` and the old report keys are retained, because a consumer reads
+`reason` and **a silent rename is a broken consumer**. The corpus enumeration survives as
+`CORPUS_DERIVED_SPECIES`, provenance only, with the circularity recorded against it.
+
+**A fifth instance of the enumerated-list-for-a-criterion error, from the inference owner:** a
+gold-field guard that **blocklisted** `reference_product` (singular) while the artifact writes
+`reference_products` (plural), so it *accepted* a scoring record; nothing leaked only because the
+`Query` constructor silently drops unknown fields — an incidental whitelist doing the work the
+docstring credited to the check. **Generalisation adopted: enumerate what is ALLOWED, defined by
+purpose (a closed set), never what is FORBIDDEN, defined by what you have seen (an open set).**
+
+### 2026-12-25 (same day, addendum) — an unmatched vocabulary entry fails OPEN
+
+**Measured by the inference owner, and it defeats the identity rule on the very molecule used to
+demonstrate it.** The evaluator's vocabulary held tartaric acid as the flat
+`OC(=O)C(O)C(O)C(=O)O`; **this corpus writes it with stereocentres**,
+`O=C(O)[C@H](O)[C@@H](O)C(=O)O`, which canonicalises to a different string. The entry therefore
+never matched, **neither** fragment of a tartrate salt was recognised, the lookup concluded
+"several substantive" and **fell through to size — picking tartaric acid at 10 heavy atoms over a
+smaller drug.**
+
+**A lookup that falls back on a miss cannot report that it missed**, so a short list is silent
+rather than loud. Fixed: membership is stereo-blind, and `panels.py` now **imports** the
+evaluator's vocabulary instead of mirroring it (one list, since with two "checkable against an
+external reference" is ambiguous about which list the reference checks). The six species this
+panel contributed — tartrate, tosylate, fumarate, sulfamate, sulfurous acid, ethyl acetate — were
+load-bearing, not hygiene.
+
+**A near-miss of this entry's author, recorded because the discipline is the finding.** Checking
+whether the merged vocabulary covered this panel's species returned **0 of 14**. The report was
+half-written when the roundness stopped it: `_is_formulation_fragment` takes a `Chem.Mol` and was
+being passed SMILES strings, so every call raised and a blanket `except Exception: return False`
+converted a *calling* error into a confident negative. Re-measured with mols, **all 14 resolve**.
+The standing rule — *a zero or a suspiciously round number is a bug until proven otherwise* —
+caught a defect in its own holder's measurement, which is the only real test of it.
+
+### 2026-12-25 (same day, addendum) — three corrections of record
+
+1. **The training owner's 28 multi-fragment defects are RETRACTED.** Their split keyed on
+   "second-largest fragment ≤ 6 heavy atoms", so a 7-heavy-atom counterion beside a 43-atom drug
+   read as an error. Corrected to **114 formulation / 1 error**, with membership agreeing 148/148
+   throughout. The 28 had been cited in `DEV_QUERIES.json` as independent evidence that the
+   detector fires on real data; **it was never that**, and the field now states that the control
+   fires on *probes*, not data, so a zero complement must not be read as "no errors exist in the
+   corpus". This panel's own 4 records are the real-data evidence.
+
+2. **Size inverts, it does not merely mis-threshold.** The formate miscall and the 6-atom cutoff
+   were each repairable by moving a number. **Tartaric acid (10 heavy atoms) against ethoxybenzene
+   (8) inverts the ordering, so no cutoff value whatsoever classifies it correctly.** That is the
+   difference between a badly-chosen parameter and the wrong instrument, and it is a stronger
+   argument for the identity rule than the one available when it was written.
+
+3. **Three independent implementations failing the same way is evidence, where three agreeing
+   would not be.** Agreement on an *answer* can come from a shared wrong assumption (the standing
+   convergent-error warning). Agreement on a *failure mode*, reached from different starting
+   points — a 15-entry RDKit list, a heavy-atom count, a 6-atom cutoff — shows the mode is
+   **intrinsic to the approach rather than to any implementation.**
+
+### 2026-12-25 (same day, addendum) — the stale-artifact class, and why the general detector fails
+
+**Two artifacts shipped a capability the code had and the file did not.** `DEV_QUERIES.json` was
+caught by a consumer's `KeyError`. **`CONNECTIVITY.json` was caught by nobody**, because the only
+consumer reads `pair_uid` and `reason` and **cannot miss a field it does not read** — the
+auditability built expressly so a label would not have to be trusted was unreachable by the
+consumer it was built for.
+
+**Fix adopted (narrow):** a key-set assertion per consumed artifact, **naming its consumer in the
+docstring**, so whoever widens what they read has a reason to widen the assertion.
+
+**Fix rejected (general), with the measurement:** the proposed mechanical rule *any artifact whose
+generator has been edited since it was last written* flags **472 of 472** artifacts under
+`data/baselines` and **37 of 37** under `data/covf_v93_runs`, including vendored tokenizer files no
+generator of ours ever wrote. **A detector with a ~100% false-positive rate is indistinguishable
+from no detector** — the category-count problem in another costume. Timestamps record when a file
+was touched, never whether its output contract moved. Good for a one-off sweep, not for a gate.
+
+### 2026-12-25 (same day, addendum) — the inputs-only projection
+
+`DEV_QUERIES.json` carries gold by design and can never be the model's input, and no inputs-only
+artifact existed, so the smoke config could not run. **`DEV_QUERY_INPUTS.json`** is derived from
+the panel by the same code that writes it and **stamped with the panel's SHA-256**, since a derived
+artifact that goes stale when its source is republished is this day's defect twice over, and
+republication of the source is routine.
+
+Built as a **whitelist defined by purpose**: `inputs` carries `parent_smiles` and `objective`
+only. `join_keys` carries `query_id` and `paper_id` as a **separate nested object the renderer
+cannot reach** — structural, not conventional, because **our own R-arm work measured that longer
+training buys paper identification rather than specificity, and that 85.4% of an apparent
+specificity gap was paper identification**, making `paper_id` the highest-value memorisation
+handle in this corpus. `parent_is_disconnected` is excluded as derivable from `parent_smiles`;
+`engine` as provenance that would label the hand-written records.
+
+**Declined, and recorded as declined:** correcting `doc_46215`. The racemate is one substance
+written as two enantiomer fragments — an *encoding* error whose fix belongs upstream in extraction,
+not in a classifier or in better downstream guessing. No correction was fabricated; the records
+keep their original SMILES. 3 rows on one paper, already excluded under the product rule.
+
+**Artifacts:** `DEV_QUERY_INPUTS.json`; `panels.py` (`COUNTERION_CRITERION`,
+`REASON_VOCABULARY_MIGRATION`, `CORPUS_DERIVED_SPECIES`, `dev_query_inputs`,
+`RENDERABLE_QUERY_FIELDS`, `QUERY_JOIN_KEYS`). Commit `0cc86f1`. 1,450 tests pass.
