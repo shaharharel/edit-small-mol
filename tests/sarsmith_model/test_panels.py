@@ -28,8 +28,20 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from covalentformer_model.data import loader, panels, splits  # noqa: E402
-from covalentformer_model.data.loader import LoadError  # noqa: E402
+from sarsmith_model.data import loader, panels, splits  # noqa: E402
+from sarsmith_model.data.loader import LoadError  # noqa: E402
+
+# The declaration-keyed skip, loaded BY PATH: `packaging` is an installed PyPI
+# distribution and wins the dotted import, raising ModuleNotFoundError that names OUR
+# module for a collision we did not cause. One implementation for all seven archive
+# tests, so two owners do not write two spellings of one construction.
+import importlib.util as _ilu  # noqa: E402
+_AC_SPEC = _ilu.spec_from_file_location(
+    '_sarsmith_archive_context',
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.realpath(__file__)))), 'packaging', 'archive_context.py'))
+_AC = _ilu.module_from_spec(_AC_SPEC)
+_AC_SPEC.loader.exec_module(_AC)
 
 PANEL_DIR = os.path.join(os.path.dirname(__file__), '..', '..',
                          'data', 'covf_v93_panels')
@@ -262,7 +274,7 @@ def test_result_revealing_is_flagged():
 # ---------------------------------------------------------------------------------
 
 def _rec(**kw):
-    from covalentformer_model.tasks import Record
+    from sarsmith_model.tasks import Record
     base = dict(parent_smiles='CCO', objective='Improve solubility',
                 hypothesis='A polar group helps', strategy='Add a hydroxyl',
                 product='CCOCCO', paper_id='doc_1', episode_uid='e1', pair_uid='p1',
@@ -289,7 +301,7 @@ def test_engine_name_never_reaches_a_prompt():
 
 def test_held_out_product_change_does_not_change_the_prompt():
     """Changing the gold product, outcome or metadata must leave the input identical."""
-    from covalentformer_model.tasks import render_prompt_body
+    from sarsmith_model.tasks import render_prompt_body
     a = render_prompt_body(_rec(), 'M3-M')
     b = render_prompt_body(_rec(product='c1ccccc1N', pair_uid='other'), 'M3-M')
     assert a == b
@@ -490,7 +502,7 @@ def test_dev_regression_panel_is_dev_only_and_tiny():
 
 def test_fanout_counts_distinct_completions_not_rows():
     """One plan with products [A, A, B] is ONE planner completion and TWO products."""
-    from covalentformer_model.sampling import GroupedSampler
+    from sarsmith_model.sampling import GroupedSampler
     recs = [_rec(product=p) for p in ('CCOCCO', 'CCOCCO', 'c1ccccc1N')]
     s = GroupedSampler(recs, ['M1', 'M3-R'])
     rep = s.fanout_report()
@@ -693,7 +705,7 @@ def test_r17_closure_publishes_the_molecule_level_list_not_only_a_count():
 
 def test_r17_an_unresolvable_programme_name_is_refused():
     """A config naming a programme the code cannot resolve must fail, not no-op."""
-    from covalentformer_model.data.splits import resolve_config_programmes
+    from sarsmith_model.data.splits import resolve_config_programmes
     got = resolve_config_programmes(['FGFR4', 'ZAP70', 'historical_evaluation'])
     assert got['excluded'] == ['FGFR4_PILOT', 'ZAP70_MOL1']
     assert got['reserved_test'] == ['W4_CALIBRATION', 'V931_PRODUCTION_FRESH_50']
@@ -703,13 +715,13 @@ def test_r17_an_unresolvable_programme_name_is_refused():
 
 def test_config_disagreement_on_a_row_deciding_key_is_refused():
     """split_seed / fractions / held_out_programs decide which rows a model may see."""
-    base = {'config_version': 'covf/1', 'data': dict(panels.CONFIG_CONTRACT)}
+    base = {'config_version': 'sars/1', 'data': dict(panels.CONFIG_CONTRACT)}
     assert panels.check_config(base)['split_seed']['agrees']
-    bad = {'config_version': 'covf/1',
+    bad = {'config_version': 'sars/1',
            'data': dict(panels.CONFIG_CONTRACT, split_seed=1234)}
     with pytest.raises(LoadError):
         panels.check_config(bad)
-    dropped = {'config_version': 'covf/1',
+    dropped = {'config_version': 'sars/1',
                'data': dict(panels.CONFIG_CONTRACT, held_out_programs=['FGFR4'])}
     with pytest.raises(LoadError):
         panels.check_config(dropped)
@@ -1111,7 +1123,7 @@ def test_one_vocabulary_not_two():
     without tartrate the cascade picked tartaric acid as the molecule on a tartrate salt.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
+    from sarsmith_eval.scoring.cascade import _is_formulation_fragment
     for smi in panels.CORPUS_DERIVED_SPECIES:
         assert _is_formulation_fragment(Chem.MolFromSmiles(smi)), smi
     # stereo-blind: the corpus writes tartaric acid with stereocentres
@@ -1128,7 +1140,7 @@ def test_the_inputs_jsonl_loads_with_the_CONSUMERS_loader(tmp_path):
     is not a declared Query field. Every test passed, because every test checked the
     projection against my own schema. The consumer was never in the loop.
     """
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
     dev = _artifact('DEV_QUERIES.json')
     rows = panels.dev_query_input_rows(dev)
     p = tmp_path / 'q.jsonl'
@@ -1144,8 +1156,11 @@ def test_the_inputs_jsonl_loads_with_the_CONSUMERS_loader(tmp_path):
 
 def test_the_shipped_inputs_jsonl_is_loadable_and_gold_free():
     """The artifact that ships, not a fixture built from it."""
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
     path = os.path.join(PANEL_DIR, 'dev_query_inputs_v1.jsonl')
+    _why = _AC.skip_reason(path)
+    if _why:
+        pytest.skip(_why)
     assert os.path.exists(path), 'the inference owner is blocked without this file'
     loaded = load_queries(path)
     assert len(loaded) == 16
@@ -1234,7 +1249,7 @@ def test_the_manifest_says_it_is_not_the_input_file():
     assert 'not loadable' in note and 'load_queries' in note
     assert art['loadable_artifact'] == 'dev_query_inputs_v1.jsonl'
     # and the claim must be true: the manifest really is refused by the loader
-    from covalentformer_model.inference import load_queries, InferenceError
+    from sarsmith_model.inference import load_queries, InferenceError
     import tempfile
     with tempfile.NamedTemporaryFile('w', suffix='.jsonl', delete=False) as fh:
         fh.write(json.dumps(art) + '\n')
@@ -1260,9 +1275,18 @@ def test_no_paper_id_reaches_a_prompt_rendered_from_the_SHIPPED_inputs():
     handle in this corpus: our own R-arm work measured 85.4% of an apparent specificity
     gap as paper identification.
     """
-    from covalentformer_model.inference import load_queries
-    from covalentformer_model.tasks import TASK_SPECS, render_prompt_body
+    from sarsmith_model.inference import load_queries
+    from sarsmith_model.tasks import TASK_SPECS, render_prompt_body
     path = os.path.join(PANEL_DIR, 'dev_query_inputs_v1.jsonl')
+    # NOT a bare skip. A leakage check that skips when its input is missing is
+    # indistinguishable from one that passes, to the same reader who has been skipping a
+    # printed SKIPPED line for however long it has been printing. So when the archive
+    # declares this input excluded, the test DISCLOSES that the guarantee is unverified
+    # here and names the build where it was -- the pointer is the whole content.
+    if _AC.skip_reason(path):
+        pytest.skip(_AC.unverified_here(
+            'no paper_id from the shipped inputs reaches a rendered prompt',
+            'the build that ships data/covf_v93_panels/dev_query_inputs_v1.jsonl'))
     queries = load_queries(path)
     assert queries, path
 
