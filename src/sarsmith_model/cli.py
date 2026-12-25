@@ -1,6 +1,6 @@
 """One lightweight entry point for every v9.3 model gate. No new framework.
 
-    python -m covalentformer_model.cli <op> [options]
+    python -m sarsmith_model.cli <op> [options]
 
 Operations, in the order they are meant to be run::
 
@@ -494,7 +494,7 @@ def op_resume(a):
            'final_greedy': [g['new_token_ids'] for g in
                             generate_greedy(model, tok, probe, task, a.pocket_mode,
                                             max_new_tokens=24, eos_ids=eos)],
-           'next_command': ('python -m covalentformer_model.cli resume --resume-from %s '
+           'next_command': ('python -m sarsmith_model.cli resume --resume-from %s '
                             '--run-dir %s (same --model/--records/--steps/--lr/--accum)'
                             % (saved.get('dir'), a.run_dir))}
     return dump(out, os.path.join(a.run_dir, 'resume_control.json'))
@@ -1179,7 +1179,7 @@ def op_infer(a):
 
 
 # ---------------------------------------------------------------------------------
-# The single configuration path (configs/covf_dev_smoke.json, dispatched by bin/covf)
+# The single configuration path (configs/covf_dev_smoke.json, dispatched by bin/sars)
 # ---------------------------------------------------------------------------------
 
 def shared_episodes(recs: List[Record], tasks: Sequence[str], n_episodes: int,
@@ -1518,6 +1518,55 @@ ABSENT_FIELD_SOURCES = {
 }
 
 
+#: Columns a run's artifacts do NOT carry, and why. Keyed by the commit that introduced the
+#: column, because "absent" is only meaningful against a tree that was supposed to have it.
+ABSENT_COLUMN_REASONS = {
+    'hit_token_limit': ('fe8e1d2', 'per-arm truncation exposure/cost/share block'),
+    'prompt_sha256': ('00cd469', 'per-row rendered-prompt hash'),
+}
+
+
+def stamp_absent_columns(run_dir: str, columns, tree_description: str) -> dict:
+    """Declare in the ARTIFACTS that a column is absent because the tree predates it.
+
+    Stage 1 runs on A100-B's pre-migration snapshot, which is a complete and self-consistent
+    tree that simply predates these columns. Its gates do not read them, so this is missing
+    enrichment rather than a wrong number -- but a reader comparing stage 1 and stage 2 side
+    by side in a month cannot tell a column that was never emitted from one measured as
+    zero.
+
+    **An absence that reads as a measurement** is this project's standing failure mode in
+    its reporting form, and the remedy is the same one the three-denominator work used: say
+    it where the number would have been, not in a message to a colleague. A note in a chat
+    log is not attached to the artifact a future reader opens.
+    """
+    import json as _json
+    import os as _os
+    present = sorted(set(columns) & set(ABSENT_COLUMN_REASONS))
+    unknown = sorted(set(columns) - set(ABSENT_COLUMN_REASONS))
+    if unknown:
+        raise ConfigError('no recorded reason for absent column(s) %s -- declaring an '
+                          'absence without saying what should have filled it is the '
+                          'absence this function exists to prevent' % unknown)
+    out = {
+        'absent_columns': {c: {'introduced_by_commit': ABSENT_COLUMN_REASONS[c][0],
+                               'what_it_would_have_held': ABSENT_COLUMN_REASONS[c][1],
+                               'absent_because': 'the executing tree predates the commit',
+                               'is_not': 'a measured zero'}
+                           for c in present},
+        'executing_tree': tree_description,
+        'read_this_before_comparing': (
+            'these columns are MISSING, not zero. A side-by-side with a later run will show '
+            'them populated there and absent here; that is a tree difference, not a '
+            'behavioural one. The gates in this run do not read them, so no verdict here '
+            'depends on them.'),
+    }
+    path = _os.path.join(run_dir, 'ABSENT_COLUMNS.json')
+    with open(path, 'w') as fh:
+        _json.dump(out, fh, indent=1, sort_keys=True)
+    return {'path': path, 'n_declared': len(present)}
+
+
 def absent_field_stamp(queries, scoring_only_path=None) -> dict:
     """Say WHY a field is null, for every field this manifest carries as null throughout.
 
@@ -1698,7 +1747,7 @@ def op_train(a):
     return dump(ev, os.path.join(a.run_dir, 'train_%s.json' % task))
 
 
-CONFIG_VERSION = 'covf/1'
+CONFIG_VERSION = 'sars/1'
 
 #: population -> (training records, overfit records) under data.panel_dir.
 POPULATION_FILES = {
@@ -1827,7 +1876,7 @@ OPS = {'lengths': op_lengths, 'probe': op_probe, 'adapters': op_adapters,
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog='covalentformer_model.cli')
+    p = argparse.ArgumentParser(prog='sarsmith_model.cli')
     p.add_argument('op', choices=sorted(OPS))
     p.add_argument('--model', default=backbone.DEFAULT_MODEL_PATH)
     p.add_argument('--records', default=None)
@@ -1878,7 +1927,7 @@ def main(argv=None):
     p.add_argument('--quantization', default=None)
     p.add_argument('--resume-from', default=None)
     p.add_argument('--resume', dest='resume_from',
-                   help='alias of --resume-from, the spelling bin/covf uses')
+                   help='alias of --resume-from, the spelling bin/sars uses')
     p.add_argument('--config', default=None,
                    help='the single configuration path (configs/covf_dev_smoke.json). '
                         'Any flag given explicitly overrides the config value.')

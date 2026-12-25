@@ -1708,3 +1708,45 @@ sync is after stage 1 lands. That is also where my fixes actually matter: stage 
 block was the orphaned old version, and its artifacts are the ones that carry the truncation
 columns. **Syncing an untested renamed tree to B minutes before a run, to gain a column
 stage 1 does not read, would be trading a real risk for a cosmetic gain.**
+
+### Two instructions taken, one executable now and one queued
+
+**1. The absent column is declared in the artifacts, not in a message.** `stamp_absent_columns`
+writes `ABSENT_COLUMNS.json` into a run directory naming each missing column, **the commit
+that introduced it**, what it would have held, and `is_not: 'a measured zero'`. Keyed on the
+commit because *absent* is only meaningful against a tree that was supposed to have it.
+
+An unrecorded column **raises** rather than being stamped with a blank reason — declaring an
+absence without saying what should have filled it is the exact absence the function exists
+to prevent. Stamped into the stage-1 run directories as soon as the chain lands:
+
+```
+hit_token_limit   fe8e1d2   per-arm truncation exposure/cost/share block
+prompt_sha256     00cd469   per-row rendered-prompt hash
+```
+
+The reason this had to be in the file and not in a message: **the failure mode is someone
+reading stage 1 and stage 2 side by side in a month and taking a missing column for a zero.**
+A chat log is not attached to the artifact a future reader opens.
+
+**2. Queued — one stage-1 gate re-run on the migrated tree, before stage 2.** The coordinator
+is right that this is the only thing my plan left unpinned: **every local gate that passed on
+the migrated tree is a rendering-side check.** Prompt hashes, sampler sequence and attempt
+accounting all exercise the renderer and the artifact writer. **Nothing has driven the
+renamed tree through a GPU training path**, so if stage 2 behaves oddly we could not separate
+its content from the rename.
+
+The resume comparison is the right single gate: it emits **logit deltas**, so the differential
+is a number rather than a pass, and it is cheap. One gate, one differential, and the rename
+stops being a confound for everything downstream. **If it disagrees we have found it on a
+gate whose answer we already know, rather than inside stage 2's results** — which is the
+whole argument for spending the minutes.
+
+### A word-boundary that protected evidence and refused an instruction
+
+Recorded from the coordinator because it generalises: `\bCovalentFormer\b` does not match
+`CovalentFormer_code_review_v3`, since `_` is a word character. **The same boundary is why
+`~/Downloads/covalentformer_labelling_task` survived across 37 references.** One mechanism
+preserved evidence in one direction and silently refused an instruction in the other, and the
+dry run reported neither — because a dry run shows what *will* change and is blind to what
+*should have* changed and did not. **A diff cannot show an omission.**

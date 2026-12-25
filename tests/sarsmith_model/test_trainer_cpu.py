@@ -18,13 +18,13 @@ import sys
 import pytest
 import torch
 
-from covalentformer_model import backbone
-from covalentformer_model.collate import (STRUCTURE_FIELD, collate_batch,
+from sarsmith_model import backbone
+from sarsmith_model.collate import (STRUCTURE_FIELD, collate_batch,
                                           encode_example_offsets, encode_prompt_only,
                                           length_report)
-from covalentformer_model.masking import field_losses
-from covalentformer_model.tasks import IGNORE_INDEX, Record
-from covalentformer_model.trainer import TrainConfig, generate_greedy, parse_fields, train
+from sarsmith_model.masking import field_losses
+from sarsmith_model.tasks import IGNORE_INDEX, Record
+from sarsmith_model.trainer import TrainConfig, generate_greedy, parse_fields, train
 
 from conftest import make_record
 
@@ -219,7 +219,7 @@ def test_no_kv_cache_or_conversation_state_survives_a_query(real_tok, tiny_model
 
 
 def test_adapter_save_reload_reproduces_greedy_output(real_tok, tiny_model, tmp_path):
-    from covalentformer_model.checkpoint import load_trainer_state, save_trainer_state
+    from sarsmith_model.checkpoint import load_trainer_state, save_trainer_state
 
     targets = _targets(tiny_model)
     m = backbone.add_fresh_adapter(tiny_model, 'M1', targets, rank=8, alpha=16)
@@ -363,7 +363,7 @@ def test_a_malformed_plan_is_a_failed_slot_not_a_fallback():
     Driven with a scripted backend so the plan is malformed by construction, rather than
     by hoping an untrained model emits something broken.
     """
-    from covalentformer_model import cli, inference as inf
+    from sarsmith_model import cli, inference as inf
     import inspect
 
     p = parse_fields('<hypothesis>only the hypothesis</hypothesis> and then nothing')
@@ -384,7 +384,7 @@ def test_a_malformed_plan_is_a_failed_slot_not_a_fallback():
             return 'stub+%s' % adapter
 
         def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
-            from covalentformer_eval.baselines.lm.backends import GenerationResult
+            from sarsmith_eval.baselines.lm.backends import GenerationResult
             self.prompts.append((adapter, prompt))
             if adapter == 'M3-R':
                 n = sum(1 for a, _ in self.prompts if a == 'M3-R')
@@ -425,7 +425,7 @@ def _onetomany_panel():
     singletons) and 4 matched single-answer controls."""
     import json
     import os
-    from covalentformer_model.cli import load_records
+    from sarsmith_model.cli import load_records
     p = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'covf_v93_panels',
                      'handwritten_onetomany_v1.jsonl')
     if not os.path.isfile(p):
@@ -437,7 +437,7 @@ def test_grouped_sampling_presents_every_distinct_reference(real_tok):
     """The claim the stress gate rests on: over enough visits, grouped rotation shows
     EVERY distinct product of a group, and the 6x-repeated label gets no extra weight."""
     from collections import Counter
-    from covalentformer_model.sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product
+    from sarsmith_model.sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product
 
     recs = _onetomany_panel()
     s = GroupedSampler(recs, ['M3-M'], 'none', 20261222, TEMPLATE_VERSION)
@@ -459,7 +459,7 @@ def test_grouped_sampling_presents_every_distinct_reference(real_tok):
 def test_row_uniform_over_weights_the_repeated_label(real_tok):
     """The comparator, so the difference is measured rather than assumed."""
     from collections import Counter
-    from covalentformer_model.sampling import (TEMPLATE_VERSION, canonical_product,
+    from sarsmith_model.sampling import (TEMPLATE_VERSION, canonical_product,
                                                prompt_group_key, row_uniform_order)
 
     recs = _onetomany_panel()
@@ -479,7 +479,7 @@ def test_row_uniform_over_weights_the_repeated_label(real_tok):
 def test_realized_exposures_shows_references_were_presented(real_tok, tiny_model, tmp_path):
     """`realized_exposures()` is the record that multiple references were actually drawn
     during training, not merely present in the data."""
-    from covalentformer_model.sampling import GroupedSampler, TEMPLATE_VERSION
+    from sarsmith_model.sampling import GroupedSampler, TEMPLATE_VERSION
 
     recs = _onetomany_panel()
     m = backbone.add_fresh_adapter(tiny_model, 'M3-M', _targets(tiny_model), rank=8, alpha=16)
@@ -598,7 +598,7 @@ def test_offset_spans_are_right_where_prefix_counting_is_wrong():
     drops the token holding the value's first character out of the field loss. Offset
     mapping includes it. Asserts both halves, so it fails on either implementation
     being wrong rather than merely differing."""
-    from covalentformer_model.tasks import render_completion
+    from sarsmith_model.tasks import render_completion
 
     tok = MergingStubTokenizer()
     rec = make_record(product='CCO')
@@ -696,7 +696,7 @@ def test_truncation_verdict_is_a_rate_not_a_nonzero_count():
     p99s, so even at the raised budgets a few long rows truncate at the tail. A driver
     that aborts on any nonzero count would refuse every real run; one that ignores the
     rate would read a budget-shaped result as a model result. Both directions asserted."""
-    from covalentformer_model.cli import _truncation_verdict
+    from sarsmith_model.cli import _truncation_verdict
 
     clean = _truncation_verdict(0, 0, 0, 0, 10, 100, 1000)
     assert clean['verdict'] == 'OK'
@@ -728,7 +728,7 @@ def test_generation_budget_is_keyed_on_the_task_so_a_control_matches_its_arm():
     """M0-HSY is the frozen control for M2 and runs the SAME task, so it must decode with
     the same budget AND the same fingerprint. A control truncated at 192 while its arm ran
     at 384 is the bias this whole budget mechanism exists to prevent, pointed backwards."""
-    from covalentformer_model import inference as inf
+    from sarsmith_model import inference as inf
 
     base = inf.resolve_decoding('chemdfm_base')
     assert base.max_new_tokens == 192
@@ -755,7 +755,7 @@ def test_op_infer_resolves_the_per_task_budget_rather_than_the_raw_profile():
     past `run_method` without resolving would decode every arm at the profile's single
     192 -- which truncates ~8% of gold M2 rows. Asserted on the source because the
     alternative is a 14B load."""
-    from covalentformer_model import cli
+    from sarsmith_model import cli
     import inspect
 
     src = inspect.getsource(cli.op_infer)
@@ -774,9 +774,9 @@ def test_a_product_less_m2_completion_is_rejected_on_both_paths():
     at the cap would enter scoring as a plausible row that silently dropped part of its
     job. Asserted on BOTH parsers, with the complete completion as a negative control so
     the test is shown to be able to tell them apart."""
-    from covalentformer_model import inference as inf
-    from covalentformer_model.decode import parse_completion, POLICY_STRICT
-    from covalentformer_model.trainer import parse_fields
+    from sarsmith_model import inference as inf
+    from sarsmith_model.decode import parse_completion, POLICY_STRICT
+    from sarsmith_model.trainer import parse_fields
 
     expected = inf.METHODS['M2'].expected_fields
     assert expected == ('hypothesis', 'strategy', 'product')
@@ -810,7 +810,7 @@ def test_a_product_less_m2_completion_is_rejected_on_both_paths():
 
 def test_contract_failure_is_reported_separately_from_parse_rate():
     """"It parsed" must not stand in for "it answered"."""
-    from covalentformer_model.trainer import product_recovery
+    from sarsmith_model.trainer import product_recovery
 
     gens = [{'pair_uid': 'a', 'raw': '<hypothesis>H</hypothesis><strategy>S</strategy>'
                                      '<product>CCO</product>'},
@@ -827,7 +827,7 @@ def test_row_uniform_exposure_is_not_applicable_rather_than_zero():
     """A rotation-bucket count of 0 for the row-uniform arm would read as 'no reference
     was ever presented' -- the opposite of the truth, on exactly the comparator arm whose
     exposure spread is the question. It must be absent or named, never a zero."""
-    from covalentformer_model.sampling import GroupedSampler, row_uniform_order
+    from sarsmith_model.sampling import GroupedSampler, row_uniform_order
     recs = _onetomany_panel()
     s = GroupedSampler(recs, ['M3-M'], 'none', 7, 'chemdfm-official-v1')
     for gk in s.epoch_order():
@@ -836,7 +836,7 @@ def test_row_uniform_exposure_is_not_applicable_rather_than_zero():
     # row_uniform has no sampler object at all, so there is nothing to count.
     assert len(row_uniform_order(recs, ['M3-M'], 7)) > 0
     import inspect
-    from covalentformer_model import cli
+    from sarsmith_model import cli
     src = inspect.getsource(cli.op_onetomany)
     assert 'not_applicable' in src
     assert "or 0) for m in results" not in src
@@ -853,7 +853,7 @@ def test_the_resolved_budget_reaches_the_ARTIFACT_not_just_the_return_value(
     of us shipped a defect this week from testing the return value instead of the
     artifact."""
     import json as _json
-    from covalentformer_model import backbone, cli, inference as inf
+    from sarsmith_model import backbone, cli, inference as inf
 
     model_dir = tmp_path / 'stand_in'
     tiny_model_factory(0).save_pretrained(str(model_dir))
@@ -895,8 +895,8 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
     (loses its closing tag, so it fails under every policy and spends its slots), plan 1
     completes. Every product completes.
     """
-    from covalentformer_model import inference as inf
-    from covalentformer_model.cli import _truncation_verdict
+    from sarsmith_model import inference as inf
+    from sarsmith_model.cli import _truncation_verdict
 
     N_PLANS, N_PRODUCTS = 2, 3
 
@@ -910,7 +910,7 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
             return 'stub+%s' % adapter
 
         def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
-            from covalentformer_eval.baselines.lm.backends import GenerationResult
+            from sarsmith_eval.baselines.lm.backends import GenerationResult
             if adapter == 'M3-R':
                 self.n_plan_calls += 1
                 if self.n_plan_calls == 1:                    # CUT mid-strategy
@@ -1031,8 +1031,8 @@ def test_the_counters_agree_on_DIRECT_arms_too_including_M2():
     `not_applicable` (a direct arm has no planning stage), `not_examinable` (a chain whose
     plans all died, an absence of evidence and a problem), and a measured zero.
     """
-    from covalentformer_model import inference as inf
-    from covalentformer_model.cli import _truncation_verdict
+    from sarsmith_model import inference as inf
+    from sarsmith_model.cli import _truncation_verdict
 
     class Clean:
         is_stand_in = True
@@ -1041,7 +1041,7 @@ def test_the_counters_agree_on_DIRECT_arms_too_including_M2():
             return 'stub+%s' % adapter
 
         def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
-            from covalentformer_eval.baselines.lm.backends import GenerationResult
+            from sarsmith_eval.baselines.lm.backends import GenerationResult
             text = ('<hypothesis>H</hypothesis><strategy>S</strategy>'
                     '<product>CCO</product>' if task == 'M2' else '<product>CCO</product>')
             return GenerationResult(text=text, n_prompt_tokens=1, n_new_tokens=5,
@@ -1107,7 +1107,7 @@ def test_zero_TRIALS_is_unmeasured_but_zero_OUTCOMES_is_a_real_zero():
     So the rule is about zero TRIALS, not zero content. Asserted in both directions here,
     because converting a real zero to None erases evidence just as surely as presenting a
     fabricated zero invents it."""
-    from covalentformer_model.trainer import product_recovery, plan_quality
+    from sarsmith_model.trainer import product_recovery, plan_quality
 
     # ZERO TRIALS: nothing was generated. Unmeasured, and explicitly not a fail.
     empty = product_recovery([], [], ('product',))
@@ -1136,7 +1136,7 @@ def test_zero_TRIALS_is_unmeasured_but_zero_OUTCOMES_is_a_real_zero():
     # nothing was examinable, because False would let an absent result impersonate a real
     # failure of the model. Three states, asserted as distinct.
     import inspect
-    from covalentformer_model import cli
+    from sarsmith_model import cli
     src = inspect.getsource(cli.op_overfit)
     assert "'PASS': (None if" in src, 'PASS collapsed not-examinable into a real fail'
     assert 'GATE_not_examinable' in src
@@ -1202,7 +1202,7 @@ def test_the_recorded_dtype_is_the_realized_one_and_can_disagree(tiny_model_fact
     """
     import torch
 
-    from covalentformer_model.backbone import realized_dtypes
+    from sarsmith_model.backbone import realized_dtypes
 
     m = tiny_model_factory(0)
     counts = realized_dtypes(m)
@@ -1240,7 +1240,7 @@ def test_the_salt_defect_label_is_consumed_not_recomputed():
     """
     import inspect
 
-    from covalentformer_model import cli
+    from sarsmith_model import cli
 
     src = inspect.getsource(cli.derive_connectivity_exclusions)
     assert 'GetMolFrags' not in src, 'the label is being recomputed, not consumed'
@@ -1281,7 +1281,7 @@ def test_connectivity_artifact_carries_the_keys_THIS_consumer_reads():
     import json as _json
     import pathlib as _pl
 
-    from covalentformer_model import cli
+    from sarsmith_model import cli
 
     p = _pl.Path(cli.CONNECTIVITY_JSON)
     if not p.exists():                      # not a silent pass: say which state this is
@@ -1337,7 +1337,7 @@ def test_a_stale_stamp_and_changed_inputs_are_two_verdicts_not_one(tmp_path):
     """
     import json as _json
 
-    from covalentformer_model import cli
+    from sarsmith_model import cli
 
     proj_p = pathlib.Path('data/covf_v93_panels/DEV_QUERY_INPUTS.json')
     src_p = pathlib.Path('data/covf_v93_panels/DEV_QUERIES.json')
@@ -1391,9 +1391,9 @@ def test_a_stale_stamp_and_changed_inputs_are_two_verdicts_not_one(tmp_path):
     # provenance is uncheckable, which must not be reported as a mismatch -- the same
     # distinction as NOT_EXAMINABLE against a real fail.
     import unittest.mock as _mock
-    with _mock.patch('covalentformer_model.data.panels.verify_source_stamp',
+    with _mock.patch('sarsmith_model.data.panels.verify_source_stamp',
                      side_effect=RuntimeError('producer unavailable')), \
-         _mock.patch('covalentformer_model.data.panels.dev_query_inputs',
+         _mock.patch('sarsmith_model.data.panels.dev_query_inputs',
                      side_effect=RuntimeError('producer unavailable')):
         unk = cli.verify_projection(str(proj_p), str(src_p))
     assert unk['source_stamp_matches'] is None, unk['source_stamp_matches']
@@ -1419,7 +1419,7 @@ def test_the_supplied_panel_loads_natively_and_join_keys_stay_sealed(tmp_path):
     """
     import json as _json
 
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
 
     supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
     if not supplied.exists():
@@ -1462,8 +1462,8 @@ def test_a_null_field_is_stamped_with_why_and_a_partial_null_is_not(tmp_path):
     -- the defaulted return wearing a new costume, written by the function built to stop
     it.
     """
-    from covalentformer_model.cli import absent_field_stamp
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.cli import absent_field_stamp
+    from sarsmith_model.inference import load_queries
 
     supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
     if not supplied.exists():
@@ -1515,7 +1515,7 @@ def test_every_data_path_literal_in_my_files_resolves_on_disk():
 
     So this does not spell the brand. It extracts every `data/...` literal from the files I
     own and asserts the directory resolves. That catches a rename in EITHER direction and
-    survives the migration itself, where a test asserting the string `covf` would have to
+    survives the migration itself, where a test asserting the string `sars` would have to
     be edited by the very substitution it exists to police -- and a test the migration
     rewrites cannot police the migration.
 
@@ -1525,8 +1525,8 @@ def test_every_data_path_literal_in_my_files_resolves_on_disk():
     """
     import re
 
-    roots = [pathlib.Path('src/covalentformer_model'),
-             pathlib.Path('tests/covalentformer_model'),
+    roots = [pathlib.Path('src/sarsmith_model'),
+             pathlib.Path('tests/sarsmith_model'),
              pathlib.Path('experiments/covalentformer/v9_3_launch')]
     # In PYTHON only quoted literals count. Widening the scan to bare `data/...` matched
     # English instead: a docstring's own ellipsis, and the phrase "the v9.3 data/sampling
@@ -1581,7 +1581,7 @@ def test_truncation_exposure_and_cost_are_two_rates_not_one():
     whether two arms at different budgets had the same chance of emitting a parseable
     product.
     """
-    from covalentformer_model.cli import _truncation_verdict
+    from sarsmith_model.cli import _truncation_verdict
 
     r = _truncation_verdict(0, 0, 10, 8, 10, 0, 550, n_queries=48,
                             has_planning_stage=False)
@@ -1639,7 +1639,7 @@ def test_infer_reads_a_query_panel_and_records_are_a_different_artifact(tmp_path
     """
     import json as _json
 
-    from covalentformer_model import cli
+    from sarsmith_model import cli
 
     supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
     if not supplied.exists():
@@ -1649,7 +1649,7 @@ def test_infer_reads_a_query_panel_and_records_are_a_different_artifact(tmp_path
 
     # Both supplied is a configuration error, not a silent preference: the manifest
     # records its own input and a quiet winner makes that record unreliable.
-    from covalentformer_model.cli import ConfigError
+    from sarsmith_model.cli import ConfigError
 
     class _Both:
         op, run_dir, tasks = 'infer', str(tmp_path), ['M1']
@@ -1664,7 +1664,39 @@ def test_infer_reads_a_query_panel_and_records_are_a_different_artifact(tmp_path
 
     # And the query path itself: reading the supplied panel must yield Records whose
     # paper_id never arrived, proving the loader used was load_queries and not load_records.
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
     qs = load_queries(str(panel))
     assert len(qs) == 2 and all(q.paper_id is None for q in qs)
     assert [q.record() for q in qs], 'Query.record() must produce the Records infer needs'
+
+
+def test_an_absent_column_is_declared_in_the_artifact_not_in_a_message(tmp_path):
+    """A column the executing tree predates must be declared where the number would be.
+
+    Stage 1 runs on A100-B's pre-migration snapshot -- a complete, self-consistent tree that
+    simply predates `hit_token_limit` and `prompt_sha256`. Its gates do not read them, so
+    this is missing enrichment and not a wrong number. But a reader comparing stage 1 and
+    stage 2 side by side cannot distinguish a column that was never emitted from one
+    measured as zero, and **an absence that reads as a measurement** is this project's
+    standing failure mode in its reporting form.
+
+    The remedy is the one the three-denominator work used: say it in the artifact. A note in
+    a chat log is not attached to the file a future reader opens.
+    """
+    from sarsmith_model.cli import ABSENT_COLUMN_REASONS, ConfigError, stamp_absent_columns
+
+    res = stamp_absent_columns(str(tmp_path), ['hit_token_limit', 'prompt_sha256'],
+                               'A100-B pre-migration snapshot @ a8181450')
+    doc = json.loads(pathlib.Path(res['path']).read_text())
+    assert set(doc['absent_columns']) == {'hit_token_limit', 'prompt_sha256'}
+    for col, d in doc['absent_columns'].items():
+        assert d['is_not'] == 'a measured zero'
+        assert d['introduced_by_commit'] == ABSENT_COLUMN_REASONS[col][0]
+        assert d['what_it_would_have_held'], col
+    assert 'MISSING, not zero' in doc['read_this_before_comparing']
+
+    # Declaring an absence without saying what should have filled it is the very absence
+    # this function exists to prevent, so an unrecorded column RAISES rather than being
+    # stamped with a blank reason.
+    with pytest.raises(ConfigError):
+        stamp_absent_columns(str(tmp_path), ['a_column_nobody_recorded'], 'x')
