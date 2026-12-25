@@ -39,7 +39,13 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
    planted failure and the decision-named test: a presentation defect is invisible to its
    author by construction, so only a reader who does not already know the answer can find it.
    **Every row in these tables now states the run's terminal state and its collection state as
-   two separate facts.** If the archive's other claims were taken from the same mid-run
+   two separate facts.** (Eighth instance, same day, and the purest: a dtype verdict
+   whose negative branch was **unreachable** — it compared the request against itself through a
+   no-op `.replace('bfloat16','bfloat16')` and would have printed `dtype_request_honoured: true`
+   on every run, including one that fell back. Not a wrong number; a check that could not fail.
+   Found by its author reading the diff and asking whether the check could ever say False — which
+   is a question to ask of the diff, never of the output, because a check that cannot fail looks
+   exactly like a check that passed.) If the archive's other claims were taken from the same mid-run
    snapshot, they may understate other completed work too — r07 through r10 were recorded as
    "RAN TO COMPLETION, NOT COLLECTED" and all four have since collected and passed.
 
