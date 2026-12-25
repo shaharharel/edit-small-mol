@@ -265,6 +265,24 @@ def enable_activation_checkpointing(model) -> bool:
     return False
 
 
+def realized_dtypes(model) -> dict:
+    """Count parameters by their ACTUAL dtype. The requested string is not evidence.
+
+    A request can fall back silently -- `load_backbone` already retries once for the
+    transformers 4.x/5.x `torch_dtype` -> `dtype` rename, and a retry is exactly the kind
+    of path that can land on a precision nobody asked for. Recording the request would
+    then name a dtype the run never used.
+
+    Expect TWO entries on a LoRA run, not one: the frozen base in the requested precision
+    and the adapter in fp32. That is correct and is why the verdict keys on the majority
+    dtype rather than on there being a single one.
+    """
+    out: dict = {}
+    for _n, p in model.named_parameters():
+        out[str(p.dtype)] = out.get(str(p.dtype), 0) + 1
+    return out
+
+
 def build_arm(model_path: str = DEFAULT_MODEL_PATH, adapters: Sequence[str] = ('M1',),
               rank: int = 32, alpha: int = 64, dropout: float = 0.05,
               target_modules: Optional[Sequence[str]] = None, dtype: str = 'bfloat16',
@@ -286,7 +304,21 @@ def build_arm(model_path: str = DEFAULT_MODEL_PATH, adapters: Sequence[str] = ('
         model = add_fresh_adapter(model, name, target_modules, rank, alpha, dropout)
     ckpt_on = enable_activation_checkpointing(model) if checkpointing else False
     model.config.use_cache = False
-    ev = {'model_path': model_path, 'dtype': dtype, 'quantization': quantization,
+    # dtype is a CONFOUND, not a detail: B is an A100 and has bf16, the V100 that ran
+    # DrugAssist does not and used fp16. If frozen ChemDFM and DrugAssist ever land in one
+    # table, "ChemDFM vs DrugAssist" would read as a clean comparison when it is not. So
+    # record what the weights ACTUALLY loaded as, not what was asked for -- a request can
+    # fall back silently, and the requested string would then name a precision the run
+    # never used.
+    _realized = realized_dtypes(model)
+    _majority = (sorted(_realized, key=lambda k: -_realized[k])[0] if _realized else None)
+    ev = {'model_path': model_path, 'dtype_requested': dtype,
+          'dtype_realized': _majority,
+          'dtype_realized_counts': _realized,
+          'dtype_request_honoured': (_majority == 'torch.%s' % dtype),
+          'compute_capability': (__import__('torch').cuda.get_device_capability()
+                                 if __import__('torch').cuda.is_available() else None),
+          'dtype': dtype, 'quantization': quantization,
           'adapters': list(adapters), 'rank': rank, 'alpha': alpha, 'dropout': dropout,
           'target_modules': list(target_modules),
           'discovered_suffixes': {k: {'count': v['count'], 'shapes': v['shapes']}

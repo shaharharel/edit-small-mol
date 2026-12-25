@@ -44,7 +44,7 @@ for task in M1 M2 M3-R M3-M; do
   log "=== matched arm $task: $EPISODES episodes, accum $ACCUM, up to $EPOCHS epochs ==="
   $PY -u -m covalentformer_model.cli train --records "$TRAIN" --run-dir "$d" \
       --tasks "$task" --arms M1 M2 M3-R M3-M --max-episodes "$EPISODES" \
-      --sampler grouped --pocket-mode none \
+      --sampler grouped --pocket-mode none --exclude-disconnected \
       --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 \
       --accum "$ACCUM" --epochs "$EPOCHS" --steps 0 \
       --save-every "${SAVE_EVERY:-40}" 2>&1 | grep -vE 'it/s\]|it\]'

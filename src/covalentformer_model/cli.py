@@ -1169,6 +1169,63 @@ def matched_exposure_report(recs: List[Record], consumed_ids: Sequence[str], tas
     }
 
 
+def derive_connectivity_exclusions(recs: List[Record], policy: str = 'product_disconnected') -> dict:
+    """Derive THIS artifact's exclusion list. Never copy another artifact's list.
+
+    Decided by the coordinator after the inference owner measured that `DEV_QUERIES.json`
+    yields three impossible papers while `matched_core_dev_v1` yields **five with
+    different membership** -- both correct for their own artifact. Exclusions are a
+    function applied per artifact, so the training panel gets its own derived list and
+    keys on `query_id`.
+
+    The salt count is reported WITH ITS COMPLEMENT even when the complement is zero: on
+    the dev panel it is 6 of 6 counterions and 0 of 6 extraction defects. "6 excluded" on
+    its own does not tell a reader whether the pipeline is dropping salts or losing
+    molecules, and those call for opposite responses. No desalting -- a counter-ion is not
+    stripped to rescue a row.
+    """
+    from rdkit import Chem
+    excluded, kept, salt, defect, unparseable = [], 0, 0, 0, 0
+    for r in recs:
+        smi = r.product
+        if not smi:
+            kept += 1          # no product to judge; task eligibility handles this
+            continue
+        m = Chem.MolFromSmiles(smi)
+        if m is None:
+            unparseable += 1
+            excluded.append({'query_id': getattr(r, 'query_id', None) or r.pair_uid,
+                             'paper_id': r.paper_id, 'reason': 'unparseable'})
+            continue
+        frags = Chem.GetMolFrags(m, asMols=True, sanitizeFrags=False)
+        if len(frags) > 1:
+            # A counterion is a salt; anything else multi-fragment is an extraction defect.
+            # The distinction is the whole point of printing the complement.
+            sizes = sorted(f.GetNumHeavyAtoms() for f in frags)
+            is_salt = sizes[-2] <= 6
+            salt += int(is_salt)
+            defect += int(not is_salt)
+            excluded.append({'query_id': getattr(r, 'query_id', None) or r.pair_uid,
+                             'paper_id': r.paper_id,
+                             'reason': 'salt' if is_salt else 'multi_fragment_defect',
+                             'n_fragments': len(frags), 'heavy_atom_sizes': sizes})
+        else:
+            kept += 1
+    return {
+        'policy': policy,
+        'derived_for_this_artifact': True,
+        'note': ('derived from THIS panel, not copied from the dev panel -- the two give '
+                 'different membership and both are correct for their own artifact'),
+        'n_records_in': len(recs), 'n_kept': kept, 'n_excluded': len(excluded),
+        'excluded_salt_containing': salt,
+        'excluded_multi_fragment_defect': defect,   # the complement, printed even at zero
+        'excluded_unparseable': unparseable,
+        'desalting': 'none -- a counterion is never stripped to rescue a row',
+        'excluded_query_ids': [e['query_id'] for e in excluded],
+        'excluded_detail': excluded[:200],
+    }
+
+
 def op_train(a):
     """LoRA training with checkpointing, resumable in a fresh process.
 
@@ -1186,6 +1243,20 @@ def op_train(a):
     # Every arm shares one set of episodes, picked for eligibility across ALL the arms
     # named in --arms (default: all four), never for this task alone.
     arms = list(a.arms or COMPLETE_TASKS)
+    # Connectivity exclusion is derived from THIS panel and applied BEFORE the episode
+    # draw, so the draw never has to be re-matched afterwards. Applying it after would
+    # give each arm a different realized panel from the same seed.
+    conn = None
+    if getattr(a, 'exclude_disconnected', False):
+        conn = derive_connectivity_exclusions(recs)
+        drop = set(conn['excluded_query_ids'])
+        recs = [r for r in recs
+                if (getattr(r, 'query_id', None) or r.pair_uid) not in drop]
+        print('[connectivity] %d excluded (%d salt / %d multi-fragment defect / '
+              '%d unparseable); %d kept. No desalting.'
+              % (conn['n_excluded'], conn['excluded_salt_containing'],
+                 conn['excluded_multi_fragment_defect'], conn['excluded_unparseable'],
+                 conn['n_kept']))
     eligible = shared_episodes(recs, arms, a.max_episodes, a.seed)
     print('[train] %d records -> %d rows on the shared panel, task %s (arms %s)'
           % (len(recs), len(eligible), task, ','.join(arms)))
@@ -1263,6 +1334,11 @@ def op_train(a):
                    eligible, res['consumed_example_ids'], task, a.pocket_mode, sampler),
                'supervised_tokens': res['tokens_seen'],
                'max_episodes': a.max_episodes,
+               'connectivity_exclusion': conn if conn is not None else {
+                   'applied': False,
+                   'note': ('NOT applied -- this run used the unfiltered panel. Not a '
+                            'zero: no exclusion was derived, so the salt and defect '
+                            'counts for this run are unmeasured, not absent.')},
                'target_repetition': target_repetition(eligible, task, a.pocket_mode),
                'sampler_exposures': (sampler.realized_exposures()
                                      if sampler is not None else None),
@@ -1451,6 +1527,12 @@ def main(argv=None):
     p.add_argument('--sampler', default='grouped', choices=('grouped', 'row_uniform'))
     p.add_argument('--max-episodes', type=int, default=0,
                    help='cap EPISODES (not rows); 0 means all')
+    p.add_argument('--exclude-disconnected', action='store_true',
+                   help='derive and apply THIS panel\'s connectivity exclusion list '
+                        '(never copy the dev panel\'s -- the two give different '
+                        'membership and both are correct). Salt and multi-fragment-defect '
+                        'counts are reported separately, complement printed even at zero. '
+                        'No desalting.')
     p.add_argument('--comparator-axis', default=None,
                    help="which axis this row_uniform run probes: completion_fanout or "
                         "target_repetition. Recorded in the evidence file so a pair of "

@@ -42,7 +42,7 @@ for CMP in M3-M:completion_fanout M3-R:target_repetition; do
     log "=== matched smoke: $task / $samp (steps $STEPS, accum $ACCUM, axis $axis) ==="
     $PY -u -m covalentformer_model.cli train --records "$TRAIN" --run-dir "$d" \
         --tasks "$task" --arms M1 M2 M3-R M3-M --max-episodes "$EPISODES" \
-        --sampler "$samp" --comparator-axis "$axis" \
+        --sampler "$samp" --comparator-axis "$axis" --exclude-disconnected \
         --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 \
         --accum "$ACCUM" --steps "$STEPS" --save-every 0 2>&1 | grep -vE 'it/s\]|it\]'
     persist_resolved "$d"
@@ -70,6 +70,12 @@ for task, samp, m, e, tok in rows:
     print('%-6s %-11s %6d %6d %9d %9s %7.3f %7.3f' % (
         task, samp, m['optimizer_steps'], m['effective_batch'], m['examples_consumed'],
         tok, e['prompt_coverage'], e['product_coverage']))
+print('\nBASELINE r09 (hand-written panel, UNMATCHED): grouped and row_uniform both gave')
+print('mean_reference_recall 0.9167 -- the old comparison had no power to show a')
+print('difference even before the step-count mismatch. Read the matched numbers above')
+print('AGAINST that: a difference appearing now is a result, and a difference still')
+print('absent is also a result. Neither reads correctly if the old comparison is')
+print('mistaken for a fair test that found nothing.')
 print('\nMATCH HELD: steps, effective batch and example budget identical across samplers.')
 print('Supervised-token differences are a CONSEQUENCE of selection (the chosen examples '
       'differ in length), not a mismatch of budget.')

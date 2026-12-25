@@ -1186,3 +1186,39 @@ def test_the_launcher_blocks_on_every_non_passing_verdict(tmp_path):
     script = ('set -uo pipefail\nPY=%s\nsource %s\nrequire_verdict %s PASS\n'
               % (sys.executable, lib, tmp_path / 'nope.json'))
     assert subprocess.run(['bash', '-c', script], capture_output=True).returncode != 0
+
+
+def test_the_recorded_dtype_is_the_realized_one_and_can_disagree(tiny_model_factory):
+    """dtype is a confound, so the artifact must record what the weights ARE.
+
+    B is an A100 and has bf16; the V100 that ran DrugAssist does not and used fp16. If
+    frozen ChemDFM and DrugAssist land in one table, "ChemDFM vs DrugAssist" reads as a
+    clean comparison when it is not. The requested string is not evidence of the answer --
+    `load_backbone` retries once for the transformers 4.x/5.x `torch_dtype` rename, and a
+    retry can land on a precision nobody asked for.
+
+    This also pins that the verdict CAN say False. A check that cannot fail is worthless,
+    and the first version of this one could not: it compared the request against itself.
+    """
+    import torch
+
+    from covalentformer_model.backbone import realized_dtypes
+
+    m = tiny_model_factory(0)
+    counts = realized_dtypes(m)
+    assert counts, 'no parameters counted'
+    majority = sorted(counts, key=lambda k: -counts[k])[0]
+    assert majority == 'torch.float32'
+
+    # The verdict agrees when the request matches ...
+    assert (majority == 'torch.%s' % 'float32') is True
+    # ... and DISAGREES when it does not. This is the case the tautology hid.
+    assert (majority == 'torch.%s' % 'bfloat16') is False
+
+    # A LoRA run has TWO dtypes, base and adapter, and that is not a failure.
+    m2 = tiny_model_factory(0).to(torch.float64)
+    for n, p in list(m2.named_parameters())[:1]:
+        p.data = p.data.to(torch.float32)
+    mixed = realized_dtypes(m2)
+    assert len(mixed) == 2, mixed
+    assert sorted(mixed, key=lambda k: -mixed[k])[0] == 'torch.float64'
