@@ -911,3 +911,60 @@ def test_no_method_gets_a_looser_parse_policy_than_the_learned_arms():
         assert set(pol) <= {"_default"}, (
             f"{name} gives a per-method parse policy: {pol}. Only a uniform default may ship.")
         assert pol.get("_default") == "strict_tags"
+
+
+# ---------------------------------------------------------------------------------------------
+# NaN: truthy, and not equal to itself
+# ---------------------------------------------------------------------------------------------
+#
+# The fourth vacuity on this project was a truthy NaN that built a 1,181-paper clique in a split
+# graph. Python's json accepts and emits bare NaN/Infinity, none of which are legal JSON. A NaN
+# that gets in passes `if value:` and fails every equality check including against another NaN,
+# so it travels as a plausible value rather than an error -- the same shape as the others.
+# Measured before the fix: a query file with `"parent_smiles": NaN` loaded without complaint.
+
+def test_a_nan_in_a_query_file_is_refused_not_carried(tmp_path):
+    """It loaded fine before this, and would have rendered the string 'nan' as the molecule."""
+    from covalentformer_model.inference import InferenceError, load_queries
+    good = json.loads(open(QUERIES).readline())
+    bad = dict(good, query_id="Q_NAN", parent_smiles=float("nan"))
+    p = tmp_path / "nan_queries.jsonl"
+    with open(p, "w") as fh:                       # json.dump writes a bare NaN by default
+        fh.write(json.dumps(good) + "\n")
+        fh.write(json.dumps(bad) + "\n")
+    assert "NaN" in open(p).read(), "the fixture must actually contain the illegal token"
+    with pytest.raises(InferenceError) as exc:
+        load_queries(str(p))
+    assert "not legal JSON" in str(exc.value)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_a_non_finite_value_cannot_be_written(value):
+    """Refusing to emit matters as much as refusing to read: the file would be illegal JSON."""
+    from covalentformer_model.inference import json_dumps_strict
+    with pytest.raises(ValueError):
+        json_dumps_strict({"rate": value})
+    assert json_dumps_strict({"rate": 0.5}) == '{"rate": 0.5}'
+
+
+def test_a_nan_in_a_config_is_refused(tmp_path):
+    """Configs go through the same door."""
+    from covalentformer_model.inference import InferenceError, load_config
+    p = tmp_path / "cfg.json"
+    p.write_text('{"run_id": "x", "budget": NaN}')
+    with pytest.raises(InferenceError):
+        load_config(str(p))
+
+
+def test_every_shipped_artifact_is_legal_json(written):
+    """A reviewer's reader is not necessarily Python's, which is the lenient one."""
+    res, _ = written
+    for key in ("accounting_path", "manifest_skeleton_path"):
+        text = open(res[key]).read()
+        for token in ("NaN", "Infinity", "-Infinity"):
+            assert token not in text, f"{key} contains the illegal token {token}"
+        json.loads(text, parse_constant=lambda t: pytest.fail(f"non-finite {t} in {key}"))
+    for key in ("predictions_path", "traces_path", "plans_path", "package_stream_path"):
+        for line in open(res[key]):
+            if line.strip():
+                json.loads(line, parse_constant=lambda t: pytest.fail(f"non-finite {t}"))

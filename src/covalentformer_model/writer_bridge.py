@@ -47,6 +47,7 @@ from dataclasses import asdict
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .inference import (Attempt, GenerationRun, Query, RunConfig, ST_BACKEND_ERROR, ST_EMPTY,
+                        json_dumps_strict, json_load_strict, json_loads_strict,
                         ST_OK, ST_PLAN_MALFORMED, ST_UNPARSEABLE_OUTPUT, ST_UNPARSEABLE_SMILES,
                         ST_UNTAGGED_VALID_SMILES, accounting)
 
@@ -305,7 +306,7 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
     with open(trace_path, "w") as fh:
         for r in runs:
             for a in r.attempts:
-                fh.write(json.dumps(a.as_trace(), sort_keys=True, default=str) + "\n")
+                fh.write(json_dumps_strict(a.as_trace(), sort_keys=True, default=str) + "\n")
 
     plans_path = os.path.join(cfg.out_dir, "plans.jsonl")
     with open(plans_path, "w") as fh:
@@ -313,12 +314,12 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
             for p in r.plans:
                 d = asdict(p)
                 d["method_id"] = r.method_id
-                fh.write(json.dumps(d, sort_keys=True, default=str) + "\n")
+                fh.write(json_dumps_strict(d, sort_keys=True, default=str) + "\n")
 
     accts = {r.method_id: accounting(r, n_queries=nq) for r in runs}
     acct_path = os.path.join(cfg.out_dir, "accounting.json")
     with open(acct_path, "w") as fh:
-        json.dump(accts, fh, indent=2, sort_keys=True, default=str)
+        json.dump(accts, fh, allow_nan=False, indent=2, sort_keys=True, default=str)
 
     # Plan-handoff artifacts: for every plan the chain actually used, the decoded string, its
     # parsed representation and the exact serialized generator input, as SEPARATE files.
@@ -332,7 +333,7 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
         for plan_id, d in sorted(m_in.items()):
             safe = plan_id.replace("/", "_").replace("#", "__")
             with open(os.path.join(handoff_dir, f"{r.method_id}.{safe}.json"), "w") as fh:
-                json.dump(d, fh, indent=2, sort_keys=True)
+                json.dump(d, fh, allow_nan=False, indent=2, sort_keys=True)
             n_handoff += 1
 
     # The packaging view of the same attempts, in packaging/verify_package.py's schema.
@@ -348,7 +349,7 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
                 per_query[a.query_id] = per_query.get(a.query_id, 0) + 1
             for a in r.attempts:
                 row = attempt_to_package_row(a, scheduled=per_query[a.query_id], stage=stage)
-                fh.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+                fh.write(json_dumps_strict(row, sort_keys=True, default=str) + "\n")
                 n_pkg += 1
 
     source = cfg.source
@@ -409,7 +410,7 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
         "are merged at score time from the data owner's manifest.")
     man_path = os.path.join(cfg.out_dir, "manifest_skeleton.json")
     with open(man_path, "w") as fh:
-        json.dump(manifest, fh, indent=2, sort_keys=True, default=str)
+        json.dump(manifest, fh, allow_nan=False, indent=2, sort_keys=True, default=str)
 
     return {
         "run_id": cfg.run_id,
@@ -717,7 +718,7 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     from covalentformer_eval.cli import run as eval_run
 
     with open(manifest_path) as fh:
-        manifest = json.load(fh)
+        manifest = json_load_strict(fh)
     gen_path = generation_manifest_path
     if gen_path is None:
         cand = os.path.join(os.path.dirname(os.path.abspath(predictions_path)),
@@ -725,7 +726,7 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
         gen_path = cand if os.path.exists(cand) else None
     if gen_path:
         with open(gen_path) as fh:
-            manifest = merge_manifests(manifest, json.load(fh))
+            manifest = merge_manifests(manifest, json_load_strict(fh))
     elif not manifest.get("scheduled") and not manifest.get("schedule"):
         raise BridgeError(
             "no schedule: the manifest declares neither 'scheduled' nor 'schedule', and no "
@@ -739,14 +740,14 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     os.makedirs(out_dir, exist_ok=True)
     eff_path = os.path.join(out_dir, "manifest_effective.json")
     with open(eff_path, "w") as fh:
-        json.dump(manifest, fh, indent=2, sort_keys=True, default=str)
+        json.dump(manifest, fh, allow_nan=False, indent=2, sort_keys=True, default=str)
 
     res = eval_run(predictions_path, eff_path, out_dir)
 
     mref = multi_reference_report(predictions_path, manifest, k_values=ks)
     mref_path = os.path.join(out_dir, "multi_reference.json")
     with open(mref_path, "w") as fh:
-        json.dump(mref, fh, indent=2, sort_keys=True, default=str)
+        json.dump(mref, fh, allow_nan=False, indent=2, sort_keys=True, default=str)
 
     # by_native_status BELONGS IN THE SHIPPED REPORT, not only in traces.jsonl.
     #
@@ -900,7 +901,7 @@ def enrich_package_stream(package_path: str, manifest: dict, out_path: str) -> d
         for line in src:
             if not line.strip():
                 continue
-            row = json.loads(line)
+            row = json_loads_strict(line)
             rs = refs.get(row.get("query_id"))
             members = sorted(rs.D) if rs is not None else []
             if members:
@@ -920,7 +921,7 @@ def enrich_package_stream(package_path: str, manifest: dict, out_path: str) -> d
             row["smiles"] = mk.key if (mk is not None and mk.ok) else ""
             row["molkey_semantics"] = "canonical_mol_key"
             n_rows += 1
-            dst.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+            dst.write(json_dumps_strict(row, sort_keys=True, default=str) + "\n")
     if n_rows and not n_with_ref:
         raise BridgeError(
             f"no row in {package_path} matched a reference set. Writing the stream anyway would "
@@ -981,7 +982,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if os.path.exists(shipped):
             res["agrees_with_shipped"] = _reports_agree(shipped, res["report_json"])
 
-    print(json.dumps(res, indent=2, sort_keys=True, default=str))
+    print(json_dumps_strict(res, indent=2, sort_keys=True, default=str))
     return 0
 
 
@@ -989,7 +990,7 @@ def _reports_agree(shipped_path: str, replayed_path: str) -> dict:
     """Compare the metric rows of two reports, ignoring paths and timestamps."""
     def rows(path):
         with open(path) as fh:
-            rep = json.load(fh)
+            rep = json_load_strict(fh)
         out = {}
         for t in rep.get("tables") or []:
             for r in t.get("rows") or []:

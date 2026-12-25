@@ -1132,7 +1132,7 @@ class RunConfig:
     @staticmethod
     def load(path: str) -> "RunConfig":
         with open(path) as fh:
-            d = json.load(fh)
+            d = json_load_strict(fh)
         known = {f for f in RunConfig.__dataclass_fields__}
         # A leading underscore marks a COMMENT, matching the covf config's own `_note` keys. They
         # are documentation and are dropped, not applied. Everything else is still refused: a
@@ -1190,7 +1190,7 @@ def load_covf_config(path: str) -> RunConfig:
     silently produce a differently-shaped result under the same name.
     """
     with open(path) as fh:
-        cfg = json.load(fh)
+        cfg = json_load_strict(fh)
     inf = dict(cfg.get("infer") or {})
     sc = dict(cfg.get("score") or {})
     data = dict(cfg.get("data") or {})
@@ -1275,6 +1275,45 @@ def load_covf_config(path: str) -> RunConfig:
     return rc
 
 
+# ---------------------------------------------------------------------------------------------
+# JSON that refuses NaN, in both directions
+# ---------------------------------------------------------------------------------------------
+#
+# Python's json accepts and emits bare `NaN`, `Infinity` and `-Infinity`, none of which are legal
+# JSON. A NaN that gets in is the nastiest value in this pipeline: it is TRUTHY, so it passes
+# `if value:`, and it is not equal to itself, so it fails every equality check including one
+# against another NaN. Measured here: a query file with `"parent_smiles": NaN` loaded without
+# complaint and would have rendered the literal string "nan" into a prompt as the input molecule.
+#
+# The same shape as the other vacuities on this project -- a broken step producing a plausible
+# value instead of an error. So non-finite values are refused coming IN, and cannot be written
+# going OUT, where they would also produce a file a non-Python reader rejects.
+
+def _refuse_non_finite(token: str):
+    raise InferenceError(
+        f"JSON contains the non-finite constant {token!r}, which is not legal JSON. Refusing: "
+        "NaN is truthy and is not equal to itself, so it passes presence checks and fails "
+        "comparisons, and would travel as a plausible-looking value rather than an error. "
+        "Fix the file that produced it.")
+
+
+def json_load_strict(fh):
+    """json.load that refuses NaN/Infinity."""
+    return json.loads(fh.read(), parse_constant=_refuse_non_finite)
+
+
+def json_loads_strict(text: str):
+    """json.loads that refuses NaN/Infinity."""
+    return json.loads(text, parse_constant=_refuse_non_finite)
+
+
+def json_dumps_strict(obj, **kw) -> str:
+    """json.dumps that REFUSES to emit NaN/Infinity rather than writing illegal JSON."""
+    kw.setdefault("sort_keys", True)
+    kw.setdefault("default", str)
+    return json.dumps(obj, allow_nan=False, **kw)
+
+
 def load_config(path: str) -> RunConfig:
     """Load either config shape, deciding by what the file declares rather than by its name.
 
@@ -1283,7 +1322,7 @@ def load_config(path: str) -> RunConfig:
     load as what it IS.
     """
     with open(path) as fh:
-        head = json.load(fh)
+        head = json_load_strict(fh)
     if "config_version" in head or "infer" in head or "score" in head:
         return load_covf_config(path)
     return RunConfig.load(path)
@@ -1299,7 +1338,7 @@ def load_queries(path: str) -> List[Query]:
             line = line.strip()
             if not line:
                 continue
-            d = json.loads(line)
+            d = json_loads_strict(line)
             bad = sorted(set(d) & forbidden)
             if bad:
                 raise InferenceError(
@@ -1450,7 +1489,8 @@ def infer(cfg: RunConfig) -> dict:
     oracle = None
     if cfg.oracle_plans_path:
         with open(cfg.oracle_plans_path) as fh:
-            oracle = {r["query_id"]: r for r in (json.loads(l) for l in fh if l.strip())}
+            oracle = {r["query_id"]: r
+                      for r in (json_loads_strict(l) for l in fh if l.strip())}
 
     runs = [run_method(backend, queries, m, cfg, renderer=renderer, decoding=decoding,
                        oracle_plans=oracle)
