@@ -5275,3 +5275,1650 @@ still fail-closed at 60/60 absent packets. Frozen files untouched: `experiments/
 `check_my_submission.py`, `outcome_semantics.py`, `CONTRACT.md` and `external/` are byte-identical;
 `tests/test_v9_3_1_data_integrity.py` + `tests/test_v9_3_1_adversarial.py` 92 passed / 8 xfailed /
 30 xpassed.
+
+## 2026-12-20 — The 682-pair gap is v9.3 OVER-extracting, and the 240 zero-outcome rows are mostly CENSORED outcomes, not missing science
+
+**Motivation.** v9.3 produced 1,597 unique directed pairs on the 50-paper cohort against v9.3.1's
+1,147 (915 shared, 682 v9.3-only, 232 v9.3.1-only), and 240 of v9.3's pair rows carry zero outcomes
+against v9.3.1's 27. Two readings were open and they point opposite ways: either v9.3 captured
+science v9.3.1 missed, or v9.3 sprayed pairs. Nothing in the yield numbers distinguishes them.
+
+**Method.** Both arms re-derived from the raw answer files, first reading per paper (10 of 50 papers
+were read twice; the lower extractor index wins). All five headline facts reproduced exactly:
+1,597/1,147/915/682/232, 240/27, and 98 of 119 hypothesis-bearing episodes without `hypothesis_role`.
+Row counts: v9.3 1,656 pair rows, v9.3.1 1,155. Then (a) a random 30 of the 240 (seed 20261220,
+`random.Random(seed).sample` over the sorted row list) read against the paper by four independent
+readers, 7–8 pairs each over 16 papers; (b) the three largest outcome-bearing exclusive fans read as
+whole episodes, because the 30-sample is drawn from zero-outcome rows and cannot reach the 521
+outcome-bearing exclusive pairs; (c) structural statistics over all 1,656 + 1,155 rows.
+
+### Result 1 — the 240 are three different things, and the biggest is a SCHEMA limit, not an extraction failure
+
+30 of 240 classified against the paper: **valid_comparison 14 (46.7%), redundant_enumeration 9
+(30.0%), no_data_in_paper 7 (23.3%), unsupported_parent 0**.
+
+All 14 `valid_comparison` rows are the same shape: the authors make the comparison, both compounds
+share an endpoint, and the *after* compound's result is **censored or qualitative** — `inact` (12b,
+doc_108264), `> 5000 nM` (2, doc_127523), `(inactive)` (8, doc_51825), `no suppression` (147,
+doc_51825), `inactive at 10 μM` (three D-amino-acid OXA analogues, doc_76454), `Inactive`
+(10 and 16, doc_36647), `32 %e / 19 %e inhibition at 1 μM` against a parent's 8 nM IC50 (23/24,
+doc_53940). In every case the extractor's own `note` field already carries the correct value in
+prose. The pipeline read it; the outcome schema could not hold it.
+
+**This loss is biased in the worst possible direction.** A censored "inactive" is an activity cliff —
+the most informative edit for an edit-effect model. Dropping these 14 and keeping the measurable
+deltas skews the corpus toward small effects. Corroborating arm-wide: v9.3 records a non-numeric
+`value_after` on 787 of 3,321 outcome values (23.7%) and a null one 9 times; v9.3.1 records 1,241 of
+2,891 (42.9%) non-numeric and 44 null. v9.3.1's near-absence of zero-outcome rows (27 vs 240) is
+substantially **v9.3.1 writing the censored value down** where v9.3 wrote nothing.
+
+**Distribution of all 240.** 25 of 50 papers, 64 episodes; top 1/3/5/10 papers = 14.2% / 37.5% /
+55.4% / 76.7%; max 27 in one episode (doc_127024__ep7); 14 episodes hold ≥5. Concentrated, not
+spread. `relationship_type: synthetic_relationship` on 142 of 240 (59%), of which 124 sit in
+episodes typed `synthetic_feasibility`; `intent_pair_link: unsupported` on 129; `parent_basis:
+unknown` on 50, absent on 17. 239 of 240 episodes are `synthesis_status: synthesized`.
+
+**They do cluster in the exclusive pairs: 161 of 240 (67.1%) are v9.3-exclusive, against a 42.7%
+baseline and 39.0% for the outcome-bearing rows.**
+
+**One field separates the should-not-exist rows cleanly.** On the labelled 30,
+`relationship_type == synthetic_relationship` flags 15 rows: 13 bad / 2 good — 87% precision, and it
+catches **9 of 9** `redundant_enumeration` rows. `intent_pair_link == unsupported` flags 12 at 83%.
+The 9 redundant rows are all one move: a synthesis sentence ("…to afford intermediates 16a−i",
+"treatment of 17a−i with 18 afforded 19a−i", "2-chloropyrimidine-4-carboxylic acid (19) with…to
+furnish 22−48") expanded into one pair per analogue, between compounds that were never assayed.
+
+### Result 2 — the 682 extra pairs are mostly enumeration; 56% are not even new molecules
+
+Decomposing why v9.3.1 lacks each of the 682:
+- **384 (56.3%) are the same *after* compound paired against a DIFFERENT parent.** Not extra science —
+  the same molecule re-anchored. 100 of these carry `intent_pair_link: unsupported`.
+- 273 (40.0%) introduce a molecule v9.3.1 never paired; 80 of those are `synthetic_relationship`
+  and 97 are zero-outcome.
+- 21 (3.1%) pair two molecules v9.3.1 knows but never joined; 4 (0.6%) are direction flips.
+
+v9.3 assigns 1.39 parents per product (30.5% of products have ≥2, max 7); v9.3.1 assigns 1.14 (12.3%,
+max 4). Max fan-out 74 vs 28; 39 parents fanned to ≥10 vs 18; **62.0% of the exclusive pairs sit
+under a parent fanned to ≥10 analogues, against 31.3% of the shared.** Exclusive pairs are
+`synthetic_relationship` 24% vs the shared 3% (8×) and zero-outcome 23.6% vs 8.3% (2.8×).
+
+**The decisive signal — and it is a perfect separation.** v9.3 anchors **174 of 1,656 pair rows
+(10.5%) on a `before` label absent from the packet's own `compound_labels`**. v9.3.1 does this
+**0 of 1,155 times**. All 174 are v9.3-exclusive; **0 of the 915 shared pairs** have it. A parent
+that is not a labelled compound in the paper cannot be a matched-pair partner.
+
+**Three largest outcome-bearing fans, read as whole episodes (~172 of the 682): ~18 (~10%)
+defensible.**
+- *doc_13752* (parent 13a, fan 74, 70 exclusive) — MIXED, 12/74 legitimate. 13a is the real lead
+  ("One of the lead compounds generated by the screening program was … (13a)"), but the Discussion
+  moves the anchor after one step: "The acetamide **17c**, which differs from the lead compound 13a
+  only by replacement of the 3-acetic acid with a 3-acetamide … **When the 1-benzyl group of 17c was
+  replaced** …". 62 of 74 pairs differ from 13a at 2–4 positions at once. v9.3's parents are
+  13a×75 / 17c×20; v9.3.1's are 17c×16 / 13a×4 — the paper's own ratio. **The paper supports v9.3.1.**
+- *doc_12958* (parent 2, fan 57, all exclusive) — MECHANICAL, 0/57. **Compound 2 is not in this
+  paper**: it is a 4-(arylamino)quinoline from part 3 of the series, absent from
+  `compound_labels` (verified: labels start at '10'), with no row in any table. All 57 rows carry
+  `before_inferred: true` and 56 of 57 carry the identical `value_before` of `0.1`, lifted from one
+  parenthetical. Meanwhile the authors spell out fourteen "cf. compounds X and Y" comparisons —
+  which **v9.3.1's 56 pairs reproduce almost item for item and v9.3 did not capture**. Both arms
+  produced ~57 pairs in this paper and agree on none.
+- *doc_12727* (parent 2, fan 47, 45 exclusive) — MIXED, 10/45. Parent 2 is genuinely the stated
+  starting point and Table 1 is a substitution table on its backbone, so 10 single-acyl
+  substitutions are real misses by v9.3.1; the other 35 are 2–6 substitutions at once. v9.3 emits
+  85 rows for 57 unique pairs here, the same fan applied twice across two episodes.
+
+Outcome *values* survive scrutiny throughout — a dozen spot-checks against printed tables found no
+fabrication. The defect is the **pairing and the change description**: for 70 of 74 pairs in
+doc_13752 the `change_quote` is two synthesis-section compound names concatenated, and in doc_12727
+it is a table cross-reference ("substitution for 2: as above"), with an HPLC retention time spliced
+in for 47/48/49 — the only field that distinguishes those three compounds is the one the quote drops.
+
+**Verdict: the 682-pair gap is v9.3 over-extracting, not v9.3.1 under-extracting.** A conservative
+union of disqualifiers (synthetic_relationship OR zero-outcome OR unsupported link OR off-packet
+parent) covers 313 of 682 (45.9%) against 26.0% on the shared pairs; the read fans put the real
+defensible residue near 10%. The recoverable part is identifiable and narrow: **single-site edits
+off a reference compound the authors explicitly anchor their table on.**
+
+### Result 3 — `hypothesis_role`'s absence is NOT extractor error, and a mechanical back-fill would be guessing
+
+**The contract question first.** v9.3's `CONTRACT.md` *does* define the field (rule 9b line 360 and
+Appendix A line 690, same five values as v9.3.1), but the same paragraph says "**The fields stay
+optional**; a value outside the list is an error", and `v9_3/check_my_submission.py` carries the
+comment "*Everything here is optional: a missing axis is a finding, a misspelt one is a defect*" —
+it validates the value and never the presence. The field is absent from the "Required, every pair"
+list. **98 of 119 blank is a finding the contract anticipated and chose not to enforce, not
+extractor error.** v9.3.1 reaches 91/91 (88 with a quote) because rule 9b was fixed to *name*
+`hypothesis_role_quote` — until then the rule demanded a quote with nowhere to put it, had a 0-of-24
+satisfaction rate, and two extractors invented the field name.
+
+**Recoverability, all 98 adjudicated from the record alone** (hypothesis text, its quote, objective,
+strategy, intent_class, decision_type — two readers, 49 each):
+
+| role | n | confident | ambiguous |
+|---|---|---|---|
+| design_motivation | 50 | 37 | 13 |
+| post_hoc_explanation | 28 | 22 | 6 |
+| prior_knowledge_applied | 17 | 9 | 8 |
+| background_only | 2 | 0 | 2 |
+| unclear | 1 | 0 | 1 |
+| **total** | **98** | **68 (69.4%)** | **30 (30.6%)** |
+
+Of the 30 ambiguous, **22 would be settled by opening the paper** (they turn on where the passage
+sits — Introduction vs design narrative vs Discussion — or on the provenance of a phrase like "this
+result") and **8 are definitionally indeterminate**: sentences that are simultaneously prior
+knowledge and this episode's design rationale ("Based on this previous work, we surmised…", "the
+rationale originated from our previous SAR study…"), which the contract's own note that prior
+knowledge "is still a legitimate design motivation" permits without giving a tie-break.
+
+**All 98 records carry a non-empty `hypothesis_quote`** — the evidence the role depends on is
+present. That is what makes re-adjudication possible and a bulk default unnecessary.
+
+**Would a mechanical back-fill be sound? For one value, yes; for the rest, no.** Against the 112
+labelled episodes available as ground truth (v9.3.1's 91 + v9.3's own 21): a majority-class rule
+scores 44.6%. `intent_class` scores 81.2% and its power is entirely one-sided —
+`author_interpretation` → `post_hoc_explanation` in **41 of 41** cases, `author_stated_intent` →
+post_hoc in 1 of 71. Both readers found the same regularity independently. But within
+`author_stated_intent` the field splits 50 design_motivation / 20 prior_knowledge_applied and no
+column predicts it; `decision_type` scores 65.2% and `basis` 47.3%, below the quote-level reading.
+Applied to the 98, that rule assigns 24 confidently and leaves **74 needing the quote read**.
+
+**Recommendation (the lead's call):** a one-pass re-adjudication of the 98 stored quotes — no
+re-extraction, no paper access — settles ~68; ~22 need a paper lookup; ~8 need a contract tie-break
+rule. Writing the modal label into the remaining 30 would reach schema completeness with a third of
+the field carrying no information, which must not be reported as recovered.
+
+**Also noted: two of the five vocabulary values are dead.** Across all 112 labelled episodes in both
+arms, `background_only` and `unclear` are used **0 times**, while the readers wanted
+`background_only` for 2 of the 98 (review-paper framing with `n_pairs: 0`). The axis is operating as
+a three-value vocabulary.
+
+### Limitations
+
+- The 30-pair sample is drawn from the **zero-outcome** rows only. It cannot speak to the 521
+  outcome-bearing exclusive pairs; those rest on the three read fans (~172 pairs, 3 papers) plus
+  arm-wide structure. The ~10%-defensible figure is a three-paper read, not a sampled rate.
+- The 87% / 9-of-9 filter precision is measured on 30 labelled rows. It is a usable triage signal,
+  not a validated classifier.
+- `intent_class → hypothesis_role` is measured on records where the **same extractor set both fields
+  in the same session**. The 41/41 separation may be extractor self-consistency rather than a
+  property of the papers; it should not be treated as a validated imputation rule.
+- Packet loss is a live confound and is under-reported. doc_127523's Figure 2 carries five compounds'
+  EC50s while `page_evidence` reports `n_figure_pages_that_could_hide_values: 0` — a false negative
+  in exactly the case its own note warns about; doc_129036 reports `n_lost: 0` with 7 such pages.
+  Readers recovered 5 of the 30 from page renders. The extractors evidently had that path; whether
+  it is guaranteed is not established here, and without it those rows would silently mis-bin as
+  "paper has no data".
+- Reader-assigned classes for the 30 and roles for the 98 are single-adjudicator judgements; no
+  second rater, so no agreement rate.
+- One record defect found incidentally and not pursued: doc_129036__ep3's pair 164→165 attaches a
+  change_quote describing an edit that does not hold between those two compounds (165 is an
+  unrelated hydrazide; the authors' sentence is likely a typo for 175).
+
+**Artifacts.** `experiments/covalentformer/v9_3_1/analyse_zero_outcome_pairs.py` (new; reproduces
+every headline count and the seeded 30-sample), `experiments/covalentformer/v9_3_1/
+compare_arm_pair_quality.py` (new; field profile, fan-out, outcome density),
+`experiments/covalentformer/v9_3_1/dump_packet_text.py` (new; read-only packet→text helper).
+No extraction output was modified.
+
+---
+
+## 2026-12-21 — Downstream production pipeline built and dry-run on the confirmation cohort
+
+**Motivation.** Production extraction (3,000 papers, external) is dispatched. The downstream side
+had to be ready before the first batch returns, and two defects found by the audit panels had no
+mechanical detector.
+
+**Artifacts.** `v9_3_1/ingest.py`, `batch_monitor.py`, `export_tables.py`, `unit_consistency.py`,
+`REASONING_CLASSIFICATION_PROPOSAL.md`. Dry-run: the 90-paper confirmation cohort, end to end.
+
+### Corrections to previously reported numbers
+
+**1. The constructed-quote separator was NOT lossless.** Reported earlier as perfectly separable on
+`pair_evidence == 'table_row'`, based on PANEL1's 135 audited records. Measured across all 2,959
+rows it holds for only **89.2%**: 290 genuine prose quotes cite a table, and 30 `table_row` rows
+hold a bare cell value (`5a D-Phe`) that is neither quote nor description. Replaced with a direct
+verbatim test against paper text + tables: **1,853 verbatim (62.6%), 1,104 constructed (37.3%)**,
+2 short cell values. The earlier 1,091/36.9% figure was close by coincidence, not by method.
+*Lesson: a rule validated on an over-sampled audit subset is not validated on the corpus.*
+
+**2. Eligible quantitative outcomes: 5,173 and 6,150 answer different questions.** The earlier
+figure ANDed in a pair-level gate without saying so. Now two explicit columns:
+`outcome_eligible_quantitative` (the measurement is sound) = **6,150**;
+`outcome_usable_quantitative` (and the pair is usable) = **5,080**. The 93-row difference from the
+old 5,173 is the new unit-contradiction block. A pair-level gate alone discards **314 clean
+measurements** sitting on 147 pairs that mix clean and suspect outcomes.
+
+### New: outcome-note vs unit self-contradiction detector
+
+doc_117214 shipped a 1000-fold unit error (`mM` where Tables 1-3 print `IC50 (uM)`) **with its own
+`outcome_note` saying the printed unit was uM**. Nothing compared a record's prose to its own
+fields. `unit_consistency.py` does, needs no PDF or render, and finds **77 rows over 9 papers**
+with **2/2 recall on the known-wrong papers** (doc_117214, doc_126113).
+
+Three iterations, each a negative result worth keeping:
+- v1 **missed doc_117214, the case it was built for**: the note names *both* units and the rule
+  accepted any overlap. Fixed by extracting the unit adjacent to the assertion phrase.
+- v1 produced ~40 false positives treating a bare `u` (micro sign with the `M` lost to a damaged
+  text layer) as a different unit from `uM`.
+- v2 flagged doc_122885's 23 rows, where the field is `%` inhibition and the note names `1 mM` as
+  the *test concentration*: different quantities, both correct.
+
+Residual: 1 known false positive (doc_49806). Treat the 77 as triage, not 9 confirmed errors. The
+check reports a record disagreeing **with itself** — strictly weaker than "the unit is wrong", and
+far more reliable, since `mM` and `uM` are both valid and no vocabulary separates them.
+
+### Pipeline (dry-run results, 90-paper cohort)
+
+2,959 pairs / 90 papers / 489 episodes / 1,031 reasoning rows / 7,468 outcome rows.
+Dedup by structure found **59 in-batch duplicates**. 0 parse failures. Views: structural 2,770,
+quantitative 2,067, design-reasoning 767. Join integrity: 0 dangling keys, 0 duplicate primary
+keys, 0 pairs without an outcome row. Roles: 210 extractor-provided, 821 inferred (flagged).
+
+Five linked tables (papers / episodes / pairs / reasoning / outcomes) replace the flat export.
+This is not tidiness: the flat form put `mM || %` in one `units` cell, which is **how the 1000-fold
+error reached a consumer**. Original submissions are copied verbatim and are the record of record.
+
+`batch_monitor.py` compares each batch to the confirmation baseline on six metrics and **reports
+without interrupting**; stop conditions are reported, never enforced, because an automated halt on
+metrics this noisy would fire on normal variation. On the dry run it surfaced **33 fields empty in
+every row**, including `outcome_reported_sd_*` — this extractor population wrote `sem_*` instead,
+confirming the schema-drift finding.
+
+### Open: reasoning classification at scale
+
+Projected **34,367 reasoning rows over 98,633 pairs** at 3,000 papers (11.5 reasoning rows/paper).
+The audit panels covered 270 records = **0.8%** of that. `series_context_only` (144) +
+`no_reasoning_recorded` (42) were **77% of all Tier-1 losses**, so this is the largest unresolved
+quality question.
+
+Proposal written, **NOT launched**: 650-row gold set read twice -> candidate bake-off against two
+nulls (majority class, and the content-free length oracle that already beat a real arm on this
+corpus) -> apply with abstention. ~1,600 classification readings. **Per-reading time is not
+measured and is deliberately not estimated.** Recommendation: run stage 1 only, then stop — if two
+readers cannot agree on `series_level` vs `pair_specific`, no classifier can, and the plan dies
+cheaply.
+
+## 2026-12-24 — Evaluation suite v2: seven independent-reviewer regressions closed
+
+**Motivation.** An external reviewer wrote seven regression tests against
+`src/covalentformer_eval/` (delivered as `test_covalentformer_v2_cli.py`, copied verbatim to
+`tests/covalentformer_eval/test_v2_cli_independent.py`). All seven FAILED. Each encodes a
+scientific requirement, not a coding preference; the tests are the instrument, the requirement is
+the finding.
+
+**Method.** Fix the requirement, not the symptom. Reviewer assertions untouched. Full suite run
+before and after; 61 additional regression tests added that pin the *mechanism* rather than the
+reviewer's numbers.
+
+**Measured result.** Suite 578 passed / 7 reviewer tests failing -> **707 passed, 0 failed**
+(639 pre-existing, including 61 in two `test_lm_*` files added to the tree the same day by other
+work; 7 reviewer; 61 new). The suite no longer needs `PYTHONPATH=src` or a particular working
+directory.
+
+**The seven defects, as corrected.**
+
+1. *The scoring population was the prediction file, not the schedule.* A method that emitted
+   nothing for a query vanished from its own denominator: 1 of 1 instead of 2 of 2, so 50% printed
+   as 100%. The population is now built from the scheduled query x method x condition x seed
+   cells (`cli._build_schedule`), with the legacy `scheduled` totals TRANSLATED explicitly. A
+   scheduled cell that returned nothing is scored as a real zero and stays in every denominator;
+   a task a method cannot express is declared `unsupported` with a reason and held out. The two
+   absences are now distinct statuses in T0 and distinct columns (`n_missing`, `n_unsupported`)
+   in T2. A method that answers a cell it declared unsupported is an error.
+2. *Intervention arms were pooled into primary results.* T1/T2 aggregated by method alone and took
+   mode/split from whichever row came first, so a `condition_id="swap"` arm's zeros entered the
+   headline figure. Aggregation is now by method x checkpoint x mode x split x condition x seed,
+   with `result_class` marking every intervention row. Seeds are pooled only on explicit request
+   (`seed_aggregation: "pooled"`).
+3. *Reference isolation was optional, so accidental merging was silent.* The CLI now isolates by
+   publication BY DEFAULT and `build_reference_sets(..., merge_papers=False)` RAISES
+   `ReferenceMergeError` on a cross-paper group instead of producing a wider denominator;
+   `ReferenceSets.assert_isolated()` is the gate every scoring consumer runs. Deliberate
+   paper-level aggregation remains available via `merge_papers=True` / `merge_reference_papers`.
+   A query whose `paper_id` does not match its pair rows is now an error, not an empty reference
+   set rendering as "unavailable".
+4. *Mixed-checkpoint streams were accepted.* `attempt_uid` includes the checkpoint, so the
+   duplicate-attempt assertion passes precisely BECAUSE a stream is mixed. Added
+   `assert_single_checkpoint`, raising `MixedCheckpointError(PredictionContractError, ValueError)`.
+   The checkpoint now travels onto every result row.
+5. *T1 was a second, unreconciled measurement.* Uniqueness and novelty printed `--` while T0 held
+   real per-query values, and the parent-distance column was hardcoded `None`. T1 is now the mean
+   of the T0 rows in its group, parent-distance statistics are computed per query by
+   `parent_distance_summary` and propagated, and training novelty is wired through
+   `manifest["training_keys"]`.
+6. *The manifest could supply T3-T5 results.* `case_scores`, `programmes` and `mol1` now carry
+   EVIDENCE (candidate lists, dated programme cards, split declarations) and every reported figure
+   is recomputed by `redirection_score` / `score_step` / `run_cascade`. A manifest that supplies a
+   derived field is REFUSED (`ManifestEvidenceError`) rather than ignored — see the decision note
+   below.
+7. *Only four of the five tables ever ran.* The dry run now exercises T0-T5 end to end: T4 from a
+   mock programme card with dated successors (prospective and retrospective arms scored against
+   separate reference sets), T5 from Mol1 candidates through the real C1-C4 cascade with C3/C4
+   UNSCORED for want of poses.
+
+**Decision: refuse, not ignore (requirement 6).** Both options stop the manifest overriding the
+evidence. Ignoring leaves the wrong number sitting in the manifest where the next reader takes it
+for the result that was reported, and leaves no trace that the pipeline was handed something it
+refused. The error names the offending field, so the manifest gets fixed instead of quietly
+disagreeing with the report built from it.
+
+**Incidental defect found and fixed.** `io/predictions.reconcile` had a botched edit that folded
+the `out_of_range` entry inside a `dict.get()` default: `n_queries_touched` was the length of a
+one-item fallback dict, and the out-of-range attempt count — the entire point of the in-range
+split, which exists so `attempt_index=99` cannot cancel a genuinely missing slot — never reached
+the report at all.
+
+**Dry-run output change (declared, not quietly regenerated).** `dry_run/` reproduces
+byte-identically across repeated runs. Against the frozen v2 artifact: two tables added (T4, T5);
+columns added (T0 `checkpoint`/`seed`/`uniqueness`; T1 and T2 `checkpoint`/`condition`/`seed`/
+`result_class`, plus T1 `n_queries` and T2 `n_missing`/`n_unsupported`); and previously-`--`
+cells now carry computed values (T1 uniqueness 0.0 / 0.700 / 1.000; median parent distance 0.587
+and 0.506). **No previously-reported number changed value** — every hit, recall, validity,
+yield, diversity and MaxTan cell is identical, and the T3 row recomputed from evidence matches the
+old manifest-supplied row exactly, which is the evidence that the old manifest was not wrong, only
+underived.
+
+**Limitation, stated plainly.** `build_reference_sets()` called with NO merge policy still pools
+and records rather than raising, because `test_reference_isolation.py::
+test_without_paper_key_the_collision_is_explicit_not_silent` pins that legacy behaviour. Isolation
+is the default for every consumer and an accidental merge cannot be SCORED, but the bare library
+default remains permissive. Flipping it means deleting that test — a call for the owner, not for
+this correction.
+
+**Artifacts.** `src/covalentformer_eval/{cli.py,io/predictions.py,references/build.py,
+report/tables.py}`; `experiments/covalentformer/v9_3_1/eval_dry_run.py`; `dry_run/`;
+`tests/covalentformer_eval/{conftest.py,test_v2_cli_independent.py,test_v2_corrections.py}`.
+
+---
+
+## 2026-12-24 — The FGFR4 held-out exclusion was a one-document filter; the programme spans 4 papers
+
+**Motivation.** The rule-baseline transform vocabulary must not be mined from the held-out FGFR4
+pilot. `build_dev_vocabulary.py` enforced that by dropping `paper_id == 'doc_124539'`. A document id
+excludes a DOCUMENT; what must be held out is a PROGRAMME.
+
+**Hypothesis.** A programme leaks past a document filter through three doors: other papers on the
+same target, shared compounds in the pair graph, and scaffold-identical re-drawn analogues.
+
+**Method.** `src/covalentformer_eval/baselines/exclusions.py` — a reusable exclusion computing the
+programme's connected component over the pair graph (molecules as nodes, pairs as edges), seeded
+from the held-out document, from papers whose outcome `endpoint` text names the target, and from
+named compound ids; with one non-transitive Murcko-scaffold expansion step. 15 tests in
+`tests/test_baseline_exclusions.py` against synthetic tables carrying a planted sister paper, a
+planted shared compound and a planted re-drawn analogue.
+
+**Results (authoritative v9.3 tables, 91,073 pairs).**
+
+| | document filter | connected-component exclusion |
+|---|---|---|
+| papers | 1 | **4** |
+| pairs | 29 | **108** |
+| molecules | — | 99 |
+
+The three additional papers are `doc_124682` (16 pairs), `doc_127217` (45) and `doc_128958` (18),
+each naming FGFR4 in its own outcome endpoint text (32, 26 and 25 outcome rows respectively).
+**The single-document filter left 79 FGFR4 pairs across 3 sister papers available for mining.**
+
+**Interpretation — any vocabulary built with the document filter alone is compromised** and must be
+rebuilt. The vocabularies built today use the component exclusion
+(`after_component_exclusion` = 79,396 of 79,502 `use_structural` pairs; 106 of the 108, as 2 are not
+`use_structural`).
+
+**Negative results, both verified rather than assumed.**
+
+- **The pair graph contributes nothing here.** Closure settled in 1 round: no FGFR4 molecule appears
+  in any other paper's pair.
+- **Scaffold expansion contributes nothing here.** Checked exhaustively against all 73,401
+  non-cohort distinct molecules: **zero** share a Murcko scaffold with any of the 99 cohort
+  molecules (99/99 cohort molecules do have a scaffold; 56 distinct). An earlier spot-check
+  suggesting 46 shared scaffolds was an artifact of sampling from the whole table, cohort rows
+  included — corrected here. The machinery is load-bearing in principle
+  (`test_a_redrawn_analogue_sharing_the_scaffold_is_caught`, with a disabling control) and finds
+  nothing on this corpus.
+
+So the entire gain is the target-name paper expansion, 1 → 4 papers.
+
+**Limitation.** `CHEMBL5189310` (compound 7) **is not resolvable from the corpus** — no pair records
+that id — so it contributes no seed molecule and the exclusion rests on the paper-level seeds. This
+is recorded in the exclusion's own `reasons` output rather than passing silently as "nothing to
+exclude".
+
+**Judgement deliberately not made for the caller.** A paper that merely contributes one excluded
+pair is reported as `papers_touched` but not excluded, and scaffold expansion is not transitive by
+default. Either made automatic would propagate programme membership through a single shared
+analogue or a common hinge binder; both variants are implemented and measured.
+
+**Required follow-up, recorded not implemented.** Once the train/validation/test split freezes, the
+vocabulary must be rebuilt from TRAINING DATA ONLY; this exclusion then becomes a redundant safety
+net rather than the mechanism. Until then every buildable vocabulary carries
+`provenance.is_frozen == False` and no scored rule-baseline number may be published
+(`exclusions.REBUILD_ON_SPLIT_FREEZE`).
+
+**Artifacts.** `src/covalentformer_eval/baselines/exclusions.py`;
+`tests/test_baseline_exclusions.py`; `experiments/covalentformer/v9_3_1/build_reduced_vocabulary.py`;
+`data/baselines/vocab_dev_reduced.report.json`.
+
+### 2026-12-24 (same day, addendum) — Full development vocabulary built; the reduced measurement was a sound lower bound
+
+**Method.** `build_reduced_vocabulary.py --n-pairs 0 --n-jobs 13` over all 79,396 eligible pairs
+(91,073 total → 79,502 `use_structural` → 79,396 after the FGFR4 connected-component exclusion).
+
+**Result.** 9,268 transforms from 2,744 papers, fingerprint `1cdbfe4bed5aca67`, **54.3 min wall on
+13 CPU workers** (0.041 s/pair wall, 0.53 s CPU/pair) — matching the corrected estimate exactly.
+Mining rejections over 79,396 pairs: 32,859 not-one-region (41.4%), 17,426 addition-at-matched-atom
+(21.9%), 8,345 fragment-too-large (10.5%), 3,600 MCS timeout (4.5%), 1,552 identity (2.0%); 15,614
+pairs (19.7%) yielded a transform.
+
+**Rule-baseline yield re-measured on the same 48 parents:**
+
+| | reduced (1,011) | full (9,268) |
+|---|---|---|
+| ok `random_edit` / `frequent_edit` | 0.852 / 0.873 | **0.872 / 0.878** |
+| `inconsistent_no_match` | 123 | 132 |
+| parents with 0 applicable | 4 / 48 | **2 / 48** |
+| median applicable / site combos | 33 / 72 | 177 / 388 |
+
+**Interpretation.** The reduced vocabulary behaved as the claimed lower bound: 9× the transforms
+raises the ok rate and **halves the genuine-coverage term**, with the
+implementation-fault verdict unchanged. See
+`src/covalentformer_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md` for the four-defect ladder.
+
+**Two labelling corrections, recorded rather than silently fixed.**
+
+1. `vocab_dev_full.json`'s provenance partition reads `REDUCED_dev_allpairs_seed20261224_...` — the
+   builder hard-coded the `REDUCED_` prefix. **It is a COMPLETE build**; `allpairs` is the
+   authoritative part. The script now emits `FULL_` when `--n-pairs 0`. The existing artifact was
+   NOT rebuilt to relabel it: recomputing a provenance fingerprint to correct a cosmetic label
+   weakens the thing the fingerprint exists to prove.
+2. `run_rule_baseline_yield.py`'s docstring asserted that parents are "never from the pilot
+   programme or any reserved component" while applying **no filter at all**. Checked: **0 of the 48
+   selected parents are in the FGFR4 component**, so every measurement reported today is
+   unaffected — but the property held because the component is 99 molecules out of 73,500, which is
+   a sampling accident, not a guarantee. The exclusion is now enforced in `pick_parents`.
+
+**Still provisional.** `is_frozen` is False for both vocabularies; no rule-baseline number may be
+published until the rebuild from the frozen training partition.
+
+**Artifacts.** `data/baselines/vocab_dev_full.json` (+ `.report.json`),
+`data/baselines/RULE_YIELD_full.json`.
+
+---
+
+## 2026-12-24 — Evaluation suite v4: eight independent-reviewer findings closed; figure-borne SAR is recoverable downstream without touching the frozen contract
+
+**Motivation.** A second independent reviewer ran evaluation v3 against the full production
+dataset. All 719 existing tests, all 16 previous acceptance tests and the byte-for-byte dry run
+reproduced; eight NEW independent tests failed. Instruction: address them without weakening their
+scientific requirements. One item from the same turn bears directly on extraction and is recorded
+here for that reason.
+
+**Method.** Each finding was written as a RED test first and confirmed to fail for the reviewer's
+stated reason before any source changed (`tests/covalentformer_eval/test_v4_review.py`, 29 tests).
+
+**Results, in the two that matter for the dataset record:**
+
+1. **T4 conflated future publication with experimental improvement.** v3 scored two arms --
+   published-before and published-after the step cutoff -- and rendered the published-after arm
+   under the column heading `improved`. That asserts an experimental result from a date. A
+   medicinal-chemistry programme publishes the compounds that failed as readily as the ones that
+   worked, so recovering a later compound is not evidence of anticipating an advance. T4 now
+   reports five counts independently: `known` and `future` (chronology), `improved` and
+   `unsuccessful` (comparable experimental evidence -- same endpoint, same assay context, same
+   units, both values present -- against a criterion carrying its `prespecified_on` date), and
+   `unknown`. Unknown stays unknown and is never redistributed into either outcome arm. A
+   reference asserting its own `successful`/`improvement` is now refused: it made the criterion
+   decorative. See `src/covalentformer_eval/programs/historical.py::classify_outcome`.
+
+2. **Figure-borne data recorded as prose is now recoverable DOWNSTREAM, with the contract
+   untouched.** `PAIR_SOURCE = {'prose','table'}` has no `figure` value, so extractors reading a
+   potency off a plot recorded `pair_source='prose'` and named the figure in the free-text
+   reference. Measured on the authoritative v9.3 reference (`pairs.parquet`, 91,073 pairs):
+
+   | population | count |
+   |---|---|
+   | evidence reference names a figure and NO table, `pair_source='prose'` | **178** |
+   | same, but `pair_source='table'` (mislabelled the other way) | 48 |
+   | cites a figure ALONGSIDE a table, recorded as prose | **323** |
+   | most affected papers | `doc_122509` 36, `doc_72217` 31, `doc_114062` 20 |
+
+   `doc_122509` and `doc_72217` are entire SAR series read off figures. The reference text lives
+   in `table_ref` on 90,807 of the pairs that have one and in `figure_scope` on only 193, with
+   `figure_scope` null on 90,880 rows -- so a derivation reading `figure_scope` alone would have
+   found almost nothing. The shape was established from the contract and the authoritative tables
+   before deviation from it was measured.
+
+   `src/covalentformer_eval/adapters/evidence_origin.py` derives
+   `evidence_origin ∈ {prose, table, figure, figure_and_table, unknown}` with
+   `evidence_origin_basis` (the exact citation the call rests on) and
+   `evidence_origin_differs_from_pair_source`. **THE FROZEN EXTRACTION CONTRACT IS NOT CHANGED**:
+   no `figure` value is added to `PAIR_SOURCE`, no submission is mutated, nothing is written back,
+   and `annotate_evidence_origin` raises if `pair_source` ever differs from its input. `Scheme`
+   and `Chart` are deliberately not treated as tables -- a scheme is a synthetic route and a chart
+   a structure panel, and calling either a table would assert a tabulated measurement that may not
+   exist.
+
+**Limitations.** The derivation is a reading of the submitted reference TEXT, not a
+re-extraction. It establishes that a pair's evidence reference names a figure; it does not
+establish that the value is right, that the figure was read correctly, or that an extractor who
+recorded no reference had no figure. The 48 figure-only rows labelled `pair_source='table'` are
+mislabelled in the opposite direction and are surfaced by the same flag, not corrected.
+
+**Also closed in the same pass, in the evaluation layer only** (no dataset consequence): reference
+isolation extended to episode and applicable target context with accidental merges raised rather
+than pooled; intervention budgets validated (a 200-percentage-point redirection score was
+arithmetically possible); pocket effects and the falsification verdict computed from matched arm
+predictions instead of read from the manifest; attempt reconciliation per scheduled
+query/method/condition/seed cell, so a surplus in one cell no longer cancels a deficit in another;
+T4 metric labels state the K they were computed at; and the Mol1 CLI path now passes `mol3d`,
+`sg_pos` and `bond_declared` into the cascade -- C3/C4 were PERMANENTLY unscored through that path,
+so the `--` was a plumbing artifact that no real pose evidence could have changed.
+
+**Artifacts.** `/Users/shaharharel/Downloads/CovalentFormer_evaluation_review_v4.zip`
+(sha256 `66a1dc4b083f4ff74752008ecbb162e221e4a3d0e7f462f54f37e617c7e78616`), verified from a clean
+extraction: 742 passed / 10 skipped inside the package, the independent reviewer's seven
+untouched and passing, dry run byte-identical across two runs and against the committed baseline.
+v2 and v3 ZIPs unmodified.
+
+**Standing constraint unchanged.** The C3/C4 geometry thresholds remain provisional and
+specificity still requires negative/decoy controls; positive reference structures establish
+sensitivity only. Wiring poses through made the columns measurable, not validated. And no external
+extraction is authorized until the 100-paper internal pilot is completed, reviewed and approved.
+
+## 2026-12-24 — W3 CF-v93-Shared300: the controlled GPT-vs-Claude comparison, and the within-engine ceiling that decides what can be merged
+
+**Motivation.** The consolidation campaign (`data/v93_d5k/CAMPAIGN_MANDATE.json`) needs a
+decision on how to combine the external GPT cohort (CF-v93-GPT-3K, 91,073 pairs / 2,991 papers)
+with this campaign's Claude cohort (CF-v93-Claude-2K). The 300 publications both engines read are
+the only place that decision can rest on a controlled experiment.
+
+**Method.** Read-only over both cohorts; no submission or label modified. Every derived predicate
+computed by one code path for both engines
+(`experiments/covalentformer/v9_3_1/shared300/`). Definitions are PROVISIONAL-W1 and tagged as
+such — W1's unified rules had not landed — but are symmetric, which is the property that matters.
+Strata separated throughout: the draw oversampled 75 GPT double-read papers (π=0.394737) against
+225 from the remaining pool (π=0.082721), a 4.77× enrichment, never pooled unweighted;
+Horvitz-Thompson estimates reported beside every publication-level number.
+
+**Input identity — the gate, and it passes.** All 300/300 shared papers have byte-identical
+packets across 11 hashed fields (`paper_text` raw and NFKC, `tables`, `tables_original`,
+`tables_rebuilt_only`, `page_evidence`, `table_selection`, `repair`, `compound_labels`,
+`compound_labels_mined`, `compound_labels_mined_detail`, `ambiguous_labels`) plus `doi`,
+`source_pdf` and the three counters. `page_evidence` summaries identical on all 300. The two
+answer keys (GPT 3,000 docs, Claude 2,296) overlap on exactly the shared 300 and agree on all
+**10,625** label→SMILES mappings with **0** disagreements and **0** one-sided labels, so the
+structural ground truth is identical too; replaying the key for the GPT arm reproduces its own
+ingested structures 8,494/8,494. **A yield difference on these papers is not an input difference.**
+
+**Result 1 — the trade is directional.** Paired bootstrap, 10,000 resamples of whole PAPERS
+(pairs within a publication are not independent). GPT yields more pairs per publication
+(29.36 vs 27.34, diff −2.01, CI [−3.75, −0.24]); the advantage does not survive into structurally
+eligible (CI [−3.44, +0.09]) or quantitative pairs (CI [−3.11, +0.41]). Claude yields more of
+every reasoning component: unique hypotheses +0.91 [+0.74, +1.08], pair–hypothesis associations
++3.51 [+2.06, +4.93], unique strategies +1.22 [+1.02, +1.44], mechanism-bearing pairs
++1.92 [+1.51, +2.35], quantitative+objective+hypothesis+strategy +3.62 [+2.44, +4.83]. All 12
+metrics carry the same sign of difference in BOTH strata; HT weighting shifts no conclusion.
+
+**Result 2 — the GPT duplicate readings ARE reachable, and that gives a ceiling.** The mandate
+recorded this as open. `V93Reference.primary_only()` filters by `reading_uid`, but the parquet
+tables underneath are unfiltered: `pairs.parquet` holds 87,133 primary AND 3,940 duplicate-reading
+rows over 149 duplicate readings. Reading the tables directly exposes both readings as competing
+assignments. Further, all 75/75 papers of the oversampled stratum carry both GPT readings, so
+GPT–GPT and GPT–Claude are measurable ON THE SAME PUBLICATIONS. Recomputed GPT–GPT pair Jaccard
+0.705 against `duplicates.parquet`'s shipped label-keyed 0.682 — the recomputation is sound.
+
+**THE DECISIVE FRAME.** The within-engine Jaccard is a reproducibility ceiling; cross-engine
+agreement is read against it, not against 1.0.
+
+| component | GPT–GPT | GPT–Claude | Claude–Claude | cross/within |
+|---|---|---|---|---|
+| objective | 0.825 | 0.835 | 0.798 | 1.01 |
+| hypothesis | 0.513 | 0.517 | 0.677 | 1.01 |
+| quantitative | 0.978 | 0.961 | 0.951 | 0.98 |
+| pocket_residue | 0.580 | 0.502 | 0.486 | 0.87 |
+| pocket_interaction | 0.568 | 0.408 | 0.554 | 0.72 |
+| strategy | 0.196 | 0.111 | 0.515 | 0.57 |
+| pocket_spatial | 0.810 | 0.386 | 0.667 | 0.48 |
+| author_stated | 0.583 | 0.064 | 0.387 | **0.11** |
+| mechanism | 0.600 | 0.012 | 0.151 | **0.02** |
+
+Objective, hypothesis and quantitative content are as reproducible ACROSS engines as WITHIN one:
+for those the engines are interchangeable readers and the cohorts merge coherently.
+`author_stated` and `mechanism` collapse against their own ceilings — **engine-defined, not
+paper-defined**, now demonstrated against a within-engine bound rather than inferred from a rate
+gap. This is independent support for the standing quarantine. `strategy` is a separate finding:
+GPT's SELF-agreement is 0.196, so the field is noise within GPT (Claude 0.515), and its low
+cross-engine number is mostly GPT's unreliability.
+
+**Result 3 — measurements agree; endpoint VOCABULARY does not. This is the merge blocker.**
+On 5,763 canonically matched directed pairs (paper, canonical parent, canonical product), only
+651 can be compared on (endpoint, units) — 4,838 (84.0%) mismatch on the LABEL. Where comparable,
+agreement is 99.4% with **one** genuine value disagreement. Ignoring the endpoint label, **98.8%
+of shared pairs carry an identical (value_before, value_after) tuple**. The engines transcribe the
+same numbers and name the endpoint differently. Endpoint text must be normalised centrally over
+both cohorts before any measurement-level join, which currently drops ~84% of its candidates.
+
+**Result 4 — structural matching confirms the label-keyed pair match rather than correcting it.**
+The earlier `author_stated_shared300.json` warned that matching on (before_label, after_label) is
+"a floor on agreement, not a measure of disagreement". Canonical RDKit identity gives 5,763 shared
+pairs against label matching's 5,737 — +0.5%. The caveat was sound; the effect is negligible.
+
+**Result 5 — the mechanism gap, split three ways.** VOLUME: 30/8,807 (0.34%) GPT vs 605/8,203
+(7.38%) Claude on identical packets, consistent with 192/91,073 vs 5,097/65,467 corpus-wide.
+GROUNDING pulls the OTHER way: present in some faithful reading 100% vs 96.0%, but byte-exact
+3.3% vs 46.3%. APPLICABILITY, screened for a stated physical cause and NEGATIVE-CONTROLLED against
+the identical screen on `change_quote` from pairs with no mechanism: GPT 93.3% vs an 11.0% floor
+(+82.3 pp), Claude 58.5% vs 16.9% (+41.6 pp). On the very pairs that carry a mechanism, their own
+`change_quote` screens 0.0% / 18.2%, so it is the mechanism field carrying the content, not the
+prose. **This screen passes its control, unlike the retired `author_stated` verdict-sentence
+screen, which is NOT rebuilt here.** A 19-row hand read calibrates it: ~7/12 Claude-only
+annotations state a genuine physical cause, 2/12 are pure SAR/ADME trends. Net: Claude's 20×
+volume buys ~12.6× more genuinely mechanistic annotation (354 vs 28) at a precision cost
+(93%→59%). It is BOTH recovering real mechanism and reading the field more broadly.
+
+**NEGATIVE RESULT — the render hypothesis for unlocatable quotes FAILS its first direct test.**
+`QUOTE_VERBATIM_NOTE.json` left "correlate ABSENT against packet damage" as the untested benign
+explanation. It was untestable as written: `check_quote_verbatim.packet_damage` reads
+`page_evidence['n_lost']` while the packet stores the counters under `page_evidence['summary']`,
+so it returned `None` for every paper. Read at the right level, absence is INDEPENDENT of
+announced packet damage — GPT 30.2% in damaged vs 29.2% in clean packets; Claude 13.5% vs 15.0%,
+i.e. slightly LOWER where damage was announced. The existing mechanism audit's render split points
+the same way (Claude ABSENT 158 without render directives vs 77 with). The residual (GPT 25.5%,
+Claude 8.4% of quoted spans) remains **unattributed**; it is still NOT a fabrication rate — the
+decoy-packet control gives 0.0% false-present for both cohorts — but the leading benign
+explanation should no longer be repeated as though established. Strongest candidate for W4.
+
+**METHOD FAILURE RECORDED, because it is the same failure as before.** A first-principles quote
+matcher written for this workstream scored **72.2%** of GPT `change_quote`s absent — against a
+validated residual of ~21%. Causes: it searched only `paper_text` and not the shipped `tables`,
+and handled neither ellipses nor line-break hyphenation. That is the exact failure
+`QUOTE_VERBATIM_NOTE.json` already documents ("the first run reported 70.6% absent; the real
+figure is 21%, and every step down was my error"). The naive numbers were discarded,
+`check_quote_verbatim.classify` reused unchanged, and the export was rewritten so the naive
+figures could not reach W6's review package. A second defect, caught by a sanitizer added for the
+purpose: a loop variable `A` shadowed analysis A's result dict and replaced the entire analysis
+with a set of value tuples — it serialised silently and would have shipped as a missing section.
+
+**Recommendation.** Combine, with both cohorts' shared-paper extractions kept as separate linked
+records and fields partitioned by the ceiling test: merge objective / hypothesis / quantitative /
+pairs freely; normalise endpoint vocabulary first; keep `author_stated` and `mechanism` out of
+default supervision and treat the two cohorts' `mechanism` as different fields with the same name
+(engine-tagged, never pooled); retain the original GPT primary reading for shared publications and
+do NOT select the richer extraction per paper — the richer engine is systematically Claude on
+reasoning and GPT on pair count, so a retrospective per-paper choice would be a selection artefact
+aligned with the measured quantity; prefer the Claude `strategy` field on reliability grounds
+(0.515 vs GPT's 0.196 self-agreement), the one field where the evidence supports preferring a
+cohort and it rests on a within-engine measurement, not a volume comparison; do not use GPT quote
+spans as positional supervision (0.46% byte-exact).
+
+**Limitations.** W1's definitions had not landed, so absolute counts are provisional (the paired
+comparisons are robust to a shared rule change). Claude–Claude is on 56 papers DISJOINT from the
+shared 300 (56 of 75 scheduled internal duplicates delivered, all fresh-pool) — a second ceiling,
+not a matched third arm. Mechanism's GPT–GPT ceiling rests on 3 both-cells. 227 of Claude's 605
+mechanism quotes match neither applicability vocabulary and are unclassified, so 58.5% is a FLOOR
+on its precision. `comparison_quote` (2 non-null in 91,073 GPT pairs) cannot support an
+"unsupported comparisons" metric, and neither engine ever records a claim text without a quote,
+so quote PRESENCE does not discriminate — both are reported as not-measurable rather than as
+zeros. 11 GPT and 3 Claude shared papers yielded zero pairs; separating valid zero yield from
+extraction failure is W1's.
+
+**Artifacts.** `data/v93_d5k/SHARED300_CONTROLLED_COMPARISON.md` plus
+`shared300_{packet_identity,metric_table,quote_grounding,analyses_ab,reproducibility,mechanism_applicability,mechanism_sample}.json`,
+`shared300_per_paper_{gpt,claude}.json`, and W6-ready CSVs
+`shared300_{metric_table,analysis_a,analysis_b_cells,reproducibility}.csv`.
+Scripts: `experiments/covalentformer/v9_3_1/shared300/`.
+
+**Standing constraint unchanged.** No external extraction is authorized until the 100-paper
+internal pilot is completed, reviewed and approved.
+
+## 2026-12-24 — A100-B released: two v9.3 cofold pipeline defects found, and the "size wall" refuted
+
+Context: A100-B was released from the v9.3 cofold campaign for baseline work. Reconciliation of
+both machines produced two findings that change how the remaining campaign should be read.
+
+### Finding 1 (defect) — the MSA cache is written but never read
+
+`v93_driver5.sh` caches one MSA per protein sequence under `~/v93_msa/<seqhash>.csv` and strips an
+`msa:` reference whose cached file is missing. **No yaml on either machine contains an `msa:` line
+at all** — measured as `grep -rl "[[:space:]]msa:" --include="*.yaml"` over
+`~/v93_cofold/cofold`: 0 of 2,852 on A and 0 of 2,693 on B. The driver's own per-chunk log line has
+read `0 jobs carry a cached-MSA reference` for every v5 chunk, including the three most recent.
+
+The cache is otherwise sound and usable: `MANIFEST_v5.seqhash` **is** `sha256(sequence)[:16]`,
+verified on `CHEMBL3409999__CHEMBL1163125` (computed `3c818ee2c080f534` = manifest value, with a
+22 MB cache file present). 288 of B's 337 cache files match a manifest seqhash, and **438 of the
+778 remaining jobs (56.3%) had a cached MSA on disk that was not used**. The waste is pure wall-
+clock: these are the long proteins where MSA construction dominates. `MANIFEST_v5.msa_cached` is 1
+for 3,160 rows, i.e. the manifest records a planned state the yaml generator never implemented.
+The defect is upstream in yaml generation, NOT a bad cache copy. 4.4 G of cache (729 files) is now
+backed up locally. Time saved by a fix is UNMEASURED: no v5 chunk has ever run with a cache hit.
+
+### Finding 2 (correction) — the 1,187-residue "wall" is an artifact of queue order
+
+D14 reported 1,188-1,400 aa building at 62.9% and 1,401-2,000 at **0 of 97**, read as a hard size
+limit, and the 97 were slated for quarantine as infeasible. **None of the 18 chunks holding those
+97 jobs has ever been attempted** — zero `(attempt N)` lines in either progress log, and no
+`.tries` file. "0 of 97" measures zero attempts, not 97 failures.
+
+Restricting the build rate to chunks that were actually attempted:
+
+| band | in attempted chunks | built | rate |
+|---|---|---|---|
+| ≤1187 | 3,356 | 3,338 | **99.5%** |
+| 1188-1400 | 203 | 198 | **97.5%** |
+| 1401-2000 | 0 | — | never attempted |
+
+The apparent 62.9%/65.6% at 1,188-1,400 is 98 jobs sitting in never-attempted chunks, not failures.
+Chunks are ordered by increasing protein length, so the long jobs are simply last in line. There is
+**no demonstrated size wall above 1,187 aa**; 97.5% vs 99.5% is not a wall. Above 1,400 aa is
+UNTESTED, not impossible. Supporting evidence: OOM does occur (188 `ran out of memory, skipping
+batch` events across both boltz logs) but all 18 permanent failures are ≤1,104 aa, so observed
+failures are not length-driven. Longest built 1,362 aa; longest queued 1,647 aa — both confirmed.
+
+The 149 oversized jobs were quarantined as directed (reversible, nothing deleted), but the
+quarantine is **not** evidence-based. Recommendation: attempt ~5 jobs in the 1,401-1,650 band
+(~25 min of A100 time) before treating them as lost coverage.
+
+### Also corrected
+- "4 chunks failed on each machine" is **13 individual jobs on A and 5 on B** (18 total), all
+  ≤1,104 aa.
+- The `.done`-on-empty-directory trap cannot fire in driver v5: `[ "$total" -eq 0 ] && continue`
+  precedes the `todo == 0` path, so an emptied or absent chunk dir is skipped, never marked done.
+  Audited all 222 markers across both machines: 0 false positives (the one orphan, A's
+  `chunk_201`, logged `COMPLETE: 26 structures + 0 permanent failures` and has no manifest rows).
+- Two mislabelled complexes quarantined (W2 D12): `CHEMBL16326__CHEMBL3457` (doc_16524, rat KMO
+  O88867 used for HIV-1 integrase) and `CHEMBL240597__CHEMBL5409` (doc_21066, GPBAR1/TGR5 Q8TDU6
+  used for FXR). The corrected `CHEMBL240597__CHEMBL2047` already exists and is correct;
+  `CHEMBL16326__CHEMBL3471` was queued. Only the two PARENTS are named in the surviving record —
+  the product partners of those 4 pairs are not identifiable without the pair table.
+
+### Artifacts
+`data/v93_cofold_out/` (4,795 complexes, 6,285 cif, all parse under gemmi 0.7.4; MSA caches,
+input yamls, manifests and provenance), `MANIFEST_new_approved_20261224.tsv` on A.
+
+---
+
+## 2026-12-25 — W1/W6: CF-v93-Claude-2K ingested through the GPT-3K pipeline; 61,900 vs 58,996 resolved
+
+**Motivation.** The final-dataset consolidation (`data/v93_d5k/CAMPAIGN_MANDATE.json`) required
+the Claude cohort to be ingested through the SAME downstream pipeline as the 3k, with identical
+eligibility, structural resolution, numeric parsing and deduplication, so that Workstream 3's
+controlled comparison measures the engines and not the plumbing.
+
+**Method.** `experiments/covalentformer/v93_d5k/` — `build_claude_answer_key.py`,
+`checker_sweep_claude.py`, `ingest_claude2k.py`, `reconcile_and_yield.py`,
+`build_review_package.py`. The driver is a staging shim only; eligibility is decided by the
+unmodified production modules (ingest.py → build_tables.py → merge_production.py), and the
+Claude submissions were presented to them through symlinks. No original submission was copied,
+rewritten or touched, and nothing was written inside any `answers/` directory.
+
+### Result 1 — the 61,900 vs 58,996 reconciliation (RESOLVED, exactly)
+
+| number | what it is | verdict |
+|---|---|---|
+| **61,900** | `use_quantitative` on the 2,898 primary passing GPT readings | **CORRECT** under the unified definition |
+| 58,996 | 61,900 − 2,904, the rows removed by the retracted `duplicate_status=='first'` filter | superseded; quote only as a retraction |
+| 60,237 | 61,900 − 1,663, identity-level dedup | opt-in evaluation filter, reported separately |
+
+Reproduced from the shipped package alone. 61,900 appears independently in
+`MERGE_MANIFEST.json` ("views") and `PRODUCTION_STATS.json` ("quantitatively_usable"). The
+retracted filter discarded 1,591 genuinely unique pair identities (INCIDENTS.jsonl, 2026-12-23).
+
+### Result 2 — manifest reconciliation: the schedule is 2,375, not 2,372
+
+`ASSIGNMENT_CLAUDE.json` declares its own totals: readings 2,375, distinct_papers 2,300,
+internal_duplicates 75, 475 sessions × 5. Measured: 2,373 packets staged, 2,298 distinct, 75
+staged exactly twice, 0 staged 3+.
+
+    2,375 scheduled − 2 never staged = 2,373 staged − 1 safeguard-excluded = 2,372 deliverable
+    delivered 2,372 / 2,372 deliverable (complete, 2026-12-25)
+
+Never staged: `doc_21573` (claude_259), `doc_131260` (claude_405). Safeguard-excluded:
+`doc_83154` (claude_000). All three are FRESH papers; the shared 300 and the 75 internal
+duplicates are intact. **Correction to MANIFEST_RECONCILIATION.json's first pass**, which
+treated 2,372 as the schedule and therefore read 2,373 staged packets as "one spare": there is
+no spare, and claude_259/claude_405 are genuine shortfalls. 2,372 is correct as a *deliverable*
+denominator but is reached by two independent subtractions that must not be collapsed.
+Stratum: fresh 2,000 → 1,998 staged → 1,997 deliverable; shared 300 → 300 → 300 (independently
+confirmed: exactly 300 Claude papers occur in the GPT-3K answer key); duplicates 75 → 75.
+`SAFEGUARD_BLOCKED.json` records TWO incidents; the second (`doc_109557`) was recovered by a
+resumption worker and passed, so it is **not** an exclusion.
+
+### Result 3 — structural resolution is provably identical across engines
+
+The Claude cohort was staged without an answer key, and the GPT-3K key covers only the 300
+shared papers. Rebuilt from ChEMBL 36 with the same SQL as `v9/build_v9_tasks.py` (doc_id +
+compound_key → canonical_smiles). Verified by rebuilding the 300 shared papers and diffing
+against the GPT key: **300 identical / 0 different**. 2,298 papers, 84,047 labels, 83,903 with a
+structure (99.83%).
+
+### Result 4 — zero-yield is separated from extraction failure, and both yield denominators
+
+| | CF-v93-Claude-2K | CF-v93-GPT-3K |
+|---|---|---|
+| readings | 2,372 (2,359 passed / 13 exhausted) | 3,140 (3,041 / 99) |
+| primary passing readings | 2,285 | 2,898 |
+| papers containing a design episode | 2,273 | 2,889 |
+| zero-yield: no design episode | 12 | 9 |
+| zero-yield: episodes but no pair | 43 | 107 |
+| pairs / ALL eligible publications | **27.912** | **28.847** |
+| pairs / publications WITH an episode | **28.060** | **28.937** |
+| use_structural / quantitative / design_reasoning | 61,623 / 54,268 / 24,777 | 79,502 / 61,900 / 19,307 |
+
+Zero-yield papers were DELIVERED and PASSED and recorded no pair; they stay in the all-eligible
+denominator and contribute 0. Failures (never staged, safeguard-excluded, or delivered with
+checker errors) belong in NEITHER denominator. Anchor verified: `claude_470/doc_21514` is among
+the 12 zero-episode papers. The same analysis code reproduces every authoritative GPT value
+(79,502 / 61,900 / 19,307 / 83,598 / 2,898 / 15,979), which is the evidence that it is correct
+on the Claude cohort.
+
+### Five pipeline defects found by running a second cohort through single-cohort code
+
+All measured before and after; **none can alter the GPT tables**.
+
+1. `ingest.py` had no passthrough for `export_review_package.py`'s existing
+   `--max-papers-without-key` budget, so a cohort containing a paper whose ChEMBL
+   `compound_structures` rows are absent could not be ingested at all. Both cohorts contain
+   exactly 2 (GPT `doc_16085`/`doc_15069`; Claude `doc_12989`/`doc_17814`). Added, default 0.
+2. The `' || '` reversibility assertion walked every string at every depth, though the property
+   it protects applies only to JOINED fields. Calibrated on 120 records. Measured: GPT 0
+   occurrences in any field; Claude 2, both in `paper_note`, an identity-transform scalar that
+   is never split. Narrowed to joined fields; scalars reported.
+3. Constraints text/quote alignment asserted on any count difference, but a shift needs two
+   populated sequences. One row reached it (`doc_21564`), whose episode wrote `constraints` as
+   bare strings rather than `{text, quote}` objects. Shape measured first: Claude 1,150
+   list-of-dict / 1 list-of-string / 21 single-dict; GPT 697 / 0 / 0.
+4. **`hypothesis_role_backfill.py` crashed with `bad role None`** — a latent defect present in
+   the 3k path that never fired. The per-episode cache stored `role_inferred=None` when the
+   first row carried an extractor role, so a later row of the same episode without one produced
+   `eff=None`. GPT: 0 of 658 episodes disagree internally. Claude: 265 of 5,046 disagree, 7
+   mixing set with blank. Fixed to infer when needed; provenance is now per ROW and a row never
+   inherits a sibling's extractor label (258 episodes show it is not constant within an episode).
+5. **Silent, total eligibility loss from a staging-layout mismatch.** `build_tables.py` keys its
+   checker-status join on the submission's immediate parent directory, while the exporter globs
+   `workspaces/*/out/`. Under one root the parent is literally `out`: status loaded for 2,373
+   readings and **0 joined**, every reading became `checker_status='unknown'`, and because
+   `merge_production.py` requires `checker_status=='passed'`, **use_structural / use_quantitative
+   / use_design_reasoning all came out as 0**. Two staging roots now mirror the 3k's own
+   arrangement. This is the most dangerous of the five: it produced a complete, internally
+   consistent, entirely wrong eligibility view with no error.
+
+### A correction to my own method, recorded because it is the repeated error
+
+The first checker sweep used `v9_3_1/check_my_submission.py` and parsed pass/fail from line
+prefixes, reporting **1,748 of 2,372 readings as failing**. Both halves were wrong: all 475
+workspaces ship a byte-identical checker (md5 `62a41d5810900daebff56f1fb8cefc63`) that differs
+from the dev copy by 950 lines, so the dev copy measures a contract the extractors were never
+given; and the verdict is a line the checker prints (`N error(s), M warning(s).`) while its
+finding lines begin `WARN`, not `WARNING`. Re-run with the shipped checker and the contract's
+own verdict line: **2,359 passed / 13 failed / 1 excluded**, reproducing
+`FULL_CHECKER_SWEEP.json` on all 1,673 readings it covered, with one row (`claude_327/doc_105411`,
+16 errors) since fixed by its extractor. Establish the instrument and the output format before
+measuring deviation from them.
+
+### Artifacts
+
+`data/v93_claude2k_ingest/` (staged symlinks, per-batch ingest, `tables_csv/`, `reference/` =
+7 merged tables), `data/v93_claude_cohort/ANSWER_KEY_BUILD.json`, `CHECKER_SWEEP_FULL.json`,
+`timing_and_status.csv`, `data/v93_d5k/W1_RECONCILIATION_AND_YIELD.json`,
+`data/v93_d5k/W6_PACKAGE_v1.json`.
+Review package: `~/Downloads/CovalentFormer_D5K_review_v1.zip`, 89,327,925 bytes, 103 files,
+sha256 `6c078bcf54c11bdd4529c5429af40e505ed995ab1ca5d7b1f5acbd1fb0c7207f`. Verified from a clean
+extraction: every headline statistic recomputes from the shipped parquet, the
+61,900/58,996/60,237 waterfall reproduces from the shipped GPT table alone, 0 of 102 files
+disagree with the manifest on size, and no answer key, PDF, image or weight is present.
+
+### 2026-12-24 (same day, correction) — the >1,400 aa wall is disproven outright; quarantine reversed
+
+The entry above quarantined 149 jobs >1,400 aa "as directed, but not evidence-based". A second,
+stronger test settles it: **the wall does not exist.**
+
+Mapping every target in the global union of complex keys (35,870 keys / 1,841 targets) to a
+sequence length via ChEMBL 36, then counting BUILT complexes by band:
+
+| target length | complexes built |
+|---|---|
+| ≤400 | 11,447 |
+| 401-700 | 15,755 |
+| 701-1000 | 4,707 |
+| 1001-1187 | 2,715 |
+| 1188-1400 | 1,000 |
+| **1401-2000** | **246** |
+
+**246 complexes above 1,400 aa are already built.** Ground-truthed by counting polymer residues in
+the structures themselves rather than trusting ChEMBL lengths:
+
+- `CHEMBL2426479__CHEMBL2424509` — chain A **1,972 residues**, 1,360,751 bytes, parses
+- `CHEMBL4225904__CHEMBL2176777` and `CHEMBL4228040__CHEMBL2176777` — **1,801 residues** each
+- `CHEMBL5183990__CHEMBL5358` — **1,649 residues**
+
+The longest queued job in the campaign is **1,647 aa — shorter than four structures already built.**
+"Longest built 1,362 aa" (D14) was MANIFEST-SCOPED and is wrong as a statement about the pipeline.
+
+So both legs of the wall fail: the 1,401-2,000 band's "0 of 97" came from **zero attempts**, and the
+band is demonstrably buildable elsewhere. All 149 oversized jobs were RESTORED to A's live queue.
+The downside is bounded by the driver itself: `MAXTRY=2` records a permanent failure after two
+attempts, so "repeatedly attempting" cannot occur — the stated reason for quarantining.
+
+Coverage that would have been lost had the quarantine stood: 97 parents, 15 targets, **469
+quantitative examples, 146 objectives, 70 hypotheses**, 15 pocket-reasoning rows, 99 paper
+mentions; plus 242 of 1,581 `pairs_unlocked` (15.3%) from the approved expansion.
+
+**Reconciliation note:** the global union of *complex-shaped* keys is **35,870**, matching W2's
+35,860 within 10. An earlier figure of 46,838 in this work counted every `*_model_0.cif` basename,
+including ~10,968 non-complex names from other campaigns; the 494 dedup used that wider superset,
+so it is a stricter test, not a wrong one.
+
+Still NOT queued, by design: **562 unlaunched non-manifest jobs** (A `chunk_600-605` + B
+`chunk_700-705`, created 2026-12-23 21:30, 0 structures built) in
+`~/v93_cofold/holding_ambiguous_20261224/` on A, plus B's originals in
+`~/v93_cofold/transferred_to_A_20261224/`. These are the "additional ambiguous complexes" the
+standing instruction forbids launching. **They are held, not lost — do not re-queue them as
+recovered work.** Also not queued: 25 approved rows whose ligand SMILES is a mixture/salt.
+
+### 2026-12-24 — backup ops: two silent failure modes on SPOT machines
+
+Both cost nothing to fix and would have cost the campaign everything.
+
+1. **A SPOT preempt changes the external IP, and a hard-coded IP makes the sync copy nothing while
+   still looking alive.** `scripts/ops/sync_v93_cofold.sh` held `34.122.110.203`; A rebooted and
+   came back as `136.80.27.37`. The loop ran every 20 min for **~17 hours** logging
+   `ssh: connect to host … Operation timed out` and `A cif=2982` unchanged every pass — a frozen
+   number reported as a successful pass. Resolve the instance by name at run time
+   (`gcloud compute instances describe … --format='get(networkInterfaces[0].accessConfigs[0].natIP)'`),
+   and treat an unchanged count across passes as an alarm, not as "nothing new".
+2. **`--exclude='msa'` silently dropped every MSA.** 4.4 G / 729 cache files were never backed up
+   at all. Combined with Finding 1 above (the cache is never read), the campaign both failed to
+   use and failed to preserve its alignments.
+
+Acceptance test now passing, with its command:
+`find data/v93_cofold_out -name '*_model_0.cif'` + gemmi 0.7.4 parse of every file →
+**6,285/6,285 files parse, 4,795/4,795 distinct complexes recoverable, 0 failures**, and every
+structure has its confidence JSON. B: 2,369 remote complexes, 2,369 covered locally, 0 missing.
+Compare key sets with `LC_ALL=C sort` on BOTH sides — Linux/macOS collation differ, which produced
+a spurious 16-key discrepancy at equal counts during this work.
+
+### 2026-12-25 addendum — v1 package revised: reading provenance and the six W3 corrections
+
+**Identifier contract gap (for the external run).** `check_my_submission.py` gates on `episodes`
+only; its failure message names `paper` but nothing reads it, so **11 submissions with no
+top-level `paper` passed with 0 errors**. Ingestion was unaffected because `build_tables.py`
+derives paper_id from the filename, never from `sub['paper']` — all 11 ingested, none dropped.
+Resolved against `ASSIGNMENT_CLAUDE.json` (not the filename alone) and cross-checked against the
+packet: **0 identifier disagreements, 0 papers absent from the manifest**. So this is a
+missing-key finding, not a drift finding. The 11: claude_355/doc_117948, claude_355/doc_99599,
+claude_395/doc_30216, claude_395/doc_49221, claude_395/doc_82297, claude_457/doc_12736,
+claude_463/doc_14955, claude_463/doc_66674, claude_466/doc_21617, claude_466/doc_49852,
+claude_466/doc_74125. No submission edited; `identifier_in_file` preserves the original verbatim.
+One line in the checker closes the gap.
+
+**Metadata provenance gaps: 118**, not 120 or 123 — 2,254 sidecars against 2,372 submissions
+(`ls data/v93_claude_cohort/workspaces/*/answers/*.meta.json | wc -l`, 2026-12-25). The earlier
+figures were taken before extraction finished. Not re-extracted; carried per reading as
+`provenance_gap_no_meta_sidecar`.
+
+**Delivered ≠ checker-passing, measured not assumed:** delivered 2,372 · passing 2,359 ·
+failing 13 · unparseable 0 · excluded 1.
+
+**Honest zeros reconciled across two populations: 13 delivered, 12 primary-passing.** The 13th is
+`claude_369/doc_47477`, delivered with a paper_note but not on a primary passing reading, so it
+falls outside the yield denominator. Both numbers are correct on their own population; the
+distinction is why the two yield denominators differ.
+
+**Duplicate readings, as their own line:** GPT 2,991 primary + 149 duplicate (pairs 87,133 /
+3,940); Claude 2,297 primary + 75 duplicate, with all 75 internal-duplicate papers delivering
+BOTH readings. A coordinator estimate of "56 delivered" was superseded by the measurement.
+
+**Six shared-300 corrections recorded** in `data/v93_d5k/W3_CORRECTIONS_READ_FIRST.md`, each
+naming its superseded value: (1) "67.8% F1" is not an F1 → 0.687 [0.633, 0.743] matched-75 /
+0.713 all-300; (2) every section-6 ceiling is conditional on shared pairs AND presence-only, so
+"merge freely" for objective and hypothesis is UNPROVEN on the cited evidence while pairs and
+quantitative stand; (3) 98.8% identical tuples means the engines read the same cells, not that
+measurements are comparable — only 12.5% carry comparable context and neither schema holds an
+assay id, target or conditions; measurement agreement is 647/651 = 99.386%, not "99.4% of 925";
+(4) mechanism precision ~92% on 12 quotes/11 papers vs ~58% on 305 quotes/127 papers, Claude's
+58.5% a floor [58.5, 96.0]; (5) Claude unlocatable change_quote is 1,434, not 3,919, plus the
+ELIDED class (GPT 364 / Claude 565) as its own category; (6) comparison_quote (2 of 91,073) and
+quote-absence are NOT MEASURABLE and must not ship as zero rates.
+
+**Endpoint-vocabulary normalisation deliberately NOT built in v1.** 4,838 of 5,763 shared pairs
+are value-incomparable on (endpoint, units) strings, decomposing 4,128 units-match / 616 neither
+/ 59 / 35, with 26 order-of-magnitude unit conflicts. The constraint requires assay identity,
+target, conditions, units and censoring; **three of the five are absent from both schemas**, so a
+map built now could satisfy at most two. Deferred to v2 beside W2's target attribution, which is
+the only route to the missing three. Recorded as a decision, not an omission.
+
+**Artifacts.** `experiments/covalentformer/v93_d5k/reading_provenance.py`,
+`data/v93_claude2k_ingest/reading_provenance.csv`, `data/v93_d5k/W1_READING_PROVENANCE.json`,
+`data/v93_d5k/W3_CORRECTIONS_READ_FIRST.md`. Package v1 revised:
+`~/Downloads/CovalentFormer_D5K_review_v1.zip`, 89,409,279 bytes, 108 files, sha256
+`339e467f6caa4fcd89ab7ee14a404ee2ea6c366e497db526c5ac416a101b52bb`. Verified from a clean
+extraction: Claude `readings` is 2,372 x 35 with provenance joined one-to-one
+(identifier_normalised 11, provenance_gap_no_meta_sidecar 118, honest_zero_candidate 13,
+cross-check DISAGREE 0), 0 of 107 files disagree with the manifest on size, and no answer key,
+PDF, image or weight is present.
+
+### 2026-12-25 addendum 2 — W2 follow-up artifacts folded into v1; the three eligibility flags must not be collapsed
+
+**The Claude snapshot equals the final ingest.** d5k-w2b computed its Claude arm against a
+hash-recorded copy taken while `data/v93_claude2k_ingest/reference/` was being rewritten, and
+asked whether to re-run. Re-verified at build time: papers `677ca389…`, pairs `1821c1ec…`,
+outcomes `6d4d406c…` — all three byte-identical to `claude_snapshot/SNAPSHOT.json`. No re-run
+needed. The churn it observed was real and was this pipeline mid-repair: the 23:41 state
+(pairs.csv 87.8 MB, use_quantitative 54,707) was `export_tables.py` output, the 23:47 state
+(96.2 MB, 54,268) is `merge_production.py`, and between the two reads the staging-layout fix
+landed that had been driving every eligibility view to 0. Snapshotting with hashes caught a
+genuine moving target.
+
+**THE THREE QUANTITATIVE ELIGIBILITY FLAGS GENUINELY DISAGREE — measured here, over the 164,302
+outcomes of `quantitative_eligibility_outcomes.parquet`:**
+
+    absolute_both_sides_eligible  146,920      relative_eligible  157,015
+    directional_eligible          152,196
+    all three eligible            138,985      none of the three    5,278
+    DISAGREE on at least one       20,039  (12.2%)
+    relative OK but absolute NOT   11,801   <- an absolute-only boolean DROPS these
+    absolute OK but relative NOT    1,706   <- a relative-only boolean SHIPS these wrongly
+    directional OK but absolute NOT 11,668
+
+So no single `quantitative_eligible` boolean can be derived: whichever family it is built from it
+either discards ~11.8k outcomes whose RATIO is sound while only the absolute scale is broken, or
+admits ~1.7k whose ratio is unsound. W2 confirmed the mechanism on the verified subset (196
+outcomes with a shared unit-scaling error, ratio safe / absolute broken; 35 with a proven
+one-sided one, ratio broken and direction wrong in 13 of 35); the 12.2% above is the full
+disagreement footprint, an order of magnitude larger than the verified subset. Absolute
+eligibility is decided PER SIDE and rolled up, because a unit error can affect one side only.
+Written into FILTER_DEFINITIONS.md beside the flags, so a consumer meets the reason at the point
+of temptation.
+
+**Row units, stated verbatim in the package** because the 164,302-vs-157,468 confusion came from
+misreading them: `target_attribution.parquet` is ONE ROW PER OUTCOME, **GPT-only** (164,302
+outcome_uid, 0 duplicated, 61,900 pairs) and a one-to-many target association creates no extra
+rows; `measurement_validation.parquet` (GPT) and `measurement_validation_claude.parquet` (Claude,
+261,556 rows) are both ONE ROW PER PARSED MEASUREMENT SIDE. `91,073 + 66,395 = 157,468` against
+164,302 compares two cohorts' PAIR rows to one cohort's OUTCOME rows; the 6,834 difference is not
+a quantity that exists.
+
+**Package v1 rebuilt** with the 16 Workstream 2 files (was 9), the three-flag documentation and
+the row-unit statements: `~/Downloads/CovalentFormer_D5K_review_v1.zip`, 89,435,179 bytes, 113
+files, sha256 `c7c77b06ea0451ca4b817b283ccffa592d0745b85b5896a493c5559566b5e32f`. Verified from a
+clean extraction: all five W2 parquet row counts exact (164,302 / 321,722 / 261,556 / 321,722 /
+164,302), 0 of 112 files disagree with the manifest on size.
+
+---
+
+## 2026-12-25 — The FGFR4 exclusion is INSUFFICIENT for the combined corpus: 99 → 258 molecules
+
+**Motivation.** The held-out FGFR4 exclusion closure was measured on the GPT-side production
+reference alone (see 2026-12-24, "The FGFR4 held-out exclusion was a one-document filter"):
+4 papers, 99 molecules, 56 scaffolds, 108 of 91,073 pairs, fixpoint in one round. The Claude arm
+(CF-v93-Claude-2K, ingested 2026-12-25) adds 66,395 pair_changes over its own papers. A molecule
+of the held-out programme reached through a Claude-arm pair leaks exactly as much as one reached
+through a GPT-arm pair, so the closure had to be re-run over both arms together.
+
+**Hypothesis.** The Claude arm would add few or no new publications, because both arms were drawn
+from overlapping literature. **This was wrong.**
+
+**Method.** `experiments/covalentformer/v9_3_1/combined_fgfr4_closure.py`. Three closures — the
+production reference alone, the Claude snapshot alone, and the two concatenated — each grown to
+fixpoint by `exclusions.build_exclusion` from the same `FGFR4_PILOT` seed definition (documents,
+target names, compound ids). The Claude tables are owned by the d5k-ingest workstream and were
+still being written, so the script reads the pinned snapshot at `data/v93_d5k/claude_snapshot`,
+**verifies the recorded sha256 of all three tables before reading a row, and hard-stops on
+mismatch**. All three verified; snapshot taken 2026-12-24T21:52:27Z.
+
+**Results — measured.**
+
+| corpus | pairs | papers | papers excl. | molecules excl. | scaffolds | pairs excl. |
+|---|---|---|---|---|---|---|
+| production reference | 91,073 | 2,878 | 4 | 99 | 56 | 108 (0.119%) |
+| Claude snapshot | 66,395 | 2,242 | 6 | 160 | 59 | 159 (0.239%) |
+| **combined** | **157,468** | — | **8** | **258** | **105** | **283 (0.180%)** |
+
+Widening against the production-only list: **+4 papers** (`doc_103918`, `doc_119039`,
+`doc_123759`, `doc_124893`) and **+159 molecules**, a 2.6× increase in the molecule list.
+
+**Interpretation.** The new molecules are the held-out chemotype itself, not incidental graph
+neighbours — acrylamide warheads on 2-anilinopyrimidines bearing a 2,6-dichloro-3,5-dimethoxybenzyl
+ether, i.e. the fisogatinib/BLU-554 covalent FGFR4 series. Examples:
+`C=CC(=O)Nc1c(C)cccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1`,
+`C=CC(=O)Nc1cc(C(F)(F)F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1`.
+
+**Decision.** Any training split, rule vocabulary, retrieval index or few-shot example set built
+over the **combined** corpus must use the combined exclusion list (8 papers / 258 molecules), not
+the production-only list. An exclusion applied to training but not to a retrieval index or an
+example set leaks just as effectively. The shipped vocabularies were built against the production
+reference alone and are therefore **not retrospectively contaminated**, but they become wrong the
+moment the combined corpus is used.
+
+**Limitations.** Scoped to the pinned snapshot; d5k-ingest owns those tables and was still writing
+them, so this must be re-run against the final tables before any freeze. `scaffold_transitive` was
+left at its default (off), so these are the non-transitive closures.
+
+**Artifacts.** `data/baselines/FGFR4_CLOSURE_COMBINED.json` (all three closures, the widening
+delta, the full new-paper list, snapshot hashes, git rev); script as above.
+
+---
+
+## 2026-12-25 — Mol2Mol was not reproducible: a model load evaluated after its seed call
+
+**Motivation.** Asked whether the baseline adapters generate once per query or once per K (a
+prefix-discipline question). Answered — Mol2Mol generates once per query, the LM adapters derive
+each attempt's seed from `(query_id, condition, seed, attempt_index)` with no `k` term and so are
+prefix-stable by construction — but the probe written to answer it revealed something worse.
+
+**Finding, measured on real weights.** Two consecutive `Mol2MolAdapter.run` calls with an
+**identical seed and identical k returned different molecules**: `DETERMINISTIC: False`.
+
+**Root cause**, isolated by running the two orderings side by side rather than inferred.
+`run()` called `torch.manual_seed(seed)` and *then* evaluated `model=self.load()` inside the
+sampler's argument list. `load()` consumes RNG on its first, uncached call and is cached
+afterwards, so the first run sampled from a post-load RNG state and every later run from a
+pre-load one. Load-then-seed is deterministic; seed-then-load is not. Both directions confirmed
+against the real prior.
+
+**Fix.** The load is bound to a local before the seed call. Real prior now reads
+`DETERMINISTIC: True`. Guarded by `TestMol2MolIsReproducible`: an AST check that the load precedes
+`manual_seed` and is not nested in the sampler's argument list, a behavioural test over a stub
+that reproduces the mechanism, and a **negative control** asserting two different seeds still
+differ (without which seeding once at import would satisfy the first test while making every
+replicate identical — understating variance rather than being unreproducible).
+**Mutation-tested**: reintroducing the original line fails exactly those two tests.
+
+**Scope.** An AST audit of the sibling adapters found Mol2Mol was the **only** one affected;
+IncrementalCLM, PROBE, Delete and Diffleop do no global RNG seeding in `run()`, and the LM adapters
+pass an explicitly derived per-attempt seed to the backend.
+
+**Consequence, and a retraction.** The 2026-12-24 mol2mol end-to-end run — reported as this
+benchmark's first end-to-end scored result — is **retracted on two independent grounds**: it
+scored through the untracked pre-v5 evaluator, and its generator was unreproducible. Its molecules
+came from an RNG state that cannot be re-derived. The run's *plumbing* evidence (schedule, attempt
+accounting, reference isolation, writer, reconciliation; `all_accounted_for` true over 48/48 cells)
+is evaluator-version-independent and is retained; the **scores are not quoted**. See
+`baselines/READINESS.md`, whose `end_to_end` cell for mol2mol carries the retraction in full.
+
+**Also measured.** Even with seeding fixed, Mol2Mol is **not prefix-stable across budgets**:
+`prefix(4)` of a k=8 run ≠ a k=4 run, because `batch_size=k` changes the sampling shape. So the
+"generate once at the maximum budget and slice" rule is load-bearing for this method rather than
+hygienic, and @K values from separate runs at different budgets are not comparable.
+
+## 2026-12-25 — W5: combined dataset readiness; the eligibility regression is real but 251 papers wide, and `use_quantitative` does not imply a parseable number
+
+**Motivation.** The user's external reviewer independently reconstructed the corpus and filed six
+items. Workstream 5 owns items 1-5 plus the provisional combined dataset (CF-v93-Combined5K).
+Every reviewer figure and every figure relayed by the coordinator was re-derived from the tables
+before anything was built on it.
+
+**Method.** `experiments/covalentformer/v93_w5/` — `common.py` (one `flag()` helper and one
+`must()` assertion used by every aggregation), `item1_eligibility_regression.py`,
+`item2_eligibility_bridge.py`, `item2_crosstab.py`, `item4_claude_attribution.py`,
+`item4_combined_coverage.py`, `w5_combined.py`. The Claude attribution imports the GPT arm's
+`classify()`, `endpoint_type()` and the four `w2_chembl_core` resolution functions **unmodified**;
+no attribution rule is re-implemented. No extraction value, label or eligibility flag was
+modified. No modelling split was frozen.
+
+### Result 1 — the eligibility regression is CONFIRMED, and its denominator is 251 publications
+
+`ingest.py:271-273` zeroes `use_quantitative`/`use_design_reasoning` on
+`unit_self_contradiction`; `merge_production.py:282-291` recomputes both without that check, so
+the zeroing is lost. Measured on the Claude pairs table (66,395 rows, asserted on load):
+2,230 rows carry the flag · **1,645** also carry `use_quantitative=1` · all 1,645 are
+primary+passed · **791** also carry `use_design_reasoning=1`. All three reviewer figures exact.
+
+**1,645 pair rows are 512 episodes and 251 publications** — 11.0% of the 2,285 primary-passing
+Claude papers. Reporting the row count alone repeats the multiplicity error W4 found in the
+hypothesis cell. Two further distinctions the reviewer's framing omitted: the detector's
+footprint (2,230) is not the regression's blast radius (1,645), the other 585 being already
+ineligible; and **361 rows are NaN on the flag** — the detector did not run — which is a third
+state and not a zero.
+
+**GPT's mechanism is an ABSENT COLUMN, not null values.** `pairs.parquet` has 54 columns and no
+`unit_self_contradiction`, so no population exists over which it is null. GPT therefore has **no
+unit-contradiction suppression of any kind** — a coverage gap, not a clean result, and the
+asymmetry that matters for a combined dataset.
+
+**These are DETECTOR WARNINGS, not confirmed errors.** On the 4,819 outcome rows of the 1,645
+pairs only 250 carry `unit_suspect` and 84 `value_suspect`, so ~95% have no corroboration.
+`unit_self_contradiction` has never been adjudicated against source tables. The established claim
+is that the pipeline disagrees with itself, NOT that 1,645 extractions are wrong.
+
+**Regression test shipped:** `tests/test_eligibility_suppression_honoured.py`, two independent
+tests, both FAILING (the correct state while the defect is live). The behavioural test parses
+`merge_production.py`'s own right-hand side out of the AST and evaluates it, so it tracks the real
+rule; the static test requires every eligibility-flag assigner to reference every suppression flag
+and names exactly one offender. Verified capable of passing under the honoured rule. **Not fixed**
+— the one-line fix rewrites 1,645 flags in the authoritative tables and that is a coordinator
+decision.
+
+### Result 2 — 8,285 vs 6,469 is definitional, and the two counts are NOT NESTED
+
+W3's predicate, replayed by importing `shared300/common.py:is_quantitative_outcome` unmodified
+over the production outcome table, returns **8,285 digit for digit**. Production's six-predicate
+bridge closes **exactly** on 6,469.
+
+    8,285 = 6,452 shared + 1,833 W3-only        6,469 = 6,452 shared + 17 production-only
+
+Row universes are identical: production's PRIMARY rows on the shared 300 are **8,807**, equal to
+W3's 8,807; the 2,115 duplicate-reading rows are correctly absent. The 11 shared publications with
+no production pair row are **zero-yield**, asserted against W3's own `pairs == 0`.
+The 1,833 W3-only rows, by excluding predicate (non-exclusive): no clean outcome 1,176 ·
+synthetic_relationship 572 · structure_unresolved 146 · null_edit 54 · checker 0.
+
+**NEW DEFECT CLASS — `use_quantitative` does not guarantee a parseable numeric pair.** The 17
+production-only pairs, over 9 publications, carry `use_quantitative=1` while no outcome on them
+has a number on both sides: `"comparable"/"comparable"`, `"2.1"/"NI"`, `"reference"/"no binding"`,
+`"867.0 ± 1.1"/"NA"`, `"4 µM IC50"/"not active"`, and **`"140"/"c)"`, a table footnote marker
+captured as a value.** `unit_suspect`/`value_suspect` are 0 on nearly all. So
+`outcome_kind == 'numerical_comparison'` is an extractor-assigned CATEGORY, the suspect screen
+does not test parseability, and **parseability must be a separate named predicate**. Corpus-wide
+rate NOT measured. Published as layer L4 of the layered definition in
+`data/v93_d5k/w5/W5_ELIGIBILITY_DEFINITIONS.md`.
+
+**Null handling, standardised:** both engines use true null exclusively — zero empty strings and
+zero whitespace-only values in every text field checked. Test with `isna()`, never `== ''`.
+
+### Result 3 — Claude target attribution exists; the cofold queue is GPT-scoped
+
+`data/v93_d5k/target_attribution_claude.parquet`, **134,002 rows x 45 cols, one row per OUTCOME**,
+over 54,268 pairs and 2,080 papers. 2,297/2,297 DOIs resolve; 389,674 activities; 3,437 targets.
+Six classes sum to the denominator exactly: directly_supported 10,339 (7.72%) ·
+multi_target_outcome_specific 20,514 (15.31%) · plausible_unresolved 41,676 (31.10%) ·
+unsuitable_endpoint 28,264 (21.09%) · conflicting 111 (0.08%) · **no_chembl_evidence 33,098
+(24.70%)**. `endpoint_type` unrecognised 15.1% in BOTH arms.
+
+Carrying W2's correction forward, verified structural coverage (cofolded protein IS this outcome's
+protein): **GPT 14,794 = 9.00%, Claude 856 = 0.64%, combined 15,650 = 5.25%** of 298,304 outcome
+rows; queue overstatement 3.18x / 5.98x / 3.33x. The GPT column **reproduces all six of W2's
+figures exactly** (46,997 / 14,794 / 9.00% / 30,956 / 1,247 / 3.18x), which is the evidence the
+Claude column uses the same rule.
+
+**The cofold manifest was built from the GPT cohort**, so a Claude parent enters it only by
+coincidence of ligand identity. Claude's 0.64% measures the QUEUE, not the extraction, and it is
+why only 63 of Claude's 661 disagreements (9.5%) are counter-screens against GPT's 1,165 of 1,247
+(93.4%).
+
+**A screen was discarded and the discard is the finding.** A keyword regex over endpoint/target
+names recovered only **479 of the 1,239** counter-screens W2 established on GPT (38.7%
+sensitivity) and would have reported ~768 GPT "candidate mis-attributions" against W2's measured
+8. Replaced by W2's own criterion (is the cofolded target one of this publication's own ChEMBL
+targets?), which calibrates at **94.0%**. Its residual is an **upper bound, not an error count**:
+82 on GPT where W2 adjudicated 8. **Claude's 598 is unadjudicated.** A projection from GPT's ratio
+would give order 60 and must not be reported as measured.
+
+### Result 4 — item 5's four denominators verified, and the multiplicity is LARGER than W4's
+
+The complete quantitative-reasoning cell: 13,465 pair rows · **1,749 distinct episodes** · **1,722
+publication-scoped hypothesis texts** · **3,356 parent structure strings** — four for four exact —
+plus a fifth the reviewer did not supply, **1,230 distinct publications**. **Effective
+multiplicity 7.70 pair rows per episode**, larger than W4's ~4-5x in the hypothesis cell (1,611 ->
+379). 13,465 overstates independent examples by ~7.7x on the episode axis and ~10.9x on the
+publication axis.
+
+**Distinct-entity counts do not sum across arms even when publications are disjoint:** the arms'
+parent-SMILES counts sum to 3,365 but the union is **3,356** — 9 parent structures recur across
+engines on FRESH publications.
+
+**Objective-relevant availability, separated from presence of a quantitative outcome.** Over
+331,716 combined outcomes, recorded ARITHMETIC direction is complete (increase 171,976 / decrease
+141,783 / unchanged 17,957, zero blanks) while BIOLOGICAL desirability is not: `desired_direction`
+blank on **196,249 (59.2%)** and `objective_met` blank on **274,398 (82.7%)**. For ~6 outcomes in
+10 the corpus records which way the number moved and not whether that was an improvement. The two
+are never merged.
+
+### Result 5 — the combined dataset, with the no-double-count rule as an assertion
+
+Shared publications are exactly **300** (asserted). The shared 300 are carried by their ORIGINAL
+GPT PRIMARY reading; Claude's 8,018 primary-passing pair rows on the same papers are retained as
+separate LINKED records and excluded from every headline count; **no per-paper selection of the
+richer extraction was performed**, including now that W4's recall result favours Claude. The build
+FAILS if the two headline arms share a publication.
+
+**Two publication denominators, both correct:** publications with a primary passing READING =
+2,898 + 1,988 = **4,886** (the reviewer's figure, exact); publications contributing >=1 PAIR ROW =
+2,782 + 1,936 = **4,718**. Zero-yield A-B: GPT 116 (= W1's 9 + 107, exact), Claude fresh 52. A is
+the yield denominator; B is the only correct denominator for a per-pair rate.
+
+17-row availability table x 3 columns and the seven distributions:
+`data/v93_d5k/w5/w5_availability_table.csv`, `w5_combined.json`. Five of the reviewer's six row
+counts reproduce exactly (139,360 / 133,372 / 109,361 / 36,290 / 13,465). `author_stated` (GPT 967
+/ Claude fresh 14,209) and `objective_met_basis` (17,662 / 41,060) are EXCLUDED from default
+supervision and RETAINED as their own rows.
+
+Endpoint vocabulary is **19,625 distinct strings over 331,716 outcomes**, most frequent 477 — the
+quantitative statement of why endpoint normalisation stays unbuilt (three of the five required
+attributes are absent from both schemas).
+
+**Splits NOT frozen.** A split-safety key is emitted and no split assigned: group by `paper_id`
+across both engines and all reading roles, **4,833 groups**, 300 of them shared, so a shared
+publication and every duplicate reading of it cannot cross a split.
+
+### Two more instances of the project's dominant failure mode, both caught by assertions
+
+1. **`author_stated` returned 0 for both engines** because it was read off
+   `episodes.hypothesis_role`, where that value does not exist (roles are post_hoc_explanation /
+   design_motivation / prior_knowledge_applied / unclear / background_only). A broken match
+   reading as a clean quarantine result. Correct predicate:
+   `outcomes.objective_met_basis == 'author_stated'` (`shared300/extract.py:218`). A positive
+   control now runs before the count.
+2. **`NA != 'synthetic_relationship'` evaluates to `<NA>`**, falsy in a boolean mask; it silently
+   dropped 2,694 rows and made the bridge miss by 2,232. Caught only because the bridge asserts it
+   closes on the shipped flag.
+
+With Result 1's float-string trap (`'0.0'/'1.0'` vs a `'1'` comparison) this is the **sixth**
+costume of the string/NA-boolean trap. Every W5 aggregation now coerces numerically through one
+`flag()` helper that prints raw `value_counts` before filtering and raises on any value outside
+{0,1,NA}, asserts on its own denominator, and proves a positive control before reporting a zero.
+
+### What could NOT be established
+
+Whether the 1,645 item-1 rows are actually wrong (needs the cited table's own column header,
+which the packet text does not localise — the same blocker as the x1000 class); the corpus-wide
+rate of unparseable `use_quantitative` pairs (measured on the shared 300 only); whether Claude's
+598 cofold disagreements are mis-attributions (upper bound only, unadjudicated); why
+`no_chembl_evidence` is 24.70% for Claude against 11.08% for GPT (measured, not explained — and
+not evidence of extraction error by the class's own definition); built vs queued cofold coverage
+(unchanged from W2).
+
+### Artifacts
+
+`data/v93_d5k/w5/` — `W5_REPORT.md`, `W5_ELIGIBILITY_DEFINITIONS.md`,
+`item1_eligibility_regression.json`, `item2_eligibility_bridge.json`, `item2_crosstab.json`,
+`item4_claude_attribution_summary.json`, `item4_combined_cofold_coverage.json`,
+`w5_combined.json`, `w5_availability_table.csv`,
+`w5_cofold_coverage_by_verified_target.csv` (390 targets),
+`w5_cofold_coverage_by_reasoning_stratum.csv`, `claude_chembl_cache.pkl`.
+`data/v93_d5k/target_attribution_claude.parquet` (134,002 x 45).
+`tests/test_eligibility_suppression_honoured.py`.
+
+---
+
+## 2026-12-25 — Training panels materialised from D5K: all seven reconciliation targets reproduce exactly, and six defects found in the panel builder itself
+
+**Motivation.** Execution order 02 required the real training and development panels, built from
+the D5K source tables rather than the W5 summaries (`w5_combined.json` and
+`w5_availability_table.csv` are derived aggregates; training on them would train on counts). The
+handoff supplied seven target counts to reconcile against.
+
+**Method.** New package `src/covalentformer_model/data/` (`loader`, `panels`, `splits`,
+`manifest`, `cli`). Typed validated load of all seven linked tables for both engines, enum
+validation, join-cardinality checks before every join, then two nested populations, splits, the
+matched core, and a fanout report. 69 tests in `tests/covalentformer_model/test_panels.py`.
+Full rebuild is deterministic at seed 20261222 (re-running left every artifact byte-identical
+except the ones whose definition changed).
+
+### Result 0 — the seven reconciliation targets reproduce exactly, with zero deltas
+
+| target | measured | delta |
+|---|---|---|
+| publications (primary + passed) | 4,886 = gpt 2,898 + claude-fresh 1,988 | 0 |
+| pair rows | 139,360 = 83,598 + 55,762 | 0 |
+| structural | 133,372 | 0 |
+| structural with G and H | 42,737 | 0 |
+| G/H/S | 15,504 | 0 |
+| quantitative G/H/S | 13,465 | 0 |
+| episodes behind those | 1,749 | 0 |
+
+No count was forced. **Two of the seven have no published definition**, so
+`RECONCILIATION.json` reports every admissible reading rather than quoting only the one that
+lands: 42,737 is reproduced by two different definitions and the ungated reading gives 44,191.
+A target that several definitions satisfy is weaker evidence than one that only a single
+definition satisfies, and the artifact says so rather than hiding it.
+
+Independently verified on this snapshot: null discipline is clean in both engines (zero empty
+strings, zero whitespace-only cells); all join match rates are 1.0000 with zero right-key
+duplicates; `pair_hypotheses` is exactly one-to-one with `pair_uid` (gpt 26,916/26,916, claude
+29,981/29,981) and the linked hypothesis text equals the episode hypothesis text 100% of the
+time, so multiple rationales never multiply pair rows.
+
+### Result 1 — the SEVENTH costume of the string/NA-boolean trap: a truthy NaN fused 1,181 publications into one split component
+
+`pandas.Series.map(dict)` returns `np.nan` for a key the dict does not hold, and **`nan` is
+truthy in Python**. `covalentformer_eval/splits/groups.py` tests `if par:`, so every pair row
+whose SMILES did not resolve to a canonical key passed that test, landed in the same
+`by_parent[nan]` bucket, and those publications were built into one clique.
+
+Measured before the fix: **161,573 `shared_parent` edges and 230,866 `parent_product_crossover`
+edges, in a largest component of 1,181 publications — 25.03% of the corpus.** Independent count
+of the graph's own input: only 1,303 molecular keys are shared by more than one publication, at
+most 9 publications per key, so **at most 2,158 cross-paper edges are possible**. The graph was
+roughly two orders of magnitude larger than anything its input could justify.
+
+The consequence was not confined to a diagnostic. That fake component contained reserved
+publications, so `assign_split` sent the whole of it to test, and the achieved split was
+**train 0.677 / validation 0.028 / test 0.295** against the 75/10/15 target. A reader who
+trusted the fraction and not the component report would have concluded the splitter was
+mis-tuned and adjusted the targets, which would have buried the defect permanently.
+
+After the fix (`_keys()` maps every missing value to `None`; a `must()` rejects any
+non-string-non-None key; the maximum possible edge count is computed independently and printed
+before the graph is built; a post-build assertion refuses a graph larger than its own molecular
+sharing permits): **largest component 50 publications (1.06%), split 0.7501 / 0.0999 / 0.1501,
+`deviation_over_5pp` false on all three partitions, and no component broken to get there.**
+
+Cross-partition overlap after the fix: parent 0, product 0, molecule-in-any-role 0 of 121,609,
+directed pairs 0 of 130,480, **reversed** directed pairs 0, rendered prompt X+G 0 of 45,384.
+Scaffold overlap is deliberately non-zero (346 parent, 553 product) and is not leakage.
+
+This is the **seventh** costume of the trap catalogued in the 2026-12-25 W5 entry, and the first
+that is not a string/NA comparison: `nan` defeats both standard guards at once, because it is
+truthy (so it survives `if value:`) and unequal to itself (so it fails every equality test,
+including against another `nan`).
+
+### Result 2 — PROXY_FILTERED admits pairs that are not matched pairs, and NO evidence column marks them
+
+Found by reading twelve records by hand, not by any predicate. Inspection slot
+`gpt_missing_strategy` returned **doc_109660, inside PROXY_FILTERED**:
+
+- X `COc1cc(N2CCCC2)c(OC)cc1/C=C1/NC(=O)NC1=O` — a methoxy-pyrrolidinyl benzylidene hydantoin
+- Y `CC(=O)c1cc2c(cc1NC(=O)CCC(=O)O)OCO2` — an acetyl benzodioxole with a succinamic acid chain
+- G "Find similar compounds to help understand structure–activity relationships for lead optimization."
+- H "Molecules with similar physicochemical properties are assumed to have similar biological activity."
+- S absent
+
+The two molecules share no common core; there is no edit that takes the first to the second.
+The objective is a similarity-search objective and the hypothesis is the *generic* similar-property
+principle — not a claim about this molecule, this target or this edit.
+
+**The finding is not the record, it is that nothing marks it.** `relationship_type` is
+`sar_comparison`, `parent_basis` is `stated_series_parent`, `direction_basis` is
+`explicit_design_progression`, `intent_class` is `author_stated_intent`, `ambiguous` is False.
+Every evidence column the extraction ships is clean. A consumer cannot filter these out with the
+fields we publish, however the population is named — so this is a gap in the **extraction
+contract**, not in the population's labelling.
+
+Rate measured over PROXY_FILTERED (32,538 pairs, Morgan r=2/2048 Tanimoto between parent and
+product, 0 unparseable):
+
+| statistic | value |
+|---|---|
+| Tanimoto p05 / p25 / median / p75 / mean | 0.300 / 0.521 / 0.659 / 0.760 / 0.632 |
+| fraction below Tc 0.40 | **11.64%** (3,789 pairs) |
+| fraction below Tc 0.50 | 21.68% |
+| fraction sharing a Murcko scaffold | **40.38%** |
+
+**No row was removed on this measurement, deliberately.** A low Tanimoto is not by itself an
+error: a scaffold hop is a real design move and this corpus records them, and this project's
+established gate for literature SAR pairs is Tanimoto *together with* a potency delta, never
+Tanimoto alone. The number is published (`SHARED_CORE.json`, carrying
+`provenance: found by hand inspection, not by any predicate in this package`) so that a consumer
+who wants a matched-pair gate adds one knowingly rather than inheriting one silently.
+
+### Result 3 — "never ran" was conflating an ABSENT DETECTOR with a detector that did not run
+
+The three-state `unit_self_contradiction` contract (fired / did not fire / never ran, 361 NaN
+rows) was accepted by the user and is honoured. Building it, this package made the same mistake
+one level up: the GPT arm has **no `unit_self_contradiction` column at all**, and all 83,598 GPT
+rows were being labelled `never_ran` alongside the 361 Claude rows where the detector exists and
+did not run.
+
+An absent column is a coverage gap; a NaN in a present column is a detector that did not run.
+Reporting one number for both makes the gap invisible — the same error as reviewer item 1 at a
+smaller scale. Now four-valued, measured:
+
+| state | rows |
+|---|---|
+| `absent_detector` (GPT, no column) | 83,598 |
+| `did_not_fire` (Claude) | 53,492 |
+| `fired` (Claude) | 1,909 |
+| `never_ran` (Claude, NaN) | 361 |
+
+The accepted three-state contract is preserved *inside the arm that actually has the detector*.
+The loader now emits `ABSENT COLUMN (not null values)` as a distinct diagnostic wherever a column
+is missing rather than empty.
+
+### Result 4 — M3-R: low fanout and high target repetition are DIFFERENT problems, and a fanout table can only show one
+
+Fanout report over the four tasks (prompt-group level, pinned local ChemDFM tokenizer,
+110,103 prompts rendered and checked):
+
+| task | groups | 1 | 2-3 | 4-9 | 10+ | max | plans/prompt | compl./plan | x-partition |
+|---|---|---|---|---|---|---|---|---|---|
+| M1 | 9,212 | 55.8% | 20.7% | 15.1% | 8.5% | 106 | 1.02 | 3.46 | 0 |
+| M2 | 3,200 | 52.1% | 22.0% | 16.0% | 9.8% | 106 | 1.02 | 3.81 | 0 |
+| M3-R | 3,200 | **98.6%** | 1.4% | 0.03% | 0 | 5 | 1.02 | 1.00 | 0 |
+| M3-M | 3,263 | 52.6% | 21.8% | 16.0% | 9.6% | 106 | 1.00 | 3.81 | 0 |
+
+**M3-R's row looks ideal and is not.** 98.6% single-answer says almost every planner prompt has
+one rationale. But its most-repeated targets carry **106, 97, 76, 69 and 64 raw rows each** — one
+H+S text is the gold answer for up to 106 different pair rows. Under row-uniform sampling that
+rationale is weighted 106x.
+
+These are different failure modes on different axes and no single column can show both: fanout
+counts *distinct completions per prompt*, target repetition counts *rows per completion*. A
+reviewer reading only the fanout fractions would conclude M3-R is the cleanest of the four tasks.
+`most_repeated_targets` is reported per task beside the fanout so the second axis is visible.
+
+Zero prompt groups span multiple publications or multiple engines, and cross-partition group
+collisions are 0 for all four tasks. Row-uniform/grouped weight distortion: 3.53x (M1), 3.90x
+(M2, M3-R), 3.83x (M3-M). Token p99 prompt+completion: M1 928, M2 1,053, M3-R 523, M3-M 1,008.
+Recorded in the artifact: **distinct wording is not proof of a different scientific idea** —
+`plan_group` is an exact-text key, so near-duplicate plans stay distinct and inflate the
+plans-per-prompt figure.
+
+### Result 5 — two cross-engine asymmetries, both inside the supervision target or the audit
+
+**5a. The epistemic hedge is an engine-identifying token pattern.** Claude writes hedges into the
+hypothesis *field* itself — doc_12355's H ends *"The authors state this as a possibility, not an
+established mechanism."* GPT states the claim without the hedge. A model trained on both arms
+sees two registers in the same field, and the marker correlates with the extraction engine.
+
+This is worse than engine-in-the-prompt, which is stripped by construction (`engine` is in
+`FORBIDDEN_IN_PROMPT` and `assert_prompt_clean` renders every prompt and refuses the engine name):
+a confound inside the *target* cannot be stripped without rewriting the supervision. Any arm
+comparison on mixed-engine data is exposed. Noted against the earlier v7.2 finding that an
+explicit hedge instruction failed its gate by deleting substance — here the hedge survived into
+the shipped text.
+
+**5b. AUDITED is 12 rows, all GPT and none Claude.** The W4 adjudication sampled GPT-arm
+readings, so the Claude arm has no adjudicated rows to contribute. This is an asymmetry in the
+*audit*, not in the *corpus*: an engine comparison drawn on AUDITED would measure which arm
+humans read. AUDITED is the only view in the package backed by human reading and it cannot
+support a cross-engine claim.
+
+Population counts by engine for reference: gpt 83,598 rows / 69,609 BROAD / 17,508
+PROXY_FILTERED / 12 AUDITED; claude 55,762 / 47,141 / 15,145 / 0.
+
+### Result 6 — a prompt-text guard the molecular closure cannot provide (and an exclusion that was an accident)
+
+The FGFR4 and ZAP70 closures were recomputed on D5K **before** keys, groups, splits or sampling.
+FGFR4_PILOT combined: 8 publications / 258 molecules / 105 scaffolds / 283 pairs (production_only
+4/99/56/108, claude_only 6/160/59/159) — reproducing the 2026-12-25 widening entry exactly.
+ZAP70_MOL1 combined: 3 / 185 / 16 / 202. **456 rows leave every partition**, 290 by publication
+and **166 by closure pair_uid sitting in a publication the closure does not name** — a pair can
+be inside the programme's molecular component while its document id is not, and excluding only
+the named papers would leave the held-out chemistry in training under another id.
+
+Disposition recorded: removed from *every* partition rather than reserved to test, because this
+phase has no final-test or historical-programme access and a test fold would be an access path
+rather than a guard. W4 calibration (180 publications) and FRESH_50 (50) are reserved to test at
+publication level instead, because what must not be reused there is the *adjudication*, not the
+chemistry.
+
+Separately, a textual gap the molecular closure cannot close. `packaging/verify_package.py` greps
+every shipped prompt for `FGFR4`, `ZAP70`, `fisogatinib`, `BLU-554`, `BLU554`. Measured
+corpus-wide: **20 episode objectives match, 18 on closure papers and 2 on doc_122709, which is
+NOT in the closure and correctly so** — it shares no molecule with the programme; its objectives
+describe other groups' FGFR4 work ("The reported Blueprint Medicines program sought
+isoform-selective FGFR4 inhibitors").
+
+That row was sitting in the **train** partition, kept out of training only because the population
+filter happens to mark it `author_interpretation`. The protection was an accident of an unrelated
+filter, not a guarantee, and anything training on BROAD would have shipped it and failed the
+reviewer's leakage check. A prompt-text predicate now excludes any row whose G/H/S names a
+held-out programme, independent of closure membership: **53 pair rows leave BROAD**
+(116,796 → 116,750; PROXY_FILTERED 32,676 → 32,653). The matched core, overfit records and dev
+queries are byte-identical, so nothing downstream moved.
+
+The checker was **not** relaxed. It is cheap, what it protects is expensive, and 53 rows of
+139,360 is not a price worth weakening it for. A test asserts this package's pattern matches
+`verify_package.py`'s own `HELD_OUT_PROGRAMS` spelling token by token, so the two cannot drift
+into the panel passing a check the reviewer's copy fails.
+
+### Two checks that were correct for something other than their label
+
+The session's recurring shape, recorded because neither would have raised an error.
+
+1. **`most_repeated_targets` was reporting plans under a label saying products.**
+   `GroupedSampler.groups` is four levels deep — `(task, prompt_group) → paper → plan →
+   completion → [row ids]`. This package read it as three. The crash was at the engine set; the
+   counter was silently keyed on `plan_key` instead of `completion_key` and would have shipped a
+   plausible table of the wrong thing.
+2. **`assert_prompt_clean` fired on real data and both obvious responses were wrong.** 53 of
+   32,676 M1 prompts contained the product string — **all 53 inside the given parent SMILES, none
+   in the objective text**. The parent is handed to the model by design, so a product string
+   contained within it discloses nothing; accepting the failure would have been wrong, and so
+   would deleting the check. The non-obvious trap is the natural fix: `body.replace(parent, '')`
+   destroys a *genuine* leak whenever the parent is a short string occurring inside its own
+   product (parent `CCO`, product `CCOCCO`, objective "Make CCOCCO" → the check passes something
+   it must refuse). Containment is now tested on spans, with a fixture pinning that exact failure.
+
+Related, on the disclosure proxy: its sensitivity against the W4 panel labels is near zero
+(edit_revealing 0.011, product_revealing 0.000). This was investigated rather than tuned, and the
+decisive measurement is that **of the 48 W4 cases labelled `product_revealing`, 0 name the product
+in the fields that enter a prompt and 23 name it in `change_quote`**, a field already excluded
+from every prompt. The panels rated the extraction *record*; the proxy rates the model *input*.
+Low sensitivity is the expected result and is not evidence that prompts leak. Recorded in the
+artifact as `THE_PANEL_RATED_A_DIFFERENT_OBJECT`.
+
+### Limitations
+
+- **Splits are PROVISIONAL** (seed 20261222, grouped by publication). Nothing here freezes them.
+- **PROXY_FILTERED is not validated.** Every predicate is a mechanical proxy read off the
+  extraction's own evidence columns; a quote match is not scientific validation. `unknown` (146
+  rows) is preserved as its own status rather than resolved either way.
+- **Twelve hand-read records cannot support a rate for anything**, and the slots were chosen to
+  over-represent edge cases, so the impression they give of field completeness is not the
+  corpus's. Every slot that found a defect found it in a record the pipeline had already
+  excluded — except doc_109660, which is why that one became a measurement.
+- **Identity agreement between engines cannot verify the mapper**, because both arms use the same
+  structure lookup. The 31 proposed corrections remain `applied: false`; 17 are identity or
+  structural, and the affected records (10 GPT + 13 Claude pair_uids) are quarantined and logged
+  rather than repaired.
+- The shared-core measurement uses Tanimoto alone, **without** the potency delta this project's
+  own gate pairs it with, so it bounds the problem rather than identifying which pairs are wrong.
+- The engine-hedge asymmetry (5a) is observed on inspection records and not quantified
+  corpus-wide; no rate is claimed.
+
+### Decisions
+
+1. Programme closures leave **every** partition, not just training — order enforced and asserted.
+2. Nothing is removed on the shared-core measurement; it is published for consumers to act on.
+3. The leakage checker stays strict; the panel excludes the 53 rows instead.
+4. `PROXY_FILTERED`, never `VALIDATED`, as the name of the large view.
+
+### Artifacts
+
+`src/covalentformer_model/data/` — `loader.py`, `panels.py`, `splits.py`, `manifest.py`,
+`cli.py`. Entry point `python -m covalentformer_model.data.panels --config CONFIG`
+(`bin/covf prepare`), with `--check-only`; `split_seed`, `split_fractions`, `split_group_by`,
+`held_out_programs` and `panel_dir` are refused on disagreement rather than honoured quietly.
+`tests/covalentformer_model/test_panels.py` (69 tests; the executable test named by
+`packaging/GOAL_TO_TEST.tsv` rows R17 and R18).
+`data/covf_v93_panels/` — `README.md`, `INSPECTION_NOTES.md` (the twelve records written up),
+`RECONCILIATION.json`, `POPULATIONS.json`, `SPLITS.json`, `SPLIT_ASSIGNMENT.json`,
+`SHARED_CORE.json`, `FANOUT.json`, `LOAD_DIAGNOSTICS.json`, `QUARANTINE.json`,
+`DISCLOSURE_CALIBRATION.json`, `INSPECTION_SAMPLE.json`, `MATCHED_CORE.json`,
+`OVERFIT_RECORDS.json`, `DEV_QUERIES.json`, `DEV_REGRESSION_PANEL.json`, `ONETOMANY_PANEL.json`,
+`PANEL_MANIFEST.json`, `manifest.csv` (138,904 x 49, hashes only — no text), and the training
+inputs `overfit_v1.jsonl` (12), `matched_core_train_v1.jsonl` (4,026), `matched_core_dev_v1.jsonl`
+(584), `dev_regression_v1.jsonl` (24). Closures publish `molecules`, `scaffolds` and
+`pair_uids_list` in `molkey.mol_key` spelling, not only counts.
