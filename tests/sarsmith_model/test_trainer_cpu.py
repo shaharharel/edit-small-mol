@@ -2201,3 +2201,41 @@ def test_tokens_outside_a_field_span_get_no_gradient():
         'would no longer be span-indexed and RUN_CONFIG.md\'s formatting-token table '
         'would be wrong' % float(g[outside].sum()))
     assert out['_token_counts'] == {'product': 6}
+
+
+def test_every_script_a_launcher_names_exists_or_is_declared_unimplemented():
+    """A launcher may not name a script that is neither present nor declared absent.
+
+    My sequencer called `run_04_interventions.sh` behind `|| log "stage F failed"`.
+    That script has never been written -- so a file that was never created would have
+    been reported as diagnostics that ran and did not work. Those are different facts
+    and only one of them sends the reader somewhere useful.
+
+    An absence with no note is indistinguishable from an omission; an absence reported
+    as a FAILURE is worse, because it sends someone to debug a thing that is not there.
+    So a referenced script must either exist, or the referring script must say
+    NOT_IMPLEMENTED next to the reference.
+    """
+    import glob as _glob
+    import re as _re
+
+    launch = sorted(_glob.glob('experiments/covalentformer/v9_3_launch/*.sh'))
+    if not launch:
+        pytest.skip('launch scripts not present in this checkout')
+
+    problems = []
+    for path in launch:
+        body = open(path).read()
+        for ref in sorted(set(_re.findall(r'run_[0-9]+_[a-z_0-9]*\.sh', body))):
+            if os.path.exists(os.path.join('experiments/covalentformer/v9_3_launch', ref)):
+                continue
+            # Absent is allowed only if the referring script declares it so.
+            window = '\n'.join(
+                ln for ln in body.splitlines()
+                if ref in ln or 'NOT_IMPLEMENTED' in ln)
+            if 'NOT_IMPLEMENTED' not in window:
+                problems.append(
+                    '%s references %s, which does not exist and is not declared '
+                    'NOT_IMPLEMENTED' % (os.path.basename(path), ref))
+
+    assert not problems, '\n'.join(problems)

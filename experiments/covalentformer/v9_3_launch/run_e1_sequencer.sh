@@ -161,10 +161,32 @@ main() {
       --dtype bfloat16 --device-map cuda:0 ) 2>&1 | grep -vE 'it/s\]|it\]'
 
   if [ "$HORIZON" -ge 24 ]; then
+    # Stage F: reasoning-intervention diagnostics.
+    #
+    # THE SCRIPT DOES NOT EXIST YET. It is named here because the order names the
+    # stage, and the sequencer has to say where it would go -- but an absent stage
+    # must announce itself as UNIMPLEMENTED, not run and fail.
+    #
+    # The first version of this block was `bash run_04_interventions.sh || log "stage F
+    # failed"`, which would have reported a file that was never written as diagnostics
+    # that ran and did not work. Those are different facts and only one of them is
+    # actionable. An absence with no note is indistinguishable from an omission, and an
+    # absence reported as a failure is worse: it sends the reader to debug a thing that
+    # is not there.
+    local f=experiments/covalentformer/v9_3_launch/run_04_interventions.sh
     log "--- stage F (24h only): reasoning-intervention diagnostics ---"
-    await_gpu
-    ( cd "$CODE" && bash experiments/covalentformer/v9_3_launch/run_04_interventions.sh ) \
-      || log "stage F failed -- diagnostics only, does not invalidate B..E"
+    if [ ! -f "$CODE/$f" ]; then
+      log "stage F NOT IMPLEMENTED: $f does not exist. Stages A..E are unaffected"
+      log "                        and their results stand. This is not a failure of"
+      log "                        the diagnostics; the diagnostics were never written."
+      printf '%s\n' '{"stage":"F","state":"NOT_IMPLEMENTED","script":"'"$f"'",' \
+             '"note":"named by the order, not yet written; A..E unaffected"}' \
+        > "$RUNS/stage_F_state.json"
+    else
+      await_gpu
+      ( cd "$CODE" && bash "$f" ) \
+        || log "stage F RAN AND FAILED -- diagnostics only, does not invalidate A..E"
+    fi
   fi
 
   log "--- collecting REPORTING.md evidence ---"
