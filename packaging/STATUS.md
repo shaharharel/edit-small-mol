@@ -171,6 +171,42 @@ reading. **The contested axis is orthogonal to the one the category decides**, s
 stay open while the classification is sound — recorded as `what_the_criterion_does_not_decide`
 rather than settled by fiat. A verdict would have put a decision in the artifact dressed as a fact.
 
+## A pin you re-pin whenever it fails is a check that cannot fail
+
+`EVALUATOR_COMMIT_OF_RECORD` pins the scoring path so a run can state that its Hit@k figures are
+comparable. A deliberate correction to `cascade.py` made future runs report `identical: False`, and
+the obvious response — re-pin to the corrected commit — is wrong twice over.
+
+**Measured:** a bare re-pin flips **three of five shipped streams from pass to fail.**
+`e2e_mol2mol_v7` and `e2e_rules` were scored *at* `bfdbd1ad` and pass on the first branch;
+`e2e_drugassist` was scored at `0605c412` and passes on the second, because its recorded
+`scoring_path_identity.commit_of_record` **is** `bfdbd1ad`. Move the constant and all three lose
+their warrant for a change that affects none of them — including the archive-C replay that passed
+41 checks in an outside reviewer's hands.
+
+**And the governance argument decides it even without that.** If the response to a False is to
+update the expectation, the check cannot fail, and **the eighth instance has reappeared one layer
+up, in governance instead of in code.** The pin's value was never that it reads True; it is that a
+False is **expensive to clear**. A bare re-pin makes it free.
+
+**Resolution: a ledger of accepted pins, not a scalar and not an allow-list of diffs.** Each entry
+carries the commit, the date, what changed in the scoring path, and what measured effect it had on
+shipped numbers. A stream passes if its commit — or its measured-identical recorded pin — is any
+entry. Drift is a commit in no entry. **An allow-list of diffs grants a blanket exemption to future
+change, which is how real drift gets waved through; a ledger of pins records which states were
+examined and what each one moved.** The first says "ignore this kind of difference", the second
+says "these specific states were examined, here is the impact of each".
+
+Incidental, and predating all of this: `e2e_rules_saltfix` was scored at `4fb71cee` with **no
+`scoring_path_identity` block at all**, so it already fails the check today.
+
+**The day's best formulation, and it is a pair.** For a test: *what correct state would make this
+fail?* For a measurement: *what wrong state would make this pass?* Three of today's defects were
+the second — a `count > 0` guard that passed because of a defect, a frequency procedure whose
+category's emptiness was partly self-fulfilling, and a `warhead_matches_on_largest` measuring the
+wrong fragment while looking like chemistry. **In each the instrument was reporting its own
+construction.**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
