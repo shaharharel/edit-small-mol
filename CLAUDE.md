@@ -193,3 +193,40 @@ tests/                          # Unit tests
 - **Embedders**: Inherit from `MoleculeEmbedder` base class in `src/embedding/base.py`
 - **Splits**: Use `get_splitter()` factory in `src/utils/splits.py`
 - **Edit modes**: Full molecule difference (context-aware) and edit fragment difference (scaffold-independent)
+
+## MANDATORY GIT POLICY (permanent, user-set 2026-12-25 after the repository loss)
+
+This is a project requirement, not a guideline. It exists because on 2026-12-25 a single
+`rsync -az --delete -e "<shell>" src/` with the destination argument absent deleted the entire
+working tree including `.git`. Seven commits that existed only locally were lost permanently.
+
+- **Commit and push every completed logical change.** A local commit is NOT a backup.
+- **Checkpoint and push at least every 15 minutes during active development**, using
+  work-in-progress branches where appropriate.
+- **Commit and push before every deployment, experiment launch, agent handoff and session end.**
+- **Verify the remote contains the pushed commit with an independent query** (`git ls-remote`
+  AND `gh api`), never by assuming the push succeeded.
+- **Never leave important executable scripts only on GPU machines.** `LAUNCH_M1_M2.sh` was
+  believed lost for this reason; it survived only because it had been pushed.
+- **NEVER** use force-push, destructive synchronization, broad `git stash -u`, `git clean`, or
+  destructive repository cleanup.
+- **Never commit** credentials, model weights, large datasets or private research data.
+- Datasets, experiment outputs and checkpoints get **separate versioned backups**, not Git.
+- One **integration owner** coordinates pushes across teammates.
+
+### Destructive synchronization is PROHIBITED for autonomous agents
+
+`rsync --delete` must never be run by an agent. macOS ships **openrsync**, where a single path
+argument plus `--delete` deletes the current working directory. Reproduced in a sandbox:
+
+    exit code 0 · stderr 0 bytes · stdout a normal file listing · 20 entries -> 1
+
+There is **no diagnostic signal**. No stderr discipline, exit-code check or log review can catch
+it. Validating the destination before the call is the only defence.
+
+Use `scripts/ops/safe_deploy.sh`: it never passes `--delete`, requires `host:/absolute/path`,
+and refuses an absent, relative or hostless destination with distinct exit codes.
+
+> Prefer mechanical rules over dispositions - not because mechanical rules don't fail, but
+> because a failing mechanical rule can be caught by a control, and a failing disposition
+> leaves no trace.
