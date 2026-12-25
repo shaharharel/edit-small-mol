@@ -1,0 +1,74 @@
+{
+  "available": true,
+  "n_cases_matched": 114,
+  "note": "Agreement of a LEXICAL PROXY with a BLINDED PANEL label. Neither is ground truth for the other; the panels disagreed with each other on softer judgements in earlier rounds, so union and intersection are reported separately and no single number is quoted as accuracy.",
+  "THE_PANEL_RATED_A_DIFFERENT_OBJECT": "MEASURED, not argued: of the W4 cases the panels labelled product_revealing, NONE name the product in the fields that enter a prompt (objective / hypothesis / strategy), while roughly half name it in change_quote -- a field the contract already keeps out of every prompt. The panels rated the extraction RECORD; this proxy rates the model INPUT. Low sensitivity against the panel label is therefore the expected result and is NOT evidence that prompts leak. See field_localisation below.",
+  "field_localisation": {
+    "n_cases": 114,
+    "panel_product_revealing": 48,
+    "of_those_product_named_in_PROMPT_fields": 0,
+    "of_those_product_named_in_change_quote": 20,
+    "cases_with_a_change_quote": 114,
+    "conclusion": "the disclosure the panels saw is localised in change_quote and the other evidence fields, which FORBIDDEN_IN_PROMPT already excludes; it is not in the objective"
+  },
+  "edit_revealing__rater_union": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 87,
+    "tn": 25,
+    "sensitivity": 0.0114,
+    "specificity": 0.9615,
+    "panel_positive_rate": 0.7719,
+    "proxy_positive_rate": 0.0175
+  },
+  "edit_revealing__rater_intersection": {
+    "tp": 0,
+    "fp": 2,
+    "fn": 66,
+    "tn": 46,
+    "sensitivity": 0.0,
+    "specificity": 0.9583,
+    "panel_positive_rate": 0.5789,
+    "proxy_positive_rate": 0.0175
+  },
+  "product_revealing__rater_union": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 48,
+    "tn": 66,
+    "sensitivity": 0.0,
+    "specificity": 1.0,
+    "panel_positive_rate": 0.4211,
+    "proxy_positive_rate": 0.0
+  },
+  "product_revealing__rater_intersection": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 17,
+    "tn": 97,
+    "sensitivity": 0.0,
+    "specificity": 1.0,
+    "panel_positive_rate": 0.1491,
+    "proxy_positive_rate": 0.0
+  },
+  "result_revealing__rater_union": {
+    "tp": 1,
+    "fp": 4,
+    "fn": 14,
+    "tn": 95,
+    "sensitivity": 0.0667,
+    "specificity": 0.9596,
+    "panel_positive_rate": 0.1316,
+    "proxy_positive_rate": 0.0439
+  },
+  "result_revealing__rater_intersection": {
+    "tp": 0,
+    "fp": 5,
+    "fn": 9,
+    "tn": 100,
+    "sensitivity": 0.0,
+    "specificity": 0.9524,
+    "panel_positive_rate": 0.0789,
+    "proxy_positive_rate": 0.0439
+  }
+}

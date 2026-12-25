@@ -1,0 +1,206 @@
+{
+  "n_headline_rows": 139360,
+  "BROAD": {
+    "n": 116796,
+    "fraction": 0.838088,
+    "predicates": [
+      "structure_unresolved_or_null_edit",
+      "non_design_relationship",
+      "direction_unsupported",
+      "unresolved_comparison",
+      "identity_defect_quarantine",
+      "no_parent_structure",
+      "no_product_structure",
+      "parent_equals_product"
+    ]
+  },
+  "PROXY_FILTERED": {
+    "n": 32676,
+    "n_unknown": 146,
+    "n_filtered_out": 106538,
+    "predicates": [
+      "structure_unresolved_or_null_edit",
+      "non_design_relationship",
+      "direction_unsupported",
+      "unresolved_comparison",
+      "identity_defect_quarantine",
+      "no_parent_structure",
+      "no_product_structure",
+      "parent_equals_product",
+      "no_hypothesis_association",
+      "no_objective",
+      "no_hypothesis_text",
+      "known_retrospective_explanation",
+      "unsupported_parent",
+      "answer_leakage_product_revealed",
+      "intent_class == author_stated_intent"
+    ],
+    "naming": "PROXY_FILTERED, not VALIDATED. Every predicate is a mechanical proxy read off the extraction's own evidence columns. A quote match is not scientific validation.",
+    "n_after_programme_exclusion": 32538
+  },
+  "AUDITED": {
+    "available": true,
+    "n_cases_cleared_by_both_raters": 34,
+    "n_cases_with_a_defect": 54,
+    "n_cases_not_resolvable_onto_a_headline_pair_row": 80,
+    "n_cases_with_only_one_rater": 72,
+    "criteria": "both raters: molecular_identity == both_correct, parent_comparator_validity valid, prospective_vs_retrospective in (prospective_design_rationale, mixed), and no product_revealing disclosure",
+    "note": "this is an ADJUDICATED panel, hence tiny; it is the only view in this package backed by human reading, and it is not a validated scalable rule",
+    "n": 12
+  },
+  "series_intent_tagged": 19528,
+  "exclusions_any_failure": {
+    "structure_unresolved_or_null_edit": 5988,
+    "non_design_relationship": 7204,
+    "direction_unsupported": 977,
+    "unresolved_comparison": 11559,
+    "identity_defect_quarantine": 13,
+    "no_parent_structure": 4850,
+    "no_product_structure": 1645,
+    "parent_equals_product": 469,
+    "no_hypothesis_association": 89437,
+    "no_objective": 27166,
+    "no_hypothesis_text": 89437,
+    "known_retrospective_explanation": 8013,
+    "unsupported_parent": 20335,
+    "answer_leakage_product_revealed": 22,
+    "intent_not_author_stated": 26191,
+    "intent_class_missing": 0
+  },
+  "exclusions_first_failure": {
+    "no_hypothesis_association": 74125,
+    "unresolved_comparison": 10776,
+    "structure_unresolved_or_null_edit": 5988,
+    "non_design_relationship": 5347,
+    "no_objective": 4722,
+    "unsupported_parent": 3373,
+    "known_retrospective_explanation": 1752,
+    "direction_unsupported": 443,
+    "identity_defect_quarantine": 10,
+    "answer_leakage_product_revealed": 2
+  },
+  "exclusions_note": "any_failure is NON-EXCLUSIVE and does not sum to the removed total; first_failure partitions the removed rows in the predicate order listed.",
+  "by_engine": {
+    "gpt": {
+      "rows": 83598,
+      "broad": 69641,
+      "proxy_filtered": 17517,
+      "audited": 12
+    },
+    "claude": {
+      "rows": 55762,
+      "broad": 47155,
+      "proxy_filtered": 15159,
+      "audited": 0
+    }
+  },
+  "edit_revealing_kept_separate": {
+    "proxy_edit_revealing_in_proxy_filtered": 2904,
+    "policy": "edit-revealing objectives are FLAGGED and their results are reported separately; they are not removed, because a strategy may legitimately state an edit for a GENERATED H/S."
+  },
+  "outcome_policy": {
+    "objective_met_states_present": {
+      "missing": 21108,
+      "True|missing": 3159,
+      "False": 2573,
+      "True": 2389,
+      "False|missing": 1900,
+      "False|True": 819,
+      "False|True|missing": 728
+    },
+    "policy": "G and O are separate. Negative, neutral, unknown and missing outcomes are all retained; none is translated into success, and no quantitative endpoint is required for design imitation."
+  },
+  "disclosure_proxy_calibration": {
+    "available": true,
+    "n_cases_matched": 114,
+    "note": "Agreement of a LEXICAL PROXY with a BLINDED PANEL label. Neither is ground truth for the other; the panels disagreed with each other on softer judgements in earlier rounds, so union and intersection are reported separately and no single number is quoted as accuracy.",
+    "THE_PANEL_RATED_A_DIFFERENT_OBJECT": "MEASURED, not argued: of the W4 cases the panels labelled product_revealing, NONE name the product in the fields that enter a prompt (objective / hypothesis / strategy), while roughly half name it in change_quote -- a field the contract already keeps out of every prompt. The panels rated the extraction RECORD; this proxy rates the model INPUT. Low sensitivity against the panel label is therefore the expected result and is NOT evidence that prompts leak. See field_localisation below.",
+    "field_localisation": {
+      "n_cases": 114,
+      "panel_product_revealing": 48,
+      "of_those_product_named_in_PROMPT_fields": 0,
+      "of_those_product_named_in_change_quote": 20,
+      "cases_with_a_change_quote": 114,
+      "conclusion": "the disclosure the panels saw is localised in change_quote and the other evidence fields, which FORBIDDEN_IN_PROMPT already excludes; it is not in the objective"
+    },
+    "edit_revealing__rater_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 87,
+      "tn": 25,
+      "sensitivity": 0.0114,
+      "specificity": 0.9615,
+      "panel_positive_rate": 0.7719,
+      "proxy_positive_rate": 0.0175
+    },
+    "edit_revealing__rater_intersection": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 66,
+      "tn": 46,
+      "sensitivity": 0.0,
+      "specificity": 0.9583,
+      "panel_positive_rate": 0.5789,
+      "proxy_positive_rate": 0.0175
+    },
+    "product_revealing__rater_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 48,
+      "tn": 66,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "panel_positive_rate": 0.4211,
+      "proxy_positive_rate": 0.0
+    },
+    "product_revealing__rater_intersection": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 17,
+      "tn": 97,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "panel_positive_rate": 0.1491,
+      "proxy_positive_rate": 0.0
+    },
+    "result_revealing__rater_union": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 14,
+      "tn": 95,
+      "sensitivity": 0.0667,
+      "specificity": 0.9596,
+      "panel_positive_rate": 0.1316,
+      "proxy_positive_rate": 0.0439
+    },
+    "result_revealing__rater_intersection": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 9,
+      "tn": 100,
+      "sensitivity": 0.0,
+      "specificity": 0.9524,
+      "panel_positive_rate": 0.0789,
+      "proxy_positive_rate": 0.0439
+    }
+  },
+  "held_out_programme_rows_removed_after_population_build": 456,
+  "shared_core": {
+    "available": true,
+    "n_pairs_measured": 32538,
+    "n_unparseable": 0,
+    "tanimoto_morgan_r2_2048": {
+      "p05": 0.3,
+      "p25": 0.5211,
+      "median": 0.6591,
+      "p75": 0.76,
+      "mean": 0.6318
+    },
+    "fraction_below_0.40": 0.1164,
+    "fraction_below_0.50": 0.2168,
+    "n_below_0.40": 3789,
+    "fraction_sharing_a_murcko_scaffold": 0.4038,
+    "interpretation": "A low Tanimoto is NOT by itself an error: a scaffold hop is a real design move and this corpus records them. The number is reported because nothing in the extraction flags a similarity-search episode recorded as a directed pair, and a consumer that wants a matched-pair gate must add one deliberately. No row was removed on this measurement.",
+    "provenance": "found by hand inspection, not by any predicate in this package"
+  }
+}

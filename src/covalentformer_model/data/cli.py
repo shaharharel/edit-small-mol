@@ -1,0 +1,258 @@
+"""Build every panel artifact under ``data/covf_v93_panels/``.
+
+    conda activate quris
+    python -m covalentformer_model.data.cli            # everything
+    python -m covalentformer_model.data.cli --fast     # skip the fanout/token pass
+
+Artifacts, one canonical path each:
+
+    RECONCILIATION.json      every handoff target recomputed, with its delta and cause
+    LOAD_DIAGNOSTICS.json    input hashes, enum surprises, join match rates, null discipline
+    QUARANTINE.json          the 31 proposed corrections resolved to excluded records
+    POPULATIONS.json         BROAD / PROXY_FILTERED / AUDITED with every exclusion count
+    DISCLOSURE_CALIBRATION.json  the leakage proxy measured against the W4 panel labels
+    SPLITS.json              provisional 75/10/15, closures, overlap measurements
+    manifest.csv             one row per headline pair row (the compact manifest)
+    MATCHED_CORE.json        the identical X/G/H/S/Y subset for M1/M2/M3 + dev examples
+    OVERFIT_RECORDS.json     8-16 short unambiguous training-only records
+    DEV_QUERIES.json         8-16 exact matched dev queries with reference sets
+    FANOUT.json              the pre-training one-to-many report
+    INSPECTION_SAMPLE.json   the 12 records read by hand
+    PANEL_MANIFEST.json      the index: inputs, hashes, counts, every artifact
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from typing import Dict
+
+import pandas as pd
+
+from . import loader, manifest as manifest_mod, panels, splits as splits_mod
+from .loader import OUT_DIR, ROOT, write_json
+
+
+def _git_rev() -> str:
+    try:
+        return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
+                                       text=True).strip()
+    except Exception:
+        return 'unknown'
+
+
+def _records_for_fanout(ann: pd.DataFrame, mask):
+    return panels.to_records(ann, mask)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--fast', action='store_true',
+                    help='skip the fanout report and token percentiles')
+    ap.add_argument('--out', default=OUT_DIR)
+    args = ap.parse_args(argv)
+    out = args.out
+    os.makedirs(out, exist_ok=True)
+    t0 = time.time()
+    written: Dict[str, str] = {}
+
+    def w(name, obj):
+        p = write_json(os.path.join(out, name), obj)
+        written[name] = os.path.relpath(p, ROOT)
+        print('wrote %s' % written[name])
+        return p
+
+    print('=' * 78)
+    print('CF-v93 panels | git %s' % _git_rev())
+    print('=' * 78)
+    corpus = loader.load_corpus()
+
+    print('\n=== RECONCILIATION (recomputed; targets never forced) ===')
+    recon = loader.reconcile(corpus)
+    w('RECONCILIATION.json', recon)
+
+    w('LOAD_DIAGNOSTICS.json', {
+        'inputs': corpus.inputs,
+        'cohort_partition': {
+            'gpt_papers': len(corpus.gpt_papers),
+            'claude_papers': len(corpus.fresh_claude_papers) + len(corpus.shared_papers),
+            'shared_publications': len(corpus.shared_papers),
+            'claude_fresh_publications': len(corpus.fresh_claude_papers),
+            'rule': ('the 300 shared publications are carried by their ORIGINAL GPT '
+                     'PRIMARY reading; Claude\'s reading of the same papers is retained '
+                     'as a linked record and excluded from every headline count')},
+        'enum_diagnostics': corpus.enum_diagnostics,
+        'join_diagnostics': corpus.join_diagnostics,
+        'null_discipline': {
+            'all_clean': all(d['clean'] for d in corpus.null_diagnostics),
+            'violations': [d for d in corpus.null_diagnostics if not d['clean']],
+            'claim_tested': ('W5 measured true NULL only -- zero empty strings, zero '
+                             'whitespace-only -- in both engines; asserted here, not trusted')},
+    })
+
+    print('\n=== QUARANTINE ===')
+    q = panels.load_quarantine(corpus)
+    print('   %d corrections, %d identity/structural; pairs quarantined gpt=%d claude=%d; '
+          'papers=%d' % (q['n_records'], q['n_identity_or_structural'],
+                         len(q['quarantined_pair_uids']['gpt']),
+                         len(q['quarantined_pair_uids']['claude']),
+                         len(q['quarantined_papers_both_engines'])))
+    w('QUARANTINE.json', q)
+
+    ann = panels.annotate(corpus, q)
+    pops = panels.build_populations(ann)
+
+    print('\n=== disclosure proxy vs the adjudicated W4 labels ===')
+    cal = panels.calibrate_disclosure_proxy(ann)
+    for k, v in cal.items():
+        if isinstance(v, dict) and 'sensitivity' in v:
+            print('   %-44s sens=%-6s spec=%-6s panel+=%s'
+                  % (k, v['sensitivity'], v['specificity'], v['panel_positive_rate']))
+    w('DISCLOSURE_CALIBRATION.json', cal)
+    pops.report['disclosure_proxy_calibration'] = cal
+    w('POPULATIONS.json', pops.report)
+
+    print('\n=== SPLITS (closures recomputed on D5K BEFORE sampling) ===')
+    sp = splits_mod.build_splits(ann, corpus)
+    ann = sp['ann']
+    # the held-out programme rows left the frame; every mask must follow it
+    pops_full, pops = pops, panels.restrict(pops, ann.index)
+    pops.report['held_out_programme_rows_removed_after_population_build'] = int(
+        len(pops_full.broad) - len(pops.broad))
+    pops.report['PROXY_FILTERED']['n_after_programme_exclusion'] = int(
+        pops.proxy_filtered.sum())
+    w('POPULATIONS.json', pops.report)
+    w('SPLITS.json', dict(sp['report'], assignment_size=len(sp['assignment'])))
+    write_json(os.path.join(out, 'SPLIT_ASSIGNMENT.json'),
+               {'status': 'PROVISIONAL', 'seed': splits_mod.SEED,
+                'assignment': sp['assignment'], 'forced_reservations': sp['forced']})
+    written['SPLIT_ASSIGNMENT.json'] = 'data/covf_v93_panels/SPLIT_ASSIGNMENT.json'
+    print('wrote data/covf_v93_panels/SPLIT_ASSIGNMENT.json')
+
+    print('\n=== matched core / overfit records / dev queries ===')
+    core = panels.matched_core(ann, pops.proxy_filtered, sp['assignment'])
+    ofit = panels.overfit_records(ann, pops.proxy_filtered, sp['assignment'])
+    dq = panels.dev_queries(ann, pops.proxy_filtered, sp['assignment'])
+    print('   matched core: %s' % {k: v for k, v in core['report'].items()
+                                   if isinstance(v, int)})
+    print('   overfit records: %s' % ofit['report'])
+    print('   dev queries: %s' % dq['report'])
+
+    cols = ['engine', 'paper_id', 'episode_uid', 'pair_uid', 'parent_smiles',
+            'product_smiles', 'objective', 'hypothesis', 'strategy', 'partition',
+            'pair_basis', 'relationship_type', 'use_quantitative',
+            'objective_met_states', 'proxy_edit_revealing', 'unit_contradiction_state']
+
+    def dump_rows(rows):
+        return json.loads(ann.loc[rows, cols].to_json(orient='records'))
+
+    w('MATCHED_CORE.json', {
+        'report': core['report'],
+        'train': dump_rows(core['train_rows']),
+        'dev_held_out': dump_rows(core['dev_rows']),
+    })
+    w('OVERFIT_RECORDS.json', {'report': ofit['report'], 'records': dump_rows(ofit['rows'])})
+    w('DEV_QUERIES.json', dq)
+
+    # JSONL in tasks.Record's own key set, so these files drop straight into the
+    # trainer in place of the hand-written stopgap panels.
+    o2m = panels.onetomany_panel(ann, pops.proxy_filtered, sp['assignment'])
+    jsonl = {
+        'overfit_v1.jsonl': panels.write_records_jsonl(
+            ann, ofit['rows'], os.path.join(out, 'overfit_v1.jsonl')),
+        'matched_core_train_v1.jsonl': panels.write_records_jsonl(
+            ann, core['train_rows'], os.path.join(out, 'matched_core_train_v1.jsonl'),
+            extra=('partition',)),
+        'matched_core_dev_v1.jsonl': panels.write_records_jsonl(
+            ann, core['dev_rows'], os.path.join(out, 'matched_core_dev_v1.jsonl'),
+            extra=('partition',)),
+        'dev_regression_v1.jsonl': panels.write_records_jsonl(
+            ann, sp['dev_regression_rows'],
+            os.path.join(out, 'dev_regression_v1.jsonl'), extra=('partition',)),
+    }
+    for k, v in jsonl.items():
+        written[k] = 'data/covf_v93_panels/%s' % k
+        print('wrote %s (%d records, Record key set)' % (written[k], v['n_records']))
+    w('ONETOMANY_PANEL.json', o2m)
+    print('   one-to-many: %s' % o2m['report'])
+    w('DEV_REGRESSION_PANEL.json', {
+        'report': sp['report']['dev_regression_panel'],
+        'records': dump_rows(sp['dev_regression_rows'])})
+
+    print('\n=== compact manifest ===')
+    man = manifest_mod.build_manifest(ann, pops, sp['assignment'])
+    mp = os.path.join(out, 'manifest.csv')
+    man.to_csv(mp, index=False)
+    written['manifest.csv'] = os.path.relpath(mp, ROOT)
+    print('wrote %s (%d rows x %d cols)' % (written['manifest.csv'], len(man), man.shape[1]))
+
+    print('\n=== shared-core measurement (found by hand, not by a predicate) ===')
+    core_rep = panels.shared_core_report(ann, pops.proxy_filtered)
+    print('   %s' % {k: v for k, v in core_rep.items()
+                     if k in ('n_pairs_measured', 'fraction_below_0.40',
+                              'fraction_sharing_a_murcko_scaffold')})
+    w('SHARED_CORE.json', core_rep)
+    pops.report['shared_core'] = core_rep
+
+    print('\n=== 12 hand inspections ===')
+    insp = manifest_mod.inspection_sample(ann, pops)
+    w('INSPECTION_SAMPLE.json', insp)
+    w('POPULATIONS.json', pops.report)
+
+    fan = {'skipped': True, 'reason': '--fast'}
+    if not args.fast:
+        print('\n=== fanout report (prompt-group level, real tokenizer) ===')
+        recs = panels.to_records(ann, pops.proxy_filtered)
+        clean = panels.assert_prompt_clean(recs)
+        print('   prompt-cleanliness: %d prompts rendered and checked'
+              % clean['prompts_rendered_and_checked'])
+        fan = manifest_mod.fanout_report(
+            recs, partition_of=sp['assignment'])
+        fan['prompt_cleanliness'] = clean
+        for task, d in (fan.get('all') or {}).items():
+            print('   %-6s groups=%-6d fanout=%s max=%d plans/prompt=%.2f comp/plan=%.2f'
+                  % (task, d['n_groups'],
+                     {k: round(v, 3) for k, v in d['fanout_fractions'].items()},
+                     d['max_fanout'], d['mean_plans_per_prompt'],
+                     d['mean_completions_per_plan']))
+    w('FANOUT.json', fan)
+
+    w('PANEL_MANIFEST.json', {
+        'dataset': 'CF-v93-Combined5K panels (PROVISIONAL)',
+        'generated': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+        'git_rev': _git_rev(),
+        'seed': splits_mod.SEED,
+        'python': sys.version.split()[0],
+        'pandas': pd.__version__,
+        'elapsed_seconds': round(time.time() - t0, 1),
+        'inputs': corpus.inputs,
+        'reconciliation': {k: {'measured': v['measured'], 'target': v['target'],
+                               'delta': v['delta']}
+                           for k, v in recon.items() if isinstance(v, dict)},
+        'populations': {'BROAD': pops.report['BROAD']['n'],
+                        'PROXY_FILTERED': pops.report['PROXY_FILTERED']['n'],
+                        'PROXY_FILTERED_unknown': pops.report['PROXY_FILTERED']['n_unknown'],
+                        'AUDITED': pops.report['AUDITED']['n']},
+        'split': sp['report']['assign_report']['counts'],
+        'artifacts': written,
+        'standing_caveats': [
+            'PROXY_FILTERED is built from mechanical proxies. A quote match is not '
+            'scientific validation.',
+            'AUDITED is the only view backed by human reading and is tiny; it is not a '
+            'validated scalable rule.',
+            'Splits are PROVISIONAL. Final split ownership is unresolved.',
+            'unit_self_contradiction is a DETECTOR WARNING and is three-state; the GPT '
+            'arm has no such column at all.',
+            'Identity agreement between engines tests the shared mapper, not the '
+            'extractors; mapping accuracy is never inferred from it.',
+        ],
+    })
+    print('\ndone in %.1fs' % (time.time() - t0))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

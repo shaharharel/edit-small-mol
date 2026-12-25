@@ -125,6 +125,40 @@ def check_hashes(rep, root):
     rep.ok('hashes', '%d files listed, all present and matching' % n)
 
 
+def check_json_strict(rep, roots):
+    """Every shipped .json must parse under a STRICT reader, with no bare NaN/Infinity.
+
+    Section 10 requires valid JSON with explicit nulls. Python's own json module is the
+    lenient one: it ACCEPTS and EMITS bare NaN, Infinity and -Infinity, none of which are
+    legal JSON, so an artifact can round-trip perfectly here and be rejected by the
+    reviewer's parser. NaN is the worst value to let through, because it defeats both
+    kinds of check at once -- truthy, so it survives `if value:`, and unequal to itself,
+    so it fails every equality test including against another NaN.
+    """
+    def reject(x):
+        raise ValueError('bare %s is not legal JSON' % x)
+
+    bad, n = [], 0
+    for root in [r for r in roots if r]:
+        for dirpath, _d, files in os.walk(root):
+            for f in files:
+                if not f.endswith('.json'):
+                    continue
+                p = os.path.join(dirpath, f)
+                n += 1
+                try:
+                    json.load(open(p, encoding='utf-8'), parse_constant=reject)
+                except Exception as exc:                           # noqa: BLE001
+                    bad.append('%s: %s' % (os.path.relpath(p, root), exc))
+    if not n:
+        return rep.skip('json_strict', 'no .json files found to check')
+    if bad:
+        return rep.fail('json_strict', '%d of %d JSON file(s) are not strictly valid'
+                        % (len(bad), n), examples=bad[:20])
+    rep.ok('json_strict', '%d JSON file(s) parse under a strict reader, no bare '
+           'NaN/Infinity' % n)
+
+
 def check_imports(rep, code_root):
     src = os.path.join(code_root, 'src')
     if not os.path.isdir(src):
@@ -293,7 +327,9 @@ def _check_methods(rep, ckpt_by_method, ev_root):
     declared = {}
     if os.path.exists(decl_path):
         try:
-            declared = json.load(open(decl_path, encoding='utf-8'))
+            declared = json.load(open(decl_path, encoding='utf-8'),
+                                 parse_constant=lambda x: (_ for _ in ()).throw(
+                                     ValueError('bare %s is not legal JSON' % x)))
         except Exception as exc:                                   # noqa: BLE001
             return rep.fail('methods', 'SHARED_ASSETS.json is unreadable: %s' % exc)
     undeclared = {k: v for k, v in dupes.items() if not declared.get(k)}
@@ -460,6 +496,7 @@ def main():
     check_hashes(rep, code)
     if ev:
         check_hashes(rep, ev)
+    check_json_strict(rep, [code, ev])
     check_imports(rep, code)
     streams = check_streams(rep, ev) if ev else (
         [rep.skip(n, 'no --evidence given') for n in ('ids', 'slots', 'methods', 'leakage')]

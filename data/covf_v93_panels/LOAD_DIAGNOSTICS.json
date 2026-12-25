@@ -1,0 +1,270 @@
+{
+  "inputs": {
+    "gpt/papers": {
+      "path": "data/v93_production_reference/tables/papers.parquet",
+      "sha256": "f6745db0b6c79e171955ea9966e8e2a07aafc684602f11813178ec041baa044a",
+      "bytes": 204588,
+      "rows": 2991,
+      "columns": 7
+    },
+    "gpt/readings": {
+      "path": "data/v93_production_reference/tables/readings.parquet",
+      "sha256": "f48b2d5c59c9582ae35050096e54ec2b11fcf7bdb4f7421e9db33a62e3cdc421",
+      "bytes": 87188,
+      "rows": 3140,
+      "columns": 20
+    },
+    "gpt/episodes": {
+      "path": "data/v93_production_reference/tables/episodes.parquet",
+      "sha256": "87944593475e27957f0fdfec159a801596e067c1c29aeeff90d77fa5d9a7268f",
+      "bytes": 3078931,
+      "rows": 17314,
+      "columns": 25
+    },
+    "gpt/hypotheses": {
+      "path": "data/v93_production_reference/tables/hypotheses.parquet",
+      "sha256": "a309cacf810b3b163aa5b48ba7c019b9d5382e6a599f7f8015213c2f3f9f298b",
+      "bytes": 877728,
+      "rows": 5451,
+      "columns": 9
+    },
+    "gpt/pair_hypotheses": {
+      "path": "data/v93_production_reference/tables/pair_hypotheses.parquet",
+      "sha256": "49ecc572643fd934be97e3b1bc320f6fba42b1bc80817e8009cd89bfaaf77a13",
+      "bytes": 789985,
+      "rows": 26916,
+      "columns": 7
+    },
+    "gpt/pairs": {
+      "path": "data/v93_production_reference/tables/pairs.parquet",
+      "sha256": "4e8a5a865c7792cffd689411d5ef169475c687382c1ade66c9b5ffd9a893c121",
+      "bytes": 7322606,
+      "rows": 91073,
+      "columns": 54
+    },
+    "gpt/outcomes": {
+      "path": "data/v93_production_reference/tables/outcomes.parquet",
+      "sha256": "a7593049e465ad5f2c8519f03c71b8f208a056d2a0ab449d0de319a8d1711921",
+      "bytes": 6234368,
+      "rows": 219814,
+      "columns": 42
+    },
+    "claude/papers": {
+      "path": "data/v93_claude2k_ingest/reference/papers.csv",
+      "sha256": "677ca3890982514276d3e89b7d0bd4718dee429b1a066c4a76e21a587b4c4ae4",
+      "bytes": 4517858,
+      "rows": 2297,
+      "columns": 7
+    },
+    "claude/readings": {
+      "path": "data/v93_claude2k_ingest/reference/readings.csv",
+      "sha256": "656d71e35db0e58b83a74ed778a31851e1b58ef8465cf40fcef54d6496bad204",
+      "bytes": 460824,
+      "rows": 2372,
+      "columns": 20
+    },
+    "claude/episodes": {
+      "path": "data/v93_claude2k_ingest/reference/episodes.csv",
+      "sha256": "c426af21c7c1b90a096bba329ed293abbb9b22a978b65d87748b0cdd518df24c",
+      "bytes": 21149616,
+      "rows": 14041,
+      "columns": 25
+    },
+    "claude/hypotheses": {
+      "path": "data/v93_claude2k_ingest/reference/hypotheses.csv",
+      "sha256": "26e9234c415c5c3cd306bc6315ee2a92a1e5ed3e7d2ec0b8212404aed3f7aa1e",
+      "bytes": 3885941,
+      "rows": 6533,
+      "columns": 9
+    },
+    "claude/pair_hypotheses": {
+      "path": "data/v93_claude2k_ingest/reference/pair_hypotheses.csv",
+      "sha256": "e3cf868385e68319d4a683fb7c2919e765f82810294c12e75f9a6c984952c116",
+      "bytes": 3130659,
+      "rows": 29981,
+      "columns": 7
+    },
+    "claude/pairs": {
+      "path": "data/v93_claude2k_ingest/reference/pairs.csv",
+      "sha256": "1821c1ec21318c01f585726488c600cea1db1153e2b9cc97b1f4a6d03caa596b",
+      "bytes": 96194116,
+      "rows": 66395,
+      "columns": 60
+    },
+    "claude/outcomes": {
+      "path": "data/v93_claude2k_ingest/reference/outcomes.csv",
+      "sha256": "6d4d406c6ede5ad24bf8f4e06347541eca8e50ff8b060b8970996968a48d1012",
+      "bytes": 68606880,
+      "rows": 155394,
+      "columns": 31
+    }
+  },
+  "cohort_partition": {
+    "gpt_papers": 2991,
+    "claude_papers": 2297,
+    "shared_publications": 300,
+    "claude_fresh_publications": 1997,
+    "rule": "the 300 shared publications are carried by their ORIGINAL GPT PRIMARY reading; Claude's reading of the same papers is retained as a linked record and excluded from every headline count"
+  },
+  "enum_diagnostics": [
+    {
+      "engine": "gpt",
+      "table": "pairs",
+      "column": "change_quote_kind",
+      "absent_column": true,
+      "note": "column does not exist in this engine (coverage gap, not nulls)"
+    },
+    {
+      "kind": "engine_asymmetry",
+      "table": "pairs",
+      "column": "change_quote_kind",
+      "absent_in": [
+        "gpt"
+      ],
+      "note": "column exists in one engine only"
+    },
+    {
+      "kind": "engine_asymmetry",
+      "table": "outcomes",
+      "column": "desired_direction",
+      "values_in_one_engine_only": {
+        "claude": [
+          "unknown"
+        ]
+      }
+    },
+    {
+      "kind": "engine_asymmetry",
+      "table": "outcomes",
+      "column": "objective_met_basis",
+      "values_in_one_engine_only": {
+        "claude": [
+          "prose"
+        ]
+      }
+    }
+  ],
+  "join_diagnostics": [
+    {
+      "label": "gpt pairs -> episodes",
+      "left_rows": 91073,
+      "right_rows": 17314,
+      "left_matched": 91073,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 14418,
+      "right_key_distinct": 17314
+    },
+    {
+      "label": "gpt pairs -> readings",
+      "left_rows": 91073,
+      "right_rows": 3140,
+      "left_matched": 91073,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 3020,
+      "right_key_distinct": 3140
+    },
+    {
+      "label": "gpt pairs -> papers",
+      "left_rows": 91073,
+      "right_rows": 2991,
+      "left_matched": 91073,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 2878,
+      "right_key_distinct": 2991
+    },
+    {
+      "label": "gpt pair_hypotheses -> hypotheses",
+      "left_rows": 26916,
+      "right_rows": 5451,
+      "left_matched": 26916,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 4325,
+      "right_key_distinct": 5451
+    },
+    {
+      "label": "gpt pair -> hypothesis cardinality",
+      "rows": 26916,
+      "distinct_pairs": 26916,
+      "distinct_hypotheses": 4325,
+      "cardinality": "one_to_one (measured, not assumed)"
+    },
+    {
+      "label": "gpt outcomes per pair (NEVER joined onto pair rows)",
+      "rows": 219814,
+      "distinct_pairs": 86140,
+      "max_per_pair": 38,
+      "note": "outcome information reaches a pair row only as an aggregate; a merge here would multiply training rows"
+    },
+    {
+      "label": "claude pairs -> episodes",
+      "left_rows": 66395,
+      "right_rows": 14041,
+      "left_matched": 66395,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 11484,
+      "right_key_distinct": 14041
+    },
+    {
+      "label": "claude pairs -> readings",
+      "left_rows": 66395,
+      "right_rows": 2372,
+      "left_matched": 66395,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 2313,
+      "right_key_distinct": 2372
+    },
+    {
+      "label": "claude pairs -> papers",
+      "left_rows": 66395,
+      "right_rows": 2297,
+      "left_matched": 66395,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 2242,
+      "right_key_distinct": 2297
+    },
+    {
+      "label": "claude pair_hypotheses -> hypotheses",
+      "left_rows": 29981,
+      "right_rows": 6533,
+      "left_matched": 29981,
+      "match_rate": 1.0,
+      "right_key_duplicates": 0,
+      "expect": "many_to_one",
+      "left_key_distinct": 5176,
+      "right_key_distinct": 6533
+    },
+    {
+      "label": "claude pair -> hypothesis cardinality",
+      "rows": 29981,
+      "distinct_pairs": 29981,
+      "distinct_hypotheses": 5176,
+      "cardinality": "one_to_one (measured, not assumed)"
+    },
+    {
+      "label": "claude outcomes per pair (NEVER joined onto pair rows)",
+      "rows": 155394,
+      "distinct_pairs": 64789,
+      "max_per_pair": 119,
+      "note": "outcome information reaches a pair row only as an aggregate; a merge here would multiply training rows"
+    }
+  ],
+  "null_discipline": {
+    "all_clean": true,
+    "violations": [],
+    "claim_tested": "W5 measured true NULL only -- zero empty strings, zero whitespace-only -- in both engines; asserted here, not trusted"
+  }
+}

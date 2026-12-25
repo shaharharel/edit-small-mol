@@ -1,0 +1,67 @@
+{
+  "publications_with_primary_passing_reading": {
+    "measured": 4886,
+    "target": 4886,
+    "delta": 0,
+    "matches": true,
+    "how": "readings where reading_role=='primary' and checker_status=='passed'; GPT all papers + Claude FRESH papers only (shared 300 carried on the GPT side)",
+    "gpt": 2898,
+    "claude_fresh": 1988
+  },
+  "pair_rows": {
+    "measured": 139360,
+    "target": 139360,
+    "delta": 0,
+    "matches": true,
+    "how": "primary-passing pair rows, GPT + Claude fresh",
+    "gpt": 83598,
+    "claude_fresh": 55762
+  },
+  "pairs_structural": {
+    "measured": 133372,
+    "target": 133372,
+    "delta": 0,
+    "matches": true,
+    "how": "use_structural == 1 on the headline pair rows"
+  },
+  "pairs_structural_with_G_and_H": {
+    "measured": 42737,
+    "target": 42737,
+    "delta": 0,
+    "matches": true,
+    "how": "closest of several admissible readings: use_structural & objective & hypothesis_association",
+    "all_readings": {
+      "use_structural & objective & hypothesis_association": 42737,
+      "use_structural & objective & episode_hypothesis_text": 42737,
+      "use_structural & (objective | episode_hypothesis_text)": 113628,
+      "objective & hypothesis_association (no structural gate)": 44191
+    }
+  },
+  "pairs_with_G_H_S": {
+    "measured": 15504,
+    "target": 15504,
+    "delta": 0,
+    "matches": true,
+    "how": "closest of several admissible readings: use_structural & objective & hypothesis_association & strategy",
+    "all_readings": {
+      "use_structural & objective & hypothesis_association & strategy": 15504,
+      "use_structural & objective & episode_hypothesis_text & strategy": 15504,
+      "objective & hypothesis_association & strategy (no structural gate)": 16084
+    }
+  },
+  "quantitative_G_H_S_pair_rows": {
+    "measured": 13465,
+    "target": 13465,
+    "delta": 0,
+    "matches": true,
+    "how": "use_quantitative & objective & pair_hypotheses link & strategy (W5 item 5 definition, reproduced)"
+  },
+  "quantitative_G_H_S_episodes": {
+    "measured": 1749,
+    "target": 1749,
+    "delta": 0,
+    "matches": true,
+    "how": "distinct episode_uid over the rows above"
+  },
+  "_note": "Targets are the handoff's, recomputed on this snapshot. Where a target has no single published definition (pairs_structural_with_G_and_H, pairs_with_G_H_S) every admissible reading is reported and the closest is quoted. No count was forced and no predicate was chosen to make a number land."
+}
