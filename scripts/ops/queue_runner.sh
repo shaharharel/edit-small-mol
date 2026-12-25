@@ -1,0 +1,56 @@
+#!/bin/bash
+# queue_runner.sh -- advance the E1 queue on THIS host, one job per invocation.
+# Reads an ordered job list; launches the FIRST eligible job. Cron-driven, survives any
+# session. Cannot duplicate a running job or restart a completed one.
+#
+# Job file format, one per line:   <id> <kind> <args...>
+#   kind=train : <id> train <TASK>
+#   kind=gen   : <id> gen <TASK> <ADAPTER_DIR>
+# A job is COMPLETE when its done-marker exists. A job is SKIPPED while any python runs.
+set -u
+ROOT="${ROOT:?ROOT}"; CODE="${CODE:?CODE}"; CKPT="${CKPT:?CKPT}"
+RUNS="$ROOT/covf_v93_runs"; JOBS="$RUNS/QUEUE.txt"; LOCK="$RUNS/.queue.lock"
+PANELS=/mnt/covfout/sarsmith_e1/panels
+TRAIN=$PANELS/fit_only_v3.jsonl; MONITOR=$PANELS/monitor_only_v3.jsonl
+QUERIES="$CODE/data/e1dev_panel/as_delivered/E1Dev_inputs.json"
+SCORING="$CODE/data/e1dev_panel/as_delivered/E1Dev_scoring_only.json"
+PY="$HOME/miniconda3/envs/quris/bin/python"
+log(){ echo "[$(date -u +%H:%M:%S)] $*" >> "$RUNS/queue_runner.log"; }
+
+[ -f "$JOBS" ] || { log "no QUEUE.txt at $JOBS"; exit 0; }
+mkdir "$LOCK" 2>/dev/null || exit 0
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+
+# Busy? Nothing to decide. pgrep -c PRINTS 0 and EXITS 1, so capture stdout only.
+n=$(pgrep -c -x python 2>/dev/null); n=${n:-0}
+case "$n" in (*[!0-9]*|"") log "REFUSED: python count unreadable '$n'"; exit 0 ;; esac
+[ "$n" -eq 0 ] || { log "busy: $n python process(es) running"; exit 0; }
+used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1)
+[ -n "$used" ] || { log "REFUSED: cannot read GPU"; exit 0; }
+[ "$used" -lt 2000 ] || { log "waiting: GPU holds ${used} MiB"; exit 0; }
+[ -f "$ROOT/USER_TRAINING_APPROVAL.json" ] || { log "REFUSED: no approval artifact"; exit 0; }
+
+while read -r id kind task extra; do
+  case "$id" in ''|\#*) continue ;; esac
+  case "$kind" in
+    train)
+      [ -s "$RUNS/$id/train_log.jsonl" ] && continue
+      log "LAUNCHING train $task as $id (gpu ${used} MiB)"
+      cd "$ROOT" || exit 1
+      ROOT="$ROOT" RUNS="$RUNS" CODE="$CODE" CKPT="$CKPT" EPOCHS=3 ACCUM=16 \
+        SAVE_EVERY=40 MIN_FREE_GB=20 COVF_PYTHON="$PY" \
+        nohup bash "$CODE/experiments/covalentformer/v9_3_launch/run_one_arm.sh" \
+          "$id" "$task" "$TRAIN" "$MONITOR" >> "$RUNS/${id}_launch.log" 2>&1 &
+      log "launched pid $!"; exit 0 ;;
+    gen)
+      # DELIBERATELY NOT IMPLEMENTED YET. run_frozen_sharded.py has NO --adapter flag --
+      # it is a frozen-model driver only. The real path is `cli.py infer --adapter-path`,
+      # whose exact flags the inference owner is verifying. A gen branch written from a
+      # guessed flag set is the BLOCKER-3 defect: it would pass the gate, claim the GPU,
+      # and die at argparse.
+      log "SKIP gen $id: generation branch awaiting verified flags from the inference owner"
+      continue ;;
+    *) log "REFUSED: unknown kind '$kind' for $id"; continue ;;
+  esac
+done < "$JOBS"
+log "queue exhausted: no eligible job"
