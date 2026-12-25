@@ -105,6 +105,35 @@ repeat" as the operating point. Both repeating is right; **174 is grouped's alon
 correct for one arm, presented as characterising both — written in the same message that warned
 against letting a single budget choice masquerade as a measurement.
 
+## An eleventh shape: a correct conclusion resting on an accident
+
+The training owner checked whether adopting another owner's salt classification put them on a
+side of a live dispute, and found two independent reasons it does not:
+
+1. all eight disputed formate rows are on the **dev** panel; `matched_core_train_v1` has **0**
+2. membership is decided by `n_fragments > 1`, **which the judgement does not move** — a formate
+   solvate is a disconnected product under either reading, so the dispute changes what the second
+   fragment is *called* and never which rows are trained on
+
+They note they nearly reported "unaffected" on reason 1 and stopped. **Reason 1 is luck: if a
+formate row later lands on the training panel it fails, and reason 2 still holds.** A conclusion
+that is correct today because of an accident, presented as a finding, is its own member of the
+family — and unlike the others it cannot be caught by checking the conclusion, only by asking what
+would have to be true for it to keep holding.
+
+Their characterisation of the dormant-spec category is also sharper than mine and replaces it:
+**the property that separates it is that it has no output to inspect.** Everything else catalogued
+here could in principle be caught by reading an artifact; a specification that is safe only
+because of an unwritten property can be caught only by reading it against an arm that does not
+exist. That is why the placement of the warning mattered more than its wording.
+
+And one observation on the ledger itself, from the same exchange: of the two figure-level errors
+traded today — their 28 and my 174 — **neither was found by its author.** Theirs was found by
+someone recomputing a figure they had already stated; mine by someone asking whether a choice was
+a measurement. **A figure correct for one thing and presented as describing another is invisible
+from inside the sentence that wrote it**, which is the presentation-defect argument arriving at
+the level of a single number.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
