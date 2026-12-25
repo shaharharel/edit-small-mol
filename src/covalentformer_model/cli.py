@@ -806,6 +806,70 @@ def op_infer(a):
 # The single configuration path (configs/covf_dev_smoke.json, dispatched by bin/covf)
 # ---------------------------------------------------------------------------------
 
+def shared_episodes(recs: List[Record], tasks: Sequence[str], n_episodes: int,
+                    seed: int) -> List[Record]:
+    """The SAME episodes for every arm, chosen without reference to any one task.
+
+    A reduced panel that all four arms share is a valid comparison; a larger panel that
+    only some arms complete is not. So the cap is applied to EPISODES, and an episode is
+    kept only if it is eligible for every task in ``tasks`` -- otherwise M1 (which needs
+    only a product) would train on episodes M2 (which needs hypothesis, strategy and
+    product) had to skip, and the four arms would not be running the same experiment.
+
+    Selection is a deterministic shuffle of the sorted episode ids under ``seed``, so
+    every arm and every rerun picks the identical set, and it does not depend on the
+    order the panel happens to be written in.
+    """
+    import random
+    need = set()
+    for t in tasks:
+        need.update(TASK_SPECS[t][0])
+        need.update(TASK_SPECS[t][1])
+    by_ep: Dict[str, List[Record]] = {}
+    for r in recs:
+        if all(r.get_field(f) is not None for f in need):
+            by_ep.setdefault(r.episode_uid or (r.pair_uid or ''), []).append(r)
+    eps = sorted(by_ep)
+    random.Random(seed).shuffle(eps)
+    keep = eps if n_episodes <= 0 else eps[:n_episodes]
+    print('[episodes] %d episodes eligible for all of %s; keeping %d (%d rows)'
+          % (len(eps), ','.join(tasks), len(keep),
+             sum(len(by_ep[e]) for e in keep)))
+    return [r for e in keep for r in by_ep[e]]
+
+
+def target_repetition(recs: List[Record], task: str, pocket_mode: str) -> dict:
+    """How many RAW ROWS each distinct target answers -- the axis M3-R is worst on.
+
+    M3-R's fanout reads 98.6% single-answer, which looks ideal, and is the wrong axis:
+    its rows-per-distinct-target is p50 5 / p90 18 / p99 42 / max 106, and hundreds of
+    its rationales each answer ten or more rows. A plan loss that looks healthy can be
+    fitting one string. Reported beside every result so the fanout number cannot stand
+    in for it.
+    """
+    from .tasks import render_completion
+    counts: Dict[str, int] = {}
+    for r in recs:
+        try:
+            text, _spans = render_completion(r, task)
+        except Exception:
+            continue
+        counts[text] = counts.get(text, 0) + 1
+    vals = sorted(counts.values())
+    if not vals:
+        return {'n_distinct_targets': 0}
+
+    def pct(q):
+        return vals[min(len(vals) - 1, int(q * (len(vals) - 1)))]
+
+    return {'n_distinct_targets': len(vals), 'n_rows': sum(vals),
+            'rows_per_target_p50': pct(0.5), 'rows_per_target_p90': pct(0.9),
+            'rows_per_target_p99': pct(0.99), 'rows_per_target_max': vals[-1],
+            'n_targets_answering_10_or_more': sum(1 for v in vals if v >= 10),
+            'frac_rows_on_targets_answering_10_or_more':
+                sum(v for v in vals if v >= 10) / sum(vals)}
+
+
 def op_train(a):
     """LoRA training with checkpointing, resumable in a fresh process.
 
@@ -820,10 +884,12 @@ def op_train(a):
 
     task = (a.tasks or ['M1'])[0]
     recs = load_records(a.records)
-    eligible = [r for r in recs
-                if all(r.get_field(f) is not None
-                       for f in TASK_SPECS[task][0] + TASK_SPECS[task][1])]
-    print('[train] %d records, %d eligible for %s' % (len(recs), len(eligible), task))
+    # Every arm shares one set of episodes, picked for eligibility across ALL the arms
+    # named in --arms (default: all four), never for this task alone.
+    arms = list(a.arms or COMPLETE_TASKS)
+    eligible = shared_episodes(recs, arms, a.max_episodes, a.seed)
+    print('[train] %d records -> %d rows on the shared panel, task %s (arms %s)'
+          % (len(recs), len(eligible), task, ','.join(arms)))
     model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
                                         alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
                                         device_map=a.device_map,
@@ -879,7 +945,16 @@ def op_train(a):
         save_fn(cfg.max_steps, model, res['optimizer'], res['scheduler'], sampler,
                 res['consumed_example_ids'],
                 {'epoch': res['epoch'], 'stream_pos': res['stream_pos']})
-    ev.update({'task': task, 'config': res['config'], 'history': res['history'],
+    ev.update({'task': task, 'arms_sharing_the_panel': arms,
+               'max_episodes': a.max_episodes,
+               'target_repetition': target_repetition(eligible, task, a.pocket_mode),
+               'sampler_exposures': (sampler.realized_exposures()
+                                     if sampler is not None else None),
+               'n_rotation_buckets_drawn': (len(sampler.realized_exposures())
+                                            if sampler is not None else None),
+               'fanout_report': (sampler.fanout_report()
+                                 if sampler is not None else None),
+               'config': res['config'], 'history': res['history'],
                'checkpoints': saved, 'wall_seconds': res['wall_seconds'],
                'tokens_seen': res['tokens_seen'], 'memory': _mem(),
                'n_records': len(recs), 'n_eligible': len(eligible),
@@ -1058,6 +1133,11 @@ def main(argv=None):
                    help='with --steps 0, derive the step count from the panel size')
     p.add_argument('--save-every', type=int, default=0)
     p.add_argument('--sampler', default='grouped', choices=('grouped', 'row_uniform'))
+    p.add_argument('--max-episodes', type=int, default=0,
+                   help='cap EPISODES (not rows); 0 means all')
+    p.add_argument('--arms', nargs='*', default=None,
+                   help='the arms that must share this panel; an episode is kept only '
+                        'if every one of them can train on it. Default: all four.')
     p.add_argument('--decoding', default='chemdfm_base',
                    help='decoding profile name resolved by inference.resolve_decoding')
     p.add_argument('--budget-k', type=int, default=50)

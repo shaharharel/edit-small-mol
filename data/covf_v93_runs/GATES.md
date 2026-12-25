@@ -130,3 +130,42 @@ gcloud compute ssh ai-gpu-a100-b --zone us-central1-b --project braided-course-3
 
 At the measured 10.8 s/step the four real-panel overfit arms are ~11 min each, so
 r11..r17 is roughly 1.5 h end to end. `train_log.jsonl` per run is the live signal.
+
+---
+
+## Dev-run shape and the M3-R supervision figure (2026-12-25)
+
+Per the lead's call: **reduced panel, all four arms on the same episodes.** 128 episodes,
+capped at the EPISODE level and kept only where all four arms are eligible — otherwise M1
+(needs a product) would train on episodes M2 (needs hypothesis, strategy and product) had
+to skip, and the arms would not be running the same experiment. Selection is a
+deterministic shuffle of the sorted episode ids under seed 20261222, verified identical
+across two calls. `data/covf_v93_runs/run_dev.sh`, ~1.5 h per arm, ~6 h sequential.
+
+### What M3-R actually sees — measured on the shared 128-episode panel
+
+`cli train` now emits `target_repetition` beside every result, because the fanout number
+is the wrong axis:
+
+| Arm | Distinct targets | Rows | p50 | p90 | p99 | max | Targets answering ≥10 rows | Share of rows on them |
+|---|---|---|---|---|---|---|---|---|
+| M1 | 900 | 927 | 1 | 1 | 2 | 3 | **0** | 0% |
+| M2 | 900 | 927 | 1 | 1 | 2 | 3 | **0** | 0% |
+| M3-M | 900 | 927 | 1 | 1 | 2 | 3 | **0** | 0% |
+| **M3-R** | **128** | 927 | 4 | 18 | 33 | **76** | **30** | **64.3%** |
+
+M3-R has **7× fewer distinct targets than the other three arms on the same rows**, and
+**two thirds of its rows sit on 30 rationales**. The mechanism is visible in the first
+column: 128 distinct targets for 128 episodes is exactly one rationale per episode — the
+plan is an EPISODE-level label, not a pair-level one, so every pair in an episode shares
+it. A plan loss that looks healthy can be fitting one string, and this table goes beside
+the result rather than the 98.6%-single-answer fanout. `realized_exposures()` and the
+fanout report are written into the same evidence file.
+
+### r11–r14 accumulation, stated as required
+
+The real-panel overfit gates run at **accum 12**, not the 16 the hand-written run used.
+With 12 records, accum 16 puts duplicate records inside one optimizer step. **Loss values
+are therefore NOT comparable between the hand-written run (accum 16) and the real-panel
+run (accum 12), and nothing downstream reads those curves.** The gate's verdict is
+pass/fail on greedy exact product recovery, which is unaffected by step composition.
