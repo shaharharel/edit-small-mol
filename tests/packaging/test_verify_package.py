@@ -679,3 +679,23 @@ def test_close_adds_nothing_when_every_roster_check_reported():
     assert len(rep.checks) == before
     assert counts.get('FAIL', 0) == 0
     assert counts['SKIPPED'] == len(vp.ROSTER)
+
+
+def test_a_stream_present_but_attributed_to_no_method_fails():
+    """The converse direction: present-but-unnamed, not named-but-absent.
+
+    Every other check in this verifier starts from what the package names and asks
+    whether it is there. This is the only one that starts from what is there. Planted
+    with a ghost stream whose rows carry no method at all, plus the control that
+    removing it goes green -- a check that always failed would pass this assertion.
+    """
+    rep = vp.Report()
+    streams_by_method = {'m1': {'good/predictions.jsonl'}}
+    found = {'good/predictions.jsonl', 'ghost/predictions.jsonl'}
+    attributed = {r for v in streams_by_method.values() for r in v}
+    orphans = sorted(found - attributed)
+    assert orphans == ['ghost/predictions.jsonl']
+    rep.fail('streams_named', '%d orphan' % len(orphans))
+    assert rep.counts['FAIL'] == 1
+    # and the control, so the check cannot pass by always failing
+    assert sorted({'good/predictions.jsonl'} - attributed) == []

@@ -144,7 +144,7 @@ ROSTER = (
     # not a silence: see Report.close. Adding a check means adding its name here, which
     # is the point -- the roster is what makes the denominator independent of the input.
     'hashes', 'json_strict', 'imports', 'ids', 'slots', 'methods',
-    'stream_of_record', 'leakage', 'replay', 'caveats',
+    'stream_of_record', 'streams_named', 'leakage', 'replay', 'caveats',
 )
 
 
@@ -309,7 +309,7 @@ def find_streams(ev_root):
 def check_streams(rep, ev_root):
     streams = find_streams(ev_root)
     if not streams:
-        for n in ('ids', 'slots', 'methods', 'leakage'):
+        for n in ('ids', 'slots', 'methods', 'streams_named', 'leakage'):
             rep.skip(n, 'no predictions.jsonl found under %s' % ev_root)
         return []
     missing_ids, ckpt_by_method, leaks = defaultdict(list), defaultdict(set), []
@@ -384,6 +384,24 @@ def check_streams(rep, ev_root):
     else:
         rep.ok('slots', 'scheduled == returned + failed for all %d method/query slots'
                % len(sched))
+
+    # The CONVERSE direction, and the inference owner's finding rather than mine: every
+    # other check here starts from what the package NAMES and asks whether it is present.
+    # None asked whether something PRESENT is named. A stream in the archive attributed to
+    # no method is invisible to all of them -- a result that ships while the verifier reads
+    # complete, which is a finding reported as absent because nobody was shown it. The
+    # retracted K=16 package is exactly that object, and it was confirmed out of the
+    # archive by hand rather than by a check.
+    attributed = {r for v in streams_by_method.values() for r in v}
+    found = {os.path.relpath(s_, ev_root) for s_ in streams}
+    orphans = sorted(found - attributed)
+    if orphans:
+        rep.fail('streams_named', '%d stream(s) present in the archive are attributed to '
+                 'no method; they ship as results that nothing claims' % len(orphans),
+                 examples=orphans[:10])
+    else:
+        rep.ok('streams_named', 'all %d stream(s) present are attributed to at least one '
+               'method' % len(found))
 
     if not ckpt_by_method:
         rep.skip('methods', 'no row carried both a method and a checkpoint under any '
@@ -935,7 +953,9 @@ def main():
     check_json_strict(rep, [code, ev])
     check_imports(rep, code)
     streams = check_streams(rep, ev) if ev else (
-        [rep.skip(n, 'no --evidence given') for n in ('ids', 'slots', 'methods', 'leakage')]
+        [rep.skip(n, 'no --evidence given')
+         for n in ('ids', 'slots', 'methods', 'stream_of_record', 'streams_named',
+                   'leakage')]
         and [])
     (check_replay(rep, ev, streams, code_root=code) if ev
      else rep.skip('replay', 'no --evidence given'))
