@@ -735,8 +735,23 @@ were drawn in both. Collapsing the three onto one field would have forced two ax
 value — the exact collapse the states exist to prevent.
 
 That is the same zero-versus-not-examinable confusion fixed one level down, arriving one
-level up — now at three levels: the prompt scan, the truncation counter, and the cross-check
-that compares them.
+level up — now at **four** levels: the prompt scan, the truncation counter, the cross-check
+that compares them, and the verdict string itself. The fourth: a run with **no attempts at
+all** rendered
+
+> `OK: 0/0 (0.0%) truncated and unparseable, within the 1% threshold for the corpus-scale rule.`
+
+**word for word indistinguishable from a genuine 0 of 160.** The guard for "every slot failed
+upstream" lived in the reporting block, so a run with nothing in it walked past; it is now
+inside the verdict function, **the choke point every caller goes through**. Three details
+there are the generalisable part:
+
+- **`observed_rate` and `threshold` are `None`, not `0.0` and `0.01`.** A rate of zero shown
+  against a threshold **invites the reader to conclude it passed** — the number and its
+  standard together make a sentence that was never measured.
+- **`abort` stays `False`.** Nothing to examine is not an abort, it is *unknown*; conflating
+  the two turns the gate into one nothing can pass, which is this morning's mistake.
+- Paired with the control that a genuine 0 of 160 **still reads `OK` with a real rate**.
 
 **What this says about the practice, in the implementer's words:** the rate rule had been
 written, documented, and tested in both directions, all of it consistent and self-contained,
