@@ -2270,3 +2270,53 @@ def test_dropping_on_a_missing_annotation_is_labelled_a_choice_not_a_fact():
     assert 'NOT_applied' in ' '.join(c.keys())
     assert 'MEASUREMENT' in c['how_to_tell_them_apart_in_the_drop_reasons']
     assert 'POLICY' in c['how_to_tell_them_apart_in_the_drop_reasons']
+
+
+def test_fit_monitor_manifest_exists_and_remeasures_rather_than_copies():
+    """The packager declares this file; an absent section ships with my name on it."""
+    m = _artifact('FIT_MONITOR_MANIFESTS.json')
+    assert m['fit']['all_reconcile'] is True
+    assert m['monitor']['all_reconcile'] is True
+    for side, rows in (('fit', 3647), ('monitor', 240)):
+        c = m[side]['against_expectation']['rows']
+        assert c['expected'] == c['measured'] == rows and c['reconciles'] is True
+        assert len(m[side]['sha256']) == 64
+    assert m['separation']['count'] == 0
+    assert m['separation']['papers_shared_between_partitions'] == []
+    assert m['separation']['fit_rows_plus_monitor_rows'] == 3887
+    assert m['separation']['monitor_artifact_papers_equal_the_monitor_list'] is True
+    assert m['positive_control']['refused'] is True
+    assert m['consumed_check']['monitor_papers_consumed'] == 0
+    assert m['consumed_check']['clean'] is True
+    assert 'property of a RUN' in m['the_two_claims']['consumed']
+
+
+def test_the_manifest_publishes_every_spelling_of_the_prompt_count():
+    """Two independent counts read 849 and 861; neither was wrong, they keyed differently."""
+    m = _artifact('FIT_MONITOR_MANIFESTS.json')
+    v = m['fit']['measured']['queries_xg_variants']
+    assert v['canonical_paper_parent_objective'] == 849
+    assert v['parent_objective_only'] == 849
+    assert v['with_episode_uid'] == 861
+    assert v['with_episode_uid'] - v['canonical_paper_parent_objective'] == 12
+    assert v['note']
+
+
+def test_the_manifest_refuses_to_describe_an_artifact_that_moved():
+    """A file edited after materialization must not be certified by a stale call."""
+    from sarsmith_model.data.partitions import emit_manifest, PartitionError
+    with pytest.raises(PartitionError):
+        emit_manifest(PANEL_DIR, _monitor_papers(),
+                      expect_fit={'rows': 1}, expect_monitor={'rows': 240})
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        with pytest.raises(PartitionError):
+            emit_manifest(td, _monitor_papers(), expect_fit={}, expect_monitor={})
+
+
+def test_an_unsupplied_training_log_is_unobserved_not_clean():
+    from sarsmith_model.data.partitions import emit_manifest
+    m = emit_manifest(PANEL_DIR, _monitor_papers(),
+                      expect_fit={'rows': 3647}, expect_monitor={'rows': 240})
+    assert m['consumed_check']['status'] == 'unobserved'
+    assert 'UNMEASURED, not clean' in m['consumed_check']['explicitly_not']

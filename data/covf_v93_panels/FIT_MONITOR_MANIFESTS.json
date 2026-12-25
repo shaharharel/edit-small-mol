@@ -1,0 +1,110 @@
+{
+  "artifact_gate": {
+    "artifact": "data/covf_v93_panels/fit_only_v3.jsonl",
+    "clean": true,
+    "monitor_papers_checked": 24,
+    "rows": 3647,
+    "what_this_does_NOT_establish": "that the training run consumed this artifact. A launcher reading a different file satisfies this check perfectly"
+  },
+  "consumed_check": {
+    "claim": "ZERO monitor papers appear in the examples this run consumed",
+    "clean": true,
+    "distinct_examples": 12,
+    "distinct_papers_consumed": 12,
+    "examples_consumed": 720,
+    "monitor_papers_consumed": 0,
+    "optimizer_steps_with_ids": 60,
+    "paper_resolution": "paper id parsed from example_id, format validated",
+    "train_log": "data/covf_v93_runs/g1_overfit_M1/train_log.jsonl"
+  },
+  "fit": {
+    "against_expectation": {
+      "episodes": {
+        "expected": 465,
+        "measured": 465,
+        "reconciles": true
+      },
+      "papers": {
+        "expected": 408,
+        "measured": 408,
+        "reconciles": true
+      },
+      "queries_xg": {
+        "expected": 849,
+        "measured": 849,
+        "reconciles": true
+      },
+      "rows": {
+        "expected": 3647,
+        "measured": 3647,
+        "reconciles": true
+      }
+    },
+    "all_reconcile": true,
+    "artifact": "fit_only_v3.jsonl",
+    "bytes": 3045337,
+    "measured": {
+      "episodes": 465,
+      "papers": 408,
+      "queries_xg": 849,
+      "queries_xg_variants": {
+        "canonical_paper_parent_objective": 849,
+        "note": "canonical and parent_objective_only agree, so no two papers share a (parent, objective); with_episode_uid is larger by exactly the multi-plan queries, which the episode splits",
+        "parent_objective_only": 849,
+        "with_episode_uid": 861
+      },
+      "rows": 3647
+    },
+    "sha256": "7824b830dae6501c7d10e15c2744eb61de302d7d1102226ff69cbbbf06750ff1"
+  },
+  "measured_from": "the artifacts on disk, not the call that wrote them",
+  "monitor": {
+    "against_expectation": {
+      "papers": {
+        "expected": 24,
+        "measured": 24,
+        "reconciles": true
+      },
+      "rows": {
+        "expected": 240,
+        "measured": 240,
+        "reconciles": true
+      }
+    },
+    "all_reconcile": true,
+    "artifact": "monitor_only_v3.jsonl",
+    "bytes": 206931,
+    "measured": {
+      "episodes": 26,
+      "papers": 24,
+      "queries_xg": 39,
+      "queries_xg_variants": {
+        "canonical_paper_parent_objective": 39,
+        "note": "canonical and parent_objective_only agree, so no two papers share a (parent, objective); with_episode_uid is larger by exactly the multi-plan queries, which the episode splits",
+        "parent_objective_only": 39,
+        "with_episode_uid": 39
+      },
+      "rows": 240
+    },
+    "sha256": "d3c1750940e8385c2e8a2cd6e3df629bddc09dba1a65c90a3243b61d5b63059f"
+  },
+  "positive_control": {
+    "injected": 1,
+    "injected_paper": "doc_10521",
+    "refusal": "1 monitor row(s) in /var/folders/s1/snv_cg_90bj0z9tq_h8kjcbm0000gn/T/tmp7ivwqvuj/contaminated.jsonl",
+    "refused": true,
+    "why": "a check that has never refused anything is indistinguishable from one that cannot"
+  },
+  "separation": {
+    "count": 0,
+    "fit_rows_plus_monitor_rows": 3887,
+    "monitor_artifact_papers_equal_the_monitor_list": true,
+    "papers_shared_between_partitions": []
+  },
+  "the_two_claims": {
+    "artifact": "no monitor paper is IN the fit file -- a property of a file",
+    "consumed": "no monitor paper reached optimization -- a property of a RUN, and the one the reviewer caught us failing",
+    "why_both": "a launcher that ignores the artifact satisfies the first perfectly. The split existed in the analysis and not in the run"
+  },
+  "what": "fit/monitor partition evidence"
+}

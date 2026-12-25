@@ -116,6 +116,103 @@ def materialize(panel_rows: Sequence[dict], monitor_papers: Sequence[str],
                 'artifact rather than reconstructed from a code path')}
 
 
+#: The prompt key, stated because a count is not a measurement until you know what it
+#: counted. Two independent counts of the same artifact read 849 and 861; neither was
+#: wrong, they keyed differently -- adding ``episode_uid`` splits exactly the 12
+#: multi-plan queries. The canonical X/G prompt key is (paper, parent, objective).
+XG_KEY_FIELDS = ('paper_id', 'parent_smiles', 'objective')
+
+
+def xg_key_variants(rows: Sequence[dict]) -> dict:
+    """Every spelling of the prompt count, so a reader can place a figure they were given.
+
+    Publishing one number invites the next person to recompute it a slightly different way
+    and report a discrepancy that is not one.
+    """
+    return {
+        'canonical_paper_parent_objective': len(
+            {(r.get('paper_id'), r.get('parent_smiles'), r.get('objective'))
+             for r in rows}),
+        'parent_objective_only': len(
+            {(r.get('parent_smiles'), r.get('objective')) for r in rows}),
+        'with_episode_uid': len(
+            {(r.get('paper_id'), r.get('parent_smiles'), r.get('objective'),
+              r.get('episode_uid')) for r in rows}),
+        'note': ('canonical and parent_objective_only agree, so no two papers share a '
+                 '(parent, objective); with_episode_uid is larger by exactly the '
+                 'multi-plan queries, which the episode splits'),
+    }
+
+
+def emit_manifest(panel_dir: str, monitor_papers: Sequence[str],
+                  *, expect_fit: dict, expect_monitor: dict,
+                  consumed_log: Optional[str] = None,
+                  fit_name: str = 'fit_only_v3.jsonl',
+                  monitor_name: str = 'monitor_only_v3.jsonl') -> dict:
+    """The evidence file for the fit/monitor section. Measures; does not copy.
+
+    Every figure here is recomputed from the artifacts on disk rather than carried over
+    from the call that wrote them, so a file edited after materialization is caught.
+    """
+    fit_path = os.path.join(panel_dir, fit_name)
+    mon_path = os.path.join(panel_dir, monitor_name)
+    for pth in (fit_path, mon_path):
+        if not os.path.exists(pth):
+            raise PartitionError('%s does not exist: the manifest would describe an '
+                                 'artifact that is not there' % pth)
+    fit = [json.loads(l) for l in open(fit_path) if l.strip()]
+    mon = [json.loads(l) for l in open(mon_path) if l.strip()]
+    out: dict = {'what': 'fit/monitor partition evidence',
+                 'measured_from': 'the artifacts on disk, not the call that wrote them'}
+    for label, rows, path, want in (('fit', fit, fit_path, expect_fit),
+                                    ('monitor', mon, mon_path, expect_monitor)):
+        got = describe(rows)
+        got['queries_xg_variants'] = xg_key_variants(rows)
+        comparison = {k: {'expected': v, 'measured': got.get(k),
+                          'reconciles': got.get(k) == v} for k, v in want.items()}
+        out[label] = {
+            'artifact': os.path.basename(path),
+            'sha256': _sha256_file(path),
+            'bytes': os.path.getsize(path),
+            'measured': got,
+            'against_expectation': comparison,
+            'all_reconcile': all(c['reconciles'] for c in comparison.values()),
+        }
+        if not out[label]['all_reconcile']:
+            raise PartitionError(
+                '%s does not reconcile on re-measurement: %s'
+                % (label, json.dumps({k: v for k, v in comparison.items()
+                                      if not v['reconciles']}, sort_keys=True)))
+    fp = {r.get('paper_id') for r in fit}
+    mp = {r.get('paper_id') for r in mon}
+    out['separation'] = {
+        'papers_shared_between_partitions': sorted(fp & mp),
+        'count': len(fp & mp),
+        'monitor_artifact_papers_equal_the_monitor_list': mp == set(monitor_papers),
+        'fit_rows_plus_monitor_rows': len(fit) + len(mon),
+    }
+    out['artifact_gate'] = assert_no_monitor_in_artifact(fit_path, monitor_papers)
+    out['positive_control'] = positive_control(fit, mon, monitor_papers)
+    if consumed_log:
+        out['consumed_check'] = assert_no_monitor_in_consumed(consumed_log,
+                                                              monitor_papers)
+    else:
+        out['consumed_check'] = {
+            'status': 'unobserved',
+            'explicitly_not': ('no training log supplied. The consumed population is '
+                               'UNMEASURED, not clean -- this is the claim that matters '
+                               'and it is open until a run is certified'),
+        }
+    out['the_two_claims'] = {
+        'artifact': 'no monitor paper is IN the fit file -- a property of a file',
+        'consumed': ('no monitor paper reached optimization -- a property of a RUN, and '
+                     'the one the reviewer caught us failing'),
+        'why_both': ('a launcher that ignores the artifact satisfies the first perfectly. '
+                     'The split existed in the analysis and not in the run'),
+    }
+    return out
+
+
 def assert_no_monitor_in_artifact(path: str, monitor_papers: Sequence[str]) -> dict:
     """Necessary, and worthless alone: a launcher that ignores the file satisfies it."""
     mon = set(monitor_papers)
