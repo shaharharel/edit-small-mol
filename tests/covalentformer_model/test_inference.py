@@ -617,6 +617,14 @@ _PLAN_MISCASED = "<HYPOTHESIS>the back pocket is open</HYPOTHESIS><STRATEGY>add 
 _PLAN_JUNK = "rambling with no fields at all"
 
 
+def _POOL():
+    """The seed-scripted pool, imported from the writer-bridge fixtures to avoid a second copy."""
+    import sys, os
+    sys.path.insert(0, os.path.dirname(__file__))
+    from test_writer_bridge import POOL
+    return POOL
+
+
 def _chain_run(tmp_path, plan_pool):
     from covalentformer_model.inference import RunConfig, infer
     cfg = RunConfig(
@@ -1036,3 +1044,52 @@ def test_a_run_where_nothing_generated_is_not_examinable_rather_than_clean(tmp_p
         "a run with no completions must not report a clean truncation verdict")
     # A genuine zero out of a real denominator IS a pass, and must still read as one.
     assert _truncation_verdict(0, 160, 500)["verdict"].startswith("OK:")
+
+
+def test_a_direct_arm_states_that_plans_do_not_apply_rather_than_omitting_them(tmp_path):
+    """Three states, never two: not applicable, not examinable, and a measured zero.
+
+    The training owner's cross-check reads `theirs['plans']['verdict']`, which would have raised
+    KeyError the moment M2 joined it -- and M2 is the arm that truncates 8% of gold rows at the
+    profile's budget, so it is the one most likely to be added. But the omission was the real
+    defect: a missing key reads as "no plan truncations" when the truth is "no planning stage",
+    and a consumer doing .get("plans", {}) gets a clean-looking False by luck.
+    """
+    import json
+    from covalentformer_model.inference import RunConfig, infer
+    shapes = {}
+    for mid in ("M1", "M2", "M3"):
+        out = tmp_path / mid
+        cfg = RunConfig(run_id="x", methods=[mid], queries_path=str(QUERIES),
+                        out_dir=str(out), backend={"kind": "seed_scripted", "by_task": _POOL()},
+                        decoding="stand_in", budget=10, n_plans=5, n_products=2,
+                        root_seed=20261222, condition_id="p0_none", pocket_mode="none",
+                        parse_policy={"_default": "strict_tags"}, k_values=[1, 5, 10],
+                        source="fixture")
+        res = infer(cfg)
+        acct = json.load(open(res["accounting_path"]))[mid]
+        shapes[mid] = acct["truncated_by_our_token_budget"]
+
+    for mid in ("M1", "M2", "M3"):
+        assert "plans" in shapes[mid], f"{mid} omits the plans key; a consumer cannot tell why"
+        assert "verdict" in shapes[mid]["plans"], f"{mid}'s plans block carries no verdict"
+
+    assert shapes["M1"]["plans"]["not_applicable"] is True
+    assert shapes["M2"]["plans"]["not_applicable"] is True
+    assert "not a measurement of zero" in shapes["M1"]["plans"]["verdict"]
+    # The chain has a REAL plan stage, so it must not claim the exemption.
+    assert shapes["M3"]["plans"].get("not_applicable") is not True
+    assert shapes["M3"]["plans"]["task"] == "M3-R"
+    assert shapes["M3"]["plans"]["n_considered"] > 0
+
+
+def test_not_applicable_and_not_examinable_are_different_states(tmp_path):
+    """A direct arm has no plans by design; a chain whose plans all died is a problem."""
+    acct = _chain_run(tmp_path, [_PLAN_JUNK])
+    plans = acct["truncated_by_our_token_budget"]["plans"]
+    assert plans.get("not_applicable") is not True, (
+        "a chain whose plans all failed HAS a planning stage; exempting it would hide the failure")
+    prod = acct["truncated_by_our_token_budget"]["products"]
+    assert prod.get("not_examinable") is True
+    assert prod.get("not_applicable") is not True, (
+        "nothing generated is not the same as nothing to generate")

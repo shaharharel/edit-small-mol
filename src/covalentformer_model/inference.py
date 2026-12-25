@@ -1151,6 +1151,22 @@ def _truncation_block(run: GenerationRun, n_products: int,
             "generated and truncation cannot be measured. This is not a pass.")
         block["products"]["abort"] = False
         block["products"]["not_examinable"] = True
+    if not run.plans:
+        # STATED, not absent. A missing `plans` key reads as "no plan truncations" when the truth
+        # is "this method has no planning stage", and a consumer doing .get("plans", {}) gets a
+        # clean-looking False by luck rather than by statement. That is the zero-versus-
+        # not-examinable distinction again, one level up, and it is NOT the same as a chain whose
+        # plans all died -- which is not_examinable and IS a problem.
+        block["plans"] = {
+            "not_applicable": True,
+            "abort": False,
+            "n_considered": 0,
+            "n_truncated_unparseable": 0,
+            "task": None,
+            "verdict": (f"NOT APPLICABLE: {run.method_id} is a direct method with no planning "
+                        "stage, so there are no plans to truncate. This is not a measurement of "
+                        "zero plan truncations."),
+        }
     if run.plans:
         planner = METHODS.get((spec.planner if spec else None) or "M3-R")
         block["plans"] = dict(_truncation_verdict(len(plan_trunc_bad), len(run.plans), n_queries),
