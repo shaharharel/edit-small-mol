@@ -13,12 +13,18 @@ test added, gate rerun. Nothing is deleted; a corrected entry gets a follow-up l
 | 6 | 2026-12-25 | `cli probe` on local CPU: `Qwen2ForCausalLM.__init__() got an unexpected keyword argument 'dtype'` | software | transformers renamed `torch_dtype` to `dtype` between 4.46.3 (local CPU) and 5.9.0 (A100-B) | `load_backbone` retries with `torch_dtype` on that TypeError, so one command runs in both environments | exercised by every CPU test (all run on 4.46.3) and every B run (5.9.0) | all |
 | 7 | 2026-12-25 | `backbone.discover_linear_targets` on a model that already has one adapter returned `{'base_layer', 'M3-R', ...}` | software | the discovery walked PEFT-injected modules, so a second `add_fresh_adapter` asked for target modules that do not exist in the unwrapped checkpoint | skip names containing `lora_` and the `base_layer` suffix; report them under `excluded` | `test_trainer_cpu.py::test_discovered_targets_are_the_real_module_names` | CPU adapter tests |
 
+| 8 | 2026-12-25 | `gcloud compute ssh ai-gpu-a100-b` -> "Reauthentication failed. cannot prompt during non-interactive execution" | hardware (ops) | the OAuth token for shaharh@quris.ai expired mid-run. The second account lacks `compute.instances.get`; there is no ADC file; direct ssh with the cached key is refused because gcloud is what provisions it. | none available from here — needs `gcloud auth login` from a human. The gate driver keeps running under nohup, so r07/r08/r09/r10 complete on B and only collection is blocked. Collection command recorded in `data/covf_v93_runs/GATES.md`. | n/a (ops) | pending |
+
 ## Open / accepted
 
 - **masking.py is still wrong upstream.** Entries 1 and 2 are worked around in
   `collate.py`, not fixed at source, because three other agents depend on that file.
   Anything that calls `masking.encode_example` directly still mis-spans. Reported to
   team-lead 2026-12-25 with the exact replacement.
+- **r07/r08/r09/r10 ran but were not collected** (ledger #8). M3-R overfit, the
+  real-weight resume gate, the one-to-many stress test and the M3 autonomous chain all
+  started and are not observable until gcloud auth is restored. They are NOT reported as
+  passing; `GATES.md` marks them "RAN, NOT COLLECTED".
 - **EOS disagreement in the pinned checkpoint.** `tokenizer_config.json` says
   `<|im_end|>` (151645); `config.json` and `generation_config.json` say 151643
   (`<|endoftext|>`, also the pad token). Training appends 151645;

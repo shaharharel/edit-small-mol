@@ -360,3 +360,83 @@ def test_a_malformed_plan_is_a_failed_slot_not_a_fallback():
     # The failed branch must not fall back to another task.
     failed = src[src.index("failed_slot"):src.index("# The DECODED plan")]
     assert "'M1'" not in failed and 'generate_greedy' not in failed
+
+
+# ---------------------------------------------------------------------------------
+# One-to-many: what the two samplers actually present
+# ---------------------------------------------------------------------------------
+
+def _onetomany_panel():
+    """The committed hand-written panel: 3 multi-reference groups (4/3/2 products), a
+    synthetic repeated-label imbalance group (one product on 6 rows against two
+    singletons) and 4 matched single-answer controls."""
+    import json
+    import os
+    from covalentformer_model.cli import load_records
+    p = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'covf_v93_panels',
+                     'handwritten_onetomany_v1.jsonl')
+    if not os.path.isfile(p):
+        pytest.skip('one-to-many panel not present')
+    return load_records(p)
+
+
+def test_grouped_sampling_presents_every_distinct_reference(real_tok):
+    """The claim the stress gate rests on: over enough visits, grouped rotation shows
+    EVERY distinct product of a group, and the 6x-repeated label gets no extra weight."""
+    from collections import Counter
+    from covalentformer_model.sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product
+
+    recs = _onetomany_panel()
+    s = GroupedSampler(recs, ['M3-M'], 'none', 20261222, TEMPLATE_VERSION)
+    # The imbalance group: find the prompt group holding 'CCOc1ccc(cc1)C(N)=O' six times.
+    target = canonical_product('CCOc1ccc(cc1)C(N)=O')
+    gk = next(g for g in s.groups
+              if any(canonical_product(recs[i].product) == target
+                     for plans in s.groups[g].values() for comps in plans.values()
+                     for rows in comps.values() for i in rows))
+    drawn = Counter()
+    for _ in range(30):
+        row, _plan = s.sample(gk)
+        drawn[canonical_product(recs[row].product)] += 1
+    assert len(drawn) == 3, drawn                     # three DISTINCT references
+    assert max(drawn.values()) - min(drawn.values()) <= 1, drawn
+    assert drawn[target] <= 11, 'the 6x-repeated label was over-weighted: %r' % drawn
+
+
+def test_row_uniform_over_weights_the_repeated_label(real_tok):
+    """The comparator, so the difference is measured rather than assumed."""
+    from collections import Counter
+    from covalentformer_model.sampling import (TEMPLATE_VERSION, canonical_product,
+                                               prompt_group_key, row_uniform_order)
+
+    recs = _onetomany_panel()
+    target = canonical_product('CCOc1ccc(cc1)C(N)=O')
+    gk = prompt_group_key(next(r for r in recs
+                               if canonical_product(r.product) == target),
+                          'M3-M', 'none', TEMPLATE_VERSION)
+    order = row_uniform_order(recs, ['M3-M'], 20261222)
+    in_group = [i for i, _t in order
+                if prompt_group_key(recs[i], 'M3-M', 'none', TEMPLATE_VERSION) == gk]
+    c = Counter(canonical_product(recs[i].product) for i in in_group)
+    assert c[target] == 6 and sum(v for k, v in c.items() if k != target) == 2, c
+    # 6 of 8 draws in this group land on one reference. Grouped rotation gives 1/3.
+    assert c[target] / sum(c.values()) == 0.75
+
+
+def test_realized_exposures_shows_references_were_presented(real_tok, tiny_model, tmp_path):
+    """`realized_exposures()` is the record that multiple references were actually drawn
+    during training, not merely present in the data."""
+    from covalentformer_model.sampling import GroupedSampler, TEMPLATE_VERSION
+
+    recs = _onetomany_panel()
+    m = backbone.add_fresh_adapter(tiny_model, 'M3-M', _targets(tiny_model), rank=8, alpha=16)
+    for n, p in m.named_parameters():
+        p.requires_grad_('lora_' in n)
+    s = GroupedSampler(recs, ['M3-M'], 'none', 20261222, TEMPLATE_VERSION)
+    cfg = TrainConfig(task='M3-M', adapter_name='M3-M', lr=1e-3, accum=4, max_steps=6,
+                      max_len=512)
+    train(m, real_tok, recs, cfg, str(tmp_path / 'run'), sampler=s)
+    exposures = s.realized_exposures()
+    comp_buckets = {k: v for k, v in exposures.items() if k.startswith('comp|')}
+    assert comp_buckets, 'no completion-level rotation happened at all'
+    assert sum(comp_buckets.values()) >= 8, comp_buckets
