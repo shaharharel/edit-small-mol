@@ -2125,3 +2125,38 @@ def test_a_sampler_measurement_records_the_sampler_it_measured():
         'sampler changed and the proof was not regenerated, or the proof describes a '
         'sampler that is no longer here. Both are the unattributable-measurement case.'
         % (pinned, digest))
+
+
+def test_a_cell_states_the_panel_it_ran_on_and_the_set_is_homogeneous():
+    """Every stage-2 cell must record its own panel, and all eight must agree.
+
+    Three times in one evening a stage-2 result moved between panel versions, and what
+    made each move cheap or expensive was whether the artifact said which panel it sat on.
+    A result on v1 is not a result that needs redoing; it is a result with a stated panel
+    -- but only if it states it.
+
+    Homogeneity is the sharper half: a sampler comparison whose arms sat on different
+    panels is not a comparison at all, and the failure is invisible in any per-cell number.
+    Asserted from each cell's own resolved config, never from the launcher default -- the
+    default is what a reader would assume, the config is what happened.
+    """
+    import glob as _glob
+
+    cells = sorted(_glob.glob('data/covf_v93_runs/s2_*'))
+    if not cells:
+        pytest.skip('no stage-2 cells present locally -- unmeasured, not satisfied')
+
+    panels = {}
+    for d in cells:
+        rc = os.path.join(d, 'resolved_config.json')
+        assert os.path.exists(rc), (
+            '%s has no resolved_config.json, so the panel it used is unrecoverable' % d)
+        rec = (json.load(open(rc)) or {}).get('records')
+        assert rec, '%s does not record its records path' % d
+        panels[os.path.basename(d)] = os.path.basename(rec)
+
+    distinct = set(panels.values())
+    assert len(distinct) == 1, (
+        'stage-2 cells span %d panels: %s. A sampler comparison whose arms sat on '
+        'different panels is not a comparison, and no per-cell number shows it.'
+        % (len(distinct), panels))

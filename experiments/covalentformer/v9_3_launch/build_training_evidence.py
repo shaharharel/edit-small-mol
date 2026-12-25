@@ -252,8 +252,20 @@ def _stage2_cells():
         h = t.get('history') or []
         lk = next((k for k in ('loss', 'total', 'mean_loss') if h and k in h[0]), None)
         name = os.path.basename(d)
+        # The panel a cell ran on, read from the cell's OWN resolved config rather than
+        # assumed from the launcher default. Three times tonight a result moved between
+        # panels, and the thing that made each move cheap or expensive was whether the
+        # artifact said which panel it sat on. "A result on v1 is not a result that needs
+        # redoing; it is a result with a stated panel" -- so state it, per cell, from the
+        # cell's own record of what it was given.
+        _rc = os.path.join(d, 'resolved_config.json')
+        _panel = None
+        if os.path.exists(_rc):
+            _panel = (json.load(open(_rc)) or {}).get('records')
         out.append({
             'cell': name,
+            'panel': _panel or 'UNRECORDED -- the cell did not write its records path',
+            'panel_basename': (os.path.basename(_panel) if _panel else None),
             'steps': m.get('optimizer_steps'),
             'task': t.get('task'),
             'sampler': t.get('sampler'),
@@ -311,7 +323,21 @@ ev['stage_2_matched_smoke'] = {
         'supervised_token_differences': 'a CONSEQUENCE of selection (the chosen examples '
                                         'differ in length), not a budget mismatch',
     },
-    'connectivity_exclusions_per_cell': 115,
+    'panels_used': sorted({c.get('panel_basename') for c in _cells
+                           if isinstance(c, dict) and c.get('panel_basename')}),
+    'all_cells_same_panel': len({c.get('panel_basename') for c in _cells
+                                 if isinstance(c, dict) and c.get('panel_basename')}) == 1,
+    'why_that_matters': (
+        'a sampler comparison whose arms sat on different panels is not a comparison. '
+        'This is asserted from the cells themselves rather than from the launcher '
+        'default, because the default is what a reader would assume and the config is '
+        'what actually happened.'),
+    'preserved_supersed_sets_on_B': {
+        '_prefix_sampler/': 'the original eight cells: panel v1, PRE-fix sampler',
+        '_v1_fixed_sampler/': ('four cells completed on panel v1 with the FIXED sampler '
+                               'before the canonical-panel ruling; kept because they are '
+                               'a legitimate v1+fixed artifact, not a failed run'),
+    },
 
     'HOW_TO_READ_THIS_TABLE': {
         'final_training_loss_is_not_a_comparison_between_the_arms': (
