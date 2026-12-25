@@ -2253,3 +2253,20 @@ def test_positive_control_requires_a_refusal():
     # a control that cannot run is not a control
     with pytest.raises(PartitionError):
         positive_control(f, [], _monitor_papers())
+
+
+def test_dropping_on_a_missing_annotation_is_labelled_a_choice_not_a_fact():
+    """Treating an absence as a negative is the thing we spend the day refusing.
+
+    It is defensible for a benchmark that cannot score an unestablished relationship, but
+    it must be labelled a policy and distinguished from the measurement-based drops.
+    """
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    c = art['eligible_series']['dropping_on_a_missing_annotation_is_a_CHOICE']
+    assert 'UNESTABLISHED, not denied' in c['what_it_is']
+    assert 'CHOICE, not a fact' in c['the_tension']
+    assert c['what_it_costs']['doc_128958_members_annotated_as_analogue'] == 9
+    assert c['what_it_costs']['members_lost'] == 20
+    assert 'NOT_applied' in ' '.join(c.keys())
+    assert 'MEASUREMENT' in c['how_to_tell_them_apart_in_the_drop_reasons']
+    assert 'POLICY' in c['how_to_tell_them_apart_in_the_drop_reasons']
