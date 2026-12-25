@@ -1025,6 +1025,9 @@
     "excluded_references_multiple_substantive_fragments": 0,
     "excluded_references_salt_or_counterion": 26,
     "multi_fragment_detector_positive_control": {
+      "contested": "The formate call moved 8 references from multiple_substantive_fragments to salt_or_counterion. The inference owner's independent classifier read it the other way. Recorded because the complement of the salt count is zero on this pool PARTLY BECAUSE OF THIS CALL, which a reader cannot see from the number alone.",
+      "criterion": "a minor fragment is a counterion/solvate iff it is a species that occurs as a pharmaceutical counterion or crystallisation solvent (vocabulary membership, checkable against an external reference); this does NOT decide salt vs co-crystal, which depends on charge state that this corpus does not record -- 305 of 336 minor fragments are written neutral, including all 190 hydrochlorides",
+      "detector_fires_on_real_data": "This control proves the detector RUNS when the count is zero. That it FIRES on real corpus data is a separate claim, established elsewhere: the matched core carries genuine two-piece records -- doc_46215 x3, a racemate written as two enantiomer fragments, and doc_17142 x1, the benzamidine the edit removed concatenated onto the product. Neither claim establishes the other.",
       "detector_verified": true,
       "probes": {
         "connected_molecule": {
@@ -1053,6 +1056,7 @@
           "got": "multiple_substantive_fragments"
         }
       },
+      "what_the_criterion_does_not_decide": "salt vs co-crystal. That depends on the partner's charge state, which this corpus does not record: 305 of 336 minor fragments are written neutral, including all 190 hydrochlorides, so a charge-based rule would class HCl and formate together and class both as neutral. The axis is orthogonal to the one this category decides -- correct extraction vs defect -- so both readings of formate give the same label.",
       "why": "a zero multiple_substantive_fragments count is only meaningful if the detector can fire at all; this shows it separates a genuine two-piece record from a salt, including the formate case that an earlier version of the classifier called a defect"
     },
     "multi_reference_queries": 13,
@@ -1079,12 +1083,18 @@
       "data_preserved": "the record is unchanged: not repaired, not desalted, not regenerated",
       "excluded_references": [
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CN(C/C=C/c1ccc(C(F)(F)F)cc1)Cc1ccc2c(c1)OCCC2.Cl"
+          "smiles": "CN(C/C=C/c1ccc(C(F)(F)F)cc1)Cc1ccc2c(c1)OCCC2.Cl",
+          "unrecognised_fragments": [
+            "CN(C/C=C/c1ccc(C(F)(F)F)cc1)Cc1ccc2c(c1)OCCC2"
+          ]
         }
       ],
       "n_candidate_prompts": 1,
@@ -1100,28 +1110,46 @@
       "data_preserved": "the record is unchanged: not repaired, not desalted, not regenerated",
       "excluded_references": [
         {
+          "counterion_fragments": [
+            "[I-]"
+          ],
           "minor_fragments": [
             "[I-]"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]"
+          "smiles": "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]",
+          "unrecognised_fragments": [
+            "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21"
+          ]
         },
         {
+          "counterion_fragments": [
+            "[I-]"
+          ],
           "minor_fragments": [
             "[I-]"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21.[I-]"
+          "smiles": "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21.[I-]",
+          "unrecognised_fragments": [
+            "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21"
+          ]
         },
         {
+          "counterion_fragments": [
+            "[I-]"
+          ],
           "minor_fragments": [
             "[I-]"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21.[I-]"
+          "smiles": "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21.[I-]",
+          "unrecognised_fragments": [
+            "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21"
+          ]
         }
       ],
       "n_candidate_prompts": 1,
@@ -1137,12 +1165,18 @@
       "data_preserved": "the record is unchanged: not repaired, not desalted, not regenerated",
       "excluded_references": [
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cl.Nc1nc(-c2ccc(Br)cc2)nc2ccccc12"
+          "smiles": "Cl.Nc1nc(-c2ccc(Br)cc2)nc2ccccc12",
+          "unrecognised_fragments": [
+            "Nc1nc(-c2ccc(Br)cc2)nc2ccccc12"
+          ]
         }
       ],
       "n_candidate_prompts": 1,
@@ -1158,20 +1192,32 @@
       "data_preserved": "the record is unchanged: not repaired, not desalted, not regenerated",
       "excluded_references": [
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
+          "smiles": "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2",
+          "unrecognised_fragments": [
+            "N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
+          ]
         },
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
+          "smiles": "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2",
+          "unrecognised_fragments": [
+            "N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
+          ]
         }
       ],
       "n_candidate_prompts": 2,
@@ -1187,116 +1233,200 @@
       "data_preserved": "the record is unchanged: not repaired, not desalted, not regenerated",
       "excluded_references": [
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1.Cl"
+          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1.Cl",
+          "unrecognised_fragments": [
+            "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cl.O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          "smiles": "Cl.O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1",
+          "unrecognised_fragments": [
+            "O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cl.O=C(c1ccccc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          "smiles": "Cl.O=C(c1ccccc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1",
+          "unrecognised_fragments": [
+            "O=C(c1ccccc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CS(=O)(=O)c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.O=CO"
+          "smiles": "CS(=O)(=O)c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.O=CO",
+          "unrecognised_fragments": [
+            "CS(=O)(=O)c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4)CC3=O)cc2)CC1.Cl"
+          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4)CC3=O)cc2)CC1.Cl",
+          "unrecognised_fragments": [
+            "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4)CC3=O)cc2)CC1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cl.O=C(c1ccc(F)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          "smiles": "Cl.O=C(c1ccc(F)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1",
+          "unrecognised_fragments": [
+            "O=C(c1ccc(F)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(C#N)cc4)CC3=O)cc2)CC1.O=CO"
+          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(C#N)cc4)CC3=O)cc2)CC1.O=CO",
+          "unrecognised_fragments": [
+            "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(C#N)cc4)CC3=O)cc2)CC1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "N#Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.O=CO"
+          "smiles": "N#Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.O=CO",
+          "unrecognised_fragments": [
+            "N#Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4F)CC3=O)cc2)CC1.O=CO"
+          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4F)CC3=O)cc2)CC1.O=CO",
+          "unrecognised_fragments": [
+            "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4F)CC3=O)cc2)CC1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "O=C(c1ccc(F)cc1F)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1.O=CO"
+          "smiles": "O=C(c1ccc(F)cc1F)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1.O=CO",
+          "unrecognised_fragments": [
+            "O=C(c1ccc(F)cc1F)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4cc(F)cc(F)c4)CC3=O)cc2)CC1.O=CO"
+          "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4cc(F)cc(F)c4)CC3=O)cc2)CC1.O=CO",
+          "unrecognised_fragments": [
+            "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4cc(F)cc(F)c4)CC3=O)cc2)CC1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "O=C(c1cc(F)cc(F)c1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1.O=CO"
+          "smiles": "O=C(c1cc(F)cc(F)c1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1.O=CO",
+          "unrecognised_fragments": [
+            "O=C(c1cc(F)cc(F)c1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "Cl"
+          ],
           "minor_fragments": [
             "Cl"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.Cl"
+          "smiles": "Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.Cl",
+          "unrecognised_fragments": [
+            "Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=CO"
+          ],
           "minor_fragments": [
             "O=CO"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "O=C(c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1)N1CCC1.O=CO"
+          "smiles": "O=C(c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1)N1CCC1.O=CO",
+          "unrecognised_fragments": [
+            "O=C(c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1)N1CCC1"
+          ]
         }
       ],
       "n_candidate_prompts": 9,
@@ -1312,44 +1442,74 @@
       "data_preserved": "the record is unchanged: not repaired, not desalted, not regenerated",
       "excluded_references": [
         {
+          "counterion_fragments": [
+            "O=C(O)C(F)(F)F"
+          ],
           "minor_fragments": [
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2)[C@@H]1C(=O)O.O=C(O)C(F)(F)F"
+          "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2)[C@@H]1C(=O)O.O=C(O)C(F)(F)F",
+          "unrecognised_fragments": [
+            "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2)[C@@H]1C(=O)O"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=C(O)C(F)(F)F"
+          ],
           "minor_fragments": [
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CCCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O.O=C(O)C(F)(F)F"
+          "smiles": "CCCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O.O=C(O)C(F)(F)F",
+          "unrecognised_fragments": [
+            "CCCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=C(O)C(F)(F)F"
+          ],
           "minor_fragments": [
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "CCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O.O=C(O)C(F)(F)F"
+          "smiles": "CCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O.O=C(O)C(F)(F)F",
+          "unrecognised_fragments": [
+            "CCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=C(O)C(F)(F)F"
+          ],
           "minor_fragments": [
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccc(Cl)cc2)[C@@H]1C(=O)O.O=C(O)C(F)(F)F"
+          "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccc(Cl)cc2)[C@@H]1C(=O)O.O=C(O)C(F)(F)F",
+          "unrecognised_fragments": [
+            "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccc(Cl)cc2)[C@@H]1C(=O)O"
+          ]
         },
         {
+          "counterion_fragments": [
+            "O=C(O)C(F)(F)F"
+          ],
           "minor_fragments": [
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
           "reason": "salt_or_counterion",
-          "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2O)[C@@H]1C(=O)O.O=C(O)C(F)(F)F"
+          "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2O)[C@@H]1C(=O)O.O=C(O)C(F)(F)F",
+          "unrecognised_fragments": [
+            "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2O)[C@@H]1C(=O)O"
+          ]
         }
       ],
       "n_candidate_prompts": 2,

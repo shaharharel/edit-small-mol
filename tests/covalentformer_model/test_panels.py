@@ -961,3 +961,64 @@ def test_a_zero_multi_fragment_count_is_provably_measured():
     rep = _artifact('DEV_QUERIES.json')['report']
     assert rep['multi_fragment_detector_positive_control']['detector_verified']
     assert 'excluded_references_multiple_substantive_fragments' in rep
+
+
+def test_a_counterion_larger_than_the_drug_is_still_a_counterion():
+    """Identity, never size -- the case the inference owner found in their own classifier.
+
+    Tartaric acid is 10 heavy atoms, ethoxybenzene 8. Any rule that calls the smaller
+    piece the counterion reports the DRUG as the spectator. Three implementations reached
+    this from three directions: my formate list, their tartrate, and the training owner's
+    retracted 7-heavy-atom cutoff that filed real counterions as defects.
+    """
+    smi = 'OC(=O)C(O)C(O)C(=O)O.CCOc1ccccc1'
+    assert panels.classify_disconnection(smi) == panels.DISCONNECTION_SALT
+    e = panels.reference_eligibility([smi])['excluded_references'][0]
+    assert e['unrecognised_fragments'] == ['CCOc1ccccc1']
+    assert 'O=C(O)C(O)C(O)C(=O)O' in e['counterion_fragments']
+
+
+def test_a_size_tie_does_not_pick_an_arbitrary_fragment():
+    """doc_46215 is two 10-atom enantiomers, so max() broke the tie by POSITION."""
+    from rdkit import Chem
+    m = Chem.MolFromSmiles('N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1')
+    counterions, others = panels.split_fragments(m)
+    assert counterions == []
+    assert len(others) == 2, 'both enantiomers are substances; neither is a spectator'
+
+
+def test_salt_means_exactly_one_unrecognised_fragment():
+    """The rule itself, including a record carrying two different counterions."""
+    assert panels.classify_disconnection('CCCCc1ccccc1.Cl.O') == panels.DISCONNECTION_SALT
+    assert panels.classify_disconnection('c1ccccc1.c1ccncc1') == panels.DISCONNECTION_MULTI
+
+
+def test_the_criterion_is_published_not_just_the_list():
+    """The team lead's requirement: another implementation adopts the RULE.
+
+    Copying the membership produces agreement without either side deciding anything,
+    which is how two independent implementations stop being independent.
+    """
+    pc = panels._multi_fragment_positive_control()
+    assert 'pharmaceutical counterion' in pc['criterion']
+    assert 'does not decide' in pc['what_the_criterion_does_not_decide'].lower() or \
+        'salt vs co-crystal' in pc['what_the_criterion_does_not_decide']
+    assert 'contested' in pc and 'inference owner' in pc['contested']
+    # the complement being zero on this pool is partly BECAUSE of the contested call,
+    # which a reader cannot see from the number alone
+    assert 'zero' in pc['contested'].lower()
+
+
+def test_connectivity_rows_name_the_fragments_by_identity():
+    """The training owner consumes these rows; a label they cannot audit is a label
+    they have to re-derive, which rebuilds the second implementation we removed."""
+    c = _artifact('CONNECTIVITY.json')
+    for key in ('excluded_pair_uids_product_disconnected',
+                'flagged_pair_uids_parent_disconnected'):
+        assert c[key], key
+        for row in c[key]:
+            assert 'counterion_fragments' in row and 'unrecognised_fragments' in row
+            if row['reason'] == panels.DISCONNECTION_SALT:
+                assert len(row['unrecognised_fragments']) == 1, row
+            if row['reason'] == panels.DISCONNECTION_MULTI:
+                assert len(row['unrecognised_fragments']) >= 2, row

@@ -1158,6 +1158,45 @@ def overfit_records(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, st
 #: correct paper) or MULTIPLE SUBSTANTIVE FRAGMENTS (very likely an extraction defect).
 #: Whichever is larger would hide behind the other if they shared a counter.
 DISCONNECTION_SALT = 'salt_or_counterion'
+
+#: THE CRITERION, stated so it can be applied independently and shown wrong.
+#:
+#: A minor fragment is ``salt_or_counterion`` **iff it is a species that occurs as a
+#: pharmaceutical counterion or crystallisation solvent** -- membership in a vocabulary
+#: that is checkable against an external reference (the Handbook of Pharmaceutical Salts,
+#: or any approved-counterion list), not a property computed from the record.
+#:
+#: WHAT THIS CRITERION DELIBERATELY DOES NOT DECIDE: whether the record is a *salt* (an
+#: ion pair) or a *co-crystal/solvate* (a neutral co-former). The inference owner is right
+#: that those are distinguished by the charge state of the partner, and right that neither
+#: classifier inspects it. **This corpus does not record it.** Measured over every
+#: disconnected record in the matched core, 336 minor fragments:
+#:
+#:     written as an ION      31   ([I-] 24, [Na+] 4, ...)
+#:     written NEUTRAL       305   (Cl 190, TFA 26, Br 20, O=CO 13, mesylic 10, ...)
+#:
+#: All 190 hydrochlorides are written ``.Cl`` -- neutral -- and nobody disputes that a
+#: hydrochloride is a counterion. Formic acid is written ``.O=CO``, by *the same
+#: convention*. So a charge-based criterion would put HCl and formate in the same class,
+#: and the class it would put them in is "neutral". Charge state as recorded therefore
+#: carries no information about the salt/co-crystal boundary, and that boundary is **not
+#: recoverable from these records**.
+#:
+#: WHY THE UNRESOLVED AXIS DOES NOT BLOCK THE DECISION: the category exists to separate
+#: "this fragment is here because of how the compound was isolated" from "this fragment is
+#: here because the extraction is wrong" -- correct extraction versus defect. Salt-versus-
+#: co-crystal is ORTHOGONAL to that. Formate is a pharmaceutical counterion or a
+#: crystallisation co-former; under either reading its presence is explained by isolation
+#: and not by an extraction error, so either reading yields the same label here. The two
+#: of us can continue to disagree about the chemistry without disagreeing about the
+#: classification, which is why this is published as a criterion rather than as my list.
+COUNTERION_CRITERION = (
+    'a minor fragment is a counterion/solvate iff it is a species that occurs as a '
+    'pharmaceutical counterion or crystallisation solvent (vocabulary membership, '
+    'checkable against an external reference); this does NOT decide salt vs co-crystal, '
+    'which depends on charge state that this corpus does not record -- 305 of 336 minor '
+    'fragments are written neutral, including all 190 hydrochlorides'
+)
 DISCONNECTION_MULTI = 'multiple_substantive_fragments'
 
 
@@ -1200,14 +1239,55 @@ def _salt_remover():
     return SaltRemover.SaltRemover()
 
 
-def _minor_fragments(mol):
-    """Every fragment except the largest, as canonical SMILES."""
+def _is_recognised_counterion(frag_smiles: str, remover=None) -> bool:
+    """Is this fragment, ON ITS OWN, a recognised counterion or solvate?
+
+    Identity, never size. Tested per fragment so the answer cannot depend on what it
+    happens to sit beside.
+    """
     from rdkit import Chem
+    if frag_smiles in EXTRA_COUNTERIONS:
+        return True
+    m = Chem.MolFromSmiles(frag_smiles)
+    if m is None:
+        return False
+    try:
+        stripped = (remover or _salt_remover()).StripMol(m)
+    except Exception:
+        return False
+    # RDKit strips a salt down to nothing when the whole molecule IS the salt
+    return stripped is None or stripped.GetNumAtoms() == 0
+
+
+def split_fragments(mol, remover=None):
+    """Partition fragments into recognised counterions and everything else.
+
+    **SIZE IS NOT USED ANYWHERE HERE, and that is the whole point.** The previous version
+    of this function returned "every fragment except the largest", which is wrong twice
+    over and was caught both times by someone else's bug:
+
+    * The inference owner found a genuine tartrate salt whose COUNTERION IS LARGER than
+      the drug -- tartaric acid is 10 heavy atoms against ethoxybenzene's 8 -- so
+      "minor" named the drug. The label survived only because a fallback happened to
+      rescue it; the reported fragment was still the wrong molecule.
+    * ``doc_46215``'s racemate is two 10-atom enantiomers, so ``max()`` broke the tie by
+      POSITION and "minor" was an arbitrary one of the two.
+
+    The training owner reached the same conclusion from the other direction, retracting a
+    7-heavy-atom cutoff that filed real counterions as extraction defects. Three
+    independent routes to one finding: **a size threshold cannot tell a published
+    counterion from a broken extraction. Only the vocabulary can.**
+    """
+    from rdkit import Chem
+    rem = remover or _salt_remover()
     frags = Chem.GetMolFrags(mol, asMols=True)
     if len(frags) < 2:
-        return []
-    big = max(frags, key=lambda m: m.GetNumAtoms())
-    return [Chem.MolToSmiles(f) for f in frags if f is not big]
+        return [], []
+    counterions, others = [], []
+    for f in frags:
+        smi = Chem.MolToSmiles(f)
+        (counterions if _is_recognised_counterion(smi, rem) else others).append(smi)
+    return counterions, others
 
 
 def classify_disconnection(smiles: str, remover=None) -> Optional[str]:
@@ -1225,23 +1305,11 @@ def classify_disconnection(smiles: str, remover=None) -> Optional[str]:
         return None
     if len(Chem.GetMolFrags(m)) == 1:
         return None
-    # every minor fragment must be a known counterion/solvate for this to be a salt
-    minors = _minor_fragments(m)
-    if minors and all(f in EXTRA_COUNTERIONS for f in minors):
-        return DISCONNECTION_SALT
-    try:
-        stripped = (remover or _salt_remover()).StripMol(m)
-    except Exception:
-        return DISCONNECTION_MULTI
-    if stripped is None or stripped.GetNumAtoms() == 0:
-        return DISCONNECTION_MULTI
-    if len(Chem.GetMolFrags(stripped)) == 1:
-        return DISCONNECTION_SALT
-    # RDKit stripped something but more than one piece remains: salt only if what is
-    # left over beyond the largest piece is all known counterions
-    rest = _minor_fragments(stripped)
-    return (DISCONNECTION_SALT if rest and all(f in EXTRA_COUNTERIONS for f in rest)
-            else DISCONNECTION_MULTI)
+    # THE RULE, on identity alone: a record is a salt iff exactly one of its fragments is
+    # not a recognised counterion -- i.e. one substance plus any number of counterions and
+    # solvates. Two unrecognised pieces means two substances, whatever their sizes.
+    _, others = split_fragments(m, remover)
+    return DISCONNECTION_SALT if len(others) == 1 else DISCONNECTION_MULTI
 
 
 def reference_eligibility(products: Sequence[str], remover=None) -> dict:
@@ -1266,17 +1334,21 @@ def reference_eligibility(products: Sequence[str], remover=None) -> dict:
         # the minor fragments are recorded so the CATEGORY IS AUDITABLE. A reader can
         # see 'O=CO' and judge the call themselves instead of trusting the label -- which
         # is how the formic-acid misclassification was caught.
-        minors = []
+        counterions, others = [], []
         try:
             from rdkit import Chem
             _m = Chem.MolFromSmiles(s or '')
             if _m is not None:
-                minors = _minor_fragments(_m)
+                counterions, others = split_fragments(_m, rem)
         except Exception:
             pass
         excluded.append({'smiles': s, 'reason': reason,
                          'n_fragments': int(mk.n_fragments),
-                         'minor_fragments': minors})
+                         # named by IDENTITY, so an auditor sees which piece is which and
+                         # not whichever happened to be smaller
+                         'counterion_fragments': counterions,
+                         'unrecognised_fragments': others,
+                         'minor_fragments': counterions})
     n = len(products)
     return {
         'n_references': n,
@@ -1330,9 +1402,24 @@ def connectivity_report(ann: pd.DataFrame, rows: Sequence[int]) -> dict:
             if reason == 'disconnected':
                 reason = classify_disconnection(r[col], rem) or 'disconnected'
             tally[side][reason] += 1
+            # Name the fragments BY IDENTITY, so the training owner's membership
+            # cross-check can see which piece is which rather than which was smaller.
+            # Without this the consumer has to re-derive the partition to audit a
+            # label, which is a second implementation of the rule -- the thing this
+            # artifact exists to make unnecessary.
+            counterions, others = [], []
+            try:
+                from rdkit import Chem
+                _m = Chem.MolFromSmiles(r[col] or '')
+                if _m is not None:
+                    counterions, others = split_fragments(_m, rem)
+            except Exception:
+                pass
             (bad_product_pairs if side == 'product' else bad_parent_pairs).append(
                 {'pair_uid': r['pair_uid'], 'paper_id': r['paper_id'],
-                 'engine': r['engine'], 'reason': reason})
+                 'engine': r['engine'], 'reason': reason,
+                 'counterion_fragments': counterions,
+                 'unrecognised_fragments': others})
     for side in ('parent', 'product'):
         t = tally[side]
         n = sum(t.values())
@@ -1364,6 +1451,10 @@ def _multi_fragment_positive_control() -> dict:
     ``multiple_substantive_fragments`` count in this package is uninterpretable --
     including, and especially, the zeroes.
     """
+    # The expectations below follow from COUNTERION_CRITERION. They are a DECISION about
+    # a class of molecules, applied consistently, not a measurement of each one -- and the
+    # criterion is published beside them so another implementation can adopt the rule
+    # rather than copy the membership.
     probes = {
         'two_substantive_rings': ('c1ccccc1.c1ccncc1', DISCONNECTION_MULTI),
         'enantiomer_pair_as_two_fragments': (
@@ -1380,6 +1471,26 @@ def _multi_fragment_positive_control() -> dict:
     return {
         'detector_verified': ok,
         'probes': results,
+        'criterion': COUNTERION_CRITERION,
+        'what_the_criterion_does_not_decide': (
+            'salt vs co-crystal. That depends on the partner\'s charge state, which this '
+            'corpus does not record: 305 of 336 minor fragments are written neutral, '
+            'including all 190 hydrochlorides, so a charge-based rule would class HCl '
+            'and formate together and class both as neutral. The axis is orthogonal to '
+            'the one this category decides -- correct extraction vs defect -- so both '
+            'readings of formate give the same label.'),
+        'contested': (
+            'The formate call moved 8 references from multiple_substantive_fragments to '
+            'salt_or_counterion. The inference owner\'s independent classifier read it '
+            'the other way. Recorded because the complement of the salt count is zero on '
+            'this pool PARTLY BECAUSE OF THIS CALL, which a reader cannot see from the '
+            'number alone.'),
+        'detector_fires_on_real_data': (
+            'This control proves the detector RUNS when the count is zero. That it FIRES '
+            'on real corpus data is a separate claim, established elsewhere: the matched '
+            'core carries genuine two-piece records -- doc_46215 x3, a racemate written '
+            'as two enantiomer fragments, and doc_17142 x1, the benzamidine the edit '
+            'removed concatenated onto the product. Neither claim establishes the other.'),
         'why': ('a zero multiple_substantive_fragments count is only meaningful if the '
                 'detector can fire at all; this shows it separates a genuine two-piece '
                 'record from a salt, including the formate case that an earlier version '
