@@ -221,24 +221,42 @@ def assert_no_held_out_programme_in_prompts(runs: Sequence[GenerationRun],
     programme name is before the stream is written.
     """
     hits: List[str] = []
+    n_scanned = n_empty = 0
     for r in runs:
-        for a in r.attempts:
-            low = (a.prompt or "").lower()
+        for label, prompt in ([(f"{r.method_id}/{a.query_id}#{a.attempt_index}", a.prompt)
+                               for a in r.attempts]
+                              + [(f"{r.method_id}/plan {p.plan_id}", p.prompt)
+                                 for p in r.plans]):
+            # Count what was ACTUALLY examined, not what was iterated over. A scan of an absent
+            # prompt finds nothing and would otherwise report a clean pass over a number that
+            # looks like real coverage -- indistinguishable from a check that ran.
+            if not (prompt or "").strip():
+                n_empty += 1
+                continue
+            n_scanned += 1
+            low = prompt.lower()
             for prog in programmes:
                 if prog and prog.lower() in low:
-                    hits.append(f"{r.method_id}/{a.query_id}#{a.attempt_index}: {prog}")
-        for p in r.plans:
-            low = (p.prompt or "").lower()
-            for prog in programmes:
-                if prog and prog.lower() in low:
-                    hits.append(f"{r.method_id}/plan {p.plan_id}: {prog}")
+                    hits.append(f"{label}: {prog}")
     if hits:
         raise BridgeError(
             f"{len(hits)} prompt(s) name a held-out programme, e.g. {hits[:5]}. These programmes "
             "and their exclusion closures are held out before sampling; a prompt that names one "
             "makes the run unusable for the comparison. Fix the panel, not the prompt.")
+    if programmes and n_scanned == 0:
+        # Zero examinable prompts is the vacuous case: the check cannot have found anything, so
+        # recording that it passed would be a false statement in the run record. Refuse, because
+        # the whole point of checking here is to fire BEFORE the GPU hours are spent.
+        raise BridgeError(
+            f"the held-out programme check had nothing to examine: {n_empty} attempt/plan "
+            f"prompt(s), every one of them empty. It cannot pass vacuously -- a clean result "
+            f"here would be indistinguishable from a check that ran. Programmes that went "
+            f"unchecked: {list(programmes)}.")
+    # Empty prompts are legitimate for slots that spent their budget without a generation call
+    # (a malformed plan's downstream slots), so they are reported, not refused.
     return {"programmes_checked": list(programmes),
-            "n_prompts_scanned": sum(len(r.attempts) + len(r.plans) for r in runs),
+            "n_prompts_scanned": n_scanned,
+            "n_prompts_empty_not_scanned": n_empty,
             "hits": 0}
 
 
@@ -543,6 +561,17 @@ def multi_reference_report(predictions_path: str, manifest: dict,
                         "method": method, "condition": cond, "k": k, "group": group,
                         "n_queries": len({r["query_id"] for r in sel}),
                         "n_papers": len({r["paper_id"] for r in sel}),
+                        # The denominator each mean below was ACTUALLY computed over. _mean drops
+                        # None rather than counting it as zero (correct: an unavailable value is
+                        # not a miss), but that silently shrinks the denominator, so the counts
+                        # that contributed are reported next to the means they produced.
+                        "n_contributing": {
+                            "hit_D": sum(1 for r in sel if r["hit_D"] is not None),
+                            "recall_D": sum(1 for r in sel if r["recall_D"] is not None),
+                            "entropy_bits": sum(1 for r in sel
+                                                if r["entropy_bits"] is not None),
+                            "top1_share": sum(1 for r in sel if r["top1_share"] is not None),
+                        },
                         "query_weighted_hit_D": _mean([r["hit_D"] for r in sel]),
                         "query_weighted_recall_D": _mean([r["recall_D"] for r in sel]),
                         "mean_unique": _mean([r["n_unique"] for r in sel]),

@@ -377,7 +377,16 @@ def aggregate_disclosure(reports: Sequence[dict]) -> dict:
     if not n:
         return {"n": 0}
     keys = ("literal_product", "names_added_substructure", "names_added_group", "any_disclosure")
-    out = {"n": n}
+    # How many plans had any text to examine at all. An all-empty set yields rate 0.0, which
+    # reads as "the diagnostic is clean" when in fact nothing was examinable -- the same shape as
+    # a leakage scan over absent prompts. Both numbers are reported so the denominator is visible.
+    n_examinable = sum(1 for r in reports if (r.get("plan_chars") or 0) > 0)
+    out = {"n": n, "n_examinable": n_examinable}
+    if n_examinable == 0:
+        out["vacuous"] = True
+        out["note_vacuous"] = (
+            f"NOT A CLEAN RESULT: all {n} supplied plans were empty, so every rate below is 0.0 "
+            "because there was nothing to examine, not because nothing was disclosed.")
     for k in keys:
         c = sum(1 for r in reports if r.get(k))
         out[f"n_{k}"] = c

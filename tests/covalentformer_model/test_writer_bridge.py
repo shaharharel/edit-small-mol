@@ -18,10 +18,12 @@ import sys
 
 import pytest
 
-from covalentformer_model.inference import (METHODS, PromptRenderer, Query, RunConfig,
-                                           SeedScriptedBackend, ST_PLAN_MALFORMED, accounting,
-                                           infer, run_method)
-from covalentformer_model.writer_bridge import (BridgeError, LOSSY_MAPPINGS_V93,
+from covalentformer_model.inference import (Attempt, GenerationRun, METHODS, PromptRenderer,
+                                           Query, RunConfig, SeedScriptedBackend,
+                                           ST_PLAN_MALFORMED, accounting, infer, run_method)
+from covalentformer_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MAPPINGS_V93,
+                                                NO_REFERENCE, SINGLE_ANSWER,
+                                                assert_no_held_out_programme_in_prompts,
                                                 NATIVE_TO_CONTRACT_V93, attempt_to_stream_row,
                                                 merge_manifests, multi_reference_report,
                                                 prefix_stability, score, to_contract_status,
@@ -679,3 +681,84 @@ def test_the_evaluator_contract_stream_is_not_the_packaging_stream(_packaged_run
     pkg = [json.loads(l) for l in open(_packaged_run["stream"])]
     assert all("prompt" in r for r in pkg), "the packaging stream must carry the prompt"
     assert any(r["prompt"] for r in pkg), "an empty prompt field would scan vacuously"
+
+
+# ---------------------------------------------------------------------------------------------
+# Vacuity: a check that examined nothing must not report that it passed
+# ---------------------------------------------------------------------------------------------
+#
+# Found by the coordinator in verify_package.py (`' '.join` over three absent fields is '  ',
+# which is truthy, so a leakage scan reported 4800 prompts scanned and scanned nothing) and then
+# found HERE by the same probe. These pin the shape, because it is easy to reintroduce: anywhere
+# a count is taken over items iterated rather than items examined, an all-absent case reports
+# coverage it never had.
+
+def _attempt_with_prompt(prompt, idx=0):
+    import dataclasses
+    f = {fl.name: (fl.default if fl.default is not dataclasses.MISSING else None)
+         for fl in dataclasses.fields(Attempt)}
+    f.update(query_id="Q1", method_id="M1", checkpoint="ck", attempt_index=idx, seed=1,
+             status="ok", prompt=prompt)
+    return Attempt(**f)
+
+
+def _run_with_prompts(*prompts):
+    return GenerationRun(method_id="M1", checkpoint="ck", condition_id="c", root_seed=1,
+                         budget=len(prompts),
+                         attempts=[_attempt_with_prompt(p, i) for i, p in enumerate(prompts)],
+                         plans=[])
+
+
+@pytest.mark.parametrize("prompts", [(None,), ("",), ("   ",), (None, "", "  ")])
+def test_the_held_out_check_refuses_rather_than_passing_over_absent_prompts(prompts):
+    """Zero examinable prompts cannot be a clean result."""
+    with pytest.raises(BridgeError) as exc:
+        assert_no_held_out_programme_in_prompts([_run_with_prompts(*prompts)], ["ZAP70"])
+    assert "nothing to examine" in str(exc.value)
+
+
+def test_the_held_out_check_counts_what_it_examined_not_what_it_iterated():
+    """Empty slots are legitimate (a malformed plan's downstream slots) -- but not counted."""
+    rep = assert_no_held_out_programme_in_prompts(
+        [_run_with_prompts("a clean prompt", None, "")], ["ZAP70"])
+    assert rep["n_prompts_scanned"] == 1, "only one prompt was examinable"
+    assert rep["n_prompts_empty_not_scanned"] == 2
+    assert rep["hits"] == 0
+
+
+def test_the_held_out_check_still_catches_a_real_leak():
+    """The negative control: the fix must not have made the check unable to fail."""
+    with pytest.raises(BridgeError) as exc:
+        assert_no_held_out_programme_in_prompts(
+            [_run_with_prompts("design against ZAP70 please")], ["ZAP70"])
+    assert "held-out programme" in str(exc.value)
+
+
+def test_an_all_empty_supplied_plan_set_reports_itself_as_vacuous():
+    """rate_any_disclosure == 0.0 over nothing examinable is not 'no disclosure'."""
+    from covalentformer_model.decode import aggregate_disclosure, disclosure_report
+    parent, product = "CCOc1ccc(cc1)C(=O)Nc1ccccc1", "CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1"
+    empty = aggregate_disclosure([disclosure_report(None, None, product, parent)
+                                  for _ in range(4)])
+    assert empty["n"] == 4 and empty["n_examinable"] == 0
+    assert empty["vacuous"] is True and empty["rate_any_disclosure"] == 0.0
+    assert "NOT A CLEAN RESULT" in empty["note_vacuous"]
+
+    real = aggregate_disclosure([disclosure_report("fluorinate the ring", "add F",
+                                                   product, parent) for _ in range(4)])
+    assert real["n_examinable"] == 4 and "vacuous" not in real
+
+
+def test_a_mean_over_unavailable_values_reports_its_real_denominator(written, tmp_path):
+    """_mean drops None rather than scoring it zero -- so the contributing count is reported."""
+    res, _ = written
+    out = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "s"))
+    mref = json.load(open(out["multi_reference_path"]))
+    for agg in mref["aggregates"]:
+        n = agg["n_contributing"]
+        assert n["hit_D"] <= agg["n_queries"]
+        if agg["group"] == NO_REFERENCE:
+            assert n["hit_D"] == 0 and agg["query_weighted_hit_D"] is None, (
+                "with no reference set, hit must be unavailable rather than zero")
+        if agg["query_weighted_hit_D"] is not None:
+            assert n["hit_D"] > 0, "a mean was reported over zero contributing values"
