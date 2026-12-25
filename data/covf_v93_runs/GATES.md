@@ -169,3 +169,50 @@ With 12 records, accum 16 puts duplicate records inside one optimizer step. **Lo
 are therefore NOT comparable between the hand-written run (accum 16) and the real-panel
 run (accum 12), and nothing downstream reads those curves.** The gate's verdict is
 pass/fail on greedy exact product recovery, which is unaffected by step composition.
+
+---
+
+## Generation budget: measured, and M2 is the arm that truncates (2026-12-25)
+
+The inference owner flagged that `chemdfm_base` caps `max_new_tokens` at **192**, cut from
+the model card's 1024 for run cost, and that a truncated *plan* loses its closing tag,
+parses as malformed, and spends all ten of its product slots with no backfill. That is
+the right thing to check before a 5×10. Measured it on the real panels with the pinned
+tokenizer, counting the rendered completion plus its stop token:
+
+| Panel | Task | n | p50 | p90 | p99 | max | **over 192** |
+|---|---|---|---|---|---|---|---|
+| `overfit_v1` (gate) | M1 | 12 | 41 | 47 | 49 | 52 | 0 |
+| `overfit_v1` (gate) | M3-M | 12 | 41 | 47 | 49 | 52 | 0 |
+| `overfit_v1` (gate) | M3-R | 12 | 54 | 68 | 70 | **71** | **0 (0.0%)** |
+| `overfit_v1` (gate) | M2 | 12 | 95 | 106 | 107 | 115 | 0 |
+| `matched_core_train_v1` | M1 | 4026 | 45 | 71 | 142 | 527 | 19 (0.5%) |
+| `matched_core_train_v1` | M3-M | 4026 | 45 | 71 | 142 | 527 | 19 (0.5%) |
+| `matched_core_train_v1` | M3-R | 4026 | 74 | 122 | 172 | 200 | 17 (0.4%) |
+| **`matched_core_train_v1`** | **M2** | 4026 | 121 | **185** | **247** | **607** | **326 (8.1%)** |
+
+**The planner is fine and M2 is not.** On the gate panel M3-R's gold tops out at 71
+tokens, a 2.7× margin under 192, so the plan-truncation risk in r17 is low — the preflight
+runs anyway (r16b, M3-R alone at K=5) because gold is a floor, not a ceiling, for what a
+model emits. But **M2 on the training corpus exceeds 192 in 8.1% of rows**, p90 185 and
+p99 247, because M2 emits hypothesis + strategy + product in one completion and so needs
+roughly the sum of what the split arms need.
+
+That matters beyond run cost: **M2 is the joint arm being compared against the M3 chain.**
+At a single 192-token budget, roughly one M2 attempt in twelve would be cut and scored as
+malformed for a reason that has nothing to do with the model, biasing the headline
+comparison against exactly the arm the comparison is about.
+
+So the budget is **per task**, at roughly 3× the gate panel's gold maximum:
+
+| Task | `--max-new-tokens` | Gold max (gate panel) | Gold p99 (corpus) |
+|---|---|---|---|
+| M1 | 192 | 52 | 142 |
+| M3-M | 192 | 52 | 142 |
+| M3-R | 256 | 71 | 172 |
+| M2 | 384 | 115 | **247** |
+
+Was M1 64 / M3-M 64 / M2 160 / M3-R 128 in `run_gates_v2.sh` — above the gate panel's
+gold maxima but with as little as 12 tokens of headroom on M1, which is not enough for a
+model that is more verbose than its target. A gate that fails because of our token budget
+is a gate that tested our budget.

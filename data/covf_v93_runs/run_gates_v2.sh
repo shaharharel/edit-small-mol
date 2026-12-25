@@ -30,7 +30,12 @@ echo "=== preflight: /mnt/bescratch ${avail}G avail ==="
 if [ "$avail" -lt 20 ]; then echo "ABORT: <20G free"; exit 1; fi
 test -f "$P" || { echo "ABORT: real panel $P not on this machine"; exit 1; }
 
-for T in M1:64:r11 M3-M:64:r12 M2:160:r13 M3-R:128:r14; do
+# max_new_tokens per task, from MEASURED gold completion lengths on the real panels
+# (see GATES.md "Generation budget"). On the 12-record gate panel the gold maxima are
+# M1 52, M3-M 52, M3-R 71, M2 115 tokens. These budgets are ~3x that, because a model
+# may legitimately be more verbose than gold and a completion cut mid-string parses as
+# malformed -- which would fail the gate for OUR budget rather than for the model.
+for T in M1:192:r11 M3-M:192:r12 M2:384:r13 M3-R:256:r14; do
   task=${T%%:*}; rest=${T#*:}; mnt=${rest%%:*}; tag=${rest#*:}
   echo "=== $tag overfit $task on the REAL panel ==="
   $PY -u -m covalentformer_model.cli overfit --records $P \
@@ -52,6 +57,19 @@ echo "=== r16 one-to-many: real groups + the labelled synthetic imbalance ==="
 $PY -u -m covalentformer_model.cli onetomany --records "$O" --run-dir $R/r16_onetomany_real \
   --tasks M3-M --rank 32 --alpha 64 --lr 1e-4 --accum 8 --steps 30 \
   --k 8 --temperature 1.0 --top-p 0.95 --max-new-tokens 64 2>&1 | grep -vE "$NOISE"
+
+# PREFLIGHT, minutes of GPU against a 5x10 whose plan failures are mostly our budget:
+# chemdfm_base caps max_new_tokens at 192 (cut from the card's 1024 for run cost), and a
+# truncated PLAN loses its closing tag, parses as malformed, and spends all ten of its
+# product slots with no backfill. Gold M3-R on this panel maxes at 71 tokens, so 192
+# should be ample -- but gold is a floor, not a ceiling, for what a model emits. Read
+# plans_truncated before spending the full budget.
+echo "=== r16b planner truncation preflight: M3-R alone at K=5 ==="
+$PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r16b_plan_preflight \
+  --tasks M3-R --k 5 --rank 32 --alpha 64 --decoding chemdfm_base \
+  --backbone-revision b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef \
+  --adapter-path M3-R=$R/r14_overfit_real_M3-R/adapter_final 2>&1 | grep -vE "$NOISE"
+echo "--- if plans_truncated > 0, RAISE max_new_tokens for the planner and RERUN ---"
 
 echo "=== r17 M3 autonomous chain at the SCORED shape 5x10 ==="
 $PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r17_m3_chain_real \
