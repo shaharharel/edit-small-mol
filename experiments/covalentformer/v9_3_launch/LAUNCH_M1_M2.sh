@@ -25,14 +25,30 @@ MONITOR=$PANELS/monitor_only_v3.jsonl    # sha256 d3c17509..   240 rows   24 pap
 # --- the backbone is NOT at the same path on the two hosts -----------------------------
 # Writing one path and trusting it would fail on whichever host it was not written for.
 case "$WHICH" in
-  m1) HOST=ai-gpu-a100-b; TASK=M1; CKPT=/mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B
-      ROOT=/mnt/bescratch ;;
-  m2) HOST=ai-gpu-a100-a; TASK=M2; CKPT=/mnt/covfout/sarsmith_e1/ckpt/ChemDFM-v2.0-14B
-      ROOT=/mnt/covfout/sarsmith_e1 ;;
+  # Every value below was read off the host with a MISSING/OK probe, not copied from a
+  # staging message. The previous version named three paths that do not exist:
+  #   ai-gpu-a100-a        -- no such instance; gcloud lists it as ai-gpu-a100
+  #   .../ckpt/ChemDFM-v2.0-14B  -- the dir is OpenDFM__ChemDFM-v2.0-14B on both hosts
+  #   $ROOT/sarsmith_code  -- correct on B, but A's code lives at $ROOT/code
+  # All three would have failed AFTER the gate passed and the GPU was claimed.
+  m1) HOST=ai-gpu-a100-b; TASK=M1
+      CKPT=/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B
+      ROOT=/mnt/bescratch
+      CODE=/mnt/bescratch/sarsmith_code
+      RUNS=/mnt/bescratch/covf_v93_runs
+      APPROVAL_DEFAULT=/mnt/bescratch/sarsmith_e1/USER_TRAINING_APPROVAL.json ;;
+  m2) HOST=ai-gpu-a100; TASK=M2
+      CKPT=/mnt/covfout/sarsmith_e1/ckpt/OpenDFM__ChemDFM-v2.0-14B
+      ROOT=/mnt/covfout/sarsmith_e1
+      CODE=/mnt/covfout/sarsmith_e1/code
+      RUNS=/mnt/covfout/sarsmith_e1/covf_v93_runs
+      APPROVAL_DEFAULT=/mnt/covfout/sarsmith_e1/USER_TRAINING_APPROVAL.json ;;
   *)  echo "REFUSED: unknown arm '$WHICH' (expected m1 or m2)" >&2; exit 2 ;;
 esac
 
-APPROVAL=${APPROVAL:-$ROOT/covf_v93_runs/USER_TRAINING_APPROVAL.json}
+# Pointed at where the approval artifact ACTUALLY is per host. Not a weakening: the gate
+# still requires the artifact and still refuses without it.
+APPROVAL=${APPROVAL:-$APPROVAL_DEFAULT}
 
 # --- the gate --------------------------------------------------------------------------
 # Production training is gated on the user's independent review. A gate that can be
@@ -50,10 +66,10 @@ gcloud compute ssh "$HOST" --zone "$ZONE" --project "$PROJECT" --command \
 # a direct launch and a dispatched launch are one code path, not two.
 echo "launching $TASK on $HOST (root $ROOT)"
 gcloud compute ssh "$HOST" --zone "$ZONE" --project "$PROJECT" --command \
-  "cd $ROOT && ROOT=$ROOT RUNS=$ROOT/covf_v93_runs CODE=$ROOT/sarsmith_code \
+  "cd $ROOT && ROOT=$ROOT RUNS=$RUNS CODE=$CODE \
    CKPT=$CKPT EPOCHS=3 ACCUM=16 SAVE_EVERY=40 MIN_FREE_GB=20 \
    COVF_PYTHON=\$HOME/miniconda3/envs/quris/bin/python \
-   nohup bash $ROOT/sarsmith_code/experiments/covalentformer/v9_3_launch/run_one_arm.sh \
+   nohup bash $CODE/experiments/covalentformer/v9_3_launch/run_one_arm.sh \
      $WHICH $TASK '$TRAIN' '$MONITOR' \
-     > $ROOT/covf_v93_runs/${WHICH}_launch.log 2>&1 &
+     > $RUNS/${WHICH}_launch.log 2>&1 &
    sleep 2; echo launched; tail -2 $ROOT/covf_v93_runs/${WHICH}_launch.log"
