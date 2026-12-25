@@ -43,6 +43,16 @@ number. So:
 - **`data/covf_v93_panels`, `data/covf_v93_runs`, `data/covf_adapters`, baseline manifests and every
   checksum file keep their names and contents.**
 - Code therefore keeps **reading** the legacy paths; only newly created artifacts take the new name.
+- **A path literal naming a preserved directory is itself excluded.** `covf_v93_panels` (29 code
+  refs, 24 tracked files) and `covf_v93_runs` (18 refs, 52 tracked files) stay spelled that way in
+  code as well as on disk. Renaming the literal while preserving the directory is the failure this
+  line exists to prevent, and it would not be caught locally: the training owner measured that
+  `/mnt/bescratch/covf_v93_*` on A100-B is a **non-git snapshot**, so no commit can rename it, and
+  **the next code re-sync would break every stage-2 and stage-3 launcher.** The same property that
+  makes the snapshot immune to the rename makes it unable to follow one.
+- **This hazard fails opposite to `covft` and that is why both need naming.** A renamed path raises
+  `FileNotFoundError` on the first call; renamed columns agree with themselves forever. The loud one
+  still needs an exclusion because it would fire on B rather than here.
 - This is the one place old names survive on purpose, and it is why the "no unexplained old names"
   requirement is met by this section rather than by their absence.
 

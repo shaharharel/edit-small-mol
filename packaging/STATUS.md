@@ -1603,3 +1603,19 @@ before/after comparison. It is pinned as a literal exclusion, not left to the ga
 
 **And a stale comment that flatters the cost is worse than none** — their launcher header still
 documented 1,600 attempts and ~1.5 h four lines above the loop that no longer matched it.
+
+## Any check whose scope moves with the thing it is checking
+
+The training owner's generalisation, broader than the one I offered and replacing it. I had called
+the `covft` hazard "the check runs and agrees with itself". They extended it past the defaulted
+return: **`bash -n` on a file whose syntax the edit preserved, a cost comment that travels with the
+script it misdescribes, a before/after comparison where both sides were rewritten.** None of those
+return a default; **all of them return agreement with a question that has drifted.** That is a
+different family from the four costumes of the defaulted return, and it needs a different remedy:
+the defaulted return is fixed by refusing to answer, this one by fixing the scope independently of
+the artifact.
+
+And their correction on themselves, in the same message where they had argued a parse check is not
+evidence: they printed `NOT moved: untracked` as a framing line and **the same command disproved it
+two lines down** — the directories are tracked, 24 and 52 files. Their statement: *a claim typed
+beside the measurement that refutes it is still a claim made without measuring.*
