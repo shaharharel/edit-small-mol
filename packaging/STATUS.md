@@ -125,6 +125,26 @@ These come from hand-reading records and from the fanout tables, not from a test
   prompts, but it is present in what the model is trained to produce.
 - **AUDITED is 12 rows, all GPT, none Claude**, because W4 sampled GPT-arm readings. Any
   engine comparison on AUDITED would measure which arm humans happened to read.
+- **A held-out programme name can appear in a prompt legitimately — and one did, in the
+  train partition, excluded only by accident.** Of 20 corpus-wide objective mentions, 18
+  are on closure papers; 2 are on a publication that shares no molecule with the
+  programme and is correctly outside the closure, describing *other groups'* work on the
+  same target. That row sat in `train` and was kept out of training only because a
+  population filter happens to mark it `author_interpretation`. Anything training on
+  BROAD rather than PROXY_FILTERED would have shipped it. A prompt-text predicate now
+  runs separately from the molecular closure — they catch different rows — removing 53
+  pair rows. **The package checker was left strict**: 53 rows of 139,360 is not a price
+  worth paying for a tolerant grep that stops catching the case it exists for. The
+  matched core, overfit records and dev queries are byte-identical.
+- **The three-state flag was really four.** `never_ran` had been labelling all 83,598 GPT
+  rows — which have no detector column at all — together with the 361 Claude rows where
+  the detector exists and did not run. Now measured separately: **absent_detector 83,598 /
+  did_not_fire 53,492 / fired 1,909 / never_ran 361.**
+- **The nullable-dtype hazard is latent, not live, and one call away.** All 323 loaded
+  columns are object/int64/float64 with zero nullable extension dtypes — so `!=` returns
+  plain booleans today. A single `convert_dtypes()` would flip every mask in the pipeline
+  to the `<NA>`-dropping form. A load-time assertion now refuses a nullable dtype on the
+  12 columns a mask is built from.
 - **A leak check fired 53 times on real data, and both obvious fixes were wrong.** All 53
   were the product SMILES occurring inside the *given* parent, which discloses nothing —
   but stripping the parent before searching would let a short parent erase a real leak
