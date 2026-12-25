@@ -12,8 +12,20 @@ log(){ echo "[$(date -u +%H:%M:%S)] $*" >> "$LOG"; }
 mkdir "$LOCK" 2>/dev/null || exit 0
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
-P=$(pgrep -f run_frozen_sharded | head -1)
-[ -n "$P" ] || { log "M0-HSY not running; nothing to hand off"; exit 0; }
+# PID, never a command-line pattern. `pgrep -f run_frozen_sharded` matches ANY command line
+# carrying that string -- including the ssh command that invoked this script, and this script
+# itself. The baselines owner's liveness field read permanently-green for exactly that reason:
+# it was reporting that its own probe was running. A self-matching pattern makes the
+# not-running branch unreachable, and the symptom is a green field nobody investigates.
+#
+# PID_FILE is written by the launcher. If it is absent we REFUSE rather than fall back to a
+# pattern: a handoff that cannot identify its target must not guess, because the next line
+# after identification used to be a pkill.
+PID_FILE="${PID_FILE:-$W/driver.pid}"
+[ -f "$PID_FILE" ] || { log "REFUSED: no PID file at $PID_FILE; will not identify the target by pattern"; exit 0; }
+P=$(tr -dc '0-9' < "$PID_FILE")
+[ -n "$P" ] || { log "REFUSED: PID file holds no number"; exit 0; }
+ps -p "$P" >/dev/null 2>&1 || { log "M0-HSY (pid $P) not running; nothing to hand off"; exit 0; }
 
 # Which shard is in flight: has a config but no output
 INFLIGHT=""
@@ -34,10 +46,14 @@ fi
 
 done_n=$(ls -d "$W"/shard_*/infer_*.json 2>/dev/null | wc -l)
 log "stopping M0-HSY at shard boundary: $done_n shard(s) complete and durable"
-pkill -f run_frozen_sharded
+# Signal the PID, never a pattern. `pkill -f run_frozen_sharded` matches every command line
+# holding that string: the ssh command that started this, this script, and a sibling probe.
+# A pattern kill cannot be narrowed after the fact, and this one sits two lines after a
+# liveness check that was itself self-matching -- so the guard and the kill shared a defect.
+kill -TERM "$P" 2>/dev/null || log "TERM to pid $P failed (already gone?)"
 sleep 10
-if pgrep -f run_frozen_sharded >/dev/null; then
+if ps -p "$P" >/dev/null 2>&1; then
   log "WARNING: still alive after TERM; leaving it rather than forcing"
   exit 1
 fi
-log "M0-HSY stopped cleanly. advance_arm.sh will take the GPU for M2."
+log "M0-HSY stopped cleanly. queue_runner.sh will take the GPU for the next queued arm."
