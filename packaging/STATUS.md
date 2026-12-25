@@ -1765,3 +1765,36 @@ taking the safe branch is how a policy stops being checked.*
 about what to check in the excluded set; they report **the hit count among excluded queries**, so
 dropping them cannot hide a success. An exclusion that reports nothing about what it excluded is the
 coverage defect pointed at a subset.
+
+## 2026-12-25 — widening a gate's regex while its sentinel stayed hardcoded
+
+The SARsmith rename broke 499 path literals across 309 files, pointing them at
+`experiments/sarsmith/`, which does not exist. All three migration gates reported clean.
+`experiments/covalentformer/` was a **preserved directory by decision** — 17,651 files, cited by
+path in CLAUDE.md — and that decision was written into `MIGRATION_MAPPING.md` before the rename ran.
+**The rule existed; the gate's scope did not.** A test found it: a launcher gate looking for
+`lib_gate.sh`.
+
+Widening `path_literals_resolve` from `data/` to a `PRESERVED_ROOTS` alternation **changed
+nothing**, and said so in a way that read as progress:
+
+```
+literals scanned   1686  ->  2184        unresolved  183 -> 183
+planted experiments/sarsmith/... path    NOT FLAGGED
+```
+
+The walk-up loop terminated on the hardcoded string `'data'`. A planted `experiments/…` path walked
+up to `experiments`, which **exists**, so the loop stopped one level short of the sentinel and the
+hit was discarded. **Three widened regexes, one un-widened sentinel, and a scanned-literal count
+that rose by 498 while coverage rose by zero** — a plausible number in place of an error, which is
+the failure mode this ledger exists to name.
+
+Found by re-planting the exact defect the widening was written for, rather than by reading the
+larger number. With the sentinel generalised to every preserved root the plant FAILs on the right
+file and the right literal, and the honest snapshot is **188 of 2,183**, not 183 of 1,686.
+
+**Standing lesson, third instance today:** a check has a scope and a rule, and widening one without
+the other produces a check that reports more and catches the same. The earlier two were a gate whose
+baseline the migration would have rewritten, and a reclassification that converted an existing FAIL
+to a pass. **The `experiments/` entries in the baseline were snapshotted AFTER the rename, so they
+do not certify this migration — they guard the next one.**

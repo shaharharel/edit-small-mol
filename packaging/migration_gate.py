@@ -6,7 +6,7 @@ training owner pointed out that the mapping was 82 lines with nothing executable
 it, and gated the part affecting their files before I gated mine. This is the repo-wide
 form, built on their design decision, which is the load-bearing one:
 
-    a test asserting the string 'covf' would have to be edited by the very substitution
+    a test asserting the string 'sars' would have to be edited by the very substitution
     it exists to police, and a test the migration rewrites cannot police the migration.
 
 So no gate here spells either brand. Each asserts a property that holds before and after
@@ -77,8 +77,20 @@ def gate_evidence_untouched(report):
                   'beforehand and still are)' % len(base))
 
 
+# Directory roots the migration must leave alone, so a literal naming one must still
+# resolve afterwards. `experiments/` is here because scoping this gate to data/ is what
+# let the rename break 499 references across 309 files while all three gates reported
+# clean: experiments/covalentformer/ was a preserved directory by decision, written into
+# the mapping, and the gate never looked at it. A test caught it. The rule existed and
+# its scope did not, which is the same defect as a check whose scope moves with the thing
+# it checks, one level up.
+PRESERVED_ROOTS = ('data/', 'experiments/')
+_ROOT_NAMES = frozenset(r.rstrip('/') for r in PRESERVED_ROOTS)
+_ROOTS = '(?:' + '|'.join(r.replace('/', '/') for r in PRESERVED_ROOTS) + ')'
+
+
 def gate_path_literals_resolve(report):
-    """Every data/ path literal in tracked code must name something that exists.
+    """Every path literal under a PRESERVED_ROOTS directory must name something real.
 
     Scoped per language, which is the training owner's correction to their own first
     version: a quoted-only scan found 19 of 47 references and passed cleanly over the
@@ -91,8 +103,8 @@ def gate_path_literals_resolve(report):
     files = [f for f in _run('git', 'ls-files').splitlines()
              if f.endswith(('.py', '.sh', '.md', '.json')) and not f.startswith('data/')
              and f != 'packaging/migration_gate_baseline.json']
-    pat_py = re.compile(r'''['"`](data/[A-Za-z0-9_./-]+)['"`]''')
-    pat_sh = re.compile(r'(?<![\w/"\'-])(data/[A-Za-z0-9_./-]+)')
+    pat_py = re.compile(r'''['"`](''' + _ROOTS + r'''[A-Za-z0-9_./-]+)['"`]''')
+    pat_sh = re.compile(r'(?<![\w/"\'-])(' + _ROOTS + r'[A-Za-z0-9_./-]+)')
     # Prose files: BARE, but only with two or more segments after data/. The citation a
     # reviewer actually follows is bare -- READINESS.md writes "Record:
     # data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json." with no quotes
@@ -100,7 +112,7 @@ def gate_path_literals_resolve(report):
     # this comment was written. Requiring two segments is what separates that from the
     # prose the training owner's widened scan tripped on: 'the v9.3 data/sampling panels'
     # has one segment and is rejected, the citation has three and is caught.
-    pat_doc = re.compile(r'(?<![\w/"\'`-])(data/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)')
+    pat_doc = re.compile(r'(?<![\w/"\'`-])(' + _ROOTS + r'[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)')
     missing, n = [], 0
     for f in files:
         try:
@@ -124,27 +136,36 @@ def gate_path_literals_resolve(report):
         for h in hits:
             n += 1
             root = h.split('${')[0].split('*')[0].rstrip('/.')
-            if not root or root == 'data':
+            # The sentinel is every preserved root, not the literal string 'data'. With
+            # 'data' hardcoded here, widening the three regexes above was INERT: a
+            # planted experiments/sarsmith/... path walked up to 'experiments', which
+            # exists, so the loop stopped one level short of the sentinel and the hit
+            # was dropped. The gate then reported 2184 literals scanned against 1686
+            # before -- a number that rises and means nothing, which is this project's
+            # standing failure mode wearing the fix's clothes. Caught by re-planting
+            # the exact defect the widening was for.
+            if not root or root in _ROOT_NAMES:
                 continue
             probe = root
-            while probe and probe != 'data' and not os.path.exists(os.path.join(REPO, probe)):
+            while probe and probe not in _ROOT_NAMES and not os.path.exists(
+                    os.path.join(REPO, probe)):
                 probe = os.path.dirname(probe)
-            if probe in ('', 'data'):
+            if probe == '' or probe in _ROOT_NAMES:
                 missing.append('%s -> %s' % (f, h))
     missing = sorted(missing)
     base = _baseline('path_literals_resolve')
     if base is None:
         return report('path_literals_resolve', 'OK',
-                      'snapshot: %d of %d data/ literal(s) already name nothing on disk '
+                      'snapshot: %d of %d preserved-root literal(s) already name nothing on disk '
                       '(historical scripts and concatenation prefixes); the migration must '
                       'not ADD to this set' % (len(missing), n), snapshot=missing)
     new = [m for m in missing if m not in base]
     if new:
         return report('path_literals_resolve', 'FAIL',
-                      '%d data/ path literal(s) stopped resolving across the migration'
+                      '%d preserved-root path literal(s) stopped resolving across the migration'
                       % len(new), examples=new[:10])
     return report('path_literals_resolve', 'OK',
-                  '%d of %d data/ literal(s) unresolved, unchanged from the pre-migration '
+                  '%d of %d preserved-root literal(s) unresolved, unchanged from the pre-migration '
                   'snapshot' % (len(missing), n))
 
 
