@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import dataclasses
 import hashlib
 import json
 import os
@@ -114,11 +115,35 @@ class MethodSpec:
     generator: Optional[str] = None            # chain only: method_id of the generator
     policy_disclosure: str = ""
     note: str = ""
+    #: Per-method generation budget, overriding the decoding profile's single value.
+    #:
+    #: These arms emit DIFFERENT AMOUNTS: a product alone, a plan, or a plan and a product in one
+    #: completion. One budget across all of them silently truncates the longest, and a truncated
+    #: completion loses its closing tag and is scored malformed for a reason that has nothing to
+    #: do with the model. The training owner measured gold completion lengths on the real corpus
+    #: with the pinned tokenizer (4,026 rows): over the profile's 192, M3-R exceeded 0.4% and
+    #: M1/M3-M 0.5%, but M2 exceeded 8.1% -- and M2 is the joint arm BEING COMPARED against the
+    #: M3 chain, so one attempt in twelve would have been cut and scored against it for free.
+    #: Measurement table: data/covf_v93_runs/GATES.md.
+    max_new_tokens: Optional[int] = None
+    max_new_tokens_reason: str = ""
 
     @property
     def expected_fields(self) -> Tuple[str, ...]:
         return TASK_SPECS[self.task][1]
 
+
+#: Why each budget is what it is, recorded once and attached to every run that uses it.
+_BUDGET_SRC = ("per-method override of chemdfm_base's single max_new_tokens=192; gold completion "
+               "lengths measured on 4,026 real corpus rows with the pinned tokenizer, budget set "
+               "to ~3x the gate panel's gold maximum. See data/covf_v93_runs/GATES.md.")
+#: Tokens by TASK, not by method -- what a completion must hold depends on the fields it carries.
+_BUDGET_BY_TASK = {
+    "M1": 192,        # product only; gold max 52 on the gate panel, 0.5% of corpus over 192
+    "M3-M": 192,      # product only, given a plan
+    "M3-R": 256,      # hypothesis + strategy; gold max 71 on the gate panel, 0.4% over 192
+    "M2": 384,        # hypothesis + strategy + product in ONE completion; 8.1% of corpus over 192
+}
 
 METHODS: Dict[str, MethodSpec] = {
     # The frozen control, under TWO distinct prompts, as separate methods. Pooling "answer with a
@@ -140,6 +165,16 @@ METHODS: Dict[str, MethodSpec] = {
                                 policy_disclosure=SUPPLIED_DISCLOSURE,
                                 note="diagnostic only; oracle H/S"),
 }
+
+# Budgets are assigned FROM THE TASK, so a method cannot disagree with the prompt it renders.
+# This matters most for M0-HSY: the frozen control runs the M2 task and emits all three fields,
+# so giving it M1's budget would truncate the CONTROL while the joint arm it is compared against
+# ran with room. Either direction of that mistake biases the headline comparison.
+# MethodSpec is frozen, so rebuild rather than mutate: a frozen spec is the point, since a
+# budget silently reassigned at runtime is exactly the kind of value nobody can later account for.
+METHODS = {k: dataclasses.replace(v, max_new_tokens=_BUDGET_BY_TASK[v.task],
+                                  max_new_tokens_reason=_BUDGET_SRC)
+           for k, v in METHODS.items()}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -927,7 +962,12 @@ def decode_chain(backend, query: Query, *, renderer: PromptRenderer, decoding,
     generator = METHODS[spec.generator or "M3-M"]
     checkpoint = _checkpoint_for(backend, generator.adapter)
 
-    plans = decode_plans(backend, query, renderer=renderer, decoding=decoding, n_plans=n_plans,
+    # The two stages have DIFFERENT budgets: the planner emits a hypothesis and a strategy, the
+    # generator emits a product. Handing both stages one number truncates whichever needs more,
+    # and a truncated plan costs n_products slots rather than one. The override is recorded in
+    # each stage's own decoding source, so the run says which budget produced which call.
+    plans = decode_plans(backend, query, renderer=renderer,
+                         decoding=decoding_for_method(decoding, planner), n_plans=n_plans,
                          root_seed=root_seed, parse_policy=parse_policy, planner_spec=planner)
     slots = roundrobin_slots(n_plans, n_products)
     attempts: List[Attempt] = []
@@ -1555,6 +1595,33 @@ def resolve_decoding(name: str):
     return BY_METHOD[name]
 
 
+def decoding_for_method(decoding, spec: MethodSpec):
+    """The profile with this method's generation budget applied, and the change RECORDED.
+
+    The profile carries one ``max_new_tokens`` for every method, and these arms demonstrably need
+    different ones -- a completion cut short loses its closing tag and is scored malformed for a
+    reason that has nothing to do with the model. The override lives on the MethodSpec rather than
+    in a driver flag so a scored run records WHY it was 384, not merely that someone typed 384.
+
+    The reason is appended to the profile's own ``source``, which the fingerprint covers, so two
+    runs at different budgets can never carry the same decoding fingerprint. ``chemdfm_base``
+    records its own 1024 -> 192 cut the same way; this is the same move, one level down.
+
+    The profile itself is NOT edited: it lives in the frozen evaluator tree.
+    """
+    want = spec.max_new_tokens
+    if not want or want == getattr(decoding, "max_new_tokens", None):
+        return decoding
+    return dataclasses.replace(
+        decoding, max_new_tokens=int(want),
+        # Keyed on the TASK, not the method. Two methods that emit the same fields are decoded
+        # IDENTICALLY and must share a fingerprint -- M0-HSY is the frozen control for M2, and a
+        # differing fingerprint would suggest their decoding differed when matching it is the
+        # whole point of a control.
+        source=(f"{decoding.source} || task {spec.task}: max_new_tokens "
+                f"{decoding.max_new_tokens} -> {want}: {spec.max_new_tokens_reason}"))
+
+
 def run_method(backend, queries: Sequence[Query], method_id: str, cfg: RunConfig, *,
                renderer: PromptRenderer, decoding,
                oracle_plans: Optional[Dict[str, dict]] = None) -> GenerationRun:
@@ -1562,6 +1629,7 @@ def run_method(backend, queries: Sequence[Query], method_id: str, cfg: RunConfig
     if method_id not in METHODS:
         raise InferenceError(f"unknown method {method_id!r}; known: {sorted(METHODS)}")
     spec = METHODS[method_id]
+    decoding = decoding_for_method(decoding, spec)
     policy = cfg.policy_for(method_id)
     adapter_for_ck = spec.generator and METHODS[spec.generator].adapter \
         if spec.kind == KIND_CHAIN else spec.adapter

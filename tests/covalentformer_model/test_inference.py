@@ -817,3 +817,74 @@ def test_an_untruncated_run_reports_no_truncation(tmp_path):
     blk = acct["truncated_by_our_token_budget"]
     assert blk["plans_truncated"] == 0 and blk["products_truncated"] == 0
     assert "action" not in blk, "no action should be suggested when nothing was truncated"
+
+
+# ---------------------------------------------------------------------------------------------
+# Per-method generation budgets
+# ---------------------------------------------------------------------------------------------
+#
+# chemdfm_base carries ONE max_new_tokens for every method, and these arms emit different amounts.
+# The training owner measured gold completion lengths on 4,026 real corpus rows with the pinned
+# tokenizer: over the profile's 192, M3-R exceeded 0.4% and M1/M3-M 0.5%, but M2 exceeded 8.1% --
+# and M2 is the joint arm BEING COMPARED against the M3 chain. One attempt in twelve would have
+# been cut mid-tag and scored malformed against exactly the arm the comparison is about.
+
+def test_the_budget_follows_the_task_so_the_control_is_never_truncated_alone():
+    """M0-HSY runs the M2 task and emits all three fields. It needs M2's room."""
+    from covalentformer_model.inference import METHODS
+    by_task = {m.method_id: (m.task, m.max_new_tokens) for m in METHODS.values()}
+    assert by_task["M0-HSY"][1] == by_task["M2"][1], (
+        "the frozen control on the joint prompt must get the joint arm's budget; truncating the "
+        "CONTROL while its arm has room biases the comparison just as surely as the reverse")
+    assert by_task["M0-Y"][1] == by_task["M1"][1]
+    # And every method's budget comes from its task, so none can disagree with its own prompt.
+    for mid, (task, budget) in by_task.items():
+        same = [b for t, b in by_task.values() if t == task]
+        assert set(same) == {budget}, f"{mid} disagrees with another method on task {task}"
+
+
+def test_a_control_and_its_arm_share_a_decoding_fingerprint():
+    """Matched arms must differ by their PROMPT, not by how they were decoded."""
+    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    base = resolve_decoding("chemdfm_base")
+    fp = {m: decoding_for_method(base, METHODS[m]).fingerprint() for m in METHODS}
+    assert fp["M0-HSY"] == fp["M2"], "the control and its arm were decoded differently"
+    assert fp["M0-Y"] == fp["M1"]
+    # Methods emitting different field sets must NOT share one, or the record cannot show the
+    # budgets differed at all.
+    assert fp["M2"] != fp["M3-R"] != fp["M1"]
+    assert len(set(fp.values())) == 3, f"expected one fingerprint per task, got {set(fp.values())}"
+
+
+def test_the_override_records_its_reason_in_the_fingerprinted_source():
+    """A run must say WHY it was 384, not merely that it was."""
+    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    base = resolve_decoding("chemdfm_base")
+    d = decoding_for_method(base, METHODS["M2"])
+    assert d.max_new_tokens == 384 and base.max_new_tokens == 192
+    assert "192 -> 384" in d.source and "GATES.md" in d.source, (
+        "the override must carry its measurement provenance into the record")
+    assert base.source in d.source, "the profile's own source must survive, not be replaced"
+    assert d.fingerprint() != base.fingerprint(), (
+        "two runs at different budgets must never share a decoding fingerprint")
+    # The frozen profile itself is untouched: it lives in the evaluator tree.
+    assert resolve_decoding("chemdfm_base").max_new_tokens == 192
+
+
+def test_the_chain_gives_each_stage_its_own_budget(tmp_path):
+    """The planner needs 256 and the generator 192; one number would truncate the planner."""
+    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    base = resolve_decoding("chemdfm_base")
+    planner = decoding_for_method(base, METHODS[METHODS["M3"].planner])
+    generator = decoding_for_method(base, METHODS["M3"])
+    assert planner.max_new_tokens == 256 and generator.max_new_tokens == 192
+    assert planner.fingerprint() != generator.fingerprint()
+
+
+def test_no_override_leaves_the_profile_untouched():
+    """A method whose budget already matches must not acquire a rewritten source."""
+    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    base = resolve_decoding("chemdfm_base")
+    same = decoding_for_method(base, METHODS["M1"])      # M1 wants 192, the profile's own value
+    assert same is base, "an unchanged budget must return the profile itself, not a copy"
+    assert same.fingerprint() == base.fingerprint()
