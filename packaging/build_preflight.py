@@ -48,6 +48,19 @@ SOURCE_ROOTS = [
 RUN_RESULT_ROOT = "data/covf_v93_runs"
 RUN_RESULT_MAX_BYTES = 4 << 20
 
+# Panel artifacts that are not under a source root and not under the run-result root, but
+# which a reviewer cannot check the panel numbers without. Listed explicitly so that a file
+# we meant to ship and could not is a NAMED omission, not an absence nobody notices.
+PANEL_ARTIFACTS = [
+    ("data/covf_v93_panels/matched_core_train_v2.jsonl",
+     "the post-exclusion training panel the numbers describe"),
+    ("data/covf_v93_panels/QUARANTINE_PEPTIDES.json",
+     "the quarantined out-of-scope rows, preserved rather than deleted"),
+    ("data/covf_v93_panels/CONNECTIVITY.json",
+     "fragment-connectivity decisions behind the 115 product-disconnected exclusions"),
+    ("data/covf_v93_panels/SPLIT_ASSIGNMENT.json", "partition assignment"),
+]
+
 # Packages whose version changes the numbers. Recorded as resolved, not as a requirements range.
 PINNED = ("torch", "transformers", "peft", "rdkit", "accelerate", "numpy", "datasets",
           "sentencepiece", "safetensors", "tokenizers")
@@ -294,6 +307,18 @@ def main():
     payload = []  # (arcname, abspath)
     for rel in src_files:
         payload.append(("source/" + rel, os.path.join(ROOT, rel)))
+    panel_shipped, panel_missing = [], []
+    for rel, what in PANEL_ARTIFACTS:
+        full = os.path.join(ROOT, rel)
+        if os.path.exists(full):
+            panel_shipped.append(rel)
+            payload.append(("panel/" + os.path.basename(rel), full))
+        else:
+            panel_missing.append({"path": rel, "what": what,
+                                  "is_not": "a file we chose not to ship"})
+    manifest["sections"]["implementation"]["panel_artifacts"] = panel_shipped
+    manifest["sections"]["implementation"]["panel_artifacts_missing"] = panel_missing
+
     for rel in run_files:
         payload.append(("run_results/" + os.path.relpath(rel, RUN_RESULT_ROOT),
                         os.path.join(ROOT, rel)))
