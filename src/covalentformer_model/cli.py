@@ -1115,6 +1115,60 @@ def target_repetition(recs: List[Record], task: str, pocket_mode: str) -> dict:
                 sum(v for v in vals if v >= 10) / sum(vals)}
 
 
+def matched_exposure_report(recs: List[Record], consumed_ids: Sequence[str], task: str,
+                            pocket_mode: str, sampler) -> dict:
+    """What the sampler ACTUALLY presented, so a sampler comparison is about selection.
+
+    The previous comparison ran 221 grouped units against 927 row-uniform rows at the same
+    accumulation, which is **six optimizer steps against twenty-eight** -- a comparison of
+    step counts wearing a sampler's name. Matching steps, accumulation and the LR schedule
+    makes selection the only difference, and this report is what proves the match held
+    rather than asserting it.
+
+    A consequence worth stating rather than hiding: at equal steps the grouped sampler
+    cycles its 221 groups about four times while row-uniform covers its 927 rows about
+    once. That is not an imbalance to correct -- it IS the comparison. Equal gradient
+    budget, different selection. What would be an imbalance is equal epochs, which is what
+    gives unequal steps.
+    """
+    from .sampling import prompt_group_key
+    from .trainer import example_id
+    # Consumed ids carry the ROW index, so the same record at two rows is two examples --
+    # which is the point: row-uniform presenting one reference six times is exactly the
+    # imbalance being measured, and keying on the record alone would erase it.
+    by_id = {example_id(r, task, i): r for i, r in enumerate(recs)}
+    presented = [by_id[i] for i in consumed_ids if i in by_id]
+    prods, groups, seen = set(), set(), {}
+    for r in presented:
+        cp = canonical_product(r.product) if r.product else None
+        if cp:
+            prods.add(cp)
+        groups.add(prompt_group_key(r, task, pocket_mode, TEMPLATE_VERSION))
+    for i in consumed_ids:
+        seen[i] = seen.get(i, 0) + 1
+    all_groups = {prompt_group_key(r, task, pocket_mode, TEMPLATE_VERSION) for r in recs}
+    all_prods = {canonical_product(r.product) for r in recs if r.product}
+    counts = sorted(seen.values())
+    return {
+        'n_examples_presented': len(presented),
+        'n_distinct_examples': len(seen),
+        'n_distinct_products_presented': len(prods),
+        'n_distinct_products_available': len(all_prods),
+        'product_coverage': (len(prods) / len(all_prods)) if all_prods else None,
+        'n_prompt_groups_touched': len(groups),
+        'n_prompt_groups_available': len(all_groups),
+        'prompt_coverage': (len(groups) / len(all_groups)) if all_groups else None,
+        'exposures_per_distinct_example': {
+            'min': counts[0] if counts else None,
+            'p50': counts[len(counts) // 2] if counts else None,
+            'max': counts[-1] if counts else None},
+        'rotation_buckets_drawn': (len(sampler.realized_exposures())
+                                   if sampler is not None else
+                                   'not_applicable: row_uniform draws rows directly and '
+                                   'has no rotation buckets'),
+    }
+
+
 def op_train(a):
     """LoRA training with checkpointing, resumable in a fresh process.
 
@@ -1192,6 +1246,22 @@ def op_train(a):
                 {'epoch': res['epoch'], 'stream_pos': res['stream_pos']})
     ev.update({'task': task, 'arms_sharing_the_panel': arms,
                'sampler': a.sampler, 'comparator_axis': a.comparator_axis,
+               # The three things that must MATCH for this to be a sampler comparison.
+               'matched_comparison': {
+                   'optimizer_steps': cfg.max_steps,
+                   'grad_accum': cfg.accum,
+                   'microbatch': 1,
+                   'effective_batch': cfg.accum,
+                   'examples_consumed': cfg.max_steps * cfg.accum,
+                   'lr': cfg.lr, 'warmup_frac': cfg.warmup_frac,
+                   'lr_schedule': 'warmup then cosine over max_steps',
+                   'note': ('steps, effective batch and the LR schedule are set from '
+                            '--steps and are IDENTICAL across samplers, so selection is '
+                            'the only difference. Matching epochs instead is what gave '
+                            '6 grouped steps against 28 row-uniform ones.')},
+               'realized_exposure': matched_exposure_report(
+                   eligible, res['consumed_example_ids'], task, a.pocket_mode, sampler),
+               'supervised_tokens': res['tokens_seen'],
                'max_episodes': a.max_episodes,
                'target_repetition': target_repetition(eligible, task, a.pocket_mode),
                'sampler_exposures': (sampler.realized_exposures()

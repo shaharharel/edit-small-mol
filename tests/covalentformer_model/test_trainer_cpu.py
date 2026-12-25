@@ -12,6 +12,9 @@ Each test is an assertion about a property that would otherwise fail silently.
 import json
 import os
 
+import pathlib
+import sys
+
 import pytest
 import torch
 
@@ -1142,3 +1145,44 @@ def test_zero_TRIALS_is_unmeasured_but_zero_OUTCOMES_is_a_real_zero():
     real = plan_quality([{'pair_uid': 'a', 'raw': 'nothing parseable'}],
                         ('hypothesis', 'strategy'))
     assert real['hypothesis_rate'] == 0.0, 'a real zero was erased'
+
+
+def test_the_launcher_blocks_on_every_non_passing_verdict(tmp_path):
+    """The launch scripts' gate, exercised against all seven states it can meet.
+
+    A launcher that cannot fail is as useless as a test that cannot fail, so this drives
+    `require_verdict` directly. The three that are easy to get wrong: NOT_EXAMINABLE is
+    not a pass (nothing was generated), an unmeasured None is not a pass (neither a pass
+    nor a fail, so dependent work must not run), and an artifact whose verdict key cannot
+    be found is not a pass -- a launcher treating "I could not read it" as "it is fine" is
+    the same defect as a rate computed from nothing.
+    """
+    import json as _json
+    import subprocess
+    repo = pathlib.Path(__file__).resolve().parents[2]
+    lib = repo / 'experiments/covalentformer/v9_3_launch/lib_gate.sh'
+    assert lib.exists(), lib
+
+    cases = {
+        'pass': ({'PASS': True}, 'PASS', True),
+        'known_tail': ({'t': {'verdict': 'KNOWN_TAIL'}}, 't.verdict', True),
+        'ok': ({'t': {'verdict': 'OK'}}, 't.verdict', True),
+        'not_examinable': ({'t': {'verdict': 'NOT_EXAMINABLE'}}, 't.verdict', False),
+        'unmeasured_none': ({'PASS': None}, 'PASS', False),
+        'fail': ({'PASS': False}, 'PASS', False),
+        'raise_and_rerun': ({'t': {'verdict': 'RAISE_MAX_NEW_TOKENS_AND_RERUN'}},
+                            't.verdict', False),
+        'unreadable_key': ({'other': 1}, 'PASS', False),
+    }
+    for name, (doc, path, should_proceed) in cases.items():
+        f = tmp_path / ('%s.json' % name)
+        f.write_text(_json.dumps(doc))
+        script = ('set -uo pipefail\nPY=%s\nsource %s\nrequire_verdict %s %s\n'
+                  % (sys.executable, lib, f, path))
+        rc = subprocess.run(['bash', '-c', script], capture_output=True).returncode
+        assert (rc == 0) is should_proceed, (name, rc)
+
+    # A MISSING artifact blocks too -- absence is not a pass.
+    script = ('set -uo pipefail\nPY=%s\nsource %s\nrequire_verdict %s PASS\n'
+              % (sys.executable, lib, tmp_path / 'nope.json'))
+    assert subprocess.run(['bash', '-c', script], capture_output=True).returncode != 0
