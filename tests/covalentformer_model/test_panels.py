@@ -756,3 +756,41 @@ def test_the_prompt_guard_matches_the_shipped_checkers_spelling():
         assert token in line[0], token
         assert panels.names_a_held_out_programme(token, None, None), \
             'the checker greps %r but our guard does not catch it' % token
+
+
+def test_target_repetition_is_in_the_fanout_table_not_a_sibling_key():
+    """The second axis must be visible to a reader who is NOT already suspicious.
+
+    M3-R reads 98.6% single-answer -- the cleanest of the four tasks on the fanout axis
+    -- while one H+S text is the gold answer for 106 rows. A reader quoting the fanout
+    fractions alone would call it the safest task.
+    """
+    fan = _artifact('FANOUT.json')
+    for task, d in fan['all'].items():
+        assert 'target_repetition' in d, task
+        tr = d['target_repetition']
+        for k in ('raw_rows_per_distinct_target', 'n_targets',
+                  'n_targets_answering_10_or_more_rows',
+                  'fraction_of_rows_on_the_top_1pct_of_targets', 'most_repeated'):
+            assert k in tr, (task, k)
+        r = tr['raw_rows_per_distinct_target']
+        assert r['max'] >= r['p99'] >= r['p90'] >= r['p50'] >= 1
+        assert d['most_repeated_targets'] == tr['most_repeated'], \
+            'the old key must keep returning the same thing'
+
+
+def test_the_two_fanout_axes_disagree_on_m3r():
+    """If they ever agreed, one of the two columns would be redundant.
+
+    This is the measurement that justifies carrying both: M3-R is near-perfect on the
+    completions-per-prompt axis and the worst of the four on rows-per-target.
+    """
+    fan = _artifact('FANOUT.json')['all']
+    if 'M3-R' not in fan:
+        pytest.skip('fanout not built for M3-R')
+    m3r, m1 = fan['M3-R'], fan['M1']
+    assert m3r['fanout_fractions']['1'] > m1['fanout_fractions']['1'], \
+        'M3-R should look CLEANER than M1 on the fanout axis'
+    assert (m3r['target_repetition']['raw_rows_per_distinct_target']['max'] >
+            m1['target_repetition']['raw_rows_per_distinct_target']['max']), \
+        'and WORSE than M1 on the repetition axis -- that inversion is the finding'

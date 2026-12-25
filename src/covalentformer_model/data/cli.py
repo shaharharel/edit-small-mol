@@ -212,12 +212,19 @@ def main(argv=None) -> int:
         fan = manifest_mod.fanout_report(
             recs, partition_of=sp['assignment'])
         fan['prompt_cleanliness'] = clean
+        print('   %-6s %-7s %-34s %-5s %-6s | rows-per-target p50/p90/p99/max  '
+              '>=10rows  top1%%rows' % ('task', 'groups', 'completions-per-prompt',
+                                        'maxfo', 'c/plan'))
         for task, d in (fan.get('all') or {}).items():
-            print('   %-6s groups=%-6d fanout=%s max=%d plans/prompt=%.2f comp/plan=%.2f'
+            tr = d['target_repetition']
+            r = tr['raw_rows_per_distinct_target']
+            print('   %-6s %-7d %-34s %-5d %-6.2f | %4d/%4d/%4d/%4d      %6d    %6.1f%%'
                   % (task, d['n_groups'],
-                     {k: round(v, 3) for k, v in d['fanout_fractions'].items()},
-                     d['max_fanout'], d['mean_plans_per_prompt'],
-                     d['mean_completions_per_plan']))
+                     str({k: round(v, 3) for k, v in d['fanout_fractions'].items()}),
+                     d['max_fanout'], d['mean_completions_per_plan'],
+                     r['p50'], r['p90'], r['p99'], r['max'],
+                     tr['n_targets_answering_10_or_more_rows'],
+                     100 * tr['fraction_of_rows_on_the_top_1pct_of_targets']))
     w('FANOUT.json', fan)
 
     w('PANEL_MANIFEST.json', {

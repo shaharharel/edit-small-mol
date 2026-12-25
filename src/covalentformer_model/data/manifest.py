@@ -171,9 +171,35 @@ def fanout_report(records, tasks=('M1', 'M2', 'M3-R', 'M3-M'), *,
                 'note': ('identical prompts can legitimately describe different '
                          'intentions when target context is hidden; no hidden id is '
                          'added to disambiguate them')}
-            d['most_repeated_targets'] = [
-                {'completion_key': k, 'raw_rows': v}
-                for k, v in target_counter.most_common(5)]
+            # TARGET REPETITION IS A SECOND AXIS, AND IT BELONGS IN THE TABLE.
+            # fanout_fractions counts DISTINCT COMPLETIONS PER PROMPT; this counts RAW
+            # ROWS PER DISTINCT COMPLETION. They are different failure modes and one
+            # table column cannot show both. M3-R is the case that forced this: it reads
+            # 98.6% single-answer -- the cleanest of the four tasks on the fanout axis --
+            # while one H+S text is the gold answer for 106 different pair rows, which
+            # row-uniform sampling weights 106x. A sibling key is findable only by
+            # someone who already suspects the problem, so these move inline.
+            _c = sorted(target_counter.values(), reverse=True)
+            _arr = np.array(_c) if _c else np.array([0])
+            _top = max(1, len(_c) // 100)
+            d['target_repetition'] = {
+                'raw_rows_per_distinct_target': {
+                    'p50': int(np.percentile(_arr, 50)),
+                    'p90': int(np.percentile(_arr, 90)),
+                    'p99': int(np.percentile(_arr, 99)),
+                    'max': int(_arr.max())},
+                'n_targets': len(_c),
+                'n_targets_answering_10_or_more_rows': int((_arr >= 10).sum()),
+                'fraction_of_rows_on_the_top_1pct_of_targets': round(
+                    float(sum(_c[:_top]) / max(1, int(_arr.sum()))), 4),
+                'most_repeated': [{'completion_key': k, 'raw_rows': v}
+                                  for k, v in target_counter.most_common(5)],
+                'note': ('a DIFFERENT axis from fanout_fractions: that counts distinct '
+                         'completions per prompt, this counts raw rows per distinct '
+                         'completion. A task can look single-answer on the first and be '
+                         'dominated by a handful of targets on the second.')}
+            # kept at the old key as well so nothing reading it breaks
+            d['most_repeated_targets'] = d['target_repetition']['most_repeated']
             d['effective_weights'] = {
                 'groups': len(gks),
                 'row_uniform_rows': int(sum(comp_counts)),
