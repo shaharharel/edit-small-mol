@@ -156,6 +156,23 @@ def main(argv=None) -> int:
     })
     w('OVERFIT_RECORDS.json', {'report': ofit['report'], 'records': dump_rows(ofit['rows'])})
     w('DEV_QUERIES.json', dq)
+    print('   dev-query eligibility: %d scorable, %d papers dropped as unscorable %s'
+          % (dq['report']['n'], dq['report']['n_papers_excluded_as_unscorable'],
+             dq['report']['papers_excluded_as_unscorable']))
+    print('      references %d total, %d recoverable | excluded: salt %d, '
+          'multi-fragment %d'
+          % (dq['report']['total_references'],
+             dq['report']['total_recoverable_references'],
+             dq['report']['excluded_references_salt_or_counterion'],
+             dq['report']['excluded_references_multiple_substantive_fragments']))
+    conn = panels.connectivity_report(ann, list(core['train_rows']) + list(core['dev_rows']))
+    w('CONNECTIVITY.json', conn)
+    print('   matched-core connectivity: product ok %d / salt %d / multi-frag %d ; '
+          'parent ok %d / salt %d / multi-frag %d (parent FLAGGED not excluded)'
+          % (conn['product']['ok'], conn['product']['salt_or_counterion'],
+             conn['product']['multiple_substantive_fragments'],
+             conn['parent']['ok'], conn['parent']['salt_or_counterion'],
+             conn['parent']['multiple_substantive_fragments']))
 
     # JSONL in tasks.Record's own key set, so these files drop straight into the
     # trainer in place of the hand-written stopgap panels.

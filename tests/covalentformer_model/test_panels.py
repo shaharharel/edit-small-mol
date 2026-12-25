@@ -834,3 +834,130 @@ def test_artifacts_are_written_with_a_stable_key_order():
         again = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False)
         assert raw.rstrip('\n') == again.rstrip('\n'), \
             '%s is not written in sorted key order, so a rebuild diff is unreadable' % p
+
+
+# ---------------------------------------------------------------------------------
+# connectivity eligibility (reviewer finding, 2026-12-25)
+# ---------------------------------------------------------------------------------
+
+def test_salt_and_multi_fragment_are_never_pooled():
+    """Two different facts: a published salt form, and a likely extraction defect."""
+    e = panels.reference_eligibility([
+        'CCO',
+        'CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1.Cl',  # HCl salt
+        'c1ccccc1.c1ccncc1',                                            # two real rings
+    ])
+    assert e['n_recoverable'] == 1
+    assert e['n_excluded_salt_or_counterion'] == 1
+    assert e['n_excluded_multiple_substantive_fragments'] == 1
+    reasons = {x['reason'] for x in e['excluded_references']}
+    assert reasons == {panels.DISCONNECTION_SALT, panels.DISCONNECTION_MULTI}
+
+
+def test_a_rate_with_no_denominator_is_none_and_an_honest_zero_is_zero():
+    """Zero TRIALS is None; zero CONTENT keeps its measured 0.0."""
+    assert panels.reference_eligibility([])['recoverable_rate'] is None
+    assert panels.reference_eligibility([])['rate_is_none_because']
+    checked = panels.reference_eligibility(['c1ccccc1.c1ccncc1'])
+    assert checked['recoverable_rate'] == 0.0, 'an examined set keeps its honest zero'
+    assert checked['rate_is_none_because'] is None
+    assert not checked['scorable']
+
+
+def test_classify_does_not_modify_the_record():
+    """Desalting is out of scope; classification must not mutate anything."""
+    s = 'CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]'
+    assert panels.classify_disconnection(s) == panels.DISCONNECTION_SALT
+    e = panels.reference_eligibility([s])
+    assert e['excluded_references'][0]['smiles'] == s, 'the shipped SMILES must be intact'
+    assert e['n_recoverable'] == 0
+
+
+def test_every_shipped_dev_query_is_scorable():
+    """The defect: 3 of 16 queries were impossible, not hard."""
+    dq = _artifact('DEV_QUERIES.json')
+    for q in dq['queries']:
+        assert q['n_recoverable_references'] > 0, q['paper_id']
+        assert len(q['recoverable_reference_keys']) == q['n_recoverable_references']
+
+
+def test_the_three_reviewer_papers_are_recorded_as_excluded_not_silently_dropped():
+    """Exclusions are a LIST with reasons, not a count."""
+    dq = _artifact('DEV_QUERIES.json')
+    excluded = {u['paper_id'] for u in dq['unscorable_papers_excluded']}
+    assert {'doc_37284', 'doc_15926', 'doc_120830'} <= excluded, sorted(excluded)
+    for u in dq['unscorable_papers_excluded']:
+        assert u['excluded_references'], 'a reason per reference, not just a count'
+        assert 'not repaired' in u['data_preserved']
+
+
+def test_a_disconnected_parent_is_flagged_not_excluded():
+    """accept_generated is a GENERATION-side rule; the parent is an input.
+
+    doc_16427 has a salt parent and ten clean references, so it is scorable and stays.
+    """
+    dq = _artifact('DEV_QUERIES.json')
+    papers = {q['paper_id'] for q in dq['queries']}
+    assert 'doc_16427' in papers, 'a salt PARENT must not disqualify a scorable query'
+    assert any(q['parent_is_disconnected'] for q in dq['queries']), \
+        'the flag must actually be carried'
+
+
+def test_training_connectivity_excludes_on_product_and_only_flags_parent():
+    conn = _artifact('CONNECTIVITY.json')
+    assert conn['policy']['exclude_on'].startswith('product')
+    assert conn['policy']['flag_only'].startswith('parent')
+    assert conn['excluded_pair_uids_product_disconnected'], 'list, not a count'
+    for rec in conn['excluded_pair_uids_product_disconnected'][:5]:
+        assert rec['reason'] in (panels.DISCONNECTION_SALT, panels.DISCONNECTION_MULTI,
+                                 'unparseable', 'empty', 'disconnected')
+
+
+def test_formic_acid_is_a_counterion_not_an_extraction_defect():
+    """The first version of this classifier called 13 formate solvates defects.
+
+    RDKit ships 15 salt definitions and formic acid is not among them, so every
+    `.O=CO` record was labelled multiple_substantive_fragments -- eight of them in the
+    dev-query exclusions, which would have sent someone to audit eight correct
+    extractions. The category is only ever as good as the list behind it, and a short
+    list does not fail loudly; it calls ordinary chemistry a defect.
+    """
+    assert panels.classify_disconnection(
+        'CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(C#N)cc4)CC3=O)cc2)CC1.O=CO'
+    ) == panels.DISCONNECTION_SALT
+    for ci in ('O=CO', 'CS(=O)(=O)O', 'CC(=O)O', 'O=C(O)C(=O)O'):
+        assert panels.classify_disconnection('CCCCc1ccccc1.' + ci) == \
+            panels.DISCONNECTION_SALT, ci
+
+
+def test_two_substantive_pieces_are_still_called_a_defect():
+    """The widened list must not swallow the cases it exists to leave alone."""
+    for s in ('c1ccccc1.c1ccncc1',
+              'N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1',   # enantiomer pair
+              'CS(=O)(=O)N[C@@H](C)C(=O)O.N=C(N)c1ccccc1'):        # + benzamidine
+        assert panels.classify_disconnection(s) == \
+            panels.DISCONNECTION_MULTI, s
+
+
+def test_the_disconnection_category_is_auditable():
+    """Record the minor fragments, so a wrong label is visible without trusting it."""
+    e = panels.reference_eligibility(['CCCCc1ccccc1.O=CO'])
+    assert e['excluded_references'][0]['minor_fragments'] == ['O=CO']
+
+
+def test_a_zero_multi_fragment_count_is_provably_measured():
+    """A zero is only meaningful if the detector could have fired.
+
+    The dev-query pool legitimately contains no two-piece record, so the count is 0. The
+    positive control is what distinguishes that from a detector that never ran -- the
+    distinction the inference owner's cross-check was using `count > 0` as a proxy for,
+    and which that proxy got wrong once the formate misclassification was fixed.
+    """
+    pc = panels._multi_fragment_positive_control()
+    assert pc['detector_verified'], pc['probes']
+    assert pc['probes']['enantiomer_pair_as_two_fragments']['got'] == \
+        panels.DISCONNECTION_MULTI
+    assert pc['probes']['formate_solvate']['got'] == panels.DISCONNECTION_SALT
+    rep = _artifact('DEV_QUERIES.json')['report']
+    assert rep['multi_fragment_detector_positive_control']['detector_verified']
+    assert 'excluded_references_multiple_substantive_fragments' in rep

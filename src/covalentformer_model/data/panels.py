@@ -1149,6 +1149,244 @@ def overfit_records(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, st
                        'by_engine': {e: int((sub.engine == e).sum()) for e in ENGINES}}}
 
 
+# ---------------------------------------------------------------------------------
+# connectivity eligibility (reviewer finding, 2026-12-25)
+# ---------------------------------------------------------------------------------
+
+#: A disconnected record is one of two different facts and they must never be pooled:
+#: a published SALT form (the molecule plus a counterion -- correct extraction of a
+#: correct paper) or MULTIPLE SUBSTANTIVE FRAGMENTS (very likely an extraction defect).
+#: Whichever is larger would hide behind the other if they shared a counter.
+DISCONNECTION_SALT = 'salt_or_counterion'
+DISCONNECTION_MULTI = 'multiple_substantive_fragments'
+
+
+#: Counterions and solvates RDKit's DEFAULT SaltRemover list does not contain, derived by
+#: enumerating every minor fragment actually present in the matched-core panel rather than
+#: guessed. RDKit ships 15 salt definitions; this corpus's disconnected records use at
+#: least these as well, with their observed counts:
+#:   O=CO formic acid 13 · O=C(O)[C@H](O)[C@@H](O)C(=O)O tartaric 11 · CS(=O)(=O)O
+#:   mesylate 10 · O=C(O)C(=O)O oxalic 6 · CC(=O)O acetic 6 · O=C(O)/C=C/C(=O)O fumaric 3
+#:   · O=C(O)C(O)C(O)C(=O)O tartaric (no stereo) 2 · O=S(O)O sulfurous 2 · CCOC(C)=O ethyl
+#:   acetate (solvate) 2 · O=C(O)/C=C\\C(=O)O maleic 2 · NS(=O)(=O)O sulfamic 1
+#:
+#: WHY THIS LIST EXISTS, recorded because the first version of this classifier was wrong:
+#: without it, all 13 formic-acid solvates were classified
+#: ``multiple_substantive_fragments`` -- i.e. reported as LIKELY EXTRACTION DEFECTS. Eight
+#: of them sat in the dev-query exclusions and would have sent someone to audit eight
+#: records that are correct extractions of correctly-reported formate salts. The category
+#: was only ever as good as the salt list behind it, and a short list does not fail
+#: loudly, it fails by calling ordinary chemistry a defect.
+EXTRA_COUNTERIONS = frozenset({
+    'O=CO',                                 # formic acid / formate
+    'O=C(O)[C@H](O)[C@@H](O)C(=O)O',        # L-tartaric
+    'O=C(O)C(O)C(O)C(=O)O',                 # tartaric, stereo unspecified
+    'CS(=O)(=O)O',                          # methanesulfonic / mesylate
+    'O=C(O)C(=O)O',                         # oxalic
+    'CC(=O)O',                              # acetic
+    'O=C(O)/C=C/C(=O)O',                    # fumaric
+    'O=C(O)/C=C\\C(=O)O',                   # maleic
+    'O=S(O)O',                              # sulfurous
+    'NS(=O)(=O)O',                          # sulfamic
+    'CCOC(C)=O',                            # ethyl acetate (solvate)
+    'O=S(=O)(O)O',                          # sulfuric
+    'OC(=O)CC(O)(CC(=O)O)C(=O)O',           # citric
+    'O=S(=O)(O)c1ccc(C)cc1',                # tosylate
+})
+
+
+def _salt_remover():
+    from rdkit.Chem import SaltRemover
+    return SaltRemover.SaltRemover()
+
+
+def _minor_fragments(mol):
+    """Every fragment except the largest, as canonical SMILES."""
+    from rdkit import Chem
+    frags = Chem.GetMolFrags(mol, asMols=True)
+    if len(frags) < 2:
+        return []
+    big = max(frags, key=lambda m: m.GetNumAtoms())
+    return [Chem.MolToSmiles(f) for f in frags if f is not big]
+
+
+def classify_disconnection(smiles: str, remover=None) -> Optional[str]:
+    """Why is this record disconnected? Returns None when it is not.
+
+    RDKit's curated salt definitions are used **to classify only**. Nothing here modifies
+    a shipped record: arbitrary desalting is out of scope and would be a contract change,
+    and repairing a reference would credit a model for a molecule the paper did not
+    report. The stripped copy is discarded.
+    """
+    from rdkit import Chem, RDLogger
+    RDLogger.DisableLog('rdApp.*')
+    m = Chem.MolFromSmiles(smiles or '')
+    if m is None or m.GetNumAtoms() == 0:
+        return None
+    if len(Chem.GetMolFrags(m)) == 1:
+        return None
+    # every minor fragment must be a known counterion/solvate for this to be a salt
+    minors = _minor_fragments(m)
+    if minors and all(f in EXTRA_COUNTERIONS for f in minors):
+        return DISCONNECTION_SALT
+    try:
+        stripped = (remover or _salt_remover()).StripMol(m)
+    except Exception:
+        return DISCONNECTION_MULTI
+    if stripped is None or stripped.GetNumAtoms() == 0:
+        return DISCONNECTION_MULTI
+    if len(Chem.GetMolFrags(stripped)) == 1:
+        return DISCONNECTION_SALT
+    # RDKit stripped something but more than one piece remains: salt only if what is
+    # left over beyond the largest piece is all known counterions
+    rest = _minor_fragments(stripped)
+    return (DISCONNECTION_SALT if rest and all(f in EXTRA_COUNTERIONS for f in rest)
+            else DISCONNECTION_MULTI)
+
+
+def reference_eligibility(products: Sequence[str], remover=None) -> dict:
+    """Split a reference set into recoverable and excluded, with reasons as a LIST.
+
+    ``recoverable_rate`` is **None when there are no references at all**, never 0.0. The
+    boundary is zero TRIALS, not zero content: a reference set that was examined and
+    genuinely has no recoverable member keeps its honest 0.0, because that is a
+    measurement. A rate computed from an empty denominator is not.
+    """
+    from covalentformer_eval.molkey import accept_generated
+    rem = remover or _salt_remover()
+    recoverable, excluded = [], []
+    for s in products:
+        mk = accept_generated(s)
+        if mk.ok:
+            recoverable.append(mk.key)
+            continue
+        reason = mk.reason
+        if reason == 'disconnected':
+            reason = classify_disconnection(s, rem) or 'disconnected'
+        # the minor fragments are recorded so the CATEGORY IS AUDITABLE. A reader can
+        # see 'O=CO' and judge the call themselves instead of trusting the label -- which
+        # is how the formic-acid misclassification was caught.
+        minors = []
+        try:
+            from rdkit import Chem
+            _m = Chem.MolFromSmiles(s or '')
+            if _m is not None:
+                minors = _minor_fragments(_m)
+        except Exception:
+            pass
+        excluded.append({'smiles': s, 'reason': reason,
+                         'n_fragments': int(mk.n_fragments),
+                         'minor_fragments': minors})
+    n = len(products)
+    return {
+        'n_references': n,
+        'n_recoverable': len(recoverable),
+        'recoverable_keys': recoverable,
+        'excluded_references': excluded,
+        'n_excluded_salt_or_counterion': sum(
+            1 for e in excluded if e['reason'] == DISCONNECTION_SALT),
+        'n_excluded_multiple_substantive_fragments': sum(
+            1 for e in excluded if e['reason'] == DISCONNECTION_MULTI),
+        'n_excluded_unparseable': sum(
+            1 for e in excluded if e['reason'] in ('unparseable', 'empty')),
+        'recoverable_rate': (None if n == 0 else round(len(recoverable) / n, 4)),
+        'rate_is_none_because': (None if n > 0 else
+                                 'no references at all -- zero trials, not zero content'),
+        'scorable': len(recoverable) > 0,
+    }
+
+
+def connectivity_report(ann: pd.DataFrame, rows: Sequence[int]) -> dict:
+    """The same connectivity policy, applied to the matched TRAINING comparison.
+
+    The order requires the policy to reach training and not only the dev queries. The
+    two sides are not symmetric and the asymmetry is the point:
+
+    * The **product** is the supervision target and is what the model will be scored on.
+      Training a model to emit a disconnected product teaches it the one thing
+      ``accept_generated`` will always reject, so a disconnected product makes the row
+      actively harmful, not merely unusable.
+    * The **parent** is an INPUT the model is handed. ``accept_generated`` is a
+      generation-side rule; applying it to an input over-extends it. Salt forms occur in
+      the published literature and a model that never sees one will meet them anyway.
+
+    So this reports both and recommends excluding on the product alone. The parent count
+    is carried so the training owner can decide with the number in front of them rather
+    than inheriting my judgement silently.
+    """
+    from covalentformer_eval.molkey import accept_generated
+    rem = _salt_remover()
+    out = {'n_rows': len(rows), 'parent': {}, 'product': {}}
+    tally = {'parent': Counter(), 'product': Counter()}
+    bad_product_pairs, bad_parent_pairs = [], []
+    for i in rows:
+        r = ann.loc[i]
+        for side, col in (('parent', 'parent_smiles'), ('product', 'product_smiles')):
+            mk = accept_generated(r[col])
+            if mk.ok:
+                tally[side]['ok'] += 1
+                continue
+            reason = mk.reason
+            if reason == 'disconnected':
+                reason = classify_disconnection(r[col], rem) or 'disconnected'
+            tally[side][reason] += 1
+            (bad_product_pairs if side == 'product' else bad_parent_pairs).append(
+                {'pair_uid': r['pair_uid'], 'paper_id': r['paper_id'],
+                 'engine': r['engine'], 'reason': reason})
+    for side in ('parent', 'product'):
+        t = tally[side]
+        n = sum(t.values())
+        out[side] = {
+            'ok': int(t['ok']),
+            'salt_or_counterion': int(t[DISCONNECTION_SALT]),
+            'multiple_substantive_fragments': int(t[DISCONNECTION_MULTI]),
+            'unparseable': int(t['unparseable'] + t['empty']),
+            'connected_rate': (None if n == 0 else round(t['ok'] / n, 4)),
+        }
+    out['excluded_pair_uids_product_disconnected'] = bad_product_pairs
+    out['flagged_pair_uids_parent_disconnected'] = bad_parent_pairs
+    out['policy'] = {
+        'exclude_on': 'product (the supervision target)',
+        'flag_only': 'parent (an input the model is handed, not something it emits)',
+        'rationale': ('accept_generated is a GENERATION-side rule; a disconnected '
+                      'product is what the scorer will always reject, while a salt '
+                      'parent is a real input that occurs in the literature'),
+        'desalting': 'NOT performed -- out of scope, and a contract change',
+        'data_preserved': 'no record repaired, desalted or regenerated',
+    }
+    return out
+
+
+def _multi_fragment_positive_control() -> dict:
+    """Prove the multi-fragment detector fires, so a zero count means 'measured'.
+
+    Two probes with known answers. If these do not come back as stated, every
+    ``multiple_substantive_fragments`` count in this package is uninterpretable --
+    including, and especially, the zeroes.
+    """
+    probes = {
+        'two_substantive_rings': ('c1ccccc1.c1ccncc1', DISCONNECTION_MULTI),
+        'enantiomer_pair_as_two_fragments': (
+            'N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1', DISCONNECTION_MULTI),
+        'hydrochloride_salt': ('CCCCc1ccccc1.Cl', DISCONNECTION_SALT),
+        'formate_solvate': ('CCCCc1ccccc1.O=CO', DISCONNECTION_SALT),
+        'connected_molecule': ('CCCCc1ccccc1', None),
+    }
+    results, ok = {}, True
+    for name, (smi, expected) in probes.items():
+        got = classify_disconnection(smi)
+        results[name] = {'expected': expected, 'got': got, 'agrees': got == expected}
+        ok = ok and got == expected
+    return {
+        'detector_verified': ok,
+        'probes': results,
+        'why': ('a zero multiple_substantive_fragments count is only meaningful if the '
+                'detector can fire at all; this shows it separates a genuine two-piece '
+                'record from a salt, including the formate case that an earlier version '
+                'of the classifier called a defect'),
+    }
+
+
 def dev_queries(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, str], *,
                 n: int = 16, seed: int = 20261222) -> dict:
     """8-16 exact matched dev queries for the first scoring run.
@@ -1165,10 +1403,48 @@ def dev_queries(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, str], 
     sub = sub[(sub.partition == 'validation') & (~sub.proxy_product_revealing)]
     gkey = (sub.parent_smiles + '\x1f' + sub.objective)
     sub = sub.assign(_q=gkey)
-    queries = []
+    rem = _salt_remover()
+    queries, unscorable = [], []
     for paper, grp in sub.groupby('paper_id'):
-        qk = sorted(grp['_q'].unique(),
-                    key=lambda v: _stable_rank([v], 'devq|%d' % seed)[0])[0]
+        # DETERMINISTIC REPLACEMENT, not a re-draw. Candidate prompts are ranked by the
+        # same stable key as before; the only change is that a candidate must have at
+        # least one RECOVERABLE reference to be chosen. Previously the lowest-ranked
+        # candidate was taken unconditionally, which is how three queries with
+        # exclusively disconnected references (doc_37284, doc_15926, doc_120830) became
+        # impossible rather than merely hard -- three guaranteed misses in every arm's
+        # denominator. A paper with no scorable candidate is recorded and dropped; the
+        # papers that take its place are simply the next in the existing order, so no
+        # new randomness and no dependence on iteration order enters the selection.
+        ranked = sorted(grp['_q'].unique(),
+                        key=lambda v: _stable_rank([v], 'devq|%d' % seed)[0])
+        qk, elig, tried = None, None, []
+        for cand in ranked:
+            e = reference_eligibility(
+                sorted(set(grp[grp['_q'] == cand]['product_smiles'])), rem)
+            tried.append(e)
+            if e['scorable']:
+                qk, elig = cand, e
+                break
+        if qk is None:
+            pooled = [x for e in tried for x in e['excluded_references']]
+            unscorable.append({
+                'paper_id': paper,
+                'n_candidate_prompts': len(ranked),
+                'n_references_examined': sum(e['n_references'] for e in tried),
+                'n_recoverable': 0,
+                'recoverable_rate': (0.0 if sum(e['n_references'] for e in tried)
+                                     else None),
+                'excluded_references': pooled,
+                'n_excluded_salt_or_counterion': sum(
+                    1 for e in pooled if e['reason'] == DISCONNECTION_SALT),
+                'n_excluded_multiple_substantive_fragments': sum(
+                    1 for e in pooled if e['reason'] == DISCONNECTION_MULTI),
+                'reason': ('every reference of every candidate prompt fails '
+                           'accept_generated, so no model can score this query'),
+                'data_preserved': ('the record is unchanged: not repaired, not desalted, '
+                                   'not regenerated'),
+            })
+            continue
         g = grp[grp['_q'] == qk]
         queries.append({
             'query_id': 'devq_%s' % hashlib.sha256(
@@ -1181,19 +1457,64 @@ def dev_queries(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, str], 
             'reference_products': sorted(set(g['product_smiles'])),
             'reference_plans': sorted({(h, s) for h, s in zip(g.hypothesis, g.strategy)}),
             'n_references': int(g['product_smiles'].nunique()),
+            # the scored denominator the inference owner must use: recoverable only
+            'reference_eligibility': elig,
+            'n_recoverable_references': elig['n_recoverable'],
+            'recoverable_reference_keys': elig['recoverable_keys'],
+            # a disconnected PARENT is recorded, not excluded: accept_generated is a
+            # GENERATION-side rule and the parent is an input the model is handed, not
+            # something it emits. doc_16427 has a salt parent and ten clean references,
+            # so it is scorable and stays. Flagged because a model handed a salt and
+            # scored against a desalted reference is being asked a different question.
+            'parent_is_disconnected': not __import__(
+                'covalentformer_eval.molkey', fromlist=['x']
+            ).accept_generated(g.iloc[0]['parent_smiles']).ok,
         })
     queries.sort(key=lambda q: _stable_rank([q['query_id']], 'devq-order|%d' % seed)[0])
     queries = queries[:n]
     must(len(queries) >= 8, 'only %d dev queries qualify; the first scoring run needs 8-16'
          % len(queries))
+    must(all(q['n_recoverable_references'] > 0 for q in queries),
+         'a query with zero recoverable references survived selection')
+    n_salt = sum(u['n_excluded_salt_or_counterion'] for u in unscorable)
+    n_multi = sum(u['n_excluded_multiple_substantive_fragments'] for u in unscorable)
     return {'queries': queries,
+            'unscorable_papers_excluded': unscorable,
             'report': {'n': len(queries),
                        'papers': len({q['paper_id'] for q in queries}),
                        'multi_reference_queries': sum(1 for q in queries
                                                       if q['n_references'] > 1),
                        'partition': 'validation (provisional)',
+                       'total_references': sum(q['n_references'] for q in queries),
+                       'total_recoverable_references': sum(
+                           q['n_recoverable_references'] for q in queries),
+                       'queries_with_a_disconnected_parent': sum(
+                           1 for q in queries if q['parent_is_disconnected']),
+                       'n_papers_excluded_as_unscorable': len(unscorable),
+                       'papers_excluded_as_unscorable': [u['paper_id']
+                                                         for u in unscorable],
+                       'excluded_references_salt_or_counterion': n_salt,
+                       'excluded_references_multiple_substantive_fragments': n_multi,
+                       'salt_vs_defect_note': (
+                           'reported separately and never pooled: a published salt form '
+                           'is a correct extraction of a correct paper, multiple '
+                           'substantive fragments is very likely an extraction defect, '
+                           'and pooling them would hide whichever is larger'),
+                       'desalting': 'NOT performed -- out of scope, and a contract change',
+                       # A ZERO MUST BE DISTINGUISHABLE FROM AN ABSENT MEASUREMENT.
+                       # excluded_references_multiple_substantive_fragments is legitimately
+                       # 0 on this selection pool, so a consumer cannot tell from the
+                       # number alone whether the detector ran. This control answers that
+                       # without requiring the pool to contain a defect: it feeds the
+                       # classifier a known two-piece molecule and a known salt and
+                       # asserts it separates them. If the control is absent or failing,
+                       # the zero above means nothing.
+                       'multi_fragment_detector_positive_control':
+                           _multi_fragment_positive_control(),
                        'note': ('references are stored HERE and never in the generation '
-                                'input; a query with several references keeps all of them')}}
+                                'input; a query with several references keeps all of '
+                                'them. The scored denominator is '
+                                'n_recoverable_references, not n_references.')}}
 
 
 # ---------------------------------------------------------------------------------

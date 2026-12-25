@@ -1189,3 +1189,37 @@ def test_echoing_a_salt_parents_body_is_a_parent_copy_not_a_novel_product():
     # And a CONNECTED parent behaves exactly as before, with the form named.
     assert check_product("CCO", "CCO").parent_copy_form == "whole"
     assert check_product("CCN", "CCO").is_parent_copy is False
+
+
+def test_a_dihydrochloride_parent_is_handled_as_three_fragments():
+    """Asked for by the coordinator as a test rather than an inference.
+
+    The shipped DrugAssist baseline's parent `Cl.Cl.O=C(...)` is THREE fragments with TWO
+    counterions, and the sodium salt `...C(=O)[O-].[Na+]` puts the counterion second. Both must
+    resolve to the organic species.
+    """
+    from covalentformer_model.decode import _parent_forms, check_product
+    di = "Cl.Cl.O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
+    body = "O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
+    assert dict(_parent_forms(di))["principal_fragment"] == body
+    echo = check_product(body, di)
+    assert echo.is_parent_copy is True and echo.parent_copy_form == "principal_fragment"
+
+    na = "O=C(O)/C=C/c1c(C(=O)[O-])[nH]c2cc(Cl)cc(Cl)c12.[Na+]"
+    na_body = "O=C(O)/C=C/c1c(C(=O)[O-])[nH]c2cc(Cl)cc(Cl)c12"
+    assert dict(_parent_forms(na))["principal_fragment"] == na_body, (
+        "a counterion in SECOND position must not be taken for the species")
+    assert check_product(na_body, na).is_parent_copy is True
+
+    # FORMIC ACID IS DELIBERATELY NOT A COUNTERION HERE, and that is agreement, not an oversight.
+    # The data owner files formic-acid co-crystals (doc_37284) under
+    # multiple_substantive_fragments rather than salt_or_counterion. My classifier must reach the
+    # same verdict as theirs or we are back to two lists disagreeing about the same molecule --
+    # so I assert their classification rather than adding formic acid to my set.
+    from covalentformer_model.writer_bridge import classify_disconnected
+    cocrystal = classify_disconnected("O=CO.c1ccc(C(=O)NCCN)cc1")
+    assert cocrystal["counterion_only"] is False, (
+        "formic acid is a substantive co-former, which is how the published panel classifies it")
+    assert cocrystal["unrecognised_fragments"] == ["O=CO"]
+    real = classify_disconnected("c1ccccc1CCN.c1ccc(C(=O)NCCN)cc1")
+    assert real["counterion_only"] is False
