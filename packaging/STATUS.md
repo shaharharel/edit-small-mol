@@ -678,6 +678,28 @@ Also fixed there: a run where *every* plan failed reported a clean zero truncati
 zero generations is **`NOT EXAMINABLE`**, not a pass — the same rule as the prompt scan —
 with the control that a genuine 0 of 160 still reads `OK`.
 
+**Then the cross-check test itself was found to be one arm away from raising.** It reads
+`theirs['plans']['verdict']`, and a **direct** arm emits no `plans` key at all — present for
+M3, absent for M1 and M2. It passes today only because it runs M3, and **would have raised
+`KeyError` the moment M2 joined it**, which is the arm most likely to be added, being the one
+that truncates 8% of gold rows at 192. Drift arriving through a key that was never there
+rather than one that changed.
+
+**The omission was the larger half.** A missing key reads as "no plan truncations" when the
+truth is "no planning stage", and `.get('plans', {}).get('abort')` returns a clean-looking
+`False` **by luck rather than by statement**. Three states, now distinct and asserted not to
+collapse into each other:
+
+| state | meaning | verdict |
+|---|---|---|
+| `not_applicable` | a direct arm has no planning stage | by design, **not** a measured zero |
+| `not_examinable` | a chain whose plans all died generated nothing | absence of evidence, and a problem |
+| measured zero | plans ran, none truncated | a genuine pass |
+
+That is the same zero-versus-not-examinable confusion fixed one level down, arriving one
+level up — now at three levels: the prompt scan, the truncation counter, and the cross-check
+that compares them.
+
 **What this says about the practice, in the implementer's words:** the rate rule had been
 written, documented, and tested in both directions, all of it consistent and self-contained,
 and **two of its three parameters were wrong**. The cross-check worked *because it compared
@@ -697,6 +719,14 @@ is narrower than "the cross-check caught it": two reviewers agreeing is not evid
 check, and **two implementations agreeing is not evidence about a number** — convergent error
 is the common case when one choice is more obvious than the other, and here the obvious one
 was wrong.
+
+**The cross-check proves the two agree, not that either is right. They agreed on the wrong
+denominator for hours.** This is the same caution as the project's standing rule that
+**agreement between Claude extractors is not evidence about human extractors** — a rule
+written for the external extraction stages and applying unchanged here. What settled the
+denominator was **reasoning about which question the number answers**, not the comparison.
+The comparison's real value was narrower and still worth the cost: it forced two owners to
+produce the same number from different code, which is what exposed the differing *rules*.
 
 **And the second half of the planted-failure rule, which this session had not stated:**
 a genuine 0 of 160 must still read `OK`. The dead-run fix was paired with that control
