@@ -598,6 +598,23 @@ rather than being silently equivalent, and no report at all **SKIPs with the cou
 Four tests, each paired with its control — including the negative control of the same report
 with its caveat list emptied.
 
+### The path that runs differed from the path that was tested, five times
+
+Two of today's defects are the same one in different files, found the same afternoon: a
+scorer's caveats attached to a **returned dict** while the shipped `report.json` has two
+keys, and a per-task token budget resolved in `run_method` while the path that runs calls
+the decoders **directly**. In both cases the test read **the object the code produced
+rather than the artifact a reader opens**, and in both cases it passed.
+
+The structural guard added against the second — asserting that the call site reaches the
+resolver — was itself only a test of the fix's *existence*, so a behavioural half was added
+that **runs the thing and reads the JSON file**, asserting the planner's resolved 256 is on
+disk while the frozen profile still says 192. **And then it was mutation-tested**: the
+bypass was reintroduced, `assert 192 == 256` confirmed to fail, and the fix restored —
+because a guard against "the fix is not reached" is worthless until it has been seen to fail
+when the fix is not reached. That is the planted-failure rule below, arrived at independently
+from the other direction.
+
 ### The rule this session actually earned
 
 Two reviewers agreed that a check was too narrow, and widening it deleted the only check
