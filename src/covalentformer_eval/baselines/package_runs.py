@@ -502,6 +502,28 @@ shipped run's own.
 '''
 
 
+def _mode_of(man: dict) -> Optional[str]:
+    """The stream's generation mode, from the manifest rather than from the archive's wishes.
+
+    Two spellings exist and both are evidence. A top-level ``mode`` is the stream's own
+    declaration; the per-query ``mode`` is stronger, being one value per record. Prefer the
+    declaration when present, fall back to the records, and if the records DISAGREE say so
+    rather than picking one -- a stream mixing modes internally is a defect, and returning
+    either value would hide it behind a plausible label.
+    """
+    declared = man.get("mode")
+    if declared:
+        return str(declared)
+    qs = man.get("queries")
+    if isinstance(qs, dict):
+        seen = sorted({(q or {}).get("mode") for q in qs.values() if (q or {}).get("mode")})
+        if len(seen) == 1:
+            return seen[0]
+        if len(seen) > 1:
+            return "MIXED-WITHIN-STREAM:" + "+".join(seen)
+    return None
+
+
 def _checkpoint_of(preds_path: str, method: str) -> Optional[str]:
     """The checkpoint a method's rows actually name, read from the stream.
 
@@ -997,7 +1019,11 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
                      "scheduled": man["scheduled"][m],
                      "checkpoint": _checkpoint_of(
                          os.path.join(REPO, src_dir, "predictions.jsonl"), m),
-                     "evaluator_commit": man.get("evaluator_commit")}
+                     "evaluator_commit": man.get("evaluator_commit"),
+                     # Read from the stream, never assumed. A mode-B stream landing in an
+                     # archive whose index claims mode A would silently invite the one
+                     # comparison this project forbids.
+                     "mode": _mode_of(man)}
             if m in methods:
                 # TWO STREAMS CLAIM THE SAME METHOD. The later one must not silently take the
                 # slot: `sorted()` would hand it to whichever directory name sorts last, and the
@@ -1108,13 +1134,38 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     os.chmod(os.path.join(stage, "run_tests.sh"), 0o755)
     staged.append(_copy("src/covalentformer_eval/baselines/package_runs.py", stage,
                         "verify_baseline_runs.py"))
+    # The archive-level mode is DERIVED from the streams actually present. It used to be the
+    # literal "A" with a note asserting "Every scored stream here is MODE A" -- a correctness
+    # claim, not a label, and the one that stops a mode-A baseline being read as a head-to-head
+    # against a goal-conditioned model. The first mode-B stream added to this archive would have
+    # falsified it silently, and the note would have gone on asserting it.
+    modes = sorted({v.get("mode") for v in methods.values() if v.get("mode")})
+    by_mode = {}
+    for name, v in sorted(methods.items()):
+        by_mode.setdefault(v.get("mode") or "unknown", []).append(name)
+    if modes == ["A"]:
+        mode_claim, mode_note = "A", (
+            "Every scored stream here is MODE A: a parent and no objective. These numbers are "
+            "comparable to one another and are NOT a head-to-head against any goal-conditioned "
+            "(mode B) model. The two modes must never be pooled.")
+    elif len(modes) > 1:
+        mode_claim, mode_note = "MIXED", (
+            "THIS ARCHIVE CONTAINS MORE THAN ONE MODE: %s. Mode A is parent-only; mode B is "
+            "goal-conditioned. They answer DIFFERENT QUESTIONS on DIFFERENT populations and may "
+            "never be pooled, averaged, or placed in one ranking -- in either direction. A "
+            "mode-B number is not a harder or easier version of a mode-A number. Per-method "
+            "modes are in `methods[*].mode` and grouped in `methods_by_mode`; read that before "
+            "quoting any figure across streams." % ", ".join(modes))
+    else:
+        mode_claim, mode_note = (modes[0] if modes else "unknown"), (
+            "Single mode %r, read from the streams present rather than assumed."
+            % (modes[0] if modes else None))
     staged.append(_write_json(stage, "METHOD_INDEX.json", {
         "evaluator_commit_of_record": EVALUATOR_COMMIT_OF_RECORD,
         "methods": methods,
-        "mode": "A",
-        "mode_note": ("Every scored stream here is MODE A: a parent and no objective. These "
-                      "numbers are comparable to one another and are NOT a head-to-head against "
-                      "any goal-conditioned (mode B) model. The two modes must never be pooled."),
+        "mode": mode_claim,
+        "methods_by_mode": by_mode,
+        "mode_note": mode_note,
     }))
     staged.append(_write_json(stage, "PACKAGE_MANIFEST.json", {
         "archive": "CovalentFormer_baseline_runs_v3",

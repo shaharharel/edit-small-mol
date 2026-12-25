@@ -327,3 +327,39 @@ def test_a_second_stream_for_the_same_method_never_takes_the_slot_silently():
         also = [a["stream_dir"] for a in entry.get("also_present", [])]
         assert "evidence/e2e_rules_saltfix" in also, (
             f"{m}'s second stream must still ship as evidence, not be dropped: {also}")
+
+
+def test_the_archive_mode_claim_is_derived_and_flips_to_MIXED_when_it_must():
+    """`mode: "A"` was a hardcoded correctness claim, not a label.
+
+    Its note asserted "Every scored stream here is MODE A", which is the sentence that stops a
+    parent-only baseline being read as a head-to-head against a goal-conditioned model. The
+    first mode-B stream would have falsified it silently while the note went on asserting it.
+    Planted both ways, because a claim that cannot become false is not a claim.
+    """
+    from covalentformer_eval.baselines import package_runs as P
+
+    assert P._mode_of({"mode": "A"}) == "A"
+    assert P._mode_of({"mode": "B"}) == "B"
+    # per-query spelling, which is the stronger evidence (one value per record)
+    assert P._mode_of({"queries": {"q1": {"mode": "A"}, "q2": {"mode": "A"}}}) == "A"
+    assert P._mode_of({"queries": {"q1": {"mode": "B"}, "q2": {"mode": "B"}}}) == "B"
+    # a stream mixing modes internally is a defect and must not be given a plausible label
+    mixed = P._mode_of({"queries": {"q1": {"mode": "A"}, "q2": {"mode": "B"}}})
+    assert mixed.startswith("MIXED-WITHIN-STREAM"), mixed
+    assert "A" in mixed and "B" in mixed
+    # absence is absence, not an assumed "A"
+    assert P._mode_of({}) is None
+
+
+def test_the_real_streams_are_all_mode_A_and_that_is_read_not_assumed():
+    """The live assertion, meaningful because the test above proves the derivation can differ."""
+    import json, os
+    from covalentformer_eval.baselines import package_runs as P
+    seen = {}
+    for d in set(P.SCORED_STREAMS.values()):
+        path = os.path.join(P.REPO, d, "manifest.json")
+        if os.path.isfile(path):
+            seen[d] = P._mode_of(json.load(open(path)))
+    assert seen, "precondition: at least one stream manifest exists"
+    assert set(seen.values()) == {"A"}, seen
