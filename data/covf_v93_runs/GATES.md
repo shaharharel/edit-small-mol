@@ -1851,3 +1851,54 @@ and `final_step` as key names instead of dumping them.
 the only safe comparison is the one computed by whoever stated it."*** I had scoped that rule
 to numbers. **It applies to interfaces identically, and I did not extend it until it cost two
 rounds.**
+
+## STAGE 2 COMPLETE — eight cells — and a correction to what I reported from them
+
+```
+steps task   sampler       examples  sup_tok  promptC  prodC   loss_1st -> loss_last
+6     M3-M   grouped            192     9438    0.738  0.172     2.6798 -> 0.3545
+6     M3-M   row_uniform        192     9237    0.392  0.177     2.6317 -> 0.3810
+6     M3-R   grouped            192    16005    0.741  0.171     2.6555 -> 1.7718
+6     M3-R   row_uniform        192    15389    0.390  0.177     2.7236 -> 1.7074
+28    M3-M   grouped            896    45147    1.000  0.424     2.6798 -> 0.1284
+28    M3-M   row_uniform        896    42982    0.904  0.798     2.6317 -> 0.1943
+28    M3-R   grouped            896    75240    1.000  0.228     2.6555 -> 1.1988
+28    M3-R   row_uniform        896    73405    0.903  0.798     2.7236 -> 1.0935
+```
+
+Steps, effective batch (32) and example budget identical across samplers at every point;
+the launcher ASSERTS the match from the artifact rather than trusting the flags.
+Supervised-token differences are a consequence of selection — the chosen examples differ
+in length — not a budget mismatch. Connectivity exclusions 115 in every cell.
+
+**The sampler trade, which is the actual result:** grouped reaches every prompt and few
+products (1.000 / 0.424 and 0.228); row_uniform reaches more products and misses ~10% of
+prompts (0.904 / 0.798). They are not better and worse, they are different coverage.
+
+**Final training loss is NOT a comparison between the arms.** The two samplers train on
+different example distributions, so the losses are over different data. M3-M favours
+grouped (0.1284 vs 0.1943) and M3-R favours row_uniform (1.0935 vs 1.1988); reading either
+as a win would be comparing two numbers that were never measured on the same thing.
+
+### RETRACTED: "the comparison had exposures for one arm and none for the other"
+
+I reported that, and committed it in `83b3870`. **It is false.** `realized_exposure` — my
+own field, written by `matched_exposure_report` — is present on **all eight cells for both
+samplers**, carrying the distinct-example count, the exposure distribution, prompt coverage
+and product coverage. I read `sampler_exposures`, found `{}` for row_uniform (legitimately:
+it is a `GroupedSampler` passthrough), and **inferred the absence without dumping the
+artifact's keys.**
+
+Third time in one day that I reached for a key name instead of reading the ones that exist,
+and the only one where I then **built a function on top of the mistake.**
+`exposures_from_consumed_log` is kept because it reproduces `realized_exposure`'s count
+exactly on all eight cells, which makes it independent corroboration — but that is not what
+I claimed it was for, and it was not needed.
+
+### Also corrected: "at 6 steps the two samplers are indistinguishable"
+
+Also mine, also wrong. True only of the metric I had computed — distinct examples and
+visits, 192/192 for both. **Prompt coverage at 6 steps differs nearly two-fold: 0.738
+against 0.392.** The step-point decision is still vindicated, but not for the reason I
+gave: s6 does not show "no difference", it shows a *different* difference, and my one
+metric was blind to the axis that separates them there.

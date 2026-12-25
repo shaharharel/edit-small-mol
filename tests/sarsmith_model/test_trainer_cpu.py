@@ -1973,3 +1973,27 @@ def test_two_accountings_with_disjoint_keys_are_not_comparable_rather_than_diffe
         # No accounting at all is its own state, not an agreement.
         none = exposure_crosscheck(d, {})
         assert none['verdict'] == 'NO_SAMPLER_ACCOUNTING_TO_COMPARE'
+
+
+def test_the_shipped_exposure_field_is_the_one_to_read_not_the_sampler_passthrough():
+    """Guard against repeating the absence I inferred without looking.
+
+    Two exposure keys live in a train artifact and they are NOT interchangeable:
+
+      `sampler_exposures`  -- a passthrough of `GroupedSampler.realized_exposures()`.
+                              EMPTY for row_uniform, which has no such method. Describes
+                              the PLANNED epoch order.
+      `realized_exposure`  -- written by `matched_exposure_report` for EVERY sampler.
+                              Describes what the run actually consumed, and carries
+                              prompt_coverage and product_coverage.
+
+    I read the first, found `{}`, and reported that the sampler comparison had data for
+    one arm and none for the other. It was wrong: the second field was populated on all
+    eight cells. This test pins which field answers the question so the next reader does
+    not have to re-derive that from an empty dict.
+    """
+    from sarsmith_model.cli import EXPOSURE_FIELD_FOR_COMPARISON, SAMPLER_PASSTHROUGH_FIELD
+
+    assert EXPOSURE_FIELD_FOR_COMPARISON == 'realized_exposure'
+    assert SAMPLER_PASSTHROUGH_FIELD == 'sampler_exposures'
+    assert EXPOSURE_FIELD_FOR_COMPARISON != SAMPLER_PASSTHROUGH_FIELD

@@ -36,6 +36,13 @@ CONNECTIVITY_JSON = 'data/covf_v93_panels/CONNECTIVITY.json'
 #: The keys a consumer may print from `derive_connectivity_exclusions`, with their labels.
 #: Pinned by a test against what that function actually emits, so a vocabulary change fails
 #: in CI rather than at the first training call of a GPU run.
+#: Which exposure field answers "what did this run actually see". `realized_exposure` is
+#: written for EVERY sampler; `sampler_exposures` is a GroupedSampler passthrough and is
+#: legitimately empty for row_uniform. Reading the second and inferring an absence is a
+#: mistake I actually made and reported, so the distinction is pinned rather than implied.
+EXPOSURE_FIELD_FOR_COMPARISON = 'realized_exposure'
+SAMPLER_PASSTHROUGH_FIELD = 'sampler_exposures'
+
 CONNECTIVITY_REPORT_KEYS = (
     ('excluded_salt_containing', 'salt'),
     ('excluded_multiple_substantive_fragments', 'multi-fragment defect'),
@@ -45,11 +52,22 @@ CONNECTIVITY_REPORT_KEYS = (
 def exposures_from_consumed_log(run_dir: str) -> dict:
     """Realized per-example exposures derived from the training log, for ANY sampler.
 
-    `sampler_exposures` in the run artifact comes from `GroupedSampler.realized_exposures()`.
-    `row_uniform_order` is a plain function with no such method, so every row_uniform cell
-    in stage 2 wrote `{}` -- and the sampler comparison the order asked for would have had
-    exposure numbers for one arm and none for the other. Reporting the grouped figure with
-    no counterpart would be a half-comparison wearing the shape of a whole one.
+    **CORRECTION, recorded here because the first version of this docstring was wrong.**
+    I wrote that the sampler comparison "had exposures for one arm and none for the other"
+    and built this function to fix it. That premise was FALSE. `realized_exposure` -- my
+    own field, written by `matched_exposure_report` -- is present on all eight stage-2
+    cells for BOTH samplers, carrying n_distinct_examples, the exposure distribution,
+    prompt_coverage and product_coverage. I looked at `sampler_exposures`, found it empty
+    for row_uniform (legitimately: it is a `GroupedSampler` passthrough), and inferred an
+    absence WITHOUT DUMPING THE ARTIFACT'S KEYS. Third instance in one day of reaching for
+    a key name instead of reading the ones that exist, and the only one where I then built
+    a whole function on top of the mistake.
+
+    What this function is actually worth: an INDEPENDENT derivation from a different
+    source. It reproduces `realized_exposure['n_distinct_examples']` exactly on all eight
+    cells, which makes it corroboration of the shipped figure rather than a replacement
+    for it. That is a real thing to have -- but it is not what I claimed, and it was not
+    needed.
 
     `train_log.jsonl` records `example_ids` per step for both samplers, so this derives the
     exposures for both arms THE SAME WAY instead of taking one arm's from its sampler and
