@@ -153,6 +153,50 @@ SECTIONS = {
                 "exposures reported rather than planned ones.",
         "path": "data/covf_v93_runs/EARLY_STOPPING_INTEGRATION.json",
     },
+    "monitor_aggregation": {
+        "bullet": "review-3 blocker 1",
+        "owner": "train-owner",
+        "asks": "_monitor_value supplied pair_uid as prompt_id and plan_id as plan_text, both "
+                "per-row unique -- so within-prompt averaging collapsed to a flat row mean and "
+                "planner dedup removed nothing. Measured on monitor_only_v3: 240 prompts where "
+                "prompt_group_key() gives 39. Fix with prompt_group_key()/plan_key(); dedup plan "
+                "supervision for M3-R ONLY; M3-M groups on its conditional prompt including the "
+                "plan; average within prompt, then paper, then arm. Record encoding exclusions "
+                "explicitly -- `except ValueError: continue` drops monitor records silently. "
+                "Regression fixture must use UNEQUAL product multiplicities and different losses, "
+                "or it cannot distinguish the two implementations. Exercise the production monitor "
+                "path: mocking nested_monitor_loss cannot establish its input grouping is right.",
+        "path": "data/covf_v93_runs/MONITOR_AGGREGATION_PROOF.json",
+    },
+    "checkpoint_correctness": {
+        "bullet": "review-3 blocker 2",
+        "owner": "train-owner",
+        "asks": "A six-step schedule stopping at three wrote ck_step_000006: trainer.py returns "
+                "the PLANNED stop as final_step and cli.py saves using cfg.max_steps. The best "
+                "checkpoint had n_consumed=0 -- res_holder never receives the optimizer, scheduler "
+                "or consumed-example list. Record the actual absolute completed step including "
+                "after resume; report planned and realized separately; distinguish best INFERENCE "
+                "SNAPSHOTS from RESUMABLE checkpoints, a snapshot being adapter-only only if "
+                "declared and refused as a resume source; confirm the inference loader uses the "
+                "selected minimum-loss adapter including its PEFT subdirectory. Proof: stop 6 at "
+                "3, last=3, best=1, load in a FRESH process through the real inference path with "
+                "digest and deterministic prediction, and resume with patience partly consumed.",
+        "path": "data/covf_v93_runs/CHECKPOINT_CORRECTNESS.json",
+    },
+    "tiny_end_to_end": {
+        "bullet": "review-3 blocker 3",
+        "owner": "train-owner",
+        "asks": "The exact production launchers and dispatcher on a bounded tiny backend. Verify "
+                "effective arguments per arm: fit_only_v3, monitor_only_v3, grouped, --epochs 3 "
+                "--steps 0, accum 16, approved LoRA/optimizer, early stopping ENABLED, 54 updates "
+                "per epoch and max 162, M1/M2 shared row schedule, correct adapter name, restored "
+                "inference path. Exercise M1, M2 and autonomous M3 inference with tiny fixtures; "
+                "M3 must use BOTH selected adapters, generated plans and the 5x10 allocation. "
+                "Prove the dispatcher cannot duplicate work, decode an incomplete arm, or count a "
+                "failed launch as success. Retired scripts are fixed only if production can still "
+                "reach them -- otherwise disabled so nobody runs them.",
+        "path": "data/covf_v93_runs/TINY_END_TO_END.json",
+    },
     "status_table": {
         "bullet": 4,
         "owner": "team-lead",
