@@ -309,3 +309,54 @@ def test_parse_treats_a_malformed_output_as_a_failed_attempt():
     bad = parse_fields('<product>CCO')
     assert bad['product'] is None and bad['malformed']
     assert parse_fields('no tags at all')['product'] is None
+
+
+# ---------------------------------------------------------------------------------
+# Plan handoff: what M3-M actually receives
+# ---------------------------------------------------------------------------------
+
+def test_m3m_input_tokens_change_when_the_plan_is_perturbed(real_tok):
+    """The plan M3-M is given must be the plan it is given -- perturbing one word of the
+    decoded hypothesis or strategy must move the input tokens."""
+    import copy
+    base = make_record()
+    p0 = encode_prompt_only(real_tok, base, 'M3-M')
+    for field, newval in (('hypothesis', base.hypothesis + ' at the meta position'),
+                          ('strategy', 'install an ethyl instead')):
+        r = copy.copy(base)
+        setattr(r, field, newval)
+        p1 = encode_prompt_only(real_tok, r, 'M3-M')
+        assert p1['input_ids'] != p0['input_ids'], field
+        assert newval in p1['prompt_text']
+
+
+def test_m3m_input_is_identical_when_only_hidden_gold_changes(real_tok):
+    """Hold the plan fixed, change the gold product and the provenance/outcome metadata:
+    the autonomous inference input must not move by a single token."""
+    import copy
+    base = make_record()
+    p0 = encode_prompt_only(real_tok, base, 'M3-M')
+    for kw in ({'product': 'CCOc1ccccc1Br'},
+               {'product': 'N[C@@H](C)C(=O)O', 'paper_id': 'other', 'pair_uid': 'other'},
+               {'meta': {'outcome': 'IC50 10x better', 'quote': 'as reported in...'}}):
+        r = copy.copy(base)
+        for k, v in kw.items():
+            setattr(r, k, v)
+        p1 = encode_prompt_only(real_tok, r, 'M3-M')
+        assert p1['input_ids'] == p0['input_ids'], kw
+        assert p1['prompt_text'] == p0['prompt_text']
+
+
+def test_a_malformed_plan_is_a_failed_slot_not_a_fallback():
+    """M3-R failures are failed downstream slots. parse_fields must not invent a plan,
+    and nothing in the module turns a missing plan into a direct-model call."""
+    from covalentformer_model import cli
+    import inspect
+    p = parse_fields('<hypothesis>only the hypothesis</hypothesis> and then nothing')
+    assert p['hypothesis'] == 'only the hypothesis'
+    assert p['strategy'] is None
+    src = inspect.getsource(cli.op_infer)
+    assert "failed_slot" in src
+    # The failed branch must not fall back to another task.
+    failed = src[src.index("failed_slot"):src.index("# The DECODED plan")]
+    assert "'M1'" not in failed and 'generate_greedy' not in failed
