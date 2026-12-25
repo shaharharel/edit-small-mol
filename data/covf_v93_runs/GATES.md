@@ -727,3 +727,43 @@ run applying a flat 192 to both truncates the M0-HSY stream relative to my arm *
 still producing a number for every query.** This is the defect I already shipped once — a
 budget keyed on the METHOD instead of the TASK — so it is named in the contract rather than
 left to be rediscovered by whoever reads the table.
+
+## Two step points, and the operating point is above both
+
+The sampler smoke runs **both 6 and 28 steps**, not one. 28 matches row-uniform's natural
+epoch on this panel and makes grouped cycle ~4×; 6 matches grouped's and truncates
+row-uniform to a fifth of its rows. **Picking either hands one sampler its best case and
+calls the result a sampler comparison** — a choice wearing a measurement's clothes. 6 is a
+fifth of 28, so both points cost ~1.2× one run, and after r09 (two samplers byte-equal at
+0.9167) a single point is especially unsafe.
+
+Stated before the numbers exist, so the reading is not chosen after seeing them:
+
+| outcome | reading |
+|---|---|
+| same ranking at both | robust to the budget choice — stronger than either point alone supports |
+| ranking flips | "which sampler is better" is **ill-posed at a single budget**. That is the finding, not a failed experiment |
+| identical at both | still underpowered, per r09. **Not** "no effect" |
+
+**Neither point is the operating point.** The real runs are 512 episodes / accum 16 / 3
+epochs = **169 grouped steps**, where both samplers repeat. 6 and 28 sit below that region
+on both samplers, so nothing in the smoke settles the sampler question for the 512-episode
+run. If the two points disagree, that argues for measuring the curve at the real budget,
+not for extrapolating from either end.
+
+### A dormant instance of the same trap, found while checking that 169
+
+On the post-exclusion 512-episode panel:
+
+| sampler | units/epoch | accum 16 × 3 epochs |
+|---|---|---|
+| grouped | 906 | **169 steps** |
+| row_uniform | 3,911 | **733 steps** |
+
+Stage 3 is safe **only because every arm in it runs `--sampler grouped`**. Adding a
+row-uniform comparator there while keeping `--epochs 3` would recreate the exact defect
+item 3 exists to fix — **169 steps against 733, a 4.3× mismatch** — at the real budget
+rather than the smoke budget. The trap is not in any current run; it is in the *shape of
+the specification*, which still measures work in epochs. Recorded in the launcher at the
+point of use, because the next person to add a comparator there will be reaching for
+`--epochs`, not reading this file.

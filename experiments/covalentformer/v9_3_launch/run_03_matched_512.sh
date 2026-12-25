@@ -36,6 +36,19 @@ for task in M1 M3-M M2 M3-R; do
 done
 log "stages 1 verified; connectivity policy declared frozen by the caller"
 
+# DORMANT TRAP, recorded rather than left for the next person to re-find.
+# This stage specifies work in EPOCHS (--epochs 3), which is safe ONLY because every arm
+# here runs --sampler grouped. Measured on the post-exclusion 512-episode panel:
+#
+#     grouped       906 units/epoch  -> accum 16 x 3 epochs = 169 steps
+#     row_uniform  3911 rows/epoch   -> accum 16 x 3 epochs = 733 steps
+#
+# So adding a row-uniform comparator HERE while keeping "3 epochs" would recreate exactly
+# the defect item 3 was raised to fix -- 169 steps against 733, a 4.3x mismatch wearing a
+# sampler's name -- at the real budget rather than the smoke budget. Anyone adding such an
+# arm must switch this stage to matched --steps, as stage 2 does, and must NOT simply
+# reuse --epochs.
+#
 # Disabled for this comparison, asserted by omission AND by flag:
 #   pocket conditioning (--pocket-mode none), explicit edit supervision,
 #   contrastive training, partial tasks. None are enabled anywhere below.
