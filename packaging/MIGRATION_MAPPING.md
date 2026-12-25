@@ -105,3 +105,33 @@ way is not counted.
 
 Running processes and their checkouts. `/mnt/bescratch/covf_code` is a snapshot with no `.git`, so
 no commit here can reach it; the only requirement is not to re-sync code to a machine mid-run.
+
+## 7. The shim is a finder, because a static alias reproduces the bug it prevents
+
+The order requires the shims to expose **the same Python class objects** and to be tested for
+exception identity. The obvious implementation — `sys.modules[old] = new`, plus a loop aliasing
+every submodule already imported — satisfies an obvious test and **fails in production**:
+
+```
+static alias, submodule imported one line AFTER the shim loads
+    oldpkg.later is newpkg.later          False
+```
+
+A submodule imported late is re-executed under the old name and becomes a **second module object
+with second copies of every class**, so `except covalentformer_eval...StreamError` stops catching
+`sarsmith_eval...StreamError`. **That is the dual-identity bug the migration exists to remove,
+reproduced by the shim written to prevent it** — and it would have shipped, because the eager case
+and the top-level case both pass.
+
+`packaging/shim_template/_compat_shim.py` is a meta-path finder instead: every old name is
+redirected to the new module **at import time, however late**. Measured on the prototype:
+
+```
+late submodule same object    True        eager submodule same object   True
+late class same object        True        top-level exception same      True
+raise NEW caught by OLD       True
+```
+
+The template is parameterised `@NEW@` / `@OLD@` and is instantiated once per renamed package.
+Exception identity, clean installation and execution from an extracted archive are gate 5, and the
+baseline owner runs the extraction half from an empty directory.
