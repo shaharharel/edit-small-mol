@@ -135,7 +135,19 @@ These come from hand-reading records and from the fanout tables, not from a test
   **M3-R's median rationale answers 5 rows against 1 for every other task, and 421 of its
   1,648 distinct rationales each answer ten or more — the other three tasks have no target
   answering ten rows at all.** Under row-uniform sampling the planner trains on far fewer
-  effective targets than its 3,200 prompt groups suggest. The two measurements are
+  effective targets than its 3,200 prompt groups suggest.
+
+  **Measured again on the actual 128-episode dev panel, the mechanism reduces to one
+  number.** On the same 927 rows: M1, M2 and M3-M each see **900 distinct targets** with a
+  maximum of 3 rows on any one and **no target answering ten rows at all**; M3-R sees
+  **128** — p90 18, max 76, with **30 rationales carrying 64.3% of its rows**.
+
+  **128 distinct targets for 128 episodes is exactly one rationale per episode.** The plan is
+  an **episode-level label, not a pair-level one**, so every pair in an episode shares it.
+  That is not a sampling artefact to be corrected; it is what the corpus is, and it means
+  M3-R is solving an episode-level problem while its row count is pair-level. The
+  98.6%-single-answer fanout measures completions per prompt, which is the wrong axis for
+  this question entirely. The two measurements are
   different axes — completions per prompt against rows per completion — so one table
   column cannot show both, and the figure now ships in the fanout table rather than beside
   it. A test asserts the two axes **disagree** on M3-R; if they ever stop disagreeing, one
