@@ -54,7 +54,14 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 if os.path.isdir(os.path.join(REPO, "src")):
     sys.path.insert(0, os.path.join(REPO, "src"))
 
-METHOD_ID = "drugassist"
+#: Default method. This runner is METHOD-AGNOSTIC: every step below goes through the adapter
+#: registry (`ad.get`) and the generic HF causal backend, so the only thing that was ever
+#: DrugAssist-specific was this constant. `--method` overrides it, and the default is left at
+#: drugassist so the shipped stream reproduces byte-for-byte from the command already on record.
+#: The filename is kept despite now driving any registered LM, because the review package cites
+#: this exact path as the DrugAssist run's provenance and a rename would break that citation.
+DEFAULT_METHOD_ID = "drugassist"
+METHOD_ID = DEFAULT_METHOD_ID            # rebound from --method in main(); see _set_method
 EVALUATOR_COMMIT_OF_RECORD = "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"
 CONDITION = "direct"
 SEED = 20261225          # the seed the other two 50-attempt streams ran under
@@ -64,6 +71,21 @@ DECODING_CONFOUND = (
     "so temperature 0.7 / top_p 0.9 / top_k 40 are this harness's choice. A weak DrugAssist "
     "result may therefore be ours and not the model's. Recorded on the stream rather than left to "
     "be inferred from a default.")
+
+
+def _set_method(name: str) -> None:
+    """Rebind the module-level method id, validating it against the registry first.
+
+    Validated here rather than at use: an unknown id would otherwise surface deep inside
+    generation as a confusing AttributeError after a 28 GB model load.
+    """
+    global METHOD_ID
+    from covalentformer_eval.baselines.lm import adapters as ad
+    try:
+        ad.get(name)
+    except Exception as exc:                                             # noqa: BLE001
+        raise SystemExit("unknown method %r: %s" % (name, exc))
+    METHOD_ID = name
 
 
 def _git_rev() -> str:
@@ -441,11 +463,13 @@ def main() -> int:
     g.add_argument("--device", default="cuda")
     g.add_argument("--dtype", default="float16")
     g.add_argument("--out", required=True)
+    g.add_argument("--method", default=DEFAULT_METHOD_ID)
 
     s = sub.add_parser("score")
     s.add_argument("--attempts", required=True)
     s.add_argument("--queries-from", default="data/baselines/e2e_rules/manifest.json")
     s.add_argument("--out", required=True)
+    s.add_argument("--method", default=DEFAULT_METHOD_ID)
     s.add_argument("--no-reparse", action="store_true",
                    help="score the stored statuses verbatim. Only for reproducing a historical "
                         "scoring; the stored parse for this run carries a known marker defect.")
@@ -453,6 +477,8 @@ def main() -> int:
                    help="fallback per-query budget when the run record is missing")
 
     a = ap.parse_args()
+    if getattr(a, "method", None):
+        _set_method(a.method)
     return {"export": op_export, "generate": op_generate, "score": op_score}[a.op](a)
 
 
